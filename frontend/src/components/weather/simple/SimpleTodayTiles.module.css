@@ -1,0 +1,142 @@
+/* Colors of the instruments; the tiles themselves are .wx-card with a glow in their color */
+.ti-grid {
+  --ti-track: rgb(255 255 255 / 0.28);
+  --ti-label: #d5e1ee;
+  --ti-ink: #ffffff;
+  --ti-surface: rgb(var(--wx-deep-2));
+  --ti-pressure: #d3c8ff;
+}
+
+.ti-tile {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* Next to tall neighbors the tiles grow: the instrument then sits centered in the free space */
+.ti-tile {
+  display: flex;
+  flex-direction: column;
+}
+
+.ti-art {
+  margin-block: auto;
+  flex-shrink: 0;
+}
+
+@media (min-width: 1024px) {
+  .ti-art {
+    width: 100%;
+    height: auto;
+    max-width: 11.5rem;
+  }
+}
+
+.ti-tile::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(110% 70% at 50% 30%, rgb(var(--tint) / 0.24), transparent 75%);
+}
+
+.ti-water {
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0;
+  color: rgb(56 189 248 / 0.2);
+  background-color: currentColor;
+}
+
+.ti-water svg {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  width: 200%;
+  height: 0.625rem;
+  animation: ti-wave 7s linear infinite;
+}
+
+@keyframes ti-wave {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* The marker trembles in the wind, the stronger it blows, the faster */
+.ti-gust {
+  transform-origin: 48px 48px;
+  animation: ti-gust 2s ease-in-out infinite alternate;
+}
+
+@keyframes ti-gust {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+
+.ti-track {
+  stroke: var(--ti-track);
+}
+
+.ti-label {
+  fill: var(--ti-label);
+  font-size: 11px;
+}
+
+.ti-number {
+  fill: var(--ti-ink);
+  font-size: 21px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ti-number-lg {
+  font-size: 24px;
+}
+
+/* The wind rose marker and the UV arc needle turn smoothly to the new value */
+.ti-turn {
+  transform-origin: 48px 48px;
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ti-turn-uv {
+  transform-origin: 48px 54px;
+}
+
+.ti-needle {
+  stroke: var(--ti-ink);
+}
+
+.ti-hub {
+  fill: var(--ti-ink);
+}
+
+.ti-marker {
+  fill: var(--ti-ink);
+  stroke: var(--ti-surface);
+}
+
+.ti-pressure {
+  stroke: var(--ti-pressure);
+}
+
+.ti-pressure-dot {
+  fill: var(--ti-pressure);
+  stroke: var(--ti-surface);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ti-turn {
+    transition: none;
+  }
+
+  .ti-gust,
+  .ti-water svg {
+    animation: none;
+  }
+}

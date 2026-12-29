@@ -1,0 +1,4 @@
+/* Below the top app bar; the bar has its own safe area */
+.ptr {
+  top: calc(var(--safe-top) + var(--call-bar, 0px) + 4rem);
+}

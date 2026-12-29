@@ -1,0 +1,7 @@
+bin/
+*.exe
+*.log
+*.env
+/vendor/
+# Built server
+/superapp-backend

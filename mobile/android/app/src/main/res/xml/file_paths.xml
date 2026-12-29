@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only what is being shared right now, see FulmioPlugin.java -->
+<paths>
+    <cache-path name="teilen" path="teilen/" />
+</paths>

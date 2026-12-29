@@ -1,0 +1,566 @@
+@config "../../tailwind.config.mjs";
+@import "tailwindcss";
+@import "./chrome.css";
+
+/* Self-hosted Outfit variable font (100-900) – replaces render-blocking Google Fonts CDN */
+@font-face {
+	font-family: 'Outfit';
+	font-style: normal;
+	font-weight: 100 900;
+	font-display: swap;
+	src: url('/fonts/outfit-latin.woff2') format('woff2');
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+	font-family: 'Outfit';
+	font-style: normal;
+	font-weight: 100 900;
+	font-display: swap;
+	src: url('/fonts/outfit-latin-ext.woff2') format('woff2');
+	unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* Mona Sans (GitHub, OFL) for the weather module: variable in weight (200–900) and width (75–125 %) */
+@font-face {
+	font-family: 'Mona Sans';
+	font-style: normal;
+	font-weight: 200 900;
+	font-stretch: 75% 125%;
+	font-display: swap;
+	src: url('/fonts/mona-sans-latin.woff2') format('woff2');
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+	font-family: 'Mona Sans';
+	font-style: normal;
+	font-weight: 200 900;
+	font-stretch: 75% 125%;
+	font-display: swap;
+	src: url('/fonts/mona-sans-latin-ext.woff2') format('woff2');
+	unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+body {
+  font-family: 'Outfit', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Weather page: its own font, headings a bit wider, big numbers narrow and light */
+.font-weather {
+	font-family: 'Mona Sans', 'Outfit', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Mona Sans draws the zero in tabular figures with a slash. In running text and in the
+   cards that looks technical, so the normal figures apply there (also with tabular-nums). */
+.font-weather,
+.font-weather * {
+	font-feature-settings: 'tnum' 0;
+}
+
+.font-weather :is(h1, h2, h3) {
+	font-stretch: 108%;
+	letter-spacing: -0.01em;
+}
+
+.wx-display {
+	font-stretch: 92%;
+	font-weight: 250;
+	letter-spacing: -0.045em;
+}
+
+/* Room for the clock. In the apps from mobile/ the page reaches up to the top edge, in the browser it is 0.
+   Headers leave this room, whatever sticks below them adds it (lib/ui/roomOnTop.ts). */
+:root {
+	--safe-top: env(safe-area-inset-top);
+}
+
+/* Bar of the ongoing Crew call above all other modules (components/crew/CallDock.tsx).
+   Whatever sticks to the top edge adds `var(--call-bar, 0px)`. The bar then leaves the room for the clock. */
+html[data-call] {
+	--call-bar: calc(3rem + env(safe-area-inset-top));
+	--safe-top: 0px;
+	scroll-padding-top: var(--call-bar);
+}
+
+/* Colors of the weather landscape. WeatherWorld keeps setting them on <html> to match hour and weather,
+   these values apply until the first frame. Red, green, blue without parentheses for `rgb(… / a)`. */
+:root {
+	--wx-sky: 36 74 138;
+	--wx-sky-low: 158 190 214;
+	--wx-glow: 214 232 244;
+	--wx-deep-0: 24 78 116;
+	--wx-deep-1: 13 50 82;
+	--wx-deep-2: 7 28 50;
+	/* Tones of the nature show in front of which the cards stand (lib/weather/world/shows.ts) */
+	--wx-show-0: 24 78 116;
+	--wx-show-1: 13 50 82;
+	--wx-show-2: 7 28 50;
+	/* Ground of the show at the end of the page, also the color of the footer */
+	--wx-floor: rgb(7 28 50);
+}
+
+/* Weather page: always dark, independent of the app theme. The gray tones of the cards are
+   recolored here instead of touching every component: zinc is translucent surfaces in the glass,
+   the light shades of gray are text on it. palette.test.ts and shows.test.ts in
+   src/lib/weather/world check the contrasts. */
+.wx-page {
+	color-scheme: dark;
+	color: #fff;
+	/* The last strip in the color of the ground, so that no seam flashes before the footer */
+	background: linear-gradient(rgb(var(--wx-deep-2)) calc(100% - 0.5rem), var(--wx-floor) 0);
+
+	--color-gray-100: #f4f8fc;
+	--color-gray-200: #e6eef6;
+	--color-gray-300: #d5e1ee;
+	--color-gray-400: #bccbdc;
+	--color-gray-500: #a5b7ca;
+	--color-gray-600: rgb(255 255 255 / 0.26);
+	--color-gray-700: rgb(255 255 255 / 0.16);
+	--color-zinc-600: rgb(255 255 255 / 0.3);
+	--color-zinc-700: rgb(255 255 255 / 0.18);
+	--color-zinc-800: rgb(255 255 255 / 0.1);
+}
+
+/* Below the header the tones of the nature show apply instead of those of the lake */
+.wx-below {
+	--wx-deep-0: var(--wx-show-0);
+	--wx-deep-1: var(--wx-show-1);
+	--wx-deep-2: var(--wx-show-2);
+}
+
+/* Derived values are in both places, otherwise the cards would inherit the finished color of the lake */
+.wx-page,
+.wx-below {
+	--color-gray-800: color-mix(in oklab, rgb(var(--wx-deep-1)), #fff 8%);
+	--color-zinc-900: color-mix(in oklab, rgb(var(--wx-deep-2)), #fff 7%);
+	--color-zinc-950: rgb(var(--wx-deep-2));
+}
+
+@layer components {
+	/* Cards: glass in the tones of the scene, with a light edge at the top */
+	.wx-card {
+		border-radius: 1.75rem;
+		background-color: rgb(var(--wx-deep-1) / 0.56);
+		background-image: linear-gradient(170deg, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.03) 16rem);
+		box-shadow:
+			inset 0 1px 0 rgb(255 255 255 / 0.2),
+			inset 0 0 0 1px rgb(255 255 255 / 0.07),
+			0 24px 48px -30px rgb(0 0 0 / 0.6);
+	}
+
+	/* Heading directly in front of the scene, for blocks without a card of their own */
+	.wx-h {
+		padding-inline: 0.25rem;
+		font-size: 1.5rem;
+		font-weight: 750;
+		line-height: 1.2;
+		letter-spacing: -0.02em;
+		color: #fff;
+		text-shadow: 0 0 14px rgb(var(--wx-deep-2) / 0.9);
+	}
+
+	/* Card directly in front of the landscape: denser, so that mountains and clouds do not run through the text */
+	.wx-solid.wx-card {
+		background-color: rgb(var(--wx-deep-2) / 0.86);
+	}
+
+	/* Header row: floating glass bar in front of the sky */
+	.wx-head {
+		position: relative;
+		z-index: 0;
+	}
+
+	.wx-head::before {
+		content: '';
+		position: absolute;
+		z-index: -1;
+		inset: 0;
+		border-radius: 1.75rem;
+		background-color: rgb(var(--wx-deep-2) / 0.5);
+		box-shadow:
+			inset 0 1px 0 rgb(255 255 255 / 0.24),
+			inset 0 0 0 1px rgb(255 255 255 / 0.1),
+			0 16px 36px -22px rgb(0 0 0 / 0.6);
+		-webkit-backdrop-filter: blur(16px) saturate(140%) brightness(0.72);
+		backdrop-filter: blur(16px) saturate(140%) brightness(0.72);
+	}
+
+	.wx-sheet {
+		border-radius: 1.75rem;
+		background-color: rgb(var(--wx-deep-2) / 0.96);
+		box-shadow:
+			inset 0 1px 0 rgb(255 255 255 / 0.2),
+			0 30px 60px -20px rgb(0 0 0 / 0.75);
+	}
+
+	/* Loading state: text and placeholders lie on the lake */
+	.wx-wait {
+		padding-top: calc(52svh - 4.5rem);
+		min-height: 100svh;
+	}
+}
+
+/* Weather page: cards rise in one after another while loading. The animation only fills backwards,
+   afterwards no transform remains: otherwise every card would be a stacking context and a
+   sheet inside it would no longer get above the navigation. */
+@keyframes wx-rise {
+	from {
+		opacity: 0;
+		transform: translateY(18px) scale(0.985);
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.wx-stagger > * {
+		animation: wx-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+	}
+
+	.wx-stagger > :nth-child(2) {
+		animation-delay: 0.07s;
+	}
+	.wx-stagger > :nth-child(3) {
+		animation-delay: 0.14s;
+	}
+	.wx-stagger > :nth-child(4) {
+		animation-delay: 0.21s;
+	}
+	.wx-stagger > :nth-child(5) {
+		animation-delay: 0.28s;
+	}
+	.wx-stagger > :nth-child(6) {
+		animation-delay: 0.35s;
+	}
+	.wx-stagger > :nth-child(n + 7) {
+		animation-delay: 0.42s;
+	}
+}
+
+/* Ensure dark mode works properly */
+html.dark {
+	color-scheme: dark;
+}
+
+.suggestion-selected {
+	background-color: rgba(59, 130, 246, 0.12);
+	/* matches hover blue */
+	color: rgb(37, 99, 235);
+}
+
+@keyframes slide-up {
+	from {
+		transform: translateY(100%);
+		opacity: 0;
+	}
+
+	to {
+		transform: translateY(0);
+		opacity: 1;
+	}
+}
+
+.animate-slide-up {
+	animation: slide-up 0.25s ease-out;
+}
+
+@keyframes slide-in-right {
+	0% {
+		transform: translateX(120%);
+		opacity: 0;
+	}
+	60% {
+		transform: translateX(-8%);
+		opacity: 1;
+	}
+	80% {
+		transform: translateX(4%);
+	}
+	100% {
+		transform: translateX(0);
+	}
+}
+
+.animate-slide-in-right {
+	animation: slide-in-right 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+@keyframes slide-down {
+	from {
+		transform: translateY(-100%);
+		opacity: 0;
+	}
+
+	to {
+		transform: translateY(0);
+		opacity: 1;
+	}
+}
+
+.animate-slide-down {
+	animation: slide-down 0.25s ease-out;
+}
+
+/* ===== DASHBOARD: cyberpunk look like the module selection ===== */
+/* Only applies within .cy-dash (DashboardPage.tsx). The widget cards bring
+   their own Tailwind colors; here they are mapped to the neon palette,
+   so that the previews stay dark and readable in both app themes. */
+
+.cy-dash .cy-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45rem;
+	height: 2.5rem;
+	padding: 0 1rem;
+	border: 0;
+	font-family: var(--cy-mono);
+	font-size: 0.8125rem;
+	font-weight: 700;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: #05060d;
+	background: rgb(var(--cy-cyan));
+	clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+	cursor: pointer;
+	text-decoration: none;
+	white-space: nowrap;
+	transition: filter 0.2s ease, opacity 0.2s ease;
+}
+
+.cy-dash .cy-btn:hover:not(:disabled) {
+	filter: brightness(1.15) drop-shadow(0 0 6px rgb(var(--cy-cyan) / 0.8));
+}
+
+.cy-dash .cy-btn:disabled {
+	opacity: 0.35;
+	cursor: default;
+}
+
+.cy-dash .cy-btn:focus-visible {
+	outline: 2px solid rgb(var(--cy-yellow));
+	outline-offset: 3px;
+}
+
+.cy-dash .cy-btn-ghost {
+	color: rgb(var(--cy-magenta));
+	background: rgb(var(--cy-magenta) / 0.12);
+	box-shadow: inset 0 0 0 1px rgb(var(--cy-magenta) / 0.6);
+}
+
+.cy-dash .cy-btn-ghost:hover:not(:disabled) {
+	filter: drop-shadow(0 0 6px rgb(var(--cy-magenta) / 0.8));
+}
+
+.cy-dash .cy-btn-sm {
+	height: 2.25rem;
+	padding: 0 0.85rem;
+	font-size: 0.72rem;
+}
+
+/* Big numbers in the cards: monospace with a slight glow */
+.cy-dash .cy-figure {
+	font-family: var(--cy-mono);
+	font-weight: 700;
+	letter-spacing: -0.04em;
+	color: var(--cy-ink);
+	text-shadow: 0 0 14px rgb(var(--cy-cyan) / 0.35);
+}
+
+/* Pills and chips with cut-off corners instead of round ends */
+.cy-dash .cy-pill {
+	border-radius: 0;
+	clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+}
+
+/* --- Text colors of the previews --- */
+.cy-dash .text-gray-900,
+.cy-dash .text-gray-800,
+.cy-dash .text-zinc-800,
+.cy-dash .text-zinc-900,
+.cy-dash .dark\:text-white,
+.cy-dash .dark\:text-gray-100 {
+	color: var(--cy-ink) !important;
+}
+
+.cy-dash .text-gray-600,
+.cy-dash .text-gray-500,
+.cy-dash .dark\:text-gray-200,
+.cy-dash .dark\:text-gray-300 {
+	color: var(--cy-dim) !important;
+}
+
+.cy-dash .text-gray-400,
+.cy-dash .dark\:text-gray-400 {
+	color: var(--cy-faint) !important;
+}
+
+/* --- Bright accent colors --- */
+.cy-dash .text-emerald-600,
+.cy-dash .text-emerald-700,
+.cy-dash .text-emerald-800,
+.cy-dash .dark\:text-emerald-200,
+.cy-dash .dark\:text-emerald-300,
+.cy-dash .dark\:text-emerald-400 {
+	color: #34d399 !important;
+}
+
+.cy-dash .text-amber-700,
+.cy-dash .text-amber-800,
+.cy-dash .dark\:text-amber-200,
+.cy-dash .dark\:text-amber-300 {
+	color: #fbbf24 !important;
+}
+
+.cy-dash .text-rose-600,
+.cy-dash .text-rose-700,
+.cy-dash .text-rose-800,
+.cy-dash .dark\:text-rose-200,
+.cy-dash .dark\:text-rose-300,
+.cy-dash .dark\:text-rose-400 {
+	color: #fb7185 !important;
+}
+
+.cy-dash .text-lime-800,
+.cy-dash .text-lime-900,
+.cy-dash .dark\:text-lime-100,
+.cy-dash .dark\:text-lime-200,
+.cy-dash .dark\:text-lime-300 {
+	color: #bef264 !important;
+}
+
+.cy-dash .text-sky-700,
+.cy-dash .dark\:text-sky-300 {
+	color: #38bdf8 !important;
+}
+
+.cy-dash .text-cyan-700,
+.cy-dash .dark\:text-cyan-200,
+.cy-dash .dark\:text-cyan-300 {
+	color: #22d3ee !important;
+}
+
+.cy-dash .text-violet-700,
+.cy-dash .dark\:text-violet-200,
+.cy-dash .dark\:text-violet-300 {
+	color: #a78bfa !important;
+}
+
+.cy-dash .text-fuchsia-700,
+.cy-dash .dark\:text-fuchsia-200,
+.cy-dash .dark\:text-fuchsia-300 {
+	color: #f472d0 !important;
+}
+
+.cy-dash .text-indigo-700,
+.cy-dash .dark\:text-indigo-200,
+.cy-dash .dark\:text-indigo-300 {
+	color: #818cf8 !important;
+}
+
+.cy-dash .text-blue-700,
+.cy-dash .dark\:text-blue-200,
+.cy-dash .dark\:text-blue-300 {
+	color: #60a5fa !important;
+}
+
+/* Finance plan: brass on a dark ground */
+.cy-dash .text-\[\#80570f\],
+.cy-dash .dark\:text-\[\#e2bb6c\] {
+	color: #e2bb6c !important;
+}
+
+.cy-dash .text-\[\#6f4c0e\],
+.cy-dash .dark\:text-\[\#f0d293\] {
+	color: #f0d293 !important;
+}
+
+.cy-dash .text-\[\#c93a08\],
+.cy-dash .dark\:text-\[\#ff8a5c\] {
+	color: #ff8a5c !important;
+}
+
+.cy-dash .text-\[\#9c2c05\],
+.cy-dash .dark\:text-\[\#ffb79c\] {
+	color: #ffb79c !important;
+}
+
+/* --- Backgrounds of the pills and bars --- */
+.cy-dash .bg-emerald-100,
+.cy-dash .dark\:bg-emerald-500\/15 {
+	background-color: rgb(16 185 129 / 0.15) !important;
+}
+
+.cy-dash .bg-amber-100,
+.cy-dash .dark\:bg-amber-500\/15 {
+	background-color: rgb(245 158 11 / 0.15) !important;
+}
+
+.cy-dash .bg-rose-100,
+.cy-dash .dark\:bg-rose-500\/15 {
+	background-color: rgb(244 63 94 / 0.15) !important;
+}
+
+.cy-dash .bg-lime-100,
+.cy-dash .dark\:bg-lime-500\/15,
+.cy-dash .dark\:bg-lime-400\/15 {
+	background-color: rgb(132 204 22 / 0.15) !important;
+}
+
+.cy-dash .bg-sky-100,
+.cy-dash .dark\:bg-sky-500\/15 {
+	background-color: rgb(14 165 233 / 0.15) !important;
+}
+
+.cy-dash .bg-cyan-100,
+.cy-dash .dark\:bg-cyan-500\/15 {
+	background-color: rgb(6 182 212 / 0.15) !important;
+}
+
+.cy-dash .bg-violet-100,
+.cy-dash .dark\:bg-violet-500\/15 {
+	background-color: rgb(139 92 246 / 0.15) !important;
+}
+
+.cy-dash .bg-fuchsia-100,
+.cy-dash .dark\:bg-fuchsia-500\/15 {
+	background-color: rgb(217 70 239 / 0.15) !important;
+}
+
+.cy-dash .bg-indigo-100,
+.cy-dash .dark\:bg-indigo-500\/15 {
+	background-color: rgb(99 102 241 / 0.15) !important;
+}
+
+.cy-dash .bg-blue-100,
+.cy-dash .dark\:bg-blue-500\/15 {
+	background-color: rgb(59 130 246 / 0.15) !important;
+}
+
+.cy-dash .bg-zinc-200 {
+	background-color: rgb(255 255 255 / 0.06) !important;
+}
+
+.cy-dash .bg-\[\#c1933e\]\/15,
+.cy-dash .dark\:bg-\[\#c1933e\]\/20 {
+	background-color: rgb(193 147 62 / 0.16) !important;
+}
+
+.cy-dash .bg-\[\#ff6a3d\]\/15,
+.cy-dash .dark\:bg-\[\#ff6a3d\]\/20 {
+	background-color: rgb(255 106 61 / 0.17) !important;
+}
+
+/* Neutral tracks and placeholders */
+.cy-dash .bg-gray-200,
+.cy-dash .bg-gray-200\/80,
+.cy-dash .bg-gray-700\/60,
+.cy-dash .dark\:bg-gray-700\/60,
+.cy-dash .bg-white\/10,
+.cy-dash .dark\:bg-white\/10 {
+	background-color: rgb(255 255 255 / 0.08) !important;
+}
+
+.cy-dash .ring-gray-400,
+.cy-dash .dark\:ring-gray-500 {
+	--tw-ring-color: rgb(255 255 255 / 0.35) !important;
+}
+

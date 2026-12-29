@@ -1,0 +1,677 @@
+/*
+ * Frame of the app: navbar (desktop + mobile) and footer only read the variables
+ * --chrome-*. Which theme applies is set by routes/Root.tsx as
+ * data-chrome on <html> (route → theme: lib/chromeTheme.ts).
+ *
+ * New module with its own look: enter the route in chromeTheme.ts and create
+ * a block html[data-chrome="…"] here with the desired variables.
+ * The components of the navigation and the footer stay untouched.
+ */
+
+/* ---------- Default: light surfaces, blue lightning blue ---------- */
+
+:root {
+	--chrome-page-bg: #f9fafb;
+	--chrome-top-bg: rgb(255 255 255 / 0.8);
+	--chrome-bottom-bg: rgb(255 255 255 / 0.8);
+	--chrome-footer-bg: #ffffff;
+	--chrome-card-bg: #ffffff;
+	--chrome-border: rgb(229 231 235 / 0.6);
+	--chrome-ink: #111827;
+	--chrome-dim: #4b5563;
+	--chrome-faint: #6b7280;
+	--chrome-accent: #2563eb;
+	--chrome-accent-soft: rgb(37 99 235 / 0.08);
+	--chrome-hover: #f3f4f6;
+	--chrome-focus: #2563eb;
+	--chrome-action-from: #2563eb;
+	--chrome-action-to: #4f46e5;
+	--chrome-action-ink: #ffffff;
+	--chrome-danger: #dc2626;
+	--chrome-danger-soft: #fef2f2;
+	--chrome-font: 'Outfit', ui-sans-serif, system-ui, sans-serif;
+	--chrome-label-font: var(--chrome-font);
+	--chrome-label-size: 0.875rem;
+	--chrome-label-weight: 500;
+	--chrome-label-transform: none;
+	--chrome-label-tracking: 0;
+	--chrome-brand-font: 'Outfit', ui-sans-serif, system-ui, sans-serif;
+	--chrome-brand-weight: 700;
+	--chrome-brand-style: normal;
+	--chrome-brand-transform: none;
+	--chrome-brand-tracking: 0;
+	--chrome-brand-from: #2563eb;
+	--chrome-brand-to: #4f46e5;
+	--chrome-radius: 0.75rem;
+	--chrome-chip-radius: 0.5rem;
+	--chrome-clip: none;
+	--chrome-blur: 24px;
+	--chrome-shadow: none;
+	--chrome-card-shadow:
+		0 20px 25px -5px rgb(0 0 0 / 0.1),
+		0 8px 10px -6px rgb(0 0 0 / 0.1);
+	--chrome-active-shadow: none;
+}
+
+html.dark {
+	--chrome-page-bg: #111827;
+	--chrome-top-bg: rgb(17 24 39 / 0.8);
+	--chrome-bottom-bg: rgb(17 24 39 / 0.8);
+	--chrome-footer-bg: #111827;
+	--chrome-card-bg: #1f2937;
+	--chrome-border: rgb(55 65 81 / 0.6);
+	--chrome-ink: #f3f4f6;
+	--chrome-dim: #9ca3af;
+	--chrome-faint: #6b7280;
+	--chrome-accent: #60a5fa;
+	--chrome-accent-soft: rgb(96 165 250 / 0.14);
+	--chrome-hover: #1f2937;
+	--chrome-focus: #60a5fa;
+	--chrome-action-from: #3b82f6;
+	--chrome-action-to: #6366f1;
+	--chrome-danger: #f87171;
+	--chrome-danger-soft: rgb(127 29 29 / 0.2);
+	--chrome-brand-from: #60a5fa;
+	--chrome-brand-to: #818cf8;
+	--chrome-card-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.45);
+}
+
+/* ---------- Cyberpunk: dashboard, module selection (always dark) ---------- */
+/* The --cy-* palette is defined here once for both pages and the frame;
+   dashboard and module selection do not define it themselves. */
+
+html[data-chrome='cyber'] {
+	color-scheme: dark;
+
+	--cy-bg: #05060d;
+	--cy-panel: rgb(11 13 26 / 0.92);
+	--cy-ink: #e8f3ff;
+	--cy-dim: #9aa6c6;
+	--cy-faint: #69739a;
+	--cy-cyan: 0 229 255;
+	--cy-magenta: 255 46 196;
+	--cy-yellow: 255 214 10;
+	--cy-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+	--cy-display: 'Mona Sans', 'Outfit', ui-sans-serif, system-ui, sans-serif;
+
+	--chrome-page-bg: var(--cy-bg);
+	--chrome-top-bg: rgb(5 6 13 / 0.86);
+	--chrome-bottom-bg: rgb(5 6 13 / 0.92);
+	--chrome-footer-bg: transparent;
+	--chrome-card-bg: rgb(11 13 26 / 0.97);
+	--chrome-border: rgb(var(--cy-cyan) / 0.22);
+	--chrome-ink: var(--cy-ink);
+	--chrome-dim: var(--cy-dim);
+	--chrome-faint: var(--cy-faint);
+	--chrome-accent: rgb(var(--cy-cyan));
+	--chrome-accent-soft: rgb(var(--cy-cyan) / 0.12);
+	--chrome-hover: rgb(var(--cy-cyan) / 0.08);
+	--chrome-focus: rgb(var(--cy-yellow));
+	--chrome-action-from: rgb(var(--cy-cyan));
+	--chrome-action-to: rgb(var(--cy-cyan));
+	--chrome-action-ink: var(--cy-bg);
+	--chrome-danger: rgb(var(--cy-magenta));
+	--chrome-danger-soft: rgb(var(--cy-magenta) / 0.12);
+	--chrome-font: var(--cy-display);
+	--chrome-label-font: var(--cy-mono);
+	--chrome-label-size: 0.72rem;
+	--chrome-label-weight: 700;
+	--chrome-label-transform: uppercase;
+	--chrome-label-tracking: 0.12em;
+	--chrome-brand-font: var(--cy-display);
+	--chrome-brand-weight: 900;
+	--chrome-brand-transform: uppercase;
+	--chrome-brand-tracking: 0.06em;
+	--chrome-brand-from: rgb(var(--cy-cyan));
+	--chrome-brand-to: #ffffff;
+	--chrome-radius: 0.125rem;
+	--chrome-chip-radius: 0;
+	--chrome-clip: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+	--chrome-blur: 18px;
+	--chrome-shadow: 0 10px 30px -18px rgb(0 229 255 / 0.45);
+	--chrome-card-shadow:
+		0 18px 40px -12px rgb(0 0 0 / 0.85),
+		0 0 24px -8px rgb(var(--cy-cyan) / 0.45);
+	--chrome-active-shadow: inset 0 0 0 1px rgb(var(--cy-cyan) / 0.55);
+}
+
+/* ---------- Volt: shopping list (paper, ink, volt green) ---------- */
+
+html[data-chrome='volt'] {
+	--chrome-page-bg: #f3f4ef;
+	--chrome-top-bg: rgb(243 244 239 / 0.84);
+	--chrome-bottom-bg: rgb(243 244 239 / 0.92);
+	--chrome-footer-bg: #f3f4ef;
+	--chrome-card-bg: #ffffff;
+	--chrome-border: rgba(16, 20, 18, 0.1);
+	--chrome-ink: #101412;
+	--chrome-dim: rgba(16, 20, 18, 0.64);
+	--chrome-faint: rgba(16, 20, 18, 0.44);
+	--chrome-accent: #2c7607;
+	--chrome-accent-soft: rgba(120, 200, 20, 0.2);
+	--chrome-hover: rgba(16, 20, 18, 0.05);
+	--chrome-focus: #101412;
+	--chrome-action-from: #cdf545;
+	--chrome-action-to: #cdf545;
+	--chrome-action-ink: #161d00;
+	--chrome-danger: #c0173d;
+	--chrome-danger-soft: rgba(225, 40, 85, 0.11);
+	--chrome-brand-font: 'Mona Sans', 'Outfit', ui-sans-serif, system-ui, sans-serif;
+	--chrome-brand-weight: 800;
+	--chrome-brand-tracking: -0.01em;
+	--chrome-brand-from: #101412;
+	--chrome-brand-to: #101412;
+	--chrome-card-shadow:
+		0 1px 2px rgba(16, 20, 18, 0.04),
+		0 24px 40px -20px rgba(16, 20, 18, 0.35);
+}
+
+html.dark[data-chrome='volt'] {
+	--chrome-page-bg: #080a09;
+	--chrome-top-bg: rgb(8 10 9 / 0.84);
+	--chrome-bottom-bg: rgb(8 10 9 / 0.92);
+	--chrome-footer-bg: #080a09;
+	--chrome-card-bg: #131613;
+	--chrome-border: rgba(242, 246, 236, 0.1);
+	--chrome-ink: #f2f6ec;
+	--chrome-dim: rgba(242, 246, 236, 0.6);
+	--chrome-faint: rgba(242, 246, 236, 0.4);
+	--chrome-accent: #cdf545;
+	--chrome-accent-soft: rgba(205, 245, 69, 0.14);
+	--chrome-hover: rgba(242, 246, 236, 0.07);
+	--chrome-focus: #cdf545;
+	--chrome-danger: #ff6b8f;
+	--chrome-danger-soft: rgba(225, 40, 85, 0.16);
+	--chrome-brand-from: #f2f6ec;
+	--chrome-brand-to: #f2f6ec;
+	--chrome-card-shadow:
+		0 1px 2px rgba(0, 0, 0, 0.4),
+		0 24px 40px -20px rgba(0, 0, 0, 0.8);
+}
+
+/* ---------- Weather: sky glass, Mona Sans ---------- */
+
+html[data-chrome='weather'] {
+	/* Safari colors the status bar and toolbar with it: lake at the top, the scene further down */
+	--chrome-page-bg: rgb(var(--wx-deep-1));
+	--chrome-top-bg: rgb(var(--wx-deep-2) / 0.38);
+	--chrome-bottom-bg: rgb(var(--wx-deep-2) / 0.82);
+	--chrome-footer-bg: var(--wx-floor);
+	--chrome-card-bg: rgb(var(--wx-deep-2) / 0.97);
+	--chrome-border: rgb(255 255 255 / 0.14);
+	--chrome-ink: #ffffff;
+	--chrome-dim: #d5e1ee;
+	--chrome-faint: #b3c4d6;
+	--chrome-accent: #ffffff;
+	--chrome-accent-soft: rgb(255 255 255 / 0.16);
+	--chrome-hover: rgb(255 255 255 / 0.1);
+	--chrome-focus: #ffffff;
+	--chrome-action-from: #38bdf8;
+	--chrome-action-to: #2563eb;
+	--chrome-danger: #fda4af;
+	--chrome-danger-soft: rgb(159 18 57 / 0.35);
+	--chrome-font: 'Mona Sans', 'Outfit', ui-sans-serif, system-ui, sans-serif;
+	--chrome-brand-font: 'Mona Sans', 'Outfit', ui-sans-serif, system-ui, sans-serif;
+	--chrome-brand-weight: 800;
+	--chrome-brand-tracking: -0.02em;
+	--chrome-brand-from: #ffffff;
+	--chrome-brand-to: #ffffff;
+	--chrome-card-shadow: 0 24px 40px -12px rgb(0 0 0 / 0.55);
+	--chrome-shadow: none;
+}
+
+/* The footer here is the ground of the nature show, without an edge and without a gap before it */
+html[data-chrome='weather'] .chrome-footer {
+	margin-top: -2px;
+	border-color: transparent;
+}
+
+/* ---------- Consumption: warm paper, amber ---------- */
+
+html[data-chrome='consumption'] {
+	--chrome-page-bg: #fffbeb;
+	--chrome-top-bg: rgb(255 251 235 / 0.82);
+	--chrome-bottom-bg: rgb(255 251 235 / 0.92);
+	--chrome-footer-bg: #fffbeb;
+	--chrome-card-bg: #ffffff;
+	--chrome-border: rgb(251 191 36 / 0.25);
+	--chrome-ink: #292524;
+	--chrome-dim: #78716c;
+	--chrome-faint: #a8a29e;
+	--chrome-accent: #d97706;
+	--chrome-accent-soft: rgb(245 158 11 / 0.15);
+	--chrome-hover: rgb(245 158 11 / 0.1);
+	--chrome-focus: #d97706;
+	--chrome-action-from: #f59e0b;
+	--chrome-action-to: #ea580c;
+	--chrome-danger: #dc2626;
+	--chrome-danger-soft: rgb(254 226 226 / 0.8);
+	--chrome-brand-from: #b45309;
+	--chrome-brand-to: #ea580c;
+	--chrome-card-shadow: 0 24px 40px -12px rgb(120 53 15 / 0.22);
+}
+
+html.dark[data-chrome='consumption'] {
+	--chrome-page-bg: #0c0a09;
+	--chrome-top-bg: rgb(12 10 9 / 0.84);
+	--chrome-bottom-bg: rgb(12 10 9 / 0.92);
+	--chrome-footer-bg: #0c0a09;
+	--chrome-card-bg: #1c1917;
+	--chrome-border: rgb(168 162 158 / 0.22);
+	--chrome-ink: #fafaf9;
+	--chrome-dim: #a8a29e;
+	--chrome-faint: #78716c;
+	--chrome-accent: #fbbf24;
+	--chrome-accent-soft: rgb(251 191 36 / 0.14);
+	--chrome-hover: rgb(251 191 36 / 0.08);
+	--chrome-focus: #fbbf24;
+	--chrome-brand-from: #fbbf24;
+	--chrome-brand-to: #fb923c;
+	--chrome-danger: #f87171;
+	--chrome-danger-soft: rgb(127 29 29 / 0.25);
+	--chrome-card-shadow: 0 24px 40px -12px rgb(0 0 0 / 0.6);
+}
+
+/* ---------- Admin: grid surface, blue ---------- */
+
+html[data-chrome='admin'] {
+	--chrome-page-bg: #f8fafc;
+	--chrome-top-bg: rgb(255 255 255 / 0.85);
+	--chrome-bottom-bg: rgb(255 255 255 / 0.92);
+	--chrome-footer-bg: rgb(248 250 252 / 0.9);
+	--chrome-card-bg: #ffffff;
+	--chrome-border: rgb(203 213 225 / 0.7);
+	--chrome-ink: #0f172a;
+	--chrome-dim: #475569;
+	--chrome-faint: #64748b;
+	--chrome-accent: #2563eb;
+	--chrome-accent-soft: rgb(37 99 235 / 0.1);
+	--chrome-hover: rgb(15 23 42 / 0.05);
+	--chrome-focus: #2563eb;
+	--chrome-action-from: #2563eb;
+	--chrome-action-to: #4f46e5;
+	--chrome-card-shadow: 0 20px 35px -12px rgb(15 23 42 / 0.18);
+}
+
+html.dark[data-chrome='admin'] {
+	--chrome-page-bg: #06080c;
+	--chrome-top-bg: rgb(6 8 12 / 0.86);
+	--chrome-bottom-bg: rgb(6 8 12 / 0.92);
+	--chrome-footer-bg: rgb(6 8 12 / 0.9);
+	--chrome-card-bg: #111827;
+	--chrome-border: rgb(148 163 184 / 0.18);
+	--chrome-ink: #e2e8f0;
+	--chrome-dim: #94a3b8;
+	--chrome-faint: #64748b;
+	--chrome-accent: #60a5fa;
+	--chrome-accent-soft: rgb(96 165 250 / 0.14);
+	--chrome-hover: rgb(255 255 255 / 0.06);
+	--chrome-focus: #60a5fa;
+	--chrome-action-from: #3b82f6;
+	--chrome-action-to: #6366f1;
+	--chrome-danger: #f87171;
+	--chrome-danger-soft: rgb(127 29 29 / 0.25);
+	--chrome-brand-from: #60a5fa;
+	--chrome-brand-to: #818cf8;
+	--chrome-card-shadow: 0 20px 35px -12px rgb(0 0 0 / 0.6);
+}
+
+/* ---------- Crypto rates: green-purple gradient of the old page ---------- */
+
+html[data-chrome='courses'] {
+	--chrome-page-bg: #ecf7f6;
+	--chrome-top-bg: rgb(255 255 255 / 0.75);
+	--chrome-bottom-bg: rgb(255 255 255 / 0.88);
+	--chrome-footer-bg: rgb(255 255 255 / 0.65);
+	--chrome-card-bg: #ffffff;
+	--chrome-border: rgb(191 219 254 / 0.6);
+	--chrome-ink: #0f172a;
+	--chrome-dim: #475569;
+	--chrome-faint: #64748b;
+	--chrome-accent: #0f766e;
+	--chrome-accent-soft: rgb(13 148 136 / 0.12);
+	--chrome-hover: rgb(15 23 42 / 0.05);
+	--chrome-focus: #0f766e;
+	--chrome-action-from: #0d9488;
+	--chrome-action-to: #4f46e5;
+	--chrome-brand-from: #0f766e;
+	--chrome-brand-to: #7c3aed;
+	--chrome-card-shadow: 0 24px 40px -12px rgb(15 23 42 / 0.2);
+}
+
+html.dark[data-chrome='courses'] {
+	--chrome-page-bg: #0f172a;
+	--chrome-top-bg: rgb(15 23 42 / 0.8);
+	--chrome-bottom-bg: rgb(15 23 42 / 0.9);
+	--chrome-footer-bg: rgb(15 23 42 / 0.65);
+	--chrome-card-bg: #1e293b;
+	--chrome-border: rgb(148 163 184 / 0.2);
+	--chrome-ink: #f1f5f9;
+	--chrome-dim: #94a3b8;
+	--chrome-faint: #64748b;
+	--chrome-accent: #5eead4;
+	--chrome-accent-soft: rgb(94 234 212 / 0.14);
+	--chrome-hover: rgb(255 255 255 / 0.06);
+	--chrome-focus: #5eead4;
+	--chrome-action-from: #14b8a6;
+	--chrome-action-to: #6366f1;
+	--chrome-danger: #f87171;
+	--chrome-danger-soft: rgb(127 29 29 / 0.25);
+	--chrome-brand-from: #5eead4;
+	--chrome-brand-to: #a78bfa;
+	--chrome-card-shadow: 0 24px 40px -12px rgb(0 0 0 / 0.55);
+}
+
+/* ---------- Currency converter: indigo to cyan ---------- */
+
+html[data-chrome='forex'] {
+	--chrome-page-bg: #eef2ff;
+	--chrome-top-bg: rgb(255 255 255 / 0.78);
+	--chrome-bottom-bg: rgb(255 255 255 / 0.9);
+	--chrome-footer-bg: rgb(255 255 255 / 0.65);
+	--chrome-card-bg: #ffffff;
+	--chrome-border: rgb(199 210 254 / 0.6);
+	--chrome-ink: #0f172a;
+	--chrome-dim: #475569;
+	--chrome-faint: #64748b;
+	--chrome-accent: #4f46e5;
+	--chrome-accent-soft: rgb(79 70 229 / 0.1);
+	--chrome-hover: rgb(79 70 229 / 0.06);
+	--chrome-focus: #4f46e5;
+	--chrome-action-from: #4f46e5;
+	--chrome-action-to: #0891b2;
+	--chrome-brand-from: #4f46e5;
+	--chrome-brand-to: #0891b2;
+	--chrome-card-shadow: 0 24px 40px -12px rgb(49 46 129 / 0.22);
+}
+
+html.dark[data-chrome='forex'] {
+	--chrome-page-bg: #0b1220;
+	--chrome-top-bg: rgb(17 24 39 / 0.82);
+	--chrome-bottom-bg: rgb(17 24 39 / 0.9);
+	--chrome-footer-bg: rgb(17 24 39 / 0.65);
+	--chrome-card-bg: #1f2937;
+	--chrome-border: rgb(148 163 184 / 0.2);
+	--chrome-ink: #f1f5f9;
+	--chrome-dim: #94a3b8;
+	--chrome-faint: #64748b;
+	--chrome-accent: #818cf8;
+	--chrome-accent-soft: rgb(129 140 248 / 0.15);
+	--chrome-hover: rgb(255 255 255 / 0.06);
+	--chrome-focus: #818cf8;
+	--chrome-action-from: #6366f1;
+	--chrome-action-to: #22d3ee;
+	--chrome-danger: #f87171;
+	--chrome-danger-soft: rgb(127 29 29 / 0.25);
+	--chrome-brand-from: #818cf8;
+	--chrome-brand-to: #22d3ee;
+	--chrome-card-shadow: 0 24px 40px -12px rgb(0 0 0 / 0.55);
+}
+
+/* ---------- Finance plan: deep green, brass, Bodoni + Manrope ---------- */
+/* The appearance follows the finance plan itself (finanzplan:theme), not the
+   app switch. FinancePlan.tsx sets data-chrome-scheme for this. */
+
+html[data-chrome='finance'] {
+	--chrome-page-bg: #e9ede6;
+	--chrome-top-bg: rgb(247 248 244 / 0.9);
+	--chrome-bottom-bg: rgb(247 248 244 / 0.95);
+	--chrome-footer-bg: #f7f8f4;
+	--chrome-card-bg: #ffffff;
+	--chrome-border: #d9dfd6;
+	--chrome-ink: #1d2c2d;
+	--chrome-dim: #55645f;
+	--chrome-faint: #6f7c76;
+	--chrome-accent: #a97416;
+	--chrome-accent-soft: rgba(169, 116, 22, 0.11);
+	--chrome-hover: rgba(169, 116, 22, 0.08);
+	--chrome-focus: #a97416;
+	--chrome-action-from: #a97416;
+	--chrome-action-to: #a97416;
+	--chrome-action-ink: #fffdf7;
+	--chrome-danger: #b2402f;
+	--chrome-danger-soft: rgba(178, 64, 47, 0.1);
+	--chrome-font: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+	--chrome-label-weight: 600;
+	--chrome-brand-font: 'Bodoni Moda', 'Bodoni 72', Didot, 'Iowan Old Style', Georgia, serif;
+	--chrome-brand-weight: 500;
+	--chrome-brand-style: italic;
+	--chrome-brand-tracking: 0.005em;
+	--chrome-brand-from: #1d2c2d;
+	--chrome-brand-to: #1d2c2d;
+	--chrome-radius: 10px;
+	--chrome-chip-radius: 7px;
+	--chrome-card-shadow: 0 24px 60px -24px rgba(30, 45, 40, 0.35);
+	--chrome-shadow: 0 12px 30px -22px rgba(30, 45, 40, 0.4);
+}
+
+html[data-chrome='finance'][data-chrome-scheme='dark'] {
+	--chrome-page-bg: #0d1b1e;
+	--chrome-top-bg: rgb(13 27 30 / 0.9);
+	--chrome-bottom-bg: rgb(13 27 30 / 0.95);
+	--chrome-footer-bg: #13252a;
+	--chrome-card-bg: #13252a;
+	--chrome-border: #23393f;
+	--chrome-ink: #e4ddcf;
+	--chrome-dim: #a2b0ab;
+	--chrome-faint: #7d8f89;
+	--chrome-accent: #c1933e;
+	--chrome-accent-soft: rgba(193, 147, 62, 0.14);
+	--chrome-hover: rgba(193, 147, 62, 0.1);
+	--chrome-focus: #c1933e;
+	--chrome-action-from: #c1933e;
+	--chrome-action-to: #c1933e;
+	--chrome-action-ink: #14211f;
+	--chrome-danger: #e58a76;
+	--chrome-danger-soft: rgba(229, 138, 118, 0.12);
+	--chrome-brand-from: #e4ddcf;
+	--chrome-brand-to: #e4ddcf;
+	--chrome-card-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.55);
+	--chrome-shadow: 0 12px 30px -22px rgba(0, 0, 0, 0.6);
+}
+
+html {
+	background-color: var(--chrome-page-bg);
+}
+
+/* ---------- Building blocks: one place for navbar, bottom bar and footer ---------- */
+
+@layer components {
+	.chrome-page {
+		background-color: var(--chrome-page-bg);
+		transition: background-color 0.25s ease;
+	}
+
+	.chrome-bar {
+		font-family: var(--chrome-font);
+		color: var(--chrome-ink);
+		background-color: var(--chrome-top-bg);
+		border-color: var(--chrome-border);
+		-webkit-backdrop-filter: blur(var(--chrome-blur)) saturate(140%);
+		backdrop-filter: blur(var(--chrome-blur)) saturate(140%);
+		box-shadow: var(--chrome-shadow);
+		transition:
+			background-color 0.25s ease,
+			border-color 0.25s ease,
+			color 0.25s ease,
+			box-shadow 0.25s ease;
+	}
+
+	.chrome-bar-bottom {
+		background-color: var(--chrome-bottom-bg);
+	}
+
+	.chrome-footer {
+		font-family: var(--chrome-font);
+		color: var(--chrome-dim);
+		background-color: var(--chrome-footer-bg);
+		border-color: var(--chrome-border);
+		transition:
+			background-color 0.25s ease,
+			border-color 0.25s ease,
+			color 0.25s ease;
+	}
+
+	.chrome-footer a {
+		color: var(--chrome-accent);
+	}
+
+	.chrome-wordmark {
+		font-family: var(--chrome-brand-font);
+		font-weight: var(--chrome-brand-weight);
+		font-style: var(--chrome-brand-style);
+		text-transform: var(--chrome-brand-transform);
+		letter-spacing: var(--chrome-brand-tracking);
+		background-image: linear-gradient(90deg, var(--chrome-brand-from), var(--chrome-brand-to));
+		-webkit-background-clip: text;
+		background-clip: text;
+		-webkit-text-fill-color: transparent;
+		color: transparent;
+	}
+
+	.chrome-label {
+		font-family: var(--chrome-label-font);
+		font-size: var(--chrome-label-size);
+		font-weight: var(--chrome-label-weight);
+		text-transform: var(--chrome-label-transform);
+		letter-spacing: var(--chrome-label-tracking);
+	}
+
+	/* Small caption under icons (bottom bar, overflow sheet) */
+	.chrome-caption {
+		font-family: var(--chrome-label-font);
+		font-size: 0.6875rem;
+		font-weight: var(--chrome-label-weight);
+		text-transform: var(--chrome-label-transform);
+	}
+
+	.chrome-link,
+	.chrome-menu-item {
+		color: var(--chrome-dim);
+		border-radius: var(--chrome-chip-radius);
+		clip-path: var(--chrome-clip);
+		text-decoration: none;
+		transition:
+			color 0.2s ease,
+			background-color 0.2s ease,
+			box-shadow 0.2s ease;
+	}
+
+	.chrome-link:hover,
+	.chrome-menu-item:hover {
+		color: var(--chrome-ink);
+		background-color: var(--chrome-hover);
+	}
+
+	.chrome-link[aria-current='page'],
+	.chrome-menu-item[data-active='true'] {
+		color: var(--chrome-accent);
+		background-color: var(--chrome-accent-soft);
+		box-shadow: var(--chrome-active-shadow);
+	}
+
+	.chrome-menu-item-danger,
+	.chrome-menu-item-danger:hover {
+		color: var(--chrome-danger);
+	}
+
+	.chrome-menu-item-danger:hover {
+		background-color: var(--chrome-danger-soft);
+	}
+
+	.chrome-tab {
+		color: var(--chrome-dim);
+		transition: color 0.2s ease;
+	}
+
+	.chrome-tab[aria-current='page'],
+	.chrome-tab[data-active='true'] {
+		color: var(--chrome-accent);
+	}
+
+	.chrome-pip {
+		background-color: var(--chrome-accent-soft);
+		box-shadow: var(--chrome-active-shadow);
+		border-radius: 9999px;
+		clip-path: var(--chrome-clip);
+	}
+
+	.chrome-icon-btn {
+		color: var(--chrome-dim);
+		border-radius: var(--chrome-chip-radius);
+		clip-path: var(--chrome-clip);
+		transition:
+			color 0.2s ease,
+			background-color 0.2s ease;
+	}
+
+	.chrome-icon-btn:hover {
+		color: var(--chrome-ink);
+		background-color: var(--chrome-hover);
+	}
+
+	.chrome-action {
+		font-family: var(--chrome-label-font);
+		font-weight: 700;
+		text-transform: var(--chrome-label-transform);
+		letter-spacing: var(--chrome-label-tracking);
+		color: var(--chrome-action-ink);
+		background-image: linear-gradient(90deg, var(--chrome-action-from), var(--chrome-action-to));
+		border-radius: var(--chrome-chip-radius);
+		clip-path: var(--chrome-clip);
+		transition:
+			filter 0.2s ease,
+			box-shadow 0.2s ease;
+	}
+
+	.chrome-action:hover {
+		filter: brightness(1.1);
+	}
+
+	.chrome-avatar {
+		color: var(--chrome-action-ink);
+		background-image: linear-gradient(135deg, var(--chrome-action-from), var(--chrome-action-to));
+		border-radius: 9999px;
+		clip-path: var(--chrome-clip);
+	}
+
+	.chrome-menu {
+		font-family: var(--chrome-font);
+		color: var(--chrome-ink);
+		background-color: var(--chrome-card-bg);
+		border: 1px solid var(--chrome-border);
+		border-radius: var(--chrome-radius);
+		box-shadow: var(--chrome-card-shadow);
+		-webkit-backdrop-filter: blur(var(--chrome-blur));
+		backdrop-filter: blur(var(--chrome-blur));
+		transition:
+			background-color 0.25s ease,
+			border-color 0.25s ease,
+			color 0.25s ease;
+	}
+
+	.chrome-divider {
+		border-color: var(--chrome-border);
+	}
+
+	.chrome-link:focus-visible,
+	.chrome-menu-item:focus-visible,
+	.chrome-tab:focus-visible,
+	.chrome-icon-btn:focus-visible,
+	.chrome-action:focus-visible {
+		outline: 2px solid var(--chrome-focus);
+		outline-offset: 2px;
+	}
+}
+
+@layer utilities {
+	/* The navigation row can be swiped sideways without a scrollbar getting in the way */
+	.scrollbar-hide {
+		scrollbar-width: none;
+		-ms-overflow-style: none;
+	}
+
+	.scrollbar-hide::-webkit-scrollbar {
+		display: none;
+	}
+}

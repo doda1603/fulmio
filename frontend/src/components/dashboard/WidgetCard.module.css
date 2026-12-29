@@ -1,0 +1,200 @@
+.card {
+	--cut: 16px;
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	height: 100%;
+	min-height: 10.5rem;
+	color: var(--cy-ink);
+	text-decoration: none;
+	-webkit-tap-highlight-color: transparent;
+	transition:
+		transform 0.25s cubic-bezier(0.22, 0.61, 0.36, 1),
+		filter 0.3s ease;
+}
+
+/* Frame and surface with clipped corners: the border is the outer surface, 1 px visible */
+.cardEdge,
+.cardBody {
+	clip-path: polygon(
+		0 0,
+		calc(100% - var(--cut)) 0,
+		100% var(--cut),
+		100% 100%,
+		var(--cut) 100%,
+		0 calc(100% - var(--cut))
+	);
+}
+
+.cardEdge {
+	position: absolute;
+	inset: 0;
+	background: rgb(var(--glow) / 0.55);
+	transition: background 0.3s ease;
+}
+
+.cardBody {
+	position: relative;
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-width: 0;
+	margin: 1px;
+	padding: 1rem;
+	overflow: hidden;
+	background:
+		linear-gradient(135deg, rgb(var(--glow) / 0.1), transparent 55%),
+		var(--cy-panel);
+}
+
+@media (min-width: 640px) {
+	.cardBody {
+		padding: 1.25rem;
+	}
+}
+
+/* A streak of light passes through once on hover */
+.cardBody::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(100deg, transparent 35%, rgb(var(--glow) / 0.14) 50%, transparent 65%);
+	transform: translateX(-110%);
+	pointer-events: none;
+}
+
+@media (hover: hover) {
+	.card:hover {
+		transform: translateY(-2px);
+		filter: drop-shadow(0 0 12px rgb(var(--glow) / 0.4));
+	}
+	.card:hover .cardEdge {
+		background: rgb(var(--glow) / 0.9);
+	}
+	.card:hover .cardBody::after {
+		transition: transform 0.7s ease;
+		transform: translateX(110%);
+	}
+}
+
+.card:active {
+	transform: scale(0.985);
+}
+
+.card:focus-visible,
+.card:has(> .cardBody > .cover:focus-visible) {
+	outline: 2px solid rgb(var(--glow));
+	outline-offset: 4px;
+}
+
+/* Card with links inside: its own one fills it, everything above lets the pointer through */
+.cover {
+	position: absolute;
+	inset: 0;
+	outline: none;
+}
+
+.through > :not(.cover) {
+	pointer-events: none;
+}
+
+.through > :not(.cover) a {
+	pointer-events: auto;
+}
+
+.icon {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	width: 2.5rem;
+	height: 2.5rem;
+	color: rgb(var(--glow));
+	background: rgb(var(--glow) / 0.14);
+	clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+	filter: drop-shadow(0 0 8px rgb(var(--glow) / 0.35));
+	animation: dash-glyph-boot 0.55s steps(1) both;
+	transition: transform 0.3s ease, background 0.3s ease;
+}
+
+@media (hover: hover) {
+	.card:hover .icon {
+		transform: scale(1.08);
+		background: rgb(var(--glow) / 0.22);
+	}
+}
+
+.title {
+	min-width: 0;
+	margin: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-family: var(--cy-display);
+	font-stretch: 112%;
+	font-weight: 760;
+	font-size: 0.9375rem;
+	line-height: 1.15;
+	letter-spacing: 0.01em;
+	text-transform: uppercase;
+	color: var(--cy-ink);
+}
+
+.cardSpot {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	opacity: 0;
+	background: radial-gradient(
+		14rem circle at var(--spot-x, 50%) var(--spot-y, 50%),
+		rgb(var(--glow) / 0.14),
+		transparent 70%
+	);
+	transition: opacity 0.25s ease;
+}
+
+@media (hover: hover) {
+	.card:hover .cardSpot {
+		opacity: 1;
+	}
+}
+
+/* Power-on: the icon briefly flickers on like a neon tube (like ModuleCard) */
+@keyframes dash-glyph-boot {
+	0% {
+		opacity: 0.2;
+	}
+	15% {
+		opacity: 1;
+	}
+	25% {
+		opacity: 0.35;
+	}
+	40% {
+		opacity: 1;
+	}
+	55% {
+		opacity: 0.6;
+	}
+	70%,
+	100% {
+		opacity: 1;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.card,
+	.card:hover,
+	.card:active,
+	.icon {
+		transition: none;
+		transform: none;
+	}
+	.icon {
+		animation: none;
+	}
+	.cardBody::after {
+		display: none;
+	}
+}

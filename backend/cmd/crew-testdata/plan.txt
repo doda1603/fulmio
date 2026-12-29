@@ -1,0 +1,208 @@
+# Servers and channels of the test data. See world.go for how this is read.
+#
+#   ## Name | people | role of the own account: owner, mod, member or - | invited, if it is invited
+#   channel | topic | conversations | how much is written | kind | what {x} stands for
+#
+# kind: empty is open, voice is an open voice channel, private has the own
+# account in it, closed is private without it.
+
+## Familie & Freunde | 16 | owner
+allgemein | Alles, was sonst nirgends hingehört | chat | 22
+ausflüge | Wohin am Wochenende? | wandern,plan,chat | 9
+kochen | Was gibt es heute? | kochen | 8
+filmabend | Einmal im Monat, immer mit Diskussion über die Snacks | chat,plan | 5
+flohmarkt | Verkaufen, verschenken, suchen | flohmarkt | 3
+urlaub-2027 | Zwei Wochen, ein Haus, viel zu viele Meinungen | plan | 6
+geschenke | Nicht weitersagen! | plan,chat | 3 | private
+wohnzimmer | Kommt einfach rein | chat | 1 | voice
+
+## Wanderfreunde Südbaden | 58 | mod
+allgemein | Herzlich willkommen! Touren stehen in touren-planung | chat,wandern | 30
+touren-planung | Wer geht wann wohin? Bitte mit Länge und Höhenmetern | wandern,plan | 34
+tourenberichte | Wie war es? | wandern | 20
+ausrüstung | Schuhe, Stöcke, Rucksäcke | wandern,flohmarkt | 12
+wege-und-hütten | Sperrungen, Öffnungszeiten, Zustand | wandern | 14
+mitfahren | Fahrgemeinschaften | wandern | 8
+neulinge | Stell dich kurz vor | vorstellung | 5
+mehrtagestour | Fünf Tage im Sommer, die Hütten sind gebucht | plan,wandern | 7 | private
+orga | Nur für die Moderation | plan,regeln | 4 | private
+stammtisch | Donnerstags ab 20 Uhr | chat | 1 | voice
+
+## Feierabend-Zocker | 86 | member
+allgemein | Hier wird mehr geredet als gespielt | chat,gaming | 46
+regeln | Bitte einmal lesen | regeln | 1
+vorstellung | Wer bist du und was spielst du? | vorstellung | 6
+mitspieler-gesucht | Spiel, Uhrzeit, wie viele noch fehlen | gaming | 40
+koop | Gemeinsam gegen den Rechner | gaming | 18
+aufbauspiele | Nur noch eine Runde | gaming | 12
+rennspiele | | gaming | 7
+retro | Alles vor 2005 | gaming | 5
+minecraft | Unser Server läuft rund um die Uhr | gaming | 24
+brettspiele | Jeden zweiten Freitag am Tisch | gaming,plan | 9
+hardware | Aufrüsten, reparieren, staunen | gaming,technik | 15 | | den Treiber,die Lüftersteuerung,das BIOS,die SSD
+angebote | Nur echte Schnäppchen | flohmarkt | 6
+turniere | Anmeldung und Ergebnisse | gaming,plan | 10
+off-topic | | chat | 21
+team-blau | Taktik. Pssst. | gaming,plan | 6 | private
+team-rot | Taktik. Pssst. | gaming,plan | 6 | closed
+moderation | | regeln,plan | 3 | closed
+lobby | | gaming | 1 | voice
+runde-1 | | gaming | 1 | voice
+runde-2 | | gaming | 1 | voice
+nur-zuhören | Hier wird nicht geredet | chat | 1 | voice
+
+## Nerds & Netze | 149 | member
+allgemein | Der große Raum. Technik gehört in die Kanäle darunter | chat,chat,arbeit | 100
+ankündigungen | Neues aus der Moderation | regeln | 1
+vorstellung | Zwei Sätze reichen | vorstellung | 9
+hilfe-für-anfänger | Es gibt keine dummen Fragen | technik | 44 | | die Shell,Git,die Installation,Umgebungsvariablen,den Debugger,Pfade
+hilfe | Bitte mit Fehlermeldung und Version | technik | 36 | | den Proxy,Zertifikate,Threads,die Migration,den Cache,Zeitzonen
+go | | technik | 22 | | Go,Goroutinen,den Race-Detector,Generics,sqlx
+python | | technik | 24 | | Python,Pandas,venv,asyncio,FastAPI
+javascript | | technik | 16 | | JavaScript,Promises,Module,npm
+typescript | | technik | 18 | | TypeScript,Generics,die tsconfig,Typinferenz
+react | | technik | 20 | | React,den Compiler,useEffect,Suspense
+svelte | | technik | 5 | | Svelte,Runes
+rust | | technik | 15 | | Rust,den Borrow Checker,Lifetimes,Cargo
+java | | technik | 9 | | Java,Spring,Gradle,die JVM
+csharp | | technik | 7 | | C#,.NET,LINQ
+php | Doch, das nutzen noch Leute | technik | 5 | | PHP,Composer,Laravel
+datenbanken | Erst messen, dann den Index anlegen | technik | 17 | | MariaDB,Postgres,SQLite,Transaktionen,Indizes
+docker | | technik | 14 | | Docker,Compose,mehrstufige Builds,Volumes
+kubernetes | Braucht ihr das wirklich? | technik | 8 | | Kubernetes,Helm,Ingress
+linux | | technik | 19 | | Linux,systemd,Bash,SSH
+macos | | technik | 8 | | macOS,Homebrew,Xcode
+windows | | technik | 6 | | Windows,PowerShell,WSL
+netzwerk | | technik | 11 | | VLANs,IPv6,WireGuard,DNS
+heimserver | Der Stromzähler dreht sich | technik,flohmarkt | 16 | | den Heimserver,das NAS,Proxmox,ZFS
+smarthome | | technik | 13 | | Home Assistant,Zigbee,MQTT,die Heizungssteuerung
+raspberry-pi | | technik | 7 | | den Raspberry Pi,GPIO,die SD-Karte
+3d-druck | | technik,flohmarkt | 9 | | den Slicer,PETG,das Druckbett
+elektronik | | technik | 6 | | den ESP32,I2C,das Netzteil
+sicherheit | | technik | 10 | | Passkeys,TLS,Schlüsselverwaltung,Logins
+datenschutz | | technik | 6 | | Einwilligungen,Löschfristen,Auftragsverarbeitung
+cloud | | technik | 8 | | Objektspeicher,Terraform,die Kostenübersicht
+ci-und-deployment | Freitags wird nicht ausgeliefert | technik | 9 | | die Pipeline,das Caching,den Rollback
+git | | technik | 8 | | Git,Rebase,Submodule,Hooks
+code-review | Freundlich zum Menschen, streng zum Code | technik | 11 | | den Parser,das Login,die Warteschlange,den Export
+gestaltung | | technik | 6 | | Farbkontraste,Abstände,Schriftgrößen
+barrierefreiheit | | technik | 5 | | Fokusreihenfolge,Vorlesetexte,ARIA
+apps | iOS, Android und alles dazwischen | technik | 8 | | SwiftUI,Push,Jetpack Compose,PWAs
+spieleentwicklung | | technik,gaming | 7 | | Godot,Shader,Kollisionen,Pathfinding
+ki | Bitte mit Quelle | technik | 20 | | Embeddings,lokale Modelle,Werkzeugaufrufe,Prompts
+mathe-und-algorithmen | | technik | 5 | | dynamische Programmierung,Graphen,Wahrscheinlichkeiten
+karriere | | arbeit | 12
+freiberufler | Rechnungen, Verträge, Kunden | arbeit | 8
+homeoffice | | arbeit | 9
+tastaturen | Ein teures Hobby | flohmarkt,chat | 6
+kaffee | Siebträger, Filter, Glaubensfragen | chat | 7
+off-topic | | chat | 38
+flohmarkt | | flohmarkt | 8
+podcasts-und-vorträge | | chat,buch | 5
+treffen-freiburg | Erster Dienstag im Monat | plan | 8
+treffen-köln | | plan | 5
+treffen-berlin | | plan | 6
+projekte-zeigen | Fertig muss es nicht sein | technik | 9 | | mein kleines Spiel,die Wetterkarte,meinen Kalender,den Feedreader
+hackathon | Ein Wochenende, zu wenig Schlaf | plan,technik | 5 | private | die Schnittstelle,das Hosting
+orga | | plan,regeln | 4 | closed
+moderation | | regeln,plan | 5 | closed
+werkstatt | Bildschirm teilen und gemeinsam suchen | technik | 1 | voice | den Fehler
+coworking | Still arbeiten, Mikrofon aus | chat | 1 | voice
+vorträge | Einmal im Monat | chat | 1 | voice
+
+## SV Rheintal Handball | 96 | mod
+allgemein | Aktuelles aus dem Verein | handball,chat | 32
+spieltag | Ergebnisse und Berichte | handball | 26
+training-herren | Dienstag und Donnerstag | handball | 14
+training-damen | Montag und Mittwoch | handball | 14
+jugend | | handball,kita | 12
+fahrdienst | Wer nimmt wen mit? | handball | 10
+helfer-und-kuchen | Ohne euch geht es nicht | handball,kochen | 9
+trikots | Größen bitte dazuschreiben | handball | 4
+fundsachen | | handball | 3
+sommerfest | | plan | 6
+schiedsrichter | | plan,handball | 3
+trainer | | plan,handball | 5 | private
+vorstand | | plan | 5 | closed
+kabine | | chat | 1 | voice
+
+## Kochclub Herdplatte | 27 | member
+allgemein | | kochen,chat | 16
+rezepte | Bitte mit Mengen | kochen | 12
+brot-und-sauerteig | Geduld ist eine Zutat | kochen | 8
+kochabende | Einmal im Monat bei jemandem zu Hause | plan,kochen | 7
+missgeschicke | Wir lachen mit dir | kochen | 5
+restaurants | | chat | 6
+küche | Freihändig, mit Teig an den Händen | kochen | 1 | voice
+
+## Elternrunde Sonnenblume | 34 | member
+allgemein | Alles rund um die Kita | kita,chat | 22
+fundsachen | Dinos, Mützen, einzelne Handschuhe | kita | 7
+krank-gemeldet | Bitte kurz Bescheid geben, wenn etwas umgeht | kita | 6
+feste-und-kuchen | | kita,plan | 7
+tauschbörse | Kleidung, Spielzeug, Bücher | flohmarkt | 6
+elternbeirat | | plan,kita | 5 | closed
+
+## Die Kellerasseln | 6 | member
+allgemein | Vier Leute, drei Akkorde | musik,chat | 18
+proben | Dienstags im Keller | musik,plan | 12
+texte-und-ideen | | musik | 5
+auftritte | | musik | 6
+proberaum | | musik | 1 | voice
+
+## Fotofreunde | 46 | member
+allgemein | | foto,chat | 16
+wochenthema | Jeden Montag ein neues | foto | 11
+technik | Kameras, Objektive, Speicherkarten | foto,flohmarkt | 9
+bearbeitung | Vorher, nachher, zu viel | foto | 7
+fototouren | | foto,plan | 8
+schwarzweiß | | foto | 4
+kritik-erwünscht | Ehrlich, aber freundlich | foto | 6
+auswahl-ausstellung | Zwanzig Bilder, acht Wände | plan,foto | 3 | private
+
+## Unser Haus | 5 | owner
+allgemein | Baubeginn war im März. Welches Jahr, sagen wir nicht | hausbau,chat | 18
+handwerker | Termine und Telefonnummern | hausbau | 12
+angebote-und-kosten | | hausbau | 7
+entscheidungen | Farben, Fliesen, Steckdosen | hausbau | 8
+baustelle | | hausbau | 1 | voice
+
+## Radtreff Dreisam | 31 | member
+allgemein | | rad,chat | 17
+ausfahrten | Strecke, Länge, Tempo | rad,plan | 14
+werkstatt | Schrauben und fluchen | rad | 9
+rekorde | | rad | 5
+tauschen-und-verkaufen | | flohmarkt | 4
+
+## Leseratten | 19 | -
+allgemein | Jeden Monat ein Buch | buch,chat | 10
+aktuelles-buch | Achtung, hier wird verraten | buch | 9
+vorschläge | | buch | 5
+lesekreis | | plan,buch | 3 | closed
+
+## Gartenverein Abendsonne | 41 | - | invited
+allgemein | | garten,chat | 14
+pflanzen-und-pflege | | garten | 11
+tausch | Setzlinge, Samen, Werkzeug | garten,flohmarkt | 7
+arbeitseinsätze | Zwei Stunden im Quartal, mit Kaffee | plan,garten | 6
+wasser-und-strom | | garten | 3
+vorstand | | plan | 4 | closed
+
+## Infotech Wintersemester | 63 | - | invited
+allgemein | | studium,chat | 21
+mathe | | studium | 13
+programmieren | | technik,studium | 12 | | Rekursion,Zeiger,die Abgabe,Matlab
+lerngruppen | | studium | 10
+klausuren | | studium | 8
+praktikum-und-jobs | | studium,arbeit | 5
+wohnen | Zimmer frei? Zimmer gesucht? | flohmarkt | 4
+feiern | | chat,plan | 6
+fachschaft | | plan | 4 | closed
+bibliothek | Gemeinsam still | studium | 1 | voice
+
+## Nachbarschaft Lindenstraße | 37 | -
+allgemein | | nachbarn,chat | 15
+leihen-und-tauschen | | nachbarn,flohmarkt | 8
+pakete | | nachbarn | 6
+hoffest | | plan,kochen | 5
+hausverwaltung | | plan,nachbarn | 4 | closed

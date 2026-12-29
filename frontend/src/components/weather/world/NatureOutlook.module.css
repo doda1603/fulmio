@@ -1,0 +1,34 @@
+.no {
+  display: flex;
+  height: 62svh;
+  min-height: 22rem;
+  align-items: flex-end;
+}
+
+.no-finale {
+  height: 84svh;
+}
+
+.no-caption {
+  max-width: 23rem;
+  padding: 0.875rem 1.125rem 1rem;
+  border-radius: 1.5rem;
+  background-color: rgb(var(--wx-deep-2) / 0.74);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2);
+}
+
+.no-title {
+  font-size: 1.375rem;
+  font-weight: 750;
+  font-stretch: 108%;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: #fff;
+}
+
+.no-text {
+  margin-top: 0.25rem;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  color: var(--color-gray-100);
+}

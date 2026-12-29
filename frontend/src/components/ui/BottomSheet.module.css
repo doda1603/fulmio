@@ -1,0 +1,28 @@
+.sheet-frame {
+	padding-bottom: var(--kb, 0px);
+}
+
+.sheet-panel {
+	max-height: min(92vh, calc(var(--vv-height, 100dvh) - max(0.75rem, env(safe-area-inset-top))));
+	/* The keyboard covers the home indicator, its inset is only needed without one. */
+	padding-bottom: max(0px, calc(env(safe-area-inset-bottom) - var(--kb, 0px)));
+}
+
+@media (min-width: 640px) {
+	.sheet-panel {
+		max-height: min(88vh, calc(var(--vv-height, 100dvh) - 2rem));
+		padding-bottom: 0;
+	}
+}
+
+/* A phone on its side leaves a good 100 px above the keyboard. They belong to the field,
+   title and buttons are back as soon as the keyboard is gone. */
+@media (max-height: 480px) {
+	.sheet-frame[data-keyboard] .sheet-panel {
+		max-height: calc(var(--vv-height, 100dvh) - max(0.5rem, env(safe-area-inset-top)));
+		padding-top: 0.75rem;
+	}
+	.sheet-frame[data-keyboard] .sheet-edge {
+		display: none;
+	}
+}

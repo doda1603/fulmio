@@ -1,0 +1,143 @@
+/**
+ * Extra repayment or invest? (not in the original) Both ways get the same money every month:
+ * - With extra repayment, installment and extra repayment go into the loan. Once it is paid off earlier, from then
+ *   on everything that still flows into the loan in the other way goes into the investment.
+ * - Without extra repayment, the installment goes into the loan and the extra repayment into the investment each year.
+ * Compared is the wealth after taxes at the end of the month in which the loan without extra repayment is
+ * paid off. By then nothing is left open in either way. The investment is the scenario's investment account,
+ * without one the savings account. Taxes: in the investment account on the gain when selling at the end (with
+ * partial exemption), on the savings account on the interest as it accrues; the tax allowance does not count, it is
+ * usually already used up by the rest of the capital.
+ */
+import { eur, monthLong, pctSatz, ymToIdx } from './format';
+import { kreditPlan, type KreditPlan } from './kredit';
+import type { Kredit, Szenario } from './model';
+
+type KreditDaten = Parameters<typeof kreditPlan>[0] & Pick<Kredit, 'sonder'>;
+
+export interface Anlage {
+	art: 'depot' | 'sparkonto';
+	/** Return per year in % */
+	rendite: number;
+	/** Tax rate and taxable share of the gain (0 to 1); null: without taxes */
+	steuer: { satz: number; pflicht: number } | null;
+}
+
+export interface SonderVergleich {
+	/** Month at whose end the comparison is made: loan paid off without extra repayment */
+	bis: number;
+	/** paid off with extra repayment */
+	endeMit: number;
+	/** that much less interest with extra repayment */
+	zinsenGespart: number;
+	/** Wealth at the end of `bis`, after taxes: with extra repayment or with the investment respectively */
+	mitSonder: number;
+	mitAnlage: number;
+	/** mitSonder − mitAnlage */
+	vorsprung: number;
+	/** Return per year in % from which the investment is ahead; null outside −10 to 30 % */
+	schwelle: number | null;
+	anlage: Anlage;
+}
+
+const monatsRendite = (pa: number) => Math.pow(1 + pa / 100, 1 / 12) - 1;
+
+/** What the loan gets in a month: installment, extra repayment, final payment */
+const gezahlt = (p: KreditPlan, mi: number) => {
+	const m = p.monate.get(mi);
+	return m ? m.rate + m.sonder + m.schluss : 0;
+};
+
+/** Investment month by month with the deposits `ein(mi)`, after taxes at the end */
+function anlegen(von: number, bis: number, ein: (mi: number) => number, a: Anlage, rendite = a.rendite): number {
+	const st = a.steuer;
+	// Savings account: interest is taxed as it accrues, in the investment account only the gain at sale
+	const r = monatsRendite(a.art === 'sparkonto' && st ? rendite * (1 - st.satz) : rendite);
+	let wert = 0,
+		eingezahlt = 0;
+	for (let mi = von; mi <= bis; mi++) {
+		wert = wert * (1 + r);
+		const x = ein(mi);
+		wert += x;
+		eingezahlt += x;
+	}
+	if (a.art === 'depot' && st && wert > eingezahlt) wert -= (wert - eingezahlt) * st.pflicht * st.satz;
+	return wert;
+}
+
+/** Comparison for a loan with extra repayment; null without extra repayment or if it is never paid off without it */
+export function sonderVergleich(k: KreditDaten, anlage: Anlage): SonderVergleich | null {
+	if (!(k.sonder > 0)) return null;
+	const mit = kreditPlan(k),
+		ohne = kreditPlan({ ...k, sonder: 0 });
+	if (ohne.ende === null || mit.ende === null || mit.ende >= ohne.ende) return null;
+	const start = mit.start,
+		bis = ohne.ende;
+	const sonderMonat = (mi: number) => (mi - start) % 12 === 0;
+	// What is spent every month: in the way without extra repayment, loan plus extra repayment into the investment
+	const aus = (mi: number) => gezahlt(ohne, mi) + (sonderMonat(mi) ? k.sonder : 0);
+	/** Wealth of both ways at the end, at this return */
+	const beide = (rendite: number) => {
+		const s = anlegen(start + 1, bis, (mi) => Math.max(0, aus(mi) - gezahlt(mit, mi)), anlage, rendite);
+		const d = anlegen(start + 1, bis, (mi) => (sonderMonat(mi) ? k.sonder : 0), anlage, rendite);
+		return { s, d };
+	};
+	const { s, d } = beide(anlage.rendite);
+	// Threshold: the higher the return, the better the investment, which works earlier and longer
+	const vorn = (r: number) => {
+		const x = beide(r);
+		return x.s - x.d;
+	};
+	let schwelle: number | null = null;
+	let lo = -10,
+		hi = 30;
+	if (vorn(lo) > 0 && vorn(hi) < 0) {
+		while (hi - lo > 0.005) {
+			const m = (lo + hi) / 2;
+			if (vorn(m) > 0) lo = m;
+			else hi = m;
+		}
+		schwelle = Math.round(((lo + hi) / 2) * 100) / 100;
+	}
+	return { bis, endeMit: mit.ende, zinsenGespart: ohne.zinsen - mit.zinsen, mitSonder: s, mitAnlage: d, vorsprung: s - d, schwelle, anlage };
+}
+
+/** The investment of a scenario: the investment account, otherwise the savings account; taxes if the scenario computes them */
+export function anlageAus(sz: Pick<Szenario, 'depot' | 'steuer' | 'grund'>): Anlage {
+	const st = sz.steuer ? { satz: sz.steuer.satz / 100, pflicht: sz.depot ? 1 - sz.steuer.teilfrei / 100 : 1 } : null;
+	return sz.depot ? { art: 'depot', rendite: +sz.depot.rendite || 0, steuer: st } : { art: 'sparkonto', rendite: +sz.grund.rendite || 0, steuer: st };
+}
+
+const anlageName = (a: Anlage) => (a.art === 'depot' ? 'das Depot' : 'das Sparkonto');
+const gross = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** The comparison as a paragraph for the loan panel (text without HTML) */
+export function sonderSatz(v: SonderVergleich, k: Pick<Kredit, 'zinsbindung' | 'anschlussZins'>): string {
+	const a = v.anlage,
+		name = anlageName(a);
+	const wohin = a.art === 'depot' ? 'ins Depot' : 'aufs Sparkonto';
+	const teile = [
+		`Sondertilgung oder ${name.replace('das ', '')}? Mit der Sondertilgung ist der Kredit im ${monthLong(v.endeMit)} getilgt statt im ${monthLong(v.bis)} und kostet ${eur(v.zinsenGespart)} weniger Zinsen.`,
+		`Im ${monthLong(v.bis)} habt ihr so ${eur(v.mitSonder)}. Geht das Geld stattdessen ${wohin} (${pctSatz(a.rendite)}${a.steuer ? ', nach Steuern' : ''}), sind es ${eur(v.mitAnlage)}.`,
+	];
+	if (Math.abs(v.vorsprung) < 1) teile.push('Beides kommt aufs Gleiche hinaus.');
+	else teile.push(v.vorsprung > 0 ? `Die Sondertilgung liegt ${eur(v.vorsprung)} vorn.` : `${gross(name)} liegt ${eur(-v.vorsprung)} vorn.`);
+	if (v.schwelle !== null) {
+		teile.push(
+			v.vorsprung >= 0
+				? `${gross(name)} müsste mehr als ${pctSatz(v.schwelle)} im Jahr bringen.`
+				: `Das gilt, solange es mehr als ${pctSatz(v.schwelle)} im Jahr bringt. Die Sondertilgung ist dafür sicher.`,
+		);
+	}
+	if (k.zinsbindung && k.anschlussZins === undefined && ymToIdx(k.zinsbindung) < v.bis) teile.push('Nach der Zinsbindung ist mit dem bisherigen Zins gerechnet.');
+	return teile.join(' ');
+}
+
+/** Short version for the hint on the loan row */
+export function sonderKurz(v: SonderVergleich): string {
+	const name = anlageName(v.anlage);
+	if (Math.abs(v.vorsprung) < 1) return `Sondertilgung und ${name.replace('das ', '')} kommen aufs Gleiche hinaus`;
+	return v.vorsprung > 0
+		? `Sondertilgung lohnt sich mehr als ${name}: ${eur(v.vorsprung)} bis ${monthLong(v.bis)}`
+		: `${gross(name)} lohnt sich mehr als die Sondertilgung: ${eur(-v.vorsprung)} bis ${monthLong(v.bis)}${v.schwelle !== null ? `, solange es über ${pctSatz(v.schwelle)} bringt` : ''}`;
+}

@@ -1,0 +1,203 @@
+import { authService } from '../authService';
+import { config } from '../config';
+import type { CrewFilter } from './filter';
+import type { Lockout, OwnReports, Reason, Subject } from './reports';
+import type { CrewDigest } from './digest';
+import { shownAs } from './files';
+import type { Media } from './media';
+import { readAll, upload } from './transfer';
+import type { AgentMode, ChannelKind, CrewChanges, CrewChannel, CrewFile, CrewHit, CrewImage, CrewJob, CrewMemory, CrewMessage, CrewPage, CrewPerson, CrewRoster, CrewSkill, CrewState, DirectAnswer, InviteInfo, Kept, NotifyLevel, OwnAgent, OwnAgents, Persona, ServerRole, ServerRoster, SkillText, StoredFiles } from './types';
+
+/** An answer of the server that is not the wanted one. `message` is a German sentence for the page. */
+export class CrewError extends Error {
+	constructor(
+		readonly status: number,
+		message: string
+	) {
+		super(message);
+	}
+}
+
+/** Worth trying again later: no connection, or the server is busy or waking up. */
+export function isTemporary(error: unknown): boolean {
+	return !(error instanceof CrewError) || error.status === 401 || error.status === 408 || error.status === 429 || error.status >= 500;
+}
+
+const OFFLINE = 'Keine Verbindung. Bitte später noch einmal.';
+
+export function problemOf(error: unknown): string {
+	return error instanceof CrewError && error.message ? error.message : OFFLINE;
+}
+
+async function request(path: string, init: RequestInit = {}): Promise<Response> {
+	const response = await fetch(`${config.apiBaseUrl}/crew${path}`, {
+		...init,
+		// Not getAuthHeaders(): its content type would break the upload of images
+		headers: { Authorization: `Bearer ${authService.getToken() ?? ''}`, ...init.headers }
+	});
+	if (response.ok) return response;
+	throw refusal(response.status, await response.json().catch(() => null));
+}
+
+function refusal(status: number, data: unknown): CrewError {
+	const error = (data as { error?: string } | null)?.error;
+	// The service worker answers 503 "offline" itself, English texts help nobody
+	return new CrewError(status, error && /[ .]/.test(error) && status !== 401 ? error : OFFLINE);
+}
+
+async function json<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
+	const response = await request(path, {
+		method,
+		...(body === undefined ? {} : { body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' } })
+	});
+	return (await response.json()) as T;
+}
+
+export interface Draft {
+	client_id: string;
+	body: string;
+	reply_to?: number;
+	images: string[];
+	files: string[];
+}
+
+export const crewApi = {
+	liveUrl: () => `${new URL(config.apiBaseUrl, location.href).href.replace(/^http/, 'ws')}/crew/live`,
+	state: () => json<CrewState>('/state'),
+	digest: () => json<CrewDigest>('/digest'),
+	page: (channel: string, at: { before?: number; after?: number; around?: number } = {}) => {
+		const query = new URLSearchParams(Object.entries(at).map(([key, id]) => [key, String(id)]));
+		return json<CrewPage>(`/channels/${channel}/messages?${query}`);
+	},
+	changes: (channel: string, since: number) => json<CrewChanges>(`/channels/${channel}/changes?since=${since}`),
+	roster: (channel: string) => json<CrewRoster>(`/channels/${channel}/members`),
+	send: async (channel: string, draft: Draft) => (await json<{ message: CrewMessage }>(`/channels/${channel}/messages`, 'POST', draft)).message,
+	edit: async (id: number, body: string) => (await json<{ message: CrewMessage }>(`/messages/${id}`, 'PUT', { body })).message,
+	remove: async (id: number) => (await json<{ message: CrewMessage }>(`/messages/${id}`, 'DELETE')).message,
+	react: async (id: number, key: string, on: boolean) => (await json<{ message: CrewMessage }>(`/messages/${id}/reactions`, 'PUT', { key, on })).message,
+	markRead: (channel: string, id: number) => json(`/channels/${channel}/read`, 'PUT', { id }),
+	setNotify: (channel: string, notify: NotifyLevel) => json(`/channels/${channel}/notify`, 'PUT', { notify }),
+	createServer: (name: string) => json<{ id: string; channel_id: string }>('/servers', 'POST', { name }),
+	renameServer: (server: string, name: string) => json(`/servers/${server}`, 'PUT', { name }),
+	deleteServer: (server: string) => json(`/servers/${server}`, 'DELETE'),
+	leaveServer: (server: string) => json(`/servers/${server}/leave`, 'POST'),
+	/** For all of its channels, also those that come later */
+	setServerNotify: (server: string, notify: NotifyLevel) => json(`/servers/${server}/notify`, 'PUT', { notify }),
+	/** The most voice, camera and screen may take, in all voice channels of a server or in one */
+	setServerMedia: (server: string, media: Media) => json(`/servers/${server}/media`, 'PUT', media),
+	setServerFilter: (server: string, strict: boolean) => json(`/servers/${server}/filter`, 'PUT', { strict }),
+	setFilter: (filter: CrewFilter) => json('/filter', 'PUT', filter),
+	/** The pictures of one channel, whatever the filter says */
+	showPictures: (channel: string, show: boolean) => json(`/channels/${channel}/pictures`, 'PUT', { show }),
+	setChannelMedia: (channel: string, media: Media) => json(`/channels/${channel}/media`, 'PUT', media),
+	serverRoster: (server: string) => json<ServerRoster>(`/servers/${server}/members`),
+	setRole: (server: string, user: string, role: ServerRole) => json(`/servers/${server}/members/${user}`, 'PUT', { role }),
+	removeFromServer: (server: string, user: string) => json(`/servers/${server}/members/${user}`, 'DELETE'),
+	/** Asks somebody by name. They are in once they have agreed. */
+	invite: (server: string, username: string) => json<{ username: string; fresh: boolean; member: boolean }>(`/servers/${server}/invitations`, 'POST', { username }),
+	uninvite: (server: string, user: string) => json(`/servers/${server}/invitations/${user}`, 'DELETE'),
+	answerInvitation: (server: string, accept: boolean) => json<{ channel_id: string }>(`/invitations/${server}`, 'POST', { accept }),
+	createInvite: (server: string) => json(`/servers/${server}/invite`, 'POST'),
+	revokeInvite: (server: string) => json(`/servers/${server}/invite`, 'DELETE'),
+	inviteInfo: (code: string) => json<InviteInfo>(`/invites/${encodeURIComponent(code)}`),
+	joinByInvite: (code: string) => json<{ channel_id: string }>(`/invites/${encodeURIComponent(code)}`, 'POST'),
+	create: async (server: string, kind: ChannelKind, name: string, topic: string, isPublic: boolean) =>
+		(await json<{ id: string }>('/channels', 'POST', { server_id: server, kind, name, topic, is_public: isPublic })).id,
+	/** People from the servers of this account, for a direct message */
+	people: async () => (await json<{ people: CrewPerson[] }>('/people')).people,
+	/** Opens the conversation. With somebody who does not know this account it takes a request with a few words. */
+	openDirect: (username: string, body = '') => json<DirectAnswer>('/direct', 'POST', { username, body }),
+	answerRequest: (id: string, accept: boolean) => json<{ id?: string }>(`/requests/${id}`, 'POST', { accept }),
+	withdrawRequest: (id: string) => json(`/requests/${id}`, 'DELETE'),
+	block: (user: string) => json(`/blocks/${user}`, 'PUT'),
+	unblock: (user: string) => json(`/blocks/${user}`, 'DELETE'),
+	/** Puts something in front of the operator */
+	report: (subject: Subject, reason: Reason, note: string) =>
+		json('/reports', 'POST', {
+			reason,
+			note,
+			...(subject.kind === 'message' ? { message_id: subject.message.id } : subject.kind === 'request' ? { request_id: subject.request.id } : { user_id: subject.person.id })
+		}),
+	reports: () => json<OwnReports>('/reports'),
+	seeReports: () => json('/reports/seen', 'POST'),
+	/** Why somebody has no Crew any more. The one question that is open without it. */
+	lockout: () => json<Lockout>('/lockout'),
+	closeDirect: (channel: string) => json(`/channels/${channel}/close`, 'POST'),
+	/** How devices find each other for a conversation */
+	/** What somebody said to an agent. Answers once it is written down. */
+	ask: async (channel: string, agent: string, wav: Blob) =>
+		(await (await request(`/channels/${channel}/voice/ask/${agent}`, { method: 'POST', body: wav, headers: { 'Content-Type': 'audio/wav' } })).json()) as { text: string; run: string; speaks: boolean },
+	/** A sentence an agent has just said */
+	clip: async (id: string) => (await request(`/voice/clips/${id}.mp3`)).arrayBuffer(),
+	ice: async () => (await json<{ servers: RTCIceServer[] }>('/voice/ice')).servers,
+	update: (channel: string, name: string, topic: string) => json(`/channels/${channel}`, 'PUT', { name, topic }),
+	setVisibility: (channel: string, isPublic: boolean, releaseHistory: boolean) =>
+		json(`/channels/${channel}/visibility`, 'PUT', { is_public: isPublic, release_history: releaseHistory }),
+	deleteChannel: (channel: string) => json(`/channels/${channel}`, 'DELETE'),
+	leave: (channel: string) => json(`/channels/${channel}/leave`, 'POST'),
+	/** Brings somebody from the server into a private channel */
+	addMember: (channel: string, user: string) => json<{ joined: boolean }>(`/channels/${channel}/members`, 'POST', { user_id: user }),
+	removeMember: (channel: string, user: string) => json(`/channels/${channel}/members/${user}`, 'DELETE'),
+	search: async (text: string, channel?: string) =>
+		(await json<{ hits: CrewHit[] }>(`/search?${new URLSearchParams({ q: text, ...(channel ? { channel } : {}) })}`)).hits,
+	upload: async (channel: string, image: Blob) => {
+		const form = new FormData();
+		form.append('photo', image, 'bild');
+		return (await (await request(`/channels/${channel}/photos/upload`, { method: 'POST', body: form })).json()) as CrewImage;
+	},
+	uploadFile: async (channel: string, file: Blob, name: string, onProgress: (part: number) => void, signal: AbortSignal) => {
+		const { status, data } = await upload(`${config.apiBaseUrl}/crew/channels/${channel}/files/upload`, authService.getToken() ?? '', file, name, onProgress, signal);
+		if (status !== 200) throw refusal(status, data);
+		return data as CrewFile;
+	},
+	/** `reported`: for the superadmin, who sees it because of a report. The same for images. */
+	file: async (file: CrewFile, reported: boolean, onProgress: (part: number) => void, signal: AbortSignal) =>
+		readAll(await request(`${reported ? '/admin' : ''}/files/${file.id}`, { signal }), file.size, shownAs(file).type, onProgress),
+	image: async (id: string, reported = false) => (await request(`${reported ? '/admin' : ''}/images/${id}.jpg`)).blob(),
+	/** What a shorter time would mean, before somebody chooses it */
+	kept: (channel: string) => json<Kept>(`/channels/${channel}/keep`),
+	setKeep: (channel: string, days: number) => json(`/channels/${channel}/keep`, 'PUT', { days }),
+	channelFiles: (channel: string, pictures: boolean, largest: boolean, skip: number) =>
+		json<StoredFiles>(`/channels/${channel}/files?pictures=${pictures ? 1 : 0}&largest=${largest ? 1 : 0}&skip=${skip}`),
+	/** Everything this account has uploaded, the largest first. `limit` is 0 without one. */
+	myFiles: (skip: number) => json<StoredFiles & { used: number; limit: number }>(`/storage?skip=${skip}`),
+	removeFile: (id: string) => json(`/attachments/${id}`, 'DELETE'),
+	putAgent: (channel: string, agent: string, setup: { mode: AgentMode; model_id: string; persona: Persona }) => json(`/channels/${channel}/agents/${agent}`, 'PUT', setup),
+	removeAgent: (channel: string, agent: string) => json(`/channels/${channel}/agents/${agent}`, 'DELETE'),
+	/** Sample answer with a persona that is not saved. Without a channel for the superadmin. */
+	tryPersona: async (agent: string, persona: Persona, channel?: string) =>
+		(await json<{ text: string }>(channel ? `/channels/${channel}/agents/${agent}/try` : `/admin/agents/${agent}/try`, 'POST', persona)).text,
+	/** Whether agents may work in a private channel on the account of the owner of the server */
+	allowOwnKey: (channel: string, allow: boolean) => json(`/channels/${channel}/own-key`, 'PUT', { allow }),
+	stop: (channel: string, run = '') => json(`/channels/${channel}/stop`, 'POST', { run }),
+	jobs: async (channel: string) => (await json<{ jobs: CrewJob[] }>(`/channels/${channel}/jobs`)).jobs,
+	saveJob: (channel: string, job: Pick<CrewJob, 'agent_id' | 'prompt' | 'days' | 'time' | 'date' | 'active'>, id?: string) =>
+		json(`/channels/${channel}/jobs${id ? `/${id}` : ''}`, id ? 'PUT' : 'POST', job),
+	deleteJob: (channel: string, id: string) => json(`/channels/${channel}/jobs/${id}`, 'DELETE'),
+	/** What the agents of a channel have kept. `release` lets them use something from the private time again. */
+	memory: (channel: string) => json<{ on: boolean; entries: CrewMemory[] }>(`/channels/${channel}/memory`),
+	saveMemory: (channel: string, text: string, id?: string, release = false) => json(`/channels/${channel}/memory${id ? `/${id}` : ''}`, id ? 'PUT' : 'POST', { text, release }),
+	deleteMemory: (channel: string, id: string) => json(`/channels/${channel}/memory/${id}`, 'DELETE'),
+	switchMemory: (channel: string, on: boolean) => json(`/channels/${channel}/memory`, 'PUT', { on }),
+	skills: (channel: string) => json<{ own: CrewSkill[]; shared: CrewSkill[] }>(`/channels/${channel}/skills`),
+	saveSkill: (channel: string, skill: SkillText, id?: string) => json(`/channels/${channel}/skills${id ? `/${id}` : ''}`, id ? 'PUT' : 'POST', skill),
+	acceptSkill: (channel: string, id: string) => json(`/channels/${channel}/skills/${id}/accept`, 'POST'),
+	deleteSkill: (channel: string, id: string) => json(`/channels/${channel}/skills/${id}`, 'DELETE'),
+	ownAgents: () => json<OwnAgents>('/agents'),
+	saveOwnAgent: (agent: OwnAgent) => json<{ id: string }>(`/agents${agent.id ? `/${agent.id}` : ''}`, agent.id ? 'PUT' : 'POST', agent),
+	deleteOwnAgent: (id: string) => json(`/agents/${id}`, 'DELETE'),
+	tryOwnAgent: async (id: string, persona: Persona) => (await json<{ text: string }>(`/agents/${id}/try`, 'POST', persona)).text,
+	/** A sentence in a voice */
+	hearVoice: async (id: string) => (await request(`/voices/${id}.mp3`)).blob(),
+	/** The same, paid by a server with an account of its own */
+	hearServerVoice: async (server: string, id: string) => (await request(`/servers/${server}/ai/voices/${id}.mp3`)).blob(),
+	uploadAvatar: async (image: Blob) => ((await (await request('/avatars', { method: 'POST', body: image, headers: { 'Content-Type': image.type } })).json()) as { id: string }).id,
+	avatar: async (id: string) => (await request(`/avatars/${id}.jpg`)).blob(),
+	/** For the superadmin, in channels they are a member of without running them */
+	adminRemove: async (id: number) => (await json<{ message: CrewMessage }>(`/admin/messages/${id}`, 'DELETE')).message
+};
+
+export type CrewApi = typeof crewApi;
+
+/** For the pages of settings (adminApi.ts, serverAi.ts) */
+export { json as crewJson };

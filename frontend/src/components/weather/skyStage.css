@@ -1,0 +1,258 @@
+/* The sky from SkyStage.tsx, all classes start with sky-. */
+
+.sky-stage {
+  pointer-events: none;
+}
+
+.sky-body {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* In the hero card every corner is taken: sun and moon appear there
+   only as a soft glow that moves across the day. Fixed dimensions, so the arc
+   does not grow when the details expand. */
+.sky-window {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  --x0: 10%;
+  --x1: 90%;
+  --peak: 1.5rem;
+  --base: 11rem;
+  --orb: 3.5rem;
+}
+
+.sky-window :is(.sky-sun, .sky-sun-rays, .sky-moon) {
+  display: none;
+}
+
+/* Sign-in: text is at the top left and bottom, sun and moon move at the top right. */
+.sky-panel {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  --x0: 55%;
+  --x1: 90%;
+  --peak: 3rem;
+  --base: 12rem;
+  --orb: 3.25rem;
+}
+
+.sky-layer,
+.sky-fade,
+.sky-horizon,
+.sky-rainbow {
+  position: absolute;
+  inset: 0;
+  transition: opacity 1s ease-out;
+}
+
+/* Evening and morning light: warm glow above the horizon */
+.sky-horizon {
+  background:
+    radial-gradient(ellipse 60% 16rem at 80% var(--base), rgb(255 170 90 / 0.45), rgb(255 120 80 / 0) 70%),
+    radial-gradient(ellipse 120% 14rem at 50% calc(100% - 10rem), rgb(255 140 100 / 0.3), rgb(255 120 80 / 0) 75%);
+}
+
+.sky-star {
+  position: absolute;
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: 0 0 4px rgb(255 255 255 / 0.8);
+  animation: sky-twinkle ease-in-out infinite alternate;
+}
+
+/* Shooting star: a short streak every few seconds */
+.sky-meteor {
+  position: absolute;
+  top: 14%;
+  left: 62%;
+  width: 90px;
+  height: 1.5px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0), #fff);
+  opacity: 0;
+  transform: rotate(152deg) translateX(0);
+  animation: sky-meteor 13s ease-in 4s infinite;
+}
+
+.sky-orb {
+  position: absolute;
+  left: calc(var(--x0) + (var(--x1) - var(--x0)) * var(--p));
+  top: calc(var(--base) - (var(--base) - var(--peak)) * var(--alt));
+  width: var(--orb);
+  height: var(--orb);
+  margin: calc(var(--orb) / -2) 0 0 calc(var(--orb) / -2);
+  transition:
+    opacity 1s ease-out,
+    left 0.5s ease-out,
+    top 0.5s ease-out;
+}
+
+.sky-sun,
+.sky-sun-bloom,
+.sky-sun-rays,
+.sky-moon,
+.sky-moon-bloom {
+  position: absolute;
+  border-radius: 9999px;
+}
+
+.sky-sun {
+  inset: 0;
+  /* --warm 0 = midday sun, 1 = low on the horizon */
+  background: radial-gradient(
+    circle at 42% 40%,
+    #fffdf2 0%,
+    color-mix(in srgb, #ffe9a3, #ffb057 calc(var(--warm) * 100%)) 62%,
+    color-mix(in srgb, #ffd66b, #ff8a3d calc(var(--warm) * 100%)) 100%
+  );
+  box-shadow:
+    0 0 24px 6px color-mix(in srgb, rgb(255 232 150 / 0.7), rgb(255 150 70 / 0.7) calc(var(--warm) * 100%)),
+    0 0 70px 24px color-mix(in srgb, rgb(255 214 120 / 0.35), rgb(255 120 60 / 0.4) calc(var(--warm) * 100%));
+}
+
+.sky-sun-bloom {
+  inset: -190%;
+  background: radial-gradient(
+    circle,
+    rgb(255 236 170 / 0.4) 0%,
+    rgb(255 200 110 / 0.16) 34%,
+    rgb(255 180 80 / 0) 66%
+  );
+  animation: sky-breathe 8s ease-in-out infinite;
+}
+
+/* Corona of rays, rotating slowly */
+.sky-sun-rays {
+  inset: -120%;
+  background: repeating-conic-gradient(rgb(255 240 190 / 0.2) 0deg 5deg, rgb(255 240 190 / 0) 5deg 22.5deg);
+  -webkit-mask-image: radial-gradient(circle, transparent 24%, #000 30%, transparent 68%);
+  mask-image: radial-gradient(circle, transparent 24%, #000 30%, transparent 68%);
+  animation: sky-spin 90s linear infinite;
+}
+
+.sky-moon {
+  inset: 8%;
+  width: 84%;
+  height: 84%;
+  filter: drop-shadow(0 0 10px rgb(214 224 255 / 0.55));
+}
+
+.sky-moon-bloom {
+  inset: -150%;
+  background: radial-gradient(
+    circle,
+    rgb(214 224 255 / 0.28) 0%,
+    rgb(186 200 255 / 0.1) 36%,
+    rgb(186 200 255 / 0) 64%
+  );
+}
+
+.sky-rainbow {
+  inset: auto -30% -55% auto;
+  width: 34rem;
+  height: 34rem;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    transparent 60%,
+    rgb(167 139 250 / 0.34) 62%,
+    rgb(96 165 250 / 0.34) 64%,
+    rgb(74 222 128 / 0.32) 66%,
+    rgb(250 204 21 / 0.32) 68%,
+    rgb(251 146 60 / 0.32) 70%,
+    rgb(248 113 113 / 0.3) 72%,
+    transparent 74%
+  );
+  transition-duration: 1.6s;
+}
+
+/* Cloud made of four soft balls; --cloud colors it per scene */
+.sky-cloud {
+  position: absolute;
+  aspect-ratio: 5 / 2;
+  --c: rgb(var(--cloud) / var(--alpha));
+  --t: rgb(var(--cloud) / 0);
+  background:
+    radial-gradient(closest-side, var(--c), var(--t)) 6% 78% / 46% 62% no-repeat,
+    radial-gradient(closest-side, var(--c), var(--t)) 36% 30% / 48% 92% no-repeat,
+    radial-gradient(closest-side, var(--c), var(--t)) 74% 62% / 48% 72% no-repeat,
+    radial-gradient(closest-side, var(--c), var(--t)) 50% 100% / 92% 46% no-repeat;
+  filter: blur(5px);
+  transform: scale(var(--scale));
+  animation: sky-drift ease-in-out infinite alternate;
+}
+
+@keyframes sky-twinkle {
+  from {
+    opacity: 0.2;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sky-meteor {
+  0% {
+    opacity: 0;
+    transform: rotate(152deg) translateX(0);
+  }
+  1% {
+    opacity: 1;
+  }
+  5% {
+    opacity: 0;
+    transform: rotate(152deg) translateX(260px);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(152deg) translateX(260px);
+  }
+}
+
+@keyframes sky-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes sky-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes sky-drift {
+  from {
+    transform: translateX(-7%) scale(var(--scale));
+  }
+  to {
+    transform: translateX(9%) scale(var(--scale));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sky-star,
+  .sky-sun-bloom,
+  .sky-sun-rays,
+  .sky-cloud {
+    animation: none;
+  }
+
+  .sky-meteor {
+    display: none;
+  }
+
+  .sky-orb {
+    transition: opacity 1s ease-out;
+  }
+}

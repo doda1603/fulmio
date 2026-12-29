@@ -1,0 +1,557 @@
+/** Crew: channels for people and AI agents. What the server sends (backend models/crew.go). */
+
+import type { CrewFilter } from './filter';
+import type { Media } from './media';
+
+export type NotifyLevel = 'all' | 'mentions' | 'none';
+
+/** In a voice channel people talk, next to its messages. A direct one belongs to two people. */
+export type ChannelKind = 'text' | 'voice' | 'direct';
+
+export interface CrewMe {
+	id: string;
+	username: string;
+	/** May read every channel, private ones included, but no direct messages of others */
+	superadmin: boolean;
+}
+
+/** One per server is the owner. Moderators invite people and run the channels they are in. */
+export type ServerRole = 'owner' | 'mod' | 'member';
+
+/** A circle of people with channels of its own */
+export interface CrewServer {
+	id: string;
+	name: string;
+	/** Of this account */
+	role: ServerRole;
+	/** For channels that come later */
+	notify: NotifyLevel;
+	member_count: number;
+	/** The most its voice channels allow, missing in copies from before */
+	media?: Media;
+	/** What the filter finds is not accepted here at all */
+	strict?: boolean;
+	/** Whose OpenRouter account its agents run on. Empty for what the superadmin offers, missing in copies from before. */
+	ai_owner?: string;
+}
+
+/** Waits for a yes or no of this account */
+export interface CrewInvitation {
+	server_id: string;
+	name: string;
+	by_name: string;
+	member_count: number;
+}
+
+/** A stranger wants to write. Becomes a conversation once this account agrees. */
+export interface CrewRequest {
+	id: string;
+	from_id: string;
+	from_name: string;
+	body: string;
+	created_at: string;
+}
+
+/** One of this account. The name is as it was typed, the server does not say whether anybody has it. */
+export interface SentRequest {
+	id: string;
+	to_name: string;
+	created_at: string;
+}
+
+/** `stranger`: say who you are first, `asked`: the request is on its way */
+export interface DirectAnswer {
+	id?: string;
+	stranger?: boolean;
+	asked?: boolean;
+}
+
+/** Where an invite link leads */
+export interface InviteInfo extends CrewInvitation {
+	/** Is in it already */
+	member: boolean;
+}
+
+export interface ServerMember {
+	user_id: string;
+	username: string;
+	role: ServerRole;
+}
+
+export interface ServerRoster {
+	members: ServerMember[];
+	/** Only for those who may invite: who has not answered yet, and the link, empty without one */
+	invited: CrewPerson[];
+	link: { code: string; expires_at: string | null };
+}
+
+export interface CrewChannel {
+	id: string;
+	/** Empty for a direct one */
+	server_id: string;
+	server_name: string;
+	kind: ChannelKind;
+	name: string;
+	topic: string;
+	/** Open: everybody on the server is in it */
+	is_public: boolean;
+	/** Earlier messages belong to the members of the time when it was private */
+	history_hidden: boolean;
+	/** This person has been there from the start and may release what was said before. Older servers do not say it. */
+	knows_past?: boolean;
+	/** Who has made it */
+	owner_id: string;
+	owner_name: string;
+	/** This account runs it: owner and moderators of the server, and who has made it */
+	manages: boolean;
+	member_count: number;
+	rev: number;
+	last_message_id: number;
+	last_message_at: string | null;
+	last_read_id: number;
+	notify: NotifyLevel;
+	unread: number;
+	mentions: number;
+	/** Only direct channels: the other person, whose name the channel then has. Missing if the account is gone. */
+	peer_id?: string;
+	/** Only direct channels: put away until the next message */
+	closed?: boolean;
+	/** Only direct channels: the two share no server */
+	stranger?: boolean;
+	/** This account wants to see the pictures here, whatever its filter says */
+	show_pictures?: boolean;
+	/** Days pictures and files stay, 0 for good. None of them goes before `keep_from`. */
+	keep_days?: number;
+	/** The agents would run on the account of the owner of the server, who does not read all of this private channel. `ask`: nobody has agreed yet. */
+	own_key?: 'ask' | 'yes';
+	keep_from?: string | null;
+	/** Only in voice channels: the most this one allows, next to its server */
+	media?: Media;
+}
+
+/** Somebody to write to */
+export interface CrewPerson {
+	user_id: string;
+	username: string;
+}
+
+export interface CrewMember {
+	user_id: string;
+	username: string;
+	/** On the server, empty between two people */
+	role: ServerRole | '';
+}
+
+/** Somebody in a voice channel. `id` belongs to the device, not to the account. */
+export interface VoicePerson {
+	id: string;
+	user_id: string;
+	username: string;
+	muted: boolean;
+	/** Sends its camera or its screen */
+	camera?: boolean;
+	screen?: boolean;
+}
+
+/** What two devices tell each other to connect. `tag` names the attempt, older ones no longer count. */
+export type VoiceSignal =
+	| { kind: 'offer' | 'answer'; tag: string; sdp: string }
+	| { kind: 'way'; tag: string; candidate: RTCIceCandidateInit }
+	| { kind: 'again' }
+	/** Whether this device looks at the pictures. Nobody has to send them for nothing. */
+	| { kind: 'watch'; on: boolean };
+
+export type VoiceEvent = { t: 'voice'; channel: string } & (
+	| { a: 'people'; people: VoicePerson[] }
+	| { a: 'joined'; people: VoicePerson[]; fresh?: boolean }
+	| { a: 'signal'; from: string; data: VoiceSignal }
+	| { a: 'refused'; problem: string }
+	/** The camera or the screen does not fit next to those of the others */
+	| { a: 'blocked'; what: 'camera' | 'screen'; problem: string }
+	| { a: 'replaced' }
+	/** `hung_up`: between two people, the other one has */
+	| { a: 'ended'; hung_up?: boolean }
+	/** A piece of what an agent says, `last` comes without one */
+	| { a: 'speech'; run: string; agent: string; clip?: string; last?: boolean; problem?: string }
+	/** An agent was interrupted, all of them without a run */
+	| { a: 'hush'; run: string }
+);
+
+/** `mention` answers when somebody calls it, `listen` reads along and speaks up by itself */
+export type AgentMode = 'mention' | 'listen';
+
+/** What everybody may know about an AI agent */
+export interface CrewAgent {
+	id: string;
+	name: string;
+	description: string;
+	model_id: string;
+	/** Answers in conversations, empty: the same */
+	voice_model_id: string;
+	internet: boolean;
+	persona_name: string;
+	persona_avatar: string;
+	/** Only the superadmin decides how it appears */
+	persona_locked: boolean;
+	/** Empty for those of the superadmin, they are for everybody */
+	owner_id: string;
+	owner_name?: string;
+	/** Only for those of a server with an OpenRouter account of its own, they work nowhere else */
+	server_id?: string;
+	/** Has a voice, otherwise it answers in writing in voice channels too */
+	speaks: boolean;
+}
+
+/** What is known about a model somebody can choose (models/crew_agents.go) */
+export interface ModelFacts {
+	id: string;
+	name: string;
+	/** Dollars per token */
+	prompt_price: number;
+	completion_price: number;
+	images: boolean;
+	/** Intelligence Index of Artificial Analysis, 0 if nobody has rated it, and the best one there is */
+	score: number;
+	top_score: number;
+	/** Milliseconds until Crew has the first sentence, 0 if not measured */
+	sentence_ms: number;
+	/** Day it is switched off, 2027-02-09 */
+	expires: string;
+	/** No longer in the catalog */
+	gone: boolean;
+}
+
+/** What makes an agent, whoever it belongs to */
+export interface AgentText {
+	name: string;
+	description: string;
+	role: string;
+	persona_text: string;
+	persona_name: string;
+	persona_avatar: string;
+}
+
+/** An agent somebody has made. Length and limits are up to the superadmin. */
+export interface OwnAgent extends AgentText {
+	id: string;
+	/** Empty: the one the superadmin has chosen for agents of users */
+	model_id: string;
+	/** Answers in conversations, empty: the same */
+	voice_model_id: string;
+	internet: boolean;
+	voice: string;
+	active: boolean;
+}
+
+export interface VoiceChoice {
+	id: string;
+	name: string;
+}
+
+export interface OwnAgents {
+	agents: OwnAgent[];
+	/** How many somebody may have */
+	most: number;
+	internet: boolean;
+	voices: VoiceChoice[];
+}
+
+/** Something the agents of a channel know from now on */
+export interface CrewMemory {
+	id: string;
+	text: string;
+	by_id: string;
+	by_name: string;
+	agent_name: string;
+	/** From the time when the channel was private, agents do not use it */
+	hidden: boolean;
+	created_at: string;
+	may_change: boolean;
+}
+
+export interface SkillText {
+	name: string;
+	/** When it helps */
+	note: string;
+	body: string;
+}
+
+export interface CrewSkill extends SkillText {
+	id: string;
+	/** By an agent, not in use before the owner of the channel agrees */
+	proposed: boolean;
+	by_name: string;
+	agent_name: string;
+	hidden: boolean;
+	updated_at: string;
+}
+
+/** Stands below a message of an agent */
+export interface CrewNote {
+	kind: 'remembered' | 'forgot' | 'skill' | 'proposed';
+	text: string;
+}
+
+export interface NoteCounts {
+	memories: number;
+	skills: number;
+	proposals: number;
+}
+
+/** An agent that belongs to a channel */
+export interface ChannelAgent {
+	agent_id: string;
+	mode: AgentMode;
+	/** Empty: the model of the agent */
+	model_id: string;
+	/** Only for the owner of the channel */
+	persona_text: string;
+	persona_name: string;
+	persona_avatar: string;
+	/** Messages a day it may write on its own here, and how many it wrote */
+	auto_limit: number;
+	auto_today: number;
+}
+
+export interface Persona {
+	text: string;
+	name: string;
+	avatar: string;
+}
+
+/** An agent at work */
+export interface AgentRun {
+	run: string;
+	agent: string;
+	label: string;
+	avatar: string;
+	state: 'waiting' | 'writing' | 'failed';
+	text: string;
+	problem?: string;
+}
+
+export interface CrewJob {
+	id: string;
+	agent_id: string;
+	prompt: string;
+	/** A bit per weekday, Monday first. 0: once, on `date` */
+	days: number;
+	time: string;
+	date: string;
+	active: boolean;
+	next_run: string | null;
+	last_run: string | null;
+	last_error: string;
+}
+
+export interface CrewSource {
+	url: string;
+	title: string;
+}
+
+export interface CrewRoster {
+	members: CrewMember[];
+	agents: ChannelAgent[];
+	active: AgentRun[];
+	notes: NoteCounts;
+}
+
+export interface CrewReaction {
+	key: string;
+	user_id: string;
+}
+
+/** Why an attachment is no longer there: the channel did not keep it any longer, or somebody has taken it out */
+export type GoneWhy = 'expired' | 'removed';
+
+export interface CrewImage {
+	id: string;
+	mime: string;
+	width: number;
+	height: number;
+	size: number;
+	gone?: GoneWhy;
+}
+
+export interface CrewReply {
+	id: number;
+	author_name: string;
+	body: string;
+	has_images: boolean;
+	has_files?: boolean;
+	/** The filter has found something in it */
+	veiled?: boolean;
+	/** Only here, for what somebody is about to answer: an agent has written it and will reply */
+	agent?: boolean;
+}
+
+export type SystemLine = 'joined' | 'left' | 'removed' | 'public' | 'private' | 'history' | 'moderated' | 'own_key' | 'no_key';
+/** Lines that go on with the name of an agent */
+export type AgentLine = 'agent_in' | 'agent_out';
+
+export interface CrewMessage {
+	id: number;
+	channel_id: string;
+	author_id: string;
+	/** Empty if the account does not exist any more */
+	author_name: string;
+	author_kind: 'user' | 'system' | 'agent';
+	/** Picture of an agent when it wrote this */
+	author_avatar?: string;
+	/** Web pages an agent has read for it */
+	sources?: CrewSource[];
+	/** What an agent has kept or used for it */
+	notes?: CrewNote[];
+	/** Said to an agent and written down by a model */
+	spoken?: boolean;
+	client_id: string;
+	body: string;
+	rev: number;
+	created_at: string;
+	edited_at: string | null;
+	deleted?: boolean;
+	reply?: CrewReply;
+	/** Answers something that is deleted or that this account may not read */
+	reply_gone?: boolean;
+	/** The filter has found something in it. Whether that hides it is up to the reader, see lib/crew/filter.ts. */
+	veiled?: boolean;
+	reactions: CrewReaction[];
+	images: CrewImage[];
+	files?: CrewFile[];
+}
+
+/** An attachment that is not shown as a picture */
+export interface CrewFile {
+	id: string;
+	name: string;
+	/** Either a PDF, the server has looked inside, or nothing in particular */
+	mime: string;
+	size: number;
+	gone?: GoneWhy;
+}
+
+/** An attachment in a list, away from its message */
+export interface StoredFile {
+	id: string;
+	channel_id: string;
+	message_id: number;
+	uploader_id: string;
+	uploader_name: string;
+	/** Empty for a picture */
+	name: string;
+	mime: string;
+	width: number;
+	height: number;
+	size: number;
+	created_at: string;
+	/** Not in a channel this account has left: it may only be deleted then */
+	readable: boolean;
+}
+
+export interface StoredFiles {
+	files: StoredFile[];
+	more: boolean;
+}
+
+export interface Amount {
+	count: number;
+	size: number;
+}
+
+/** What a channel has, and how much of it is older than so many days */
+export interface Kept extends Amount {
+	older: Record<string, Amount>;
+}
+
+export interface CrewPage {
+	messages: CrewMessage[];
+	rev: number;
+	more_before: boolean;
+	more_after: boolean;
+}
+
+export interface CrewChanges {
+	messages: CrewMessage[];
+	rev: number;
+	reset: boolean;
+}
+
+/** What everybody on a server with an account of its own may know */
+export interface ServerAiFacts {
+	/** What its agents work with unless they were given something else */
+	usual: ModelFacts | null;
+	/** What there is to choose from for a channel */
+	models: ModelFacts[];
+	/** Whether members may bring agents of their own along */
+	guests: boolean;
+}
+
+export interface CrewState {
+	me: CrewMe;
+	servers: CrewServer[];
+	invitations: CrewInvitation[];
+	requests: CrewRequest[];
+	sent_requests: SentRequest[];
+	/** People this account does not want to hear from */
+	blocked: CrewPerson[];
+	filter?: CrewFilter;
+	/** Agents may read what this account writes, see lib/aiConsent.ts */
+	ai_agreed?: boolean;
+	/** What this account has reported and what was done because of it, and how much of that it has not seen */
+	reports?: number;
+	report_news?: number;
+	/** For the superadmin: reports that wait for a decision */
+	open_reports?: number;
+	channels: CrewChannel[];
+	/** Whether the server can store images */
+	images: boolean;
+	agents: CrewAgent[];
+	/** Models owners of channels may choose from */
+	models: ModelFacts[];
+	/** What this account may spend on agents in a day, in dollars */
+	daily_usd?: number;
+	/** How many agents of their own somebody may have */
+	agents_per_user?: number;
+	/** Servers that have an OpenRouter account of their own, by their id */
+	server_ai?: Record<string, ServerAiFacts>;
+	/** Who talks where, per channel */
+	voice?: Record<string, VoicePerson[]>;
+}
+
+export interface CrewHit {
+	id: number;
+	channel_id: string;
+	author_name: string;
+	body: string;
+	/** Name of an attachment that was found */
+	file?: string;
+	created_at: string;
+	veiled?: boolean;
+}
+
+export type CrewEvent =
+	| { t: 'ready' }
+	| VoiceEvent
+	| { t: 'sync'; channel?: string; server?: string }
+	| { t: 'gone'; channel: string }
+	| { t: 'read'; channel: string; read_id: number }
+	| ({ t: 'agent'; channel: string; run: string; agent: string; label?: string; avatar?: string; at?: number; text?: string; problem?: string } & {
+			state: 'waiting' | 'writing' | 'done' | 'failed' | 'stopped';
+	  })
+	| { t: 'message'; channel: string; rev: number; message?: CrewMessage };
+
+/** Reactions on offer. The keys are what the server knows, see crewReactions in models/crew.go. */
+export const REACTIONS: Readonly<Record<string, { emoji: string; name: string }>> = {
+	thumb: { emoji: '👍', name: 'Daumen hoch' },
+	heart: { emoji: '❤️', name: 'Herz' },
+	laugh: { emoji: '😂', name: 'Lachen' },
+	party: { emoji: '🎉', name: 'Feiern' },
+	wow: { emoji: '😮', name: 'Staunen' },
+	sad: { emoji: '😢', name: 'Traurig' },
+	eyes: { emoji: '👀', name: 'Schaue ich mir an' },
+	check: { emoji: '✅', name: 'Erledigt' },
+	cross: { emoji: '❌', name: 'Nein' },
+	fire: { emoji: '🔥', name: 'Feuer' },
+	thanks: { emoji: '🙏', name: 'Danke' },
+	think: { emoji: '🤔', name: 'Nachdenklich' }
+};

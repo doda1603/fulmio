@@ -1,0 +1,513 @@
+/* The shopping list, for the components in this folder. Everything starts with sl- and stays inside .sl-root. */
+
+/* The module's look: ink on paper, a volt accent, one dark
+   instrument at the top. Ink and paper swap with the app theme. The components
+   read the variables directly, like `text-(--sl-ink)`, for all that is not a
+   surface below. The wrapper must stay free of isolate, transform and filter:
+   the sheets and the add bar are fixed inside it, see BottomSheet in CLAUDE.md. */
+.sl-root {
+	color-scheme: light;
+	--sl-ink: #101412;
+	--sl-ink-2: rgba(16, 20, 18, 0.8);
+	--sl-ink-3: rgba(16, 20, 18, 0.64);
+	--sl-ink-4: rgba(16, 20, 18, 0.44);
+	--sl-bg: #f3f4ef;
+	--sl-grid: rgba(16, 20, 18, 0.05);
+	--sl-glow: rgba(190, 240, 60, 0.3);
+	--sl-card: #fff;
+	--sl-card-shadow:
+		0 1px 2px rgba(16, 20, 18, 0.04),
+		0 14px 30px -24px rgba(16, 20, 18, 0.35);
+	--sl-line: rgba(16, 20, 18, 0.09);
+	--sl-line-2: rgba(16, 20, 18, 0.2);
+	--sl-fill: rgba(16, 20, 18, 0.05);
+	--sl-btn: #fff;
+	--sl-check: #2c7607;
+	--sl-check-ink: #fff;
+	--sl-flash: #eef9c6;
+	--sl-down: #c0173d;
+	--sl-down-soft: rgba(225, 40, 85, 0.11);
+	--sl-warn: #8a5300;
+	--sl-volt: #cdf545;
+	--sl-volt-ink: #161d00;
+	--sl-volt-shadow: 0 6px 16px -10px rgba(110, 150, 0, 0.9);
+	--sl-focus: #101412;
+	--sl-seg-on: #fff;
+	--sl-panel: linear-gradient(180deg, #fff 0%, #f6f7f2 100%);
+	--sl-toast: #101412;
+	--sl-toast-ink: #f2f6ec;
+
+	/* Bottom navigation of the app, and where the add bar rests: on the navigation,
+	   or on the keyboard once that is taller. */
+	--sl-nav: calc(4rem + env(safe-area-inset-bottom));
+	--sl-dock-bottom: max(var(--sl-nav), var(--kb, 0px));
+
+	background-color: var(--sl-bg);
+	/* Graph paper that fades out below the hero. The top layer paints the
+	   page colour back over the grid. */
+	background-image:
+		linear-gradient(180deg, transparent 0, var(--sl-bg) 520px),
+		radial-gradient(ellipse 90% 320px at 85% -60px, var(--sl-glow), transparent 70%),
+		repeating-linear-gradient(0deg, var(--sl-grid) 0 1px, transparent 1px 28px),
+		repeating-linear-gradient(90deg, var(--sl-grid) 0 1px, transparent 1px 28px);
+	background-repeat: no-repeat;
+}
+
+.dark .sl-root {
+	color-scheme: dark;
+	--sl-ink: #f2f6ec;
+	--sl-ink-2: rgba(242, 246, 236, 0.78);
+	--sl-ink-3: rgba(242, 246, 236, 0.6);
+	--sl-ink-4: rgba(242, 246, 236, 0.4);
+	--sl-bg: #080a09;
+	--sl-grid: rgba(242, 246, 236, 0.045);
+	--sl-glow: rgba(160, 210, 30, 0.22);
+	/* Solid: a row slides over the swipe colours and must cover them. */
+	--sl-card: #131613;
+	--sl-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+	--sl-line: rgba(242, 246, 236, 0.09);
+	--sl-line-2: rgba(242, 246, 236, 0.22);
+	--sl-fill: rgba(242, 246, 236, 0.07);
+	--sl-btn: #1a1e1a;
+	--sl-check: #cdf545;
+	--sl-check-ink: #161d00;
+	--sl-flash: #2b3417;
+	--sl-down: #ff6482;
+	--sl-down-soft: rgba(255, 100, 130, 0.15);
+	--sl-warn: #ffc452;
+	--sl-volt: #cdf545;
+	--sl-volt-ink: #161d00;
+	--sl-volt-shadow: 0 8px 22px -12px rgba(205, 245, 69, 0.7);
+	--sl-focus: #cdf545;
+	--sl-seg-on: rgba(242, 246, 236, 0.14);
+	--sl-panel: linear-gradient(180deg, #171b17 0%, #0d100e 100%);
+	--sl-toast: #f2f6ec;
+	--sl-toast-ink: #101412;
+}
+
+/* Room for the add bar below the last card. */
+.sl-main {
+	padding-bottom: calc(var(--sl-dock-h, 4.5rem) + 1.5rem);
+}
+
+/* The footer ends under the add bar; with the keyboard open the page needs that
+   much more to scroll, or the last rows could not come up above the keys. */
+.sl-footer {
+	padding-bottom: calc(var(--sl-dock-h, 4.5rem) + var(--kb, 0px));
+	background: var(--chrome-footer-bg);
+}
+
+.sl-dock {
+	position: fixed;
+	z-index: 30;
+	right: 0;
+	bottom: var(--sl-dock-bottom);
+	left: 0;
+	padding: 0.75rem max(0.75rem, env(safe-area-inset-right)) 0.625rem max(0.75rem, env(safe-area-inset-left));
+	background: linear-gradient(to top, var(--sl-bg) 68%, transparent);
+	transition: bottom 0.16s ease-out;
+}
+
+/* With the keyboard open the bar sits right on it. The app's bottom navigation
+   would otherwise stand between the two, as soon as the browser has pushed the
+   page all the way up. */
+.sl-root[data-keyboard] {
+	--sl-dock-bottom: var(--kb, 0px);
+}
+
+.sl-root[data-keyboard] [data-bottom-nav] {
+	display: none;
+}
+
+/* See liftDock: out of the way before the keyboard is there, without a
+   transition, the browser reads the position right away. */
+.sl-root.sl-lift:not([data-keyboard]) {
+	--sl-dock-bottom: var(--kb-expected, 46vh);
+}
+
+.sl-root.sl-lift .sl-dock {
+	transition: none;
+}
+
+.sl-toasts {
+	bottom: calc(var(--sl-dock-bottom) + var(--sl-dock-h, 4.5rem));
+}
+
+.sl-toasts-top {
+	top: calc(var(--vv-top, 0px) + var(--safe-top) + var(--call-bar, 0px) + 0.75rem);
+	bottom: auto;
+}
+
+@media (min-width: 768px) {
+	.sl-main {
+		padding-bottom: 4rem;
+	}
+
+	.sl-footer {
+		padding-bottom: 0;
+	}
+
+	.sl-dock {
+		position: static;
+		padding: 0;
+		background: none;
+	}
+
+	.sl-toasts {
+		bottom: max(1.5rem, calc(var(--kb, 0px) + 0.75rem));
+	}
+}
+
+/* Large figures and the title: Mona Sans, wide and heavy. Its tabular zero is
+   slashed, which reads as technical noise in a count, so plain figures. */
+.sl-root .sl-display {
+	font-family: 'Mona Sans', 'Outfit', ui-sans-serif, system-ui, sans-serif;
+	font-stretch: 116%;
+	font-weight: 760;
+	letter-spacing: -0.035em;
+	font-feature-settings: 'tnum' 0;
+}
+
+.sl-root .sl-card {
+	background: var(--sl-card);
+	border: 1px solid var(--sl-line);
+	box-shadow: var(--sl-card-shadow);
+}
+
+.sl-root .sl-rows > * + * {
+	border-top: 1px solid var(--sl-line);
+}
+
+/* Opaque, so it covers the swipe colours behind it. */
+.sl-root .sl-row-face {
+	background-color: var(--sl-card);
+}
+
+.sl-root .sl-row-done,
+.sl-root .sl-row-flash {
+	background-color: var(--sl-flash);
+}
+
+.sl-root .sl-check {
+	display: flex;
+	width: 1.5rem;
+	height: 1.5rem;
+	align-items: center;
+	justify-content: center;
+	border: 2px solid var(--sl-line-2);
+	border-radius: 999px;
+	color: transparent;
+	transition:
+		transform 0.2s,
+		background-color 0.2s,
+		border-color 0.2s;
+}
+
+.sl-root .sl-check-on {
+	border-color: var(--sl-check);
+	background: var(--sl-check);
+	color: var(--sl-check-ink);
+}
+
+.sl-root .sl-row-done .sl-check-on {
+	transform: scale(1.12);
+}
+
+.sl-root .sl-swipe-done {
+	background: var(--sl-check);
+	color: var(--sl-check-ink);
+}
+
+.sl-root .sl-swipe-delete {
+	background: #c0173d;
+	color: #fff;
+}
+
+.sl-root .sl-tag,
+.sl-root .sl-well,
+.sl-root .sl-seg {
+	background: var(--sl-fill);
+}
+
+.sl-root .sl-avatar {
+	background: var(--sl-ink);
+	color: var(--sl-bg);
+}
+
+.sl-root .sl-seg-on {
+	background: var(--sl-seg-on);
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+.sl-root .sl-btn {
+	background: var(--sl-btn);
+	border: 1px solid var(--sl-line);
+}
+
+.sl-root .sl-volt {
+	background: var(--sl-volt);
+	color: var(--sl-volt-ink);
+	box-shadow: var(--sl-volt-shadow);
+}
+
+.sl-root .sl-danger {
+	background: #c0173d;
+	color: #fff;
+}
+
+.sl-root .sl-menu {
+	background: var(--sl-panel);
+	border: 1px solid var(--sl-line);
+	box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.45);
+}
+
+.sl-root .sl-input {
+	background: var(--sl-fill);
+	border: 1.5px solid transparent;
+	transition: border-color 0.15s;
+}
+
+.sl-root .sl-input:focus {
+	border-color: var(--sl-ink);
+}
+
+/* The field of the add bar */
+.sl-root .sl-field {
+	background: var(--sl-card);
+	border: 1.5px solid var(--sl-line-2);
+	box-shadow: 0 10px 24px -16px rgba(16, 20, 18, 0.5);
+	transition: border-color 0.15s;
+}
+
+.sl-root .sl-field:focus-within {
+	border-color: var(--sl-ink);
+}
+
+.sl-root .sl-suggest {
+	background: var(--sl-btn);
+	border: 1px solid var(--sl-line-2);
+}
+
+.sl-root .sl-suggest-on {
+	border-color: var(--sl-ink);
+	box-shadow: 0 0 0 1px var(--sl-ink);
+}
+
+.sl-root .sl-option {
+	background: var(--sl-fill);
+	border: 1.5px solid transparent;
+	transition: border-color 0.15s;
+}
+
+.sl-root .sl-option-on {
+	border-color: var(--sl-ink);
+}
+
+.sl-root .sl-option:focus-within,
+.sl-root .sl-option:focus-visible {
+	outline: 2px solid var(--sl-focus);
+	outline-offset: 2px;
+}
+
+.sl-root .sl-toast {
+	background: var(--sl-toast);
+	color: var(--sl-toast-ink);
+	box-shadow: 0 16px 32px -16px rgba(0, 0, 0, 0.6);
+}
+
+.sl-root .sl-toast-ok {
+	background: #2c7607;
+	color: #fff;
+}
+
+.sl-root .sl-toast-error {
+	background: #c0173d;
+	color: #fff;
+}
+
+.sl-root .sl-toast-action {
+	background: color-mix(in srgb, var(--sl-toast-ink) 14%, transparent);
+}
+
+/* The receipt is an instrument and stays dark in both themes. */
+.sl-root .sl-hero {
+	--sl-hero-volt: #c8f53a;
+	color: #fff;
+	background:
+		radial-gradient(ellipse 60% 220px at 12% -30px, rgba(200, 245, 58, 0.2), transparent 70%),
+		repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 24px),
+		repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 24px),
+		#0b0f0c;
+	border: 1px solid rgba(255, 255, 255, 0.09);
+	box-shadow: 0 30px 60px -36px rgba(8, 12, 6, 0.9);
+}
+
+.sl-root .sl-hero-tile {
+	background: rgba(255, 255, 255, 0.07);
+	border: 1px solid rgba(255, 255, 255, 0.1);
+	transition: background 0.15s;
+}
+
+.sl-root button.sl-hero-tile:hover {
+	background: rgba(255, 255, 255, 0.12);
+}
+
+.sl-root .sl-hero button:focus-visible {
+	outline: 2px solid #cdf545;
+	outline-offset: 2px;
+}
+
+/* One tick per item of this trip, lit once it is in the cart. */
+.sl-root .sl-tick {
+	height: 55%;
+	min-width: 2px;
+	max-width: 0.5rem;
+	flex: 1 1 0;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.18);
+	transition:
+		height 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+		background-color 0.3s;
+}
+
+.sl-root .sl-tick-on {
+	height: 100%;
+	background: var(--sl-hero-volt);
+	box-shadow: 0 0 8px -1px rgba(200, 245, 58, 0.7);
+}
+
+.sl-root .sl-live-dot {
+	width: 0.5rem;
+	height: 0.5rem;
+	flex-shrink: 0;
+	border-radius: 999px;
+}
+
+.sl-root .sl-live-live {
+	background: var(--sl-hero-volt);
+	animation: sl-ping 2s ease-out infinite;
+}
+
+.sl-root .sl-live-pending {
+	background: #ffc452;
+}
+
+.sl-root .sl-live-offline {
+	background: #ff6482;
+}
+
+@keyframes sl-ping {
+	0% {
+		box-shadow: 0 0 0 0 rgba(200, 245, 58, 0.55);
+	}
+	70%,
+	100% {
+		box-shadow: 0 0 0 0.5rem rgba(200, 245, 58, 0);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.sl-root .sl-live-live {
+		animation: none;
+	}
+
+	.sl-dock,
+	.sl-root .sl-tick {
+		transition: none;
+	}
+}
+
+/* ---------- Dialog ---------- */
+
+.sl-sheet-frame {
+	padding-bottom: var(--kb, 0px);
+}
+
+.sl-sheet {
+	max-height: calc(var(--vv-height, 100dvh) - max(0.75rem, env(safe-area-inset-top)));
+	/* The keyboard covers the home indicator, its inset is only needed without one. */
+	padding-bottom: max(0px, calc(env(safe-area-inset-bottom) - var(--kb, 0px)));
+	background: var(--sl-panel);
+	box-shadow: 0 -18px 50px -20px rgba(0, 0, 0, 0.5);
+}
+
+@media (min-width: 640px) {
+	.sl-sheet {
+		max-height: min(88vh, calc(var(--vv-height, 100dvh) - 2rem));
+		padding-bottom: 0;
+	}
+}
+
+/* ---------- Schalter ---------- */
+
+.sl-switch {
+	display: inline-flex;
+	width: 2.9rem;
+	height: 1.75rem;
+	flex-shrink: 0;
+	align-items: center;
+	border-radius: 999px;
+	padding: 0.1875rem;
+	background: var(--sl-line-2);
+	transition: background-color 0.15s;
+}
+
+.sl-switch span {
+	width: 1.375rem;
+	height: 1.375rem;
+	border-radius: 999px;
+	background: #fff;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+	transition: transform 0.15s;
+}
+
+.sl-switch-on {
+	background: var(--sl-check);
+}
+
+.sl-switch-on span {
+	transform: translateX(1.15rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.sl-switch,
+	.sl-switch span {
+		transition: none;
+	}
+}
+
+/* ---------- Statistik ---------- */
+
+/* Categorical series colors (reference palette, validated for stacked marks in both modes) */
+.sl-viz {
+	--series-1: #2a78d6;
+	--series-2: #eb6834;
+	--series-3: #1baf7a;
+	--series-4: #eda100;
+	--series-5: #e87ba4;
+	--series-6: #008300;
+	--series-7: #6250d6;
+	--series-8: #e34948;
+	--series-other: #9ca3af;
+}
+.dark .sl-viz {
+	--series-1: #3987e5;
+	--series-2: #d95926;
+	--series-3: #199e70;
+	--series-4: #c98500;
+	--series-5: #d55181;
+	--series-6: #008300;
+	--series-7: #9085e9;
+	--series-8: #e66767;
+	--series-other: #6b7280;
+}
+
+/* Push on this device (push/PushHere.tsx) */
+.sl-push {
+	--push-accent: var(--sl-volt);
+	--push-accent-ink: var(--sl-volt-ink);
+	--push-line: var(--sl-line-2);
+	--push-ok: var(--sl-check);
+	--push-bad: var(--sl-down);
+	color: var(--sl-ink);
+}

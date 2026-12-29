@@ -1,0 +1,23 @@
+# Database for trying Fulmio on your own computer. Name and password come from backend/cmd/.env:
+#
+#   docker compose --env-file backend/cmd/.env up -d --wait
+#
+# `docker compose --env-file backend/cmd/.env down` stops it, with `-v` the data is gone as well.
+services:
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_DATABASE: ${DB_NAME:?set DB_NAME in backend/cmd/.env}
+      MARIADB_USER: ${DB_USER:?set DB_USER in backend/cmd/.env}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in backend/cmd/.env}
+      MARIADB_RANDOM_ROOT_PASSWORD: "yes"
+    # Only reachable from this computer
+    ports: ["127.0.0.1:${DB_PORT:-3306}:3306"]
+    volumes: ["db:/var/lib/mysql"]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 2s
+      timeout: 5s
+      retries: 45
+volumes:
+  db:

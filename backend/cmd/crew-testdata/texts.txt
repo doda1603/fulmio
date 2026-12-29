@@ -1,0 +1,732 @@
+# Conversations for the test data of Crew. See talk.go for how this is read.
+#
+#   ## topic          a topic, "chat" is mixed into all of them
+#   word = a | b      what {word} can become, the same all through one conversation
+#   > 11-12           a conversation, here only from November to December
+#   >>                the same, but the second question gets the second answer: lines
+#                     with equally many texts all take the same one
+#   A: text | text    somebody says one of these. A to E are different people,
+#   *: text | text    a few others each say another one,
+#   B?: text          only every other time,
+#   B>A: text         as an answer to the last thing A has said.
+#   @A                names somebody, {2-9} is a number, \n a new line
+
+## chat
+tag = Freitag | Samstag | Sonntag | am Wochenende | Mittwoch | Donnerstag | morgen | übermorgen | nächsten Dienstag
+zeit = 17 Uhr | 18 Uhr | 18:30 | halb sieben | 19 Uhr | 19:30 | 20 Uhr | halb neun | gegen acht
+ausrede = muss arbeiten | bin bei meinen Eltern | hab schon was vor | liege flach | bin im Urlaub | die Kleine ist krank | Auto ist in der Werkstatt | hab Spätschicht
+serie = die neue Staffel | den Film von gestern | die Doku auf Arte | das Finale | die Folge mit dem Bootshaus | den Krimi am Sonntag
+stadt = Freiburg | Offenburg | Basel | Karlsruhe | Colmar | Lörrach | Emmendingen | Straßburg
+essen = Pizza | Ramen | Flammkuchen | Döner | Sushi | Burger | Curry | Maultaschen
+
+>
+A: Guten Morgen zusammen ☕ | Moin! | Morgen 👋 | Guten Morgen, wer ist auch schon wach?
+*: Morgen! | Moin moin | Guten Morgen ☀️ | Viel zu früh 😴 | Morgen, erst mal Kaffee | Moin, schon seit fünf wach | Guten Morgen in die Runde
+
+>
+A: Hat jemand {serie} gesehen? | Schaut hier noch jemand {serie}?
+B: Ja! Fand es richtig gut | Ja, war mir aber zu lang | Noch nicht, bitte nicht spoilern 🙈
+C: Hab nach 20 Minuten ausgemacht | Das Ende 😳 | Steht auf meiner Liste
+A: Ich fand vor allem den Anfang stark, danach wurde es zäh | Okay, ich sag nichts mehr 😄
+D?: Wo läuft das?
+A?: Mediathek, noch bis Ende des Monats
+
+>
+A: Kurze Frage: Ist bei euch auch das Internet so langsam heute? | Geht bei euch das Internet?
+B: Hier alles normal | Bei mir läuft es
+C: Jep, seit heute Mittag. Hotline sagt Störung in {stadt} | Ja, seit ungefähr einer Stunde
+A: Okay, dann liegt es wenigstens nicht an mir. Danke!
+C?: Geht wieder bei mir | Laut Störungskarte bis heute Abend
+
+>
+A: Wer kennt einen guten Laden für {essen} in {stadt}?
+B: Der kleine gegenüber vom Bahnhof ist super | Da gab es doch den am Marktplatz, gibts den noch?
+C: Der hat leider zugemacht | Unbedingt reservieren, am Wochenende keine Chance
+A: Danke, probiere ich {tag} aus!
+A?: Rückmeldung: war mega lecker 😋 | Update: hatte zu 😅 gab dann Brötchen
+
+>
+A: Ich hab gerade 40 Minuten nach meinem Schlüssel gesucht. Er steckte. Außen. | Heute versucht, mit der Bankkarte ins Büro zu kommen. Dreimal. | Hab eben "Tschüss, hab dich lieb" zum Chef gesagt. Am Telefon.
+*: 😂 | 😂😂😂 | Kenne ich | Tag gerettet, danke | Das könnte ich sein | 🙈 | Bitte mehr davon
+
+>
+A: Alles Gute zum Geburtstag @B 🎉 | @B Happy Birthday! 🎂 | Hoch soll sie leben, hoch soll er leben: @B hat Geburtstag! 🥳
+*: Alles Gute! 🎉 | Herzlichen Glückwunsch 🎂 | Alles Liebe und lass dich feiern! | Auch von mir alles Gute! | Happy Birthday 🥳 | Glückwunsch! Gibt es Kuchen?
+B: Danke euch allen! ❤️ | Ihr seid die Besten, danke! | Vielen Dank! Kuchen steht {tag} bereit 😄
+
+>
+A: Bin die nächsten {2-9} Tage nicht erreichbar, falls was ist bitte an @B wenden | Bin ab {tag} offline, @B weiß Bescheid
+B: Geht klar, schönen Urlaub! | Mach ich, erhol dich gut
+C?: Viel Spaß! 🌴
+
+>
+A: Kann mir jemand sagen, wie man hier eine Nachricht nur einmal stumm schaltet? | Wie stelle ich ein, dass nur Erwähnungen klingeln?
+B: Oben auf den Kanalnamen tippen, dort stehen die Benachrichtigungen | Im Kanal auf die Details, dann "Nur Erwähnungen"
+A: Gefunden, danke! | Ah, perfekt 👍
+
+>
+A: Bin gleich da | Bin in {2-9} Minuten da | Verspäte mich um {5-25} Minuten, sorry!
+B: Kein Stress | Alles gut 👍 | Ok
+
+>
+A: Danke nochmal für gestern, war ein schöner Abend | War richtig schön gestern!
+*: Fand ich auch! | Müssen wir bald wiederholen | ❤️ | Danke fürs Organisieren! | Mir tut heute alles weh 😅 | Beim nächsten Mal bin ich auch wieder dabei
+
+>
+A: Weiß jemand, ob die Bahn heute fährt? | Fährt die S-Bahn wieder?
+B: Laut App ja, mit Verspätung | Meine kam eben pünktlich, ich war selbst überrascht
+C?: Zwischen {stadt} und Hauptbahnhof ist Schienenersatz
+A: Dann nehme ich das Rad | Ok, plane mal eine halbe Stunde mehr ein
+
+>
+A: 😂
+B: Was? 😄 | ?
+A: Falscher Kanal, sorry | Nichts, hab nur gerade die Nachricht von letzter Woche wieder gefunden
+
+>
+A: Ich lese gerade alles nach, {30-240} Nachrichten 😅 kann mir wer kurz sagen, was ich verpasst habe? | Kurzfassung bitte, ich war {2-6} Tage weg 😄
+B: Nicht viel. Termin steht, Rest war Quatsch | {tag} {zeit}, mehr musst du nicht wissen
+C?: Und es gibt Kuchen
+A: Das reicht mir 😄 | Perfekt, danke
+
+>
+A: Hat noch jemand ein Ladekabel übrig? USB-C, mindestens zwei Meter | Hat jemand zufällig einen Beamer, den ich mir {tag} leihen könnte?
+B>A: Ja, kannst du haben. Bringe ich {tag} mit | Müsste ich im Keller haben, schaue nachher
+A: Du bist ein Schatz, danke | Super, danke dir!
+
+> 11-12
+A: Wer kommt {tag} mit auf den Weihnachtsmarkt? 🎄 | Weihnachtsmarkt {tag}, {zeit}, wer ist dabei?
+*: Ich! | Dabei, aber erst gegen {zeit} | Bin schon in {stadt} auf dem Markt 😄 | Kann leider nicht, {ausrede} | Nur wenn es Kartoffelpuffer gibt
+A: Treffpunkt beim großen Baum, wie jedes Jahr | Dann beim Stand mit den Feuerzangenbowlen
+
+> 12-12
+A: Frohe Weihnachten euch allen! 🎄 | Schöne Feiertage zusammen! ✨
+*: Frohe Weihnachten! | Euch auch! ❤️ | Schöne Feiertage und viel Essen 😄 | Danke, dir und deiner Familie auch! | 🎄🎄🎄 | Besinnliche Tage!
+
+> 1-1
+A: Frohes neues Jahr! 🎆 | Gutes Neues euch allen! 🥂
+*: Frohes Neues! | Auf ein gutes Jahr 🥂 | Euch auch alles Gute! | Bin noch nicht wach genug für das neue Jahr | Frohes neues Jahr, bleibt gesund!
+
+> 5-9
+A: Wer hat {tag} Lust auf Grillen? | {tag} Grillen bei mir? Platz ist genug
+*: Dabei! Bringe Salat mit | Klar 🔥 | Ich kann Brot machen | Schaffe es nicht, {ausrede} | Kommt drauf an, was der Himmel sagt
+A: Ab {zeit}, Grill und Kohle sind da. Jeder bringt mit, was er essen will
+B?: Kann ich noch jemanden mitbringen?
+A?: Klar, je mehr desto besser
+
+> 6-8
+A: {31-37} Grad. Ich schmelze. | Wie haltet ihr die Hitze aus?
+*: Rollläden runter und Ventilator an | Baggersee! | Eis. Viel Eis. | Im Büro haben wir Klimaanlage, ich gehe freiwillig hin 😅 | Keller ist gerade mein Lieblingszimmer
+
+## plan
+>
+A: Wann treffen wir uns das nächste Mal? Bei mir ginge {tag} | Sollen wir {tag} sagen? {zeit}?
+B: {tag} passt | Bei mir geht es
+C: Da kann ich leider nicht, {ausrede} | Lieber einen Tag später?
+D?: Mir ist es egal, ich richte mich nach euch
+A: Dann machen wir {tag}, {zeit}. Wer nicht kann, meldet sich bitte bis morgen | Gut, dann fest: {tag}, {zeit}
+
+>
+A: Kleine Umfrage: Freitag oder Samstag? 👍 für Freitag, ❤️ für Samstag | Umfrage zum Termin, bitte abstimmen: 👍 = {tag}, ❤️ = eine Woche später
+*: Beides ok | Lieber Samstag | Freitag wäre mir lieber | Abgestimmt | Kann an beiden nicht 😢
+A: Danke, das ist eindeutig. Ich trage es ein
+
+>
+A: **Treffen {tag}, {zeit}**\n- Begrüßung und Neues\n- Stand der Dinge\n- Aufgaben bis zum nächsten Mal\n- Verschiedenes\n\nFehlt was? Dann bitte hier drunter schreiben.
+B: Kannst du noch die Kasse aufnehmen? | Ich hätte noch einen Punkt: Wer macht die Schlüsselübergabe?
+A: Ist drauf | Ergänzt 👍
+C?: Ich komme etwas später, fangt ruhig an
+
+>
+A: Kurzes Protokoll von gestern:\n1. Termin steht, {tag} {zeit}\n2. @B kümmert sich um den Raum\n3. @C fragt wegen der Kosten nach\n4. Nächstes Treffen in {2-4} Wochen
+B: Raum ist schon reserviert ✅ | Mach ich bis Ende der Woche
+C: Hab angerufen, wir bekommen {10-120} € Rabatt | Rufe morgen an
+D?: Danke fürs Schreiben!
+
+>
+A: Wer könnte {tag} beim Aufbau helfen? Wir brauchen {3-6} Leute, ungefähr zwei Stunden
+*: Ich | Bin dabei | Kann ab {zeit} | Diesmal leider nicht | Bringe noch meinen Bruder mit | Trag mich ein
+A: Super, das reicht schon. Danke euch!
+
+>
+A: Wer hat eigentlich den Schlüssel? | Weiß jemand, wer zuletzt den Schlüssel hatte?
+B: Ich nicht | @C, hattest du den nicht letzte Woche?
+C: Ja, liegt bei mir im Flur. Bringe ich {tag} mit | Ups, ja. Sorry!
+A: 👍 | Puh, danke
+
+>
+A: Erinnerung: heute Abend, {zeit} ⏰ | Nicht vergessen: {tag}, {zeit}!
+*: 👍 | Bin da | Komme {5-20} Minuten später | Danke, hätte ich glatt vergessen | Schaffe es doch nicht, {ausrede}
+
+## vorstellung
+job = Tischlerin | Lehrer | in der Pflege | Elektriker | Studentin | Entwickler | in der Verwaltung | Köchin | Mechaniker | im Buchhandel | bei der Feuerwehr | Grafikerin
+>
+A: Hallo zusammen! Ich bin neu hier, komme aus {stadt} und bin beruflich {job}. Freue mich auf den Austausch! | Hi, bin über eine Freundin hergekommen. {28-61} Jahre alt, aus der Nähe von {stadt}. Lese erst mal mit 🙂 | Servus! Endlich habe ich es auch hierher geschafft. Ich bin {job} und mache das hier zum Ausgleich.
+*: Willkommen! 👋 | Hallo und herzlich willkommen | Schön, dass du da bist! | Hi! Aus {stadt} sind wir schon zu dritt | Willkommen an Bord 🎉 | Hey, frag einfach, wenn etwas unklar ist
+
+>>
+A: Neu dabei 👋 Wo fange ich am besten an? | Hallo! Gibt es hier so etwas wie Regeln?
+B: Hi! Am besten in allgemein, da ist am meisten los | Willkommen! Seid nett zueinander, das ist eigentlich die einzige Regel
+A: Danke für den Hinweis! | Das bekomme ich hin 😄
+
+>
+A: Hallo, ich bin {job} und habe vor {2-9} Monaten angefangen. Meine größte Baustelle: Ich will immer zu viel auf einmal.
+B: Willkommen im Club 😄 | Das legt sich. Oder auch nicht.
+C: Lieber eine Sache richtig, dann die nächste | Hast du schon ein Ziel?
+A: Erst mal dranbleiben. Danke euch!
+
+## wandern
+berg = Feldberg | Belchen | Schauinsland | Kandel | Blauen | Hornisgrinde | Herzogenhorn | Rohrhardsberg | Hohfelsen | Brend
+huette = Baldenweger Hütte | Zastler Hütte | St. Wilhelmer Hütte | Gfällmatte | Todtnauer Hütte | Thomashütte | Kälbelescheuer
+>>
+A: Wer hat {tag} Lust auf den {berg}? Ungefähr {10-24} km, {400-1200} Höhenmeter, Start {zeit}
+B: Bin dabei! 🥾 | Klingt super. Wo ist Treffpunkt?
+C: Wie schwer ist das? Meine Knie sind nicht mehr die jüngsten | Kann ich den Hund mitnehmen?
+A: Alles auf guten Wegen, nur das letzte Stück ist steil | Hund geht, an der Weide bitte anleinen. Treffpunkt ist der Wanderparkplatz
+D?: Ich komme mit dem Bus, bin dann {5-15} Minuten später
+A: Perfekt. Bitte genug zu trinken mitnehmen, die Quelle ist trocken
+
+>
+A: Zurück vom {berg}. {12-23} km, {500-1100} Höhenmeter, und oben waren wir ganz allein 😍 | {berg} heute Morgen: Nebel im Tal, oben Sonne. Besser geht es nicht.
+*: Neid! | Wie waren die Wege? | Schön! Beim nächsten Mal bin ich dabei | Wart ihr in der {huette}? | 😍 | Die Runde muss ich auch mal wieder machen
+A: Wege waren trocken, nur im Wald etwas rutschig. Einkehr in der {huette}, der Kuchen lohnt sich
+
+>
+A: Hat die {huette} gerade offen? | Weiß jemand, ob die {huette} montags zu hat?
+B: Letzte Woche war sie auf | Montag und Dienstag Ruhetag, soweit ich weiß
+C: Ruf lieber an, im Netz steht bei denen immer etwas Falsches
+A: Hab angerufen: offen bis {zeit}, Suppe gibt es bis 15 Uhr | Danke, dann nehme ich Vesper mit
+
+>>
+A: Welche Schuhe nehmt ihr für längere Touren? Meine lösen sich gerade auf | Suche neue Wanderstöcke, was habt ihr so?
+B: Knöchelhoch und eine Nummer größer, sonst leiden die Zehen bergab | Faltbare aus Alu. Carbon ist mir einmal gebrochen
+C: Geh unbedingt nachmittags kaufen, da sind die Füße dicker | Hauptsache Korkgriff, der Rest ist egal
+A: Gute Tipps, danke! | Werde {tag} mal in den Laden gehen
+D?: Sag Bescheid, was es geworden ist
+
+>
+A: Achtung, der Weg zwischen {berg} und {huette} ist gesperrt, Holzarbeiten bis Ende des Monats
+B: Danke für die Warnung! | Gibt es eine Umleitung?
+A: Ist ausgeschildert, dauert ungefähr {20-45} Minuten länger
+C?: Hab die Tour schon umgeplant
+
+>
+A: Packliste für die Mehrtagestour, bitte ergänzen:\n- Hüttenschlafsack\n- Stirnlampe\n- Regenjacke (nicht die gute, die dichte)\n- Blasenpflaster\n- Bargeld, die Hütten nehmen keine Karte
+B: Ohrstöpsel! Ganz wichtig, @C schnarcht 😄 | Wechselsocken. Und Ohrstöpsel, @C kommt schließlich mit
+C: Das ist eine Unterstellung | Stimmt leider
+D?: Wie schwer wird euer Rucksack?
+A?: Ziel sind 8 Kilo. Realistisch sind 11
+
+>>
+A: Kann mich jemand {tag} ab {stadt} mitnehmen? | Habe noch {2-3} Plätze frei ab {stadt}, Abfahrt {zeit}
+B: Ich nehme dich mit, schreib mir kurz | Nehme gern einen Platz!
+A: Super, danke! | Alles klar, bin pünktlich
+
+> 11-3
+A: Liegt am {berg} schon Schnee? ❄️ | Wie sieht es oben am {berg} aus?
+B: Gestern ungefähr {5-60} cm, Weg gespurt | Oben weiß, unten Matsch
+C: Grödel mitnehmen, die Nordseite ist vereist | Mit Schneeschuhen ein Traum
+A: Danke, dann packe ich die Schneeschuhe ein
+
+## rad
+runde = Kaiserstuhlrunde | Runde durchs Glottertal | Runde über den Thurner | Runde an der Dreisam | Runde bis nach Breisach | Runde ins Elsass
+>
+A: {tag} {runde}? Ungefähr {35-110} km, gemütlich | Ausfahrt {tag}: {runde}, Start {zeit}
+*: Dabei 🚴 | Wenn "gemütlich" diesmal gemütlich heißt | Bin raus, {ausrede} | Gerne! Mit Pause beim Bäcker? | Ich komme mit dem E-Rad, stört das?
+A: Schnitt um die {20-27}, Pause gibt es natürlich | Gemütlich, versprochen. E-Räder sind auch willkommen
+
+>
+A: Zweiter Platten in einer Woche. Was fahrt ihr für Reifen? | Mein Reifen hält nichts mehr aus. Empfehlungen?
+B: Seit ich schlauchlos fahre, nie wieder einen gehabt | Etwas breiter und weniger Druck
+C: Schau mal innen im Mantel, da steckt bestimmt noch ein Splitter
+A: @C Volltreffer, winziger Draht. Danke! | Teste ich, danke euch
+
+>>
+A: Meine Kette springt im kleinsten Gang. Einstellen oder austauschen? | Die Bremse quietscht so laut, dass sich Leute umdrehen 😅
+B: Wie viele Kilometer hat sie runter? | Beläge anschleifen und Scheibe entfetten
+A: Ungefähr {2000-7000} km | Hat geholfen, danke!
+C?: Dann ist sie fällig. Kassette gleich mit | Und nicht mehr mit den Fingern an die Scheibe 😄
+
+>
+A: Heute {40-140} km und {500-1800} Höhenmeter, Beine sind Pudding | Neuer Rekord hoch zum Schauinsland: {48-79} Minuten 💪
+*: Stark! 💪 | Respekt | Und morgen gleich nochmal? 😄 | Angeber 😂 | Wahnsinn | Wo war das genau?
+
+>
+A: Achtung, an der Brücke liegt Rollsplitt, @B hat es fast erwischt
+B: Kann ich bestätigen. Schön langsam da! | Knie ist blau, sonst alles gut
+C?: Gute Besserung!
+
+## gaming
+spiel = Minecraft | das Koop-Ding von letzter Woche | Rennspiel | Aufbauspiel | Strategiespiel | das neue Rollenspiel | Fußballspiel
+>
+A: Wer ist heute Abend online? {spiel} ab {zeit}? | Noch jemand für {spiel}? Uns fehlen {1-3}
+*: Ich! | bin in {10-30} min da | dabei 🎮 | heute nicht, {ausrede} | muss erst noch 40 GB runterladen 🙃 | lad mich ein
+A: Kanal ist offen, kommt einfach rein | Sitzen schon in der Lobby
+
+>
+A: gg | GG, das war knapp | Was war DAS denn für eine Runde 😂
+B: gg! | Ich hab nur geschrien
+C: nächstes Mal bitte nicht in die Lava springen | Revanche {tag}?
+B?: das war Absicht
+
+>
+A: Ist der Server down? | Komme nicht auf den Server, "Verbindung abgelaufen"
+B: Hat neu gestartet, eine Minute warten | Bei mir geht es
+A: Geht wieder, danke | ok lag an mir, falsche Version
+
+>>
+A: Welche Grafikkarte würdet ihr für {400-800} € nehmen? | Mein Rechner ist {5-9} Jahre alt. Aufrüsten oder neu?
+B: Kommt auf den Monitor an. Was hast du für eine Auflösung? | Was ist denn drin?
+A: 1440p mit {120-165} Hz | 16 GB RAM, SSD, Mittelklasse von damals
+C: Dann lieber etwas mehr Speicher, der wird zuerst knapp | Netzteil nicht vergessen, das wird gern unterschätzt
+D?: Gebraucht schauen lohnt sich gerade
+
+>
+A: Ich habe das Spiel nach {40-210} Stunden endlich durch | 100 % erreicht. Ich brauche ein neues Hobby.
+*: Respekt! | Und, lohnt es sich? | Glückwunsch 🎉 | Bin nach 5 Stunden raus | Welches Ende hast du bekommen? | Geh mal an die frische Luft 😄
+
+>
+A: **Turnier {tag}, {zeit}**\n- {4-16} Teams, zwei pro Team\n- Gespielt wird im K.-o.-System\n- Anmeldung hier mit Teamname\n\nWer kein Team hat, bekommt eins.
+*: Team Kartoffel ist dabei 🥔 | Ich suche noch jemanden! | Angemeldet: Die Zuspätkommer | Ohne Team, teilt mich zu | Titelverteidiger melden sich zum Dienst
+A: Ist notiert! Auslosung kommt {tag}
+
+>>
+A: Meine Base ist weg. Einfach weg. | Wer hat meine Truhe leergeräumt? 😤
+B: Creeper? | Äh. Ich hatte mir Holz geliehen
+C: 😂 | Regel Nummer eins: Zaun drum
+A: Ihr seid alle verdächtig | Wird neu gebaut. Größer.
+
+>
+A: Spieleabend {tag}, diesmal am Tisch. Wer bringt was mit?
+B: Ich hab was mit Zügen. Und bitte nicht wieder das, bei dem @C den Tisch umwirft | Etwas Kooperatives, sonst redet @C danach wieder zwei Wochen nicht mit uns
+C: Haha. Sehr witzig. | Das war EINMAL
+D?: Snacks übernehme ich
+
+## technik
+fehler = `connection refused` | `context deadline exceeded` | `permission denied` | `undefined is not a function` | `too many open files` | `exit code 137` | `segmentation fault`
+>
+A: Hat jemand Erfahrung mit {x}? Ich komme nicht weiter und bekomme immer {fehler} | Frage zu {x}: Lokal läuft alles, auf dem Server kommt {fehler}. Ideen?
+B: Was steht im Log davor? | Welche Version? | Klingt nach Rechten oder nach einem anderen Pfad
+A: Moment, ich schaue nach | Aktuelle Version, frisch eingerichtet
+C: Hatte ich auch. Bei mir war es die Reihenfolge beim Start | Starte es mal von Hand, dann siehst du die ganze Meldung
+A>C: Das war es! Danke, ich saß {2-6} Stunden davor | Bingo 🎉 danke dir
+
+>>
+A: Was haltet ihr von {x} für ein kleines Projekt? | Lohnt es sich noch, {x} zu lernen?
+B: Für klein völlig ausreichend, für groß auch | Kommt darauf an, was du schon kannst
+C: Ich bin nach {2-8} Jahren immer noch zufrieden | Bin letztes Jahr gewechselt und bereue nichts
+D?: Nimm, was dein Team kennt. Alles andere ist Religion
+A: Danke, dann bleibe ich dabei | Okay, ich probiere es am Wochenende einfach aus
+
+>
+A: Kleines Ergebnis von heute: {x} aufgeräumt, Laufzeit von {8-40} Sekunden auf {1-3} runter 🚀 | Nach {2-5} Tagen Suche: Es war ein fehlender Index. Ein. Index.
+*: Stark! | Wie hast du es gefunden? | 🚀 | Es ist immer der Index | Magst du kurz schreiben, was genau es war? | Klassiker 😅
+A: Erst gemessen, dann geraten. Vorher habe ich es immer andersherum gemacht
+
+>
+A: So habe ich es jetzt gelöst, falls jemand über das Gleiche stolpert:\n```\nfor i in 1 2 3; do\n  ./start.sh && break\n  sleep $((i * 2))\ndone\n```\nNicht schön, aber es hält.
+B: Solange ein Kommentar dransteht 😄 | Ist völlig legitim
+C: Ich würde noch eine Obergrenze einbauen | Speichere ich mir ab, danke!
+
+>>
+A: Code Review gefällig? Sind nur {40-900} Zeilen 😇 | Kann jemand kurz drüberschauen? Geht um {x}
+B: Schicke ich dir heute Abend | "Nur" 😂 mache ich
+A: Kein Stress, eilt nicht
+B?: Bin durch. Zwei Kleinigkeiten, sonst sehr sauber
+
+>
+A: Welche Quelle könnt ihr zu {x} empfehlen? Am liebsten auf Deutsch
+B: Die offizielle Doku ist inzwischen richtig gut | Es gibt einen langen Artikel dazu: https://de.wikipedia.org/wiki/Portal:Informatik
+C: Bauen, kaputt machen, nochmal bauen | Videos haben mir gar nicht geholfen, ein Buch schon
+A: Danke, beides notiert
+
+>
+A: Wer hat eigentlich entschieden, dass {x} so funktioniert? 😤 | Ich verstehe {x} nicht. Ich habe es noch nie verstanden. Ich tue nur so.
+*: Same | Niemand versteht das | Historisch gewachsen™ | Nach zehn Jahren kann ich sagen: es wird nicht besser | 😂 | Tief durchatmen
+
+>
+A: Es gibt ein Update für {x}, bitte vorher die Hinweise lesen. Da ändert sich eine Voreinstellung
+B: Danke, hätte ich blind eingespielt | Hab es drauf, läuft
+C?: Bei mir danach {fehler}
+A?: @C ja, genau das steht in den Hinweisen 😄
+
+>
+A: Wie macht ihr eigentlich eure Sicherungen?
+B: Zwei Kopien, eine davon nicht zu Hause | Jede Nacht, und einmal im Quartal spiele ich sie wirklich zurück
+C: Äh | Darüber möchte ich nicht sprechen
+D: Eine Sicherung, die nie zurückgespielt wurde, ist eine Hoffnung
+A: @C dann ist heute dein Tag 😄 | Den Satz hänge ich mir auf
+
+>
+A: Mal grundsätzlich zu {x}, weil die Frage hier alle paar Wochen kommt:\n\n**Wann es passt**\n- Du willst schnell etwas zeigen\n- Das Team ist klein\n- Der Betrieb darf langweilig sein\n\n**Wann eher nicht**\n- Es hängen viele andere Systeme daran\n- Du brauchst es offline\n- Niemand will es in zwei Jahren noch pflegen\n\nUnd wie immer: Erst messen, dann umbauen. Die meisten Probleme, die ich in den letzten Jahren gesehen habe, waren keine Frage der Technik, sondern fehlende Absprachen.
+B: Das gehört angeheftet | Danke, sehr gut zusammengefasst
+C: Punkt drei unterschreibe ich sofort | Würde noch ergänzen: Schreibt auf, warum ihr euch entschieden habt
+D?: Letzter Satz 💯
+
+## arbeit
+>>
+A: Wie lange sucht ihr schon? Ich schreibe jetzt seit {2-7} Monaten Bewerbungen | Hat jemand Tipps fürs Gespräch? Ist {tag} so weit
+B: Bei mir hat es ein halbes Jahr gedauert, dann kamen drei Zusagen in einer Woche | Eigene Fragen mitbringen. Macht mehr aus als jede Antwort
+C: Lebenslauf auf eine Seite, das hat bei mir alles geändert | Ruhig sagen, wenn du etwas nicht weißt
+A: Danke euch, das macht Mut | Ich berichte!
+A?: Zusage!! 🎉
+
+>
+A: Wie viele Tage seid ihr im Büro?
+*: Null | Einen, wegen der Kantine | Drei, Pflicht | Fünf und ich mag es | Zwei. Der Rest wäre auch per Mail gegangen | Kommt auf den Kaffee an
+
+>>
+A: Mein Rücken bringt mich um. Welchen Stuhl habt ihr? | Lohnt sich ein höhenverstellbarer Tisch?
+B: Gebraucht aus einer Büroauflösung, {80-260} € | Ja. Aber man muss ihn auch hochfahren 😅
+C: Mehr bewegen hilft mehr als jeder Stuhl | Beste Anschaffung seit Jahren
+A: Danke, ich schaue mich um
+
+>>
+A: Welchen Stundensatz nehmt ihr gerade so? | Kunde zahlt seit {30-90} Tagen nicht. Was macht ihr da?
+B: Lieber zu hoch anfangen, runter geht immer | Freundlich erinnern, dann schriftlich mit Frist
+C: Schreib vorher auf, was drin ist und was nicht | Beim nächsten Mal Anzahlung
+A: Hilft mir sehr, danke | Das mit der Frist mache ich heute noch
+
+## kochen
+gericht = Linseneintopf | Käsespätzle | Kürbissuppe | Risotto | Schupfnudeln | Pilzpfanne | Kartoffelgratin | Zwiebelkuchen | Ofengemüse | Gulasch
+>
+A: Was gibt es bei euch heute? Hier {gericht} | Heute {gericht}, und bei euch?
+*: Reste von gestern | {essen}, bestellt 😅 | Nudeln mit irgendwas | Klingt besser als mein Käsebrot | Gleich noch Platz am Tisch? | Suppe. Es ist immer Suppe.
+
+>
+A: Hat jemand ein gutes Rezept für {gericht}? | Wie macht ihr {gericht}? Meins wird immer zu flüssig
+B: So mache ich es:\n1. Zwiebeln langsam anbraten, wirklich langsam\n2. Alles andere dazu\n3. {25-90} Minuten in Ruhe lassen\n4. Am Ende ein Schuss Essig
+C: Der Essig ist der Trick! | Bei mir kommt noch Muskat dran
+A: Danke, wird {tag} ausprobiert | Hat geklappt, alle Teller leer! 🎉
+
+>
+A: {gericht} angebrannt. Rauchmelder funktioniert. | Ich habe Zucker und Salz verwechselt. Bei {gericht}. Für {4-9} Gäste.
+*: 😂 | Oh nein | Pizza ist auch schön | Einmal ist jeder dran | Haben sie es gegessen? | Das nennt man Fusion
+
+>>
+A: Mein Sauerteig macht gar nichts. Woran liegt es? | Brot Nummer {3-30}: endlich eine Kruste, die knackt 🥖
+B: Zu kalt? Stell ihn mal auf den Kühlschrank | Sieht nach Erfolg aus! Wie lange gehen lassen?
+A: Steht bei 19 Grad, das könnte es sein | {14-24} Stunden, im Kühlschrank
+C?: Geduld. Und mehr Geduld.
+
+>
+A: Welches Messer würdet ihr kaufen, wenn es nur eins sein darf?
+B: Ein vernünftiges Kochmesser, 20 cm, dazu ein Schleifstein | Egal welches, Hauptsache scharf
+C: Und bitte nie in die Spülmaschine | Hab meins seit {8-25} Jahren
+A: Überzeugt
+
+>
+A: Kochabend {tag}, {zeit}. Thema diesmal: {gericht} in allen Varianten. Wer macht mit?
+*: Ich mache Nachtisch | Dabei! | Bringe Wein | Kann nur bis neun | Vegetarisch bitte auch, dann ja | Ich spüle freiwillig (nicht)
+
+## garten
+pflanze = Tomaten | Zucchini | Himbeeren | Rosen | Paprika | Kürbis | Lavendel | Bohnen | Erdbeeren | Dahlien
+>>
+A: Meine {pflanze} bekommen gelbe Blätter. Was tun? | Irgendetwas frisst meine {pflanze} 😠
+B: Zu viel Wasser? | Schnecken. Es sind immer Schnecken
+C: Brennnesseljauche. Stinkt, hilft | Abends mit der Taschenlampe schauen, dann siehst du den Täter
+A: Danke! Ich probiere es | Täter gefunden: ein Reh. Ein ganzes Reh.
+
+>
+A: Hat jemand {pflanze} übrig? Tausche gegen {pflanze!} | Ich habe zu viele {pflanze}, wer mag welche? Stehen am Tor
+B: Hier! Hole ich {tag} ab | Nehme gern welche 🙋
+A: Super, einfach nehmen | Sind für dich zurückgelegt
+
+>>
+A: Wer hat die Schubkarre? | Der Rasenmäher springt nicht an. War jemand zuletzt dran?
+B: Steht bei Parzelle {3-48} | Vielleicht der Schalter am Griff, der klemmt gern
+A: Gefunden, danke | Das war es. Ich sage nichts.
+
+>
+A: Wasser wird {tag} abgestellt, bitte vorher Kannen füllen
+*: Danke für die Info | 👍 | Bis wann? | Geht klar | Bin nicht da, kann jemand bei mir gießen?
+A?: Bis ungefähr {zeit}
+
+> 3-6
+A: Erste {pflanze} sind draußen! 🌱 | Darf man schon {pflanze} pflanzen oder kommt noch Frost?
+*: Mutig | Ich warte immer die Eisheiligen ab | Bei mir auch 😍 | Vlies bereithalten! | Hier noch auf der Fensterbank
+
+## foto
+>
+A: Mit welchem Objektiv seid ihr meistens unterwegs? | Wenn ihr nur ein Objektiv mitnehmen dürftet?
+*: 35 mm, fast immer | Zoom, ich bin faul | 50 mm und ein bisschen laufen | Das Handy 🙈 | Immer das falsche
+
+>
+A: Thema der Woche: **{motiv}**. Bilder bis {tag}, danach stimmen wir ab | Neues Wochenthema: **{motiv}**
+*: Schönes Thema! | Uff, schwierig | Bin dabei | Darf es aus dem Archiv sein? | Habe sofort eine Idee
+A?: Archiv ist erlaubt, aber frisch zählt doppelt
+
+>>
+A: Fototour {tag}? Treffpunkt {zeit}, dann haben wir noch Licht | {tag} zum Sonnenaufgang auf den Schlossberg, wer steht mit auf?
+B: Bin dabei | Um die Uhrzeit? Respekt. Ohne mich 😴
+C: Stativ mitnehmen? | Ich bringe Tee mit
+A: Unbedingt | Beste Idee
+
+>
+A: Wie bearbeitet ihr {motiv}? Bei mir wird es immer zu bunt
+B: Weniger Sättigung, dafür an den Kontrast | Erst schwarz-weiß anschauen, dann Farbe
+C: Eine Nacht liegen lassen. Am nächsten Tag nimmst du die Hälfte wieder raus
+A>C: Das ist so wahr 😄 | Der beste Tipp seit langem
+
+>>
+A: Speicherkarte kaputt. Kommt man da noch dran? | Wie sortiert ihr eure Bilder? Ich habe {8-90}.000 in einem Ordner
+B: Nichts mehr draufschreiben und mit einem Rettungsprogramm lesen | Jahr, Monat, Ort. Mehr braucht es nicht
+A: {60-100} % gerettet, danke! | Okay, dann weiß ich, was ich {tag} mache
+
+motiv = Spiegelungen | Nebel | Hände | Treppen | Gegenlicht | Fenster | Rot | Bewegung | Leere Orte | Regen
+
+## hausbau
+gewerk = Elektriker | Fliesenleger | Estrichleger | Maler | Fensterbauer | Dachdecker | Heizungsbauer
+>
+A: Der {gewerk} kommt doch erst {tag} | {gewerk} hat abgesagt. Schon wieder.
+B: Nicht dein Ernst | Das ist jetzt das {3-5}. Mal
+A: Ersatztermin steht, {tag} {zeit}
+C?: Soll ich da sein? Hätte Zeit
+
+>>
+A: Angebot vom {gewerk} ist da: {2-19}.{100-900} € | Zweites Angebot vom {gewerk}, {8-25} % günstiger
+B: Ist die Anfahrt drin? | Was fehlt im günstigen?
+A: Frage ich nach | Entsorgung. Damit sind beide gleich teuer 😅
+B?: Dann nehmen wir den, der ans Telefon geht
+
+>>
+A: Welche Farbe für den Flur? Ich bin für etwas Warmes | Steckdosen im Wohnzimmer: Wie viele brauchen wir wirklich?
+B: Hell, der Flur hat kein Fenster | Mehr als du denkst. Nochmal zwei drauf
+C: Probefläche streichen und bei Abendlicht anschauen | Und eine da, wo der Weihnachtsbaum steht
+A: Gute Idee, mache ich {tag}
+
+>
+A: Stand heute:\n- Fenster sind drin ✅\n- Estrich trocknet, noch {8-20} Tage\n- Wasserzähler fehlt\n- Rechnung vom {gewerk} bitte noch prüfen
+B: Rechnung schaue ich heute Abend an | Es wird!! 😍
+A?: Danke dir
+
+## kita
+>>
+A: Weiß jemand, ob {tag} die Kita zu ist? | Ist {tag} Schließtag?
+B: Nein, erst die Woche drauf | Ja, Teamtag. Hängt an der Tür
+A: Puh, danke | Oh. Dann brauche ich einen Plan B
+C?: Im Kalender an der Tür steht alles | Du kannst sie gern zu uns bringen
+
+>
+A: Achtung, bei den Marienkäfern gehen Läuse um 🙈 | Magen-Darm bei den Füchsen, nur zur Info
+*: Oh nein | Danke fürs Bescheidsagen | Juckt es euch auch sofort? 😅 | Hier auch schon | Wir bleiben morgen zu Hause
+
+>>
+A: Wer hat eine blaue Trinkflasche mit Dino? Heute kam eine fremde mit | Vermisse eine rote Regenjacke, Größe {98-122}
+B: Die gehört zu uns! | Bei uns hängt eine, die niemandem gehört
+A: Bringe ich morgen mit | Das ist sie, danke! 🙏
+
+>
+A: Fürs Fest brauchen wir noch:\n- {3-6} Kuchen\n- jemanden für den Grill\n- Pavillon\n\nWer übernimmt was?
+*: Ich backe | Pavillon habe ich | Grill macht mein Mann | Zweiter Kuchen von mir, ohne Nüsse | Kann nur beim Abbau helfen
+A: Ihr seid super, alles verteilt
+
+>
+A: Elternabend {tag}, {zeit}. Wer nicht kann: Ich schreibe mit
+B: Danke dir! Kannst du nach den Schließtagen fragen? | Kannst du nach dem Essen fragen? Es gab {3-5} Mal Nudeln in einer Woche
+A: Steht auf der Liste
+C?: Und nach den Parkplätzen bitte 🙏
+
+## musik
+song = "Kellertreppe" | den neuen Song | "Letzte Bahn" | "Montag" | das Instrumental | das Cover
+>>
+A: Probe {tag}, {zeit}? Ich will nochmal an {song} | Ich habe {song} umgebaut, Refrain kommt jetzt früher
+B: Bin da | Mutig. Zeig her
+C: Zu schnell, da komme ich mit dem Bass nicht hinterher | Endlich! Das Intro war zu lang
+A: Dann {4-12} Schläge langsamer | Hört es euch {tag} an, danach reden wir
+
+>
+A: Wir haben einen Auftritt!! {tag} in {stadt}, {35-60} Minuten 🎸 | Der Laden in {stadt} hat zugesagt!
+*: WAS | 🎸🎸🎸 | Ich brauche neue Saiten | Setliste! | Und wer fährt? | Jetzt müssen wir wirklich proben
+
+>
+A: Setliste, Entwurf:\n1. Kellertreppe\n2. Montag\n3. Das Cover\n4. Letzte Bahn\n5. Zugabe, falls jemand klatscht
+B: "Falls" 😂 | Montag an den Schluss, der knallt am meisten
+C: Bin für die Reihenfolge von A bis Z so | Zwischen 2 und 3 muss ich umstimmen
+
+>>
+A: Mein Verstärker brummt | Snare ist durch, brauche ein neues Fell
+B: Anderes Kabel probiert? | Bringe eins mit, liegt noch bei mir
+A: War das Kabel. Es ist IMMER das Kabel | Retter! 🙏
+
+## buch
+buch = das mit dem Leuchtturm | den Krimi aus Island | den dicken Familienroman | die Kurzgeschichten | den Klassiker vom letzten Jahr | das Sachbuch über Wälder
+>
+A: Wie weit seid ihr mit {buch}? | Hat schon jemand {buch} fertig?
+B: Kapitel {3-28}, es zieht sich | Gestern Nacht durch. Ich bin noch ganz fertig
+C: Noch nicht angefangen 🙈 | Bitte nichts verraten!
+A: Dann treffen wir uns {tag} und reden bis zur Hälfte
+
+>
+A: Vorschläge fürs nächste Buch? Bei mir liegt {buch} ganz oben
+*: Etwas Kurzes bitte | Gern mal ein Sachbuch | Ich bin für {buch!} | Hauptsache keine 800 Seiten | Dafür! | Habe ich schon gelesen, mache trotzdem mit
+
+>
+A: Ich breche {buch} ab. Darf man das? | Unpopuläre Meinung: {buch} ist langweilig
+B: Man darf. Das Leben ist kurz | Endlich sagt es jemand
+C: Ab der Mitte wird es besser, wirklich | Widerspruch! Die Sprache allein lohnt sich
+A: Gut, noch {30-60} Seiten Chance
+
+## handball
+gegner = TV Mühlbach | HSG Rebland | SG Breitental | TuS Oberdorf | HC Neustadt | SG Waldau
+>
+A: Heimspiel {tag} gegen {gegner}, Anwurf {zeit}. Bitte zahlreich kommen! | Auswärts {tag} in der Halle von {gegner}, Abfahrt {zeit}
+*: Bin da 🤾 | Trommel ist eingepackt | Kann leider nicht, {ausrede} | Bringe Kuchen mit | Wer macht Kasse? | Nehme noch {2-4} mit
+
+>
+A: ENDSTAND: Rheintal {24-36} : {18-35} {gegner} | Halbzeit gegen {gegner}: {11-18} : {9-17}
+*: JAAA | Stark!! 💪 | Was für ein Krimi | Torwart des Tages, eindeutig | Oje | Kopf hoch, nächste Woche wieder | 🎉🎉
+
+>>
+A: Training {tag} fällt aus, Halle ist belegt | Training heute in der kleinen Halle, {zeit}
+B: Ok, danke | Schon wieder?
+C: Laufen wir stattdessen? | 👍
+A: Wer mag: {zeit} am Sportplatz, lockere Runde | Hallenschuhe nicht vergessen, der Boden ist frisch gemacht
+
+>
+A: Wer fährt {tag}? Brauchen noch {1-3} Autos
+B: Kann {3-4} mitnehmen | Fahre ab {stadt}
+C: Ich auch, aber nur hin
+A: Reicht! Treffpunkt Parkplatz an der Halle
+
+>
+A: Beim Kuchenverkauf fehlen uns noch Helfer: {zeit} bis Spielende
+*: Mache ich | Trag mich ein | Kann die zweite Schicht | Backen ja, verkaufen nein | Bin eh da
+A: Danke, Liste hängt am Brett
+
+>
+A: Die neuen Trikots sind da! Abholung {tag} vor dem Training
+*: Endlich! | Welche Größe hatte ich bestellt? 😅 | Kann jemand meins mitnehmen? | Sehen super aus | Komme {zeit} vorbei
+
+>>
+A: Trikot mit der {2-29} ist in der Kabine liegen geblieben | In der Halle liegt ein Schlüsselbund mit Flaschenöffner
+B: Meins! Danke | Der gehört bestimmt @C
+C?: Der Zeugwart dankt | Äh, ja 😅
+
+## studium
+fach = Mathe 2 | Signale und Systeme | Betriebssysteme | Datenbanken | Elektrotechnik | Statistik
+>
+A: Hat jemand die Lösung zu Aufgabe {2-7} in {fach}? | Versteht jemand Blatt {3-11} in {fach}?
+B: Bis zur Hälfte | Teil a ja, bei b steige ich aus
+C: Tipp: erst umformen, dann einsetzen. Dann fällt fast alles weg
+A>C: Aaah. Danke! | Oh Mann, so einfach 😅
+
+>
+A: Lerngruppe {fach}, {tag} {zeit} in der Bib? | Wer lernt {tag} mit für {fach}?
+*: Ich! | Dabei, brauche es dringend | Reservierst du einen Raum? | Online ginge bei mir | Kann erst ab {zeit}
+
+>>
+A: Ist {fach} heute ausgefallen? | In welchem Raum ist {fach}?
+B: Ja, stand in der Mail | {100-340}, Altbau
+A: Ich lese diese Mails nie 😅 | Danke, renne
+
+>
+A: Noten in {fach} sind da!! | Bestanden!!! 🎉
+*: Glückwunsch! | Ich traue mich nicht | 1,7 😳 | Beim zweiten Mal dann | Bestanden ist bestanden 🥳 | Wo stehen die?
+
+>>
+A: Wer hat sein Praktikum schon? Ich finde nichts | Themen für die Projektarbeit müssen bis {tag} rein
+B: Frag mal am Lehrstuhl, da gibt es oft etwas | Wir sind {2-3} und suchen noch jemanden
+A: Mache ich, danke | Nehmt ihr mich? 🙏
+
+## nachbarn
+>>
+A: Paket für Hausnummer {3-48} liegt bei mir | Hat jemand ein Paket für mich angenommen?
+B: Hole ich heute Abend, danke! | Ja, klingel einfach
+A: Bin bis {zeit} da | Super, danke
+
+>
+A: Wer hat eine lange Leiter, die ich mir {tag} leihen könnte? | Suche eine Stichsäge für {tag}
+B: Steht im Hof, nimm sie dir | Kannst du haben, klingel im zweiten Stock
+A: Danke! Bringe Kuchen mit zurück
+
+>
+A: Achtung, {tag} wird die Straße gesperrt, Autos bitte vorher umparken | Die Müllabfuhr kommt diese Woche einen Tag später
+*: Danke! | Gut zu wissen | Hätte ich glatt verpasst | Steht im Kalender
+
+>
+A: Grauer Kater sitzt seit gestern bei uns auf der Fensterbank. Gehört der jemandem? 🐈
+B: Das ist Moritz! Der tut nur so, als hätte er Hunger | Sieht aus wie der von Nummer {5-40}
+A: Er hat {2-4} Scheiben Schinken gegessen | Ist schon wieder weitergezogen
+B?: Das macht er überall 😂
+
+## flohmarkt
+ding = Kinderfahrrad 20 Zoll | Bücherregal, weiß | Kaffeemaschine | Fahrradträger | Schreibtischlampe | Skischuhe Größe 43 | Monitor 27 Zoll | Zelt für drei
+>
+A: Verkaufe: {ding}, {10-120} €, Abholung in {stadt} | Zu verschenken: {ding}. Muss bis {tag} weg
+B: Noch da? | Interesse! Kann ich {tag} vorbeikommen?
+A: Ja, passt | Ist reserviert, melde mich, falls es nicht klappt
+C?: Falls es nicht klappt, nehme ich es
+
+>
+A: Suche: {ding}. Hat jemand so etwas im Keller stehen?
+B: Leider nein | Müsste ich haben, mache nachher ein Foto
+A: Das wäre super! | Ok, trotzdem danke
+
+## regeln
+>
+A: **Ein paar Regeln für hier**\n1. Freundlich bleiben, auch wenn es hitzig wird\n2. Keine Werbung\n3. Nichts weitererzählen, was in privaten Kanälen steht\n4. Im Zweifel fragen\n\nDanke euch!
+*: 👍 | Gelesen | Sehr gut | Passt | Danke fürs Aufschreiben
+
+>
+A: Kurze Info: Wir haben ein paar Kanäle aufgeräumt. Wer etwas vermisst, bitte melden
+*: Danke! | Viel übersichtlicher | 👏 | Finde nichts mehr 😄 | Sehr gut, das war nötig
+
+>
+A: Ab heute gibt es zwei neue Leute in der Moderation: @B und @C 🎉
+*: 👏 | Willkommen im Amt 😄 | Glückwunsch zum unbezahlten Job | Gute Wahl! | Danke, dass ihr das macht
+
+## direkt
+>>
+A: Hey, hast du kurz Zeit? | Hi! Kann ich dich was fragen? | Na, alles gut bei dir?
+B: Klar, was gibts? | Ja, erzähl | Bin gerade unterwegs, schreib einfach
+A: Geht um {tag}. Kannst du mich mitnehmen? | Weißt du noch, wie das Restaurant in {stadt} hieß? | Ich würde @B gern überraschen... ach Mist, falscher Chat 😂
+B: Klar, bin {zeit} bei dir | Komme nicht drauf, schaue nachher nach | 😂😂 hab nichts gesehen
+A: Danke dir! | Kein Stress, danke | Bitte vergiss es sofort wieder 🙈
+
+>>
+A: Bist du gut angekommen? | Und, wie war es?
+B: Ja, gerade zur Tür rein | Gut! Müde, aber gut | Lange Geschichte, erzähle ich dir {tag}
+A: Schön ❤️ | Dann schlaf gut! | Ich bin gespannt 😄
+
+>>
+A: Hast du das gelesen? 😳 | Hast du gesehen, was in der Gruppe los ist?
+B: Ja... ich sage da lieber nichts | Nein, was denn? | Ich hab auf stumm gestellt 😅
+A: Besser so | Lies mal ab heute Mittag | Kluger Mensch
+
+>>
+A: Du schuldest mir noch {5-30} € 😄 | Ich hab dir das Geld für {essen} geschickt
+B: Stimmt! Überweise ich gleich | Danke, ist da
+A?: Keine Eile | 👍
+
+>>
+A: Kaffee {tag}? | {tag} Mittagessen?
+B: Gern! {zeit}? | Diese Woche schlecht, nächste? | Ja!! Hab dir viel zu erzählen
+A: Passt | Dann nächste, ich melde mich | {zeit}, wie immer?
+B?: 👍 | Freu mich!
+
+>
+A: Kannst du mir nochmal die Adresse schicken?
+B: Lindenstraße {2-88}, zweiter Stock. Klingel geht nicht, ruf an | Schicke ich dir gleich
+A: Danke, bis gleich! | 👍
+
+>
+A: Tut mir leid wegen gestern, ich war einfach müde
+B: Alles gut, wirklich | Ist schon vergessen ❤️ | Danke, dass du was sagst
+A: ❤️ | Danke dir
+
+>>
+A: Ich hab es bekommen!!! | Rate mal, wer {tag} frei hat
+B: Neiiin 🎉 Glückwunsch!! | Ich hoffe, du 😄
+A: Bin noch ganz aufgeregt | Also: Plan?
+B: Das feiern wir {tag} | Sauna. Oder Sofa. Oder beides
+
+>
+A: ok | 👍 | Alles klar | Ja | Mach ich | haha
+B?: 😄 | 👌
+
+>>
+A: Wie ist die Lage? | Bist du noch im Büro?
+B: Kopf raucht, sonst gut | Noch {10-50} Minuten
+A: Soll ich was zu essen mitbringen?
+B: {essen}! | Du rettest mein Leben

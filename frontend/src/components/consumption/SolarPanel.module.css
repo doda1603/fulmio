@@ -1,0 +1,12 @@
+/* Validated categorical trio (CVD-safe in both modes): feed-in, grid import, self-consumption */
+.solar-viz {
+	--solar-feed: #eda100;
+	--solar-grid: #2a78d6;
+	--solar-self: #1baf7a;
+}
+
+:global(.dark) .solar-viz {
+	--solar-feed: #c98500;
+	--solar-grid: #3987e5;
+	--solar-self: #199e70;
+}

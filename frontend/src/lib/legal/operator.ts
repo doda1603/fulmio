@@ -1,0 +1,66 @@
+/**
+ * Who runs the app, for the legal pages. Name and address come from the environment of the build,
+ * see frontend/.env.example: they do not belong into the code, which others may read one day.
+ */
+export interface Operator {
+	name: string;
+	street: string;
+	city: string;
+	/** Not needed, but besides the mail address there has to be a second quick way to get in touch */
+	phone: string;
+	/** Where the server stands */
+	region: string;
+	/** Who runs the database, and where */
+	database: string;
+	/** How long copies of the database are kept */
+	backups: string;
+}
+
+export type OperatorField = keyof Operator;
+
+export const FIELD_NAMES: Record<OperatorField, string> = {
+	name: 'Vor- und Nachname',
+	street: 'Straße und Hausnummer',
+	city: 'PLZ und Ort',
+	phone: 'Telefonnummer',
+	region: 'Standort des Servers bei Render',
+	database: 'Anbieter und Land der Datenbank',
+	backups: 'Dauer der Sicherungen'
+};
+
+const NEEDED: readonly OperatorField[] = ['name', 'street', 'city', 'region', 'database', 'backups'];
+
+export function operatorFrom(env: Record<string, unknown>): Operator {
+	const read = (key: string) => (typeof env[key] === 'string' ? (env[key] as string).trim() : '');
+	return {
+		name: read('VITE_LEGAL_NAME'),
+		street: read('VITE_LEGAL_STREET'),
+		city: read('VITE_LEGAL_CITY'),
+		phone: read('VITE_LEGAL_PHONE'),
+		region: read('VITE_LEGAL_REGION'),
+		database: read('VITE_LEGAL_DATABASE'),
+		backups: read('VITE_LEGAL_BACKUPS')
+	};
+}
+
+/** What still has to be filled in before the pages may count */
+export const missingIn = (operator: Operator): string[] => NEEDED.filter((field) => !operator[field]).map((field) => FIELD_NAMES[field]);
+
+export const operator = operatorFrom(import.meta.env);
+
+/** Until everything is there, the pages are drafts and nothing links to them. */
+export const legalReady = missingIn(operator).length === 0;
+
+export const CONTACT = 'superapp93@protonmail.com';
+
+/** Goes up with every change of the texts */
+export const LEGAL_DATE = '29. Dezember 2026';
+
+/** Youngest age for an account, the one from which somebody may agree to things online by themselves (Art. 8 DSGVO) */
+export const MIN_AGE = 16;
+
+export const LEGAL_PAGES = [
+	{ href: '/impressum', label: 'Impressum' },
+	{ href: '/datenschutz', label: 'Datenschutz' },
+	{ href: '/nutzungsbedingungen', label: 'Nutzungsbedingungen' }
+] as const;

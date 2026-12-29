@@ -1,0 +1,26 @@
+/*
+ * Fonts of the finance plan (Bodoni Moda for titles and large numbers, Manrope for the rest).
+ * Global because @font-face has no effect in the shadow DOM; used by components/FinancePlan.tsx
+ * and the finance plan card on the dashboard (dashboard/FinancePlanPreview.tsx).
+ */
+@font-face {
+	font-family: 'Bodoni Moda';
+	font-style: normal;
+	font-weight: 400 900;
+	font-display: swap;
+	src: url('/fonts/bodoni-moda.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Bodoni Moda';
+	font-style: italic;
+	font-weight: 400 900;
+	font-display: swap;
+	src: url('/fonts/bodoni-moda-italic.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Manrope';
+	font-style: normal;
+	font-weight: 200 800;
+	font-display: swap;
+	src: url('/fonts/manrope.woff2') format('woff2');
+}

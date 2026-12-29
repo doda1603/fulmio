@@ -1,0 +1,245 @@
+/* The colours of the app itself, as on the sign-in page and under "Benachrichtigungen" */
+.page {
+	--bg: #f4f3ee;
+	--card: #fff;
+	--ink: #0c1033;
+	--dim: rgb(12 16 51 / 0.68);
+	--line: rgb(12 16 51 / 0.1);
+	--field-line: rgb(12 16 51 / 0.45);
+	--fill: rgb(12 16 51 / 0.06);
+	--focus: #0c1033;
+	--bad: #c0291b;
+	--bad-ink: #fff;
+	min-height: 80vh;
+	background: var(--bg);
+	color: var(--ink);
+	/* Reaches below the distance the footer keeps */
+	margin-bottom: -4rem;
+	padding: calc(2rem + var(--safe-top)) 1rem 7rem;
+}
+/* With a navbar above, that one has made room for the clock already */
+:global(.chrome-bar) ~ .page {
+	--safe-top: 0px;
+}
+:global(.dark) .page {
+	--bg: #070a1c;
+	--card: #0e1230;
+	--ink: #eef0fb;
+	--dim: rgb(238 240 251 / 0.68);
+	--line: rgb(238 240 251 / 0.1);
+	--field-line: rgb(238 240 251 / 0.4);
+	--fill: rgb(238 240 251 / 0.08);
+	--focus: #ffd43b;
+	--bad: #ff8f80;
+	--bad-ink: #2b0703;
+}
+.page :is(p, h1, h2, h3) {
+	margin: 0;
+}
+.head,
+.columns {
+	margin: 0 auto;
+	max-width: 60rem;
+}
+.page h1 {
+	font-family: 'Mona Sans', 'Outfit', ui-sans-serif, system-ui, sans-serif;
+	font-size: clamp(1.625rem, 1.2rem + 2vw, 2.25rem);
+	font-stretch: 110%;
+	font-weight: 750;
+	letter-spacing: -0.02em;
+	line-height: 1.1;
+	overflow-wrap: anywhere;
+}
+.head p {
+	margin-top: 0.5rem;
+	color: var(--dim);
+}
+.columns {
+	display: grid;
+	gap: 1.75rem;
+	margin-top: 1.5rem;
+}
+/* Whoever comes from a store looks for the way first */
+@media (width < 56rem) {
+	.first {
+		order: -1;
+	}
+}
+@media (width >= 56rem) {
+	.page {
+		padding-top: calc(3rem + var(--safe-top));
+	}
+	.columns {
+		grid-template-columns: minmax(0, 1fr) 22rem;
+		align-items: start;
+		gap: 2.5rem;
+	}
+	.confirm {
+		position: sticky;
+		top: calc(6rem + var(--safe-top) + var(--call-bar, 0px));
+	}
+}
+.page .heading {
+	margin-bottom: 0.625rem;
+	font-size: 1.0625rem;
+	font-weight: 700;
+}
+.page .next {
+	margin-top: 1.75rem;
+}
+.card,
+.confirm {
+	border: 1px solid var(--line);
+	border-radius: 1.25rem;
+	background: var(--card);
+	padding: 0 1rem;
+}
+.card {
+	margin: 0;
+	list-style: none;
+}
+.row {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.875rem;
+	padding: 0.875rem 0;
+}
+.row + .row {
+	border-top: 1px solid var(--line);
+}
+.row h3 {
+	font-size: 0.9375rem;
+	font-weight: 600;
+	line-height: 1.35;
+}
+.row p,
+.stays,
+.confirm p {
+	color: var(--dim);
+	font-size: 0.875rem;
+	line-height: 1.5;
+}
+.icon {
+	display: grid;
+	width: 2.25rem;
+	height: 2.25rem;
+	flex: none;
+	place-items: center;
+	border-radius: 0.75rem;
+	background: var(--fill);
+}
+.stays {
+	max-width: 40rem;
+}
+.confirm {
+	padding: 1.25rem 1rem;
+}
+.confirm label {
+	display: block;
+	margin: 1rem 0 0.375rem;
+	font-size: 0.875rem;
+	font-weight: 600;
+}
+.who strong {
+	color: var(--ink);
+	overflow-wrap: anywhere;
+}
+.field {
+	display: flex;
+	border: 1px solid var(--field-line);
+	border-radius: 0.875rem;
+	background: var(--bg);
+}
+.field input {
+	min-width: 0;
+	flex: 1;
+	border: 0;
+	border-radius: 0.875rem;
+	background: none;
+	color: inherit;
+	padding: 0.75rem 0 0.75rem 0.875rem;
+	/* Smaller, and iOS zooms in */
+	font-size: 1rem;
+	outline: none;
+}
+.field button {
+	display: grid;
+	width: 3rem;
+	flex: none;
+	cursor: pointer;
+	place-items: center;
+	border-radius: 0.875rem;
+	color: var(--dim);
+}
+.field:focus-within {
+	border-color: var(--focus);
+	box-shadow: 0 0 0 1px var(--focus);
+}
+.confirm .problem {
+	margin-top: 0.5rem;
+	color: var(--bad);
+	font-weight: 500;
+}
+.delete,
+.back {
+	display: flex;
+	width: 100%;
+	min-height: 3rem;
+	align-items: center;
+	justify-content: center;
+	border-radius: 0.875rem;
+	font-weight: 650;
+}
+.delete {
+	margin-top: 1rem;
+	cursor: pointer;
+	background: var(--bad);
+	color: var(--bad-ink);
+	transition: opacity 0.15s;
+}
+.delete[data-calm] {
+	background: var(--ink);
+	color: var(--bg);
+}
+.delete:disabled {
+	cursor: default;
+	opacity: 0.45;
+}
+.back {
+	margin-top: 0.25rem;
+	color: var(--ink);
+}
+.confirm .hint {
+	margin-top: 0.75rem;
+	border-top: 1px solid var(--line);
+	padding-top: 0.875rem;
+	font-size: 0.8125rem;
+}
+.hint a {
+	color: var(--ink);
+	overflow-wrap: anywhere;
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+.page :is(.delete, .back, .hint a, .field button):focus-visible {
+	outline: 2px solid var(--focus);
+	outline-offset: 2px;
+}
+.done {
+	display: grid;
+	min-height: 100dvh;
+	align-content: center;
+	justify-items: center;
+	gap: 0.875rem;
+	margin-bottom: 0;
+	text-align: center;
+}
+.done p {
+	max-width: 26rem;
+	color: var(--dim);
+}
+.done .back {
+	width: auto;
+	background: var(--fill);
+	padding: 0 1.5rem;
+}

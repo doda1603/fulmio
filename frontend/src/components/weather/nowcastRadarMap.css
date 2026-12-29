@@ -1,0 +1,289 @@
+/* Radar map (NowcastRadarMap.tsx). Not a CSS module: MapLibre creates the dot at the place and the map's
+   buttons, and the weather page stretches .nowcast-radar-stage next to the daily list. */
+
+.nowcast-radar-stage {
+  position: relative;
+  height: clamp(16rem, 42vh, 20rem);
+  background: #dfe9f2;
+}
+
+@media (min-width: 640px) {
+  .nowcast-radar-stage {
+    height: 24rem;
+  }
+}
+
+.nowcast-radar-stage-dark {
+  background: #18181b;
+}
+
+/* The dark map is almost black. "Aufhellen" only lifts this black to the color of the surrounding
+   water; rain, clouds and lettering are lighter and stay as they are. */
+.nowcast-radar-stage-dark::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgb(var(--wx-deep-2));
+  mix-blend-mode: lighten;
+  pointer-events: none;
+}
+
+/* Two classes, or the load order decides in favor of MapLibre's "position: relative" */
+.nowcast-radar-stage .nowcast-radar-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.nowcast-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 40px;
+  padding: 0 0.8rem;
+  border-radius: 9999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #475569;
+  background: rgb(255 255 255 / 0.82);
+  backdrop-filter: blur(8px);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.08),
+    0 0 0 1px rgb(15 23 42 / 0.06);
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.nowcast-chip-on {
+  color: #fff;
+  background: rgb(3 105 161 / 0.92);
+}
+
+.dark .nowcast-chip {
+  color: #d4d4d8;
+  background: rgb(24 24 27 / 0.78);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1);
+}
+
+.dark .nowcast-chip-on {
+  color: #fff;
+  background: rgb(2 132 199 / 0.85);
+}
+
+.nowcast-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: #0ea5e9;
+  box-shadow: 0 0 0 0 rgb(14 165 233 / 0.6);
+  animation: nowcast-pulse 1.8s ease-out infinite;
+}
+
+@keyframes nowcast-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgb(14 165 233 / 0.55);
+  }
+  80%,
+  100% {
+    box-shadow: 0 0 0 7px rgb(14 165 233 / 0);
+  }
+}
+
+.nowcast-rain-strip {
+  display: flex;
+  align-items: flex-end;
+  gap: 1px;
+  height: 22px;
+  margin: 0 11px 2px;
+}
+
+.nowcast-rain-bar {
+  flex: 1;
+  border-radius: 2px 2px 0 0;
+  opacity: 0.75;
+  transition: opacity 0.15s;
+}
+
+.nowcast-rain-bar-active {
+  opacity: 1;
+  box-shadow: 0 0 0 1px rgb(15 23 42 / 0.35);
+}
+
+/* Time slider: thin track with progress, large handle, 44 px high for tapping */
+.nowcast-radar-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 36px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.nowcast-radar-range:focus-visible {
+  outline: 2px solid #0369a1;
+  outline-offset: 2px;
+  border-radius: 9999px;
+}
+
+.nowcast-radar-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    to right,
+    #0369a1 0%,
+    #0369a1 var(--progress),
+    #e2e8f0 var(--progress),
+    #e2e8f0 100%
+  );
+}
+
+.nowcast-radar-range::-moz-range-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: #e2e8f0;
+}
+
+.nowcast-radar-range::-moz-range-progress {
+  height: 6px;
+  border-radius: 9999px;
+  background: #0369a1;
+}
+
+.nowcast-radar-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -8px;
+  border-radius: 9999px;
+  background: #fff;
+  border: 3px solid #0369a1;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+}
+
+.nowcast-radar-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #fff;
+  border: 3px solid #0369a1;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+}
+
+.dark .nowcast-radar-range::-webkit-slider-runnable-track {
+  background: linear-gradient(
+    to right,
+    #38bdf8 0%,
+    #38bdf8 var(--progress),
+    #3f3f46 var(--progress),
+    #3f3f46 100%
+  );
+}
+
+.dark .nowcast-radar-range::-moz-range-track {
+  background: #3f3f46;
+}
+
+.dark .nowcast-radar-range::-moz-range-progress {
+  background: #38bdf8;
+}
+
+.dark .nowcast-radar-range::-webkit-slider-thumb {
+  background: #18181b;
+  border-color: #38bdf8;
+}
+
+.dark .nowcast-radar-range::-moz-range-thumb {
+  background: #18181b;
+  border-color: #38bdf8;
+}
+
+.nowcast-cloud-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 10px;
+  border-radius: 3px;
+  background: linear-gradient(to right, rgb(100 116 139 / 0.25), rgb(100 116 139 / 0.75));
+}
+
+.dark .nowcast-cloud-swatch {
+  background: linear-gradient(to right, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.7));
+}
+
+.dark .nowcast-radar-canvas .maplibregl-ctrl-group {
+  background: #27272a;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12);
+}
+
+.dark .nowcast-radar-canvas .maplibregl-ctrl-group button {
+  filter: invert(1);
+}
+
+.dark .nowcast-radar-canvas .maplibregl-ctrl-attrib {
+  background: rgb(24 24 27 / 0.82);
+  color: #d4d4d8;
+}
+
+/* Zoom buttons as 44 px touch targets */
+.nowcast-radar-canvas .maplibregl-ctrl-group button {
+  width: 44px;
+  height: 44px;
+}
+
+.nowcast-radar-canvas .maplibregl-ctrl-group {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.nowcast-radar-canvas .maplibregl-ctrl-attrib.maplibregl-compact {
+  min-height: 44px;
+}
+
+.nowcast-radar-canvas .maplibregl-ctrl-attrib-button {
+  width: 44px;
+  height: 44px;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.nowcast-radar-canvas .maplibregl-cooperative-gesture-screen {
+  font-size: 15px;
+  font-weight: 600;
+  padding: 1rem;
+  text-align: center;
+}
+
+.nowcast-radar-pin {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #0284c7;
+  border: 3px solid #fff;
+  box-shadow:
+    0 1px 4px rgb(0 0 0 / 0.35),
+    0 0 0 0 rgb(2 132 199 / 0.5);
+  animation: nowcast-pin-pulse 2.4s ease-out infinite;
+}
+
+@keyframes nowcast-pin-pulse {
+  0% {
+    box-shadow:
+      0 1px 4px rgb(0 0 0 / 0.35),
+      0 0 0 0 rgb(2 132 199 / 0.45);
+  }
+  70%,
+  100% {
+    box-shadow:
+      0 1px 4px rgb(0 0 0 / 0.35),
+      0 0 0 14px rgb(2 132 199 / 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nowcast-live-dot,
+  .nowcast-radar-pin {
+    animation: none;
+  }
+}

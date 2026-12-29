@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- Synthetic fixture modelled on the DWD CAP 1.2 files of the cap-feed
+     (multilingual alert, several areas, several polygons per area). Built on
+     2026-10-04 because the live DWD feed contained no active warnings. -->
+<alert xmlns="urn:oasis:names:tc:emergency:cap:1.2">
+    <identifier>2.49.0.0.276.0.DWD.PVW.1791100000000.test-sturm.MUL</identifier>
+    <sender>opendata@dwd.de</sender>
+    <sent>2026-10-04T10:00:00+02:00</sent>
+    <status>Actual</status>
+    <msgType>Alert</msgType>
+    <source>PVW</source>
+    <scope>Public</scope>
+    <code>id:2.49.0.0.276.0.DWD.PVW.1791100000000.test-sturm</code>
+    <info>
+        <language>en-GB</language>
+        <category>Met</category>
+        <event>GALE-FORCE GUSTS</event>
+        <responseType>Prepare</responseType>
+        <urgency>Immediate</urgency>
+        <severity>Moderate</severity>
+        <certainty>Likely</certainty>
+        <onset>2026-10-04T10:00:00+02:00</onset>
+        <expires>2026-10-05T10:00:00+02:00</expires>
+        <senderName>Deutscher Wetterdienst</senderName>
+        <headline>Official WARNING of GALE-FORCE GUSTS</headline>
+        <description>There is a risk of gale-force gusts.</description>
+        <area>
+            <areaDesc>Hamburg und Muenchen</areaDesc>
+            <polygon>53.40,9.80 53.40,10.30 53.70,10.30 53.70,9.80 53.40,9.80</polygon>
+            <polygon>53.90,10.60 53.90,10.90 54.10,10.90 54.10,10.60 53.90,10.60</polygon>
+        </area>
+        <area>
+            <areaDesc>Muenchen</areaDesc>
+            <polygon>48.00,11.40 48.00,11.80 48.30,11.80 48.30,11.40 48.00,11.40</polygon>
+        </area>
+    </info>
+    <info>
+        <language>de-DE</language>
+        <category>Met</category>
+        <event>STURMBÖEN</event>
+        <responseType>Prepare</responseType>
+        <urgency>Immediate</urgency>
+        <severity>Moderate</severity>
+        <certainty>Likely</certainty>
+        <eventCode>
+            <valueName>II</valueName>
+            <value>52</value>
+        </eventCode>
+        <onset>2026-10-04T10:00:00+02:00</onset>
+        <expires>2026-10-05T10:00:00+02:00</expires>
+        <senderName>Deutscher Wetterdienst</senderName>
+        <headline>Amtliche WARNUNG vor STURMBÖEN</headline>
+        <description>Es treten Sturmböen mit Geschwindigkeiten um 70 km/h auf.</description>
+        <instruction>Achten Sie auf herabstürzende Äste.</instruction>
+        <web>https://www.wettergefahren.de</web>
+        <contact>Deutscher Wetterdienst</contact>
+        <area>
+            <areaDesc>Hamburg und Umgebung</areaDesc>
+            <polygon>53.40,9.80 53.40,10.30 53.70,10.30 53.70,9.80 53.40,9.80</polygon>
+            <polygon>53.90,10.60 53.90,10.90 54.10,10.90 54.10,10.60 53.90,10.60</polygon>
+            <geocode>
+                <valueName>WARNCELLID</valueName>
+                <value>102000000</value>
+            </geocode>
+        </area>
+        <area>
+            <areaDesc>Stadt München</areaDesc>
+            <polygon>48.00,11.40 48.00,11.80 48.30,11.80 48.30,11.40 48.00,11.40</polygon>
+            <geocode>
+                <valueName>WARNCELLID</valueName>
+                <value>109162000</value>
+            </geocode>
+        </area>
+    </info>
+</alert>

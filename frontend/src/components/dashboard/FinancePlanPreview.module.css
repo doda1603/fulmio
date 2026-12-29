@@ -1,0 +1,54 @@
+/* Large number as in the finance plan itself (Bodoni Moda, fonts.css) */
+.figure {
+	font-family: 'Bodoni Moda', 'Bodoni 72', Didot, Georgia, serif;
+	font-weight: 500;
+	font-size: 2rem;
+	line-height: 1;
+	letter-spacing: -0.01em;
+	font-variant-numeric: lining-nums;
+}
+
+.spark {
+	animation: fp-reveal 0.9s cubic-bezier(0.33, 1, 0.68, 1) backwards;
+}
+
+@keyframes fp-reveal {
+	from {
+		clip-path: inset(-10% 100% -10% 0);
+	}
+	to {
+		clip-path: inset(-10% 0 -10% 0);
+	}
+}
+
+/* Today: dot on the line, brass with a dark edge */
+.today {
+	position: absolute;
+	width: 0.625rem;
+	height: 0.625rem;
+	margin: -0.3125rem 0 0 -0.3125rem;
+	border-radius: 9999px;
+	background: currentColor;
+	box-shadow:
+		0 0 0 2px rgb(11 13 26 / 0.95),
+		0 0 0 6px rgb(193 147 62 / 0.32);
+}
+
+.lock {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.75rem;
+	height: 2.75rem;
+	flex-shrink: 0;
+	border-radius: 9999px;
+	color: #e2bb6c;
+	background: radial-gradient(circle at 30% 25%, rgb(212 162 76 / 0.28), rgb(193 147 62 / 0.08));
+	box-shadow: inset 0 0 0 1px rgb(193 147 62 / 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.spark {
+		animation: none;
+	}
+}

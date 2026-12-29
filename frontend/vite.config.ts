@@ -1,0 +1,125 @@
+import { rm } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import babel from '@rolldown/plugin-babel';
+import tailwindcss from '@tailwindcss/vite';
+import react, { reactCompilerPreset } from '@vitejs/plugin-react';
+import { VitePWA } from 'vite-plugin-pwa';
+import type { Plugin } from 'vite';
+import { loadEnv } from 'vite';
+import { defineConfig } from 'vitest/config';
+import { contentSecurityPolicy } from './src/lib/security/csp.ts';
+
+// Page and service worker carry the same stamp, see lib/pwa/appUpdate.ts. The page has it in
+// its HTML: in the code it would rename a third of all files with every build.
+const build = String(Date.now());
+
+const folder = (path: string) => fileURLToPath(new URL(path, import.meta.url));
+
+// Components and hooks of our own (`useList.ts`)
+const reactFiles = /(\.tsx|\/use[A-Z]\w*\.ts)$/;
+
+/** For the apps in mobile/: the pictures iOS shows while a page from the home screen starts lie in their own package. */
+function withoutSplash(): Plugin {
+	let dist = '';
+	return {
+		name: 'without-splash',
+		configResolved: ({ build }) => void (dist = build.outDir),
+		transformIndexHtml: (html) => html.replace(/\s*<!-- iOS splash screens.*?-->/, '').replace(/\s*<link rel="apple-touch-startup-image"[^>]*>/g, ''),
+		closeBundle: () => rm(resolve(folder('.'), dist, 'splash'), { recursive: true, force: true })
+	};
+}
+
+/**
+ * Only in the build: the dev server puts scripts into the page. Right behind the charset, which has to
+ * stand in the first 1024 bytes, and before everything that loads something.
+ */
+function withPolicy(api?: string): Plugin {
+	const charset = '<meta charset="utf-8" />';
+	return {
+		name: 'content-security-policy',
+		apply: 'build',
+		transformIndexHtml(html) {
+			if (!html.includes(charset)) throw new Error('index.html: no charset to put the policy behind');
+			return html.replace(charset, `${charset}\n\t\t<meta http-equiv="Content-Security-Policy" content="${contentSecurityPolicy(api)}" />`);
+		}
+	};
+}
+
+/** Which server the page is built for, from the environment or frontend/.env. Without one it is ours, see lib/config.ts. */
+function apiOf(mode: string): string | undefined {
+	const env = loadEnv(mode, folder('.'), 'VITE_');
+	return (mode === 'app' && env.VITE_APP_API) || env.VITE_API_URL || undefined;
+}
+
+export default defineConfig(({ mode }) => ({
+	resolve: {
+		alias: { $lib: folder('./src/lib'), $components: folder('./src/components') }
+	},
+	define: {
+		// For the service worker
+		__BUILD__: JSON.stringify(build)
+	},
+	build: {
+		outDir: 'dist',
+		// The backend lets browsers keep everything below this path for a year (cmd/main.go)
+		assetsDir: '_app/immutable',
+		// Every package in the build with its license, linked on /lizenzen
+		license: { fileName: 'licenses.txt' }
+	},
+	server: {
+		proxy: { '/api': { target: 'http://localhost:8089', changeOrigin: true } }
+	},
+	plugins: [
+		{ name: 'build-stamp', transformIndexHtml: () => [{ tag: 'meta', attrs: { name: 'build', content: build }, injectTo: 'head' }] },
+		withPolicy(apiOf(mode)),
+		tailwindcss(),
+		react(),
+		// React Compiler: memoizes by itself, so no useMemo, useCallback or memo by hand.
+		babel({ include: reactFiles, presets: [reactCompilerPreset()] }),
+		// The apps in mobile/ bring their files along, a service worker does not run there on iOS
+		mode === 'app' ? withoutSplash() : VitePWA({
+			strategies: 'injectManifest',
+			srcDir: 'src',
+			filename: 'service-worker.ts',
+			// main.tsx registers it itself, under the address installed apps already know
+			injectRegister: false,
+			injectManifest: {
+				// App shell, JS/CSS chunks, self-hosted fonts, icons and weather icons. The iOS splash
+				// screens stay out (2+ MB, fetched by iOS itself at install time).
+				globPatterns: ['**/*.{js,css,html,svg}', 'fonts/*.woff2', 'icon-192.png', 'icon-512.png', 'badge-96.png', 'apple-touch-icon.png'],
+				maximumFileSizeToCacheInBytes: 4 * 1024 * 1024
+			},
+			manifest: {
+				name: 'Fulmio - Wetter & Mehr',
+				short_name: 'Fulmio',
+				description: 'Eine moderne Progressive Web App mit Wetter-Informationen und weiteren nützlichen Features',
+				start_url: '/',
+				scope: '/',
+				handle_links: 'preferred',
+				launch_handler: { client_mode: 'navigate-existing' },
+				display: 'standalone',
+				// Tablets may run in landscape; the layout adapts
+				orientation: 'any',
+				// Ground of the splash images and the loading screen
+				background_color: '#070a1c',
+				theme_color: '#1e293b',
+				categories: ['weather', 'productivity', 'utilities'],
+				lang: 'de',
+				// Android only replaces the icon of an installed app if something changes here,
+				// hence the version string (scripts/build-app-icon.mjs)
+				icons: [
+					{ src: '/icon-192.png?v=2', sizes: '192x192', type: 'image/png', purpose: 'any' },
+					{ src: '/icon-512.png?v=2', sizes: '512x512', type: 'image/png', purpose: 'any' },
+					{ src: '/icon-maskable-192.png?v=2', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+					{ src: '/icon-maskable-512.png?v=2', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+					{ src: '/icon-mono-512.png?v=2', sizes: '512x512', type: 'image/png', purpose: 'monochrome' }
+				]
+			}
+		})
+	],
+	test: {
+		globals: true,
+		environment: 'jsdom'
+	}
+}));

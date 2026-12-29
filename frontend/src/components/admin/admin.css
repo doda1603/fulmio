@@ -1,0 +1,16 @@
+/* On the element itself instead of a layer behind it: a stacking context here
+   would keep the sheets of the pages below the bottom navigation */
+.admin-surface {
+	background-color: #f8fafc;
+	background-image:
+		linear-gradient(rgb(15 23 42 / 0.035) 1px, transparent 1px),
+		linear-gradient(90deg, rgb(15 23 42 / 0.035) 1px, transparent 1px);
+	background-size: 40px 40px;
+}
+
+.dark .admin-surface {
+	background-color: #06080c;
+	background-image:
+		linear-gradient(rgb(255 255 255 / 0.025) 1px, transparent 1px),
+		linear-gradient(90deg, rgb(255 255 255 / 0.025) 1px, transparent 1px);
+}

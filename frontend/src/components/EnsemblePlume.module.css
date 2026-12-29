@@ -1,0 +1,118 @@
+/* The stage stays dark in both themes, the controls above it follow the theme */
+.ep {
+    --ep-bg: #05070c;
+    --ep-border: rgba(255, 255, 255, 0.07);
+    --ep-readout: rgba(255, 255, 255, 0.05);
+    /* Magenta is not among the member colours, so the main run stands out of the bundle */
+    --ep-control: #ff4fd8;
+    --ep-climate: #e7e5e4;
+    --ep-mean: #ffffff;
+    --ep-zero: rgba(255, 255, 255, 0.55);
+    --ep-grid: rgba(255, 255, 255, 0.13);
+    --ep-grid-faint: rgba(255, 255, 255, 0.06);
+    --ep-daysep: rgba(255, 255, 255, 0.2);
+    --ep-axis: #a1a1aa;
+    --ep-day: #e4e4e7;
+    --ep-cross: #ffffff;
+    --ep-ink: #f4f4f5;
+    --ep-ink-2: #d4d4d8;
+    --ep-ink-3: #a1a1aa;
+    --ep-focus: #60a5fa;
+}
+.ep-stage {
+    background: var(--ep-bg);
+    border: 1px solid var(--ep-border);
+}
+.ep-readout {
+    background: var(--ep-readout);
+}
+.ep-ink {
+    color: var(--ep-ink);
+}
+.ep-ink-2 {
+    color: var(--ep-ink-2);
+}
+.ep-ink-3 {
+    color: var(--ep-ink-3);
+}
+
+.ep-marked {
+    fill: rgba(255, 255, 255, 0.12);
+}
+.ep-grid {
+    stroke: var(--ep-grid);
+}
+.ep-grid-faint {
+    stroke: var(--ep-grid-faint);
+}
+.ep-axis {
+    fill: var(--ep-axis);
+}
+.ep-day {
+    fill: var(--ep-day);
+}
+.ep-panel-label {
+    fill: var(--ep-ink-3);
+}
+.ep-daysep {
+    stroke: var(--ep-daysep);
+}
+.ep-zero {
+    stroke: var(--ep-zero);
+}
+.ep-member {
+    stroke-opacity: 0.75;
+}
+.ep-climate {
+    stroke: var(--ep-climate);
+}
+.ep-halo {
+    stroke: var(--ep-bg);
+    stroke-opacity: 0.85;
+    stroke-linejoin: round;
+}
+.ep-mean {
+    stroke: var(--ep-mean);
+    stroke-linejoin: round;
+}
+.ep-control {
+    stroke: var(--ep-control);
+    stroke-linejoin: round;
+}
+.ep-cross {
+    stroke: var(--ep-cross);
+    stroke-opacity: 0.5;
+}
+.ep-cross-mean {
+    fill: var(--ep-mean);
+    stroke: var(--ep-bg);
+}
+.ep-cross-control {
+    fill: var(--ep-control);
+    stroke: var(--ep-bg);
+}
+.ep-plot:focus-visible {
+    box-shadow: 0 0 0 2px var(--ep-focus);
+    border-radius: 0.75rem;
+}
+
+.ep-sw {
+    display: inline-block;
+    width: 1.25rem;
+    height: 3px;
+    border-radius: 2px;
+}
+.ep-sw-control {
+    background: var(--ep-control);
+}
+.ep-sw-mean {
+    background: var(--ep-mean);
+}
+.ep-sw-climate {
+    height: 2px;
+    background: repeating-linear-gradient(90deg, var(--ep-climate) 0 5px, transparent 5px 8px);
+}
+.ep-sw-zero {
+    height: 1px;
+    background: var(--ep-zero);
+}

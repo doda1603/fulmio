@@ -1,0 +1,456 @@
+import { useState, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
+import { problemOf } from '$lib/crew/api';
+import { noteLabel } from '$lib/crew/notes';
+import type { Outgoing } from '$lib/crew/session';
+import { clockOf, momentLabel } from '$lib/crew/time';
+import { REACTIONS, type AgentRun, type CrewMessage, type CrewReply, type CrewSource } from '$lib/crew/types';
+import { VEILED } from '$lib/crew/filter';
+import { mentionsName } from '$lib/crew/format';
+import { sizeLabel } from '$lib/crew/files';
+import { prefersStill } from '$lib/ui/glide';
+import { Icon } from '../ui/Icon';
+import { useCrew, replyTo } from './context';
+import { Hidden, useVeil } from './Filter';
+import { FileButton, FileLook, Gone, ProgressBar } from './Files';
+import { writeInto } from './Composer';
+import { AgentFace, Face, KiBadge, Name, nameOf } from './Face';
+import { menuAt } from './Menu';
+import { MessageBody } from './MessageBody';
+import { Picture } from './Picture';
+import { useLongPress } from './useLongPress';
+
+const QUICK = ['thumb', 'heart', 'laugh'];
+
+function Quote({ reply, onOpen }: { reply?: CrewReply; onOpen?: () => void }) {
+	const { blocked } = useCrew();
+	const veil = useVeil();
+	if (reply && [...blocked.values()].includes(reply.author_name)) {
+		return (
+			<div className="cw-quote">
+				<Icon name="arrow-bend-up-left" className="h-3.5 w-3.5" />
+				<span className="italic">Nachricht einer blockierten Person</span>
+			</div>
+		);
+	}
+	const content = (
+		<>
+			<Icon name="arrow-bend-up-left" className="h-3.5 w-3.5" />
+			{reply ? (
+				<>
+					<span className="shrink-0 font-semibold">{nameOf(reply.author_name)}</span>
+					<span className="truncate">{veil(reply) ?? (reply.body || (reply.has_images ? 'Bild' : reply.has_files ? 'Datei' : ''))}</span>
+				</>
+			) : (
+				<span className="italic">Nachricht nicht verfügbar</span>
+			)}
+		</>
+	);
+	return reply && onOpen ? (
+		<button type="button" className="cw-quote" onClick={onOpen}>
+			{content}
+		</button>
+	) : (
+		<div className="cw-quote">{content}</div>
+	);
+}
+
+/** Joining in with a reaction shows on it for a moment */
+function hop(emoji: Element) {
+	if (prefersStill()) return;
+	emoji.animate({ transform: ['none', 'translateY(-3px) scale(1.4)', 'none'] }, { duration: 340, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+}
+
+function Reactions({ message, names, readOnly }: { message: CrewMessage; names: ReadonlyMap<string, string>; readOnly: boolean }) {
+	const { session, me, complain } = useCrew();
+	const keys = [...new Set(message.reactions.map((r) => r.key))].filter((key) => REACTIONS[key]);
+	const [first] = useState(keys);
+	if (keys.length === 0) return null;
+	return (
+		<div className="mt-1 flex flex-wrap gap-1">
+			{keys.map((key) => {
+				const people = message.reactions.filter((r) => r.key === key).map((r) => r.user_id);
+				const who = people.map((id) => (id === me.id ? 'Du' : (names.get(id) ?? 'Jemand'))).join(', ');
+				return (
+					<button
+						key={key}
+						type="button"
+						className="cw-chip"
+						data-fresh={!first.includes(key) || undefined}
+						aria-pressed={people.includes(me.id)}
+						aria-label={`${REACTIONS[key].name}: ${who}`}
+						data-tip={who}
+						disabled={readOnly}
+						onClick={(event) => {
+							if (!people.includes(me.id)) hop(event.currentTarget.firstElementChild!);
+							session.react(message, key).catch((error) => complain(problemOf(error)));
+						}}
+					>
+						<span className="inline-block" aria-hidden="true">{REACTIONS[key].emoji}</span>
+						{people.length}
+					</button>
+				);
+			})}
+		</div>
+	);
+}
+
+/** Appears next to the message under the mouse or with the keyboard focus. */
+function Tools({ message }: { message: CrewMessage }) {
+	const { session, me, open, reply, edit, complain } = useCrew();
+	const more = (
+		<button type="button" data-tip="Mehr" aria-label="Weitere Aktionen" onClick={(event) => open({ kind: 'message', message }, menuAt(event))}>
+			<Icon name="dots-three" className="h-4 w-4" />
+		</button>
+	);
+	return (
+		<div className="cw-tools">
+			{QUICK.map((key) => (
+				<button
+					key={key}
+					type="button"
+					data-tip={REACTIONS[key].name}
+					aria-label={`Mit ${REACTIONS[key].name} reagieren`}
+					onClick={() => session.react(message, key).catch((error) => complain(problemOf(error)))}
+				>
+					<span aria-hidden="true">{REACTIONS[key].emoji}</span>
+				</button>
+			))}
+			<i aria-hidden="true" />
+			<button type="button" data-tip="Antworten" aria-label="Antworten" onClick={() => reply(replyTo(message))}>
+				<Icon name="arrow-bend-up-left" className="h-4 w-4" />
+			</button>
+			{message.author_id === me.id && (
+				<button type="button" data-tip="Bearbeiten" aria-label="Bearbeiten" onClick={() => edit(message)}>
+					<Icon name="pencil-simple" className="h-4 w-4" />
+				</button>
+			)}
+			{more}
+		</div>
+	);
+}
+
+const hostOf = (url: string) => {
+	try {
+		return new URL(url).hostname.replace(/^www\./, '');
+	} catch {
+		return url;
+	}
+};
+
+/** Web pages an agent has read. Not all of them have to be in its answer. */
+function Sources({ sources }: { sources: CrewSource[] }) {
+	return (
+		<p className="cw-sources">
+			<Icon name="globe-simple" className="h-3.5 w-3.5" label="Im Internet gelesen" />
+			{sources.map((source) => (
+				<a key={source.url} href={source.url} target="_blank" rel="noopener noreferrer nofollow" data-tip={source.title}>
+					{hostOf(source.url)}
+				</a>
+			))}
+		</p>
+	);
+}
+
+/** What the agent has kept or used, as the server knows it. Leads to where it can be looked up. */
+function Noted({ message, readOnly }: { message: CrewMessage; readOnly: boolean }) {
+	const { session, open } = useCrew();
+	return (
+		<ul className="mt-1 space-y-0.5">
+			{message.notes!.map((note) => {
+				const { text, icon, sheet } = noteLabel(note);
+				return (
+					<li key={`${note.kind}-${note.text}`}>
+						<button
+							type="button"
+							className="cw-noted"
+							disabled={readOnly}
+							onClick={() => {
+								const channel = session.getView().channels.find((c) => c.id === message.channel_id);
+								if (channel) open({ kind: sheet, channel });
+							}}
+						>
+							<Icon name={icon} className="h-3.5 w-3.5" />
+							<span>{text}</span>
+						</button>
+					</li>
+				);
+			})}
+		</ul>
+	);
+}
+
+/** Pictures and files of a message, and what is left to say about those that are gone. */
+function Attachments({ message }: { message: CrewMessage }) {
+	const { session, me, covered, open, complain } = useCrew();
+	/** Somebody wants to see them all from now on */
+	const [asked, setAsked] = useState(false);
+	const cover = covered.has(message.channel_id) && message.author_id !== me.id && !asked;
+	const pictures = message.images.filter((i) => !i.gone);
+	const files = message.files ?? [];
+	const missing = (['expired', 'removed'] as const).map((why) => ({ why, count: message.images.filter((i) => i.gone === why).length })).filter((m) => m.count > 0);
+	return (
+		<>
+			{pictures.length > 0 && (
+				<div className="mt-1 flex flex-wrap gap-1.5">
+					{pictures.map((image) => (
+						<Picture key={image.id} channelId={message.channel_id} image={image} alone={pictures.length === 1} sent={message.created_at} covered={cover} />
+					))}
+				</div>
+			)}
+			{pictures.length > 0 && cover && (
+				<button
+					type="button"
+					className="cw-label min-h-9 underline underline-offset-2"
+					onClick={() => {
+						setAsked(true);
+						session.run((api) => api.showPictures(message.channel_id, true)).catch((error) => {
+							setAsked(false);
+							complain(problemOf(error));
+						});
+					}}
+				>
+					Bilder hier immer zeigen
+				</button>
+			)}
+			{(files.length > 0 || missing.length > 0) && (
+				<div className="mt-1 flex flex-wrap gap-1.5">
+					{missing.map(({ why, count }) => (
+						<Gone key={why} what={count === 1 ? 'Bild' : `${count} Bilder`} why={why} picture />
+					))}
+					{files.map((file) =>
+						file.gone ? (
+							<Gone key={file.id} what={file.name} why={file.gone} />
+						) : (
+							<FileButton key={file.id} file={file} onOpen={() => open({ kind: 'file', channelId: message.channel_id, file, sent: message.created_at })} />
+						)
+					)}
+				</div>
+			)}
+		</>
+	);
+}
+
+interface RowProps {
+	message: CrewMessage;
+	head: boolean;
+	names: ReadonlyMap<string, string>;
+	/** Nobody can write here any longer */
+	readOnly: boolean;
+	/** Its menu is open, or somebody answers or changes it */
+	marked: boolean;
+}
+
+/** Picture or name of somebody who has written. Leads to what can be done with them. */
+function Author({ message, still, children, className }: { message: CrewMessage; still: boolean; children: ReactNode; className?: string }) {
+	const { me, open } = useCrew();
+	if (still || message.author_kind !== 'user' || message.author_id === me.id || !message.author_name) return children;
+	return (
+		<button type="button" className={`cw-author ${className ?? ''}`} aria-label={`Mehr zu ${message.author_name}`} onClick={(event) => open({ kind: 'person', person: { id: message.author_id, name: message.author_name } }, menuAt(event))}>
+			{children}
+		</button>
+	);
+}
+
+export function MessageRow({ message, head, names, readOnly, marked }: RowProps) {
+	const { session, me, blocked, filter, open, complain } = useCrew();
+	const [near, setNear] = useState(false);
+	const [revealed, setRevealed] = useState(false);
+	const [unveiled, setUnveiled] = useState(false);
+	const veiled = !!message.veiled && filter.texts && message.author_id !== me.id && !unveiled;
+	const bot = message.author_kind === 'agent';
+	const { pressed, handlers } = useLongPress(() => open({ kind: 'message', message }));
+
+	/** While the list moves below the mouse nothing lights up, it would flicker from row to row. */
+	function approach(event: PointerEvent) {
+		if (!near && event.pointerType === 'mouse' && !event.currentTarget.closest('[data-moving]')) setNear(true);
+	}
+
+	function rightClick(event: MouseEvent) {
+		handlers.onContextMenu(event);
+		// Links, pictures and a selection keep the menu of the browser, with it they are copied and saved
+		if (event.defaultPrevented || (event.target as Element).closest('a, img') || !getSelection()?.isCollapsed) return;
+		const at = menuAt(event);
+		if (!at) return;
+		event.preventDefault();
+		open({ kind: 'message', message }, at);
+	}
+
+	async function jump() {
+		if (message.reply && !(await session.jumpTo(message.reply.id))) complain('Die Nachricht ist nicht mehr da.');
+	}
+
+	if (blocked.has(message.author_id) && !revealed) {
+		return (
+			<article className="cw-row" data-row={message.client_id} data-id={message.id} tabIndex={-1} aria-label="Nachricht einer blockierten Person">
+				<span />
+				<Hidden text="Nachricht einer blockierten Person" onShow={() => setRevealed(true)} />
+			</article>
+		);
+	}
+
+	return (
+		<article
+			className="cw-row"
+			data-row={message.client_id}
+			data-id={message.id}
+			data-head={head || undefined}
+			data-pressed={(pressed && !readOnly) || undefined}
+			data-marked={marked || undefined}
+			data-mine-mentioned={(message.author_id !== me.id && mentionsName(message.body, me.name)) || undefined}
+			tabIndex={-1}
+			aria-label={`${nameOf(message.author_name)}${bot ? ', KI-Agent' : ''}, ${momentLabel(message.created_at)}`}
+			onPointerEnter={approach}
+			onPointerMove={approach}
+			onPointerLeave={() => setNear(false)}
+			// A click also gives it the focus, only with the keys that is where somebody is
+			onFocus={(event) => event.target.matches(':focus-visible') && setNear(true)}
+			onBlur={(event) => !event.currentTarget.contains(event.relatedTarget) && setNear(false)}
+			{...(!readOnly ? { ...handlers, onContextMenu: rightClick } : {})}
+		>
+			{!head ? (
+				<time className="cw-side-time">{clockOf(message.created_at)}</time>
+			) : bot ? (
+				<AgentFace avatar={message.author_avatar ?? ''} />
+			) : (
+				<Author message={message} still={readOnly} className="self-start">
+					<Face id={message.author_id} name={message.author_name} />
+				</Author>
+			)}
+			<div className="min-w-0">
+				{(message.reply || message.reply_gone) && <Quote reply={message.reply} onOpen={() => void jump()} />}
+				{head && (
+					<header className="flex items-baseline gap-2">
+						<Author message={message} still={readOnly}>
+							<Name id={message.author_id} name={message.author_name} />
+						</Author>
+						{bot && <KiBadge />}
+						<time className="shrink-0 text-xs" style={{ color: 'var(--cw-faint)' }} dateTime={message.created_at}>
+							{momentLabel(message.created_at)}
+						</time>
+						{message.spoken && (
+							<span className="self-center" style={{ color: 'var(--cw-faint)' }} data-tip="Gesprochen und automatisch mitgeschrieben">
+								<Icon name="microphone" className="h-3.5 w-3.5" label="Gesprochen" />
+							</span>
+						)}
+					</header>
+				)}
+				{veiled ? <Hidden text={VEILED} onShow={() => setUnveiled(true)} /> : message.body && <MessageBody body={message.body} me={me.name} />}
+				{message.edited_at && (
+					<span className="text-xs" style={{ color: 'var(--cw-faint)' }}>
+						(bearbeitet)
+					</span>
+				)}
+				{!veiled && <Attachments message={message} />}
+				{message.sources && message.sources.length > 0 && <Sources sources={message.sources} />}
+				{message.notes && message.notes.length > 0 && <Noted message={message} readOnly={readOnly} />}
+				<Reactions message={message} names={names} readOnly={readOnly} />
+			</div>
+			{(near || marked) && !readOnly && <Tools message={message} />}
+		</article>
+	);
+}
+
+/** An agent at work, or the reason why it does not come. */
+export function RunRow({ run }: { run: AgentRun }) {
+	const { session, me } = useCrew();
+	return (
+		<article className="cw-row" data-row={run.run} data-head="" aria-label={`${run.label}, KI-Agent`} aria-busy={run.state !== 'failed'}>
+			<AgentFace avatar={run.avatar} />
+			<div className="min-w-0">
+				<header className="flex items-baseline gap-2">
+					<Name id={run.agent} name={run.label || 'Agent'} />
+					<KiBadge />
+				</header>
+				{run.state === 'waiting' && (
+					<p className="cw-thinking" role="status">
+						denkt nach
+						<span aria-hidden="true">
+							<i />
+							<i />
+							<i />
+						</span>
+					</p>
+				)}
+				{run.state === 'writing' && <MessageBody body={run.text} me={me.name} writing />}
+				{run.state === 'failed' && (
+					<p className="cw-note" role="alert">
+						{run.problem}{' '}
+						<button type="button" className="font-semibold underline" onClick={() => session.dismissRun(run.run)}>
+							Ausblenden
+						</button>
+					</p>
+				)}
+			</div>
+		</article>
+	);
+}
+
+/** A message that has not reached the server yet. */
+export function PendingRow({ item, head }: { item: Outgoing; head: boolean }) {
+	const { session, me, reply } = useCrew();
+	return (
+		<article className="cw-row" data-row={item.client_id} data-head={head || undefined} data-pending={item.state !== 'failed' || undefined}>
+			{head ? <Face id={me.id} name={me.name} /> : <span />}
+			<div className="min-w-0">
+				{item.reply && <Quote reply={item.reply} />}
+				{head && <Name id={me.id} name={me.name} />}
+				{item.body && <MessageBody body={item.body} me={me.name} />}
+				{item.images.length > 0 && (
+					<div className="mt-1 flex flex-wrap gap-1.5">
+						{item.images.map((image) => (
+							<span key={image.url} className="cw-picture opacity-70" style={{ width: item.images.length === 1 ? 240 : 200, aspectRatio: item.images.length === 1 ? `${image.width} / ${image.height}` : '1' }}>
+								<img src={image.url} alt="" decoding="async" />
+							</span>
+						))}
+					</div>
+				)}
+				{item.files.length > 0 && (
+					<div className="mt-1 flex flex-wrap gap-1.5">
+						{item.files.map((file, i) => (
+							<span key={`${file.name}-${i}`} className="cw-file">
+								<FileLook name={file.name} note={sizeLabel(file.size)} />
+							</span>
+						))}
+					</div>
+				)}
+				{item.files.length > 0 && item.state !== 'failed' && (
+					<div className="mt-1.5 flex max-w-[22rem] items-center gap-3 text-sm">
+						<ProgressBar part={item.progress ?? 0} label="Wird hochgeladen" />
+						<button type="button" className="shrink-0 whitespace-nowrap font-semibold underline" onClick={() => session.discard(item.client_id)}>
+							Abbrechen
+						</button>
+					</div>
+				)}
+				{item.state === 'waiting' && (
+					<p className="text-xs" style={{ color: 'var(--cw-faint)' }}>
+						Wartet auf Verbindung
+					</p>
+				)}
+				{item.state === 'failed' && (
+					<div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" role="alert">
+						<span>{item.problem}</span>
+						{item.body && item.images.length + item.files.length === 0 && (
+							<button
+								type="button"
+								className="font-semibold underline"
+								onClick={() => {
+									session.discard(item.client_id);
+									if (item.reply) reply(item.reply);
+									writeInto(item.body);
+								}}
+							>
+								Ändern
+							</button>
+						)}
+						<button type="button" className="font-semibold underline" onClick={() => session.retry(item.client_id)}>
+							Nochmal senden
+						</button>
+						<button type="button" className="font-semibold underline" onClick={() => session.discard(item.client_id)}>
+							Verwerfen
+						</button>
+					</div>
+				)}
+			</div>
+		</article>
+	);
+}

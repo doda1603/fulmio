@@ -1,0 +1,21 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule: { interval: weekly }
+    groups:
+      small: { update-types: [minor, patch] }
+  # @capacitor/core and @capacitor/app must be the same version here and in frontend/
+  - package-ecosystem: npm
+    directory: /mobile
+    schedule: { interval: weekly }
+    groups:
+      small: { update-types: [minor, patch] }
+  - package-ecosystem: gomod
+    directory: /backend
+    schedule: { interval: weekly }
+    groups:
+      small: { update-types: [minor, patch] }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }

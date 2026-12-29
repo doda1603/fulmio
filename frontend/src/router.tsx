@@ -1,0 +1,61 @@
+import { createBrowserRouter, matchRoutes, type RouteObject } from 'react-router';
+import { setPreload } from '$lib/router/preload';
+import { NotFound } from './routes/NotFound';
+import { Root } from './routes/Root';
+import { RouteError } from './routes/RouteError';
+
+type LoadPage = () => Promise<Pick<RouteObject, 'Component' | 'element'>>;
+
+// Every page is a file of its own and comes when somebody opens it.
+const admin = (page: 'overview' | 'users' | 'invites' | 'finanzplan' | 'status'): LoadPage => async () => {
+	const { AdminRoute } = await import('./routes/admin');
+	return { element: <AdminRoute page={page} /> };
+};
+
+const PAGES: Record<string, LoadPage> = {
+	'/': () => import('./routes/home'),
+	'/weather': () => import('./routes/weather'),
+	'/courses': () => import('./routes/courses'),
+	'/forex': () => import('./routes/forex'),
+	'/finanzplan': () => import('./routes/finanzplan'),
+	'/crew': () => import('./routes/crew'),
+	'/crew/einladung/:code': () => import('./routes/crew'),
+	// OpenRouter leads back here, see RETURN_PATH in lib/crew/serverAi.ts
+	'/crew/openrouter': () => import('./routes/crew'),
+	'/verbrauch': () => import('./routes/verbrauch'),
+	'/shopping-list': () => import('./routes/shopping-list'),
+	'/shopping-list/join/:code': () => import('./routes/shopping-list-join'),
+	'/modules': () => import('./routes/modules'),
+	'/benachrichtigungen': () => import('./routes/notifications'),
+	'/ki': () => import('./routes/ai-consent'),
+	// The stores link to these as well
+	'/impressum': () => import('./routes/imprint'),
+	'/datenschutz': () => import('./routes/privacy'),
+	'/lizenzen': () => import('./routes/licenses'),
+	'/nutzungsbedingungen': () => import('./routes/terms'),
+	// Named in the entries of the app stores, must not change
+	'/konto-loeschen': () => import('./routes/delete-account'),
+	'/admin': admin('overview'),
+	'/admin/users': admin('users'),
+	'/admin/invites': admin('invites'),
+	'/admin/finanzplan': admin('finanzplan'),
+	'/admin/status': admin('status')
+};
+
+const pages: RouteObject[] = Object.entries(PAGES).map(([path, load]) => ({ path, lazy: load }));
+
+export const router = createBrowserRouter([
+	{
+		Component: Root,
+		// Until the first page is there: nothing, as the page itself comes within moments
+		HydrateFallback: () => null,
+		children: [{ ErrorBoundary: RouteError, children: [...pages, { path: '*', Component: NotFound }] }]
+	}
+]);
+
+setPreload((href) => {
+	const { pathname } = new URL(href, window.location.href);
+	const path = matchRoutes(pages, pathname)?.at(-1)?.route.path;
+	// Nobody waits for it. If it fails, the click tries again and says so.
+	if (path) PAGES[path]().catch(() => {});
+});

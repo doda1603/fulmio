@@ -1,0 +1,18 @@
+.ww-scene {
+  position: absolute;
+  inset: 0 0 auto;
+  overflow: hidden;
+}
+
+/* Until the first frame and without WebGL: the gradient without landscape, just as soft at the bottom */
+.ww-solid {
+  background: linear-gradient(rgb(var(--wx-sky)), rgb(var(--wx-sky-low)) 52%, rgb(var(--wx-deep-0)) 60%);
+  -webkit-mask-image: linear-gradient(#000 calc(100% - var(--dissolve)), transparent);
+  mask-image: linear-gradient(#000 calc(100% - var(--dissolve)), transparent);
+}
+
+.ww-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

@@ -1,0 +1,24 @@
+.ens-skeleton {
+  background: linear-gradient(90deg, rgba(148, 163, 184, 0.12) 0%, rgba(148, 163, 184, 0.24) 50%, rgba(148, 163, 184, 0.12) 100%);
+  background-size: 200% 100%;
+  animation: ens-shimmer 1.4s ease-in-out infinite;
+}
+.ens-skel-line {
+  stroke: rgba(100, 116, 139, 0.45);
+}
+:global(.dark) .ens-skel-line {
+  stroke: rgba(161, 161, 170, 0.4);
+}
+@keyframes ens-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ens-skeleton {
+    animation: none;
+  }
+}

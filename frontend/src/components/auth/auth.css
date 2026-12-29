@@ -1,0 +1,324 @@
+/* The sign-in screen. Everything starts with au- and stays inside .au-root. */
+
+.au-root {
+	color-scheme: light;
+	--au-bg: #f4f3ee;
+	--au-surface: #ffffff;
+	--au-ink: #0c1033;
+	--au-ink-2: rgb(12 16 51 / 0.8);
+	--au-ink-3: rgb(12 16 51 / 0.62);
+	--au-ink-4: rgb(12 16 51 / 0.4);
+	--au-line: rgb(12 16 51 / 0.1);
+	--au-line-2: rgb(12 16 51 / 0.24);
+	--au-field: #ffffff;
+	--au-field-line: rgb(12 16 51 / 0.2);
+	--au-fill: rgb(12 16 51 / 0.05);
+	--au-fill-2: rgb(12 16 51 / 0.09);
+	--au-primary: #0c1033;
+	--au-primary-hover: #1d2470;
+	--au-primary-ink: #ffd43b;
+	/* The yellow of the app icon's lightning bolt */
+	--au-volt: #ffd43b;
+	--au-volt-soft: rgb(255 212 59 / 0.32);
+	--au-volt-ink: #0c1033;
+	--au-focus: #0c1033;
+	--au-focus-soft: rgb(12 16 51 / 0.12);
+	--au-ok: #147a3b;
+	--au-err: #c0291b;
+	--au-err-soft: #fcebe8;
+	--au-warn-soft: #fff3c4;
+	--au-warn-ink: #5e4100;
+	--au-card-shadow: 0 1px 2px rgb(12 16 51 / 0.04), 0 10px 28px -18px rgb(12 16 51 / 0.22);
+
+	background-color: var(--au-bg);
+	color: var(--au-ink);
+}
+
+.dark .au-root {
+	color-scheme: dark;
+	--au-bg: #070a1c;
+	--au-surface: #0e1230;
+	--au-ink: #eef0fb;
+	--au-ink-2: rgb(238 240 251 / 0.82);
+	--au-ink-3: rgb(238 240 251 / 0.62);
+	--au-ink-4: rgb(238 240 251 / 0.38);
+	--au-line: rgb(238 240 251 / 0.09);
+	--au-line-2: rgb(238 240 251 / 0.22);
+	--au-field: rgb(255 255 255 / 0.045);
+	--au-field-line: rgb(238 240 251 / 0.16);
+	--au-fill: rgb(238 240 251 / 0.06);
+	--au-fill-2: rgb(238 240 251 / 0.1);
+	--au-primary: #ffd43b;
+	--au-primary-hover: #ffe27a;
+	--au-primary-ink: #0c1033;
+	--au-volt-soft: rgb(255 212 59 / 0.16);
+	--au-volt-ink: #ffd43b;
+	--au-focus: #ffd43b;
+	--au-focus-soft: rgb(255 212 59 / 0.18);
+	--au-ok: #63d88f;
+	--au-err: #ff8f80;
+	--au-err-soft: rgb(255 110 90 / 0.13);
+	--au-warn-soft: rgb(255 212 59 / 0.12);
+	--au-warn-ink: #ffe38f;
+	--au-card-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
+}
+
+.au-sheet {
+	background-color: var(--au-bg);
+}
+
+/* Title and greeting: Mona Sans, wide and heavy, like Einkaufsliste */
+.au-root .au-display {
+	font-family: 'Mona Sans', 'Outfit', ui-sans-serif, system-ui, sans-serif;
+	font-stretch: 112%;
+	font-weight: 720;
+	letter-spacing: -0.03em;
+	font-feature-settings: 'tnum' 0;
+}
+
+.au-root [data-au-title] {
+	outline: none;
+}
+
+.au-root :is(button, a, input):focus-visible {
+	outline: 2px solid var(--au-focus);
+	outline-offset: 2px;
+}
+
+.au-root .au-field {
+	background: var(--au-field);
+	border: 1px solid var(--au-field-line);
+	transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.au-root .au-field:focus-within {
+	border-color: var(--au-focus);
+	box-shadow: 0 0 0 4px var(--au-focus-soft);
+}
+
+.au-root .au-field.au-field-error {
+	border-color: var(--au-err);
+}
+
+.au-root .au-field input:focus-visible {
+	outline: none;
+}
+
+/* Browser autofill paints its own yellow; keep the field's colours. */
+.au-root .au-field input:-webkit-autofill {
+	-webkit-text-fill-color: var(--au-ink);
+	box-shadow: 0 0 0 100px var(--au-field) inset;
+	caret-color: var(--au-ink);
+}
+
+.au-root .au-primary {
+	background: var(--au-primary);
+	color: var(--au-primary-ink);
+}
+
+.au-root .au-primary:not(:disabled):hover {
+	background: var(--au-primary-hover);
+}
+
+.au-root .au-primary:disabled {
+	background: var(--au-fill-2);
+	color: var(--au-ink-4);
+}
+
+/* Busy keeps its colour: the spinner and label say what is happening. */
+.au-root .au-primary[aria-busy='true'] {
+	background: var(--au-primary);
+	color: var(--au-primary-ink);
+	cursor: progress;
+}
+
+.au-root .au-secondary {
+	background: var(--au-fill);
+	border: 1px solid var(--au-line);
+	color: var(--au-ink);
+}
+
+.au-root .au-secondary:hover {
+	background: var(--au-fill-2);
+}
+
+.au-root .au-link {
+	color: var(--au-ink);
+}
+
+.au-root .au-icon-btn:not(:disabled):hover {
+	background: var(--au-fill);
+	color: var(--au-ink);
+}
+
+.au-root .au-callout-error {
+	background: var(--au-err-soft);
+	color: var(--au-err);
+}
+
+.au-root .au-callout-warn {
+	background: var(--au-warn-soft);
+	color: var(--au-warn-ink);
+}
+
+.au-root .au-callout-info {
+	background: var(--au-fill);
+	color: var(--au-ink-2);
+}
+
+.au-root .au-step-bar {
+	background: var(--au-line);
+	transition: background-color 0.3s;
+}
+
+.au-root .au-step-bar.au-step-on {
+	background: var(--au-primary);
+}
+
+.au-root :is(.au-modules, .au-panel, .au-ticket) {
+	background: var(--au-surface);
+	border: 1px solid var(--au-line);
+	box-shadow: var(--au-card-shadow);
+}
+
+.au-root .au-modules > li + li {
+	border-top: 1px solid var(--au-line);
+}
+
+.au-root .au-module {
+	transition: background-color 0.15s;
+}
+
+.au-root .au-module:hover {
+	background: var(--au-fill);
+}
+
+.au-root .au-module:has(input:focus-visible) {
+	outline: 2px solid var(--au-focus);
+	outline-offset: -2px;
+}
+
+.au-root .au-module-icon {
+	background: var(--au-fill);
+	color: var(--au-ink-2);
+	transition: background-color 0.2s, color 0.2s;
+}
+
+.au-root input:checked ~ .au-module-icon {
+	background: var(--au-volt-soft);
+	color: var(--au-volt-ink);
+}
+
+.au-root .au-check {
+	border: 2px solid var(--au-line-2);
+	background: var(--au-field);
+	color: transparent;
+	transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.au-root input:checked ~ .au-check {
+	background: var(--au-primary);
+	border-color: var(--au-primary);
+	color: var(--au-primary-ink);
+}
+
+.au-root input:focus-visible ~ .au-check {
+	outline: 2px solid var(--au-focus);
+	outline-offset: 2px;
+}
+
+.au-root .au-check-row {
+	background: var(--au-fill);
+}
+
+.au-root .au-ticket-badge,
+.au-root .au-done-mark {
+	background: var(--au-volt);
+	color: #0c1033;
+}
+
+.au-root .au-code {
+	background: var(--au-fill);
+	border: 1px dashed var(--au-line-2);
+}
+
+.au-root .au-step-num {
+	background: var(--au-fill-2);
+	color: var(--au-ink-2);
+}
+
+.au-root .au-cap {
+	background: var(--au-fill);
+	border: 1px solid var(--au-line);
+}
+
+/* Keeps "Konto erstellen" in reach below the long module list. */
+.au-dock {
+	background: linear-gradient(to bottom, transparent, var(--au-bg) 1.5rem);
+}
+
+.au-enter {
+	animation: au-enter 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+@keyframes au-enter {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.au-enter {
+		animation: none;
+	}
+}
+
+/* ---------- Himmel ---------- */
+
+/* Text stays readable on the bright midday sky: darker towards the bottom where it sits. */
+.au-sky-shade {
+	background: linear-gradient(to top, rgb(2 6 23 / 0.55), rgb(2 6 23 / 0.08) 55%, rgb(2 6 23 / 0.12));
+}
+
+.au-greeting {
+	font-size: clamp(2rem, 8vw, 2.5rem);
+	line-height: 1.02;
+}
+
+/* Phone: a band above the form. Sun and moon run in the free space on the right. */
+.au-sky {
+	min-height: clamp(13.5rem, 32svh, 17rem);
+}
+
+.au-sky .sky-panel {
+	--x0: 58%;
+	--x1: 90%;
+	--peak: 2.6rem;
+	--base: 8.5rem;
+	--orb: 2.5rem;
+}
+
+@media (min-width: 768px) {
+	.au-sky {
+		min-height: 0;
+		border-radius: 1.75rem;
+	}
+
+	.au-sky-shade {
+		background: linear-gradient(to top, rgb(2 6 23 / 0.62), rgb(2 6 23 / 0.1) 60%, rgb(2 6 23 / 0.1));
+	}
+
+	.au-greeting {
+		font-size: clamp(3rem, 5.2vw, 4.75rem);
+		line-height: 0.98;
+	}
+
+	.au-sky .sky-panel {
+		--x0: 52%;
+		--x1: 88%;
+		--peak: 4.5rem;
+		--base: 17rem;
+		--orb: 3.75rem;
+	}
+}

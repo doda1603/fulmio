@@ -1,0 +1,84 @@
+.wc-card {
+  --wc-grid: #e2e8f0;
+  --wc-label: #6b7280;
+  --wc-place: #4b5563;
+  --wc-line: #0284c7;
+  --wc-area: rgb(2 132 199 / 0.12);
+  --wc-wet: #4f46e5;
+  --wc-snow: #64748b;
+  --wc-surface: #ffffff;
+}
+
+:global(.dark) .wc-card {
+  --wc-grid: #2b3345;
+  --wc-label: #9ca3af;
+  --wc-place: #d1d5db;
+  --wc-line: #38bdf8;
+  --wc-area: rgb(56 189 248 / 0.14);
+  --wc-wet: #818cf8;
+  --wc-snow: #e2e8f0;
+  --wc-surface: #11141c;
+}
+
+.wc-bar {
+  height: calc((100% - 1.25rem) * var(--bar-h));
+  background: var(--wc-snow);
+}
+
+.wc-base {
+  background: var(--wc-grid);
+}
+
+.wc-grid {
+  stroke: var(--wc-grid);
+}
+
+.wc-label {
+  fill: var(--wc-label);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.wc-area {
+  fill: var(--wc-area);
+}
+
+.wc-place {
+  stroke: var(--wc-place);
+}
+
+.wc-line {
+  stroke: var(--wc-line);
+}
+
+.wc-wet {
+  fill: var(--wc-wet);
+}
+
+.wc-dot {
+  fill: var(--wc-line);
+  stroke: var(--wc-surface);
+}
+
+.wc-key-area,
+.wc-key-place,
+.wc-key-wet {
+  display: inline-block;
+  width: 0.875rem;
+}
+
+.wc-key-area {
+  height: 0.625rem;
+  border-bottom: 2px solid var(--wc-line);
+  background: var(--wc-area);
+}
+
+.wc-key-place {
+  border-top: 1.5px dashed var(--wc-place);
+}
+
+.wc-key-wet {
+  height: 0.25rem;
+  border-radius: 9999px;
+  background: var(--wc-wet);
+}

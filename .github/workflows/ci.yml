@@ -1,0 +1,103 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - name: Known weaknesses in what reaches the browser
+        run: npm audit --omit=dev
+
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      mariadb:
+        image: mariadb:11
+        env:
+          # Lives as long as this job
+          MARIADB_ROOT_PASSWORD: throwaway
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 3s --health-timeout 5s --health-retries 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - name: Formatting
+        run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+      - run: go vet ./...
+      - run: go test ./...
+      - name: Three empty databases
+        run: |
+          for name in fresh one two; do
+            mariadb -h 127.0.0.1 -uroot -pthrowaway -e "CREATE DATABASE $name CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" \
+              || mysql -h 127.0.0.1 -uroot -pthrowaway -e "CREATE DATABASE $name CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+            printf 'DB_HOST=127.0.0.1\nDB_PORT=3306\nDB_USER=root\nDB_PASSWORD=throwaway\nDB_NAME=%s\nCORS_ORIGINS=http://localhost:5173\nJWT_SECRET=%s\n' "$name" "$(openssl rand -hex 32)" > "$RUNNER_TEMP/$name.env"
+          done
+      - name: A new installation starts on an empty database, and starts again
+        run: |
+          mkdir "$RUNNER_TEMP/fresh" && cp "$RUNNER_TEMP/fresh.env" "$RUNNER_TEMP/fresh/.env"
+          go build -o "$RUNNER_TEMP/fresh/fulmio" ./cmd
+          cd "$RUNNER_TEMP/fresh"
+          for start in first second; do
+            ./fulmio > "$start.log" 2>&1 & pid=$!
+            curl -sf --retry 40 --retry-delay 1 --retry-all-errors http://127.0.0.1:8089/api/health || { cat "$start.log"; exit 1; }
+            kill $pid && wait $pid || true
+          done
+      - name: Tests against a database
+        run: |
+          CREW_DB_ENV="$RUNNER_TEMP/one.env" SHOPPING_DB_TEST=1 SHOPPING_DB_ENV="$RUNNER_TEMP/one.env" go test -count=1 ./internal/repository -run 'TestCrew|TestPushDevice|TestShopping' &
+          first=$!
+          CREW_DB_ENV="$RUNNER_TEMP/two.env" go test -count=1 ./internal/services -run TestCrew
+          wait $first
+      - name: Known weaknesses in what the server uses
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./cmd
+
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: No keys in the code or its history
+        run: docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --config /repo/.gitleaks.toml --redact --verbose

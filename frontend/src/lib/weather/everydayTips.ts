@@ -1,0 +1,349 @@
+import type { WeatherData } from './types';
+import { getFeelsLikeTemperature } from './astronomy';
+import { kindForTemperature, phaseNoun, precipFamily, precipKindOfIcon, type HourPrecipKind } from './precipKind';
+import { STORM_GUST_KMH } from './icons';
+import { getHourIcon, SLOT_WET_MM } from './slotIcons';
+import { iceKinds, type IceKind } from './winter';
+import {
+  findDailyIndexByDateKey,
+  finiteOrNull,
+  getCurrentSlotIndex,
+  getDateKeyInTimezone,
+  getHourInTimezone,
+} from './utils';
+import type { IconName } from '../icons/glyphs';
+
+// "Was heißt das für dich?" on the weather page: everyday decisions
+// (clothing, bike, laundry, on the go) from the hourly values of the next hours.
+
+export type TipStatus = 'good' | 'ok' | 'bad' | 'info';
+
+export interface EverydayTip {
+  id: 'wear' | 'bike' | 'laundry' | 'travel' | 'air' | 'frost' | 'scrape' | 'garden';
+  icon: IconName;
+  title: string;
+  status: TipStatus;
+  statusLabel: string;
+  detail: string;
+}
+
+const NEAR_HOURS = 12;
+const LAUNDRY_HOURS = 24;
+
+// As in the sentence "Die nächsten 12 Stunden": from 0.1 mm and 50 % risk an hour counts as wet
+const WET_MM = 0.1;
+const WET_PROBABILITY = 50;
+const GUSTY_KMH = 45;
+/** From here on "Unterwegs" warns; it is only called "Sturm" from the icons' threshold */
+const STORM_KMH = 60;
+const FOG_M = 1000;
+
+export interface Hour {
+  index: number;
+  time: Date;
+  temperature: number | null;
+  feelsLike: number | null;
+  precipitation: number;
+  probability: number | null;
+  snowfall: number;
+  gusts: number | null;
+  humidity: number | null;
+  visibility: number | null;
+  isDay: boolean;
+  weatherCode: number | null;
+  /** Radar for the current hour: true wet, false dry, null without radar */
+  radarWet: boolean | null;
+  /** Type of precipitation as in the hour's icon; dry: what would fall at that temperature */
+  kind: HourPrecipKind;
+  /** Icy surfaces as in the "Schnee und Glätte" card */
+  ice: IceKind | null;
+  /** The radar's word for the type ("Graupel"), only in the hour for which it reports something */
+  radarNoun: string | null;
+}
+
+export function hoursFrom(weatherData: WeatherData, now: Date, count: number): Hour[] {
+  const h = weatherData.hourly;
+  const times = h?.time ?? [];
+  const start = Math.max(0, getCurrentSlotIndex(times, now));
+  // As in the hero's sentence: whether it is wet now is decided by the radar first
+  const insight = weatherData.precipInsight?.kind;
+  const radarNow =
+    insight === 'raining' || insight === 'rain_until' ? true : insight === 'dry' ? false : null;
+  // Rain announced by the radar makes its hour wet, even if the model is dry there
+  const minutes = weatherData.precipInsight?.minutes;
+  const rainInAt = insight === 'rain_in' && minutes != null ? now.getTime() + minutes * 60_000 : null;
+  const holdsRainStart = (t: Date) =>
+    rainInAt !== null && t.getTime() <= rainInAt && rainInAt < t.getTime() + 3600_000;
+  const radarNoun =
+    weatherData.precipInsight?.noun ?? (weatherData.precipInsight?.isSnow ? 'Schnee' : null);
+  const ice = iceKinds(weatherData, start, Math.min(times.length - start, count));
+  const out: Hour[] = [];
+  for (let i = start; i < Math.min(times.length, start + count); i++) {
+    const temperature = finiteOrNull(h.temperature?.[i]);
+    const wind = finiteOrNull(h.windSpeed?.[i]);
+    const humidity = finiteOrNull(h.humidity?.[i]);
+    const isDayFlag = finiteOrNull(h.isDay?.[i]);
+    const precipitation = finiteOrNull(h.precipitation?.[i]) ?? 0;
+    const radarWet = (i === start ? radarNow : null) ?? (holdsRainStart(times[i]) ? true : null);
+    out.push({
+      index: i,
+      time: times[i],
+      temperature,
+      feelsLike:
+        temperature !== null
+          ? getFeelsLikeTemperature(temperature, wind ?? 0, humidity ?? 70).feelsLike
+          : null,
+      precipitation,
+      probability: finiteOrNull(h.precipitationProbability?.[i]),
+      snowfall: finiteOrNull(h.snowfall?.[i]) ?? 0,
+      gusts: finiteOrNull(h.windGusts?.[i]),
+      humidity,
+      visibility: finiteOrNull(h.visibility?.[i]),
+      isDay: isDayFlag === null ? true : isDayFlag === 1,
+      weatherCode: finiteOrNull(h.weatherCode?.[i]),
+      radarWet,
+      kind:
+        (precipitation >= SLOT_WET_MM ? precipKindOfIcon(getHourIcon(weatherData, i)) : null) ??
+        kindForTemperature(temperature),
+      ice: ice[i - start] ?? null,
+      radarNoun: radarWet ? radarNoun : null,
+    });
+  }
+  return out;
+}
+
+const isWet = (h: Hour) =>
+  h.radarWet ??
+  (h.precipitation >= WET_MM && (h.probability === null || h.probability >= WET_PROBABILITY));
+
+/** "15 Uhr", on another day "morgen 7 Uhr", at 0:00 of the following day "Mitternacht". */
+function hourLabel(time: Date, now: Date, tz: string): string {
+  const sameDay = getDateKeyInTimezone(time, tz) === getDateKeyInTimezone(now, tz);
+  const hour = getHourInTimezone(time, tz);
+  if (!sameDay && hour === 0) return 'Mitternacht';
+  return `${sameDay ? '' : 'morgen '}${hour} Uhr`;
+}
+
+function endLabel(hour: Hour, now: Date, tz: string): string {
+  return hourLabel(new Date(hour.time.getTime() + 3600_000), now, tz);
+}
+
+/**
+ * Word for the precipitation from the wet hour `i`: the radar's, otherwise from the
+ * consecutive hours of the same type, as in the sentence "Die nächsten 12 Stunden".
+ */
+function precipNoun(hours: Hour[], i: number): string {
+  if (hours[i].radarNoun) return hours[i].radarNoun;
+  const family = precipFamily(hours[i].kind);
+  let end = i + 1;
+  while (end < hours.length && isWet(hours[end]) && precipFamily(hours[end].kind) === family) end++;
+  return phaseNoun(hours.slice(i, end).map((h) => ({ hour: h.index, kind: h.kind, amount: h.precipitation })));
+}
+
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+// ---- Clothing ----
+
+function wearTip(weatherData: WeatherData, hours: Hour[], now: Date): EverydayTip {
+  const tz = weatherData.location.timezone;
+  const wet = hours.filter(isWet);
+  const maxGust = Math.max(0, ...hours.map((h) => h.gusts ?? 0));
+  const feels = hours.flatMap((h) => (h.feelsLike === null ? [] : [h.feelsLike]));
+  const minFeels = feels.length ? Math.min(...feels) : null;
+  const maxFeels = feels.length ? Math.max(...feels) : null;
+  const day = findDailyIndexByDateKey(weatherData, getDateKeyInTimezone(now, tz));
+  const uv = day >= 0 ? finiteOrNull(weatherData.daily.uvIndexMax?.[day]) : null;
+  const tip = (icon: IconName, title: string, detail: string): EverydayTip => ({
+    id: 'wear',
+    icon,
+    title,
+    status: 'info',
+    statusLabel: 'Tipp',
+    detail,
+  });
+
+  if (wet.length > 0) {
+    const startOf = (h: Hour) => {
+      const noun = capitalize(precipNoun(hours, hours.indexOf(h)));
+      return h === hours[0] ? `${noun} schon jetzt` : `${noun} ab ${hourLabel(h.time, now, tz)}`;
+    };
+    const when = startOf(wet[0]);
+    // An umbrella does not help against snow and icy surfaces
+    const ice = wet.find((h) => h.kind === 'freezing');
+    if (ice) return tip('snowflake', 'Schuhe mit Profil', `${startOf(ice)}, es wird glatt`);
+    const frozen = wet.filter((h) => h.kind === 'snow' || h.kind === 'sleet');
+    if (frozen.length > 0 && wet.every((h) => h.kind === 'snow')) {
+      return tip('cloud-snow', 'Winterjacke und feste Schuhe', when);
+    }
+    if (frozen.length > 0) {
+      // Sleet, or first snow, then rain: wet from above and on the ground
+      const later = wet.find((h) => precipFamily(h.kind) !== precipFamily(wet[0].kind));
+      const change = later ? `, ab ${hourLabel(later.time, now, tz)} ${precipNoun(hours, hours.indexOf(later))}` : '';
+      return tip('cloud-snow', 'Regenjacke und feste Schuhe', `${when}${change}`);
+    }
+    if (maxGust >= GUSTY_KMH) {
+      return tip('hoodie', 'Regenjacke statt Schirm', `${when}, Böen bis ${Math.round(maxGust)} km/h`);
+    }
+    return tip('umbrella', 'Schirm einpacken', when);
+  }
+  if (minFeels !== null && minFeels <= 0) {
+    return tip('thermometer-cold', 'Winterjacke, Mütze, Handschuhe', `Gefühlt bis ${Math.round(minFeels)}°`);
+  }
+  if (minFeels !== null && minFeels < 10) {
+    return tip('hoodie', 'Warme Jacke', `Gefühlt bis ${Math.round(minFeels)}°`);
+  }
+  if (minFeels !== null && minFeels < 16) {
+    return tip('coat-hanger', 'Leichte Jacke reicht', `Gefühlt ${Math.round(minFeels)} bis ${Math.round(maxFeels ?? minFeels)}°`);
+  }
+  if (uv !== null && uv >= 6) {
+    return tip('sunglasses', 'Sonnenschutz nicht vergessen', `UV-Index bis ${Math.round(uv)}`);
+  }
+  return tip('t-shirt', 'T-Shirt-Wetter', `Gefühlt bis ${Math.round(maxFeels ?? 20)}°`);
+}
+
+// ---- Cycling ----
+
+function bikeProblem(h: Hour, i: number, hours: Hour[]): string | null {
+  if (h.ice) return 'Glätte';
+  if (isWet(h)) return precipNoun(hours, i);
+  if ((h.gusts ?? 0) >= GUSTY_KMH) return 'Böen';
+  return null;
+}
+
+function bikeTip(weatherData: WeatherData, hours: Hour[], now: Date): EverydayTip {
+  const tz = weatherData.location.timezone;
+  const base = { id: 'bike' as const, icon: 'bicycle' as const, title: 'Rad fahren' };
+  const problems = hours.map(bikeProblem);
+  const firstBad = problems.findIndex((p) => p !== null);
+  const firstGood = problems.findIndex((p) => p === null);
+
+  if (firstBad < 0) {
+    return { ...base, status: 'good', statusLabel: 'Top', detail: `Trocken bis ${endLabel(hours[hours.length - 1], now, tz)}` };
+  }
+  if (firstGood < 0) {
+    return {
+      ...base,
+      status: 'bad',
+      statusLabel: 'Lieber nicht',
+      detail: `${capitalize(problems[0]!)} die nächsten ${hours.length} Stunden`,
+    };
+  }
+  if (firstBad > 0) {
+    return {
+      ...base,
+      status: 'ok',
+      statusLabel: 'Geht',
+      detail: `Gut bis ${hourLabel(hours[firstBad].time, now, tz)}, dann ${problems[firstBad]}`,
+    };
+  }
+  return {
+    ...base,
+    status: 'ok',
+    statusLabel: 'Später',
+    detail: `${capitalize(problems[0]!)}, ab ${hourLabel(hours[firstGood].time, now, tz)} wieder gut`,
+  };
+}
+
+// ---- Laundry ----
+
+function dryProblem(h: Hour): string | null {
+  // Only roughly: drizzle or showers, the laundry gets wet
+  if (h.precipitation >= WET_MM || (h.probability ?? 0) >= 30) {
+    const family = precipFamily(h.kind);
+    return family === 'snow' || family === 'sleet' ? 'Schnee' : 'Regen';
+  }
+  if ((h.humidity ?? 0) >= 85) return 'zu feucht';
+  if (h.temperature !== null && h.temperature < 5) return 'zu kalt';
+  return null;
+}
+
+function laundryTip(weatherData: WeatherData, hours: Hour[], now: Date): EverydayTip {
+  const tz = weatherData.location.timezone;
+  const base = { id: 'laundry' as const, icon: 'coat-hanger' as const, title: 'Wäsche draußen' };
+
+  // Next continuous stretch of daytime
+  const firstDay = hours.findIndex((h) => h.isDay);
+  if (firstDay < 0) {
+    return { ...base, status: 'bad', statusLabel: 'Lieber nicht', detail: 'Kein Tageslicht in Sicht' };
+  }
+  let lastDay = firstDay;
+  while (lastDay + 1 < hours.length && hours[lastDay + 1].isDay) lastDay++;
+  const period = hours.slice(firstDay, lastDay + 1);
+  const dayWord =
+    getDateKeyInTimezone(period[0].time, tz) === getDateKeyInTimezone(now, tz) ? 'Heute' : 'Morgen';
+
+  // Longest dry block in the stretch of daytime
+  let best = { start: -1, length: 0 };
+  let runStart = -1;
+  period.forEach((h, i) => {
+    if (dryProblem(h) === null) {
+      if (runStart < 0) runStart = i;
+      if (i - runStart + 1 > best.length) best = { start: runStart, length: i - runStart + 1 };
+    } else {
+      runStart = -1;
+    }
+  });
+
+  if (best.length >= 3) {
+    const from = getHourInTimezone(period[best.start].time, tz);
+    const to = getHourInTimezone(new Date(period[best.start + best.length - 1].time.getTime() + 3600_000), tz);
+    return {
+      ...base,
+      status: best.length >= 5 ? 'good' : 'ok',
+      statusLabel: best.length >= 5 ? 'Top' : 'Geht',
+      detail: `${dayWord} ${from}–${to} Uhr trocken`,
+    };
+  }
+
+  // Most frequent reason in the stretch of daytime
+  const counts = new Map<string, number>();
+  for (const h of period) {
+    const p = dryProblem(h);
+    if (p) counts.set(p, (counts.get(p) ?? 0) + 1);
+  }
+  const reason = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'Regen';
+  return { ...base, status: 'bad', statusLabel: 'Lieber nicht', detail: `${dayWord} ${reason}` };
+}
+
+// ---- On the go ----
+
+function travelTip(weatherData: WeatherData, hours: Hour[], now: Date): EverydayTip {
+  const tz = weatherData.location.timezone;
+  const base = { id: 'travel' as const, icon: 'car' as const, title: 'Unterwegs' };
+
+  const thunder = hours.find((h) => h.weatherCode !== null && h.weatherCode >= 95);
+  const icy = hours.find((h) => h.ice !== null && h.ice !== 'rime');
+  const rime = hours.find((h) => h.ice === 'rime');
+  const maxGust = Math.max(0, ...hours.map((h) => h.gusts ?? 0));
+  const visibilities = hours.flatMap((h) => (h.visibility === null ? [] : [h.visibility]));
+  const fog = visibilities.length > 0 && Math.min(...visibilities) < FOG_M;
+
+  if (icy) {
+    return { ...base, status: 'bad', statusLabel: 'Vorsicht', detail: `Glätte möglich ab ${hourLabel(icy.time, now, tz)}` };
+  }
+  if (thunder) {
+    return { ...base, status: 'bad', statusLabel: 'Vorsicht', detail: `Gewitter ab ${hourLabel(thunder.time, now, tz)}` };
+  }
+  if (maxGust >= STORM_KMH) {
+    return { ...base, status: 'bad', statusLabel: 'Vorsicht', detail: `${maxGust >= STORM_GUST_KMH ? 'Sturmböen' : 'Kräftige Böen'} bis ${Math.round(maxGust)} km/h` };
+  }
+  if (rime) {
+    return { ...base, status: 'ok', statusLabel: 'Achtung', detail: `Reifglätte möglich ab ${hourLabel(rime.time, now, tz)}` };
+  }
+  if (fog) {
+    return { ...base, status: 'ok', statusLabel: 'Achtung', detail: 'Nebel, Sicht zeitweise unter 1 km' };
+  }
+  return { ...base, status: 'good', statusLabel: 'Freie Fahrt', detail: 'Keine Glätte, kein Nebel' };
+}
+
+/** Four everyday tips for the next hours; empty without hourly values. */
+export function buildEverydayTips(weatherData: WeatherData, now: Date): EverydayTip[] {
+  const near = hoursFrom(weatherData, now, NEAR_HOURS);
+  if (near.length === 0) return [];
+  return [
+    wearTip(weatherData, near, now),
+    bikeTip(weatherData, near, now),
+    laundryTip(weatherData, hoursFrom(weatherData, now, LAUNDRY_HOURS), now),
+    travelTip(weatherData, near, now),
+  ];
+}

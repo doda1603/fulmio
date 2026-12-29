@@ -1,0 +1,99 @@
+.today {
+	margin: 0.85rem -0.75rem 0;
+}
+
+.todayList {
+	display: flex;
+	gap: 0.5rem;
+	margin: 0;
+	padding: 0.25rem 0.75rem;
+	list-style: none;
+	overflow-x: auto;
+	scroll-snap-type: x mandatory;
+	scrollbar-width: none;
+}
+
+.todayList::-webkit-scrollbar {
+	display: none;
+}
+
+@media (min-width: 640px) {
+	.today {
+		margin: 0.85rem 0 0;
+	}
+	.todayList {
+		flex-wrap: wrap;
+		padding: 0.25rem 0;
+		overflow-x: visible;
+	}
+}
+
+.chip {
+	display: flex;
+	align-items: center;
+	gap: 0.65rem;
+	padding: 0.4rem 0.9rem 0.4rem 0.45rem;
+	color: var(--cy-ink);
+	text-decoration: none;
+	background: rgb(8 9 20 / 0.86);
+	box-shadow: inset 0 0 0 1px rgb(var(--cy-yellow) / 0.4);
+	clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+	transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.chip:hover {
+	transform: translateY(-2px);
+	box-shadow: inset 0 0 0 1px rgb(var(--cy-yellow) / 0.85);
+	filter: drop-shadow(0 0 8px rgb(var(--cy-yellow) / 0.25));
+}
+
+.chip:active {
+	transform: scale(0.98);
+}
+
+.chip:focus-visible {
+	outline: 2px solid rgb(var(--cy-yellow));
+	outline-offset: 3px;
+}
+
+.chipIcon {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	width: 2.25rem;
+	height: 2.25rem;
+	color: rgb(var(--cy-yellow));
+	background: rgb(var(--cy-yellow) / 0.12);
+	clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+	filter: drop-shadow(0 0 6px rgb(var(--cy-yellow) / 0.3));
+}
+
+.chipTitle {
+	display: block;
+	font-family: var(--cy-display);
+	font-weight: 720;
+	font-size: 0.78rem;
+	line-height: 1.2;
+	letter-spacing: 0.02em;
+	text-transform: uppercase;
+	color: var(--cy-ink);
+}
+
+.chipDetail {
+	display: block;
+	margin-top: 0.1rem;
+	font-size: 0.7rem;
+	line-height: 1.25;
+	color: var(--cy-dim);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.chip {
+		transition: none;
+	}
+	.chip:hover,
+	.chip:active {
+		transform: none;
+	}
+}

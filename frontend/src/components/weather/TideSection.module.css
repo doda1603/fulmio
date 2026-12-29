@@ -1,0 +1,309 @@
+.tide-chart-block {
+  position: relative;
+  touch-action: none;
+  cursor: crosshair;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+.tide-chart-block:focus-visible {
+  box-shadow: 0 0 0 2px rgb(234 88 12 / 0.45);
+  border-radius: 0.5rem;
+}
+.tide-chart-wrap {
+  width: 100%;
+  height: 6rem;
+  position: relative;
+}
+.tide-chart-hint {
+  margin: 0.25rem 0 0;
+  padding: 0 0.125rem;
+  font-size: 11px;
+  line-height: 1.3;
+  color: rgb(107, 114, 128);
+  pointer-events: none;
+}
+:global(.dark) .tide-chart-hint {
+  color: rgb(161, 161, 170);
+}
+.tide-extremum {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.tide-extremum::before {
+  content: "";
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.tide-extremum-label {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  left: 0;
+  transform: translateX(-50%);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  padding: 1px 3px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 0.85);
+}
+.tide-extremum--high {
+  color: rgb(29, 78, 216);
+}
+.tide-extremum--high .tide-extremum-label {
+  bottom: 5px;
+}
+.tide-extremum--low {
+  color: rgb(180, 83, 9);
+}
+.tide-extremum--low .tide-extremum-label {
+  top: 5px;
+}
+:global(.dark) .tide-extremum--high {
+  color: rgb(147, 197, 253);
+}
+:global(.dark) .tide-extremum--low {
+  color: rgb(252, 211, 77);
+}
+:global(.dark) .tide-extremum-label {
+  background: rgb(24 24 27 / 0.8);
+}
+.tide-marker {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  pointer-events: none;
+  transition: left 0.07s ease-out;
+}
+.tide-marker--active {
+  transition: none;
+}
+.tide-marker-crosshair {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  margin-left: -0.75px;
+  border-left: 1.5px solid rgb(234 88 12);
+  opacity: 0.55;
+  pointer-events: none;
+}
+:global(.dark) .tide-marker-crosshair {
+  border-left-color: rgb(251, 146, 60);
+}
+.tide-marker-dot {
+  position: absolute;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: rgb(234, 88, 12);
+  border: 1.5px solid white;
+  box-shadow: 0 0 0 1px rgb(234 88 12 / 0.35);
+}
+:global(.dark) .tide-marker-dot {
+  background: rgb(251, 146, 60);
+  border-color: rgb(24, 24, 27);
+}
+.tide-marker-stem {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  margin-left: -0.75px;
+  border-left: 1.5px dashed rgb(234, 88, 12);
+  opacity: 0.9;
+}
+:global(.dark) .tide-marker-stem {
+  border-left-color: rgb(251, 146, 60);
+}
+.tide-now-callout {
+  position: relative;
+  margin-top: 0.35rem;
+  max-width: 12rem;
+  border-left: 2px solid rgb(234, 88, 12);
+  padding-left: 0.5rem;
+  transform: translateX(-0.5rem);
+  transition: left 0.07s ease-out;
+}
+.tide-now-callout--active {
+  transition: none;
+}
+.tide-now-callout--at-origin {
+  transform: translateX(0);
+}
+/* Right half: readout to the left of the marker, so it does not run over the edge */
+.tide-now-callout--flip {
+  width: max-content;
+  transform: translateX(calc(-100% + 0.5rem));
+  border-left: none;
+  border-right: 2px solid rgb(234, 88, 12);
+  padding-left: 0;
+  padding-right: 0.5rem;
+  text-align: right;
+}
+:global(.dark) .tide-now-callout--flip {
+  border-right-color: rgb(251, 146, 60);
+}
+:global(.dark) .tide-now-callout {
+  border-left-color: rgb(251, 146, 60);
+}
+.tide-now-callout-label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: rgb(234, 88, 12);
+}
+:global(.dark) .tide-now-callout-label {
+  color: rgb(251, 146, 60);
+}
+.tide-now-callout-value {
+  font-size: 1rem;
+  font-weight: 600;
+  color: rgb(17, 24, 39);
+  margin-top: 0.125rem;
+}
+:global(.dark) .tide-now-callout-value {
+  color: rgb(244, 244, 245);
+}
+.tide-now-callout-unit {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: rgb(107, 114, 128);
+}
+.tide-now-callout-phase {
+  font-size: 0.8125rem;
+  color: rgb(194, 65, 12);
+  margin-top: 0.125rem;
+}
+:global(.dark) .tide-now-callout-phase {
+  color: rgb(253, 186, 116);
+}
+.tide-chart-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.tide-chart-line {
+  stroke: rgb(37, 99, 235);
+}
+:global(.dark) .tide-chart-line {
+  stroke: rgb(96, 165, 250);
+}
+.tide-chart-area {
+  opacity: 0.25;
+}
+.tide-gradient-stop-top {
+  stop-color: rgb(59, 130, 246);
+}
+.tide-gradient-stop-bottom {
+  stop-color: transparent;
+}
+.tide-time-slider {
+  position: relative;
+  margin-top: 0.5rem;
+  padding-top: 1.125rem;
+  user-select: none;
+}
+.tide-time-slider-track {
+  position: relative;
+  height: 0.375rem;
+  border-radius: 9999px;
+  background: rgb(229 231 235);
+  overflow: visible;
+}
+:global(.dark) .tide-time-slider-track {
+  background: rgb(63 63 70);
+}
+.tide-time-slider-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 9999px 0 0 9999px;
+  background: rgb(234 88 12 / 0.35);
+  transition: width 0.07s ease-out;
+  pointer-events: none;
+}
+.tide-time-slider-fill--active {
+  background: rgb(234 88 12 / 0.55);
+  transition: none;
+}
+:global(.dark) .tide-time-slider-fill {
+  background: rgb(251 146 60 / 0.3);
+}
+:global(.dark) .tide-time-slider-fill--active {
+  background: rgb(251 146 60 / 0.5);
+}
+.tide-time-slider-thumb {
+  position: absolute;
+  top: 50%;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-left: -0.3125rem;
+  margin-top: -0.3125rem;
+  border-radius: 50%;
+  background: rgb(234 88 12);
+  border: 1.5px solid white;
+  box-shadow: 0 0 0 1px rgb(234 88 12 / 0.35);
+  transition: left 0.07s ease-out, transform 0.15s ease;
+  pointer-events: none;
+}
+.tide-time-slider-thumb--active {
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-left: -0.375rem;
+  margin-top: -0.375rem;
+  transition: none;
+  transform: scale(1.1);
+}
+:global(.dark) .tide-time-slider-thumb {
+  background: rgb(251, 146, 60);
+  border-color: rgb(24 24 27);
+}
+.tide-time-slider-label {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: rgb(234 88 12);
+  pointer-events: none;
+}
+:global(.dark) .tide-time-slider-label {
+  color: rgb(251, 146, 60);
+}
+.tide-axis-labels {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 0.25rem;
+  padding: 0 0.125rem;
+  font-size: 10px;
+  color: rgb(156, 163, 175);
+}
+.tide-axis-now {
+  font-weight: 600;
+  color: rgb(234, 88, 12);
+}
+:global(.dark) .tide-axis-now {
+  color: rgb(251, 146, 60);
+}
+.tide-axis-end {
+  text-align: right;
+}

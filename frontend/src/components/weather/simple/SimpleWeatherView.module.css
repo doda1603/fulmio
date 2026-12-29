@@ -1,0 +1,173 @@
+/* Phone: one column in reading order (days, rain, tips, activity, sun,
+   tiles). If rain is in sight, the rain card comes first. */
+.sw-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.sw-layout > *,
+.sw-daycol > * {
+  min-width: 0;
+}
+
+.sw-daycol {
+  display: contents;
+}
+
+.sw-daycol > :not(.sw-day) {
+  order: 1;
+}
+
+/* Target of the jump from sun or moon: a border in sun color flashes briefly */
+.sw-day {
+  position: relative;
+  outline: none;
+}
+
+.sw-flash::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border: 3px solid rgb(251 146 60);
+  border-radius: calc(1.75rem + 3px);
+  pointer-events: none;
+  animation: sw-flash 2s ease-out both;
+}
+
+@keyframes sw-flash {
+  0% {
+    opacity: 0;
+  }
+  15%,
+  55% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.sw-layout.rain-first .sw-rain {
+  order: -1;
+}
+
+/* From tablet up: the days across the full width, below them pairs of cards of equal height */
+@media (min-width: 768px) {
+  .sw-layout {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.25rem;
+    row-gap: 2rem;
+    grid-template-areas:
+      "daily daily"
+      "rain rain"
+      var(--sw-winter,)
+      "tips tips"
+      "outlook outlook"
+      "activity tiles"
+      "day tiles";
+  }
+
+  .sw-layout.rain-first {
+    grid-template-areas:
+      "rain rain"
+      "daily daily"
+      var(--sw-winter,)
+      "tips tips"
+      "outlook outlook"
+      "activity tiles"
+      "day tiles";
+  }
+
+  /* Own row only if there is a winter card, or a double gap would remain */
+  .sw-layout.has-winter {
+    --sw-winter: "winter winter";
+  }
+
+  .sw-winter {
+    grid-area: winter;
+  }
+  .sw-daily {
+    grid-area: daily;
+  }
+  .sw-outlook {
+    grid-area: outlook;
+  }
+  .sw-rain {
+    grid-area: rain;
+  }
+  .sw-radar {
+    grid-area: radar;
+  }
+  .sw-tips {
+    grid-area: tips;
+  }
+  .sw-activity {
+    grid-area: activity;
+  }
+  .sw-daycol {
+    grid-area: day;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  /* The four tiles fill the height of their neighbors; if something expands there, they do not grow with it */
+  .sw-tiles {
+    grid-area: tiles;
+    display: flex;
+  }
+
+  .sw-tiles > section {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .sw-tiles :global(.ti-grid) {
+    flex: 1;
+    max-height: 40rem;
+  }
+
+  .sw-fill > * {
+    height: 100%;
+  }
+}
+
+/* Desktop with radar: rain card and tips on the left, the radar large next to them */
+@media (min-width: 1024px) {
+  .sw-layout.has-radar {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-areas:
+      "daily daily"
+      "rain radar"
+      "tips radar"
+      var(--sw-winter,)
+      "outlook outlook"
+      "activity tiles"
+      "day tiles";
+  }
+
+  .sw-layout.has-radar.rain-first {
+    grid-template-areas:
+      "rain radar"
+      "tips radar"
+      "daily daily"
+      var(--sw-winter,)
+      "outlook outlook"
+      "activity tiles"
+      "day tiles";
+  }
+
+  /* The radar reaches as far as the rain card and tips next to it */
+  .sw-radar,
+  .sw-radar > :global(.wx-card) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sw-radar > :global(.wx-card),
+  .sw-radar :global(.nowcast-radar-stage) {
+    flex: 1 1 24rem;
+  }
+}

@@ -1,0 +1,190 @@
+import { eur, monthShort, pctSatz } from '$lib/financePlan/format';
+import { MAX_SZENARIEN } from '$lib/financePlan/model';
+import { PROBE_REGLER, lang45Wert, mitGesetzlich, probeTeile } from '$lib/financePlan/probe';
+import type { RenteFrueh } from '$lib/financePlan/simulate';
+import { istLeer } from '$lib/financePlan/sitzung';
+import type { FpUi, RenteStand } from '../ui';
+import { useStand } from '../useStand';
+import { Zeichen } from '../Zeichen';
+import { HeutigTag } from './HeutigTag';
+
+const zahl = (x: number) => (Number.isInteger(x) ? String(x) : String(x).replace('.', ','));
+const vz = (x: number) => (x > 0 ? '+' : '−') + zahl(Math.abs(x));
+const jahre = (n: number) => `${n} ${n === 1 ? 'Jahr' : 'Jahre'}`;
+
+/** "reicht" with "12.000 € Puffer" below, or "reicht nicht" with "es fehlen 8.000 €" */
+function urteil(R: RenteStand): { text: string; zusatz: string; ok: boolean } | null {
+	if (!R || istLeer(R)) return null;
+	return R.ok ? { text: 'reicht', zusatz: `${eur(R.puffer)} Puffer`, ok: true } : { text: 'reicht nicht', zusatz: `es fehlen ${eur(-R.puffer)}`, ok: false };
+}
+const frueh = (f: RenteFrueh | null | undefined) => (!f ? '–' : 'nie' in f ? 'nicht vor dem Lebensende' : monthShort(f.mi));
+
+function rechnen(ui: FpUi, { werte: w, ergebnis: E }: FpUi['probe']['state']) {
+	const { App } = ui, sim = App.sim!, sz = ui.S(), g = sz.grund;
+	const rp = sim.rp;
+	const teile = probeTeile(sz, w, ui.personName, rp);
+	const infl = +g.inflation || 0;
+	const regler = [
+		{
+			key: 'rendite' as const,
+			titel: 'Rendite',
+			wert: w.rendite ? `${vz(w.rendite)} ${Math.abs(w.rendite) === 1 ? 'Punkt' : 'Punkte'}` : 'wie geplant',
+			hinweis: `Sparkonto ${pctSatz((+g.rendite || 0) + w.rendite)}${sz.depot ? `, Depot ${pctSatz((+sz.depot.rendite || 0) + w.rendite)}` : ''}${sz.rente?.rendite !== null && sz.rente?.rendite !== undefined && rp ? `, im Ruhestand ${pctSatz(sz.rente.rendite + w.rendite)}` : ''}`,
+		},
+		{
+			key: 'inflation' as const,
+			titel: 'Inflation',
+			wert: pctSatz(Math.max(0, infl + w.inflation)),
+			hinweis: Math.max(0, infl + w.inflation) === infl ? 'wie geplant' : `geplant ${pctSatz(infl)}`,
+		},
+		{
+			key: 'ausgaben' as const,
+			titel: 'Ausgaben',
+			wert: w.ausgaben ? `${vz(w.ausgaben)} %` : 'wie geplant',
+			hinweis: 'alle aus der Planung, ohne Kreditraten',
+		},
+		{
+			key: 'einnahmen' as const,
+			titel: 'Einnahmen',
+			wert: w.einnahmen ? `${vz(w.einnahmen)} %` : 'wie geplant',
+			hinweis: 'alle aus der Planung, ohne die Rente',
+		},
+		...(rp
+			? [{
+					key: 'rente' as const,
+					titel: 'Rentenbeginn',
+					wert: w.rente ? `${jahre(Math.abs(w.rente))} ${w.rente > 0 ? 'später' : 'früher'}` : 'wie geplant',
+					hinweis: rp.pers.map((x) => `${ui.personName(x.w)} mit ${Math.min(85, Math.max(40, x.alter + w.rente))}`).join(', '),
+				}]
+			: []),
+	].map((r) => ({ ...r, ...PROBE_REGLER[r.key], wert0: w[r.key] }));
+	const lang45 = rp ? rp.pers.filter((x) => mitGesetzlich(sz, x.w - 1)).map((x) => ({ i: (x.w - 1) as 0 | 1, name: ui.personName(x.w), an: lang45Wert(sz, w, x.w - 1) })) : [];
+
+	// Comparison: capital at the end of the chosen period as in the chart above, plus retirement
+	const F = ui.fenster(), bis = F.bis - sim.start;
+	const last = ui.zeigSim(sim).rows[bis];
+	const pLast = E ? ui.zeigSim(E.sim).rows[Math.min(bis, E.sim.rows.length - 1)] : null;
+	const diff = pLast ? pLast.saldo - last.saldo : 0;
+	const plan = { urteil: urteil(ui.zeigRente(App.rente, sim)), frueh: frueh(App.rente && !istLeer(App.rente) ? App.rente.frueh : null) };
+	const probe = E ? { urteil: urteil(ui.zeigRente(E.rente, E.sim)), frueh: frueh(E.frueh) } : null;
+	const voll = App.data!.szenarien.length >= MAX_SZENARIEN;
+	return { regler, lang45, teile, last, pLast, diff, plan, probe, voll };
+}
+
+/*
+ * Overview: "Schnell durchspielen". Sliders for return, inflation, expenses, start of the pension and, per
+ * person, 45 contribution years, next to it plan and what-if compared. Nothing is saved: values and
+ * result live in `ui.probe`, so while dragging only what reads them redraws.
+ */
+export function Probe({ ui }: { ui: FpUi }) {
+	const { offen } = useStand(ui.probe);
+	return (
+		<section className="block sa-probe-block" aria-labelledby="saProbeKopf">
+			<div className="block-head">
+				<h2 id="saProbeKopf">
+					<button type="button" className="sa-probe-auf" onClick={ui.tun.probeKlappen} aria-expanded={offen} aria-controls="saProbe">
+						Schnell durchspielen
+						<Zeichen name="chev" />
+					</button>
+				</h2>
+				<p>{offen ? 'Probeweise, gespeichert wird nichts.' : 'Rendite, Inflation, Ausgaben, Einnahmen und Rentenbeginn probeweise ändern'}</p>
+			</div>
+			{offen && <Inhalt ui={ui} />}
+		</section>
+	);
+}
+
+function Inhalt({ ui }: { ui: FpUi }) {
+	const v = rechnen(ui, useStand(ui.probe));
+	const { tun } = ui;
+	const wiePlan = <span className="faint">wie Plan</span>;
+	return (
+		<div className="sa-probe" id="saProbe">
+			<div className="sa-probe-regler">
+				{v.regler.map((r) => (
+					<label key={r.key} className="sa-regler">
+						<span className="sa-regler-kopf">
+							<span>{r.titel}</span>
+							<b>{r.wert}</b>
+						</span>
+						<input type="range" min={r.min} max={r.max} step={r.step} value={r.wert0} onChange={(e) => tun.probeSetzen({ [r.key]: +e.target.value })} aria-valuetext={r.wert} />
+						<small>{r.hinweis}</small>
+					</label>
+				))}{' '}
+				{v.lang45.map((x) => (
+					<label key={x.i} className="toggle">
+						<input type="checkbox" checked={x.an} onChange={(e) => tun.probeLang45(x.i, e.target.checked)} />
+						<span className="track" />
+						{x.name}: 45 Beitragsjahre
+					</label>
+				))}
+			</div>
+			<div className="sa-probe-ergebnis">
+				<div className="table-wrap">
+					<table className="data">
+						<thead>
+							<tr>
+								<th>
+									<HeutigTag ui={ui} />
+								</th>
+								<th>Plan</th>
+								<th>Durchgespielt</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td>Kapital Ende {monthShort(v.last.mi)}</td>
+								<td>{eur(v.last.saldo)}</td>
+								<td className="strong">
+									{v.pLast ? (
+										<>
+											{eur(v.pLast.saldo)}
+											<small className={`sa-probe-diff ${v.diff < -0.5 ? 'neg' : v.diff > 0.5 ? 'pos' : ''}`}>{Math.abs(v.diff) < 0.5 ? 'gleich' : eur(v.diff, { sign: true })}</small>
+										</>
+									) : (
+										wiePlan
+									)}
+								</td>
+							</tr>
+							{v.plan.urteil && (
+								<>
+									<tr>
+										<td>Ruhestand</td>
+										<td className={v.plan.urteil.ok ? '' : 'neg'}>
+											{v.plan.urteil.text}
+											<small className="sa-probe-diff">{v.plan.urteil.zusatz}</small>
+										</td>
+										<td className={`strong ${v.probe?.urteil && !v.probe.urteil.ok ? 'neg' : ''}`}>
+											{v.probe?.urteil ? (
+												<>
+													{v.probe.urteil.text}
+													<small className="sa-probe-diff">{v.probe.urteil.zusatz}</small>
+												</>
+											) : (
+												wiePlan
+											)}
+										</td>
+									</tr>
+									<tr>
+										<td>Frühestens in Rente</td>
+										<td>{v.plan.frueh}</td>
+										<td className="strong">{v.probe ? v.probe.frueh : wiePlan}</td>
+									</tr>
+								</>
+							)}
+						</tbody>
+					</table>
+				</div>
+				<p className="sa-probe-satz">{v.teile.length ? `Durchgespielt: ${v.teile.join(', ')}. Die gepunktete Linie im Diagramm zeigt den Verlauf.` : 'Bewege einen Regler, um die Wirkung zu sehen.'}</p>
+				<div className="sa-probe-knoepfe">
+					<button type="button" className="btn sm quiet" onClick={tun.probeZuruecksetzen} disabled={!v.teile.length}>
+						Zurücksetzen
+					</button>
+					<button type="button" className="btn sm primary" onClick={tun.probeAlsSzenario} disabled={!v.teile.length || v.voll} title={v.voll ? `Es gehen höchstens ${MAX_SZENARIEN} Szenarien.` : ''}>
+						<Zeichen name="plus" /> Als Szenario anlegen
+					</button>
+				</div>
+			</div>
+		</div>
+	);
+}

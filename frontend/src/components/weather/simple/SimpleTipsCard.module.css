@@ -1,0 +1,47 @@
+/* The color states the verdict, and so does the word at the top right */
+.tip {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 0.9rem 1rem 1rem;
+  border-radius: 1.75rem;
+  color: #fff;
+  background: linear-gradient(150deg, var(--a), var(--b));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.32),
+    0 18px 32px -24px rgb(0 0 0 / 0.9);
+  transition: translate 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.tip-good {
+  --a: #0b7d63;
+  --b: #0a5560;
+}
+
+.tip-ok {
+  --a: #a35a0c;
+  --b: #75391d;
+}
+
+.tip-bad {
+  --a: #b32f5b;
+  --b: #742659;
+}
+
+.tip-info {
+  --a: #1f68ba;
+  --b: #24458f;
+}
+
+.tip-icon {
+  margin: -0.125rem 0 0 -0.25rem;
+  transition: rotate 0.4s cubic-bezier(0.3, 1.9, 0.5, 1);
+}
+
+.tip:hover {
+  translate: 0 -0.25rem;
+}
+
+.tip:hover .tip-icon {
+  rotate: -9deg;
+}

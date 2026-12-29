@@ -1,0 +1,176 @@
+.wh {
+  text-shadow: 0 1px 12px rgb(var(--wx-deep-2, 6 24 40) / 0.75);
+}
+
+/* The open sky down to the waterline, where the number stands between the mountains */
+.wh-sky {
+  position: relative;
+  height: max(12rem, calc(50svh - var(--wh-top, 11rem)));
+}
+
+.wh-text {
+  position: relative;
+  padding-top: 0.75rem;
+}
+
+.wh-title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 1.625rem;
+  font-weight: 750;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* Fixed height, like the sentence below */
+.wh-head {
+  display: flex;
+  min-height: 4rem;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Long descriptions in two smaller lines */
+.wh-long {
+  font-size: 1.125rem;
+  line-height: 1.2;
+}
+
+.wh-lines {
+  display: grid;
+  gap: 0.75rem;
+}
+
+/* Fixed height so the hours do not jump while paging */
+.wh-story {
+  display: flex;
+  min-height: 3.25rem;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.wh-strip {
+  position: relative;
+  margin: 0.5rem -1rem 0;
+  padding-bottom: 2.25rem;
+}
+
+.wh-orb {
+  position: absolute;
+  width: 4.5rem;
+  height: 4.5rem;
+  translate: -50% -50%;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: box-shadow 0.25s;
+}
+
+.wh-orb:hover {
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.5);
+}
+
+.wh-orb:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -4px;
+}
+
+.wh-round {
+  display: inline-flex;
+  height: 3rem;
+  min-width: 3rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  background-color: rgb(var(--wx-deep-2, 6 24 40) / 0.42);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
+  transition:
+    background-color 0.2s,
+    scale 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.wh-round:hover {
+  background-color: rgb(var(--wx-deep-2, 6 24 40) / 0.62);
+  scale: 1.05;
+}
+
+.wh-round:active {
+  scale: 0.92;
+}
+
+.wh-play {
+  background-color: #fff;
+  color: rgb(var(--wx-deep-2, 6 24 40));
+  text-shadow: none;
+  box-shadow: 0 8px 28px -8px rgb(0 0 0 / 0.5);
+}
+
+.wh-play:hover {
+  background-color: #fff;
+}
+
+.wh-live {
+  animation: wh-live 1.8s ease-out infinite;
+}
+
+@keyframes wh-live {
+  from {
+    box-shadow: 0 0 0 0 rgb(110 231 183 / 0.7);
+  }
+  to {
+    box-shadow: 0 0 0 8px rgb(110 231 183 / 0);
+  }
+}
+
+@media (min-width: 768px) {
+  .wh-sky {
+    height: max(15rem, calc(56svh - var(--wh-top, 9rem)));
+  }
+
+  .wh-lines {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 2.5rem;
+  }
+
+  .wh-title,
+  .wh-long {
+    font-size: 2rem;
+    line-height: 1.15;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+  }
+
+  /* "Stürmisch, regnerisch" does not fit on one line next to the buttons; two smaller ones
+     are as tall as the header otherwise is, so the page does not jump while paging */
+  .wh-two {
+    font-size: 1.25rem;
+    line-height: 1.1;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  .wh-play {
+    padding-inline: 1.1rem 1.35rem;
+  }
+
+  .wh-story {
+    font-size: 1.125rem;
+  }
+
+  .wh-strip {
+    margin-inline: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wh-live {
+    animation: none;
+  }
+}

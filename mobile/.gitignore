@@ -1,0 +1,4 @@
+node_modules/
+build/
+# The built web app, see scripts/build.mjs
+dist/

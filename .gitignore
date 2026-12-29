@@ -1,0 +1,15 @@
+.windsurf/
+.agent/
+.DS_Store
+sql
+CLAUDE.md
+# Leftovers of tools started in the wrong folder
+node_modules/
+
+# Settings with keys, wherever they lie. The examples stay.
+.env
+.env.*
+!.env.example
+
+# Notes of the maintainer
+docs/crew-plan.md

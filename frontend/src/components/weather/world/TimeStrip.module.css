@@ -1,0 +1,149 @@
+.ts {
+  --col: 4rem;
+  /* Distance of the lens from the left edge */
+  --lens: 1rem;
+}
+
+.ts-scroller {
+  position: relative;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-left: var(--lens);
+  scrollbar-width: none;
+  cursor: grab;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 1rem, #000 calc(100% - 3.5rem), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 1rem, #000 calc(100% - 3.5rem), transparent);
+}
+
+.ts-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.ts-free {
+  scroll-snap-type: none;
+}
+
+.ts-dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+
+/* Room is left on the right so the last hour also fits under the lens */
+.ts-rail {
+  width: max-content;
+  padding-left: var(--lens);
+  padding-right: calc(100cqw - var(--lens) - var(--col));
+}
+
+.ts {
+  container-type: inline-size;
+}
+
+.ts-column {
+  position: relative;
+  width: var(--col);
+  flex-shrink: 0;
+  scroll-snap-align: start;
+}
+
+.ts-hour {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  padding-block: 0.5rem;
+  border-radius: 1.25rem;
+  cursor: inherit;
+  text-shadow: 0 1px 8px rgb(var(--wx-deep-2, 6 24 40) / 0.7);
+}
+
+.ts-hour .ts-icon {
+  transition: scale 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.ts-active .ts-icon {
+  scale: 1.24;
+}
+
+.ts-dot {
+  transition: r 0.2s ease-out;
+}
+
+.ts-lens {
+  position: absolute;
+  inset: 0 auto 0 var(--lens);
+  width: var(--col);
+  border-radius: 1.5rem;
+  background: linear-gradient(rgb(255 255 255 / 0.26), rgb(255 255 255 / 0.08));
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.34),
+    0 10px 30px -10px rgb(var(--wx-deep-2, 6 24 40) / 0.8);
+}
+
+.ts-range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ts:has(.ts-range:focus-visible) .ts-lens {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.ts-arrow {
+  position: absolute;
+  top: 50%;
+  display: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-top: -1.25rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background-color: rgb(var(--wx-deep-1, 13 59 90) / 0.8);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2);
+  transition:
+    opacity 0.2s,
+    background-color 0.2s;
+}
+
+.ts-arrow:hover {
+  background-color: rgb(var(--wx-deep-0, 23 89 127));
+}
+
+.ts-arrow:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (pointer: fine) and (min-width: 768px) {
+  .ts {
+    --lens: 3.25rem;
+  }
+
+  .ts-arrow {
+    display: flex;
+  }
+
+  .ts-hour:hover {
+    background-color: rgb(255 255 255 / 0.08);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ts-line {
+    stroke-dasharray: 1;
+    animation: ts-draw 1.6s cubic-bezier(0.3, 0.7, 0.2, 1) 0.6s backwards;
+  }
+}
+
+@keyframes ts-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}

@@ -1,0 +1,181 @@
+# What the filter in Crew hides. Caution, this file contains nasty words.
+#
+# Only serious things: hate, harsh insults, sexual content, calls for violence. Ordinary
+# swear words stay readable. One line per entry, in lower case:
+#
+#   wort        the whole word
+#   wort*       words that start like this
+#   *wort*      also in the middle of a word and in names, so only what occurs nowhere else
+#   two words   in a row, with $ at the end only if the sentence stops after them
+#   -wort       never this word, even if another line matches
+#
+# The filter recognizes spellings such as h u r e, f0tze or fotzzze by itself, as well as
+# ae, oe and ue. After every change: go test ./internal/models -run TestCrewFilter
+
+# ---- Hate
+*nigger*
+-snigger
+-sniggers
+-sniggered
+-sniggering
+-sniggerer
+nigga
+niggas
+niggaz
+neger
+negern
+negers
+negerin
+negerinnen
+bimbo
+bimbos
+kanake
+kanaken
+kanacke
+kanacken
+*kameltreiber*
+*ziegenficker*
+*untermensch*
+*judensau*
+*judenschwein*
+*drecksjude*
+*scheissjude*
+*saujude*
+*drecksauslander*
+*scheissauslander*
+*schlitzauge*
+*kümmeltürke*
+polacke
+polacken
+*schwuchtel*
+*scheissschwul*
+transe
+transen
+spast
+spasten
+spasti
+spastis
+*missgeburt*
+*faggot*
+tranny
+trannies
+wetback
+wetbacks
+raghead
+ragheads
+gook
+gooks
+retards
+retarded
+heil hitler
+sieg heil
+white power
+gas the jews
+ab ins gas
+juden ins gas
+vergasen
+
+# ---- Harsh insults
+*hurensohn*
+*hurensöhn*
+*hurentochter*
+huso
+husos
+hure
+huren
+*nuttensohn*
+nutte
+nutten
+schlampe
+schlampen
+*fotze*
+-fötzel
+-fötzelschnitte
+-fötzelschnitten
+votze
+votzen
+wichser
+wichsern
+wichsers
+wixer
+wixxer
+*arschficker*
+*schwanzlutscher*
+*mutterficker*
+fick dich
+fickt euch
+fick deine
+fick dein
+verfick dich
+*motherfuck*
+*cocksuck*
+cunt
+cunts
+whore
+whores
+slut
+sluts
+fuck you
+fuck u
+orospu*
+siktir*
+sikerim
+amina koy*
+
+# ---- Sexual content
+ficken
+ficke
+fickst
+fickt
+gefickt
+fick mich
+*arschfick*
+*blowjob*
+*handjob*
+*gangbang*
+*deepthroat*
+*cumshot*
+*bukkake*
+pussy
+titten
+wichsen
+wichst
+gewichst
+geile sau
+geile schlampe
+blas mir einen
+lutsch meinen
+nacktbild*
+nacktfoto*
+nacktvideo*
+schick nudes
+send nudes
+dickpic
+dickpics
+porno
+pornos
+porn
+*kinderporn*
+*childporn*
+child porn
+kiddie porn
+lolicon
+
+# ---- Violence against oneself and others
+bring dich um $
+bringt euch um $
+bringe dich um $
+töte dich
+häng dich auf
+geh sterben
+verrecke
+verreck
+stech dich ab
+steche dich ab
+schlag dich tot
+kill yourself
+kill urself
+hang yourself
+neck yourself
+go die $
+kys

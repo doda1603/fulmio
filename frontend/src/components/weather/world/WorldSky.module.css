@@ -1,0 +1,21 @@
+.ws {
+  --sky: 52svh;
+  --floor: 108svh;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.ws > div {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+}
+
+.ws-sky {
+  height: var(--sky);
+}
+
+.ws-floor {
+  height: var(--floor);
+}

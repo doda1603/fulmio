@@ -1,0 +1,46 @@
+/* Scrolls horizontally, so swiping here belongs to the strip and not to changing places */
+.dh-scroller {
+  margin: 0.25rem -0.5rem 0.5rem;
+  padding-inline: 0.5rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.dh-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.dh-track {
+  position: relative;
+  display: flex;
+}
+
+.dh-hour {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  padding-block: 0.5rem;
+  border-radius: 1rem;
+  transition: background-color 0.2s;
+}
+
+.dh-hour:hover {
+  background-color: rgb(255 255 255 / 0.07);
+}
+
+.dh-on,
+.dh-on:hover {
+  background-color: rgb(255 255 255 / 0.16);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
+}
+
+.dh-hour:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+}
+
+.dh-dot {
+  transition: r 0.2s ease-out;
+}

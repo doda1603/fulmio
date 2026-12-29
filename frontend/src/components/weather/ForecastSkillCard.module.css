@@ -1,0 +1,59 @@
+.fs-card {
+  --fs-grid: #e2e8f0;
+  --fs-label: #6b7280;
+  --fs-ring: #6b7280;
+  --fs-link: #cbd5e1;
+  --fs-dot: #10b981;
+  --fs-pick: rgb(15 23 42 / 0.06);
+}
+
+:global(.dark) .fs-card {
+  --fs-grid: #2b3345;
+  --fs-label: #9ca3af;
+  --fs-ring: #9ca3af;
+  --fs-link: #475569;
+  --fs-dot: #34d399;
+  --fs-pick: rgb(255 255 255 / 0.08);
+}
+
+.fs-grid {
+  stroke: var(--fs-grid);
+}
+
+.fs-label {
+  fill: var(--fs-label);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.fs-link {
+  stroke: var(--fs-link);
+}
+
+.fs-ring {
+  stroke: var(--fs-ring);
+}
+
+.fs-dot {
+  fill: var(--fs-dot);
+}
+
+.fs-pick {
+  fill: var(--fs-pick);
+}
+
+.fs-key-ring,
+.fs-key-dot {
+  display: inline-block;
+  width: 0.5625rem;
+  height: 0.5625rem;
+  border-radius: 9999px;
+}
+
+.fs-key-ring {
+  border: 1.5px solid var(--fs-ring);
+}
+
+.fs-key-dot {
+  background: var(--fs-dot);
+}

@@ -1,0 +1,321 @@
+/* Colours of the app itself, as on the sign-in page: navy and lightning yellow */
+.page {
+	--bg: #f4f3ee;
+	--card: #fff;
+	--ink: #0c1033;
+	--dim: rgb(12 16 51 / 0.68);
+	--line: rgb(12 16 51 / 0.1);
+	--fill: rgb(12 16 51 / 0.06);
+	--focus: #0c1033;
+	--on: #0c1033;
+	--knob: #ffd43b;
+	--bad: #c0291b;
+	min-height: 80vh;
+	background: var(--bg);
+	color: var(--ink);
+	/* Reaches below the distance the footer keeps, otherwise a strip in another colour lies between them */
+	margin-bottom: -4rem;
+	padding: 2rem 1rem 7rem;
+}
+:global(.dark) .page {
+	--bg: #070a1c;
+	--card: #0e1230;
+	--ink: #eef0fb;
+	--dim: rgb(238 240 251 / 0.68);
+	--line: rgb(238 240 251 / 0.1);
+	--fill: rgb(238 240 251 / 0.08);
+	--focus: #ffd43b;
+	--on: #ffd43b;
+	--knob: #0c1033;
+	--bad: #ff8f80;
+}
+.page p {
+	margin: 0;
+}
+.head,
+.columns {
+	margin: 0 auto;
+	max-width: 66rem;
+}
+.head h1 {
+	margin: 0;
+	font-family: 'Mona Sans', 'Outfit', ui-sans-serif, system-ui, sans-serif;
+	font-size: clamp(1.625rem, 1.2rem + 2vw, 2.25rem);
+	font-stretch: 110%;
+	font-weight: 750;
+	letter-spacing: -0.02em;
+	line-height: 1.1;
+	/* Longer than a small phone is wide */
+	overflow-wrap: anywhere;
+}
+.head p {
+	margin-top: 0.5rem;
+	color: var(--dim);
+}
+.columns {
+	display: grid;
+	gap: 1.75rem;
+	margin-top: 1.5rem;
+}
+.column {
+	display: flex;
+	min-width: 0;
+	flex-direction: column;
+	gap: 1.75rem;
+}
+/* On top of each other what counts for everybody goes before the other devices */
+@media (width < 60rem) {
+	.column {
+		display: contents;
+	}
+	.late {
+		order: 1;
+	}
+}
+@media (width >= 60rem) {
+	.page {
+		padding-top: 3rem;
+	}
+	.columns {
+		grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+		align-items: start;
+		gap: 2.5rem;
+	}
+}
+
+/* This device: a piece of lock screen, dark in both themes */
+.device {
+	--push-accent: #ffd43b;
+	--push-accent-ink: #0c1033;
+	--push-ok: #63d88f;
+	--push-bad: #ff9e91;
+	border-radius: 1.5rem;
+	background: radial-gradient(120% 90% at 85% 0%, #2a3390 0%, transparent 60%), #0c1033;
+	color: #eef0fb;
+	padding: 1.25rem 1rem 1rem;
+}
+:global(.dark) .device {
+	box-shadow: inset 0 0 0 1px rgb(238 240 251 / 0.1);
+}
+.sample {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	margin-bottom: 1.25rem;
+	border: 1px dashed rgb(238 240 251 / 0.3);
+	border-radius: 1.25rem;
+	padding: 0.75rem;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	opacity: 0.6;
+	transition:
+		opacity 0.4s ease-out,
+		background-color 0.4s ease-out;
+}
+.sample[data-on] {
+	border: 1px solid transparent;
+	background: rgb(238 240 251 / 0.14);
+	opacity: 1;
+}
+.sample img {
+	flex: none;
+	border-radius: 0.625rem;
+}
+.sample:not([data-on]) img {
+	filter: grayscale(1);
+}
+.sampleTitle {
+	overflow: hidden;
+	font-weight: 600;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.sampleText {
+	opacity: 0.85;
+}
+.sampleTime {
+	align-self: flex-start;
+	font-size: 0.75rem;
+	opacity: 0.7;
+}
+.device .here {
+	border: 0;
+	padding: 0.25rem;
+}
+
+.heading {
+	margin: 0 0 0.625rem;
+	font-size: 1.0625rem;
+	font-weight: 700;
+}
+.card {
+	margin: 0;
+	border: 1px solid var(--line);
+	border-radius: 1.25rem;
+	background: var(--card);
+	padding: 0 1rem;
+	list-style: none;
+}
+.row {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.875rem;
+	padding: 0.875rem 0;
+}
+.row + .row {
+	border-top: 1px solid var(--line);
+}
+.rowIcon {
+	display: grid;
+	width: 2.25rem;
+	height: 2.25rem;
+	flex: none;
+	place-items: center;
+	border-radius: 0.75rem;
+	background: var(--fill);
+}
+.rowTitle {
+	font-size: 0.9375rem;
+	font-weight: 600;
+	line-height: 1.35;
+}
+.rowText,
+.note {
+	color: var(--dim);
+	font-size: 0.875rem;
+	line-height: 1.45;
+}
+.rowText a {
+	color: var(--ink);
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+.page .note {
+	margin-top: 0.625rem;
+	padding: 0 1rem;
+	font-size: 0.8125rem;
+}
+.page .problem {
+	margin-top: 0.25rem;
+	color: var(--bad);
+	font-size: 0.875rem;
+}
+.switch {
+	position: relative;
+	width: 3rem;
+	height: 1.75rem;
+	flex: none;
+	cursor: pointer;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--ink) 24%, transparent);
+	margin-top: 0.25rem;
+	transition: background-color 0.2s;
+}
+/* The finger needs more room than the eye */
+.switch::before {
+	position: absolute;
+	inset: -0.5rem;
+	content: '';
+}
+.switch span {
+	position: absolute;
+	top: 0.1875rem;
+	left: 0.1875rem;
+	width: 1.375rem;
+	height: 1.375rem;
+	border-radius: 999px;
+	background: #fff;
+	transition:
+		translate 0.2s ease-out,
+		background-color 0.2s;
+}
+.switch[aria-checked='true'] {
+	background: var(--on);
+}
+.switch[aria-checked='true'] span {
+	background: var(--knob);
+	translate: 1.25rem 0;
+}
+.switch:disabled {
+	cursor: default;
+	opacity: 0.5;
+}
+.more summary,
+.diagnosis summary {
+	width: fit-content;
+	cursor: pointer;
+	border-radius: 0.25rem;
+	padding: 0.5rem 0;
+	font-size: 0.875rem;
+	font-weight: 600;
+}
+.weather {
+	margin: 0 -0.75rem;
+}
+.times {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.625rem 1rem;
+	margin-top: 0.75rem;
+	font-size: 0.875rem;
+}
+.times label {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+.times input {
+	min-height: 2.75rem;
+	border: 1px solid var(--line);
+	border-radius: 0.75rem;
+	background: var(--bg);
+	color: inherit;
+	padding: 0 0.75rem;
+	font-size: 1rem;
+}
+.off {
+	min-height: 2.75rem;
+	flex: none;
+	align-self: center;
+	cursor: pointer;
+	border-radius: 0.75rem;
+	background: var(--fill);
+	padding: 0 0.875rem;
+	font-size: 0.875rem;
+	font-weight: 600;
+}
+.off:disabled {
+	opacity: 0.5;
+}
+.page :is(.switch, .off, summary, .rowText a, .times input):focus-visible {
+	outline: 2px solid var(--focus);
+	outline-offset: 2px;
+}
+.diagnosis {
+	padding: 0 1rem;
+}
+.diagnosis dl {
+	margin: 0;
+	font-size: 0.8125rem;
+}
+.diagnosis dl > div {
+	display: flex;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: 0.25rem 0;
+}
+.diagnosis dt {
+	color: var(--dim);
+}
+.diagnosis dd {
+	margin: 0;
+	overflow-wrap: anywhere;
+	text-align: right;
+}
+@media (prefers-reduced-motion: reduce) {
+	.sample,
+	.switch,
+	.switch span {
+		transition: none;
+	}
+}

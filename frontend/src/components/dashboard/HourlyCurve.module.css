@@ -1,0 +1,22 @@
+.nowPulse {
+	transform-box: fill-box;
+	transform-origin: center;
+	animation: dash-now-pulse 2.4s ease-out infinite;
+}
+
+@keyframes dash-now-pulse {
+	0% {
+		transform: scale(0.6);
+		opacity: 0.9;
+	}
+	100% {
+		transform: scale(1.6);
+		opacity: 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.nowPulse {
+		animation: none;
+	}
+}

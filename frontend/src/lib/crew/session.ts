@@ -1,0 +1,838 @@
+import { DEFAULT_FILTER, type CrewFilter } from './filter';
+import { problemOf, isTemporary, type CrewApi, type Draft } from './api';
+import type { DeviceCache } from './deviceCache';
+import { mentionsName } from './format';
+import { addNewer, addOlder, applyChanges, applyLive, findMessage, lastMessage, logFrom, lostPictures, missedIn, placeOf, type ChannelLog, type Mark } from './log';
+import type { Live, LiveOptions, LiveStatus } from './live';
+import { applyRun, type AgentEvent } from './runs';
+import type { AgentRun, ChannelAgent, CrewAgent, CrewChannel, CrewEvent, CrewMe, CrewInvitation, CrewMember, CrewMessage, CrewPerson, CrewReply, CrewRequest, CrewServer, CrewState, NoteCounts, SentRequest, VoiceEvent, VoicePerson } from './types';
+
+export interface OutgoingImage {
+	/** Address of the picture on this device, for the preview */
+	url: string;
+	width: number;
+	height: number;
+	blob: Blob;
+	/** Set once it is uploaded */
+	id?: string;
+}
+
+export interface OutgoingFile {
+	name: string;
+	size: number;
+	blob: Blob;
+	id?: string;
+}
+
+export interface Outgoing {
+	client_id: string;
+	channel_id: string;
+	body: string;
+	reply?: CrewReply;
+	images: OutgoingImage[];
+	files: OutgoingFile[];
+	/** How much of its files is up, 0 to 1 */
+	progress?: number;
+	created_at: string;
+	/** `waiting` tries again by itself, `failed` was refused and needs a decision */
+	state: 'sending' | 'waiting' | 'failed';
+	problem?: string;
+}
+
+export interface CrewView {
+	status: 'loading' | 'ready' | 'failed';
+	problem: string | null;
+	live: LiveStatus;
+	me: CrewMe | null;
+	/** Whether images can be sent */
+	images: boolean;
+	/** All agents there are, and the models owners may choose from */
+	agents: readonly CrewAgent[];
+	models: CrewState['models'];
+	/** What this account may spend on agents in a day, in dollars */
+	dailyUsd: number;
+	/** How many agents of their own somebody may have */
+	agentsPerUser: number;
+	/** Servers with an account of their own */
+	serverAi: NonNullable<CrewState['server_ai']>;
+	servers: readonly CrewServer[];
+	/** Servers that wait for an answer of this account */
+	invitations: readonly CrewInvitation[];
+	/** Strangers who want to write, and those this account has asked */
+	requests: readonly CrewRequest[];
+	sentRequests: readonly SentRequest[];
+	blocked: readonly CrewPerson[];
+	filter: CrewFilter;
+	/** Agents may read what this account writes */
+	aiAgreed: boolean;
+	/** Reports in the own list, those with news, and for the superadmin those to decide */
+	reports: number;
+	reportNews: number;
+	openReports: number;
+	channels: readonly CrewChannel[];
+	/** The channel on screen */
+	openId: string | null;
+	log: ChannelLog | null;
+	logProblem: string | null;
+	loadingOlder: boolean;
+	loadingNewer: boolean;
+	/** Last message read before the channel was opened, for the line "Neu" */
+	unreadAfter: number | null;
+	members: readonly CrewMember[];
+	/** Agents that belong to the channel */
+	channelAgents: readonly ChannelAgent[];
+	/** How much they have kept there */
+	notes: NoteCounts;
+	/** Agents at work there right now */
+	runs: readonly AgentRun[];
+	pending: readonly Outgoing[];
+	/** Who talks where, per channel */
+	voices: Readonly<Record<string, readonly VoicePerson[]>>;
+	/** Message to scroll to. `nonce` makes the same one count again, `line` wants the line "Neu" above it on top. */
+	jump: { id: number; nonce: number; line?: boolean } | null;
+	/** Channels that count as read although somebody has not gone back to where they had stopped */
+	marks: Readonly<Record<string, Mark>>;
+}
+
+export interface CrewDeps {
+	api: CrewApi;
+	cache: DeviceCache;
+	connect: (options: LiveOptions) => Live;
+	/** Account the page was opened with */
+	userId: string;
+	token: () => string | null;
+	onDenied: () => void;
+	/** For the conversation this device is in, see call.ts */
+	onVoice?: (event: VoiceEvent | { t: 'ready' }) => void;
+	onRun?: (event: AgentEvent) => void;
+	newId?: () => string;
+}
+
+const NO_NOTES: NoteCounts = { memories: 0, skills: 0, proposals: 0 };
+const RETRY_MS = 6000;
+const SAVE_MS = 1500;
+const SYNC_MS = 120;
+/** Logs kept in memory, the ones opened last */
+const MAX_LOGS = 12;
+
+/** The owner released the earlier messages: the log has to start over, they lie before its beginning. */
+const releasesHistory = (messages: readonly CrewMessage[]) => messages.some((m) => m.author_kind === 'system' && m.body === 'history');
+
+/**
+ * Everything Crew does without a surface: loading, listening, sending, catching up. The page
+ * reads it with useSyncExternalStore.
+ */
+export function createCrewSession(deps: CrewDeps) {
+	const { api, cache, userId, newId = () => crypto.randomUUID() } = deps;
+	let view: CrewView = {
+		status: 'loading',
+		problem: null,
+		live: 'connecting',
+		me: null,
+		images: false,
+		agents: [],
+		models: [],
+		dailyUsd: 0,
+		agentsPerUser: 0,
+		serverAi: {},
+		servers: [],
+		invitations: [],
+		requests: [],
+		sentRequests: [],
+		blocked: [],
+		filter: DEFAULT_FILTER,
+		aiAgreed: false,
+		reports: 0,
+		reportNews: 0,
+		openReports: 0,
+		channels: [],
+		openId: null,
+		log: null,
+		logProblem: null,
+		loadingOlder: false,
+		loadingNewer: false,
+		unreadAfter: null,
+		members: [],
+		channelAgents: [],
+		notes: NO_NOTES,
+		runs: [],
+		pending: [],
+		voices: {},
+		jump: null,
+		marks: {}
+	};
+	const listeners = new Set<() => void>();
+	const logs = new Map<string, ChannelLog>();
+	const rosters = new Map<string, { members: readonly CrewMember[]; channelAgents: readonly ChannelAgent[]; notes: NoteCounts }>();
+	const runs = new Map<string, readonly AgentRun[]>();
+	let outbox: Outgoing[] = [];
+	const sending = new Set<string>();
+	/** Files on their way, by message */
+	const uploads = new Map<string, AbortController>();
+	const catching = new Map<string, Promise<void>>();
+	/** Whether the line "Neu" may still move: until something was read in the open channel */
+	let lineOpen = false;
+	/** Questions for the state on their way. Before the answer nobody knows what is unread, so nothing counts as read. */
+	let asking = 0;
+	/** The channel whose end was on screen meanwhile */
+	let seen: string | null = null;
+	/** Counts openings, a slow answer for the channel before must not end up in this one */
+	let opening = 0;
+	/** Done once the open channel has loaded */
+	let arrival: Promise<void> = Promise.resolve();
+	let nonce = 0;
+	let live: Live | null = null;
+	let stopped = false;
+	let syncTimer: ReturnType<typeof setTimeout> | undefined;
+	let saveTimer: ReturnType<typeof setTimeout> | undefined;
+	let retryTimer: ReturnType<typeof setTimeout> | undefined;
+	const unsaved = new Set<string>();
+
+	function set(change: Partial<CrewView>) {
+		if (stopped) return;
+		view = { ...view, ...change };
+		for (const listener of listeners) listener();
+	}
+
+	const channelOf = (id: string | null) => view.channels.find((c) => c.id === id);
+
+	function setChannel(id: string, change: (channel: CrewChannel) => CrewChannel) {
+		set({ channels: view.channels.map((c) => (c.id === id ? change(c) : c)) });
+	}
+
+	function setMark(id: string, mark?: Mark) {
+		if (!mark && !view.marks[id]) return;
+		const { [id]: _, ...others } = view.marks;
+		set({ marks: mark ? { ...others, [id]: mark } : others });
+	}
+
+	/** Requests, blocks and reports. Missing in what an older app or server has stored. */
+	const safetyOf = (state: CrewState) => ({
+		requests: state.requests ?? [],
+		sentRequests: state.sent_requests ?? [],
+		blocked: state.blocked ?? [],
+		filter: state.filter ?? DEFAULT_FILTER,
+		aiAgreed: state.ai_agreed ?? false,
+		reports: state.reports ?? 0,
+		reportNews: state.report_news ?? 0,
+		openReports: state.open_reports ?? 0
+	});
+
+	// ---- Copy on this device
+
+	function saveSoon(channel?: string) {
+		if (channel) unsaved.add(channel);
+		clearTimeout(saveTimer);
+		saveTimer = setTimeout(save, SAVE_MS);
+	}
+
+	function save() {
+		clearTimeout(saveTimer);
+		// After signing out nothing may be written any more
+		if (stopped || deps.token() === null) return;
+		if (view.me) void cache.saveState(userId, { me: view.me, servers: [...view.servers], invitations: [...view.invitations], requests: [...view.requests], sent_requests: [...view.sentRequests], blocked: [...view.blocked], filter: view.filter, ai_agreed: view.aiAgreed, channels: [...view.channels], images: view.images, agents: [...view.agents], models: view.models, server_ai: view.serverAi });
+		for (const id of unsaved) {
+			const log = logs.get(id);
+			if (log) void cache.saveLog(userId, id, log);
+		}
+		unsaved.clear();
+	}
+
+	function saveOutbox() {
+		// Attachments are too large to keep, a message with one has to be sent while the page is open
+		const kept = outbox.filter((o) => o.images.length + o.files.length === 0).map((o) => ({ ...o, state: 'waiting' as const }));
+		if (deps.token() !== null) void cache.saveOutbox(userId, kept);
+	}
+
+	// ---- Logs
+
+	function setLog(id: string, log: ChannelLog) {
+		logs.delete(id);
+		logs.set(id, log);
+		for (const old of logs.keys()) {
+			if (logs.size <= MAX_LOGS) break;
+			if (old !== view.openId) logs.delete(old);
+		}
+		saveSoon(id);
+		const mark = view.marks[id];
+		if (mark && placeOf(log, mark.after) === 'here') setMark(id);
+		if (id === view.openId) set({ log, logProblem: null });
+	}
+
+	/** After something has changed in the channel, not only what is loaded of it. */
+	function changeLog(id: string, before: ChannelLog, after: ChannelLog) {
+		setLog(id, after);
+		const lost = lostPictures(before, after);
+		if (lost.length > 0) void cache.dropImages(id, lost);
+	}
+
+	async function loadNewest(id: string, mine: number) {
+		try {
+			const page = await api.page(id);
+			if (stopped) return;
+			setLog(id, logFrom(page));
+		} catch (error) {
+			if (mine === opening) set({ logProblem: problemOf(error) });
+		}
+	}
+
+	/** Asks for everything that happened since the number of the log. One at a time per channel. */
+	function catchUp(id: string): Promise<void> {
+		const running = catching.get(id);
+		// The running one may have asked before the change happened, so another one follows
+		const next = (running ?? Promise.resolve()).then(async () => {
+			const log = logs.get(id);
+			if (!log || stopped) return;
+			try {
+				const changes = await api.changes(id, log.rev);
+				const current = logs.get(id);
+				if (!current || stopped) return;
+				const merged = releasesHistory(changes.messages) ? null : applyChanges(current, changes);
+				if (merged) changeLog(id, current, merged);
+				else {
+					await loadNewest(id, opening);
+					changeLog(id, current, logs.get(id) ?? current);
+				}
+			} catch {
+				// Without a connection the next "ready" asks again
+			}
+		});
+		const entry = next.finally(() => {
+			if (catching.get(id) === entry) catching.delete(id);
+		});
+		catching.set(id, entry);
+		return entry;
+	}
+
+	async function loadRoster(id: string) {
+		try {
+			const { members, agents, active, notes } = await api.roster(id);
+			const roster = { members, channelAgents: agents, notes };
+			rosters.set(id, roster);
+			// Problems only live here. What is at work the server knows best.
+			setRuns(id, [...(runs.get(id) ?? []).filter((r) => r.state === 'failed'), ...active]);
+			if (id === view.openId) set(roster);
+		} catch {}
+	}
+
+	function setRuns(id: string, next: readonly AgentRun[]) {
+		if (next.length > 0) runs.set(id, next);
+		else runs.delete(id);
+		if (id === view.openId) set({ runs: next });
+	}
+
+	function onAgent(event: AgentEvent) {
+		setRuns(event.channel, applyRun(runs.get(event.channel) ?? [], event));
+	}
+
+	// ---- State
+
+	function takeState(state: CrewState) {
+		const before = new Map(view.channels.map((c) => [c.id, c]));
+		const channels = state.channels.map((c) => {
+			// What was read here a moment ago may not have reached the server yet
+			const known = before.get(c.id);
+			return known && known.last_read_id > c.last_read_id && known.last_read_id >= c.last_message_id ? { ...c, last_read_id: known.last_read_id, unread: 0, mentions: 0 } : c;
+		});
+		set({ status: 'ready', problem: null, me: state.me, servers: state.servers, invitations: state.invitations, ...safetyOf(state), images: state.images, agents: state.agents, models: state.models, dailyUsd: state.daily_usd ?? 0, agentsPerUser: state.agents_per_user ?? 0, serverAi: state.server_ai ?? {}, voices: state.voice ?? {}, channels });
+		drawLine();
+		for (const id of logs.keys()) if (!channels.some((c) => c.id === id)) forget(id);
+		saveSoon();
+	}
+
+	async function refresh() {
+		asking++;
+		try {
+			takeState(await api.state());
+		} catch (error) {
+			if (view.status !== 'ready') set({ status: 'failed', problem: problemOf(error) });
+		}
+		if (--asking > 0) return;
+		const id = seen;
+		seen = null;
+		if (id && id === view.openId) markRead();
+	}
+
+	/** The copy on the device does not know what came in meanwhile, only the server does. */
+	function drawLine() {
+		const channel = channelOf(view.openId);
+		if (!lineOpen || !channel) return;
+		const after = view.marks[channel.id]?.after ?? (channel.unread > 0 ? channel.last_read_id : view.unreadAfter);
+		if (view.unreadAfter !== after) set({ unreadAfter: after });
+	}
+
+	/** The newest message is on screen. */
+	function markRead() {
+		const channel = channelOf(view.openId);
+		const last = view.log && !view.log.moreAfter ? lastMessage(view.log) : undefined;
+		if (!channel || !last || last.id <= channel.last_read_id) return;
+		if (asking > 0) {
+			seen = channel.id;
+			return;
+		}
+		lineOpen = false;
+		// What lies above the loaded part nobody has seen: the way back there stays
+		const missed = missedIn(view.log!, channel, view.marks[channel.id]);
+		if (missed > 0) setMark(channel.id, { after: view.marks[channel.id]?.after ?? channel.last_read_id, count: missed });
+		setChannel(channel.id, (c) => ({ ...c, last_read_id: last.id, unread: 0, mentions: 0 }));
+		saveSoon();
+		api.markRead(channel.id, last.id).catch(() => {});
+	}
+
+	function syncSoon() {
+		clearTimeout(syncTimer);
+		syncTimer = setTimeout(() => void refresh(), SYNC_MS);
+	}
+
+	function forget(id: string) {
+		logs.delete(id);
+		rosters.delete(id);
+		runs.delete(id);
+		setMark(id);
+		unsaved.delete(id);
+		void cache.drop(id);
+	}
+
+	function lose(id: string) {
+		forget(id);
+		if (outbox.some((o) => o.channel_id === id)) setOutbox(outbox.filter((o) => o.channel_id !== id));
+		set({ channels: view.channels.filter((c) => c.id !== id) });
+		if (view.openId === id) close();
+	}
+
+	// ---- Live
+
+	function onEvent(event: CrewEvent) {
+		switch (event.t) {
+			case 'ready':
+				// Whatever came in without a connection is new here as well
+				lineOpen = true;
+				void refresh();
+				for (const id of logs.keys()) void catchUp(id);
+				// Pieces of an answer went by meanwhile
+				if (view.openId) void loadRoster(view.openId);
+				sendAll();
+				deps.onVoice?.(event);
+				break;
+			case 'voice':
+				if (event.a === 'people') set({ voices: { ...view.voices, [event.channel]: event.people } });
+				deps.onVoice?.(event);
+				break;
+			case 'sync':
+				syncSoon();
+				if (event.channel && logs.has(event.channel)) void catchUp(event.channel);
+				// Of a server: somebody came, went or has another role in all of its channels
+				if (view.openId && (event.channel ? event.channel === view.openId : event.server && event.server === channelOf(view.openId)?.server_id)) void loadRoster(view.openId);
+				break;
+			case 'gone':
+				lose(event.channel);
+				break;
+			case 'read': {
+				const channel = channelOf(event.channel);
+				if (!channel || event.read_id <= channel.last_read_id) break;
+				if (event.read_id >= channel.last_message_id) setChannel(channel.id, (c) => ({ ...c, last_read_id: event.read_id, unread: 0, mentions: 0 }));
+				else syncSoon();
+				break;
+			}
+			case 'agent':
+				onAgent(event);
+				deps.onRun?.(event);
+				break;
+			case 'message':
+				onMessage(event.channel, event.rev, event.message);
+		}
+	}
+
+	function onMessage(id: string, rev: number, message?: CrewMessage) {
+		if (message && releasesHistory([message]) && logs.has(id)) void loadNewest(id, opening);
+		const log = logs.get(id);
+		if (log) {
+			const { log: next, gap } = applyLive(log, rev, message);
+			if (next !== log) changeLog(id, log, next);
+			if (gap) void catchUp(id);
+		}
+		const channel = channelOf(id);
+		// Somebody writes for the first time
+		if (!channel && message) syncSoon();
+		if (!channel || !message || message.deleted || message.id <= channel.last_message_id) return;
+		const mine = message.author_id === userId;
+		const counts = !mine && message.author_kind !== 'system' && !view.blocked.some((p) => p.user_id === message.author_id);
+		setChannel(id, (c) => ({
+			...c,
+			last_message_id: message.id,
+			last_message_at: message.created_at,
+			closed: false,
+			unread: c.unread + (counts ? 1 : 0),
+			mentions: c.mentions + (counts && mentionsName(message.body, view.me?.username ?? '') ? 1 : 0)
+		}));
+		// Came in while nobody was looking: shows where to go on reading
+		if (counts && id === view.openId && !document.hasFocus()) {
+			lineOpen = true;
+			if (channel.unread === 0 && !view.marks[id]) set({ unreadAfter: channel.last_read_id });
+		}
+		if (mine) dropOutgoing(message.client_id);
+		saveSoon();
+	}
+
+	// ---- Sending
+
+	function setOutbox(next: Outgoing[]) {
+		outbox = next;
+		showOutbox();
+		saveOutbox();
+	}
+
+	const showOutbox = () => set({ pending: outbox.filter((o) => o.channel_id === view.openId) });
+
+	const change = (id: string, part: Partial<Outgoing>) => setOutbox(outbox.map((o) => (o.client_id === id ? { ...o, ...part } : o)));
+
+	function dropOutgoing(id: string) {
+		if (outbox.some((o) => o.client_id === id)) setOutbox(outbox.filter((o) => o.client_id !== id));
+	}
+
+	/** Messages with files wait in a row of their own: what is written meanwhile must not wait for 25 MB. */
+	const laneOf = (o: Outgoing) => (o.files.length > 0 ? `${o.channel_id} files` : o.channel_id);
+
+	/** Sends the files of a message, those that are up already do not go again. */
+	async function sendFiles(item: Outgoing): Promise<string[]> {
+		const total = item.files.reduce((sum, file) => sum + file.size, 0);
+		const stop = new AbortController();
+		uploads.set(item.client_id, stop);
+		let done = 0;
+		let shown = 0;
+		try {
+			for (const file of item.files) {
+				file.id ??= (
+					await api.uploadFile(
+						item.channel_id,
+						file.blob,
+						file.name,
+						(part) => {
+							const progress = (done + part * file.size) / total;
+							if (progress - shown < 0.01 && progress < 1) return;
+							shown = progress;
+							outbox = outbox.map((o) => (o.client_id === item.client_id ? { ...o, progress } : o));
+							showOutbox();
+						},
+						stop.signal
+					)
+				).id;
+				done += file.size;
+			}
+		} finally {
+			uploads.delete(item.client_id);
+		}
+		return item.files.map((file) => file.id!);
+	}
+
+	/** One after the other per channel, so that they arrive in the order they were written. */
+	async function sendNext(lane: string): Promise<void> {
+		if (sending.has(lane) || stopped) return;
+		const next = outbox.find((o) => laneOf(o) === lane && o.state !== 'failed');
+		if (!next) return;
+		const channel = next.channel_id;
+		sending.add(lane);
+		let again = true;
+		try {
+			change(next.client_id, { state: 'sending', problem: undefined });
+			const images: string[] = [];
+			for (const image of next.images) {
+				image.id ??= (await api.upload(channel, image.blob)).id;
+				images.push(image.id);
+			}
+			const files = await sendFiles(next);
+			// Taken back in the last moment
+			if (!outbox.some((o) => o.client_id === next.client_id)) throw new Error('discarded');
+			const draft: Draft = { client_id: next.client_id, body: next.body, reply_to: next.reply?.id, images, files };
+			const message = await api.send(channel, draft);
+			onMessage(channel, message.rev, message);
+			dropOutgoing(next.client_id);
+		} catch (error) {
+			if (!outbox.some((o) => o.client_id === next.client_id)) {
+				// Taken back meanwhile, the next one goes on
+			} else if (isTemporary(error)) {
+				again = false;
+				change(next.client_id, { state: 'waiting' });
+				clearTimeout(retryTimer);
+				retryTimer = setTimeout(sendAll, RETRY_MS);
+			} else {
+				change(next.client_id, { state: 'failed', problem: problemOf(error) });
+			}
+		} finally {
+			sending.delete(lane);
+		}
+		if (again) await sendNext(lane);
+	}
+
+	function sendAll() {
+		for (const lane of new Set(outbox.map(laneOf))) void sendNext(lane);
+	}
+
+	// ---- Opening
+
+	function close() {
+		opening++;
+		set({ openId: null, log: null, logProblem: null, members: [], channelAgents: [], notes: NO_NOTES, runs: [], pending: [], jump: null, unreadAfter: null });
+	}
+
+	/** Loads the channel and shows it, what is known of it at once. */
+	async function enter(id: string): Promise<void> {
+		const mine = ++opening;
+		const known = logs.get(id);
+		// Back from a jump into the past the channel starts at its end again
+		const log = known && !known.moreAfter ? known : null;
+		set({
+			openId: id,
+			log,
+			logProblem: null,
+			loadingOlder: false,
+			loadingNewer: false,
+			unreadAfter: null,
+			members: rosters.get(id)?.members ?? [],
+			channelAgents: rosters.get(id)?.channelAgents ?? [],
+			notes: rosters.get(id)?.notes ?? NO_NOTES,
+			runs: runs.get(id) ?? [],
+			pending: outbox.filter((o) => o.channel_id === id),
+			jump: null
+		});
+		lineOpen = true;
+		drawLine();
+		void loadRoster(id);
+		if (log) return catchUp(id);
+		const kept = await cache.log(userId, id);
+		if (mine !== opening) return;
+		if (kept && !logs.has(id)) {
+			setLog(id, kept);
+			return catchUp(id);
+		}
+		await loadNewest(id, mine);
+	}
+
+	/** Puts a changed message into the log at once, the live event then finds it there. */
+	async function changeMessage(action: () => Promise<CrewMessage>): Promise<void> {
+		const message = await action();
+		onMessage(message.channel_id, message.rev, message);
+	}
+
+	return {
+		getView: () => view,
+		subscribe(listener: () => void) {
+			listeners.add(listener);
+			return () => void listeners.delete(listener);
+		},
+
+		/** Can run again after stop(): in development React mounts every page twice. */
+		async start() {
+			stopped = false;
+			live?.stop();
+			live = deps.connect({
+				url: api.liveUrl(),
+				token: deps.token,
+				onEvent,
+				onStatus: (status) => set({ live: status }),
+				onDenied: deps.onDenied
+			});
+			const [state, waiting] = await Promise.all([cache.state(userId), cache.outbox<Outgoing[]>(userId)]);
+			if (waiting?.length && !stopped) {
+				// Kept by an app that did not know files yet
+				const kept = waiting.map((o) => ({ ...o, files: o.files ?? [] }));
+				outbox = [...kept.filter((o) => !outbox.some((known) => known.client_id === o.client_id)), ...outbox];
+				set({ pending: outbox.filter((o) => o.channel_id === view.openId) });
+			}
+			// Without servers it is from an app that did not know them yet, its channels would have no place
+			if (state?.servers && view.status === 'loading' && !stopped) set({ status: 'ready', me: state.me, servers: state.servers, invitations: state.invitations, ...safetyOf(state), channels: state.channels, images: state.images, agents: state.agents, models: state.models, serverAi: state.server_ai ?? {} });
+			await refresh();
+			sendAll();
+		},
+
+		stop() {
+			save();
+			stopped = true;
+			clearTimeout(syncTimer);
+			clearTimeout(retryTimer);
+			live?.stop();
+			live = null;
+		},
+
+		retryStart: refresh,
+
+		say: (frame: object) => live?.say(frame) ?? false,
+
+		/** Opening the same channel again waits for the first time: otherwise its answer would replace what somebody has jumped to meanwhile. */
+		open(id: string): Promise<void> {
+			if (view.openId === id) return arrival;
+			arrival = enter(id);
+			return arrival;
+		},
+
+		close,
+
+		async loadOlder() {
+			const { openId: id, log } = view;
+			const first = log?.blocks[0]?.messages[0];
+			if (!id || !log?.moreBefore || !first || view.loadingOlder) return;
+			const mine = opening;
+			set({ loadingOlder: true });
+			try {
+				const page = await api.page(id, { before: first.id });
+				if (mine !== opening || !view.log) return;
+				setLog(id, addOlder(view.log, page));
+			} catch {
+				// Scrolling up again asks once more
+			} finally {
+				if (mine === opening) set({ loadingOlder: false });
+			}
+		},
+
+		/** After a jump into the past: the way back to the newest messages. */
+		async loadNewer() {
+			const { openId: id, log } = view;
+			const last = log && lastMessage(log);
+			if (!id || !log?.moreAfter || !last || view.loadingNewer) return;
+			const mine = opening;
+			set({ loadingNewer: true });
+			try {
+				const page = await api.page(id, { after: last.id });
+				if (mine !== opening || !view.log) return;
+				const next = addNewer(view.log, page);
+				setLog(id, next);
+				if (!next.moreAfter) void catchUp(id);
+			} catch {
+			} finally {
+				if (mine === opening) set({ loadingNewer: false });
+			}
+		},
+
+		async toNewest() {
+			const { openId: id, log } = view;
+			if (id && log?.moreAfter) await loadNewest(id, opening);
+		},
+
+		/** Shows a message, from a search or a quote, also if it is far back. */
+		async jumpTo(messageId: number): Promise<boolean> {
+			const { openId: id } = view;
+			if (!id) return false;
+			const mine = opening;
+			if (!view.log || !findMessage(view.log, messageId)) {
+				const page = await api.page(id, { around: messageId }).catch(() => null);
+				if (!page || mine !== opening) return false;
+				const log = logFrom(page);
+				if (!findMessage(log, messageId)) return false;
+				setLog(id, log);
+			}
+			set({ jump: { id: messageId, nonce: ++nonce } });
+			return true;
+		},
+
+		/** Goes back to the first unread message, with some of what was read before it. False without an answer. */
+		async toUnread(): Promise<boolean> {
+			const channel = channelOf(view.openId);
+			if (!channel) return false;
+			const mine = opening;
+			const after = view.marks[channel.id]?.after ?? channel.last_read_id;
+			const page = await api.page(channel.id, { around: Math.max(after, 1) }).catch(() => null);
+			if (!page) return false;
+			if (mine !== opening) return true;
+			setMark(channel.id);
+			const first = page.messages.find((m) => m.id > after && m.author_id !== userId);
+			if (!first) return true;
+			setLog(channel.id, logFrom(page));
+			set({ unreadAfter: after, jump: { id: first.id, nonce: ++nonce, line: true } });
+			return true;
+		},
+
+		/** Whoever does not want to go back there. */
+		skipUnread() {
+			if (!view.openId) return;
+			markRead();
+			setMark(view.openId);
+			set({ unreadAfter: null });
+		},
+
+		markRead,
+
+		/** Everything in these channels counts as read, without opening them. */
+		readAll(ids: readonly string[]) {
+			for (const id of ids) {
+				const channel = channelOf(id);
+				if (!channel || channel.unread === 0) continue;
+				setMark(id);
+				setChannel(id, (c) => ({ ...c, last_read_id: c.last_message_id, unread: 0, mentions: 0 }));
+				if (id === view.openId) set({ unreadAfter: null });
+				api.markRead(id, channel.last_message_id).catch(() => {});
+			}
+			saveSoon();
+		},
+
+		send(body: string, reply: CrewReply | undefined, images: OutgoingImage[], files: OutgoingFile[] = []) {
+			const id = view.openId;
+			if (!id) return;
+			const item: Outgoing = { client_id: newId(), channel_id: id, body: body.trim(), reply, images, files, created_at: new Date().toISOString(), state: 'sending' };
+			setOutbox([...outbox, item]);
+			// Whoever writes has seen what is there
+			markRead();
+			setMark(id);
+			set({ unreadAfter: null });
+			// Old problems of agents are over with the next question
+			setRuns(id, (runs.get(id) ?? []).filter((r) => r.state !== 'failed'));
+			void sendNext(laneOf(item));
+		},
+
+		retry(clientId: string) {
+			change(clientId, { state: 'sending', problem: undefined });
+			const item = outbox.find((o) => o.client_id === clientId);
+			if (item) void sendNext(laneOf(item));
+		},
+
+		/** Also takes back what is still on its way up. */
+		discard(clientId: string) {
+			dropOutgoing(clientId);
+			uploads.get(clientId)?.abort();
+		},
+
+		/** Ends the work of the agents in the open channel. */
+		async stopAgents() {
+			if (view.openId) await api.stop(view.openId);
+		},
+
+		dismissRun(run: string) {
+			const id = view.openId;
+			if (id) setRuns(id, (runs.get(id) ?? []).filter((r) => r.run !== run));
+		},
+
+		edit: (id: number, body: string) => changeMessage(() => api.edit(id, body)),
+		remove: (id: number) => changeMessage(() => api.remove(id)),
+
+		/** For the superadmin, who does not run the channel. */
+		moderate: (id: number) => changeMessage(() => api.adminRemove(id)),
+
+		/** Shows at once, and goes back if the server says no. */
+		async react(message: CrewMessage, key: string) {
+			const on = !message.reactions.some((r) => r.key === key && r.user_id === userId);
+			const show = (reactions: CrewMessage['reactions']) => {
+				const log = logs.get(message.channel_id);
+				const current = log && findMessage(log, message.id);
+				if (log && current) setLog(message.channel_id, applyLive(log, log.rev, { ...current, reactions }).log);
+			};
+			show(on ? [...message.reactions, { key, user_id: userId }] : message.reactions.filter((r) => r.key !== key || r.user_id !== userId));
+			try {
+				await changeMessage(() => api.react(message.id, key, on));
+			} catch (error) {
+				show(message.reactions);
+				throw error;
+			}
+		},
+
+		/** Runs something that changes channels, then loads the list anew. */
+		async run<T>(action: (api: CrewApi) => Promise<T>): Promise<T> {
+			const result = await action(api);
+			await refresh();
+			if (view.openId) void loadRoster(view.openId);
+			return result;
+		},
+
+		lose
+	};
+}
+
+export type CrewSession = ReturnType<typeof createCrewSession>;

@@ -1,0 +1,23 @@
+/* The --cy-* palette comes from html[data-chrome="cyber"] in styles/chrome.css, the colors
+   of the previews are tied to .cy-dash in styles/global.css */
+.cy-dash {
+	position: relative;
+	isolation: isolate;
+	min-height: 100vh;
+	overflow-x: clip;
+	color: var(--cy-ink);
+	background:
+		radial-gradient(60rem 30rem at 0% 0%, rgb(var(--cy-magenta) / 0.16), transparent 60%),
+		radial-gradient(50rem 30rem at 100% 35%, rgb(var(--cy-cyan) / 0.12), transparent 60%),
+		radial-gradient(40rem 24rem at 30% 100%, rgb(var(--cy-yellow) / 0.06), transparent 60%),
+		var(--cy-bg);
+}
+
+/* Lines as on an old monitor, on top of everything, without swallowing clicks */
+.cy-scan {
+	position: absolute;
+	inset: 0;
+	z-index: 3;
+	pointer-events: none;
+	background: repeating-linear-gradient(to bottom, transparent 0 2px, rgb(255 255 255 / 0.025) 2px 3px);
+}

@@ -1,0 +1,8 @@
+# Looks for keys in the code and its history, see .github/workflows/ci.yml
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Invented keys in tests, made to look real"
+paths = ['''_test\.go$''', '''\.test\.tsx?$''']
+regexes = ['''sk-(or-v1|proj)-[0-9a-f]*(0123456789abcdef|abcdef)[0-9a-f]*''']

@@ -1,0 +1,25 @@
+/* Stands in Crew and on a page of its own, so it takes the colours from around it */
+.notice {
+	display: grid;
+	gap: 1rem;
+	font-size: 0.9375rem;
+	line-height: 1.5;
+}
+.notice :is(p, h3, ul, li) {
+	margin: 0;
+}
+.notice h3 {
+	font-size: inherit;
+	font-weight: 650;
+}
+.notice :is(section p, ul) {
+	margin-top: 0.125rem;
+	opacity: 0.78;
+}
+.notice ul {
+	list-style: disc;
+	padding-left: 1.125rem;
+}
+.notice li + li {
+	margin-top: 0.25rem;
+}

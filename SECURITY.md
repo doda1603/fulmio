@@ -1,0 +1,27 @@
+# Security
+
+## Reporting a hole
+
+Please do not open a public issue. Use **Security → Report a vulnerability** in this repository, or write to superapp93@protonmail.com, in English or German.
+
+What helps: which part, what somebody could do with it, and the steps to see it for yourself. A finished exploit is not needed.
+
+Fulmio is made by one person in their spare time. You will get an answer, but there is no fixed deadline and no bounty. If you like, you are named when the fix is published.
+
+## Please test on your own copy
+
+The README shows how to run one in a few minutes, also with invented data. On the running service, leave alone:
+
+- accounts and data of other people
+- anything that slows the service down for others
+- the services behind it, such as Open-Meteo, Cloudflare or OpenRouter
+
+## Which version
+
+Only the newest version on `main` gets fixes.
+
+## What Fulmio promises, and what not
+
+- The finance plan is end-to-end encrypted. If the operator or somebody with the database can read one, that is a hole.
+- Messages in Crew are **not** end-to-end encrypted. They lie readable in the database, the app says so.
+- People in a call must not learn each other's IP address. If they can, that is a hole.
