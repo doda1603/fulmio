@@ -2,6 +2,8 @@
  * Points, levels and badges for the shopping list. Everything is derived from the purchase log,
  * so the rules can be changed here without touching stored data.
  */
+import { t } from '@lingui/core/macro';
+import { locale } from './i18n/language';
 import type { IconName } from './icons/glyphs';
 import type { ShoppingPurchaseEvent } from './shoppingListService';
 import { FALLBACK_CATEGORY_ID, categoryIdFor, getCategory } from './shoppingCategories';
@@ -17,16 +19,16 @@ export const TRIP_BONUSES = [
 ];
 
 export const LEVELS = [
-	{ min: 0, title: 'Einkaufs-Neuling' },
-	{ min: 100, title: 'Korbträger' },
-	{ min: 300, title: 'Wagenschieber' },
-	{ min: 600, title: 'Regal-Kenner' },
-	{ min: 1000, title: 'Angebots-Jäger' },
-	{ min: 1600, title: 'Kassen-Profi' },
-	{ min: 2500, title: 'Vorrats-Meister' },
-	{ min: 4000, title: 'Markt-Stratege' },
-	{ min: 6000, title: 'Einkaufs-Held' },
-	{ min: 9000, title: 'Einkaufs-Legende' }
+	{ min: 0, title: t`Einkaufs-Neuling` },
+	{ min: 100, title: t`Korbträger` },
+	{ min: 300, title: t`Wagenschieber` },
+	{ min: 600, title: t`Regal-Kenner` },
+	{ min: 1000, title: t`Angebots-Jäger` },
+	{ min: 1600, title: t`Kassen-Profi` },
+	{ min: 2500, title: t`Vorrats-Meister` },
+	{ min: 4000, title: t`Markt-Stratege` },
+	{ min: 6000, title: t`Einkaufs-Held` },
+	{ min: 9000, title: t`Einkaufs-Legende` }
 ];
 
 export interface Badge {
@@ -51,27 +53,27 @@ interface BadgeRule extends Badge {
 }
 
 const BADGE_RULES: BadgeRule[] = [
-	{ id: 'first', emoji: '🛒', label: 'Erster Einkauf', description: 'Den ersten Artikel abgehakt', earned: (s) => s.items >= 1 },
-	{ id: 'regular', emoji: '🧾', label: 'Stammkunde', description: '10 Einkäufe erledigt', earned: (s) => s.trips >= 10 },
-	{ id: 'hundred', emoji: '💯', label: 'Hunderter', description: '100 Artikel gekauft', earned: (s) => s.items >= 100 },
-	{ id: 'pro', emoji: '🏅', label: 'Einkaufsprofi', description: '500 Artikel gekauft', earned: (s) => s.items >= 500 },
-	{ id: 'bigTrip', emoji: '🧺', label: 'Großeinkauf', description: '15 Artikel in einem Einkauf', earned: (s) => s.tripItems >= 15 },
+	{ id: 'first', emoji: '🛒', label: t`Erster Einkauf`, description: t`Den ersten Artikel abgehakt`, earned: (s) => s.items >= 1 },
+	{ id: 'regular', emoji: '🧾', label: t`Stammkunde`, description: t`10 Einkäufe erledigt`, earned: (s) => s.trips >= 10 },
+	{ id: 'hundred', emoji: '💯', label: t`Hunderter`, description: t`100 Artikel gekauft`, earned: (s) => s.items >= 100 },
+	{ id: 'pro', emoji: '🏅', label: t`Einkaufsprofi`, description: t`500 Artikel gekauft`, earned: (s) => s.items >= 500 },
+	{ id: 'bigTrip', emoji: '🧺', label: t`Großeinkauf`, description: t`15 Artikel in einem Einkauf`, earned: (s) => s.tripItems >= 15 },
 	{
 		id: 'speed',
 		emoji: '⚡',
-		label: 'Blitzeinkauf',
-		description: '10 Artikel in unter 15 Minuten',
+		label: t`Blitzeinkauf`,
+		description: t`10 Artikel in unter 15 Minuten`,
 		earned: (s, at) => s.tripItems >= 10 && at.getTime() - s.tripStart <= 15 * 60_000
 	},
-	{ id: 'early', emoji: '🌅', label: 'Frühaufsteher', description: 'Vor 8 Uhr eingekauft', earned: (_, at) => at.getHours() >= 4 && at.getHours() < 8 },
-	{ id: 'night', emoji: '🦉', label: 'Nachteule', description: 'Ab 21 Uhr eingekauft', earned: (_, at) => at.getHours() >= 21 },
-	{ id: 'streak', emoji: '🔥', label: 'Dranbleiber', description: '4 Wochen in Folge eingekauft', earned: (s) => s.streak >= 4 },
-	{ id: 'veggie', emoji: '🥦', label: 'Vitaminbombe', description: '50-mal Obst & Gemüse', earned: (s) => (s.categoryCounts.get('obst') ?? 0) >= 50 },
+	{ id: 'early', emoji: '🌅', label: t`Frühaufsteher`, description: t`Vor 8 Uhr eingekauft`, earned: (_, at) => at.getHours() >= 4 && at.getHours() < 8 },
+	{ id: 'night', emoji: '🦉', label: t`Nachteule`, description: t`Ab 21 Uhr eingekauft`, earned: (_, at) => at.getHours() >= 21 },
+	{ id: 'streak', emoji: '🔥', label: t`Dranbleiber`, description: t`4 Wochen in Folge eingekauft`, earned: (s) => s.streak >= 4 },
+	{ id: 'veggie', emoji: '🥦', label: t`Vitaminbombe`, description: t`50-mal Obst & Gemüse`, earned: (s) => (s.categoryCounts.get('obst') ?? 0) >= 50 },
 	{
 		id: 'allrounder',
 		emoji: '🧭',
-		label: 'Allrounder',
-		description: 'Artikel aus 8 Bereichen gekauft',
+		label: t`Allrounder`,
+		description: t`Artikel aus 8 Bereichen gekauft`,
 		earned: (s) => [...s.categoryCounts.keys()].filter((id) => id !== FALLBACK_CATEGORY_ID).length >= 8
 	}
 ];
@@ -201,7 +203,7 @@ function scoreShopper(userId: string, events: ShoppingPurchaseEvent[], now: numb
 	const latest = events.reduce<ShoppingPurchaseEvent | null>((a, b) => (a && byTime(a, b) >= 0 ? a : b), null);
 	return {
 		userId,
-		name: latest?.purchased_by_name || 'Unbekannt',
+		name: latest?.purchased_by_name || t`Unbekannt`,
 		points,
 		items: state.items,
 		trips: state.trips,
@@ -261,7 +263,7 @@ export function topItems(events: ShoppingPurchaseEvent[], since: number, limit =
 		entry.count += 1;
 		counts.set(key, entry);
 	}
-	return [...counts.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'de')).slice(0, limit);
+	return [...counts.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, locale)).slice(0, limit);
 }
 
 export function topCategories(

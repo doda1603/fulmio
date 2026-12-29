@@ -1,0 +1,1568 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-29 14:59+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: de\n"
+
+#. placeholder {0}: item.name
+#. placeholder {1}: item.quantity
+#: src/components/shopping/ShoppingItemRow.tsx
+msgid "„{0}“ ({1}) abhaken"
+msgstr "„{0}“ ({1}) abhaken"
+
+#. placeholder {0}: item.name
+#: src/components/shopping/ShoppingItemRow.tsx
+msgid "„{0}“ abhaken"
+msgstr "„{0}“ abhaken"
+
+#. placeholder {0}: item.name
+#. placeholder {1}: rhythmLabel(days)
+#. placeholder {2}: lastBought(lastAt)
+#: src/components/shopping/ShoppingDueStrip.tsx
+msgid "„{0}“ auf die Liste setzen, sonst {1}, zuletzt {2}"
+msgstr "„{0}“ auf die Liste setzen, sonst {1}, zuletzt {2}"
+
+#. placeholder {0}: item.name
+#: src/components/shopping/ShoppingItemRow.tsx
+msgid "„{0}“ bearbeiten"
+msgstr "„{0}“ bearbeiten"
+
+#. placeholder {0}: item.name
+#: src/components/shopping/ShoppingPurchasedList.tsx
+msgid "„{0}“ endgültig löschen"
+msgstr "„{0}“ endgültig löschen"
+
+#. placeholder {0}: item.name
+#: src/lib/shoppingSession.ts
+msgid "„{0}“ erledigt"
+msgstr "„{0}“ erledigt"
+
+#. placeholder {0}: item.name
+#. placeholder {1}: reward.points
+#: src/lib/shoppingSession.ts
+msgid "„{0}“ erledigt · +{1} P"
+msgstr "„{0}“ erledigt · +{1} P"
+
+#. placeholder {0}: item.name
+#: src/components/shopping/ShoppingItemRow.tsx
+msgid "„{0}“ gab es nicht"
+msgstr "„{0}“ gab es nicht"
+
+#. placeholder {0}: item.name
+#: src/lib/shoppingSession.ts
+msgid "„{0}“ gab’s nicht"
+msgstr "„{0}“ gab’s nicht"
+
+#. placeholder {0}: item.name
+#: src/lib/shoppingSession.ts
+msgid "„{0}“ gelöscht"
+msgstr "„{0}“ gelöscht"
+
+#. placeholder {0}: open.name
+#: src/lib/shoppingSession.ts
+msgid "„{0}“ gibt es nicht mehr oder du bist kein Mitglied mehr"
+msgstr "„{0}“ gibt es nicht mehr oder du bist kein Mitglied mehr"
+
+#. placeholder {0}: duplicate.name
+#: src/lib/shoppingSession.ts
+msgid "„{0}“ gibt es schon unter den erledigten."
+msgstr "„{0}“ gibt es schon unter den erledigten."
+
+#. placeholder {0}: op.name
+#: src/lib/shoppingSession.ts
+msgid "„{0}“ konnte nicht hinzugefügt werden"
+msgstr "„{0}“ konnte nicht hinzugefügt werden"
+
+#. placeholder {0}: results[0].name
+#: src/lib/shoppingSession.ts
+msgid "„{0}“ steht schon auf der Liste"
+msgstr "„{0}“ steht schon auf der Liste"
+
+#. placeholder {0}: duplicate.name
+#: src/lib/shoppingSession.ts
+msgid "„{0}“ steht schon auf der Liste."
+msgstr "„{0}“ steht schon auf der Liste."
+
+#. placeholder {0}: list.name
+#: src/components/shopping/ShoppingPage.tsx
+msgid "„{0}“ und alle Artikel darin werden für alle Mitglieder gelöscht."
+msgstr "„{0}“ und alle Artikel darin werden für alle Mitglieder gelöscht."
+
+#. placeholder {0}: item.name
+#: src/components/shopping/ShoppingItemRow.tsx
+msgid "„{0}“ verschieben (Pfeiltasten)"
+msgstr "„{0}“ verschieben (Pfeiltasten)"
+
+#. placeholder {0}: item.name
+#: src/components/shopping/ShoppingPurchasedList.tsx
+msgid "„{0}“ wieder auf die Liste setzen"
+msgstr "„{0}“ wieder auf die Liste setzen"
+
+#. placeholder {0}: gone.name
+#: src/lib/shoppingSession.ts
+msgid "„{0}“ wurde inzwischen gelöscht"
+msgstr "„{0}“ wurde inzwischen gelöscht"
+
+#: src/components/shopping/ShoppingPage.tsx
+msgid "„{name}“ doch wieder auf die Liste setzen"
+msgstr "„{name}“ doch wieder auf die Liste setzen"
+
+#: src/components/shopping/ShoppingPage.tsx
+msgid "„{name}“ wieder auf die Liste setzen"
+msgstr "„{name}“ wieder auf die Liste setzen"
+
+#. placeholder {0}: activeItems.length
+#. placeholder {0}: me.items
+#: src/components/shopping/ShoppingStats.tsx
+#: src/lib/shoppingView.ts
+msgid "{0, plural, one {# Artikel} other {# Artikel}}"
+msgstr "{0, plural, one {# Artikel} other {# Artikel}}"
+
+#. placeholder {0}: me.trips
+#: src/components/shopping/ShoppingStats.tsx
+msgid "{0, plural, one {# Einkauf} other {# Einkäufe}}"
+msgstr "{0, plural, one {# Einkauf} other {# Einkäufe}}"
+
+#. placeholder {0}: items.length
+#: src/components/shopping/ShoppingPage.tsx
+msgid "{0, plural, one {# erledigter Artikel wird endgültig gelöscht und nicht mehr vorgeschlagen.} other {# erledigte Artikel werden endgültig gelöscht und nicht mehr vorgeschlagen.}}"
+msgstr "{0, plural, one {# erledigter Artikel wird endgültig gelöscht und nicht mehr vorgeschlagen.} other {# erledigte Artikel werden endgültig gelöscht und nicht mehr vorgeschlagen.}}"
+
+#. placeholder {0}: list.members.length
+#: src/components/shopping/ShoppingListPicker.tsx
+msgid "{0, plural, one {# Mitglied} other {# Mitglieder}}"
+msgstr "{0, plural, one {# Mitglied} other {# Mitglieder}}"
+
+#. placeholder {0}: option.template.items.length
+#. placeholder {0}: parsed.length
+#: src/components/shopping/ShoppingComposer.tsx
+#: src/components/shopping/ShoppingTemplatesSheet.tsx
+msgid "{0, plural, one {# Zutat} other {# Zutaten}}"
+msgstr "{0, plural, one {# Zutat} other {# Zutaten}}"
+
+#. placeholder {0}: asideItems.length
+#: src/components/shopping/ShoppingPage.tsx
+msgid "{0, plural, one {Beim nächsten Einkauf steht es wieder auf der Liste.} other {Beim nächsten Einkauf stehen sie wieder auf der Liste.}}"
+msgstr "{0, plural, one {Beim nächsten Einkauf steht es wieder auf der Liste.} other {Beim nächsten Einkauf stehen sie wieder auf der Liste.}}"
+
+#. placeholder {0}: entry.name
+#: src/components/shopping/ShoppingStats.tsx
+msgid "{0} (du)"
+msgstr "{0} (du)"
+
+#. placeholder {0}: Math.round(share)
+#: src/components/shopping/ShoppingStats.tsx
+msgid "{0} %"
+msgstr "{0} %"
+
+#. placeholder {0}: badge.emoji
+#. placeholder {1}: badge.label
+#: src/lib/shoppingSession.ts
+msgid "{0} Abzeichen „{1}“ freigeschaltet"
+msgstr "{0} Abzeichen „{1}“ freigeschaltet"
+
+#. placeholder {0}: entries.length
+#. placeholder {1}: entries.map((entry) => entry.name).join(', ')
+#: src/components/shopping/ShoppingComposer.tsx
+msgid "{0} Artikel: {1}"
+msgstr "{0} Artikel: {1}"
+
+#. placeholder {0}: chosen.length
+#: src/components/shopping/ShoppingTemplatesSheet.tsx
+msgid "{0} auf die Liste"
+msgstr "{0} auf die Liste"
+
+#. placeholder {0}: asideItems.length
+#: src/lib/shoppingView.ts
+msgid "{0} gab’s nicht"
+msgstr "{0} gab’s nicht"
+
+#. placeholder {0}: data.owner_name || t`Jemand`
+#: src/routes/shopping-list-join.tsx
+msgid "{0} lädt dich ein"
+msgstr "{0} lädt dich ein"
+
+#. placeholder {0}: number(points)
+#: src/components/shopping/ShoppingStats.tsx
+msgid "{0} P"
+msgstr "{0} P"
+
+#. placeholder {0}: earned.size
+#. placeholder {1}: BADGES.length
+#: src/components/shopping/ShoppingStats.tsx
+msgid "{0} von {1}"
+msgstr "{0} von {1}"
+
+#. placeholder {0}: recentlyDone.length
+#. placeholder {1}: activeItems.length + recentlyDone.length
+#: src/lib/shoppingView.ts
+msgid "{0} von {1} im Wagen"
+msgstr "{0} von {1} im Wagen"
+
+#. placeholder {0}: me.streak
+#: src/components/shopping/ShoppingStats.tsx
+msgid "{0} Wochen"
+msgstr "{0} Wochen"
+
+#. placeholder {0}: member.username
+#: src/components/shopping/ShoppingShareSheet.tsx
+msgid "{0} wurde entfernt, der alte Einladungslink gilt nicht mehr"
+msgstr "{0} wurde entfernt, der alte Einladungslink gilt nicht mehr"
+
+#. placeholder {0}: template.name
+#. placeholder {1}: planned.length
+#: src/lib/shoppingSession.ts
+msgid "{0}: {1, plural, one {# Zutat} other {# Zutaten}} auf der Liste"
+msgstr "{0}: {1, plural, one {# Zutat} other {# Zutaten}} auf der Liste"
+
+#: src/lib/shoppingSession.ts
+msgid "{added} Artikel hinzugefügt"
+msgstr "{added} Artikel hinzugefügt"
+
+#: src/lib/shoppingView.ts
+msgid "{count} in {aisles, plural, one {einem Gang} other {# Gängen}}"
+msgstr "{count} in {aisles, plural, one {einem Gang} other {# Gängen}}"
+
+#: src/lib/shoppingView.ts
+msgid "{count} in eigener Reihenfolge"
+msgstr "{count} in eigener Reihenfolge"
+
+#: src/components/shopping/ShoppingListPicker.tsx
+msgid "{count} offen"
+msgstr "{count} offen"
+
+#: src/components/shopping/ShoppingStats.tsx
+msgid "{items, plural, one {# Artikel} other {# Artikel}}"
+msgstr "{items, plural, one {# Artikel} other {# Artikel}}"
+
+#: src/components/shopping/ShoppingHero.tsx
+msgid "{open, plural, one {offen} other {offen}}"
+msgstr "{open, plural, one {offen} other {offen}}"
+
+#: src/routes/shopping-list-join.tsx
+msgid "{others, plural, =0 {Bisher ist sonst niemand auf der Liste.} one {Außerdem ist eine weitere Person dabei.} other {Außerdem sind # weitere Personen dabei.}} Wenn du beitrittst, sehen die anderen deinen Benutzernamen, und ihr könnt die Liste gemeinsam ändern."
+msgstr "{others, plural, =0 {Bisher ist sonst niemand auf der Liste.} one {Außerdem ist eine weitere Person dabei.} other {Außerdem sind # weitere Personen dabei.}} Wenn du beitrittst, sehen die anderen deinen Benutzernamen, und ihr könnt die Liste gemeinsam ändern."
+
+#: src/components/shopping/ShoppingHero.tsx
+msgid "{pendingCount, plural, one {# Änderung ausstehend} other {# Änderungen ausstehend}}"
+msgstr "{pendingCount, plural, one {# Änderung ausstehend} other {# Änderungen ausstehend}}"
+
+#: src/components/shopping/ShoppingStats.tsx
+msgid "{POINTS_PER_ITEM} Punkte für jeden Artikel, den du abhakst"
+msgstr "{POINTS_PER_ITEM} Punkte für jeden Artikel, den du abhakst"
+
+#: src/components/shopping/ShoppingOpenList.tsx
+msgid "{tripItems, plural, one {# Artikel} other {# Artikel}}"
+msgstr "{tripItems, plural, one {# Artikel} other {# Artikel}}"
+
+#: src/lib/shoppingHabits.ts
+msgid "{whole, plural, one {jeden Tag} other {alle # Tage}}"
+msgstr "{whole, plural, one {jeden Tag} other {alle # Tage}}"
+
+#. placeholder {0}: TRIP_BONUSES[0].points
+#. placeholder {1}: TRIP_BONUSES[0].items
+#. placeholder {2}: TRIP_BONUSES[1].points
+#. placeholder {3}: TRIP_BONUSES[1].items
+#: src/components/shopping/ShoppingStats.tsx
+msgid "+{0} ab {1} Artikeln in einem Einkauf, weitere +{2} ab {3}"
+msgstr "+{0} ab {1} Artikeln in einem Einkauf, weitere +{2} ab {3}"
+
+#: src/components/shopping/ShoppingStats.tsx
+msgid "+{BADGE_POINTS} für jedes neue Abzeichen"
+msgstr "+{BADGE_POINTS} für jedes neue Abzeichen"
+
+#: src/components/shopping/ShoppingStats.tsx
+msgid "<0>{points}</0> Punkte"
+msgstr "<0>{points}</0> Punkte"
+
+#. placeholder {0}: reward.levelUp.level
+#. placeholder {1}: reward.levelUp.title
+#: src/lib/shoppingSession.ts
+msgid "🎉 Level {0} erreicht: {1}"
+msgstr "🎉 Level {0} erreicht: {1}"
+
+#: src/lib/shoppingTemplates.ts
+msgid "1 Packung"
+msgstr "1 Packung"
+
+#: src/lib/shoppingGamification.ts
+msgid "10 Artikel in unter 15 Minuten"
+msgstr "10 Artikel in unter 15 Minuten"
+
+#: src/lib/shoppingGamification.ts
+msgid "10 Einkäufe erledigt"
+msgstr "10 Einkäufe erledigt"
+
+#: src/lib/shoppingGamification.ts
+msgid "100 Artikel gekauft"
+msgstr "100 Artikel gekauft"
+
+#: src/lib/shoppingGamification.ts
+msgid "15 Artikel in einem Einkauf"
+msgstr "15 Artikel in einem Einkauf"
+
+#: src/components/shopping/ShoppingTemplatesSheet.tsx
+msgid "2 Zwiebeln"
+msgstr "2 Zwiebeln"
+
+#: src/lib/shoppingGamification.ts
+msgid "4 Wochen in Folge eingekauft"
+msgstr "4 Wochen in Folge eingekauft"
+
+#: src/lib/shoppingGamification.ts
+msgid "50-mal Obst & Gemüse"
+msgstr "50-mal Obst & Gemüse"
+
+#: src/lib/shoppingGamification.ts
+msgid "500 Artikel gekauft"
+msgstr "500 Artikel gekauft"
+
+#: src/components/shopping/ShoppingTemplatesSheet.tsx
+msgid "500g Hackfleisch"
+msgstr "500g Hackfleisch"
+
+#: src/lib/shoppingGamification.ts
+msgid "Ab 21 Uhr eingekauft"
+msgstr "Ab 21 Uhr eingekauft"
+
+#: src/components/shopping/ShoppingListDialogs.tsx
+#: src/components/shopping/ShoppingTemplatesSheet.tsx
+msgid "Abbrechen"
+msgstr "Abbrechen"
+
+#: src/components/shopping/ShoppingItemRow.tsx
+msgid "Abhaken"
+msgstr "Abhaken"
+
+#. placeholder {0}: due.length
+#: src/components/shopping/ShoppingDueStrip.tsx
+msgid "Alle {0} hinzufügen"
+msgstr "Alle {0} hinzufügen"
+
+#: src/lib/shoppingHabits.ts
+msgid "alle {weeks} Wochen"
+msgstr "alle {weeks} Wochen"
+
+#: src/lib/shoppingHabits.ts
+msgid "alle 2 Monate"
+msgstr "alle 2 Monate"
+
+#: src/components/shopping/ShoppingTemplatesSheet.tsx
+msgid "Alle auf dieser Liste können sie benutzen."
+msgstr "Alle auf dieser Liste können sie benutzen."
+
+#: src/components/shopping/ShoppingPage.tsx
+#: src/components/shopping/ShoppingPurchasedList.tsx
+msgid "Alle löschen"
+msgstr "Alle löschen"
+
+#: src/components/shopping/ShoppingTemplatesSheet.tsx
+msgid "Alle Vorlagen"
+msgstr "Alle Vorlagen"
+
+#: src/components/shopping/ShoppingOpenList.tsx
+msgid "Alles erledigt"
+msgstr "Alles erledigt"
+
+#: src/lib/shoppingView.ts
+msgid "Alles im Wagen"
+msgstr "Alles im Wagen"
+
+#: src/components/shopping/ShoppingOpenList.tsx
+msgid "Alles im Wagen."
+msgstr "Alles im Wagen."
+
+#: src/lib/shoppingGamification.ts
+msgid "Allrounder"
+msgstr "Allrounder"
+
+#: src/components/shopping/ShoppingStats.tsx
+msgid "Am häufigsten gekauft"
+msgstr "Am häufigsten gekauft"
+
+#: src/components/shopping/ShoppingTemplatesSheet.tsx
+msgid "Ändern"
+msgstr "Ändern"
+
+#: src/lib/shoppingSession.ts
+msgid "Änderungen synchronisiert"
+msgstr "Änderungen synchronisiert"
+
+#: src/lib/shoppingGamification.ts
+msgid "Angebots-Jäger"
+msgstr "Angebots-Jäger"
+
+#: src/components/shopping/ShoppingOpenList.tsx
+msgid "Ansicht"
+msgstr "Ansicht"
+
+#: src/components/shopping/ShoppingOpenList.tsx
+msgid "Antippen hakt ab, <0/> heißt: gab’s nicht."
+msgstr "Antippen hakt ab, <0/> heißt: gab’s nicht."
+
+#: src/components/shopping/ShoppingOpenList.tsx
+msgid "Antippen hakt ab, nach links wischen löscht."
+msgstr "Antippen hakt ab, nach links wischen löscht."
+
+#: src/components/shopping/ShoppingReturnList.tsx
+msgid "Antippen holt zurück"
+msgstr "Antippen holt zurück"
+
+#: src/components/shopping/ShoppingPurchasedList.tsx
+msgid "Antippen setzt es wieder auf die Liste. Beim Tippen erscheint es als Vorschlag."
+msgstr "Antippen setzt es wieder auf die Liste. Beim Tippen erscheint es als Vorschlag."
+
+#: src/lib/shoppingGamification.ts
+msgid "Artikel aus 8 Bereichen gekauft"
+msgstr "Artikel aus 8 Bereichen gekauft"
+
+#: src/components/shopping/ShoppingItemSheet.tsx
+msgid "Artikel bearbeiten"
+msgstr "Artikel bearbeiten"
+
+#: src/components/shopping/ShoppingComposer.tsx
+msgid "Artikel hinzufügen"
+msgstr "Artikel hinzufügen"
+
+#: src/components/shopping/ShoppingComposer.tsx
+msgid "Artikel hinzufügen, z.B. 2 Milch"
+msgstr "Artikel hinzufügen, z.B. 2 Milch"
+
+#: src/components/shopping/ShoppingHero.tsx
+msgid "Auf dem Stand"
+msgstr "Auf dem Stand"
+
+#: src/lib/shoppingTemplates.ts
+msgid "Aufschnitt"
+msgstr "Aufschnitt"
+
+#: src/components/shopping/ShoppingAislesSheet.tsx
+msgid "Aus {trips} Einkäufen gelernt. Bisher passt die übliche Reihenfolge."
+msgstr "Aus {trips} Einkäufen gelernt. Bisher passt die übliche Reihenfolge."
+
+#: src/components/shopping/ShoppingItemSheet.tsx
+msgid "Aus dem Weg, beim nächsten Einkauf wieder da"
+msgstr "Aus dem Weg, beim nächsten Einkauf wieder da"
+
+#: src/components/shopping/ShoppingDueStrip.tsx
+msgid "Ausblenden"
+msgstr "Ausblenden"
+
+#: src/components/shopping/ShoppingListPicker.tsx
+msgid "Ausgewählt"
+msgstr "Ausgewählt"
+
+#: src/components/shopping/ShoppingItemRow.tsx
+#: src/components/shopping/ShoppingPurchasedList.tsx
+msgid "ausstehend"
+msgstr "ausstehend"
+
+#: src/lib/shoppingTemplates.ts
+msgid "Baguette"
+msgstr "Baguette"
+
+#: src/components/shopping/ShoppingDueStrip.tsx
+msgid "Bald wieder fällig"
+msgstr "Bald wieder fällig"
+
+#: src/components/shopping/ShoppingItemRow.tsx
+msgid "Bearbeiten"
+msgstr "Bearbeiten"
+
+#: src/components/shopping/ShoppingTripBar.tsx
+msgid "Beim nächsten Mal Bescheid bekommen"
+msgstr "Beim nächsten Mal Bescheid bekommen"
+
+#: src/routes/shopping-list-join.tsx
+msgid "Beitreten"
+msgstr "Beitreten"
+
+#: src/components/shopping/ShoppingNotifySheet.tsx
+#: src/components/shopping/ShoppingPage.tsx
+msgid "Benachrichtigungen"
+msgstr "Benachrichtigungen"
+
+#: src/components/shopping/ShoppingListDialogs.tsx
+msgid "Bitte gib einen Namen ein"
+msgstr "Bitte gib einen Namen ein"
+
+#: src/components/shopping/ShoppingPage.tsx
+msgid "Bitte melde dich an, um deine Einkaufsliste zu sehen."
+msgstr "Bitte melde dich an, um deine Einkaufsliste zu sehen."
+
+#: src/lib/shoppingGamification.ts
+msgid "Blitzeinkauf"
+msgstr "Blitzeinkauf"
+
+#: src/lib/shoppingTemplates.ts
+msgid "Bratwürste"
+msgstr "Bratwürste"
+
+#: src/lib/shoppingCategories.ts
+msgid "Brot & Backwaren"
+msgstr "Brot & Backwaren"
+
+#: src/lib/shoppingTemplates.ts
+msgid "Brötchen"
+msgstr "Brötchen"
+
+#: src/components/shopping/ShoppingTemplatesSheet.tsx
+#: src/lib/shoppingTemplates.ts
+msgid "Butter"
+msgstr "Butter"
+
+#. placeholder {0}: new Date(member.joined_at).toLocaleDateString(locale)
+#: src/components/shopping/ShoppingShareSheet.tsx
+msgid "Dabei seit {0}"
+msgstr "Dabei seit {0}"
+
+#: src/routes/shopping-list-join.tsx
+msgid "Das hat nicht geklappt"
+msgstr "Das hat nicht geklappt"
+
+#: src/components/shopping/ShoppingNotifySheet.tsx
+msgid "Das ließ sich nicht speichern."
+msgstr "Das ließ sich nicht speichern."
+
+#: src/components/shopping/ShoppingOpenList.tsx
+msgid "das Zeichen rechts"
+msgstr "das Zeichen rechts"
+
+#. placeholder {0}: import { Trans } from '@lingui/react/macro'; import { plural, t } from '@lingui/core/macro'; import { useEffect, useEffectEvent, useRef, type ReactNode } from 'react'; import type { ShoppingListItem } from '$lib/shoppingListService'; import type { ShoppingSession } from '$lib/shoppingSession'; import type { ItemGroup, ShoppingView } from '$lib/shoppingView'; import { Entries } from '$lib/react/Entries'; import { slide } from '$lib/react/transitions'; import { moveItem, pointerSortable } from '$lib/ui/pointerSortable'; import { Icon } from '../ui/Icon'; import { ShoppingItemRow } from './ShoppingItemRow'; import { btnPrimary, card, chip, kicker, seg, segOption } from './ui'; export type ViewMode = 'aisles' | 'custom'; interface Props { session: ShoppingSession; view: ShoppingView; userId: string; groups: ItemGroup[]; mode: ViewMode; /** The aisles stand in the order learned from the own trips. */ learnedOrder: boolean; pendingIds: ReadonlySet<string>; onMode: (mode: ViewMode) => void; onOpenAisles: () => void; onOpenStats: () => void; onOpenTemplates: () => void; } const slideRow = slide(180); const hint = 'm-0 mt-3 px-1 text-xs text-(--sl-ink-3)'; /** What is still to buy, by aisle or in the own order. */ export function ShoppingOpenList({ session, view, userId, groups, mode, learnedOrder, pendingIds, onMode, onOpenAisles, onOpenStats, onOpenTemplates }: Props) { const { trips } = view.habits; const { activeItems, inStore } = view; function reorder(group: ItemGroup, from: number, to: number) { session.reorder(groups.flatMap((entry) => (entry === group ? moveItem(entry.items, from, to) : entry.items)).map((item) => item.id)); } return ( <section className="min-w-0" aria-labelledby="sl-open-title"> <div className="flex items-center justify-between gap-3"> <h2 id="sl-open-title" className="m-0 flex items-baseline gap-2 text-[19px] font-semibold text-(--sl-ink)"> {t({ message: 'Offen', context: 'still to buy' })} {activeItems.length > 0 && <span className="text-[13px] font-normal tabular-nums text-(--sl-ink-3)">{activeItems.length}</span>} </h2> <div className={seg} role="group" aria-label={t`Ansicht`}> <button type="button" className={segOption(mode === 'aisles')} aria-pressed={mode === 'aisles'} onClick={() => onMode('aisles')} title={t`Nach Supermarkt-Gängen gruppieren`}> {t`Gänge`} </button> <button type="button" className={segOption(mode === 'custom')} aria-pressed={mode === 'custom'} onClick={() => onMode('custom')} title={t`Eigene Reihenfolge, per Ziehen sortierbar`}> {t`Manuell`} </button> </div> </div> {view.loading && !view.items.length ? ( <Skeleton /> ) : !activeItems.length ? ( <NothingOpen view={view} onReactivate={session.reactivate} onOpenStats={onOpenStats} onOpenTemplates={onOpenTemplates} /> ) : ( <> {groups.map((group) => ( <Group key={group.id} group={group} onReorder={(from, to) => reorder(group, from, to)} onDragging={session.setDragging}> <Entries items={group.items} keyOf={(item) => item.id} transition={slideRow}> {(item, ref) => ( <ShoppingItemRow item={item} isPending={pendingIds.has(item.id)} isCompleting={view.completingIds.has(item.id)} isHighlighted={view.flash?.id === item.id} sortable={group.items.length > 1 && !(inStore && mode === 'aisles')} isNew={view.newIds.has(item.id)} creatorName={view.isShared && item.created_by && item.created_by !== userId ? item.created_by_name : null} onToggle={session.completeItem} onEdit={(entry) => session.edit(entry.id)} onDelete={session.deleteItem} onMissing={inStore ? session.markMissing : null} ref={ref} /> )} </Entries> </Group> ))} {mode === 'aisles' && learnedOrder && groups.length > 1 && ( <button type="button" className="mt-1 inline-flex min-h-11 items-center gap-1.5 rounded-full px-1 text-left text-xs text-(--sl-ink-3) transition hover:text-(--sl-ink) focus-visible:outline-2 focus-visible:outline-(--sl-focus)" onClick={onOpenAisles} aria-haspopup="dialog" > <Icon name="path" className="h-4 w-4" /> <span> <Trans> Gänge nach {trips} Einkäufen gelernt. <span className="underline underline-offset-2">Ansehen</span> </Trans> </span> </button> )} {inStore ? ( <p className={`${hint} flex items-center gap-1`}> <Trans> Antippen hakt ab, <Icon name="prohibit" className="h-4 w-4" label={t`das Zeichen rechts`} /> heißt: gab’s nicht. </Trans> </p> ) : ( <p className={`${hint} sm:hidden`}>{t`Antippen hakt ab, nach links wischen löscht.`}</p> )} </> )} </section> ); } interface GroupProps { group: ItemGroup; onReorder: (from: number, to: number) => void; onDragging: (dragging: boolean) => void; children: ReactNode; } function Group({ group, onReorder, onDragging, children }: GroupProps) { const list = useRef<HTMLUListElement>(null); const reorder = useEffectEvent(onReorder); const setDragging = useEffectEvent(onDragging); useEffect(() => pointerSortable(list.current!, { onReorder: reorder, onDragStateChange: setDragging }).destroy, []); return ( <> {group.icon && ( <h3 className={`${kicker} mb-0 mt-4 flex items-center gap-1.5 px-1`}> <Icon name={group.icon} className="h-4 w-4" /> {group.label} <span className="font-normal tabular-nums tracking-normal">{group.items.length}</span> </h3> )} <ul className={`${card} sl-rows m-0 list-none overflow-hidden p-0 ${group.icon ? 'mt-1.5' : 'mt-3'}`} ref={list}> {children} </ul> </> ); } function Skeleton() { return ( <ul className={`${card} sl-rows m-0 mt-3 list-none overflow-hidden p-0`} aria-label={t`Lade Einkaufsliste`}> {[0, 1, 2, 3].map((row) => ( <li key={row} className="sl-row flex min-h-14 items-center gap-4 px-4"> <span className="h-6 w-6 animate-pulse rounded-full bg-(--sl-fill)" /> <span className="h-4 animate-pulse rounded bg-(--sl-fill)" style={{ width: `${40 + ((row * 23) % 35)}%` }} /> </li> ))} </ul> ); } interface NothingOpenProps { view: ShoppingView; onReactivate: (item: ShoppingListItem) => void; onOpenStats: () => void; onOpenTemplates: () => void; } function NothingOpen({ view, onReactivate, onOpenStats, onOpenTemplates }: NothingOpenProps) { const { asideItems, purchasedItems, recentlyDone, quickPicks, myStats } = view; const { tripItems = 0, tripPoints = 0 } = myStats ?? {}; const templates = ( <button type="button" className={chip(false)} onClick={onOpenTemplates} aria-haspopup="dialog"> <Icon name="cooking-pot" className="h-4 w-4 text-(--sl-ink-3)" /> {t`Vorlagen`} </button> ); return ( <div className={`${card} mt-3 px-5 py-8 text-center`}> <span className="sl-well mx-auto flex h-12 w-12 items-center justify-center rounded-full text-(--sl-ink-2)"> <Icon name={purchasedItems.length ? 'check' : 'basket'} className="h-6 w-6" /> </span> <h3 className="m-0 mt-3 text-[15px] font-semibold text-(--sl-ink)"> {asideItems.length ? t`Mehr gab’s nicht` : purchasedItems.length ? t`Alles erledigt` : t`Die Liste ist leer`} </h3> {recentlyDone.length > 0 && view.tripJustDone && myStats ? ( <> <p className="m-0 mt-1 text-[13px] text-(--sl-ink-3)"> <Trans> Dein Einkauf: {plural(tripItems, { one: '# Artikel', other: '# Artikel' })}, <strong className="font-semibold text-(--sl-ink)">+{tripPoints} Punkte</strong> </Trans> </p> <button type="button" className={`${btnPrimary} mt-4`} onClick={onOpenStats}> <Icon name="trophy" className="h-4 w-4" /> {t`Rangliste ansehen`} </button> </> ) : recentlyDone.length > 0 ? ( <p className="m-0 mt-1 text-[13px] text-(--sl-ink-3)">{t`Alles im Wagen.`}</p> ) : quickPicks.length > 0 ? ( <> <p className="m-0 mt-1 text-[13px] text-(--sl-ink-3)">{t`Schnell wieder hinzufügen:`}</p> <div className="mt-4 flex flex-wrap justify-center gap-2"> {quickPicks.map((pick) => ( <button key={pick.id} type="button" className={chip(false)} onClick={() => onReactivate(pick)}> <Icon name="plus" className="h-4 w-4 text-(--sl-ink-3)" /> {pick.name} </button> ))} {templates} </div> </> ) : ( <> <p className="mx-auto mb-0 mt-1 max-w-sm text-[13px] leading-snug text-(--sl-ink-3)"> {t`Mehrere Artikel gehen auf einmal, zum Beispiel „Brot, 2 Milch, 500g Hack“.`} </p> <div className="mt-4">{templates}</div> </> )} </div> ); } 
+#: src/components/shopping/ShoppingOpenList.tsx
+msgid "Dein Einkauf: {0}, <0>+{tripPoints} Punkte</0>"
+msgstr "Dein Einkauf: {0}, <0>+{tripPoints} Punkte</0>"
+
+#: src/components/shopping/ShoppingStats.tsx
+msgid "Deine Abzeichen"
+msgstr "Deine Abzeichen"
+
+#. placeholder {0}: defaultListLabel({ userId, sharesDefault })
+#: src/lib/shoppingSession.ts
+msgid "Deine letzte Liste ist gerade nicht erreichbar, das hier ist „{0}“"
+msgstr "Deine letzte Liste ist gerade nicht erreichbar, das hier ist „{0}“"
+
+#: src/lib/shoppingGamification.ts
+msgid "Den ersten Artikel abgehakt"
+msgstr "Den ersten Artikel abgehakt"
+
+#: src/routes/shopping-list-join.tsx
+msgid "Der Link ließ sich nicht prüfen"
+msgstr "Der Link ließ sich nicht prüfen"
+
+#: src/lib/shoppingSession.ts
+msgid "Der Name darf nicht leer sein."
+msgstr "Der Name darf nicht leer sein."
+
+#: src/lib/shoppingSession.ts
+msgid "Der Name ist zu lang"
+msgstr "Der Name ist zu lang"
+
+#: src/components/shopping/ShoppingNotifySheet.tsx
+msgid "Die Einstellungen sind gerade nicht erreichbar."
+msgstr "Die Einstellungen sind gerade nicht erreichbar."
+
+#: src/components/shopping/ShoppingOpenList.tsx
+msgid "Die Liste ist leer"
+msgstr "Die Liste ist leer"
+
+#: src/components/shopping/ShoppingAislesSheet.tsx
+msgid "Die übliche Reihenfolge, für jeden Laden gleich."
+msgstr "Die übliche Reihenfolge, für jeden Laden gleich."
+
+#: src/lib/shoppingGamification.ts
+msgid "Dranbleiber"
+msgstr "Dranbleiber"
+
+#: src/lib/shoppingCategories.ts
+msgid "Drogerie & Hygiene"
+msgstr "Drogerie & Hygiene"
+
+#: src/components/shopping/ShoppingNotifySheet.tsx
+msgid "Du bekommst eine Nachricht und kannst noch etwas auf die Liste setzen. Gilt für alle geteilten Listen, in deiner Ruhezeit bleibt es still."
+msgstr "Du bekommst eine Nachricht und kannst noch etwas auf die Liste setzen. Gilt für alle geteilten Listen, in deiner Ruhezeit bleibt es still."
+
+#. placeholder {0}: list.name
+#: src/routes/shopping-list-join.tsx
+msgid "Du bist der Liste „{0}“ beigetreten"
+msgstr "Du bist der Liste „{0}“ beigetreten"
+
+#: src/routes/shopping-list-join.tsx
+msgid "Du bist schon dabei"
+msgstr "Du bist schon dabei"
+
+#: src/components/shopping/ShoppingTripBar.tsx
+msgid "Du kaufst ein"
+msgstr "Du kaufst ein"
+
+#. placeholder {0}: list.name
+#: src/components/shopping/ShoppingPage.tsx
+msgid "Du siehst „{0}“ danach nicht mehr. Die Besitzerin oder der Besitzer kann dich erneut einladen."
+msgstr "Du siehst „{0}“ danach nicht mehr. Die Besitzerin oder der Besitzer kann dich erneut einladen."
+
+#: src/lib/shoppingTemplates.ts
+msgid "Eier"
+msgstr "Eier"
+
+#: src/components/shopping/ShoppingListPicker.tsx
+msgid "Eigene Listen"
+msgstr "Eigene Listen"
+
+#: src/components/shopping/ShoppingOpenList.tsx
+msgid "Eigene Reihenfolge, per Ziehen sortierbar"
+msgstr "Eigene Reihenfolge, per Ziehen sortierbar"
+
+#: src/lib/shoppingSession.ts
+msgid "Ein Artikel, den du geändert hast, wurde inzwischen gelöscht"
+msgstr "Ein Artikel, den du geändert hast, wurde inzwischen gelöscht"
+
+#: src/lib/shoppingSession.ts
+msgid "Eine Änderung konnte nicht gespeichert werden"
+msgstr "Eine Änderung konnte nicht gespeichert werden"
+
+#: src/components/shopping/ShoppingListDialogs.tsx
+msgid "Eine eigene Liste, die du mit anderen teilen kannst."
+msgstr "Eine eigene Liste, die du mit anderen teilen kannst."
+
+#: src/components/shopping/ShoppingTemplatesSheet.tsx
+msgid "Eine Vorlage setzt alles für ein Gericht oder einen Abend auf einmal auf die Liste."
+msgstr "Eine Vorlage setzt alles für ein Gericht oder einen Abend auf einmal auf die Liste."
+
+#: src/routes/shopping-list-join.tsx
+msgid "Einen Moment…"
+msgstr "Einen Moment…"
+
+#: src/lib/shoppingGamification.ts
+msgid "Einkaufs-Held"
+msgstr "Einkaufs-Held"
+
+#: src/lib/shoppingGamification.ts
+msgid "Einkaufs-Legende"
+msgstr "Einkaufs-Legende"
+
+#: src/lib/shoppingGamification.ts
+msgid "Einkaufs-Neuling"
+msgstr "Einkaufs-Neuling"
+
+#: src/components/shopping/ShoppingHero.tsx
+msgid "Einkaufsfortschritt"
+msgstr "Einkaufsfortschritt"
+
+#: src/components/shopping/ShoppingHeader.tsx
+msgid "Einkaufsliste"
+msgstr "Einkaufsliste"
+
+#: src/components/shopping/ShoppingShareSheet.tsx
+msgid "Einkaufsliste „{listName}“"
+msgstr "Einkaufsliste „{listName}“"
+
+#: src/lib/shoppingSession.ts
+msgid "Einkaufsliste konnte nicht geladen werden"
+msgstr "Einkaufsliste konnte nicht geladen werden"
+
+#: src/lib/shoppingGamification.ts
+msgid "Einkaufsprofi"
+msgstr "Einkaufsprofi"
+
+#: src/routes/shopping-list-join.tsx
+msgid "Einladung wird geprüft…"
+msgstr "Einladung wird geprüft…"
+
+#: src/components/shopping/ShoppingShareSheet.tsx
+msgid "Einladungslink"
+msgstr "Einladungslink"
+
+#: src/components/shopping/ShoppingShareSheet.tsx
+msgid "Einladungslink deaktiviert"
+msgstr "Einladungslink deaktiviert"
+
+#: src/components/shopping/ShoppingShareSheet.tsx
+msgid "Einladungslink erstellen"
+msgstr "Einladungslink erstellen"
+
+#: src/components/shopping/ShoppingShareSheet.tsx
+msgid "Einladungslink erstellt"
+msgstr "Einladungslink erstellt"
+
+#: src/components/shopping/ShoppingPurchasedList.tsx
+msgid "Endgültig löschen"
+msgstr "Endgültig löschen"
+
+#: src/components/shopping/ShoppingShareSheet.tsx
+msgid "Entfernen"
+msgstr "Entfernen"
+
+#: src/components/shopping/ShoppingItemRow.tsx
+msgid "Erledigt"
+msgstr "Erledigt"
+
+#: src/components/shopping/ShoppingPage.tsx
+msgid "Erledigte löschen"
+msgstr "Erledigte löschen"
+
+#: src/components/shopping/ShoppingPage.tsx
+msgid "Erledigte löschen?"
+msgstr "Erledigte löschen?"
+
+#: src/components/shopping/ShoppingListDialogs.tsx
+msgid "Erstellen"
+msgstr "Erstellen"
+
+#: src/lib/shoppingGamification.ts
+msgid "Erster Einkauf"
+msgstr "Erster Einkauf"
+
+#: src/routes/shopping-list-join.tsx
+msgid "Fehler beim Beitreten"
+msgstr "Fehler beim Beitreten"
+
+#: src/components/shopping/ShoppingShareSheet.tsx
+msgid "Fehler beim Deaktivieren"
+msgstr "Fehler beim Deaktivieren"
+
+#: src/components/shopping/ShoppingShareSheet.tsx
+msgid "Fehler beim Entfernen"
+msgstr "Fehler beim Entfernen"
+
+#: src/components/shopping/ShoppingShareSheet.tsx
+msgid "Fehler beim Erstellen"
+msgstr "Fehler beim Erstellen"
+
+#: src/lib/shoppingSession.ts
+msgid "Fehler beim Löschen"
+msgstr "Fehler beim Löschen"
+
+#: src/lib/shoppingSession.ts
+msgid "Fehler beim Verlassen"
+msgstr "Fehler beim Verlassen"
+
+#: src/components/shopping/ShoppingTripBar.tsx
+msgid "Fertig"
+msgstr "Fertig"
+
+#: src/lib/shoppingCategories.ts
+msgid "Fleisch, Wurst & Fisch"
+msgstr "Fleisch, Wurst & Fisch"
+
+#: src/components/shopping/ShoppingStats.tsx
+msgid "Fortschritt zum nächsten Level"
+msgstr "Fortschritt zum nächsten Level"
+
+#: src/lib/shoppingGamification.ts
+msgid "Frühaufsteher"
+msgstr "Frühaufsteher"
+
+#: src/components/shopping/ShoppingPurchasedList.tsx
+msgid "Früher gekauft"
+msgstr "Früher gekauft"
+
+#: src/components/shopping/ShoppingPurchasedList.tsx
+msgid "Früher Gekauftes durchsuchen"
+msgstr "Früher Gekauftes durchsuchen"
+
+#: src/lib/shoppingTemplates.ts
+msgid "Frühstück"
+msgstr "Frühstück"
+
+#: src/routes/shopping-list.tsx
+msgid "Fulmio - Einkaufsliste"
+msgstr "Fulmio - Einkaufsliste"
+
+#: src/routes/shopping-list-join.tsx
+msgid "Fulmio - Einkaufsliste beitreten"
+msgstr "Fulmio - Einkaufsliste beitreten"
+
+#: src/components/shopping/ShoppingItemRow.tsx
+#: src/components/shopping/ShoppingItemSheet.tsx
+#: src/components/shopping/ShoppingPage.tsx
+msgid "Gab’s nicht"
+msgstr "Gab’s nicht"
+
+#: src/components/shopping/ShoppingItemSheet.tsx
+msgid "Gang im Supermarkt"
+msgstr "Gang im Supermarkt"
+
+#: src/components/shopping/ShoppingOpenList.tsx
+msgid "Gänge"
+msgstr "Gänge"
+
+#: src/components/shopping/ShoppingOpenList.tsx
+msgid "Gänge nach {trips} Einkäufen gelernt. <0>Ansehen</0>"
+msgstr "Gänge nach {trips} Einkäufen gelernt. <0>Ansehen</0>"
+
+#: src/components/shopping/ShoppingStats.tsx
+msgid "Gekaufte Artikel, letzte {WEEKS} Wochen"
+msgstr "Gekaufte Artikel, letzte {WEEKS} Wochen"
+
+#: src/components/shopping/ShoppingAislesSheet.tsx
+msgid "Gelernt"
+msgstr "Gelernt"
+
+#: src/components/shopping/ShoppingAislesSheet.tsx
+msgid "Gelernt aus {trips} Einkäufen: So wird im Laden abgehakt. Neuere Einkäufe zählen mehr."
+msgstr "Gelernt aus {trips} Einkäufen: So wird im Laden abgehakt. Neuere Einkäufe zählen mehr."
+
+#: src/lib/shoppingView.ts
+msgid "Gemeinsame Liste"
+msgstr "Gemeinsame Liste"
+
+#: src/components/shopping/ShoppingPurchasedList.tsx
+msgid "gerade eben"
+msgstr "gerade eben"
+
+#: src/lib/shoppingTemplates.ts
+msgid "Geriebener Käse"
+msgstr "Geriebener Käse"
+
+#: src/components/shopping/ShoppingStats.tsx
+msgid "Gesamt"
+msgstr "Gesamt"
+
+#: src/components/shopping/ShoppingStats.tsx
+msgid "geschafft"
+msgstr "geschafft"
+
+#: src/components/shopping/ShoppingListPicker.tsx
+msgid "Geteilte Listen"
+msgstr "Geteilte Listen"
+
+#: src/lib/shoppingCategories.ts
+msgid "Getränke"
+msgstr "Getränke"
+
+#: src/lib/shoppingTemplates.ts
+msgid "Grillen"
+msgstr "Grillen"
+
+#: src/lib/shoppingTemplates.ts
+msgid "Grillkäse"
+msgstr "Grillkäse"
+
+#: src/lib/shoppingTemplates.ts
+msgid "Grillkohle"
+msgstr "Grillkohle"
+
+#: src/lib/shoppingGamification.ts
+msgid "Großeinkauf"
+msgstr "Großeinkauf"
+
+#: src/lib/shoppingTemplates.ts
+msgid "Hackfleisch"
+msgstr "Hackfleisch"
+
+#: src/components/shopping/ShoppingStats.tsx
+msgid "Hake beim nächsten Einkauf ab, was im Wagen landet: Jeder Artikel bringt {POINTS_PER_ITEM} Punkte."
+msgstr "Hake beim nächsten Einkauf ab, was im Wagen landet: Jeder Artikel bringt {POINTS_PER_ITEM} Punkte."
+
+#: src/components/shopping/ShoppingAislesSheet.tsx
+msgid "Hake im Laden ab, sobald etwas im Wagen liegt. Nach einigen Einkäufen richten sich die Gänge nach deinem Weg."
+msgstr "Hake im Laden ab, sobald etwas im Wagen liegt. Nach einigen Einkäufen richten sich die Gänge nach deinem Weg."
+
+#: src/lib/shoppingCategories.ts
+msgid "Haushalt"
+msgstr "Haushalt"
+
+#: src/components/shopping/ShoppingComposer.tsx
+msgid "Hinzufügen"
+msgstr "Hinzufügen"
+
+#. placeholder {0}: creatorName ?? ''
+#: src/components/shopping/ShoppingItemRow.tsx
+msgid "Hinzugefügt von {0}"
+msgstr "Hinzugefügt von {0}"
+
+#: src/components/shopping/ShoppingTemplatesSheet.tsx
+msgid "höchstens {MAX_TEMPLATE_ITEMS}"
+msgstr "höchstens {MAX_TEMPLATE_ITEMS}"
+
+#: src/components/shopping/ShoppingStats.tsx
+msgid "Höchstes Level erreicht"
+msgstr "Höchstes Level erreicht"
+
+#: src/lib/shoppingGamification.ts
+msgid "Hunderter"
+msgstr "Hunderter"
+
+#: src/components/shopping/ShoppingTripBar.tsx
+msgid "Ich gehe auch einkaufen"
+msgstr "Ich gehe auch einkaufen"
+
+#: src/components/shopping/ShoppingTripBar.tsx
+msgid "Ich gehe jetzt einkaufen"
+msgstr "Ich gehe jetzt einkaufen"
+
+#: src/components/shopping/ShoppingPage.tsx
+msgid "Im Wagen"
+msgstr "Im Wagen"
+
+#: src/components/shopping/ShoppingStats.tsx
+msgid "In diesem Zeitraum wurde noch nichts abgehakt."
+msgstr "In diesem Zeitraum wurde noch nichts abgehakt."
+
+#: src/lib/shoppingHabits.ts
+msgid "jede Woche"
+msgstr "jede Woche"
+
+#: src/lib/shoppingHabits.ts
+msgid "jeden Monat"
+msgstr "jeden Monat"
+
+#: src/routes/shopping-list-join.tsx
+msgid "Jemand"
+msgstr "Jemand"
+
+#: src/components/shopping/ShoppingHero.tsx
+msgid "Jetzt senden"
+msgstr "Jetzt senden"
+
+#: src/lib/shoppingTemplates.ts
+msgid "Kaffee"
+msgstr "Kaffee"
+
+#: src/lib/shoppingCategories.ts
+msgid "Kaffee & Tee"
+msgstr "Kaffee & Tee"
+
+#: src/lib/shoppingTemplates.ts
+msgid "Kartoffelsalat"
+msgstr "Kartoffelsalat"
+
+#: src/lib/shoppingTemplates.ts
+msgid "Käse"
+msgstr "Käse"
+
+#: src/lib/shoppingGamification.ts
+msgid "Kassen-Profi"
+msgstr "Kassen-Profi"
+
+#: src/lib/shoppingSession.ts
+msgid "Keine Verbindung, die anderen erfahren gerade nichts davon"
+msgstr "Keine Verbindung, die anderen erfahren gerade nichts davon"
+
+#: src/lib/shoppingSession.ts
+msgid "Keine Verbindung, die Vorlage ist noch da"
+msgstr "Keine Verbindung, die Vorlage ist noch da"
+
+#: src/lib/shoppingSession.ts
+msgid "Keine Verbindung, die Vorlage ist noch nicht gespeichert"
+msgstr "Keine Verbindung, die Vorlage ist noch nicht gespeichert"
+
+#: src/lib/shoppingSession.ts
+msgid "Keine Verbindung. Nach drei Stunden endet der Einkauf von selbst"
+msgstr "Keine Verbindung. Nach drei Stunden endet der Einkauf von selbst"
+
+#: src/lib/shoppingTemplates.ts
+msgid "Ketchup"
+msgstr "Ketchup"
+
+#: src/components/shopping/ShoppingShareSheet.tsx
+msgid "Kopieren"
+msgstr "Kopieren"
+
+#: src/components/shopping/ShoppingShareSheet.tsx
+msgid "Kopieren nicht möglich"
+msgstr "Kopieren nicht möglich"
+
+#: src/lib/shoppingGamification.ts
+msgid "Korbträger"
+msgstr "Korbträger"
+
+#: src/lib/shoppingTemplates.ts
+msgid "Kräuterbutter"
+msgstr "Kräuterbutter"
+
+#: src/components/shopping/ShoppingPage.tsx
+msgid "Lade Benutzer …"
+msgstr "Lade Benutzer …"
+
+#: src/components/shopping/ShoppingOpenList.tsx
+msgid "Lade Einkaufsliste"
+msgstr "Lade Einkaufsliste"
+
+#: src/lib/shoppingView.ts
+msgid "Lade Liste …"
+msgstr "Lade Liste …"
+
+#: src/components/shopping/ShoppingStats.tsx
+msgid "Lade Statistik"
+msgstr "Lade Statistik"
+
+#: src/lib/shoppingTemplates.ts
+msgid "Lasagne"
+msgstr "Lasagne"
+
+#: src/lib/shoppingTemplates.ts
+msgid "Lasagneplatten"
+msgstr "Lasagneplatten"
+
+#: src/components/shopping/ShoppingStats.tsx
+msgid "Legende"
+msgstr "Legende"
+
+#: src/components/shopping/ShoppingItemRow.tsx
+msgid "letztes Mal nicht da"
+msgstr "letztes Mal nicht da"
+
+#: src/components/shopping/ShoppingStats.tsx
+msgid "Level"
+msgstr "Level"
+
+#: src/components/shopping/ShoppingShareSheet.tsx
+msgid "Link deaktivieren"
+msgstr "Link deaktivieren"
+
+#: src/components/shopping/ShoppingShareSheet.tsx
+msgid "Link kopiert"
+msgstr "Link kopiert"
+
+#: src/components/shopping/ShoppingShareSheet.tsx
+msgid "Link senden"
+msgstr "Link senden"
+
+#: src/lib/shoppingSession.ts
+msgid "Liste erstellt"
+msgstr "Liste erstellt"
+
+#: src/lib/shoppingSession.ts
+msgid "Liste gelöscht"
+msgstr "Liste gelöscht"
+
+#: src/components/shopping/ShoppingPage.tsx
+msgid "Liste löschen"
+msgstr "Liste löschen"
+
+#: src/components/shopping/ShoppingPage.tsx
+msgid "Liste löschen?"
+msgstr "Liste löschen?"
+
+#: src/routes/shopping-list-join.tsx
+msgid "Liste öffnen"
+msgstr "Liste öffnen"
+
+#: src/components/shopping/ShoppingShareSheet.tsx
+msgid "Liste teilen"
+msgstr "Liste teilen"
+
+#: src/components/shopping/ShoppingListDialogs.tsx
+msgid "Liste umbenennen"
+msgstr "Liste umbenennen"
+
+#: src/components/shopping/ShoppingPage.tsx
+#: src/lib/shoppingSession.ts
+msgid "Liste verlassen"
+msgstr "Liste verlassen"
+
+#: src/components/shopping/ShoppingPage.tsx
+msgid "Liste verlassen?"
+msgstr "Liste verlassen?"
+
+#: src/components/shopping/ShoppingPage.tsx
+msgid "Liste wechseln"
+msgstr "Liste wechseln"
+
+#: src/components/shopping/ShoppingHeader.tsx
+msgid "Liste wechseln, aktuell {title}"
+msgstr "Liste wechseln, aktuell {title}"
+
+#: src/components/shopping/ShoppingListPicker.tsx
+msgid "Listen"
+msgstr "Listen"
+
+#. placeholder {0}: otherMembers.join(', ')
+#: src/components/shopping/ShoppingHero.tsx
+msgid "Live mit {0}"
+msgstr "Live mit {0}"
+
+#: src/components/shopping/ShoppingItemRow.tsx
+#: src/components/shopping/ShoppingItemSheet.tsx
+#: src/components/shopping/ShoppingTemplatesSheet.tsx
+msgid "Löschen"
+msgstr "Löschen"
+
+#. placeholder {0}: entry.level.level
+#: src/components/shopping/ShoppingStats.tsx
+msgid "Lv. {0}"
+msgstr "Lv. {0}"
+
+#. placeholder {0}: myStats.level.level
+#. placeholder {1}: myStats.points.toLocaleString(locale)
+#: src/components/shopping/ShoppingHero.tsx
+msgid "Lv. {0} · {1} P"
+msgstr "Lv. {0} · {1} P"
+
+#: src/lib/shoppingTemplates.ts
+msgid "Maiskolben"
+msgstr "Maiskolben"
+
+#: src/components/shopping/ShoppingOpenList.tsx
+msgid "Manuell"
+msgstr "Manuell"
+
+#: src/lib/shoppingGamification.ts
+msgid "Markt-Stratege"
+msgstr "Markt-Stratege"
+
+#: src/lib/shoppingTemplates.ts
+msgid "Marmelade"
+msgstr "Marmelade"
+
+#: src/lib/shoppingTemplates.ts
+msgid "Mehl"
+msgstr "Mehl"
+
+#: src/components/shopping/ShoppingOpenList.tsx
+msgid "Mehr gab’s nicht"
+msgstr "Mehr gab’s nicht"
+
+#: src/components/shopping/ShoppingOpenList.tsx
+msgid "Mehrere Artikel gehen auf einmal, zum Beispiel „Brot, 2 Milch, 500g Hack“."
+msgstr "Mehrere Artikel gehen auf einmal, zum Beispiel „Brot, 2 Milch, 500g Hack“."
+
+#: src/lib/shoppingView.ts
+msgid "Meine Liste"
+msgstr "Meine Liste"
+
+#: src/components/shopping/ShoppingItemSheet.tsx
+msgid "Menge"
+msgstr "Menge"
+
+#: src/components/shopping/ShoppingHeader.tsx
+msgid "Menü schließen"
+msgstr "Menü schließen"
+
+#: src/lib/shoppingTemplates.ts
+msgid "Milch"
+msgstr "Milch"
+
+#: src/lib/shoppingCategories.ts
+msgid "Milch, Käse & Eier"
+msgstr "Milch, Käse & Eier"
+
+#. placeholder {0}: others.join(', ')
+#: src/components/shopping/ShoppingListPicker.tsx
+msgid "mit {0}"
+msgstr "mit {0}"
+
+#: src/components/shopping/ShoppingShareSheet.tsx
+msgid "Mitglieder"
+msgstr "Mitglieder"
+
+#: src/lib/shoppingTemplates.ts
+msgid "Möhren"
+msgstr "Möhren"
+
+#: src/components/shopping/ShoppingStats.tsx
+msgid "Monat"
+msgstr "Monat"
+
+#: src/components/shopping/ShoppingOpenList.tsx
+msgid "Nach Supermarkt-Gängen gruppieren"
+msgstr "Nach Supermarkt-Gängen gruppieren"
+
+#: src/lib/shoppingGamification.ts
+msgid "Nachteule"
+msgstr "Nachteule"
+
+#: src/components/shopping/ShoppingItemSheet.tsx
+#: src/components/shopping/ShoppingTemplatesSheet.tsx
+msgid "Name"
+msgstr "Name"
+
+#: src/components/shopping/ShoppingListDialogs.tsx
+msgid "Name der Liste"
+msgstr "Name der Liste"
+
+#: src/components/shopping/ShoppingItemRow.tsx
+msgid "neu"
+msgstr "neu"
+
+#: src/components/shopping/ShoppingListDialogs.tsx
+#: src/components/shopping/ShoppingPage.tsx
+msgid "Neue Liste"
+msgstr "Neue Liste"
+
+#: src/components/shopping/ShoppingListPicker.tsx
+msgid "Neue Liste erstellen"
+msgstr "Neue Liste erstellen"
+
+#: src/components/shopping/ShoppingTemplatesSheet.tsx
+msgid "Neue Vorlage"
+msgstr "Neue Vorlage"
+
+#: src/routes/shopping-list-join.tsx
+msgid "Nicht beitreten"
+msgstr "Nicht beitreten"
+
+#: src/components/shopping/ShoppingTemplatesSheet.tsx
+msgid "Nichts ausgewählt"
+msgstr "Nichts ausgewählt"
+
+#: src/components/shopping/ShoppingPurchasedList.tsx
+msgid "Nichts gefunden."
+msgstr "Nichts gefunden."
+
+#: src/lib/shoppingView.ts
+msgid "Nichts zu besorgen"
+msgstr "Nichts zu besorgen"
+
+#. placeholder {0}: number(next - me.points)
+#. placeholder {1}: level + 1
+#: src/components/shopping/ShoppingStats.tsx
+msgid "Noch {0} Punkte bis Level {1}"
+msgstr "Noch {0} Punkte bis Level {1}"
+
+#: src/components/shopping/ShoppingShareSheet.tsx
+msgid "Noch gibt es keinen Einladungslink für „{name}“."
+msgstr "Noch gibt es keinen Einladungslink für „{name}“."
+
+#: src/components/shopping/ShoppingStats.tsx
+msgid "Noch keine Punkte"
+msgstr "Noch keine Punkte"
+
+#: src/lib/shoppingSession.ts
+msgid "Noch keine Verbindung, die Änderungen bleiben gespeichert"
+msgstr "Noch keine Verbindung, die Änderungen bleiben gespeichert"
+
+#: src/components/shopping/ShoppingItemRow.tsx
+#: src/components/shopping/ShoppingReturnList.tsx
+msgid "Noch nicht synchronisiert"
+msgstr "Noch nicht synchronisiert"
+
+#: src/components/shopping/ShoppingListPicker.tsx
+msgid "Nur du"
+msgstr "Nur du"
+
+#: src/lib/shoppingCategories.ts
+msgid "Obst & Gemüse"
+msgstr "Obst & Gemüse"
+
+#: src/components/shopping/ShoppingOpenList.tsx
+msgctxt "still to buy"
+msgid "Offen"
+msgstr "Offen"
+
+#. placeholder {0}: openItems.length
+#: src/components/shopping/ShoppingTemplatesSheet.tsx
+msgid "Offene Artikel übernehmen ({0})"
+msgstr "Offene Artikel übernehmen ({0})"
+
+#: src/components/shopping/ShoppingHero.tsx
+msgid "Offline, Änderungen bleiben gespeichert"
+msgstr "Offline, Änderungen bleiben gespeichert"
+
+#: src/components/shopping/ShoppingComposer.tsx
+msgid "Oft gekauft"
+msgstr "Oft gekauft"
+
+#: src/lib/shoppingTemplates.ts
+msgid "Orangensaft"
+msgstr "Orangensaft"
+
+#: src/lib/shoppingTemplates.ts
+msgid "Passierte Tomaten"
+msgstr "Passierte Tomaten"
+
+#. placeholder {0}: rank + 1
+#: src/components/shopping/ShoppingStats.tsx
+msgid "Platz {0}"
+msgstr "Platz {0}"
+
+#: src/components/shopping/ShoppingHero.tsx
+msgid "Punkte"
+msgstr "Punkte"
+
+#: src/components/shopping/ShoppingPage.tsx
+#: src/components/shopping/ShoppingStats.tsx
+msgid "Punkte & Statistik"
+msgstr "Punkte & Statistik"
+
+#: src/components/shopping/ShoppingHero.tsx
+msgid "Punkte und Statistik"
+msgstr "Punkte und Statistik"
+
+#. placeholder {0}: myStats.level.level
+#. placeholder {1}: myStats.points
+#: src/components/shopping/ShoppingHero.tsx
+msgid "Punkte und Statistik, Level {0}, {1} Punkte"
+msgstr "Punkte und Statistik, Level {0}, {1} Punkte"
+
+#: src/components/shopping/ShoppingShareSheet.tsx
+msgid "QR-Code für den Einladungslink"
+msgstr "QR-Code für den Einladungslink"
+
+#: src/components/shopping/ShoppingStats.tsx
+msgid "Rangliste"
+msgstr "Rangliste"
+
+#: src/components/shopping/ShoppingOpenList.tsx
+msgid "Rangliste ansehen"
+msgstr "Rangliste ansehen"
+
+#: src/lib/shoppingGamification.ts
+msgid "Regal-Kenner"
+msgstr "Regal-Kenner"
+
+#: src/components/shopping/ShoppingAislesSheet.tsx
+#: src/components/shopping/ShoppingPage.tsx
+msgid "Reihenfolge der Gänge"
+msgstr "Reihenfolge der Gänge"
+
+#: src/components/shopping/ShoppingToasts.tsx
+msgid "Rückgängig"
+msgstr "Rückgängig"
+
+#: src/components/shopping/ShoppingStats.tsx
+msgid "Rückgängig oder Zurückholen innerhalb von 2 Stunden zieht die Punkte wieder ab"
+msgstr "Rückgängig oder Zurückholen innerhalb von 2 Stunden zieht die Punkte wieder ab"
+
+#: src/components/shopping/ShoppingDialog.tsx
+msgid "Schließen"
+msgstr "Schließen"
+
+#: src/components/shopping/ShoppingOpenList.tsx
+msgid "Schnell wieder hinzufügen:"
+msgstr "Schnell wieder hinzufügen:"
+
+#: src/components/shopping/ShoppingComposer.tsx
+msgid "Schon mal gekauft"
+msgstr "Schon mal gekauft"
+
+#: src/lib/shoppingTemplates.ts
+msgid "Senf"
+msgstr "Senf"
+
+#: src/components/shopping/ShoppingStats.tsx
+msgid "So gibt's Punkte"
+msgstr "So gibt's Punkte"
+
+#: src/lib/shoppingCategories.ts
+msgid "Sonstiges"
+msgstr "Sonstiges"
+
+#: src/components/shopping/ShoppingItemSheet.tsx
+#: src/components/shopping/ShoppingListDialogs.tsx
+#: src/components/shopping/ShoppingTemplatesSheet.tsx
+msgid "Speichern"
+msgstr "Speichern"
+
+#: src/lib/shoppingSession.ts
+msgid "Speichern fehlgeschlagen"
+msgstr "Speichern fehlgeschlagen"
+
+#: src/lib/shoppingGamification.ts
+msgid "Stammkunde"
+msgstr "Stammkunde"
+
+#: src/components/shopping/ShoppingHero.tsx
+msgid "Stand der Liste"
+msgstr "Stand der Liste"
+
+#: src/components/shopping/ShoppingAislesSheet.tsx
+msgid "Standard"
+msgstr "Standard"
+
+#: src/components/shopping/ShoppingListPicker.tsx
+msgid "Standard-Einkaufsliste"
+msgstr "Standard-Einkaufsliste"
+
+#: src/lib/shoppingSession.ts
+msgid "Statistik konnte nicht geladen werden"
+msgstr "Statistik konnte nicht geladen werden"
+
+#. placeholder {0}: quantity ?? ''
+#: src/components/shopping/ShoppingTemplatesSheet.tsx
+msgid "steht drauf, wird {0}"
+msgstr "steht drauf, wird {0}"
+
+#. placeholder {0}: onList ?? ''
+#. placeholder {1}: quantity ?? ''
+#: src/components/shopping/ShoppingTemplatesSheet.tsx
+msgid "steht mit {0} drauf, wird {1}"
+msgstr "steht mit {0} drauf, wird {1}"
+
+#: src/components/shopping/ShoppingTemplatesSheet.tsx
+msgid "steht schon drauf"
+msgstr "steht schon drauf"
+
+#: src/lib/shoppingCategories.ts
+msgid "Süßes & Snacks"
+msgstr "Süßes & Snacks"
+
+#: src/components/shopping/ShoppingComposer.tsx
+msgid "Tastatur schließen"
+msgstr "Tastatur schließen"
+
+#: src/components/shopping/ShoppingPage.tsx
+msgid "Teilen & Mitglieder"
+msgstr "Teilen & Mitglieder"
+
+#: src/lib/shoppingCategories.ts
+msgid "Tiefkühl"
+msgstr "Tiefkühl"
+
+#: src/components/shopping/ShoppingStats.tsx
+msgid "Tipp: Teile die Liste über das Menü → „Teilen & Mitglieder“, dann tretet ihr gegeneinander an."
+msgstr "Tipp: Teile die Liste über das Menü → „Teilen & Mitglieder“, dann tretet ihr gegeneinander an."
+
+#: src/components/shopping/ShoppingStats.tsx
+msgid "Tippe auf eine Woche für Details."
+msgstr "Tippe auf eine Woche für Details."
+
+#: src/lib/shoppingTemplates.ts
+msgid "Tomatenmark"
+msgstr "Tomatenmark"
+
+#: src/components/shopping/ShoppingShareSheet.tsx
+msgid "Tritt meiner Einkaufsliste „{listName}“ bei:"
+msgstr "Tritt meiner Einkaufsliste „{listName}“ bei:"
+
+#: src/components/shopping/ShoppingPage.tsx
+msgid "Umbenennen"
+msgstr "Umbenennen"
+
+#: src/lib/shoppingGamification.ts
+msgid "Unbekannt"
+msgstr "Unbekannt"
+
+#: src/components/shopping/ShoppingPage.tsx
+msgid "Verlassen"
+msgstr "Verlassen"
+
+#: src/lib/shoppingGamification.ts
+msgid "Vitaminbombe"
+msgstr "Vitaminbombe"
+
+#: src/lib/shoppingGamification.ts
+msgid "Vor 8 Uhr eingekauft"
+msgstr "Vor 8 Uhr eingekauft"
+
+#. placeholder {0}: template.name
+#: src/components/shopping/ShoppingTemplatesSheet.tsx
+msgid "Vorlage „{0}“ ändern"
+msgstr "Vorlage „{0}“ ändern"
+
+#: src/components/shopping/ShoppingTemplatesSheet.tsx
+msgid "Vorlage ändern"
+msgstr "Vorlage ändern"
+
+#: src/components/shopping/ShoppingOpenList.tsx
+#: src/components/shopping/ShoppingPage.tsx
+#: src/components/shopping/ShoppingTemplatesSheet.tsx
+msgid "Vorlagen"
+msgstr "Vorlagen"
+
+#: src/lib/shoppingCategories.ts
+msgid "Vorrat & Konserven"
+msgstr "Vorrat & Konserven"
+
+#: src/lib/shoppingGamification.ts
+msgid "Vorrats-Meister"
+msgstr "Vorrats-Meister"
+
+#: src/components/shopping/ShoppingComposer.tsx
+msgid "Vorschläge"
+msgstr "Vorschläge"
+
+#: src/lib/shoppingGamification.ts
+msgid "Wagenschieber"
+msgstr "Wagenschieber"
+
+#: src/components/shopping/ShoppingTemplatesSheet.tsx
+msgid "Wähle ab, was du noch zu Hause hast."
+msgstr "Wähle ab, was du noch zu Hause hast."
+
+#: src/components/shopping/ShoppingTripBar.tsx
+msgid "Was fehlt noch?"
+msgstr "Was fehlt noch?"
+
+#: src/components/shopping/ShoppingHeader.tsx
+msgid "Weitere Aktionen"
+msgstr "Weitere Aktionen"
+
+#: src/components/shopping/ShoppingPurchasedList.tsx
+msgid "Weitere anzeigen"
+msgstr "Weitere anzeigen"
+
+#: src/components/shopping/ShoppingNotifySheet.tsx
+msgid "Wenn jemand einkaufen geht"
+msgstr "Wenn jemand einkaufen geht"
+
+#: src/components/shopping/ShoppingShareSheet.tsx
+msgid "Wer den Link hat und angemeldet ist, kann der Liste beitreten."
+msgstr "Wer den Link hat und angemeldet ist, kann der Liste beitreten."
+
+#: src/components/shopping/ShoppingPage.tsx
+#: src/components/shopping/ShoppingPurchasedList.tsx
+msgid "Wieder auf die Liste"
+msgstr "Wieder auf die Liste"
+
+#: src/components/shopping/ShoppingTemplatesSheet.tsx
+msgid "Wirklich löschen"
+msgstr "Wirklich löschen"
+
+#: src/components/shopping/ShoppingStats.tsx
+msgid "Woche"
+msgstr "Woche"
+
+#. placeholder {0}: label(start)
+#. placeholder {1}: parts.join(' · ')
+#: src/components/shopping/ShoppingStats.tsx
+msgid "Woche ab {0}: {1}"
+msgstr "Woche ab {0}: {1}"
+
+#. placeholder {0}: label(start)
+#: src/components/shopping/ShoppingStats.tsx
+msgid "Woche ab {0}: nichts gekauft"
+msgstr "Woche ab {0}: nichts gekauft"
+
+#: src/components/shopping/ShoppingStats.tsx
+msgid "Wochen in Folge eingekauft"
+msgstr "Wochen in Folge eingekauft"
+
+#: src/components/shopping/ShoppingItemSheet.tsx
+msgid "z.B. 2"
+msgstr "z.B. 2"
+
+#: src/components/shopping/ShoppingTemplatesSheet.tsx
+msgid "z.B. Lasagne"
+msgstr "z.B. Lasagne"
+
+#: src/components/shopping/ShoppingListDialogs.tsx
+msgid "z.B. Wocheneinkauf"
+msgstr "z.B. Wocheneinkauf"
+
+#: src/components/shopping/ShoppingStats.tsx
+msgid "Zeitraum"
+msgstr "Zeitraum"
+
+#: src/components/shopping/ShoppingItemRow.tsx
+msgid "Ziehen zum Sortieren"
+msgstr "Ziehen zum Sortieren"
+
+#. placeholder {0}: lastBought(lastAt)
+#: src/components/shopping/ShoppingDueStrip.tsx
+msgid "Zuletzt {0}"
+msgstr "Zuletzt {0}"
+
+#: src/components/shopping/ShoppingTemplatesSheet.tsx
+msgid "Zum Anfangen"
+msgstr "Zum Anfangen"
+
+#: src/routes/shopping-list-join.tsx
+msgid "Zur Einkaufsliste"
+msgstr "Zur Einkaufsliste"
+
+#: src/components/shopping/ShoppingTemplatesSheet.tsx
+msgid "Zutaten, eine je Zeile"
+msgstr "Zutaten, eine je Zeile"
+
+#: src/lib/shoppingSession.ts
+msgid "Zwei Tage ausgeblendet"
+msgstr "Zwei Tage ausgeblendet"
+
+#: src/lib/shoppingTemplates.ts
+msgid "Zwiebeln"
+msgstr "Zwiebeln"

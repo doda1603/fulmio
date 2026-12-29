@@ -828,7 +828,9 @@ func computePrediction(meter *models.ConsumptionMeter, readings []models.Consump
 	if rate != nil && *rate > 0 && len(readings) > len(window) {
 		if baseline := historicalDailyRate(readings, window); baseline != nil && *baseline > 0.0001 && *rate > *baseline*1.6 {
 			prediction.AnomalyDetected = true
-			msg := anomalyMessage(meter, *rate, *baseline)
+			above := math.Round((*rate / *baseline - 1) * 100)
+			prediction.AnomalyPercent = &above
+			msg := anomalyMessage(meter, above)
 			prediction.AnomalyMessage = &msg
 		}
 	}
@@ -881,8 +883,7 @@ func historicalDailyRate(readings, window []models.ConsumptionReading) *float64 
 	return &rate
 }
 
-func anomalyMessage(meter *models.ConsumptionMeter, recentRate, baselineRate float64) string {
-	pctAbove := (recentRate/baselineRate - 1) * 100
+func anomalyMessage(meter *models.ConsumptionMeter, pctAbove float64) string {
 	if meter != nil {
 		switch meter.MeterType {
 		case models.MeterTypeWater, models.MeterTypeGas:
@@ -1072,6 +1073,7 @@ func (a *predictionAccumulator) result() models.ConsumptionPrediction {
 	}
 	if len(a.anomalousMeters) > 0 {
 		pred.AnomalyDetected = true
+		pred.AnomalyMeters = a.anomalousMeters
 		msg := fmt.Sprintf("Ungewöhnlich hoher Verbrauch bei: %s.", strings.Join(a.anomalousMeters, ", "))
 		pred.AnomalyMessage = &msg
 	}

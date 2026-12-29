@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro';
 import { useState, useTransition } from 'react';
 import type { ShoppingListItem } from '$lib/shoppingListService';
 import {
@@ -81,18 +82,18 @@ function TemplateList({ templates, isShared, onUse, onEdit }: ListProps) {
 
 	return (
 		<DialogContent
-			title="Vorlagen"
+			title={t`Vorlagen`}
 			footer={
 				<button type="button" className={`${btnPrimary} w-full`} onClick={() => onEdit(null, EMPTY_DRAFT)}>
 					<Icon name="plus" className="h-5 w-5" />
-					Neue Vorlage
+					{t`Neue Vorlage`}
 				</button>
 			}
 		>
 			<div className="flex flex-col gap-2 pt-1">
 				{!templates.length && (
 					<p className="m-0 text-sm leading-snug text-(--sl-ink-3)">
-						Eine Vorlage setzt alles für ein Gericht oder einen Abend auf einmal auf die Liste.{isShared ? ' Alle auf dieser Liste können sie benutzen.' : ''}
+						{t`Eine Vorlage setzt alles für ein Gericht oder einen Abend auf einmal auf die Liste.`} {isShared && t`Alle auf dieser Liste können sie benutzen.`}
 					</p>
 				)}
 				{templates.map((template) => (
@@ -113,8 +114,8 @@ function TemplateList({ templates, isShared, onUse, onEdit }: ListProps) {
 						<button
 							type="button"
 							className="flex h-14 w-12 shrink-0 items-center justify-center rounded-2xl text-(--sl-ink-3) transition hover:text-(--sl-ink) focus-visible:outline-2 focus-visible:outline-(--sl-focus)"
-							aria-label={`Vorlage „${template.name}“ ändern`}
-							title="Ändern"
+							aria-label={t`Vorlage „${template.name}“ ändern`}
+							title={t`Ändern`}
 							onClick={() => onEdit(template, template)}
 						>
 							<Icon name="pencil-simple" className="h-[18px] w-[18px]" />
@@ -123,7 +124,7 @@ function TemplateList({ templates, isShared, onUse, onEdit }: ListProps) {
 				))}
 				{examples.length > 0 && (
 					<>
-						<p className={`${kicker} m-0 px-1 pt-2`}>Zum Anfangen</p>
+						<p className={`${kicker} m-0 px-1 pt-2`}>{t`Zum Anfangen`}</p>
 						<div className="flex flex-wrap gap-2">
 							{examples.map((example) => (
 								<button key={example.name} type="button" className={chip(false)} onClick={() => onEdit(null, example)}>
@@ -148,9 +149,10 @@ interface UseProps {
 
 /** What the row says about the list as it is. */
 function note(entry: PlannedItem): string {
-	if (entry.state === 'there') return 'steht schon drauf';
-	if (entry.state === 'more') return entry.onList ? `steht mit ${entry.onList} drauf, wird ${entry.quantity}` : `steht drauf, wird ${entry.quantity}`;
-	return entry.quantity ?? '';
+	if (entry.state === 'there') return t`steht schon drauf`;
+	const { onList, quantity } = entry;
+	if (entry.state === 'more') return onList ? t`steht mit ${onList ?? ''} drauf, wird ${quantity ?? ''}` : t`steht drauf, wird ${quantity ?? ''}`;
+	return quantity ?? '';
 }
 
 function UseTemplate({ template, items, onApply, onBack }: UseProps) {
@@ -166,14 +168,14 @@ function UseTemplate({ template, items, onApply, onBack }: UseProps) {
 	return (
 		<DialogContent
 			title={template.name}
-			description="Wähle ab, was du noch zu Hause hast."
+			description={t`Wähle ab, was du noch zu Hause hast.`}
 			footer={
 				<>
 					<button type="button" className={`${btnText} mr-auto !px-2`} onClick={onBack}>
-						Alle Vorlagen
+						{t`Alle Vorlagen`}
 					</button>
 					<button type="button" className={btnPrimary} disabled={!chosen.length} onClick={() => onApply(template, chosen)}>
-						{chosen.length ? `${chosen.length} auf die Liste` : 'Nichts ausgewählt'}
+						{chosen.length ? t`${chosen.length} auf die Liste` : t`Nichts ausgewählt`}
 					</button>
 				</>
 			}
@@ -222,7 +224,7 @@ function EditTemplate({ template, draft, openItems, onSave, onSaved, onDelete, o
 	const parsed = parseTemplateText(text);
 	const tooMany = parsed.length > MAX_TEMPLATE_ITEMS;
 	const ready = !busy && name.trim() !== '' && parsed.length > 0 && !tooMany;
-	const count = parsed.length === 1 ? '1 Zutat' : `${parsed.length} Zutaten`;
+	const count = plural(parsed.length, { one: '# Zutat', other: '# Zutaten' });
 
 	const save = () =>
 		startTransition(async () => {
@@ -237,7 +239,7 @@ function EditTemplate({ template, draft, openItems, onSave, onSaved, onDelete, o
 
 	return (
 		<DialogContent
-			title={template ? 'Vorlage ändern' : 'Neue Vorlage'}
+			title={template ? t`Vorlage ändern` : t`Neue Vorlage`}
 			footer={
 				<>
 					{template ? (
@@ -248,15 +250,15 @@ function EditTemplate({ template, draft, openItems, onSave, onSaved, onDelete, o
 							onClick={() => (askDelete ? remove(template) : setAskDelete(true))}
 						>
 							<Icon name="trash" className="h-[18px] w-[18px]" />
-							{askDelete ? 'Wirklich löschen' : 'Löschen'}
+							{askDelete ? t`Wirklich löschen` : t`Löschen`}
 						</button>
 					) : (
 						<button type="button" className={btnText} onClick={onBack}>
-							Abbrechen
+							{t`Abbrechen`}
 						</button>
 					)}
 					<button type="submit" form="template-form" className={btnPrimary} disabled={!ready}>
-						Speichern
+						{t`Speichern`}
 					</button>
 				</>
 			}
@@ -271,14 +273,14 @@ function EditTemplate({ template, draft, openItems, onSave, onSaved, onDelete, o
 			>
 				<div>
 					<label htmlFor="template-name" className={label}>
-						Name
+						{t`Name`}
 					</label>
 					<input
 						id="template-name"
 						type="text"
 						maxLength={MAX_TEMPLATE_NAME}
 						className={input}
-						placeholder="z.B. Lasagne"
+						placeholder={t`z.B. Lasagne`}
 						autoComplete="off"
 						autoCapitalize="sentences"
 						enterKeyHint="next"
@@ -289,17 +291,17 @@ function EditTemplate({ template, draft, openItems, onSave, onSaved, onDelete, o
 				<div>
 					<div className="flex items-end justify-between gap-3">
 						<label htmlFor="template-items" className={label}>
-							Zutaten, eine je Zeile
+							{t`Zutaten, eine je Zeile`}
 						</label>
 						<span className={`mb-1.5 text-xs tabular-nums ${tooMany ? 'text-(--sl-down)' : 'text-(--sl-ink-3)'}`} aria-live="polite">
-							{tooMany ? `höchstens ${MAX_TEMPLATE_ITEMS}` : parsed.length ? count : ''}
+							{tooMany ? t`höchstens ${MAX_TEMPLATE_ITEMS}` : parsed.length ? count : ''}
 						</span>
 					</div>
 					<textarea
 						id="template-items"
 						rows={9}
 						className={`${input} resize-none leading-relaxed`}
-						placeholder={'500g Hackfleisch\n2 Zwiebeln\nButter'}
+						placeholder={[t`500g Hackfleisch`, t`2 Zwiebeln`, t`Butter`].join('\n')}
 						autoComplete="off"
 						autoCapitalize="sentences"
 						value={text}
@@ -309,7 +311,7 @@ function EditTemplate({ template, draft, openItems, onSave, onSaved, onDelete, o
 				{!text.trim() && openItems.length > 0 && (
 					<button type="button" className={`${chip(false)} self-start`} onClick={() => setText(templateText(openItems))}>
 						<Icon name="copy" className="h-4 w-4 text-(--sl-ink-3)" />
-						Offene Artikel übernehmen ({openItems.length})
+						{t`Offene Artikel übernehmen (${openItems.length})`}
 					</button>
 				)}
 			</form>

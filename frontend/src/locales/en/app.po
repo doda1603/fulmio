@@ -39,6 +39,42 @@ msgstr "Choose “Notifications”, then “Fulmio”"
 msgid "„Websites“ und links „Mitteilungen“ wählen"
 msgstr "Choose “Websites” and then “Notifications” on the left"
 
+#. placeholder {0}: others.length
+#: src/lib/shoppingTrip.ts
+msgid "{0, plural, one {{all} weiß Bescheid} other {{all} wissen Bescheid}}"
+msgstr "{0, plural, one {{all} got the message} other {{all} got the message}}"
+
+#. placeholder {0}: notified.length
+#: src/lib/shoppingTrip.ts
+msgid "{0, plural, one {{told} weiß Bescheid} other {{told} wissen Bescheid}}, {unheard}"
+msgstr "{0, plural, one {{told} got the message} other {{told} got the message}}, {unheard}"
+
+#. placeholder {0}: missed.length
+#: src/lib/shoppingTrip.ts
+msgid "{0, plural, one {{untold} sieht es nur in der Liste} other {{untold} sehen es nur in der Liste}}"
+msgstr "{0, plural, one {{untold} only sees it in the list} other {{untold} only see it in the list}}"
+
+#. placeholder {0}: Math.floor(d / 365)
+#: src/lib/consumptionFormat.ts
+msgid "{0, plural, one {vor über # Jahr} other {vor über # Jahren}}"
+msgstr "{0, plural, one {over # year ago} other {over # years ago}}"
+
+#. placeholder {0}: (v * 100).toLocaleString(locale, { maximumFractionDigits: digits })
+#: src/lib/consumptionFormat.ts
+msgid "{0} %"
+msgstr "{0}%"
+
+#. placeholder {0}: Math.round(v).toLocaleString(locale)
+#. placeholder {0}: v.toLocaleString(locale, { notation: 'compact', maximumFractionDigits: 1 })
+#: src/lib/consumptionFormat.ts
+msgid "{0} €"
+msgstr "€{0}"
+
+#. placeholder {0}: deviceName(device.user_agent)
+#: src/components/push/NotificationsPage.tsx
+msgid "{0} ausschalten"
+msgstr "Turn off {0}"
+
 #. placeholder {0}: server.updated_by
 #: src/components/dashboard/FinancePlanPreview.tsx
 msgid "{0} hat seitdem gespeichert · öffnen zum Aktualisieren"
@@ -54,10 +90,16 @@ msgstr "{0} in the call"
 msgid "{0} im Monat"
 msgstr "{0} a month"
 
-#. placeholder {0}: data.owner_name || t`Jemand`
-#: src/routes/shopping-list-join.tsx
-msgid "{0} lädt dich ein"
-msgstr "{0} is inviting you"
+#. placeholder {0}: listOf(shoppers.map((shopper) => shopper.username))
+#: src/lib/shoppingTrip.ts
+msgid "{0} kaufen gerade ein"
+msgstr "{0} are out shopping"
+
+#. placeholder {0}: shoppers[0].username
+#. placeholder {1}: clock.format(Date.parse(shoppers[0].since))
+#: src/lib/shoppingTrip.ts
+msgid "{0} kauft gerade ein, seit {1}"
+msgstr "{0} has been shopping since {1}"
 
 #. placeholder {0}: names.join(', ')
 #: src/lib/crew/away.ts
@@ -68,6 +110,16 @@ msgstr "{0} are speaking"
 #: src/lib/crew/away.ts
 msgid "{0} spricht"
 msgstr "{0} is speaking"
+
+#. placeholder {0}: result.synced
+#: src/components/OfflineBanner.tsx
+msgid "{0} synchronisiert"
+msgstr "{0} synced"
+
+#. placeholder {0}: card.title
+#: src/components/dashboard/WidgetGrid.tsx
+msgid "{0} verschieben. Mit den Pfeiltasten bewegen."
+msgstr "Move {0}. Use the arrow keys."
 
 #. placeholder {0}: zahlen.etappenOk
 #. placeholder {1}: zahlen.etappenAlle
@@ -146,9 +198,9 @@ msgstr "{name} on Linux"
 msgid "{name} unter Windows"
 msgstr "{name} on Windows"
 
-#: src/routes/shopping-list-join.tsx
-msgid "{others, plural, =0 {Bisher ist sonst niemand auf der Liste.} one {Außerdem ist eine weitere Person dabei.} other {Außerdem sind # weitere Personen dabei.}} Wenn du beitrittst, sehen die anderen deinen Benutzernamen, und ihr könnt die Liste gemeinsam ändern."
-msgstr "{others, plural, =0 {Nobody else is on the list yet.} one {One other person is on it too.} other {# other people are on it too.}} If you join, the others will see your username and you can all edit the list."
+#: src/components/OfflineBanner.tsx
+msgid "{pendingCount} ausstehend"
+msgstr "{pendingCount} pending"
 
 #: src/lib/i18n/format.ts
 msgid "{time} Uhr"
@@ -165,6 +217,14 @@ msgstr "{total, plural, one {item left} other {items left}}"
 #: src/components/dashboard/ShoppingPreview.tsx
 msgid "{total, plural, one {Artikel offen} other {Artikel offen}} auf „{list}“"
 msgstr "{total, plural, one {item left} other {items left}} on “{list}”"
+
+#: src/lib/shoppingTrip.ts
+msgid "{unheard}, eine Nachricht kam nicht an"
+msgstr "{unheard}, a message did not get through"
+
+#: src/components/dashboard/CrewPreview.tsx
+msgid "{unread} ungelesen"
+msgstr "{unread} unread"
 
 #: src/components/dashboard/CrewPreview.tsx
 msgid "{unread} ungelesen, du wirst erwähnt"
@@ -428,10 +488,6 @@ msgstr "At your place, for about an hour"
 msgid "Beifuß"
 msgstr "Mugwort"
 
-#: src/routes/shopping-list-join.tsx
-msgid "Beitreten"
-msgstr "Join"
-
 #: src/components/navbar/menus.tsx
 #: src/components/push/NotificationsPage.tsx
 #: src/components/weather/WeatherPush.tsx
@@ -626,10 +682,6 @@ msgstr "What stays"
 msgid "Das geht hinaus"
 msgstr "What is sent"
 
-#: src/routes/shopping-list-join.tsx
-msgid "Das hat nicht geklappt"
-msgstr "That didn’t work"
-
 #: src/components/push/NotificationsPage.tsx
 #: src/components/push/PushHere.tsx
 msgid "Das hat nicht geklappt."
@@ -757,9 +809,17 @@ msgstr "your browser"
 msgid "Dem Server fehlen die Schlüssel für Push. Das kann nur der Betreiber ändern."
 msgstr "The server has no keys for push. Only the operator can change that."
 
+#: src/lib/i18n/serverText.ts
+msgid "Den Artikel gibt es schon unter den erledigten."
+msgstr "The item is already among the ones you ticked off."
+
 #: src/components/auth/RecoveredView.tsx
 msgid "Der alte Code gilt nicht mehr."
 msgstr "The old code is no longer valid."
+
+#: src/lib/i18n/serverText.ts
+msgid "Der Artikel steht schon auf der Liste."
+msgstr "The item is already on the list."
 
 #: src/lib/i18n/serverText.ts
 msgid "Der Benutzername braucht 3 bis 20 Zeichen: Buchstaben, Ziffern, Unterstrich."
@@ -793,9 +853,9 @@ msgstr "The invitation link is invalid or has expired."
 msgid "Der Einladungslink ist ungültig oder abgelaufen. Bitte frag nach einem neuen."
 msgstr "The invitation link is invalid or has expired. Please ask for a new one."
 
-#: src/routes/shopping-list-join.tsx
-msgid "Der Link ließ sich nicht prüfen"
-msgstr "The link could not be checked"
+#: src/lib/i18n/serverText.ts
+msgid "Der Name darf höchstens {limit} Zeichen haben."
+msgstr "The name can have at most {limit} characters."
 
 #: src/components/dashboard/FinancePlanPreview.tsx
 msgid "Der Plan ist angelegt, aber noch leer."
@@ -817,6 +877,11 @@ msgstr "The push service has accepted the test notification, but it has not arri
 msgid "Der Push-Dienst nimmt gerade nichts an. Versuch es später noch einmal."
 msgstr "The push service is not accepting anything right now. Please try again later."
 
+#. placeholder {0}: res.status
+#: src/lib/consumptionService.ts
+msgid "Der Server antwortet gerade nicht richtig (HTTP {0})."
+msgstr "The server is not answering properly right now (HTTP {0})."
+
 #: src/lib/push/pushHere.ts
 msgid "Der Server antwortet gerade nicht. Bitte gleich noch einmal versuchen."
 msgstr "The server is not answering right now. Please try again in a moment."
@@ -828,6 +893,10 @@ msgstr "The security check did not work. Please try again."
 #: src/lib/i18n/serverText.ts
 msgid "Der Text hat sich geändert. Lade die App neu und lies ihn noch einmal."
 msgstr "The text has changed. Reload the app and read it once more."
+
+#: src/lib/i18n/serverText.ts
+msgid "Der Zeitraum ist zu lang."
+msgstr "The period is too long."
 
 #: src/components/settings/SettingsPage.tsx
 msgid "Design"
@@ -861,6 +930,10 @@ msgstr "The settings are not available right now."
 msgid "Die Liste ist leer"
 msgstr "The list is empty"
 
+#: src/lib/shoppingTrip.ts
+msgid "Die Nachricht ging eben schon raus"
+msgstr "The message already went out a moment ago"
+
 #: src/lib/authForm.ts
 msgid "Die Passwörter stimmen nicht überein."
 msgstr "The passwords do not match."
@@ -882,6 +955,18 @@ msgstr "The language could not be saved. Please try again."
 msgid "Die Test-Meldung ist angekommen."
 msgstr "The test notification has arrived."
 
+#: src/lib/i18n/serverText.ts
+msgid "Die Vorlage braucht einen Namen."
+msgstr "The template needs a name."
+
+#: src/lib/i18n/serverText.ts
+msgid "Die Vorlage braucht mindestens eine Zutat."
+msgstr "The template needs at least one ingredient."
+
+#: src/lib/i18n/serverText.ts
+msgid "Diese Liste gibt es nicht mehr oder du bist kein Mitglied."
+msgstr "This list no longer exists or you are not a member."
+
 #: src/components/modules/ModulesPage.tsx
 msgid "Diese Module schaltet ein Admin frei. Frag einfach nach, wenn du eins davon brauchst."
 msgstr "These modules are unlocked by an admin. Just ask if you need one of them."
@@ -893,6 +978,18 @@ msgstr "This page does not exist."
 #: src/components/ui/PageCrash.tsx
 msgid "Diese Seite konnte wegen eines Fehlers nicht angezeigt werden. Oft hilft es, sie neu zu laden."
 msgstr "This page could not be shown because of an error. Reloading it often helps."
+
+#: src/lib/i18n/serverText.ts
+msgid "Diese Vorlage gibt es nicht mehr."
+msgstr "This template no longer exists."
+
+#: src/lib/i18n/serverText.ts
+msgid "Diesen Standort gibt es nicht mehr."
+msgstr "This location no longer exists."
+
+#: src/lib/i18n/serverText.ts
+msgid "Diesen Zähler gibt es nicht mehr."
+msgstr "This meter no longer exists."
 
 #: src/lib/i18n/serverText.ts
 msgid "Dieser Benutzername geht nicht, bitte wähle einen anderen."
@@ -942,11 +1039,6 @@ msgstr "You"
 msgid "Du bist der einzige Admin. Mach zuerst jemand anderen zum Admin, sonst kann niemand die App verwalten."
 msgstr "You are the only admin. Make someone else an admin first, otherwise nobody can manage the app."
 
-#. placeholder {0}: list.name
-#: src/routes/shopping-list-join.tsx
-msgid "Du bist der Liste „{0}“ beigetreten"
-msgstr "You have joined the list “{0}”"
-
 #: src/components/auth/AuthPage.tsx
 msgid "Du bist eingeladen. Für dich freigeschaltet: {invitedNames}."
 msgstr "You are invited. Unlocked for you: {invitedNames}."
@@ -955,9 +1047,9 @@ msgstr "You are invited. Unlocked for you: {invitedNames}."
 msgid "Du bist noch auf keinem Server. Leg einen für deine Leute an oder lass dich einladen."
 msgstr "You are not on any server yet. Create one for your people or have someone invite you."
 
-#: src/routes/shopping-list-join.tsx
-msgid "Du bist schon dabei"
-msgstr "You are already a member"
+#: src/lib/i18n/serverText.ts
+msgid "Du bist schon Mitglied dieser Liste."
+msgstr "You are already a member of this list."
 
 #: src/routes/crew.tsx
 msgid "Du hast das Modul ausgeschaltet. Schalte es ein und öffne den Einladungslink danach noch einmal."
@@ -995,6 +1087,14 @@ msgstr "Dark"
 msgid "Dürfen Agenten deine Nachrichten lesen?"
 msgstr "May agents read your messages?"
 
+#: src/lib/i18n/serverText.ts
+msgid "Ein anderer Artikel mit diesem Namen steht schon auf der Liste."
+msgstr "Another item with this name is already on the list."
+
+#: src/lib/i18n/serverText.ts
+msgid "Ein anderer Artikel mit diesem Namen steht schon unter den erledigten."
+msgstr "Another item with this name is already among the ones you ticked off."
+
 #: src/lib/accountDeletion.ts
 msgid "Ein Plan nur für dich, samt aller früheren Stände. Einen gemeinsamen Plan behalten die anderen."
 msgstr "A plan that is only yours, with all earlier versions. The others keep a shared plan."
@@ -1007,9 +1107,13 @@ msgstr "One more thing: save your recovery code."
 msgid "Eine Test-Meldung ist unterwegs …"
 msgstr "A test notification is on its way …"
 
-#: src/routes/shopping-list-join.tsx
-msgid "Einen Moment…"
-msgstr "One moment…"
+#: src/lib/i18n/serverText.ts
+msgid "Eine Vorlage fasst höchstens {limit} Zutaten."
+msgstr "A template holds at most {limit} ingredients."
+
+#: src/lib/i18n/serverText.ts
+msgid "Eine Zutat ist zu lang."
+msgstr "One ingredient is too long."
 
 #: src/components/dashboard/ShoppingPreview.tsx
 #: src/components/dashboard/WidgetGrid.tsx
@@ -1025,7 +1129,6 @@ msgid "Einladung konnte nicht geprüft werden"
 msgstr "The invitation could not be checked"
 
 #: src/components/auth/AuthPage.tsx
-#: src/routes/shopping-list-join.tsx
 msgid "Einladung wird geprüft…"
 msgstr "Checking the invitation…"
 
@@ -1139,9 +1242,13 @@ msgstr "Error 404"
 msgid "Fehler beim Ändern des Passworts"
 msgstr "The password could not be changed"
 
-#: src/routes/shopping-list-join.tsx
-msgid "Fehler beim Beitreten"
-msgstr "Joining failed"
+#: src/lib/shoppingListService.ts
+msgid "Fehler beim Deaktivieren"
+msgstr "Deactivating failed"
+
+#: src/lib/shoppingListService.ts
+msgid "Fehler beim Entfernen"
+msgstr "Removing failed"
 
 #: src/components/navbar/ChangePasswordModal.tsx
 msgid "Fehler beim Erstellen des Recovery-Codes"
@@ -1150,6 +1257,10 @@ msgstr "The recovery code could not be created"
 #: src/lib/react/useLoaded.ts
 msgid "Fehler beim Laden"
 msgstr "Loading failed"
+
+#: src/lib/shoppingListService.ts
+msgid "Fehler beim Verlassen"
+msgstr "Leaving failed"
 
 #: src/components/push/NotificationsPage.tsx
 msgid "fehlt"
@@ -1162,6 +1273,10 @@ msgstr "If the entry is missing: System Settings, “Notifications”, allow the
 #: src/components/push/NotificationsPage.tsx
 msgid "Fehlt noch etwas auf der Liste?"
 msgstr "Is anything missing from the list?"
+
+#: src/lib/consumptionService.ts
+msgid "Fernwärme"
+msgstr "District heating"
 
 #: src/components/auth/parts.tsx
 #: src/components/dashboard/DashboardPage.tsx
@@ -1188,14 +1303,6 @@ msgstr "Fulmio may not ask a second time. This is how you allow them:"
 #: src/components/crew/CallDock.tsx
 msgid "Freigabe beenden"
 msgstr "Stop sharing"
-
-#: src/routes/shopping-list.tsx
-msgid "Fulmio - Einkaufsliste"
-msgstr "Fulmio - Shopping list"
-
-#: src/routes/shopping-list-join.tsx
-msgid "Fulmio - Einkaufsliste beitreten"
-msgstr "Fulmio - Join a shopping list"
 
 #: src/routes/courses.tsx
 msgid "Fulmio - Kurse"
@@ -1254,6 +1361,10 @@ msgstr "Please choose at least one for the notification."
 msgid "Für dieses Konto gibt es keinen Recovery-Code."
 msgstr "This account has no recovery code."
 
+#: src/lib/consumptionService.ts
+msgid "Gas"
+msgstr "Gas"
+
 #: src/components/dashboard/DashboardHero.tsx
 msgid "Gefühlt <0>{felt}°</0>"
 msgstr "Feels like <0>{felt}°</0>"
@@ -1299,6 +1410,10 @@ msgstr "Call"
 #: src/components/crew/CallDock.tsx
 msgid "Gespräch verlassen"
 msgstr "Leave the call"
+
+#: src/lib/consumptionFormat.ts
+msgid "gestern"
+msgstr "yesterday"
 
 #: src/components/dashboard/ConsumptionPreview.tsx
 msgid "Gestern abgelesen"
@@ -1355,6 +1470,10 @@ msgstr "Hazel"
 #: src/components/navbar/themes.ts
 msgid "Hell"
 msgstr "Light"
+
+#: src/lib/consumptionFormat.ts
+msgid "heute"
+msgstr "today"
 
 #: src/components/dashboard/ConsumptionPreview.tsx
 msgid "Heute abgelesen"
@@ -1469,10 +1588,6 @@ msgstr "Is a Focus such as “Do Not Disturb” on?"
 #: src/lib/push/way.ts
 msgid "Ist ein Fokus wie „Nicht stören“ an? Dann warten Meldungen in der Mitteilungszentrale."
 msgstr "Is a Focus such as “Do Not Disturb” on? Then notifications wait in Notification Centre."
-
-#: src/routes/shopping-list-join.tsx
-msgid "Jemand"
-msgstr "Someone"
 
 #: src/components/push/NotificationsPage.tsx
 msgid "jetzt"
@@ -1628,6 +1743,11 @@ msgstr "Copied!"
 msgid "Kostenlos"
 msgstr "Free of charge"
 
+#. placeholder {0}: rest.join(' ')
+#: src/lib/consumptionFormat.ts
+msgid "KW {0}"
+msgstr "Wk {0}"
+
 #: src/components/crew/CallDock.tsx
 msgid "Laufendes Gespräch"
 msgstr "Ongoing call"
@@ -1665,10 +1785,6 @@ msgstr "Tap the icon on the left of the address"
 msgid "Liste aufklappen"
 msgstr "Expand the list"
 
-#: src/routes/shopping-list-join.tsx
-msgid "Liste öffnen"
-msgstr "Open the list"
-
 #: src/lib/moduleCatalog.ts
 msgid "Listen für dich oder in Echtzeit geteilt"
 msgstr "Lists for yourself or shared in real time"
@@ -1685,13 +1801,45 @@ msgstr "Let’s go"
 msgid "Löschen bestätigen"
 msgstr "Confirm the deletion"
 
+#: src/lib/shoppingListService.ts
+msgid "Löschen fehlgeschlagen"
+msgstr "Deleting failed"
+
 #: src/components/navbar/MobileBottomNav.tsx
 msgid "Mehr"
 msgstr "More"
 
+#: src/lib/i18n/serverText.ts
+msgid "Mehr als {limit} Ablesungen lassen sich nicht speichern."
+msgstr "No more than {limit} readings can be saved."
+
+#: src/lib/i18n/serverText.ts
+msgid "Mehr als {limit} Artikel passen nicht auf eine Liste. Lösch erst die erledigten."
+msgstr "No more than {limit} items fit on a list. Delete the ones you ticked off first."
+
+#: src/lib/i18n/serverText.ts
+msgid "Mehr als {limit} Listen gehen nicht. Lösch oder verlass erst eine andere."
+msgstr "You cannot have more than {limit} lists. Delete or leave another one first."
+
+#: src/lib/i18n/serverText.ts
+msgid "Mehr als {limit} Preise je Zähler lassen sich nicht speichern."
+msgstr "No more than {limit} prices per meter can be saved."
+
+#: src/lib/i18n/serverText.ts
+msgid "Mehr als {limit} Standorte lassen sich nicht speichern."
+msgstr "No more than {limit} locations can be saved."
+
+#: src/lib/i18n/serverText.ts
+msgid "Mehr als {limit} Zähler lassen sich nicht speichern."
+msgstr "No more than {limit} meters can be saved."
+
 #: src/lib/push/way.ts
 msgid "Mehr anzeigen"
 msgstr "View More"
+
+#: src/lib/i18n/serverText.ts
+msgid "Mehr Vorlagen passen nicht auf diese Liste. Lösche zuerst eine alte."
+msgstr "No more templates fit on this list. Delete an old one first."
 
 #: src/components/dashboard/ShoppingPreview.tsx
 msgid "Meine Liste"
@@ -1800,6 +1948,17 @@ msgstr "To the top"
 msgid "Nach oben scrollen"
 msgstr "Scroll to the top"
 
+#. placeholder {0}: listOf(names)
+#: src/lib/shoppingTrip.ts
+msgid "Neu auf der Liste: {0}"
+msgstr "New on the list: {0}"
+
+#. placeholder {0}: names.slice(0, 2).join(', ')
+#. placeholder {1}: names.length - 2
+#: src/lib/shoppingTrip.ts
+msgid "Neu auf der Liste: {0} und {1} weitere"
+msgstr "New on the list: {0} and {1} more"
+
 #: src/components/auth/LoginView.tsx
 msgid "Neu bei Fulmio?"
 msgstr "New to Fulmio?"
@@ -1833,10 +1992,6 @@ msgstr "Repeat the new password"
 #: src/lib/authService.ts
 msgid "Nicht authentifiziert"
 msgstr "Not signed in"
-
-#: src/routes/shopping-list-join.tsx
-msgid "Nicht beitreten"
-msgstr "Do not join"
 
 #: src/components/dashboard/DashboardPage.tsx
 msgid "nicht gespeichert"
@@ -2128,6 +2283,11 @@ msgstr "Good to have you back."
 msgid "Schreibe diesen Code auf oder mache einen Screenshot. Er wird nach Schließen nicht erneut angezeigt."
 msgstr "Write this code down or take a screenshot. It will not be shown again after you close this."
 
+#. placeholder {0}: clock.format(Date.parse(shopper.since))
+#: src/lib/shoppingTrip.ts
+msgid "seit {0}"
+msgstr "since {0}"
+
 #: src/components/dashboard/FinancePlanPreview.tsx
 msgid "Seitdem neu gespeichert · öffnen zum Aktualisieren"
 msgstr "Saved again since · open to update"
@@ -2172,6 +2332,14 @@ msgstr "Immediately, as soon as a new warning applies to your default place"
 msgid "Sonne heute <0>{sun} h</0>"
 msgstr "Sun today <0>{sun} h</0>"
 
+#: src/lib/consumptionService.ts
+msgid "Sonstiges"
+msgstr "Other"
+
+#: src/lib/shoppingListService.ts
+msgid "Sortierung fehlgeschlagen"
+msgstr "Sorting failed"
+
 #: src/components/UpdateNotice.tsx
 msgid "Später"
 msgstr "Later"
@@ -2181,6 +2349,7 @@ msgid "Speichern"
 msgstr "Save"
 
 #: src/lib/moduleSaver.ts
+#: src/lib/shoppingListService.ts
 msgid "Speichern fehlgeschlagen"
 msgstr "Saving failed"
 
@@ -2221,6 +2390,10 @@ msgstr "Does not match"
 #: src/lib/authForm.ts
 msgid "Stimmt überein"
 msgstr "Matches"
+
+#: src/lib/consumptionService.ts
+msgid "Strom"
+msgstr "Electricity"
 
 #: src/components/dashboard/CrewPreview.tsx
 msgid "Stumm"
@@ -2288,6 +2461,10 @@ msgstr "Sending …"
 msgid "Uhrzeit"
 msgstr "Time"
 
+#: src/lib/shoppingListService.ts
+msgid "Unbekannter Fehler"
+msgstr "Unknown error"
+
 #: src/lib/push/way.ts
 msgid "Unbekanntes Gerät"
 msgstr "Unknown device"
@@ -2316,10 +2493,6 @@ msgstr "Utilities"
 msgid "Verbrauchstracker"
 msgstr "Utility tracker"
 
-#: src/routes/verbrauch.tsx
-msgid "Verbrauchstracker | Fulmio"
-msgstr "Utility tracker | Fulmio"
-
 #: src/components/auth/LoginView.tsx
 msgid "Vergessen?"
 msgstr "Forgotten?"
@@ -2327,6 +2500,10 @@ msgstr "Forgotten?"
 #: src/components/dashboard/FinancePlanPreview.tsx
 msgid "Verschlüsselt"
 msgstr "Encrypted"
+
+#: src/lib/shoppingTrip.ts
+msgid "Viel Spaß beim Einkaufen"
+msgstr "Happy shopping"
 
 #: src/components/auth/DoneView.tsx
 msgid "Viel Spaß mit Fulmio."
@@ -2339,6 +2516,20 @@ msgstr "From"
 #: src/components/push/NotificationsPage.tsx
 msgid "Von deinen Modulen meldet sich keins von selbst."
 msgstr "None of your modules sends notifications by itself."
+
+#. placeholder {0}: Math.round(d / 30.4)
+#: src/lib/consumptionFormat.ts
+msgid "vor {0} Monaten"
+msgstr "{0} months ago"
+
+#. placeholder {0}: Math.round(d / 7)
+#: src/lib/consumptionFormat.ts
+msgid "vor {0} Wochen"
+msgstr "{0} weeks ago"
+
+#: src/lib/consumptionFormat.ts
+msgid "vor {d} Tagen"
+msgstr "{d} days ago"
 
 #: src/components/dashboard/ConsumptionPreview.tsx
 msgid "Vor {days} Tagen abgelesen"
@@ -2393,6 +2584,10 @@ msgstr "What agents have remembered at your request, and the jobs you have given
 #: src/components/weather/PushPreferencesForm.tsx
 msgid "Was soll gemeldet werden?"
 msgstr "What should you be notified about?"
+
+#: src/lib/consumptionService.ts
+msgid "Wasser"
+msgstr "Water"
 
 #: src/lib/push/way.ts
 msgid "Website"
@@ -2489,6 +2684,11 @@ msgstr "Where is your money heading? Income, spending, reserves, goals and pensi
 msgid "Worüber"
 msgstr "About what"
 
+#. placeholder {0}: v.toLocaleString(locale, { useGrouping: false, minimumFractionDigits: digits })
+#: src/lib/consumptionFormat.ts
+msgid "z.B. {0}"
+msgstr "e.g. {0}"
+
 #: src/lib/dashboardInsights.ts
 msgid "Zähler ablesen"
 msgstr "Read the meter"
@@ -2555,10 +2755,6 @@ msgstr "Add to Home Screen"
 #: src/components/auth/RecoveredView.tsx
 msgid "Zur Anmeldung"
 msgstr "To the sign-in page"
-
-#: src/routes/shopping-list-join.tsx
-msgid "Zur Einkaufsliste"
-msgstr "To the shopping list"
 
 #: src/routes/crew.tsx
 msgid "Zur Modulauswahl"

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useEffect, useRef, useState } from 'react';
 import { SHOPPING_CATEGORIES, categoryIdFor } from '$lib/shoppingCategories';
 import type { ShoppingListItem } from '$lib/shoppingListService';
@@ -44,7 +45,7 @@ function ItemForm({ item, onSave, onDelete, onMissing }: Actions & { item: Shopp
 
 	return (
 		<DialogContent
-			title="Artikel bearbeiten"
+			title={t`Artikel bearbeiten`}
 			footer={
 				<>
 					<button
@@ -53,10 +54,10 @@ function ItemForm({ item, onSave, onDelete, onMissing }: Actions & { item: Shopp
 						onClick={() => onDelete(item)}
 					>
 						<Icon name="trash" className="h-[18px] w-[18px]" />
-						Löschen
+						{t`Löschen`}
 					</button>
 					<button type="submit" form="item-form" className={btnPrimary}>
-						Speichern
+						{t`Speichern`}
 					</button>
 				</>
 			}
@@ -72,7 +73,7 @@ function ItemForm({ item, onSave, onDelete, onMissing }: Actions & { item: Shopp
 				<div className="grid grid-cols-[minmax(0,1fr)_6.5rem] gap-2">
 					<div>
 						<label htmlFor="item-name" className={label}>
-							Name
+							{t`Name`}
 						</label>
 						<input
 							id="item-name"
@@ -89,14 +90,14 @@ function ItemForm({ item, onSave, onDelete, onMissing }: Actions & { item: Shopp
 					</div>
 					<div>
 						<label htmlFor="item-quantity" className={label}>
-							Menge
+							{t`Menge`}
 						</label>
 						<input
 							id="item-quantity"
 							type="text"
 							maxLength={100}
 							className={input}
-							placeholder="z.B. 2"
+							placeholder={t`z.B. 2`}
 							autoComplete="off"
 							enterKeyHint="done"
 							value={quantity}
@@ -108,13 +109,13 @@ function ItemForm({ item, onSave, onDelete, onMissing }: Actions & { item: Shopp
 				<button type="button" className="sl-option flex min-h-14 w-full items-center gap-3 rounded-2xl px-3 py-2 text-left" onClick={() => onMissing(item, edit)}>
 					<Icon name="prohibit" className="h-5 w-5 shrink-0 text-(--sl-ink-3)" />
 					<span className="min-w-0">
-						<span className="block text-[15px] font-medium text-(--sl-ink)">Gab’s nicht</span>
-						<span className="block text-[13px] leading-snug text-(--sl-ink-3)">Aus dem Weg, beim nächsten Einkauf wieder da</span>
+						<span className="block text-[15px] font-medium text-(--sl-ink)">{t`Gab’s nicht`}</span>
+						<span className="block text-[13px] leading-snug text-(--sl-ink-3)">{t`Aus dem Weg, beim nächsten Einkauf wieder da`}</span>
 					</span>
 				</button>
 
 				<fieldset className="m-0 border-0 p-0">
-					<legend className={`${label} p-0`}>Gang im Supermarkt</legend>
+					<legend className={`${label} p-0`}>{t`Gang im Supermarkt`}</legend>
 					<div className="grid grid-cols-2 gap-2">
 						{SHOPPING_CATEGORIES.map((option) => {
 							const chosen = category === option.id;

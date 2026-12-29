@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro';
 import { useState } from 'react';
 import type { ConsumptionMeter, ConsumptionReading } from '$lib/consumptionService';
 import { dateOnly, daysBetween, displayDate, fmtNum } from '$lib/consumptionFormat';
@@ -59,7 +60,7 @@ export function ReadingList({ meter, readings, onEdit }: Props) {
 					onClick={() => setLimit(limit + 50)}
 					className="w-full border-t border-gray-100 px-4 py-3 text-sm font-medium text-amber-700 hover:bg-gray-50 dark:border-gray-800 dark:text-amber-400 dark:hover:bg-gray-800/50"
 				>
-					Ältere anzeigen ({rows.length - limit})
+					{t`Ältere anzeigen (${rows.length - limit})`}
 				</button>
 			)}
 		</div>
@@ -89,22 +90,22 @@ function ReadingRow({ row, unit, onEdit }: { row: Row; unit: string; onEdit: (re
 								{delta >= 0 ? '+' : ''}
 								{fmtNum(delta)} {unit}
 							</span>{' '}
-							in {days} {days === 1 ? 'Tag' : 'Tagen'}
-							{perDay != null && delta >= 0 && ` · Ø ${fmtNum(perDay)}/Tag`}
+							{days != null && plural(days, { one: 'in # Tag', other: 'in # Tagen' })}
+							{perDay != null && delta >= 0 && ` · ${t`Ø ${fmtNum(perDay)}/Tag`}`}
 						</p>
 					) : (
-						<p className="text-xs text-gray-400">Erste Ablesung</p>
+						<p className="text-xs text-gray-400">{t`Erste Ablesung`}</p>
 					)}
 					{(r.feed_in_value != null || r.production_value != null) && (
 						<p className="mt-1 flex flex-wrap gap-x-3 text-xs text-gray-500 dark:text-gray-400">
 							{r.feed_in_value != null && (
 								<span>
-									☀️ {fmtNum(r.feed_in_value)} kWh {feedDelta != null && <span className="ml-0.5 text-amber-700 dark:text-amber-400">(+{fmtNum(feedDelta)})</span>}
+									☀️ {fmtNum(r.feed_in_value)}{' '}{t`kWh`}{' '}{feedDelta != null && <span className="ml-0.5 text-amber-700 dark:text-amber-400">(+{fmtNum(feedDelta)})</span>}
 								</span>
 							)}
 							{r.production_value != null && (
 								<span>
-									PV {fmtNum(r.production_value)} kWh {prodDelta != null && <span className="ml-0.5 text-emerald-700 dark:text-emerald-400">(+{fmtNum(prodDelta)})</span>}
+									{t`PV`}{' '}{fmtNum(r.production_value)}{' '}{t`kWh`}{' '}{prodDelta != null && <span className="ml-0.5 text-emerald-700 dark:text-emerald-400">(+{fmtNum(prodDelta)})</span>}
 								</span>
 							)}
 						</p>

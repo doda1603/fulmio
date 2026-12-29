@@ -1,3 +1,5 @@
+import { Trans } from '@lingui/react/macro';
+import { plural, t } from '@lingui/core/macro';
 import { useEffect, useEffectEvent, useRef, type ReactNode } from 'react';
 import type { ShoppingListItem } from '$lib/shoppingListService';
 import type { ShoppingSession } from '$lib/shoppingSession';
@@ -31,6 +33,7 @@ const hint = 'm-0 mt-3 px-1 text-xs text-(--sl-ink-3)';
 
 /** What is still to buy, by aisle or in the own order. */
 export function ShoppingOpenList({ session, view, userId, groups, mode, learnedOrder, pendingIds, onMode, onOpenAisles, onOpenStats, onOpenTemplates }: Props) {
+	const { trips } = view.habits;
 	const { activeItems, inStore } = view;
 
 	function reorder(group: ItemGroup, from: number, to: number) {
@@ -41,15 +44,15 @@ export function ShoppingOpenList({ session, view, userId, groups, mode, learnedO
 		<section className="min-w-0" aria-labelledby="sl-open-title">
 			<div className="flex items-center justify-between gap-3">
 				<h2 id="sl-open-title" className="m-0 flex items-baseline gap-2 text-[19px] font-semibold text-(--sl-ink)">
-					Offen
+					{t({ message: 'Offen', context: 'still to buy' })}
 					{activeItems.length > 0 && <span className="text-[13px] font-normal tabular-nums text-(--sl-ink-3)">{activeItems.length}</span>}
 				</h2>
-				<div className={seg} role="group" aria-label="Ansicht">
-					<button type="button" className={segOption(mode === 'aisles')} aria-pressed={mode === 'aisles'} onClick={() => onMode('aisles')} title="Nach Supermarkt-Gängen gruppieren">
-						Gänge
+				<div className={seg} role="group" aria-label={t`Ansicht`}>
+					<button type="button" className={segOption(mode === 'aisles')} aria-pressed={mode === 'aisles'} onClick={() => onMode('aisles')} title={t`Nach Supermarkt-Gängen gruppieren`}>
+						{t`Gänge`}
 					</button>
-					<button type="button" className={segOption(mode === 'custom')} aria-pressed={mode === 'custom'} onClick={() => onMode('custom')} title="Eigene Reihenfolge, per Ziehen sortierbar">
-						Manuell
+					<button type="button" className={segOption(mode === 'custom')} aria-pressed={mode === 'custom'} onClick={() => onMode('custom')} title={t`Eigene Reihenfolge, per Ziehen sortierbar`}>
+						{t`Manuell`}
 					</button>
 				</div>
 			</div>
@@ -91,16 +94,20 @@ export function ShoppingOpenList({ session, view, userId, groups, mode, learnedO
 						>
 							<Icon name="path" className="h-4 w-4" />
 							<span>
-								Gänge nach {view.habits.trips} Einkäufen gelernt. <span className="underline underline-offset-2">Ansehen</span>
+								<Trans>
+									Gänge nach {trips} Einkäufen gelernt. <span className="underline underline-offset-2">Ansehen</span>
+								</Trans>
 							</span>
 						</button>
 					)}
 					{inStore ? (
 						<p className={`${hint} flex items-center gap-1`}>
-							Antippen hakt ab, <Icon name="prohibit" className="h-4 w-4" label="das Zeichen rechts" /> heißt: gab’s nicht.
+							<Trans>
+								Antippen hakt ab, <Icon name="prohibit" className="h-4 w-4" label={t`das Zeichen rechts`} /> heißt: gab’s nicht.
+							</Trans>
 						</p>
 					) : (
-						<p className={`${hint} sm:hidden`}>Antippen hakt ab, nach links wischen löscht.</p>
+						<p className={`${hint} sm:hidden`}>{t`Antippen hakt ab, nach links wischen löscht.`}</p>
 					)}
 				</>
 			)}
@@ -140,7 +147,7 @@ function Group({ group, onReorder, onDragging, children }: GroupProps) {
 
 function Skeleton() {
 	return (
-		<ul className={`${card} sl-rows m-0 mt-3 list-none overflow-hidden p-0`} aria-label="Lade Einkaufsliste">
+		<ul className={`${card} sl-rows m-0 mt-3 list-none overflow-hidden p-0`} aria-label={t`Lade Einkaufsliste`}>
 			{[0, 1, 2, 3].map((row) => (
 				<li key={row} className="sl-row flex min-h-14 items-center gap-4 px-4">
 					<span className="h-6 w-6 animate-pulse rounded-full bg-(--sl-fill)" />
@@ -160,10 +167,11 @@ interface NothingOpenProps {
 
 function NothingOpen({ view, onReactivate, onOpenStats, onOpenTemplates }: NothingOpenProps) {
 	const { asideItems, purchasedItems, recentlyDone, quickPicks, myStats } = view;
+	const { tripItems = 0, tripPoints = 0 } = myStats ?? {};
 	const templates = (
 		<button type="button" className={chip(false)} onClick={onOpenTemplates} aria-haspopup="dialog">
 			<Icon name="cooking-pot" className="h-4 w-4 text-(--sl-ink-3)" />
-			Vorlagen
+			{t`Vorlagen`}
 		</button>
 	);
 
@@ -173,23 +181,25 @@ function NothingOpen({ view, onReactivate, onOpenStats, onOpenTemplates }: Nothi
 				<Icon name={purchasedItems.length ? 'check' : 'basket'} className="h-6 w-6" />
 			</span>
 			<h3 className="m-0 mt-3 text-[15px] font-semibold text-(--sl-ink)">
-				{asideItems.length ? 'Mehr gab’s nicht' : purchasedItems.length ? 'Alles erledigt' : 'Die Liste ist leer'}
+				{asideItems.length ? t`Mehr gab’s nicht` : purchasedItems.length ? t`Alles erledigt` : t`Die Liste ist leer`}
 			</h3>
 			{recentlyDone.length > 0 && view.tripJustDone && myStats ? (
 				<>
 					<p className="m-0 mt-1 text-[13px] text-(--sl-ink-3)">
-						Dein Einkauf: {myStats.tripItems} Artikel, <strong className="font-semibold text-(--sl-ink)">+{myStats.tripPoints} Punkte</strong>
+						<Trans>
+							Dein Einkauf: {plural(tripItems, { one: '# Artikel', other: '# Artikel' })}, <strong className="font-semibold text-(--sl-ink)">+{tripPoints} Punkte</strong>
+						</Trans>
 					</p>
 					<button type="button" className={`${btnPrimary} mt-4`} onClick={onOpenStats}>
 						<Icon name="trophy" className="h-4 w-4" />
-						Rangliste ansehen
+						{t`Rangliste ansehen`}
 					</button>
 				</>
 			) : recentlyDone.length > 0 ? (
-				<p className="m-0 mt-1 text-[13px] text-(--sl-ink-3)">Alles im Wagen.</p>
+				<p className="m-0 mt-1 text-[13px] text-(--sl-ink-3)">{t`Alles im Wagen.`}</p>
 			) : quickPicks.length > 0 ? (
 				<>
-					<p className="m-0 mt-1 text-[13px] text-(--sl-ink-3)">Schnell wieder hinzufügen:</p>
+					<p className="m-0 mt-1 text-[13px] text-(--sl-ink-3)">{t`Schnell wieder hinzufügen:`}</p>
 					<div className="mt-4 flex flex-wrap justify-center gap-2">
 						{quickPicks.map((pick) => (
 							<button key={pick.id} type="button" className={chip(false)} onClick={() => onReactivate(pick)}>
@@ -203,7 +213,7 @@ function NothingOpen({ view, onReactivate, onOpenStats, onOpenTemplates }: Nothi
 			) : (
 				<>
 					<p className="mx-auto mb-0 mt-1 max-w-sm text-[13px] leading-snug text-(--sl-ink-3)">
-						Mehrere Artikel gehen auf einmal, zum Beispiel „Brot, 2 Milch, 500g Hack“.
+						{t`Mehrere Artikel gehen auf einmal, zum Beispiel „Brot, 2 Milch, 500g Hack“.`}
 					</p>
 					<div className="mt-4">{templates}</div>
 				</>

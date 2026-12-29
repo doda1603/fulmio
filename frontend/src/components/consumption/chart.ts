@@ -1,4 +1,5 @@
 // Small geometry helpers shared by the Verbrauchstracker charts.
+import { locale } from '$lib/i18n/language';
 import { scaleLinear } from 'd3';
 
 /** Bar growing up from the baseline at y + h: 4px rounded top, square foot. */
@@ -28,8 +29,8 @@ export function niceMax(max: number, ticks = 4): { max: number; ticks: number[] 
 
 export function tickLabel(v: number): string {
 	const a = Math.abs(v);
-	if (a >= 1000) return `${(a / 1000).toLocaleString('de-DE', { maximumFractionDigits: 1 })}k`;
-	return a.toLocaleString('de-DE', { maximumFractionDigits: 1 });
+	if (a >= 1000) return `${(a / 1000).toLocaleString(locale, { maximumFractionDigits: 1 })}k`;
+	return a.toLocaleString(locale, { maximumFractionDigits: 1 });
 }
 
 /** Every n-th label so they never collide (≥ minPx per label). */

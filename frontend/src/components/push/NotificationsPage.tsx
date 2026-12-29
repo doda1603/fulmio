@@ -226,7 +226,7 @@ function OtherDevices() {
 							<p className={s.rowTitle}>{deviceName(device.user_agent)}</p>
 							{device.updated_at && <p className={s.rowText}>{t`Angemeldet am ${DAY.format(new Date(device.updated_at))}`}</p>}
 						</div>
-						<button type="button" className={s.off} disabled={busy === device.id} aria-label={`${deviceName(device.user_agent)} ausschalten`} onClick={() => void silence(device.id)}>
+						<button type="button" className={s.off} disabled={busy === device.id} aria-label={t`${deviceName(device.user_agent)} ausschalten`} onClick={() => void silence(device.id)}>
 							{t`Ausschalten`}
 						</button>
 					</li>

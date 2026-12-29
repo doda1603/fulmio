@@ -4,6 +4,8 @@
  * calls the methods. What is on the screen for itself (sheets, menu, order of the aisles)
  * stays with the page.
  */
+import { plural, t } from '@lingui/core/macro';
+import { locale } from './i18n/language';
 import { get } from './store';
 import { currentUser } from './authService';
 import { rewardBetween, type Reward } from './shoppingGamification';
@@ -21,7 +23,6 @@ import {
 	isGone,
 	isOnline,
 	leaveShoppingList,
-	readCachedHabits,
 	readCachedShoppers,
 	readCachedShoppingList,
 	readCachedShoppingLists,
@@ -31,7 +32,6 @@ import {
 	setShoppingTrip,
 	ShoppingApiError,
 	updateShoppingList,
-	writeCachedHabits,
 	writeCachedShoppers,
 	writeCachedShoppingList,
 	writeCachedShoppingLists,
@@ -41,6 +41,7 @@ import {
 	type ShoppingListItem,
 	type ShoppingListState
 } from './shoppingListService';
+import { readCachedHabits, writeCachedHabits } from './shoppingHabitsCache';
 import { applyOps, confirmOp, newItemId, opItemId, type ItemChanges, type ShoppingChange } from './shoppingOps';
 import type { QueueEvent } from './shoppingQueue';
 import { shoppingQueue } from './shoppingSync';
@@ -199,15 +200,14 @@ export function createShoppingSession({ userId, username, sharesDefault, wantedL
 			return;
 		}
 		if (op.type === 'createItem') {
-			toast.error(`„${op.name}“ konnte nicht hinzugefügt werden`);
+			toast.error(t`„${op.name}“ konnte nicht hinzugefügt werden`);
 		} else if (isGone(event.error)) {
 			const gone = view.snapshot.find((item) => item.id === id);
 			set({ snapshot: view.snapshot.filter((item) => item.id !== id) });
 			// Already gone from the snapshot when the refresh was faster, or part of another list
-			const what = gone ? `„${gone.name}“` : 'Ein Artikel, den du geändert hast,';
-			if (op.type !== 'deleteItem') toast.info(`${what} wurde inzwischen gelöscht`);
+			if (op.type !== 'deleteItem') toast.info(gone ? t`„${gone.name}“ wurde inzwischen gelöscht` : t`Ein Artikel, den du geändert hast, wurde inzwischen gelöscht`);
 		} else {
-			toast.error(errorMessage(event.error, 'Eine Änderung konnte nicht gespeichert werden'));
+			toast.error(errorMessage(event.error, t`Eine Änderung konnte nicht gespeichert werden`));
 		}
 	}
 
@@ -240,7 +240,7 @@ export function createShoppingSession({ userId, username, sharesDefault, wantedL
 			if (!isLast()) return;
 			acceptState(data, listId, trip === tripVersion, version === shoppingQueue.version() || !view.snapshotKnown);
 		} catch (err) {
-			if (isLast() && !view.snapshotKnown) toast.error(errorMessage(err, 'Einkaufsliste konnte nicht geladen werden'));
+			if (isLast() && !view.snapshotKnown) toast.error(errorMessage(err, t`Einkaufsliste konnte nicht geladen werden`));
 		} finally {
 			if (request === loadRequest) set({ loading: false });
 		}
@@ -318,7 +318,7 @@ export function createShoppingSession({ userId, username, sharesDefault, wantedL
 			set({ currentList: known });
 		} else {
 			await selectList(null);
-			toast.info(`„${open.name}“ gibt es nicht mehr oder du bist kein Mitglied mehr`);
+			toast.info(t`„${open.name}“ gibt es nicht mehr oder du bist kein Mitglied mehr`);
 		}
 	}
 
@@ -365,10 +365,10 @@ export function createShoppingSession({ userId, username, sharesDefault, wantedL
 			const created = await createShoppingList(name);
 			const list: ShoppingList = { ...created, is_owner: true, members: created.members ?? [] };
 			setLists([list, ...view.lists]);
-			void selectList(list).then(() => toast.success('Liste erstellt'));
+			void selectList(list).then(() => toast.success(t`Liste erstellt`));
 			return true;
 		} catch (err) {
-			toast.error(errorMessage(err, 'Speichern fehlgeschlagen'));
+			toast.error(errorMessage(err, t`Speichern fehlgeschlagen`));
 			return false;
 		}
 	}
@@ -379,7 +379,7 @@ export function createShoppingSession({ userId, username, sharesDefault, wantedL
 			patchList(id, () => ({ name: updated.name ?? name }));
 			return true;
 		} catch (err) {
-			toast.error(errorMessage(err, 'Speichern fehlgeschlagen'));
+			toast.error(errorMessage(err, t`Speichern fehlgeschlagen`));
 			return false;
 		}
 	}
@@ -426,7 +426,7 @@ export function createShoppingSession({ userId, username, sharesDefault, wantedL
 			}
 		} catch (err) {
 			toast.error(
-				errorMessage(err, shopping ? 'Keine Verbindung, die anderen erfahren gerade nichts davon' : 'Keine Verbindung. Nach drei Stunden endet der Einkauf von selbst'),
+				errorMessage(err, shopping ? t`Keine Verbindung, die anderen erfahren gerade nichts davon` : t`Keine Verbindung. Nach drei Stunden endet der Einkauf von selbst`),
 				TRIP_TOAST_MS
 			);
 		} finally {
@@ -447,7 +447,7 @@ export function createShoppingSession({ userId, username, sharesDefault, wantedL
 	}
 
 	function setTemplates(next: ShoppingTemplate[], listId: string | null) {
-		const templates = [...next].sort((a, b) => a.name.localeCompare(b.name, 'de'));
+		const templates = [...next].sort((a, b) => a.name.localeCompare(b.name, locale));
 		set({ templates });
 		writeCachedTemplates(templates, listId);
 	}
@@ -460,7 +460,7 @@ export function createShoppingSession({ userId, username, sharesDefault, wantedL
 			setTemplates([...view.templates.filter((entry) => entry.id !== saved.id), saved], listId);
 			return saved;
 		} catch (err) {
-			toast.error(errorMessage(err, 'Keine Verbindung, die Vorlage ist noch nicht gespeichert'));
+			toast.error(errorMessage(err, t`Keine Verbindung, die Vorlage ist noch nicht gespeichert`));
 			return null;
 		}
 	}
@@ -471,7 +471,7 @@ export function createShoppingSession({ userId, username, sharesDefault, wantedL
 			await deleteTemplate(listId, template.id);
 		} catch (err) {
 			if (!isGone(err)) {
-				toast.error(errorMessage(err, 'Keine Verbindung, die Vorlage ist noch da'));
+				toast.error(errorMessage(err, t`Keine Verbindung, die Vorlage ist noch da`));
 				return false;
 			}
 		}
@@ -481,7 +481,7 @@ export function createShoppingSession({ userId, username, sharesDefault, wantedL
 
 	function applyTemplate(template: ShoppingTemplate, planned: PlannedItem[]) {
 		for (const entry of planned) putOnList(entry.name, entry.quantity);
-		toast.success(`${template.name}: ${planned.length} ${planned.length === 1 ? 'Zutat' : 'Zutaten'} auf der Liste`);
+		toast.success(t`${template.name}: ${plural(planned.length, { one: '# Zutat', other: '# Zutaten' })} auf der Liste`);
 	}
 
 	// ---------- Points and statistics ----------
@@ -497,7 +497,7 @@ export function createShoppingSession({ userId, username, sharesDefault, wantedL
 			set({ events, habits });
 			writeCachedHabits(habits, listId);
 		} catch (err) {
-			if (currentListId() === listId) set({ eventsError: errorMessage(err, 'Statistik konnte nicht geladen werden') });
+			if (currentListId() === listId) set({ eventsError: errorMessage(err, t`Statistik konnte nicht geladen werden`) });
 		} finally {
 			set({ eventsLoading: false });
 		}
@@ -515,10 +515,10 @@ export function createShoppingSession({ userId, username, sharesDefault, wantedL
 		if (!view.myStats) return null;
 		const reward = rewardBetween(before, view.myStats);
 		for (const badge of reward.badges) {
-			toast.success(`${badge.emoji} Abzeichen „${badge.label}“ freigeschaltet`, REWARD_TOAST_MS);
+			toast.success(t`${badge.emoji} Abzeichen „${badge.label}“ freigeschaltet`, REWARD_TOAST_MS);
 		}
 		if (reward.levelUp) {
-			toast.success(`🎉 Level ${reward.levelUp.level} erreicht: ${reward.levelUp.title}`, REWARD_TOAST_MS);
+			toast.success(t`🎉 Level ${reward.levelUp.level} erreicht: ${reward.levelUp.title}`, REWARD_TOAST_MS);
 		}
 		return reward;
 	}
@@ -574,7 +574,7 @@ export function createShoppingSession({ userId, username, sharesDefault, wantedL
 			set({ completingIds: without(view.completingIds, item.id) });
 			if (!setPurchased(item.id, true)) return;
 			const reward = logPurchase(item);
-			showUndo(`„${item.name}“ erledigt${reward ? ` · +${reward.points} P` : ''}`, () => setPurchased(item.id, false));
+			showUndo(reward ? t`„${item.name}“ erledigt · +${reward.points} P` : t`„${item.name}“ erledigt`, () => setPurchased(item.id, false));
 			if (!view.activeItems.length) screen.release();
 		}, COMPLETE_ANIMATION_MS);
 	}
@@ -587,7 +587,7 @@ export function createShoppingSession({ userId, username, sharesDefault, wantedL
 	function markMissing(item: ShoppingListItem) {
 		if (view.inStore) screen.keep();
 		setUnavailable(item, true);
-		showUndo(`„${item.name}“ gab’s nicht`, () => setUnavailable(item, false));
+		showUndo(t`„${item.name}“ gab’s nicht`, () => setUnavailable(item, false));
 	}
 
 	function bringBack(item: ShoppingListItem) {
@@ -617,7 +617,7 @@ export function createShoppingSession({ userId, username, sharesDefault, wantedL
 			writeDueHiddenUntil(until, listId);
 		};
 		hideUntil(Date.now() + DUE_HIDDEN_MS);
-		showUndo('Zwei Tage ausgeblendet', () => hideUntil(0));
+		showUndo(t`Zwei Tage ausgeblendet`, () => hideUntil(0));
 	}
 
 	/** Finds an item by name, including one that is deleted but still undoable. */
@@ -656,16 +656,16 @@ export function createShoppingSession({ userId, username, sharesDefault, wantedL
 			.filter((entry) => entry.name);
 		if (!entries.length) return true;
 		if (entries.some((entry) => entry.name.length > MAX_NAME_LENGTH)) {
-			toast.error('Der Name ist zu lang');
+			toast.error(t`Der Name ist zu lang`);
 			return false;
 		}
 		const results = entries.map((entry) => putOnList(entry.name, entry.quantity));
 		flash(results.at(-1)!.id);
 		const added = results.filter((result) => result.changed).length;
 		if (entries.length > 1) {
-			if (added > 0) toast.success(`${added} Artikel hinzugefügt`);
+			if (added > 0) toast.success(t`${added} Artikel hinzugefügt`);
 		} else if (!added) {
-			toast.info(`„${results[0].name}“ steht schon auf der Liste`);
+			toast.info(t`„${results[0].name}“ steht schon auf der Liste`);
 		}
 		return true;
 	}
@@ -674,12 +674,12 @@ export function createShoppingSession({ userId, username, sharesDefault, wantedL
 	function saveEdit(item: ShoppingListItem, edit: ItemEdit): boolean {
 		const name = edit.name.trim();
 		if (!name) {
-			toast.error('Der Name darf nicht leer sein.');
+			toast.error(t`Der Name darf nicht leer sein.`);
 			return false;
 		}
 		const duplicate = view.items.find((entry) => entry.id !== item.id && sameName(entry.name, name));
 		if (duplicate) {
-			toast.error(duplicate.is_purchased ? `„${duplicate.name}“ gibt es schon unter den erledigten.` : `„${duplicate.name}“ steht schon auf der Liste.`);
+			toast.error(duplicate.is_purchased ? t`„${duplicate.name}“ gibt es schon unter den erledigten.` : t`„${duplicate.name}“ steht schon auf der Liste.`);
 			return false;
 		}
 
@@ -698,7 +698,7 @@ export function createShoppingSession({ userId, username, sharesDefault, wantedL
 		set({ hiddenIds: including(view.hiddenIds, item.id), editingId: view.editingId === item.id ? null : view.editingId });
 		const timer = setTimeout(() => commitDelete(item.id), UNDO_TIMEOUT_MS);
 		pendingDeletes.set(item.id, { item, listId: view.listId, timer });
-		showUndo(`„${item.name}“ gelöscht`, () => {
+		showUndo(t`„${item.name}“ gelöscht`, () => {
 			if (cancelDelete(item.id)) flash(item.id);
 		});
 	}
@@ -734,7 +734,7 @@ export function createShoppingSession({ userId, username, sharesDefault, wantedL
 	async function syncNow(): Promise<boolean> {
 		const count = view.ops.length;
 		const clear = await shoppingQueue.sync();
-		if (clear && count > 0) toast.info('Änderungen synchronisiert');
+		if (clear && count > 0) toast.info(t`Änderungen synchronisiert`);
 		return clear;
 	}
 
@@ -757,7 +757,7 @@ export function createShoppingSession({ userId, username, sharesDefault, wantedL
 			await loadLists();
 			set({ currentList: findWanted() });
 			if (!view.currentList && listsFailed) {
-				toast.info(`Deine letzte Liste ist gerade nicht erreichbar, das hier ist „${defaultListLabel({ userId, sharesDefault })}“`);
+				toast.info(t`Deine letzte Liste ist gerade nicht erreichbar, das hier ist „${defaultListLabel({ userId, sharesDefault })}“`);
 			}
 		} else {
 			void loadLists();
@@ -828,7 +828,7 @@ export function createShoppingSession({ userId, username, sharesDefault, wantedL
 		},
 		start,
 		async sendByHand() {
-			if (!(await syncNow())) toast.info('Noch keine Verbindung, die Änderungen bleiben gespeichert');
+			if (!(await syncNow())) toast.info(t`Noch keine Verbindung, die Änderungen bleiben gespeichert`);
 		},
 
 		addText,
@@ -858,8 +858,8 @@ export function createShoppingSession({ userId, username, sharesDefault, wantedL
 		createList,
 		renameList,
 		patchList,
-		deleteList: (list: ShoppingList) => giveUpList(list, deleteShoppingList, 'Liste gelöscht', 'Fehler beim Löschen'),
-		leaveList: (list: ShoppingList) => giveUpList(list, leaveShoppingList, 'Liste verlassen', 'Fehler beim Verlassen'),
+		deleteList: (list: ShoppingList) => giveUpList(list, deleteShoppingList, t`Liste gelöscht`, t`Fehler beim Löschen`),
+		leaveList: (list: ShoppingList) => giveUpList(list, leaveShoppingList, t`Liste verlassen`, t`Fehler beim Verlassen`),
 
 		setTrip,
 		loadEvents,

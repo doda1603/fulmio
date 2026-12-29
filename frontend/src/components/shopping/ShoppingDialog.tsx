@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { Fragment, use, type ReactNode } from 'react';
 import { useReducedMotion } from '$lib/react/reducedMotion';
 import { StillWhenClosed } from '$lib/react/StillWhenClosed';
@@ -24,7 +25,7 @@ export function ShoppingDialog({ open, size = 'md', onClose, children }: Props) 
 
 	return (
 		<div className="sl-sheet-frame fixed inset-0 z-[60] flex items-end justify-center sm:items-center">
-			<button type="button" className="absolute inset-0 cursor-default bg-black/55 backdrop-blur-sm" aria-label="Schließen" tabIndex={-1} onClick={onClose} ref={backdrop} />
+			<button type="button" className="absolute inset-0 cursor-default bg-black/55 backdrop-blur-sm" aria-label={t`Schließen`} tabIndex={-1} onClick={onClose} ref={backdrop} />
 			<div
 				role="dialog"
 				aria-modal="true"
@@ -66,7 +67,7 @@ export function DialogContent({ title, description, footer, children }: ContentP
 					type="button"
 					className="-mb-1 -mr-3 -mt-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-(--sl-ink-3) transition hover:text-(--sl-ink) focus-visible:outline-2 focus-visible:outline-(--sl-focus)"
 					onClick={onClose}
-					aria-label="Schließen"
+					aria-label={t`Schließen`}
 				>
 					<Icon name="x" className="h-5 w-5" />
 				</button>

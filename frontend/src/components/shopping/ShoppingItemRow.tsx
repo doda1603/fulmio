@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useRef, useState, type MouseEvent, type PointerEvent, type RefCallback } from 'react';
 import type { ShoppingListItem } from '$lib/shoppingListService';
 import { Icon } from '../ui/Icon';
@@ -108,11 +109,11 @@ export function ShoppingItemRow({ item, isPending, isCompleting, isHighlighted, 
 						{x > 0 ? (
 							<>
 								<Icon name="check" className="h-5 w-5" />
-								Erledigt
+								{t`Erledigt`}
 							</>
 						) : (
 							<>
-								Löschen
+								{t`Löschen`}
 								<Icon name="trash" className="h-5 w-5" />
 							</>
 						)}
@@ -134,8 +135,8 @@ export function ShoppingItemRow({ item, isPending, isCompleting, isHighlighted, 
 					type="button"
 					className="flex min-w-0 flex-1 items-center self-stretch rounded-xl text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--sl-focus)"
 					onClick={() => onToggle(item)}
-					aria-label={`„${item.name}“${item.quantity ? ` (${item.quantity})` : ''} abhaken`}
-					title="Abhaken"
+					aria-label={item.quantity ? t`„${item.name}“ (${item.quantity}) abhaken` : t`„${item.name}“ abhaken`}
+					title={t`Abhaken`}
 				>
 					<span className="flex h-11 w-11 shrink-0 items-center justify-center">
 						<span className={`sl-check ${isCompleting ? 'sl-check-on' : ''}`}>
@@ -150,14 +151,14 @@ export function ShoppingItemRow({ item, isPending, isCompleting, isHighlighted, 
 							<span className="sl-tag whitespace-nowrap rounded-md px-1.5 py-0.5 text-sm font-semibold tabular-nums text-(--sl-ink-2) sm:text-xs">{item.quantity}</span>
 						)}
 						{isNew ? (
-							<span className="sl-volt rounded-md px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide">neu</span>
+							<span className="sl-volt rounded-md px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide">{t`neu`}</span>
 						) : (
-							item.unavailable_at && !isCompleting && <span className="text-xs text-(--sl-ink-3)">letztes Mal nicht da</span>
+							item.unavailable_at && !isCompleting && <span className="text-xs text-(--sl-ink-3)">{t`letztes Mal nicht da`}</span>
 						)}
 						{isPending && (
-							<span className="inline-flex items-center gap-1 text-[11px] font-medium text-(--sl-warn)" title="Noch nicht synchronisiert">
+							<span className="inline-flex items-center gap-1 text-[11px] font-medium text-(--sl-warn)" title={t`Noch nicht synchronisiert`}>
 								<span className="h-1.5 w-1.5 rounded-full bg-(--sl-warn)" />
-								ausstehend
+								{t`ausstehend`}
 							</span>
 						)}
 					</span>
@@ -166,8 +167,8 @@ export function ShoppingItemRow({ item, isPending, isCompleting, isHighlighted, 
 				{initials && (
 					<span
 						className="sl-avatar mx-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-bold"
-						title={`Hinzugefügt von ${creatorName}`}
-						aria-label={`Hinzugefügt von ${creatorName}`}
+						title={t`Hinzugefügt von ${creatorName ?? ''}`}
+						aria-label={t`Hinzugefügt von ${creatorName ?? ''}`}
 					>
 						{initials}
 					</span>
@@ -179,8 +180,8 @@ export function ShoppingItemRow({ item, isPending, isCompleting, isHighlighted, 
 						data-no-swipe
 						className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-(--sl-ink-3) transition hover:text-(--sl-ink) focus-visible:outline-2 focus-visible:outline-(--sl-focus)"
 						onClick={() => onMissing(item)}
-						title="Gab’s nicht"
-						aria-label={`„${item.name}“ gab es nicht`}
+						title={t`Gab’s nicht`}
+						aria-label={t`„${item.name}“ gab es nicht`}
 					>
 						<Icon name="prohibit" className="h-5 w-5" />
 					</button>
@@ -190,8 +191,8 @@ export function ShoppingItemRow({ item, isPending, isCompleting, isHighlighted, 
 					data-no-swipe
 					className="flex h-11 w-10 shrink-0 items-center justify-center rounded-full text-(--sl-ink-4) transition hover:text-(--sl-ink) focus-visible:outline-2 focus-visible:outline-(--sl-focus)"
 					onClick={() => onEdit(item)}
-					title="Bearbeiten"
-					aria-label={`„${item.name}“ bearbeiten`}
+					title={t`Bearbeiten`}
+					aria-label={t`„${item.name}“ bearbeiten`}
 					aria-haspopup="dialog"
 				>
 					<Icon name="pencil-simple" className="h-[18px] w-[18px]" />
@@ -201,8 +202,8 @@ export function ShoppingItemRow({ item, isPending, isCompleting, isHighlighted, 
 						type="button"
 						data-sort-handle
 						className="flex h-11 w-9 shrink-0 cursor-grab touch-none items-center justify-center rounded-full text-(--sl-ink-4) transition hover:text-(--sl-ink) focus-visible:outline-2 focus-visible:outline-(--sl-focus) active:cursor-grabbing"
-						aria-label={`„${item.name}“ verschieben (Pfeiltasten)`}
-						title="Ziehen zum Sortieren"
+						aria-label={t`„${item.name}“ verschieben (Pfeiltasten)`}
+						title={t`Ziehen zum Sortieren`}
 					>
 						<Icon name="dots-six-vertical" className="h-5 w-5" />
 					</button>

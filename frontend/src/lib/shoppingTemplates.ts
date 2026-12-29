@@ -1,4 +1,6 @@
 /** Templates for the shopping list: "Lasagne" puts everything for it on the list at once. */
+import { t } from '@lingui/core/macro';
+import { decimalMark } from './i18n/format';
 import type { ShoppingListItem } from './shoppingListService';
 import { normalizeForSearch, parseItemInput, splitItemInput } from './shoppingInput';
 
@@ -20,45 +22,45 @@ export const MAX_TEMPLATE_ITEMS = 80;
 /** To start from while a list has no templates. Nothing of it is saved until the user does. */
 export const TEMPLATE_EXAMPLES: Omit<ShoppingTemplate, 'id'>[] = [
 	{
-		name: 'Lasagne',
+		name: t`Lasagne`,
 		items: [
-			{ name: 'Hackfleisch', quantity: '500g' },
-			{ name: 'Lasagneplatten', quantity: '1 Packung' },
-			{ name: 'Passierte Tomaten', quantity: '500g' },
-			{ name: 'Tomatenmark' },
-			{ name: 'Zwiebeln', quantity: '2' },
-			{ name: 'Möhren', quantity: '2' },
-			{ name: 'Milch', quantity: '500ml' },
-			{ name: 'Butter' },
-			{ name: 'Mehl' },
-			{ name: 'Geriebener Käse', quantity: '200g' }
+			{ name: t`Hackfleisch`, quantity: '500g' },
+			{ name: t`Lasagneplatten`, quantity: t`1 Packung` },
+			{ name: t`Passierte Tomaten`, quantity: '500g' },
+			{ name: t`Tomatenmark` },
+			{ name: t`Zwiebeln`, quantity: '2' },
+			{ name: t`Möhren`, quantity: '2' },
+			{ name: t`Milch`, quantity: '500ml' },
+			{ name: t`Butter` },
+			{ name: t`Mehl` },
+			{ name: t`Geriebener Käse`, quantity: '200g' }
 		]
 	},
 	{
-		name: 'Grillen',
+		name: t`Grillen`,
 		items: [
-			{ name: 'Bratwürste', quantity: '8' },
-			{ name: 'Grillkäse', quantity: '2' },
-			{ name: 'Maiskolben', quantity: '4' },
-			{ name: 'Baguette', quantity: '2' },
-			{ name: 'Kräuterbutter' },
-			{ name: 'Kartoffelsalat' },
-			{ name: 'Ketchup' },
-			{ name: 'Senf' },
-			{ name: 'Grillkohle' }
+			{ name: t`Bratwürste`, quantity: '8' },
+			{ name: t`Grillkäse`, quantity: '2' },
+			{ name: t`Maiskolben`, quantity: '4' },
+			{ name: t`Baguette`, quantity: '2' },
+			{ name: t`Kräuterbutter` },
+			{ name: t`Kartoffelsalat` },
+			{ name: t`Ketchup` },
+			{ name: t`Senf` },
+			{ name: t`Grillkohle` }
 		]
 	},
 	{
-		name: 'Frühstück',
+		name: t`Frühstück`,
 		items: [
-			{ name: 'Brötchen', quantity: '8' },
-			{ name: 'Eier', quantity: '6' },
-			{ name: 'Butter' },
-			{ name: 'Käse' },
-			{ name: 'Aufschnitt' },
-			{ name: 'Marmelade' },
-			{ name: 'Orangensaft' },
-			{ name: 'Kaffee' }
+			{ name: t`Brötchen`, quantity: '8' },
+			{ name: t`Eier`, quantity: '6' },
+			{ name: t`Butter` },
+			{ name: t`Käse` },
+			{ name: t`Aufschnitt` },
+			{ name: t`Marmelade` },
+			{ name: t`Orangensaft` },
+			{ name: t`Kaffee` }
 		]
 	}
 ];
@@ -73,7 +75,7 @@ export function addQuantities(a: string, b: string): string {
 	if (x && y && x[2].toLocaleLowerCase('de-DE') === y[2].toLocaleLowerCase('de-DE')) {
 		const sum = Math.round((Number(x[1].replace(',', '.')) + Number(y[1].replace(',', '.'))) * 1000) / 1000;
 		const gap = /\d\s+\p{L}/u.test(a) ? ' ' : '';
-		return `${String(sum).replace('.', ',')}${gap}${x[2]}`;
+		return `${String(sum).replace('.', decimalMark)}${gap}${x[2]}`;
 	}
 	return `${a.trim()} + ${b.trim()}`;
 }

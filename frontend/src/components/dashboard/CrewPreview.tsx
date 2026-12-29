@@ -137,7 +137,7 @@ function Chat({ chat, myName }: { chat: DigestChat; myName: string }) {
 						<Icon name="bell-slash" className="h-3.5 w-3.5" label={t`Stumm`} />
 					) : (
 						fresh && (
-							<span className={css.count} aria-label={mentions > 0 ? t`${unread} ungelesen, du wirst erwähnt` : `${unread} ungelesen`}>
+							<span className={css.count} aria-label={mentions > 0 ? t`${unread} ungelesen, du wirst erwähnt` : t`${unread} ungelesen`}>
 								{mentions > 0 && '@ '}
 								{unread > 99 ? '99+' : unread}
 							</span>

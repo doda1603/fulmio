@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { locale } from '$lib/i18n/language';
 import { useState, type RefCallback } from 'react';
 import type { ShoppingListItem } from '$lib/shoppingListService';
 import { matchScore } from '$lib/shoppingInput';
@@ -25,14 +27,14 @@ const PAGE_SIZE = 25;
 const slideOpen = slide(200);
 const slideRow = slide(180);
 
-const relativeFormatter = new Intl.RelativeTimeFormat('de-DE', { numeric: 'auto', style: 'short' });
-const dateFormatter = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit' });
+const relativeFormatter = new Intl.RelativeTimeFormat(locale, { numeric: 'auto', style: 'short' });
+const dateFormatter = new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit', year: '2-digit' });
 
 function formatRelativeTime(value: string): string {
 	const at = Date.parse(value);
 	if (Number.isNaN(at)) return '';
 	const minutes = Math.round((at - Date.now()) / 60_000);
-	if (Math.abs(minutes) < 1) return 'gerade eben';
+	if (Math.abs(minutes) < 1) return t`gerade eben`;
 	if (Math.abs(minutes) < 60) return relativeFormatter.format(minutes, 'minute');
 	const hours = Math.round(minutes / 60);
 	if (Math.abs(hours) < 24) return relativeFormatter.format(hours, 'hour');
@@ -67,7 +69,7 @@ export function ShoppingPurchasedList({ items, pendingIds, onReactivate, onDelet
 					<Icon name="clock-counter-clockwise" className="h-[18px] w-[18px]" />
 				</span>
 				<span className="flex-1 text-[15px] font-semibold text-(--sl-ink)">
-					Früher gekauft <span className="font-normal tabular-nums text-(--sl-ink-3)">{items.length}</span>
+					{t`Früher gekauft`}{' '}<span className="font-normal tabular-nums text-(--sl-ink-3)">{items.length}</span>
 				</span>
 				<Icon name="caret-down" className={`h-4 w-4 text-(--sl-ink-3) transition-transform ${open ? 'rotate-180' : ''}`} />
 			</button>
@@ -79,8 +81,8 @@ export function ShoppingPurchasedList({ items, pendingIds, onReactivate, onDelet
 							<div className="px-3 pb-3">
 								<input
 									type="search"
-									placeholder="Früher Gekauftes durchsuchen"
-									aria-label="Früher Gekauftes durchsuchen"
+									placeholder={t`Früher Gekauftes durchsuchen`}
+									aria-label={t`Früher Gekauftes durchsuchen`}
 									enterKeyHint="search"
 									className={input}
 									value={filter}
@@ -95,23 +97,23 @@ export function ShoppingPurchasedList({ items, pendingIds, onReactivate, onDelet
 							<Entries items={visible} keyOf={(item) => item.id} transition={slideRow}>
 								{(item, ref) => <PurchasedRow item={item} isPending={pendingIds.has(item.id)} onReactivate={onReactivate} onDelete={onDelete} ref={ref} />}
 							</Entries>
-							{visible.length === 0 && <li className="px-5 py-6 text-center text-sm text-(--sl-ink-3)">Nichts gefunden.</li>}
+							{visible.length === 0 && <li className="px-5 py-6 text-center text-sm text-(--sl-ink-3)">{t`Nichts gefunden.`}</li>}
 						</ul>
 						{matching.length > shown && (
 							<div className="border-t border-(--sl-line) p-3 text-center">
 								<button type="button" className={btnGlass} onClick={() => setShown(shown + PAGE_SIZE)}>
-									Weitere anzeigen <span className="tabular-nums text-(--sl-ink-3)">{matching.length - shown}</span>
+									{t`Weitere anzeigen`}{' '}<span className="tabular-nums text-(--sl-ink-3)">{matching.length - shown}</span>
 								</button>
 							</div>
 						)}
 						<div className="flex items-center justify-between gap-3 border-t border-(--sl-line) py-2 pl-4 pr-2 text-xs leading-snug text-(--sl-ink-3)">
-							<span>Antippen setzt es wieder auf die Liste. Beim Tippen erscheint es als Vorschlag.</span>
+							<span>{t`Antippen setzt es wieder auf die Liste. Beim Tippen erscheint es als Vorschlag.`}</span>
 							<button
 								type="button"
 								className="inline-flex h-10 shrink-0 items-center rounded-full px-3 font-medium text-(--sl-down) focus-visible:outline-2 focus-visible:outline-(--sl-focus)"
 								onClick={onClearAll}
 							>
-								Alle löschen
+								{t`Alle löschen`}
 							</button>
 						</div>
 					</StillWhenClosed>
@@ -134,8 +136,8 @@ function PurchasedRow({ item, isPending, onReactivate, onDelete, ref }: RowProps
 				type="button"
 				className="flex min-w-0 flex-1 items-center self-stretch rounded-xl text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--sl-focus)"
 				onClick={() => onReactivate(item)}
-				aria-label={`„${item.name}“ wieder auf die Liste setzen`}
-				title="Wieder auf die Liste"
+				aria-label={t`„${item.name}“ wieder auf die Liste setzen`}
+				title={t`Wieder auf die Liste`}
 			>
 				<span className="flex h-11 w-11 shrink-0 items-center justify-center text-(--sl-ink-3)">
 					<Icon name="plus" className="h-[18px] w-[18px]" />
@@ -146,7 +148,7 @@ function PurchasedRow({ item, isPending, onReactivate, onDelete, ref }: RowProps
 					{isPending && (
 						<span className="inline-flex items-center gap-1 text-[11px] font-medium text-(--sl-warn)">
 							<span className="h-1.5 w-1.5 rounded-full bg-(--sl-warn)" />
-							ausstehend
+							{t`ausstehend`}
 						</span>
 					)}
 				</span>
@@ -156,8 +158,8 @@ function PurchasedRow({ item, isPending, onReactivate, onDelete, ref }: RowProps
 				type="button"
 				className="flex h-11 w-10 shrink-0 items-center justify-center rounded-full text-(--sl-ink-4) transition hover:text-(--sl-down) focus-visible:outline-2 focus-visible:outline-(--sl-focus)"
 				onClick={() => onDelete(item)}
-				title="Endgültig löschen"
-				aria-label={`„${item.name}“ endgültig löschen`}
+				title={t`Endgültig löschen`}
+				aria-label={t`„${item.name}“ endgültig löschen`}
 			>
 				<Icon name="trash" className="h-[18px] w-[18px]" />
 			</button>

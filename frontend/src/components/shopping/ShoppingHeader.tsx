@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useState } from 'react';
 import type { IconName } from '$lib/icons/glyphs';
 import { Icon } from '../ui/Icon';
@@ -28,9 +29,9 @@ export function ShoppingHeader({ title, menu, onSwitchList }: Props) {
 				className="group min-w-0 flex-1 rounded-2xl text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--sl-focus)"
 				onClick={onSwitchList}
 				aria-haspopup="dialog"
-				aria-label={`Liste wechseln, aktuell ${title}`}
+				aria-label={t`Liste wechseln, aktuell ${title}`}
 			>
-				<p className={`${kicker} m-0`}>Einkaufsliste</p>
+				<p className={`${kicker} m-0`}>{t`Einkaufsliste`}</p>
 				<h1 className="sl-display m-0 mt-1 flex items-center gap-2 text-[30px] leading-none text-(--sl-ink) sm:text-[42px]">
 					<span className="truncate pb-1">{title}</span>
 					<Icon name="caret-down" className="h-5 w-5 shrink-0 text-(--sl-ink-3) transition group-hover:translate-y-0.5" />
@@ -38,12 +39,12 @@ export function ShoppingHeader({ title, menu, onSwitchList }: Props) {
 			</button>
 
 			<div className="relative shrink-0">
-				<button type="button" className={btnRound} onClick={() => setOpen(!open)} aria-haspopup="menu" aria-expanded={open} aria-label="Weitere Aktionen">
+				<button type="button" className={btnRound} onClick={() => setOpen(!open)} aria-haspopup="menu" aria-expanded={open} aria-label={t`Weitere Aktionen`}>
 					<Icon name="dots-three-vertical" className="h-5 w-5" />
 				</button>
 				{open && (
 					<>
-						<button type="button" className="fixed inset-0 z-30 cursor-default" aria-label="Menü schließen" tabIndex={-1} onClick={() => setOpen(false)} />
+						<button type="button" className="fixed inset-0 z-30 cursor-default" aria-label={t`Menü schließen`} tabIndex={-1} onClick={() => setOpen(false)} />
 						<div className="sl-menu absolute right-0 top-full z-40 mt-2 w-60 overflow-hidden rounded-2xl py-1.5" role="menu">
 							{menu
 								.filter((group) => group.length > 0)

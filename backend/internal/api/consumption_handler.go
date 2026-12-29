@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -71,7 +72,7 @@ func (h *ConsumptionHandler) CreateLocation(c *gin.Context) {
 
 	loc, err := h.repo.CreateLocation(u.ID, &req)
 	if errors.Is(err, repository.ErrConsumptionFull) {
-		c.JSON(http.StatusBadRequest, gin.H{"error": fmt.Sprintf("Mehr als %d Standorte lassen sich nicht speichern.", models.MaxConsumptionLocations)})
+		refuseOver(c, "too_many_locations", models.MaxConsumptionLocations, fmt.Sprintf("Mehr als %d Standorte lassen sich nicht speichern.", models.MaxConsumptionLocations))
 		return
 	}
 	if err != nil {
@@ -102,7 +103,7 @@ func (h *ConsumptionHandler) UpdateLocation(c *gin.Context) {
 		return
 	}
 	if loc == nil {
-		c.JSON(http.StatusNotFound, gin.H{"error": "Standort nicht gefunden"})
+		refuse(c, http.StatusNotFound, "location_gone", "Standort nicht gefunden")
 		return
 	}
 
@@ -144,7 +145,7 @@ func (h *ConsumptionHandler) GetLocationSummary(c *gin.Context) {
 		return
 	}
 	if summary == nil {
-		c.JSON(http.StatusNotFound, gin.H{"error": "Standort nicht gefunden"})
+		refuse(c, http.StatusNotFound, "location_gone", "Standort nicht gefunden")
 		return
 	}
 
@@ -193,7 +194,7 @@ func periodParams(c *gin.Context) (start, end string, ok bool) {
 	from, err1 := time.Parse("2006-01-02", start)
 	to, err2 := time.Parse("2006-01-02", end)
 	if err1 == nil && err2 == nil && to.After(from.AddDate(consumptionMaxYears, 0, 0)) {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Der Zeitraum ist zu lang"})
+		refuse(c, http.StatusBadRequest, "range_too_long", "Der Zeitraum ist zu lang")
 		return "", "", false
 	}
 	return start, end, true
@@ -243,7 +244,7 @@ func (h *ConsumptionHandler) GetLocationOverview(c *gin.Context) {
 
 	location, err := h.repo.GetLocationByID(u.ID, c.Param("id"))
 	if err != nil || location == nil {
-		c.JSON(http.StatusNotFound, gin.H{"error": "Standort nicht gefunden"})
+		refuse(c, http.StatusNotFound, "location_gone", "Standort nicht gefunden")
 		return
 	}
 
@@ -266,7 +267,7 @@ func (h *ConsumptionHandler) ExportLocationCSV(c *gin.Context) {
 
 	location, err := h.repo.GetLocationByID(u.ID, c.Param("id"))
 	if err != nil || location == nil {
-		c.JSON(http.StatusNotFound, gin.H{"error": "Standort nicht gefunden"})
+		refuse(c, http.StatusNotFound, "location_gone", "Standort nicht gefunden")
 		return
 	}
 
@@ -276,6 +277,7 @@ func (h *ConsumptionHandler) ExportLocationCSV(c *gin.Context) {
 		return
 	}
 
+	format := csvFormatFor(u)
 	var rows [][]string
 	for _, m := range meters {
 		if m.LocationID != location.ID {
@@ -286,12 +288,11 @@ func (h *ConsumptionHandler) ExportLocationCSV(c *gin.Context) {
 			continue
 		}
 		for _, rd := range readings {
-			rows = append(rows, append([]string{m.Name, string(m.MeterType)}, readingCSVRow(rd)...))
+			rows = append(rows, append([]string{m.Name, string(m.MeterType)}, format.row(rd)...))
 		}
 	}
 
-	filename := csvFilename(location.Name)
-	writeCSV(c, filename, append([]string{"Zähler", "Art"}, readingCSVHeader...), rows)
+	format.write(c, format.filename(location.Name), append(slices.Clone(format.meter), format.reading...), rows)
 }
 
 // ============================================================================
@@ -336,13 +337,13 @@ func (h *ConsumptionHandler) CreateMeter(c *gin.Context) {
 	// Verify the location belongs to this user
 	loc, err := h.repo.GetLocationByID(u.ID, req.LocationID)
 	if err != nil || loc == nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Standort nicht gefunden"})
+		refuse(c, http.StatusBadRequest, "location_gone", "Standort nicht gefunden")
 		return
 	}
 
 	meter, err := h.repo.CreateMeter(u.ID, &req)
 	if errors.Is(err, repository.ErrConsumptionFull) {
-		c.JSON(http.StatusBadRequest, gin.H{"error": fmt.Sprintf("Mehr als %d Zähler lassen sich nicht speichern.", models.MaxConsumptionMeters)})
+		refuseOver(c, "too_many_meters", models.MaxConsumptionMeters, fmt.Sprintf("Mehr als %d Zähler lassen sich nicht speichern.", models.MaxConsumptionMeters))
 		return
 	}
 	if err != nil {
@@ -370,7 +371,7 @@ func (h *ConsumptionHandler) UpdateMeter(c *gin.Context) {
 	// Moving it is only possible to a location of one's own
 	loc, err := h.repo.GetLocationByID(u.ID, req.LocationID)
 	if err != nil || loc == nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Standort nicht gefunden"})
+		refuse(c, http.StatusBadRequest, "location_gone", "Standort nicht gefunden")
 		return
 	}
 
@@ -380,7 +381,7 @@ func (h *ConsumptionHandler) UpdateMeter(c *gin.Context) {
 		return
 	}
 	if meter == nil {
-		c.JSON(http.StatusNotFound, gin.H{"error": "Zähler nicht gefunden"})
+		refuse(c, http.StatusNotFound, "meter_gone", "Zähler nicht gefunden")
 		return
 	}
 
@@ -459,7 +460,7 @@ func (h *ConsumptionHandler) GetMeterBreakdown(c *gin.Context) {
 		return
 	}
 	if buckets == nil {
-		c.JSON(http.StatusNotFound, gin.H{"error": "Zähler nicht gefunden"})
+		refuse(c, http.StatusNotFound, "meter_gone", "Zähler nicht gefunden")
 		return
 	}
 
@@ -476,7 +477,7 @@ func (h *ConsumptionHandler) ExportMeterCSV(c *gin.Context) {
 
 	meter, err := h.repo.GetMeterByID(u.ID, c.Param("id"))
 	if err != nil || meter == nil {
-		c.JSON(http.StatusNotFound, gin.H{"error": "Zähler nicht gefunden"})
+		refuse(c, http.StatusNotFound, "meter_gone", "Zähler nicht gefunden")
 		return
 	}
 
@@ -486,12 +487,13 @@ func (h *ConsumptionHandler) ExportMeterCSV(c *gin.Context) {
 		return
 	}
 
+	format := csvFormatFor(u)
 	var rows [][]string
 	for _, rd := range readings {
-		rows = append(rows, readingCSVRow(rd))
+		rows = append(rows, format.row(rd))
 	}
 
-	writeCSV(c, csvFilename(meter.Name), readingCSVHeader, rows)
+	format.write(c, format.filename(meter.Name), format.reading, rows)
 }
 
 // GetSolarAnalysis GET /api/consumption/meters/:id/solar?start=...&end=...&granularity=month|week
@@ -513,7 +515,7 @@ func (h *ConsumptionHandler) GetSolarAnalysis(c *gin.Context) {
 		return
 	}
 	if analysis == nil {
-		c.JSON(http.StatusNotFound, gin.H{"error": "Zähler nicht gefunden"})
+		refuse(c, http.StatusNotFound, "meter_gone", "Zähler nicht gefunden")
 		return
 	}
 
@@ -555,7 +557,7 @@ func (h *ConsumptionHandler) CreatePricePeriod(c *gin.Context) {
 	meterID := c.Param("id")
 	meter, err := h.repo.GetMeterByID(u.ID, meterID)
 	if err != nil || meter == nil {
-		c.JSON(http.StatusNotFound, gin.H{"error": "Zähler nicht gefunden"})
+		refuse(c, http.StatusNotFound, "meter_gone", "Zähler nicht gefunden")
 		return
 	}
 
@@ -567,7 +569,7 @@ func (h *ConsumptionHandler) CreatePricePeriod(c *gin.Context) {
 
 	period, err := h.repo.CreatePricePeriod(u.ID, meterID, &req)
 	if errors.Is(err, repository.ErrConsumptionFull) {
-		c.JSON(http.StatusBadRequest, gin.H{"error": fmt.Sprintf("Mehr als %d Preise je Zähler lassen sich nicht speichern.", models.MaxConsumptionPrices)})
+		refuseOver(c, "too_many_prices", models.MaxConsumptionPrices, fmt.Sprintf("Mehr als %d Preise je Zähler lassen sich nicht speichern.", models.MaxConsumptionPrices))
 		return
 	}
 	if err != nil {
@@ -629,7 +631,7 @@ func (h *ConsumptionHandler) CreateReading(c *gin.Context) {
 	meterID := c.Param("id")
 	meter, err := h.repo.GetMeterByID(u.ID, meterID)
 	if err != nil || meter == nil {
-		c.JSON(http.StatusNotFound, gin.H{"error": "Zähler nicht gefunden"})
+		refuse(c, http.StatusNotFound, "meter_gone", "Zähler nicht gefunden")
 		return
 	}
 
@@ -641,7 +643,7 @@ func (h *ConsumptionHandler) CreateReading(c *gin.Context) {
 
 	reading, err := h.repo.CreateReading(u.ID, meterID, &req)
 	if errors.Is(err, repository.ErrConsumptionFull) {
-		c.JSON(http.StatusBadRequest, gin.H{"error": fmt.Sprintf("Mehr als %d Ablesungen lassen sich nicht speichern.", models.MaxConsumptionReadings)})
+		refuseOver(c, "too_many_readings", models.MaxConsumptionReadings, fmt.Sprintf("Mehr als %d Ablesungen lassen sich nicht speichern.", models.MaxConsumptionReadings))
 		return
 	}
 	if err != nil {
@@ -716,47 +718,60 @@ func (h *ConsumptionHandler) GetDashboard(c *gin.Context) {
 // CSV export helpers
 // ============================================================================
 
-// formatCSVNumber uses a comma decimal separator to match the German
-// locale writeCSV already targets with its semicolon delimiter and BOM.
-func formatCSVNumber(v float64) string {
-	return strings.Replace(strconv.FormatFloat(v, 'f', -1, 64), ".", ",", 1)
+// csvFormat is how Excel in a language opens a CSV without a manual import
+// dialog: a German one expects semicolons, because the comma is its decimal sign.
+type csvFormat struct {
+	comma   rune
+	decimal string
+	reading []string
+	meter   []string
+	suffix  string
 }
 
-var readingCSVHeader = []string{"Datum", "Zählerstand", "Einspeisung", "PV-Erzeugung", "Notiz"}
+var csvFormats = map[string]csvFormat{
+	"de": {';', ",", []string{"Datum", "Zählerstand", "Einspeisung", "PV-Erzeugung", "Notiz"}, []string{"Zähler", "Art"}, "verbrauch"},
+	"en": {',', ".", []string{"Date", "Reading", "Feed-in", "Solar generation", "Note"}, []string{"Meter", "Type"}, "readings"},
+}
 
-func readingCSVRow(rd models.ConsumptionReading) []string {
+func csvFormatFor(user *models.User) csvFormat {
+	return csvFormats[models.LanguageOr(user.Language)]
+}
+
+func (f csvFormat) number(v float64) string {
+	return strings.Replace(strconv.FormatFloat(v, 'f', -1, 64), ".", f.decimal, 1)
+}
+
+func (f csvFormat) row(rd models.ConsumptionReading) []string {
 	optional := func(v *float64) string {
 		if v == nil {
 			return ""
 		}
-		return formatCSVNumber(*v)
+		return f.number(*v)
 	}
 	note := ""
 	if rd.Note != nil {
 		note = *rd.Note
 	}
-	return []string{rd.ReadingDate, formatCSVNumber(rd.Value), optional(rd.FeedInValue), optional(rd.ProductionValue), note}
+	return []string{rd.ReadingDate, f.number(rd.Value), optional(rd.FeedInValue), optional(rd.ProductionValue), note}
 }
 
-func csvFilename(name string) string {
+func (f csvFormat) filename(name string) string {
 	safe := strings.Map(func(r rune) rune {
 		if r == '/' || r == '\\' || r == '"' {
 			return '_'
 		}
 		return r
 	}, name)
-	return fmt.Sprintf("%s-verbrauch.csv", safe)
+	return fmt.Sprintf("%s-%s.csv", safe, f.suffix)
 }
 
-// writeCSV streams rows as a semicolon-delimited, UTF-8-BOM-prefixed CSV —
-// the combination Excel in a German locale opens correctly without a manual
-// import dialog (comma is the decimal separator there, not a delimiter).
-func writeCSV(c *gin.Context, filename string, header []string, rows [][]string) {
+// write streams rows as a CSV with a UTF-8 BOM, without it Excel breaks umlauts.
+func (f csvFormat) write(c *gin.Context, filename string, header []string, rows [][]string) {
 	c.Header("Content-Type", "text/csv; charset=utf-8")
 	c.Header("Content-Disposition", fmt.Sprintf(`attachment; filename="%s"`, filename))
 	c.Writer.Write([]byte{0xEF, 0xBB, 0xBF})
 	w := csv.NewWriter(c.Writer)
-	w.Comma = ';'
+	w.Comma = f.comma
 	_ = w.Write(header)
 	for _, row := range rows {
 		_ = w.Write(row)

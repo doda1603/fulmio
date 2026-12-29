@@ -1,4 +1,6 @@
 import { createBrowserRouter, matchRoutes, type RouteObject } from 'react-router';
+import type { Area } from '$lib/i18n/areas';
+import { loadTexts } from '$lib/i18n/loadTexts';
 import { setPreload } from '$lib/router/preload';
 import { NotFound } from './routes/NotFound';
 import { Root } from './routes/Root';
@@ -12,6 +14,14 @@ const admin = (page: 'overview' | 'users' | 'invites' | 'finanzplan' | 'status')
 	return { element: <AdminRoute page={page} /> };
 };
 
+/** Page of a module that has files of its own for its texts */
+const inArea =
+	(area: Area, load: LoadPage): LoadPage =>
+	async () => {
+		await loadTexts(area);
+		return load();
+	};
+
 const PAGES: Record<string, LoadPage> = {
 	'/': () => import('./routes/home'),
 	'/weather': () => import('./routes/weather'),
@@ -22,9 +32,9 @@ const PAGES: Record<string, LoadPage> = {
 	'/crew/einladung/:code': () => import('./routes/crew'),
 	// OpenRouter leads back here, see RETURN_PATH in lib/crew/serverAi.ts
 	'/crew/openrouter': () => import('./routes/crew'),
-	'/verbrauch': () => import('./routes/verbrauch'),
-	'/shopping-list': () => import('./routes/shopping-list'),
-	'/shopping-list/join/:code': () => import('./routes/shopping-list-join'),
+	'/verbrauch': inArea('consumption', () => import('./routes/verbrauch')),
+	'/shopping-list': inArea('shopping', () => import('./routes/shopping-list')),
+	'/shopping-list/join/:code': inArea('shopping', () => import('./routes/shopping-list-join')),
 	'/modules': () => import('./routes/modules'),
 	'/einstellungen': () => import('./routes/settings'),
 	'/benachrichtigungen': () => import('./routes/notifications'),

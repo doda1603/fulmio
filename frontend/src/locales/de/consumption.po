@@ -1,0 +1,1557 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-29 14:59+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: de\n"
+
+#: src/components/consumption/Sparkline.tsx
+msgid "(bisher)"
+msgstr "(bisher)"
+
+#. placeholder {0}: fields.unit || t`Einheit`
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "(optional, {0}/Jahr)"
+msgstr "(optional, {0}/Jahr)"
+
+#: src/components/consumption/ReadingSheet.tsx
+msgid "(optional)"
+msgstr "(optional)"
+
+#. placeholder {0}: filled.length
+#: src/components/consumption/ReadingSheet.tsx
+msgid "{0, plural, one {# Ablesung gespeichert} other {# Ablesungen gespeichert}}"
+msgstr "{0, plural, one {# Ablesung gespeichert} other {# Ablesungen gespeichert}}"
+
+#. placeholder {0}: surplus.length
+#: src/lib/solarInsights.ts
+msgid "{0, plural, one {# Monat mit Überschuss} other {# Monate mit Überschuss}}"
+msgstr "{0, plural, one {# Monat mit Überschuss} other {# Monate mit Überschuss}}"
+
+#. placeholder {0}: (loc.meters ?? []).filter((m) => !m.archived).length
+#. placeholder {0}: meters.length
+#: src/components/consumption/ConsumptionPage.tsx
+msgid "{0, plural, one {# Zähler} other {# Zähler}}"
+msgstr "{0, plural, one {# Zähler} other {# Zähler}}"
+
+#. placeholder {0}: relativeDay(meter.latest_date)
+#: src/components/consumption/MeterCard.tsx
+msgid "{0} abgelesen"
+msgstr "{0} abgelesen"
+
+#. placeholder {0}: meter.name
+#. placeholder {0}: meters[0].name
+#: src/components/consumption/MeterCard.tsx
+#: src/components/consumption/ReadingSheet.tsx
+msgid "{0} ablesen"
+msgstr "{0} ablesen"
+
+#. placeholder {0}: created.name
+#. placeholder {0}: saved.name
+#: src/components/consumption/LocationSheet.tsx
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "{0} angelegt"
+msgstr "{0} angelegt"
+
+#. placeholder {0}: updated.name
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "{0} archiviert"
+msgstr "{0} archiviert"
+
+#. placeholder {0}: year - 1
+#: src/components/consumption/SolarPanel.tsx
+msgid "{0} gesamt"
+msgstr "{0} gesamt"
+
+#. placeholder {0}: fmtNum(b.feed_in, 0)
+#: src/components/consumption/SolarBalanceChart.tsx
+msgid "{0} kWh eingespeist"
+msgstr "{0} kWh eingespeist"
+
+#. placeholder {0}: fmtNum(b.grid_import, 0)
+#: src/components/consumption/SolarBalanceChart.tsx
+msgid "{0} kWh Netzbezug"
+msgstr "{0} kWh Netzbezug"
+
+#. placeholder {0}: fmtNum(day.irradiation)
+#: src/components/consumption/SunForecast.tsx
+msgid "{0} kWh/m² Sonne"
+msgstr "{0} kWh/m² Sonne"
+
+#. placeholder {0}: fmtCent(tariff)
+#: src/components/consumption/SolarPanel.tsx
+msgid "{0} pro kWh"
+msgstr "{0} pro kWh"
+
+#. placeholder {0}: METER_TYPE_LABELS[meterType]
+#: src/components/consumption/LocationTypeDetail.tsx
+msgid "{0} pro Monat"
+msgstr "{0} pro Monat"
+
+#. placeholder {0}: METER_TYPE_LABELS[meterType]
+#: src/components/consumption/LocationTypeDetail.tsx
+msgid "{0} pro Woche"
+msgstr "{0} pro Woche"
+
+#. placeholder {0}: filled.length
+#: src/components/consumption/ReadingSheet.tsx
+msgid "{0} speichern"
+msgstr "{0} speichern"
+
+#. placeholder {0}: fmtNum(a.self_consumption, 0)
+#. placeholder {1}: fmtNum(a.production_total, 0)
+#: src/components/consumption/SolarPanel.tsx
+msgid "{0} von {1} kWh"
+msgstr "{0} von {1} kWh"
+
+#. placeholder {0}: best.hour - 1
+#. placeholder {0}: h.hour - 1
+#. placeholder {0}: window.from
+#. placeholder {1}: best.hour
+#. placeholder {1}: h.hour
+#. placeholder {1}: window.to
+#: src/components/consumption/SunForecast.tsx
+msgid "{0}–{1} Uhr"
+msgstr "{0}–{1} Uhr"
+
+#. placeholder {0}: change >= 0 ? '+' : '−'
+#. placeholder {0}: more ? '+' : '−'
+#. placeholder {1}: fmtPct(Math.abs(change))
+#: src/components/consumption/SolarPanel.tsx
+#: src/lib/solarInsights.ts
+msgid "{0}{1} ggü. Vorjahr"
+msgstr "{0}{1} ggü. Vorjahr"
+
+#. placeholder {0}: fmtEuro(current.base_fee_month, 2)
+#. placeholder {0}: fmtEuro(p.base_fee_month, 2)
+#: src/components/consumption/PriceHistory.tsx
+msgid "{0}/Monat"
+msgstr "{0}/Monat"
+
+#: src/components/consumption/ReadingList.tsx
+msgid "{days, plural, one {in # Tag} other {in # Tagen}}"
+msgstr "{days, plural, one {in # Tag} other {in # Tagen}}"
+
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "{fieldName}: bitte eine gültige Zahl eingeben"
+msgstr "{fieldName}: bitte eine gültige Zahl eingeben"
+
+#: src/components/consumption/SunForecast.tsx
+msgid "{hour} Uhr"
+msgstr "{hour} Uhr"
+
+#. placeholder {0}: fmtNum(delta / (rate * days), 0)
+#: src/components/consumption/ReadingSheet.tsx
+msgid "{message} – gut {0}× so viel wie üblich"
+msgstr "{message} – gut {0}× so viel wie üblich"
+
+#: src/components/consumption/LocationTypeDetail.tsx
+msgid "{meterCount, plural, one {# Zähler} other {# Zähler}}"
+msgstr "{meterCount, plural, one {# Zähler} other {# Zähler}}"
+
+#: src/components/consumption/SunForecast.tsx
+msgid "{span}: brauchbare Sonne – gut für Waschmaschine oder Spülmaschine."
+msgstr "{span}: brauchbare Sonne – gut für Waschmaschine oder Spülmaschine."
+
+#. placeholder {0}: fmtNum(kw)
+#: src/components/consumption/SunForecast.tsx
+msgid "{span}: rund {0} kW – genug für Waschmaschine, Trockner, Spülmaschine oder E-Auto gleichzeitig."
+msgstr "{span}: rund {0} kW – genug für Waschmaschine, Trockner, Spülmaschine oder E-Auto gleichzeitig."
+
+#. placeholder {0}: fmtNum(kw)
+#: src/components/consumption/SunForecast.tsx
+msgid "{span}: rund {0} kW – ideal für ein großes Gerät nach dem anderen."
+msgstr "{span}: rund {0} kW – ideal für ein großes Gerät nach dem anderen."
+
+#. placeholder {0}: fmtNum(kw)
+#: src/components/consumption/SunForecast.tsx
+msgid "{span}: rund {0} kW – reicht für die Grundlast und ein kleineres Gerät."
+msgstr "{span}: rund {0} kW – reicht für die Grundlast und ein kleineres Gerät."
+
+#: src/components/consumption/SunForecast.tsx
+msgid "{span}: starke Sonne – große Verbraucher hierhin legen."
+msgstr "{span}: starke Sonne – große Verbraucher hierhin legen."
+
+#: src/components/consumption/ConsumptionPage.tsx
+msgid "/ Monat"
+msgstr "/ Monat"
+
+#: src/components/consumption/MeterCard.tsx
+#: src/components/consumption/MeterDetail.tsx
+msgid "/Monat"
+msgstr "/Monat"
+
+#: src/components/consumption/MeterCard.tsx
+#: src/components/consumption/MeterDetail.tsx
+msgid "/Tag"
+msgstr "/Tag"
+
+#: src/components/consumption/ConsumptionPage.tsx
+msgid "+ Neuer Standort"
+msgstr "+ Neuer Standort"
+
+#: src/components/consumption/ReadingSheet.tsx
+msgid "+ Notiz"
+msgstr "+ Notiz"
+
+#: src/components/consumption/PriceHistory.tsx
+msgid "+ Tarifwechsel"
+msgstr "+ Tarifwechsel"
+
+#: src/components/consumption/ConsumptionPage.tsx
+msgid "+ Zähler hinzufügen"
+msgstr "+ Zähler hinzufügen"
+
+#. placeholder {0}: fmtNum(delta)
+#. placeholder {1}: reg === 'value' ? m.unit : 'kWh'
+#. placeholder {2}: displayDate(ref.date, false)
+#: src/components/consumption/ReadingSheet.tsx
+msgid "+{0} {1} seit {2}"
+msgstr "+{0} {1} seit {2}"
+
+#. placeholder {0}: fmtNum(tip.value - before.value)
+#. placeholder {1}: Math.round((tip.date.getTime() - before.date.getTime()) / DAY_MS)
+#: src/components/consumption/ReadingChart.tsx
+msgid "+{0} {unit} in {1} T."
+msgstr "+{0} {unit} in {1} T."
+
+#. placeholder {0}: meters.length
+#: src/components/consumption/ConsumptionPage.tsx
+msgid "<0>{0} Zähler</0> wurden länger nicht abgelesen."
+msgstr "<0>{0} Zähler</0> wurden länger nicht abgelesen."
+
+#. placeholder {0}: first.name
+#: src/components/consumption/ConsumptionPage.tsx
+msgid "<0>{0}</0> wurde noch nie abgelesen."
+msgstr "<0>{0}</0> wurde noch nie abgelesen."
+
+#. placeholder {0}: first.name
+#: src/components/consumption/ConsumptionPage.tsx
+msgid "<0>{0}</0> wurde seit über 5 Wochen nicht abgelesen."
+msgstr "<0>{0}</0> wurde seit über 5 Wochen nicht abgelesen."
+
+#: src/components/consumption/MeterCard.tsx
+msgid "<0>{fedIn} kWh</0> eingespeist {year}"
+msgstr "<0>{fedIn} kWh</0> eingespeist {year}"
+
+#. placeholder {0}: fmtEuro(p.projected_year_revenue)
+#: src/components/consumption/SolarPanel.tsx
+msgid "≈ {0} Einspeisevergütung"
+msgstr "≈ {0} Einspeisevergütung"
+
+#. placeholder {0}: fmtNum(expected, 0)
+#: src/components/consumption/ReadingSheet.tsx
+msgid "≈ {0} erwartet"
+msgstr "≈ {0} erwartet"
+
+#. placeholder {0}: fmtEuro(total * 12)
+#: src/components/consumption/ConsumptionPage.tsx
+msgid "≈ {0} im Jahr · inkl. Grundgebühren, nach aktuellem Trend"
+msgstr "≈ {0} im Jahr · inkl. Grundgebühren, nach aktuellem Trend"
+
+#. placeholder {0}: fmtEuro(a.shift_potential_value)
+#: src/components/consumption/SolarPanel.tsx
+msgid "≈ {0} mehr wert"
+msgstr "≈ {0} mehr wert"
+
+#. placeholder {0}: fmtEuro(solar.year_to_date_revenue)
+#: src/components/consumption/ConsumptionPage.tsx
+msgid "≈ {0} Vergütung"
+msgstr "≈ {0} Vergütung"
+
+#: src/components/consumption/SunForecast.tsx
+msgid "≈ <0>{yieldKwh} kWh</0> Erzeugung"
+msgstr "≈ <0>{yieldKwh} kWh</0> Erzeugung"
+
+#: src/components/consumption/ReadingSheet.tsx
+msgid "☀️ Einspeisung"
+msgstr "☀️ Einspeisung"
+
+#. placeholder {0}: fmtNum(meter.latest_feed_in)
+#: src/components/consumption/MeterDetail.tsx
+msgid "☀️ Einspeisung {0} kWh"
+msgstr "☀️ Einspeisung {0} kWh"
+
+#: src/components/consumption/MeterDetail.tsx
+msgid "☀️ Solar"
+msgstr "☀️ Solar"
+
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "☀️ Solar-Einspeisung erfassen"
+msgstr "☀️ Solar-Einspeisung erfassen"
+
+#. placeholder {0}: fmtPct(share - 1)
+#: src/components/consumption/MeterDetail.tsx
+msgid "⚠ {0} über dem Ziel"
+msgstr "⚠ {0} über dem Ziel"
+
+#: src/components/consumption/ConsumptionPage.tsx
+msgid "✏️ Standort bearbeiten"
+msgstr "✏️ Standort bearbeiten"
+
+#: src/components/consumption/MeterDetail.tsx
+msgid "✏️ Zähler bearbeiten"
+msgstr "✏️ Zähler bearbeiten"
+
+#. placeholder {0}: fmtPct(1 - share)
+#: src/components/consumption/MeterDetail.tsx
+msgid "✓ {0} unter dem Ziel"
+msgstr "✓ {0} unter dem Ziel"
+
+#: src/components/consumption/ConsumptionPage.tsx
+msgid "➕ Zähler hinzufügen"
+msgstr "➕ Zähler hinzufügen"
+
+#: src/components/consumption/ConsumptionPage.tsx
+msgid "⬇️ Alle Ablesungen als CSV"
+msgstr "⬇️ Alle Ablesungen als CSV"
+
+#: src/components/consumption/MeterDetail.tsx
+msgid "⬇️ Als CSV exportieren"
+msgstr "⬇️ Als CSV exportieren"
+
+#: src/components/consumption/ConsumptionPage.tsx
+msgid "🏠 Neuer Standort"
+msgstr "🏠 Neuer Standort"
+
+#: src/components/consumption/RangeSelector.tsx
+msgid "12 M"
+msgstr "12 M"
+
+#: src/components/consumption/RangeSelector.tsx
+msgid "30 T"
+msgstr "30 T"
+
+#: src/components/consumption/RangeSelector.tsx
+msgid "6 M"
+msgstr "6 M"
+
+#: src/components/consumption/MeterDetail.tsx
+msgid "ab 2 Jahren Daten"
+msgstr "ab 2 Jahren Daten"
+
+#: src/components/consumption/ConsumptionPage.tsx
+msgid "Ab der zweiten Einspeise-Ablesung siehst du hier Statistik und Prognose."
+msgstr "Ab der zweiten Einspeise-Ablesung siehst du hier Statistik und Prognose."
+
+#: src/components/consumption/PriceHistory.tsx
+#: src/components/consumption/SheetParts.tsx
+msgid "Abbrechen"
+msgstr "Abbrechen"
+
+#. placeholder {0}: relativeDay(meter.latest_date)
+#. placeholder {1}: displayDate(meter.latest_date)
+#: src/components/consumption/MeterDetail.tsx
+msgid "abgelesen {0} · {1}"
+msgstr "abgelesen {0} · {1}"
+
+#: src/components/consumption/ReadingSheet.tsx
+msgid "Ablesedatum"
+msgstr "Ablesedatum"
+
+#: src/components/consumption/MeterCard.tsx
+#: src/components/consumption/MeterDetail.tsx
+msgid "Ablesen"
+msgstr "Ablesen"
+
+#: src/components/consumption/ConsumptionPage.tsx
+msgid "Ablesen ›"
+msgstr "Ablesen ›"
+
+#: src/components/consumption/ReadingSheet.tsx
+msgid "Ablesung aktualisiert"
+msgstr "Ablesung aktualisiert"
+
+#: src/components/consumption/ReadingSheet.tsx
+msgid "Ablesung bearbeiten"
+msgstr "Ablesung bearbeiten"
+
+#. placeholder {0}: filled[0].name
+#: src/components/consumption/ReadingSheet.tsx
+msgid "Ablesung für {0} gespeichert"
+msgstr "Ablesung für {0} gespeichert"
+
+#: src/components/consumption/ReadingSheet.tsx
+msgid "Ablesung gelöscht"
+msgstr "Ablesung gelöscht"
+
+#: src/components/consumption/MeterDetail.tsx
+msgid "Ablesungen"
+msgstr "Ablesungen"
+
+#. placeholder {0}: readings.length
+#: src/components/consumption/MeterDetail.tsx
+msgid "Ablesungen ({0})"
+msgstr "Ablesungen ({0})"
+
+#: src/components/consumption/SolarPanel.tsx
+msgid "aktualisiere…"
+msgstr "aktualisiere…"
+
+#: src/components/consumption/PriceHistory.tsx
+msgid "aktuell"
+msgstr "aktuell"
+
+#: src/components/consumption/SunForecast.tsx
+msgid "Aktuellen Standort verwenden"
+msgstr "Aktuellen Standort verwenden"
+
+#: src/components/consumption/PriceHistory.tsx
+msgid "Aktueller Arbeitspreis"
+msgstr "Aktueller Arbeitspreis"
+
+#: src/components/consumption/SunForecast.tsx
+msgid "aktueller Standort"
+msgstr "aktueller Standort"
+
+#: src/components/consumption/RangeSelector.tsx
+msgid "Alle"
+msgstr "Alle"
+
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "Alte oder ausgebaute Zähler: bleiben mit allen Ablesungen erhalten, tauchen aber nicht mehr in Übersicht und Ablesen auf."
+msgstr "Alte oder ausgebaute Zähler: bleiben mit allen Ablesungen erhalten, tauchen aber nicht mehr in Übersicht und Ablesen auf."
+
+#. placeholder {0}: rows.length - limit
+#: src/components/consumption/ReadingList.tsx
+msgid "Ältere anzeigen ({0})"
+msgstr "Ältere anzeigen ({0})"
+
+#: src/components/consumption/SunForecast.tsx
+msgid "Anlage einstellen"
+msgstr "Anlage einstellen"
+
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "Anlagengröße"
+msgstr "Anlagengröße"
+
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "Anlagengröße (kWp)"
+msgstr "Anlagengröße (kWp)"
+
+#: src/components/consumption/LocationSheet.tsx
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "Anlegen"
+msgstr "Anlegen"
+
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "Arbeitspreis"
+msgstr "Arbeitspreis"
+
+#. placeholder {0}: fields.unit || t`Einheit`
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "Arbeitspreis (€/{0})"
+msgstr "Arbeitspreis (€/{0})"
+
+#: src/components/consumption/PriceHistory.tsx
+msgid "Arbeitspreis (€/{unit})"
+msgstr "Arbeitspreis (€/{unit})"
+
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "Archiviert"
+msgstr "Archiviert"
+
+#. placeholder {0}: meters.length
+#: src/components/consumption/ConsumptionPage.tsx
+msgid "Archivierte Zähler ({0})"
+msgstr "Archivierte Zähler ({0})"
+
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "Art"
+msgstr "Art"
+
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "Art des Zählers"
+msgstr "Art des Zählers"
+
+#: src/components/consumption/AnomalyBanner.tsx
+msgid "Auffälliger Verbrauch"
+msgstr "Auffälliger Verbrauch"
+
+#: src/components/consumption/ConsumptionPage.tsx
+msgid "ausgewählt"
+msgstr "ausgewählt"
+
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "Ausrichtung der Module"
+msgstr "Ausrichtung der Module"
+
+#: src/components/consumption/ConsumptionPage.tsx
+msgid "Auswertung ›"
+msgstr "Auswertung ›"
+
+#. placeholder {0}: location.name
+#: src/components/consumption/ConsumptionPage.tsx
+msgid "Auswertung {0}"
+msgstr "Auswertung {0}"
+
+#. placeholder {0}: fmtPct(a.autarky_rate)
+#: src/components/consumption/SolarPanel.tsx
+msgid "Autarkie {0}"
+msgstr "Autarkie {0}"
+
+#. placeholder {0}: fmtNum(p.basis_days, 0)
+#: src/components/consumption/SolarPanel.tsx
+msgid "Basiert auf deinen Messwerten der letzten {0} Tage."
+msgstr "Basiert auf deinen Messwerten der letzten {0} Tage."
+
+#: src/components/consumption/MeterDetail.tsx
+msgid "Bereiche"
+msgstr "Bereiche"
+
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "Bestimmt, zu welcher Tageszeit deine Anlage am meisten liefert."
+msgstr "Bestimmt, zu welcher Tageszeit deine Anlage am meisten liefert."
+
+#: src/components/consumption/ReadingSheet.tsx
+msgid "Bezug aus dem Netz"
+msgstr "Bezug aus dem Netz"
+
+#: src/components/consumption/SolarPanel.tsx
+msgid "Bilanz: Einspeisung und Netzbezug"
+msgstr "Bilanz: Einspeisung und Netzbezug"
+
+#. placeholder {0}: day.measuredUntil
+#. placeholder {1}: fmtNum(day.measuredIrradiation)
+#: src/components/consumption/SunForecast.tsx
+msgid "Bis {0} Uhr gemessen: {1} kWh/m² Sonne"
+msgstr "Bis {0} Uhr gemessen: {1} kWh/m² Sonne"
+
+#. placeholder {0}: day.measuredUntil
+#. placeholder {1}: fmtKwh(day.measuredKwh)
+#: src/components/consumption/SunForecast.tsx
+msgid "Bis {0} Uhr gemessen: ≈ {1} kWh erzeugt"
+msgstr "Bis {0} Uhr gemessen: ≈ {1} kWh erzeugt"
+
+#. placeholder {0}: fmtNum(a.shift_potential, 0)
+#: src/lib/solarInsights.ts
+msgid "Bis zu {0} kWh hast du im gewählten Zeitraum eingespeist und zwischen denselben Ablesungen wieder aus dem Netz gekauft."
+msgstr "Bis zu {0} kWh hast du im gewählten Zeitraum eingespeist und zwischen denselben Ablesungen wieder aus dem Netz gekauft."
+
+#: src/components/consumption/SolarBalanceChart.tsx
+msgid "Bis zu <0>{shiftable} kWh</0> verschiebbar"
+msgstr "Bis zu <0>{shiftable} kWh</0> verschiebbar"
+
+#: src/components/consumption/SolarPanel.tsx
+msgid "bisher"
+msgstr "bisher"
+
+#. placeholder {0}: displayDate(p.year_to_date_since, false)
+#: src/components/consumption/SolarPanel.tsx
+msgid "bisher (ab {0})"
+msgstr "bisher (ab {0})"
+
+#. placeholder {0}: displayDate(bucket.measured_until, false)
+#: src/components/consumption/BreakdownChart.tsx
+msgid "bisher, bis {0}"
+msgstr "bisher, bis {0}"
+
+#: src/components/consumption/ReadingSheet.tsx
+msgid "Bitte auch den Bezug eintragen – er gehört zu jeder Ablesung."
+msgstr "Bitte auch den Bezug eintragen – er gehört zu jeder Ablesung."
+
+#. placeholder {0}: toInputValue(12345.6)
+#: src/components/consumption/ReadingSheet.tsx
+msgid "Bitte eine Zahl eingeben, z.B. {0}"
+msgstr "Bitte eine Zahl eingeben, z.B. {0}"
+
+#. placeholder {0}: fmtPct(rate)
+#: src/lib/solarInsights.ts
+msgid "Du nutzt {0} deines Solarstroms selbst, der Rest geht ins Netz. Ohne Speicher sind 25–35 % üblich, mit Speicher 50–70 %."
+msgstr "Du nutzt {0} deines Solarstroms selbst, der Rest geht ins Netz. Ohne Speicher sind 25–35 % üblich, mit Speicher 50–70 %."
+
+#: src/components/consumption/SolarPanel.tsx
+msgid "Eigenverbrauch"
+msgstr "Eigenverbrauch"
+
+#. placeholder {0}: fmtPct(rate)
+#: src/lib/solarInsights.ts
+msgid "Eigenverbrauchsquote {0}"
+msgstr "Eigenverbrauchsquote {0}"
+
+#: src/components/consumption/LocationSheet.tsx
+msgid "Ein Standort bündelt Zähler, z.B. „Zuhause\" oder „Ferienwohnung\"."
+msgstr "Ein Standort bündelt Zähler, z.B. „Zuhause\" oder „Ferienwohnung\"."
+
+#: src/components/consumption/SolarBalanceChart.tsx
+msgid "eingespeist"
+msgstr "eingespeist"
+
+#: src/components/consumption/SolarBalanceChart.tsx
+#: src/components/consumption/SolarPanel.tsx
+msgid "Eingespeist"
+msgstr "Eingespeist"
+
+#: src/components/consumption/SolarPanel.tsx
+msgid "eingespeist & wieder gekauft"
+msgstr "eingespeist & wieder gekauft"
+
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "Einheit"
+msgstr "Einheit"
+
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "Einspeisevergütung"
+msgstr "Einspeisevergütung"
+
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "Einspeisevergütung (ct/kWh)"
+msgstr "Einspeisevergütung (ct/kWh)"
+
+#: src/lib/solarInsights.ts
+msgid "Einspeisevergütung fehlt"
+msgstr "Einspeisevergütung fehlt"
+
+#: src/components/consumption/SolarBalanceChart.tsx
+msgid "Einspeisung und Netzbezug pro Zeitraum"
+msgstr "Einspeisung und Netzbezug pro Zeitraum"
+
+#: src/components/consumption/MeterCard.tsx
+msgid "Einspeisung wird erfasst"
+msgstr "Einspeisung wird erfasst"
+
+#. placeholder {0}: displayDate(context.date)
+#: src/components/consumption/ReadingSheet.tsx
+msgid "Ersetzt die vorhandene Ablesung vom {0}."
+msgstr "Ersetzt die vorhandene Ablesung vom {0}."
+
+#: src/components/consumption/ReadingList.tsx
+msgid "Erste Ablesung"
+msgstr "Erste Ablesung"
+
+#: src/components/consumption/MeterDetail.tsx
+msgid "Erste Ablesung erfassen"
+msgstr "Erste Ablesung erfassen"
+
+#: src/components/consumption/SolarBalanceChart.tsx
+msgid "erwartet"
+msgstr "erwartet"
+
+#: src/components/consumption/ConsumptionPage.tsx
+#: src/components/consumption/MeterDetail.tsx
+msgid "Export fehlgeschlagen"
+msgstr "Export fehlgeschlagen"
+
+#: src/components/consumption/ConsumptionPage.tsx
+msgid "Fehler beim Laden der Übersicht"
+msgstr "Fehler beim Laden der Übersicht"
+
+#: src/components/consumption/PriceHistory.tsx
+msgid "Fehler beim Löschen"
+msgstr "Fehler beim Löschen"
+
+#: src/components/consumption/PriceHistory.tsx
+msgid "Fehler beim Speichern"
+msgstr "Fehler beim Speichern"
+
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "Flach"
+msgstr "Flach"
+
+#: src/components/consumption/SunForecast.tsx
+msgid "Für die Sonnenprognose brauche ich einen Ort. Lege in der Wetter-App einen Standard-Favoriten (⭐) fest – oder nutze deinen aktuellen Standort."
+msgstr "Für die Sonnenprognose brauche ich einen Ort. Lege in der Wetter-App einen Standard-Favoriten (⭐) fest – oder nutze deinen aktuellen Standort."
+
+#: src/components/consumption/SolarPanel.tsx
+msgid "Für diesen Zeitraum gibt es noch keine Einspeise-Ablesungen."
+msgstr "Für diesen Zeitraum gibt es noch keine Einspeise-Ablesungen."
+
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "Für Zweirichtungszähler: zusätzlich den Einspeise-Stand (2.8.0) ablesen. Wird getrennt ausgewertet und nie mit deinem Verbrauch oder den Kosten verrechnet."
+msgstr "Für Zweirichtungszähler: zusätzlich den Einspeise-Stand (2.8.0) ablesen. Wird getrennt ausgewertet und nie mit deinem Verbrauch oder den Kosten verrechnet."
+
+#: src/components/consumption/SunForecast.tsx
+msgid "gemessen"
+msgstr "gemessen"
+
+#: src/components/consumption/RangeSelector.tsx
+msgid "Gesamter Zeitraum"
+msgstr "Gesamter Zeitraum"
+
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "Gesamterzeugung vom Wechselrichter oder Erzeugungszähler – damit siehst du Eigenverbrauch und Autarkie."
+msgstr "Gesamterzeugung vom Wechselrichter oder Erzeugungszähler – damit siehst du Eigenverbrauch und Autarkie."
+
+#: src/components/consumption/MeterDetail.tsx
+msgid "gestrichelt: Trend 30 Tage"
+msgstr "gestrichelt: Trend 30 Tage"
+
+#: src/components/consumption/StatCard.tsx
+msgid "ggü. Vorjahr"
+msgstr "ggü. Vorjahr"
+
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "Grad"
+msgstr "Grad"
+
+#: src/components/consumption/MeterFormSheet.tsx
+#: src/components/consumption/PriceHistory.tsx
+msgid "Grundgebühr"
+msgstr "Grundgebühr"
+
+#: src/components/consumption/MeterFormSheet.tsx
+#: src/components/consumption/PriceHistory.tsx
+msgid "Grundgebühr (€/Monat)"
+msgstr "Grundgebühr (€/Monat)"
+
+#: src/components/consumption/PriceHistory.tsx
+msgid "Gültig ab"
+msgstr "Gültig ab"
+
+#. placeholder {0}: displayDate(p.valid_from)
+#: src/components/consumption/PriceHistory.tsx
+msgid "gültig ab {0}"
+msgstr "gültig ab {0}"
+
+#: src/components/consumption/PriceHistory.tsx
+msgid "gültig ab Beginn"
+msgstr "gültig ab Beginn"
+
+#: src/components/consumption/SunForecast.tsx
+msgid "Heute"
+msgstr "Heute"
+
+#. placeholder {0}: fmtCent(0.0794)
+#: src/lib/solarInsights.ts
+msgid "Hinterlege deine Vergütung pro kWh (steht im Netzbetreiber-Schreiben, z.B. {0}), dann siehst du Erlöse und den Wert des Eigenverbrauchs."
+msgstr "Hinterlege deine Vergütung pro kWh (steht im Netzbetreiber-Schreiben, z.B. {0}), dann siehst du Erlöse und den Wert des Eigenverbrauchs."
+
+#. placeholder {0}: fmtNum(projected, 0)
+#. placeholder {1}: fmtNum(target, 0)
+#: src/components/consumption/MeterDetail.tsx
+msgid "Hochrechnung {0} von {1} {unit}"
+msgstr "Hochrechnung {0} von {1} {unit}"
+
+#: src/components/consumption/SolarPanel.tsx
+msgid "Hochrechnung {year}"
+msgstr "Hochrechnung {year}"
+
+#: src/components/consumption/LocationTypeDetail.tsx
+#: src/components/consumption/MeterDetail.tsx
+msgid "Hochrechnung Jahr"
+msgstr "Hochrechnung Jahr"
+
+#. placeholder {0}: fmtNum(a.previous_year_feed_in, 0)
+#: src/lib/solarInsights.ts
+msgid "Im selben Zeitraum des Vorjahres hast du {0} kWh eingespeist. Mehr Sonne – oder weniger Eigenverbrauch?"
+msgstr "Im selben Zeitraum des Vorjahres hast du {0} kWh eingespeist. Mehr Sonne – oder weniger Eigenverbrauch?"
+
+#. placeholder {0}: fmtNum(a.previous_year_feed_in, 0)
+#: src/lib/solarInsights.ts
+msgid "Im selben Zeitraum des Vorjahres waren es {0} kWh. Entweder nutzt du mehr selbst – oder Wetter, Verschmutzung, Verschattung oder ein Wechselrichter-Fehler bremsen die Anlage."
+msgstr "Im selben Zeitraum des Vorjahres waren es {0} kWh. Entweder nutzt du mehr selbst – oder Wetter, Verschmutzung, Verschattung oder ein Wechselrichter-Fehler bremsen die Anlage."
+
+#: src/components/consumption/SolarPanel.tsx
+msgid "im selben Zeitraum, zum Vergleich"
+msgstr "im selben Zeitraum, zum Vergleich"
+
+#. placeholder {0}: fmtNum(feedDaily)
+#. placeholder {1}: fmtNum(importDaily)
+#. placeholder {2}: fmtNum(Math.round(usable * 2) / 2)
+#: src/lib/solarInsights.ts
+msgid "Im Sommer speist du im Schnitt {0} kWh pro Tag ein und kaufst {1} kWh zu. Ein Speicher mit etwa {2} kWh nutzbarer Kapazität könnte einen großen Teil davon in den Abend retten. Grobe Orientierung, keine Kaufempfehlung."
+msgstr "Im Sommer speist du im Schnitt {0} kWh pro Tag ein und kaufst {1} kWh zu. Ein Speicher mit etwa {2} kWh nutzbarer Kapazität könnte einen großen Teil davon in den Abend retten. Grobe Orientierung, keine Kaufempfehlung."
+
+#. placeholder {0}: fmtNum(projected.value, 0)
+#: src/components/consumption/ReadingChart.tsx
+msgid "In 30 Tagen ≈ {0} {unit}"
+msgstr "In 30 Tagen ≈ {0} {unit}"
+
+#: src/components/consumption/LocationSheet.tsx
+msgid "Inkl. aller Zähler löschen?"
+msgstr "Inkl. aller Zähler löschen?"
+
+#: src/components/consumption/MeterDetail.tsx
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "Jahresziel"
+msgstr "Jahresziel"
+
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "Je zur Hälfte nach Osten und Westen: mehr Strom morgens und abends, dafür weniger Mittagsspitze."
+msgstr "Je zur Hälfte nach Osten und Westen: mehr Strom morgens und abends, dafür weniger Mittagsspitze."
+
+#: src/components/consumption/SolarPanel.tsx
+msgid "Jetzt ablesen"
+msgstr "Jetzt ablesen"
+
+#: src/components/consumption/SunForecast.tsx
+msgid "Kaum Sonne – flexible Geräte lieber auf einen sonnigeren Tag schieben."
+msgstr "Kaum Sonne – flexible Geräte lieber auf einen sonnigeren Tag schieben."
+
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "Kein Problem – die Prognose nimmt {DEFAULT_TILT}° an. Die Neigung macht nur wenige Prozent aus, die Ausrichtung ist viel wichtiger. Normale Satteldächer haben meist 30–45°."
+msgstr "Kein Problem – die Prognose nimmt {DEFAULT_TILT}° an. Die Neigung macht nur wenige Prozent aus, die Ausrichtung ist viel wichtiger. Normale Satteldächer haben meist 30–45°."
+
+#: src/components/consumption/ConsumptionPage.tsx
+msgid "keine Ablesung"
+msgstr "keine Ablesung"
+
+#: src/components/consumption/MeterDetail.tsx
+msgid "Keine Ablesungen im gewählten Zeitraum."
+msgstr "Keine Ablesungen im gewählten Zeitraum."
+
+#: src/components/consumption/BreakdownChart.tsx
+msgid "keine Daten"
+msgstr "keine Daten"
+
+#: src/components/consumption/SolarBalanceChart.tsx
+msgid "keine Messwerte"
+msgstr "keine Messwerte"
+
+#: src/components/consumption/BreakdownChart.tsx
+#: src/components/consumption/SolarBalanceChart.tsx
+msgid "Keine Messwerte"
+msgstr "Keine Messwerte"
+
+#. placeholder {0}: fmtNum(ref.value)
+#. placeholder {1}: displayDate(ref.date, false)
+#: src/components/consumption/ReadingSheet.tsx
+msgid "Kleiner als der letzte Stand ({0} am {1}). Tippfehler oder Zählerwechsel?"
+msgstr "Kleiner als der letzte Stand ({0} am {1}). Tippfehler oder Zählerwechsel?"
+
+#: src/components/consumption/LocationTypeDetail.tsx
+#: src/components/consumption/MeterDetail.tsx
+msgid "Kosten"
+msgstr "Kosten"
+
+#: src/components/consumption/MeterDetail.tsx
+msgid "Kosten pro Jahr"
+msgstr "Kosten pro Jahr"
+
+#: src/components/consumption/PriceHistory.tsx
+msgid "Kosten werden für jeden Zeitraum mit dem damals gültigen Tarif berechnet."
+msgstr "Kosten werden für jeden Zeitraum mit dem damals gültigen Tarif berechnet."
+
+#: src/components/consumption/ConsumptionPage.tsx
+msgid "Kosten-Hochrechnung"
+msgstr "Kosten-Hochrechnung"
+
+#: src/components/consumption/ConsumptionPage.tsx
+#: src/components/consumption/ReadingList.tsx
+#: src/components/consumption/SolarPanel.tsx
+msgid "kWh"
+msgstr "kWh"
+
+#: src/components/consumption/SunForecast.tsx
+msgid "Lade Sonnenprognose"
+msgstr "Lade Sonnenprognose"
+
+#: src/components/consumption/ConsumptionPage.tsx
+msgid "Lade Verbrauchstracker"
+msgstr "Lade Verbrauchstracker"
+
+#: src/components/consumption/BreakdownChart.tsx
+msgid "laufend (bisher)"
+msgstr "laufend (bisher)"
+
+#: src/components/consumption/ConsumptionPage.tsx
+msgid "Lege deinen ersten Zähler an – z.B. den Stromzähler im Keller."
+msgstr "Lege deinen ersten Zähler an – z.B. den Stromzähler im Keller."
+
+#: src/components/consumption/MeterDetail.tsx
+msgid "letzte 12 Monate"
+msgstr "letzte 12 Monate"
+
+#: src/components/consumption/RangeSelector.tsx
+msgid "Letzte 12 Monate"
+msgstr "Letzte 12 Monate"
+
+#: src/components/consumption/RangeSelector.tsx
+msgid "Letzte 30 Tage"
+msgstr "Letzte 30 Tage"
+
+#: src/components/consumption/RangeSelector.tsx
+msgid "Letzte 6 Monate"
+msgstr "Letzte 6 Monate"
+
+#: src/lib/solarInsights.ts
+msgid "Liest du öfter ab (ideal: täglich), wird diese Obergrenze deutlich genauer."
+msgstr "Liest du öfter ab (ideal: täglich), wird diese Obergrenze deutlich genauer."
+
+#: src/components/consumption/LocationSheet.tsx
+#: src/components/consumption/MeterFormSheet.tsx
+#: src/components/consumption/ReadingSheet.tsx
+msgid "Löschen"
+msgstr "Löschen"
+
+#: src/components/consumption/LocationSheet.tsx
+#: src/components/consumption/MeterFormSheet.tsx
+#: src/components/consumption/ReadingSheet.tsx
+msgid "Löschen fehlgeschlagen"
+msgstr "Löschen fehlgeschlagen"
+
+#: src/components/consumption/PriceHistory.tsx
+msgid "Löschen?"
+msgstr "Löschen?"
+
+#: src/lib/solarInsights.ts
+msgid "Mehr als die Hälfte deines Solarstroms nutzt du selbst – sehr gut. Ohne Speicher sind 25–35 % üblich."
+msgstr "Mehr als die Hälfte deines Solarstroms nutzt du selbst – sehr gut. Ohne Speicher sind 25–35 % üblich."
+
+#: src/components/consumption/ActionMenu.tsx
+msgid "Menü schließen"
+msgstr "Menü schließen"
+
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "Mit allen Ablesungen löschen?"
+msgstr "Mit allen Ablesungen löschen?"
+
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "Mit der Anlagengröße schätzt die Sonnenprognose deine Leistung in kW."
+msgstr "Mit der Anlagengröße schätzt die Sonnenprognose deine Leistung in kW."
+
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "Mittel"
+msgstr "Mittel"
+
+#: src/components/consumption/SunForecast.tsx
+msgid "Mittel aus 6 Wettermodellen (Open-Meteo)"
+msgstr "Mittel aus 6 Wettermodellen (Open-Meteo)"
+
+#: src/components/consumption/SunForecast.tsx
+msgid "Mittel aus 6 Wettermodellen (Open-Meteo), heute bisher per Satellit gemessen (blau)"
+msgstr "Mittel aus 6 Wettermodellen (Open-Meteo), heute bisher per Satellit gemessen (blau)"
+
+#: src/lib/solarForecast.ts
+msgid "Module {dir}, {tilt}° Neigung"
+msgstr "Module {dir}, {tilt}° Neigung"
+
+#: src/lib/solarForecast.ts
+msgid "Module {dir}, Neigung {DEFAULT_TILT}° angenommen"
+msgstr "Module {dir}, Neigung {DEFAULT_TILT}° angenommen"
+
+#: src/components/consumption/RangeSelector.tsx
+msgid "Monat"
+msgstr "Monat"
+
+#: src/components/consumption/RangeSelector.tsx
+msgid "Monat wählen"
+msgstr "Monat wählen"
+
+#: src/components/consumption/SunForecast.tsx
+msgid "Morgen"
+msgstr "Morgen"
+
+#: src/components/consumption/MeterCard.tsx
+msgid "Nach zwei Ablesungen siehst du hier deinen Schnitt."
+msgstr "Nach zwei Ablesungen siehst du hier deinen Schnitt."
+
+#: src/components/consumption/SolarPanel.tsx
+msgid "nächste 30 Tage"
+msgstr "nächste 30 Tage"
+
+#: src/components/consumption/LocationSheet.tsx
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "Name"
+msgstr "Name"
+
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "Neigung"
+msgstr "Neigung"
+
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "Neigung der Module"
+msgstr "Neigung der Module"
+
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "Neigung: bitte 0 bis 90 Grad eingeben"
+msgstr "Neigung: bitte 0 bis 90 Grad eingeben"
+
+#: src/components/consumption/SolarBalanceChart.tsx
+#: src/components/consumption/SolarPanel.tsx
+msgid "Netzbezug"
+msgstr "Netzbezug"
+
+#: src/components/consumption/SolarBalanceChart.tsx
+msgid "Netzbezug (nach unten)"
+msgstr "Netzbezug (nach unten)"
+
+#: src/components/consumption/ConsumptionPage.tsx
+msgid "Neu laden"
+msgstr "Neu laden"
+
+#: src/components/consumption/LocationSheet.tsx
+msgid "Neuer Standort"
+msgstr "Neuer Standort"
+
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "Neuer Zähler"
+msgstr "Neuer Zähler"
+
+#: src/components/consumption/MeterDetail.tsx
+msgid "noch keine Ablesung"
+msgstr "noch keine Ablesung"
+
+#: src/components/consumption/ReadingSheet.tsx
+msgid "Noch keine Ablesung"
+msgstr "Noch keine Ablesung"
+
+#: src/components/consumption/MeterDetail.tsx
+msgid "Noch keine Ablesungen"
+msgstr "Noch keine Ablesungen"
+
+#: src/components/consumption/SolarPanel.tsx
+msgid "Noch keine Einspeisung erfasst"
+msgstr "Noch keine Einspeisung erfasst"
+
+#: src/components/consumption/PriceHistory.tsx
+msgid "Noch keine Preise hinterlegt – ohne Preis gibt es keine Kostenschätzung."
+msgstr "Noch keine Preise hinterlegt – ohne Preis gibt es keine Kostenschätzung."
+
+#. placeholder {0}: location.name
+#: src/components/consumption/ConsumptionPage.tsx
+msgid "Noch keine Zähler in {0}"
+msgstr "Noch keine Zähler in {0}"
+
+#: src/components/consumption/MeterCard.tsx
+msgid "noch nie abgelesen"
+msgstr "noch nie abgelesen"
+
+#. placeholder {0}: METER_TYPE_LABELS[meterType]
+#: src/components/consumption/LocationTypeDetail.tsx
+msgid "Noch zu wenig Ablesungen für {0} im gewählten Zeitraum."
+msgstr "Noch zu wenig Ablesungen für {0} im gewählten Zeitraum."
+
+#: src/components/consumption/PriceHistory.tsx
+#: src/components/consumption/ReadingSheet.tsx
+msgid "Notiz"
+msgstr "Notiz"
+
+#. placeholder {0}: meter.meter_number
+#: src/components/consumption/MeterDetail.tsx
+msgid "Nr. {0}"
+msgstr "Nr. {0}"
+
+#. placeholder {0}: fmtNum(prediction.daily_rate)
+#: src/components/consumption/MeterCard.tsx
+#: src/components/consumption/MeterDetail.tsx
+msgid "Ø {0}"
+msgstr "Ø {0}"
+
+#. placeholder {0}: fmtNum(a.feed_in_daily_average)
+#: src/components/consumption/SolarPanel.tsx
+msgid "Ø {0} kWh/Tag"
+msgstr "Ø {0} kWh/Tag"
+
+#. placeholder {0}: fmtNum(delta / days)
+#. placeholder {0}: fmtNum(perDay)
+#: src/components/consumption/ReadingList.tsx
+#: src/components/consumption/ReadingSheet.tsx
+msgid "Ø {0}/Tag"
+msgstr "Ø {0}/Tag"
+
+#: src/components/consumption/MeterDetail.tsx
+msgid "Ø pro Tag"
+msgstr "Ø pro Tag"
+
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "oder genau"
+msgstr "oder genau"
+
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "Ohne Angabe rechnet die Prognose mit Süd."
+msgstr "Ohne Angabe rechnet die Prognose mit Süd."
+
+#: src/components/consumption/SunForecast.tsx
+msgid "ohne Anlagengröße keine kW-Werte"
+msgstr "ohne Anlagengröße keine kW-Werte"
+
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "optional"
+msgstr "optional"
+
+#: src/lib/solarForecast.ts
+msgid "Ost"
+msgstr "Ost"
+
+#: src/lib/solarForecast.ts
+msgid "Ost-West"
+msgstr "Ost-West"
+
+#: src/components/consumption/MeterDetail.tsx
+msgid "Preise"
+msgstr "Preise"
+
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "Preise und Tarifwechsel pflegst du im Tab <0>Preise</0> des Zählers."
+msgstr "Preise und Tarifwechsel pflegst du im Tab <0>Preise</0> des Zählers."
+
+#: src/components/consumption/PriceHistory.tsx
+msgid "Preiseintrag löschen"
+msgstr "Preiseintrag löschen"
+
+#: src/components/consumption/PriceHistory.tsx
+msgid "Preisverlauf"
+msgstr "Preisverlauf"
+
+#. placeholder {0}: fmtNum(solar.projected_year, 0)
+#: src/components/consumption/MeterCard.tsx
+msgid "Prognose {0}"
+msgstr "Prognose {0}"
+
+#. placeholder {0}: place.name
+#: src/components/consumption/SunForecast.tsx
+msgid "Prognose für {0}"
+msgstr "Prognose für {0}"
+
+#. placeholder {0}: fmtNum(solar.projected_year, 0)
+#: src/components/consumption/ConsumptionPage.tsx
+msgid "Prognose Jahr ≈ {0} kWh"
+msgstr "Prognose Jahr ≈ {0} kWh"
+
+#: src/components/consumption/ReadingList.tsx
+msgid "PV"
+msgstr "PV"
+
+#: src/components/consumption/ReadingSheet.tsx
+msgid "PV-Erzeugung"
+msgstr "PV-Erzeugung"
+
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "PV-Erzeugung ebenfalls ablesen"
+msgstr "PV-Erzeugung ebenfalls ablesen"
+
+#: src/components/consumption/ConsumptionPage.tsx
+msgid "Regelmäßig ablesen – ab zwei Werten gibt's Statistik"
+msgstr "Regelmäßig ablesen – ab zwei Werten gibt's Statistik"
+
+#: src/components/consumption/ConsumptionPage.tsx
+msgid "Regelmäßige Werte machen Statistik und Prognosen genauer."
+msgstr "Regelmäßige Werte machen Statistik und Prognosen genauer."
+
+#. placeholder {0}: fmtNum(p.basis_days, 0)
+#: src/components/consumption/SolarPanel.tsx
+msgid "Saisonbereinigt aus {0} Tagen Messwerten (typischer PV-Jahresverlauf in Deutschland) – wird mit jedem Monat genauer."
+msgstr "Saisonbereinigt aus {0} Tagen Messwerten (typischer PV-Jahresverlauf in Deutschland) – wird mit jedem Monat genauer."
+
+#: src/lib/solarForecast.ts
+msgid "sehr sonnig"
+msgstr "sehr sonnig"
+
+#: src/components/consumption/SolarBalanceChart.tsx
+msgid "selbst genutzt"
+msgstr "selbst genutzt"
+
+#: src/components/consumption/SolarBalanceChart.tsx
+msgid "Selbst genutzt"
+msgstr "Selbst genutzt"
+
+#. placeholder {0}: fmtEuro(a.shift_potential_value)
+#. placeholder {1}: fmtCent(gain)
+#: src/lib/solarInsights.ts
+msgid "Selbst genutzt wären das rund {0} – jede eigene kWh ist dir {1} mehr wert als eine eingespeiste."
+msgstr "Selbst genutzt wären das rund {0} – jede eigene kWh ist dir {1} mehr wert als eine eingespeiste."
+
+#: src/components/consumption/ConsumptionPage.tsx
+msgid "Solar-Einspeisung"
+msgstr "Solar-Einspeisung"
+
+#: src/components/consumption/SolarPanel.tsx
+msgid "Sonnenfenster der nächsten Tage"
+msgstr "Sonnenfenster der nächsten Tage"
+
+#: src/components/consumption/SunForecast.tsx
+msgid "Sonnenprognose nicht verfügbar"
+msgstr "Sonnenprognose nicht verfügbar"
+
+#. placeholder {0}: res.status
+#: src/lib/solarForecast.ts
+msgid "Sonnenprognose nicht verfügbar (HTTP {0})"
+msgstr "Sonnenprognose nicht verfügbar (HTTP {0})"
+
+#. placeholder {0}: window.from
+#. placeholder {1}: window.to
+#: src/components/consumption/SunForecast.tsx
+msgid "Sonnenstärke im Tagesverlauf, bestes Fenster {0} bis {1} Uhr"
+msgstr "Sonnenstärke im Tagesverlauf, bestes Fenster {0} bis {1} Uhr"
+
+#: src/components/consumption/SunForecast.tsx
+msgid "Sonnenstärke im Tagesverlauf, kein gutes Fenster"
+msgstr "Sonnenstärke im Tagesverlauf, kein gutes Fenster"
+
+#: src/lib/solarForecast.ts
+msgid "sonnig"
+msgstr "sonnig"
+
+#: src/lib/solarInsights.ts
+msgid "Speicher-Orientierung"
+msgstr "Speicher-Orientierung"
+
+#: src/components/consumption/PriceHistory.tsx
+#: src/components/consumption/SheetParts.tsx
+msgid "Speichere…"
+msgstr "Speichere…"
+
+#: src/components/consumption/LocationSheet.tsx
+#: src/components/consumption/MeterFormSheet.tsx
+#: src/components/consumption/PriceHistory.tsx
+#: src/components/consumption/ReadingSheet.tsx
+msgid "Speichern"
+msgstr "Speichern"
+
+#: src/components/consumption/LocationSheet.tsx
+#: src/components/consumption/MeterFormSheet.tsx
+#: src/components/consumption/ReadingSheet.tsx
+msgid "Speichern fehlgeschlagen"
+msgstr "Speichern fehlgeschlagen"
+
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "Standort"
+msgstr "Standort"
+
+#: src/components/consumption/ConsumptionPage.tsx
+msgid "Standort anlegen"
+msgstr "Standort anlegen"
+
+#: src/components/consumption/ConsumptionPage.tsx
+msgid "Standort anlegen, z.B. „Zuhause\""
+msgstr "Standort anlegen, z.B. „Zuhause\""
+
+#: src/components/consumption/LocationSheet.tsx
+msgid "Standort bearbeiten"
+msgstr "Standort bearbeiten"
+
+#: src/components/consumption/ConsumptionPage.tsx
+msgid "Standort gelöscht"
+msgstr "Standort gelöscht"
+
+#: src/components/consumption/LocationSheet.tsx
+msgid "Standort gespeichert"
+msgstr "Standort gespeichert"
+
+#: src/components/consumption/SunForecast.tsx
+msgid "Standort konnte nicht ermittelt werden"
+msgstr "Standort konnte nicht ermittelt werden"
+
+#: src/components/consumption/ConsumptionPage.tsx
+msgid "Standort wählen"
+msgstr "Standort wählen"
+
+#: src/components/consumption/ConsumptionPage.tsx
+msgid "Standort-Menü"
+msgstr "Standort-Menü"
+
+#: src/components/consumption/SunForecast.tsx
+msgid "Standortbestimmung wird nicht unterstützt"
+msgstr "Standortbestimmung wird nicht unterstützt"
+
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "Steil"
+msgstr "Steil"
+
+#: src/components/consumption/ConsumptionPage.tsx
+msgid "Strom, Wasser, Gas & Wärme im Blick: Zählerstände erfassen, Kosten hochrechnen, Ausreißer erkennen – und bei Solaranlagen die Einspeisung auswerten."
+msgstr "Strom, Wasser, Gas & Wärme im Blick: Zählerstände erfassen, Kosten hochrechnen, Ausreißer erkennen – und bei Solaranlagen die Einspeisung auswerten."
+
+#: src/lib/solarForecast.ts
+msgid "Süd"
+msgstr "Süd"
+
+#: src/lib/solarForecast.ts
+msgid "Südost"
+msgstr "Südost"
+
+#: src/lib/solarForecast.ts
+msgid "Südwest"
+msgstr "Südwest"
+
+#: src/components/consumption/LocationSheet.tsx
+msgid "Symbol"
+msgstr "Symbol"
+
+#: src/components/consumption/ConsumptionPage.tsx
+msgid "Trag beim nächsten Ablesen den Einspeise-Stand (2.8.0) mit ein."
+msgstr "Trag beim nächsten Ablesen den Einspeise-Stand (2.8.0) mit ein."
+
+#: src/components/consumption/SolarPanel.tsx
+msgid "Trag beim nächsten Ablesen zusätzlich den Einspeise-Stand (Kennzahl 2.8.0 auf dem Zähler) ein. Ab zwei Werten siehst du hier Statistik, Hochrechnung und Tipps."
+msgstr "Trag beim nächsten Ablesen zusätzlich den Einspeise-Stand (Kennzahl 2.8.0 auf dem Zähler) ein. Ab zwei Werten siehst du hier Statistik, Hochrechnung und Tipps."
+
+#: src/components/consumption/MeterDetail.tsx
+msgid "Trag den aktuellen Zählerstand ein – ab der zweiten Ablesung siehst du Verbrauch, Kosten und Prognosen."
+msgstr "Trag den aktuellen Zählerstand ein – ab der zweiten Ablesung siehst du Verbrauch, Kosten und Prognosen."
+
+#: src/components/consumption/ReadingSheet.tsx
+msgid "Trag ein, was du abgelesen hast – leere Zähler werden übersprungen."
+msgstr "Trag ein, was du abgelesen hast – leere Zähler werden übersprungen."
+
+#: src/components/consumption/MeterDetail.tsx
+msgid "Trend der letzten 6 Monate – je regelmäßiger du abliest, desto verlässlicher."
+msgstr "Trend der letzten 6 Monate – je regelmäßiger du abliest, desto verlässlicher."
+
+#: src/lib/solarForecast.ts
+msgid "trüb"
+msgstr "trüb"
+
+#: src/components/consumption/SolarPanel.tsx
+msgid "typisches Jahr"
+msgstr "typisches Jahr"
+
+#: src/components/consumption/SunForecast.tsx
+msgid "Übermorgen"
+msgstr "Übermorgen"
+
+#: src/components/consumption/MeterDetail.tsx
+msgid "Übersicht"
+msgstr "Übersicht"
+
+#: src/components/consumption/MeterCard.tsx
+msgid "Ungewöhnlich hoher Verbrauch"
+msgstr "Ungewöhnlich hoher Verbrauch"
+
+#. placeholder {0}: anomaly_meters.join(', ')
+#: src/components/consumption/AnomalyBanner.tsx
+msgid "Ungewöhnlich hoher Verbrauch bei: {0}."
+msgstr "Ungewöhnlich hoher Verbrauch bei: {0}."
+
+#: src/components/consumption/ConsumptionPage.tsx
+msgid "Verbrauch"
+msgstr "Verbrauch"
+
+#: src/components/consumption/LocationTypeDetail.tsx
+#: src/components/consumption/MeterDetail.tsx
+msgctxt "amount"
+msgid "Verbrauch"
+msgstr "Verbrauch"
+
+#. placeholder {0}: buckets.length
+#: src/components/consumption/Sparkline.tsx
+msgid "Verbrauch der letzten {0} Monate"
+msgstr "Verbrauch der letzten {0} Monate"
+
+#: src/components/consumption/MeterDetail.tsx
+msgid "Verbrauch pro Monat"
+msgstr "Verbrauch pro Monat"
+
+#: src/components/consumption/MeterDetail.tsx
+msgid "Verbrauch pro Woche"
+msgstr "Verbrauch pro Woche"
+
+#: src/components/consumption/BreakdownChart.tsx
+msgid "Verbrauch pro Zeitraum"
+msgstr "Verbrauch pro Zeitraum"
+
+#: src/components/consumption/AnomalyBanner.tsx
+msgid "Verbrauch zuletzt {above}% über dem üblichen Niveau — deutlich erhöhter Stromverbrauch."
+msgstr "Verbrauch zuletzt {above}% über dem üblichen Niveau — deutlich erhöhter Stromverbrauch."
+
+#: src/components/consumption/AnomalyBanner.tsx
+msgid "Verbrauch zuletzt {above}% über dem üblichen Niveau — möglicherweise ein Leck. Zählerstand prüfen."
+msgstr "Verbrauch zuletzt {above}% über dem üblichen Niveau — möglicherweise ein Leck. Zählerstand prüfen."
+
+#: src/components/consumption/AnomalyBanner.tsx
+msgid "Verbrauch zuletzt {above}% über dem üblichen Niveau."
+msgstr "Verbrauch zuletzt {above}% über dem üblichen Niveau."
+
+#: src/components/consumption/ConsumptionPage.tsx
+msgid "Verbrauchstracker"
+msgstr "Verbrauchstracker"
+
+#: src/routes/verbrauch.tsx
+msgid "Verbrauchstracker | Fulmio"
+msgstr "Verbrauchstracker | Fulmio"
+
+#: src/components/consumption/SolarPanel.tsx
+msgid "Vergütung"
+msgstr "Vergütung"
+
+#: src/components/consumption/SolarPanel.tsx
+msgid "Vergütung eintragen"
+msgstr "Vergütung eintragen"
+
+#: src/components/consumption/SolarPanel.tsx
+msgid "Vergütung nicht hinterlegt"
+msgstr "Vergütung nicht hinterlegt"
+
+#: src/components/consumption/MeterDetail.tsx
+msgid "Verlässlichkeit"
+msgstr "Verlässlichkeit"
+
+#. placeholder {0}: fmtPct(p.confidence)
+#: src/components/consumption/SolarPanel.tsx
+msgid "Verlässlichkeit {0}."
+msgstr "Verlässlichkeit {0}."
+
+#: src/components/consumption/ReadingChart.tsx
+msgid "Verlauf des Zählerstands"
+msgstr "Verlauf des Zählerstands"
+
+#: src/components/consumption/SolarPanel.tsx
+msgid "Verschiebbar"
+msgstr "Verschiebbar"
+
+#: src/lib/solarInsights.ts
+msgid "Verschiebepotenzial"
+msgstr "Verschiebepotenzial"
+
+#. placeholder {0}: listOf(top.map(monthName))
+#: src/lib/solarInsights.ts
+msgid "Vor allem im {0} hast du mehr Strom eingespeist als zugekauft. Lege in dieser Zeit Waschmaschine, Trockner, Spülmaschine oder das Laden des E-Autos in die sonnigen Mittagsstunden (etwa 11–15 Uhr) – am einfachsten per Startzeitvorwahl."
+msgstr "Vor allem im {0} hast du mehr Strom eingespeist als zugekauft. Lege in dieser Zeit Waschmaschine, Trockner, Spülmaschine oder das Laden des E-Autos in die sonnigen Mittagsstunden (etwa 11–15 Uhr) – am einfachsten per Startzeitvorwahl."
+
+#: src/components/consumption/MeterDetail.tsx
+msgid "Vorhersage"
+msgstr "Vorhersage"
+
+#: src/components/consumption/BreakdownChart.tsx
+msgid "Vorjahr"
+msgstr "Vorjahr"
+
+#: src/components/consumption/MeterDetail.tsx
+msgid "Vorjahr (12 Monate)"
+msgstr "Vorjahr (12 Monate)"
+
+#. placeholder {0}: fmtNum(bucket.previous_year_usage)
+#: src/components/consumption/BreakdownChart.tsx
+msgid "Vorjahr {0} {unit}"
+msgstr "Vorjahr {0} {unit}"
+
+#. placeholder {0}: fmtNum(bucket.previous_year_feed_in, 0)
+#: src/components/consumption/SolarBalanceChart.tsx
+msgid "Vorjahr: {0} kWh eingespeist"
+msgstr "Vorjahr: {0} kWh eingespeist"
+
+#: src/components/consumption/SolarPanel.tsx
+msgid "Wann sich Waschmaschine & Co. mit eigenem Strom lohnen."
+msgstr "Wann sich Waschmaschine & Co. mit eigenem Strom lohnen."
+
+#: src/components/consumption/SolarPanel.tsx
+msgid "Was du besser machen kannst"
+msgstr "Was du besser machen kannst"
+
+#: src/lib/solarForecast.ts
+msgid "wechselhaft"
+msgstr "wechselhaft"
+
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "Weiß nicht"
+msgstr "Weiß nicht"
+
+#: src/components/consumption/SunForecast.tsx
+msgid "Wenig Sonne, am meisten noch {span} – reicht eher für die Grundlast."
+msgstr "Wenig Sonne, am meisten noch {span} – reicht eher für die Grundlast."
+
+#. placeholder {0}: fmtNum(best.kw)
+#: src/components/consumption/SunForecast.tsx
+msgid "Wenig Sonne, am meisten noch {span} (≈ {0} kW) – reicht eher für die Grundlast."
+msgstr "Wenig Sonne, am meisten noch {span} (≈ {0} kW) – reicht eher für die Grundlast."
+
+#: src/lib/solarForecast.ts
+msgid "West"
+msgstr "West"
+
+#: src/components/consumption/ReadingSheet.tsx
+msgid "Wirklich löschen?"
+msgstr "Wirklich löschen?"
+
+#: src/components/consumption/SolarPanel.tsx
+msgid "Wo beides hoch ist, verschenkst du Solarstrom."
+msgstr "Wo beides hoch ist, verschenkst du Solarstrom."
+
+#: src/components/consumption/RangeSelector.tsx
+msgid "Woche"
+msgstr "Woche"
+
+#: src/components/consumption/RangeSelector.tsx
+msgid "Woche wählen"
+msgstr "Woche wählen"
+
+#. placeholder {0}: toInputValue(12345.6)
+#: src/components/consumption/ReadingSheet.tsx
+msgid "z.B. {0}"
+msgstr "z.B. {0}"
+
+#: src/components/consumption/ReadingSheet.tsx
+msgid "z.B. Ablesung durch Versorger"
+msgstr "z.B. Ablesung durch Versorger"
+
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "z.B. Hauptzähler Keller"
+msgstr "z.B. Hauptzähler Keller"
+
+#: src/components/consumption/PriceHistory.tsx
+msgid "z.B. neuer Anbieter"
+msgstr "z.B. neuer Anbieter"
+
+#: src/components/consumption/LocationSheet.tsx
+msgid "z.B. Zuhause"
+msgstr "z.B. Zuhause"
+
+#: src/components/consumption/ConsumptionPage.tsx
+msgid "Zähler"
+msgstr "Zähler"
+
+#: src/components/consumption/ConsumptionPage.tsx
+#: src/components/consumption/ReadingSheet.tsx
+msgid "Zähler ablesen"
+msgstr "Zähler ablesen"
+
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "Zähler bearbeiten"
+msgstr "Zähler bearbeiten"
+
+#: src/components/consumption/ConsumptionPage.tsx
+msgid "Zähler gelöscht"
+msgstr "Zähler gelöscht"
+
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "Zähler gespeichert"
+msgstr "Zähler gespeichert"
+
+#: src/components/consumption/ConsumptionPage.tsx
+msgid "Zähler hinzufügen"
+msgstr "Zähler hinzufügen"
+
+#: src/components/consumption/ConsumptionPage.tsx
+msgid "Zähler hinzufügen (mit Preis für die Kostenschätzung)"
+msgstr "Zähler hinzufügen (mit Preis für die Kostenschätzung)"
+
+#: src/components/consumption/MeterDetail.tsx
+msgid "Zähler-Menü"
+msgstr "Zähler-Menü"
+
+#: src/components/consumption/MeterFormSheet.tsx
+msgid "Zählernummer"
+msgstr "Zählernummer"
+
+#: src/components/consumption/LocationTypeDetail.tsx
+#: src/components/consumption/MeterDetail.tsx
+#: src/components/consumption/ReadingSheet.tsx
+msgid "Zählerstand"
+msgstr "Zählerstand"
+
+#: src/components/consumption/LocationTypeDetail.tsx
+msgid "Zählerstand (Summe)"
+msgstr "Zählerstand (Summe)"
+
+#: src/components/consumption/RangeSelector.tsx
+msgid "Zeitraster"
+msgstr "Zeitraster"
+
+#: src/components/consumption/BreakdownChart.tsx
+#: src/components/consumption/RangeSelector.tsx
+msgid "Zeitraum"
+msgstr "Zeitraum"
+
+#: src/components/consumption/SolarPanel.tsx
+msgid "zu wenig Ablesungen im Zeitraum"
+msgstr "zu wenig Ablesungen im Zeitraum"
+
+#. placeholder {0}: relativeDay(m.latest_date)
+#: src/components/consumption/ConsumptionPage.tsx
+msgid "zuletzt {0}"
+msgstr "zuletzt {0}"
+
+#. placeholder {0}: fmtNum(m.latest_value)
+#. placeholder {1}: m.unit
+#. placeholder {2}: relativeDay(m.latest_date)
+#: src/components/consumption/ReadingSheet.tsx
+msgid "Zuletzt {0} {1} · {2}"
+msgstr "Zuletzt {0} {1} · {2}"
+
+#. placeholder {0}: relativeDay(lastReading)
+#: src/components/consumption/ConsumptionPage.tsx
+msgid "zuletzt abgelesen {0}"
+msgstr "zuletzt abgelesen {0}"

@@ -3,6 +3,7 @@
 // tilted irradiance (W/m²) on the module planes the meter is set up with —
 // south at 35°, a typical roof, when nothing is set. The forecast is the mean
 // of six European models; today's past hours are the satellite measurement.
+import { t } from '@lingui/core/macro';
 
 /** Where the modules face; EW is a split system, half east and half west. */
 export type PvOrientation = 'S' | 'SE' | 'SW' | 'E' | 'W' | 'EW';
@@ -10,12 +11,12 @@ export type PvOrientation = 'S' | 'SE' | 'SW' | 'E' | 'W' | 'EW';
 export const PV_ORIENTATIONS: PvOrientation[] = ['S', 'SE', 'SW', 'E', 'W', 'EW'];
 
 export const PV_ORIENTATION_LABELS: Record<PvOrientation, string> = {
-    S: 'Süd',
-    SE: 'Südost',
-    SW: 'Südwest',
-    E: 'Ost',
-    W: 'West',
-    EW: 'Ost-West',
+    S: t`Süd`,
+    SE: t`Südost`,
+    SW: t`Südwest`,
+    E: t`Ost`,
+    W: t`West`,
+    EW: t`Ost-West`,
 };
 
 /** Tilt assumed when it isn't known — a typical pitched roof. It matters far less than the orientation. */
@@ -45,7 +46,7 @@ export function pvPlanes(orientation: PvOrientation | null | undefined, tilt: nu
 /** "Ost-West, 30° Neigung" — for the forecast's source line. */
 export function describePlanes(orientation: PvOrientation | null | undefined, tilt: number | null | undefined): string {
     const dir = PV_ORIENTATION_LABELS[orientation ?? 'S'];
-    return tilt != null ? `Module ${dir}, ${tilt}° Neigung` : `Module ${dir}, Neigung ${DEFAULT_TILT}° angenommen`;
+    return tilt != null ? t`Module ${dir}, ${tilt}° Neigung` : t`Module ${dir}, Neigung ${DEFAULT_TILT}° angenommen`;
 }
 
 /**
@@ -94,10 +95,18 @@ const PERFORMANCE_RATIO = 0.8;
 /** Below this irradiance a typical roof system covers little more than the base load. */
 export const USEFUL_IRRADIANCE = 300;
 
+export const SUN_QUALITY_LABELS: Record<SunQuality, string> = {
+    'sehr sonnig': t`sehr sonnig`,
+    sonnig: t`sonnig`,
+    wechselhaft: t`wechselhaft`,
+    trüb: t`trüb`,
+};
+
 export function sunQuality(irradiation: number): SunQuality {
     if (irradiation >= 4.5) return 'sehr sonnig';
     if (irradiation >= 2.5) return 'sonnig';
     if (irradiation >= 1) return 'wechselhaft';
+    // eslint-disable-next-line lingui/no-unlocalized-strings -- a key, its text is in SUN_QUALITY_LABELS
     return 'trüb';
 }
 
@@ -239,7 +248,7 @@ export async function fetchSunForecast(
                 fetch(`https://api.open-meteo.com/v1/forecast?${params}`),
                 fetchMeasuredTilted(latitude, longitude, plane),
             ]);
-            if (!res.ok) throw new Error(`Sonnenprognose nicht verfügbar (HTTP ${res.status})`);
+            if (!res.ok) throw new Error(t`Sonnenprognose nicht verfügbar (HTTP ${res.status})`);
             const data = await res.json();
             const hourly = (data?.hourly ?? {}) as Record<string, unknown>;
             return {

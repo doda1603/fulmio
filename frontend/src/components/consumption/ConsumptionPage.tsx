@@ -1,3 +1,5 @@
+import { Trans } from '@lingui/react/macro';
+import { plural, t } from '@lingui/core/macro';
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import {
 	exportLocationCSV,
@@ -97,7 +99,7 @@ export function ConsumptionPage({ search, navigate }: Props) {
 	const overview = useLoaded(
 		`${locationId}/${version}`,
 		async () => ({ locationId, meters: locationId ? ((await getLocationOverview(locationId)).meters ?? []) : [] }),
-		'Fehler beim Laden der Übersicht'
+		t`Fehler beim Laden der Übersicht`
 	);
 	const current = overview.data?.locationId === locationId ? overview.data.meters : [];
 	const error = exportError ?? loadedLocations.error ?? overview.error;
@@ -143,7 +145,7 @@ export function ConsumptionPage({ search, navigate }: Props) {
 	}
 
 	async function handleExport(): Promise<void> {
-		if (location) setExportError(await failureOf(() => exportLocationCSV(location.id), 'Export fehlgeschlagen'));
+		if (location) setExportError(await failureOf(() => exportLocationCSV(location.id), t`Export fehlgeschlagen`));
 	}
 
 	const addMeter = () => setMeterForm({ open: true, meter: null });
@@ -161,13 +163,13 @@ export function ConsumptionPage({ search, navigate }: Props) {
 						<div className="mb-4 flex items-start justify-between gap-3 rounded-2xl bg-red-50 p-3 text-sm text-red-700 dark:bg-red-900/20 dark:text-red-400" role="alert">
 							<span>{error}</span>
 							<button type="button" className="font-semibold underline" onClick={() => refresh()}>
-								Neu laden
+								{t`Neu laden`}
 							</button>
 						</div>
 					)}
 
 					{loadedLocations.pending && !loadedLocations.data ? (
-						<div className="space-y-4" aria-label="Lade Verbrauchstracker">
+						<div className="space-y-4" aria-label={t`Lade Verbrauchstracker`}>
 							<div className="h-40 animate-pulse rounded-3xl bg-white/70 dark:bg-gray-800/60" />
 							<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 								<div className="h-36 animate-pulse rounded-3xl bg-white/70 dark:bg-gray-800/60" />
@@ -211,7 +213,7 @@ export function ConsumptionPage({ search, navigate }: Props) {
 			</main>
 
 			<BottomSheet open={locationPicker} onClose={() => setLocationPicker(false)}>
-				<SheetHeader title="Standort wählen" />
+				<SheetHeader title={t`Standort wählen`} />
 				<SheetBody>
 					<LocationPicker
 						locations={locations}
@@ -250,7 +252,7 @@ export function ConsumptionPage({ search, navigate }: Props) {
 					}}
 					onDeleted={() => {
 						closeMeterForm();
-						refresh('Zähler gelöscht');
+						refresh(t`Zähler gelöscht`);
 						if (meterId) navigate({ zaehler: null, tab: null }, true);
 					}}
 				/>
@@ -269,7 +271,7 @@ export function ConsumptionPage({ search, navigate }: Props) {
 					closeLocationForm();
 					storeLocation(null);
 					setLastLocationId(null);
-					refresh('Standort gelöscht');
+					refresh(t`Standort gelöscht`);
 					navigate({ ort: null, zaehler: null, tab: null }, true);
 				}}
 			/>
@@ -305,15 +307,15 @@ function useNotice(): [Notice | null, (text: string) => void] {
 }
 
 function FirstRun({ onStart }: { onStart: () => void }) {
-	const steps = ['Standort anlegen, z.B. „Zuhause"', 'Zähler hinzufügen (mit Preis für die Kostenschätzung)', "Regelmäßig ablesen – ab zwei Werten gibt's Statistik"];
+	const steps = [t`Standort anlegen, z.B. „Zuhause"`, t`Zähler hinzufügen (mit Preis für die Kostenschätzung)`, t`Regelmäßig ablesen – ab zwei Werten gibt's Statistik`];
 	return (
 		<section className={`${card} px-6 py-12 text-center`}>
 			<div className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-amber-400 to-orange-500 text-3xl shadow-lg shadow-amber-500/25" aria-hidden="true">
 				⚡
 			</div>
-			<h1 className="mt-4 text-2xl font-bold text-gray-900 dark:text-gray-100">Verbrauchstracker</h1>
+			<h1 className="mt-4 text-2xl font-bold text-gray-900 dark:text-gray-100">{t`Verbrauchstracker`}</h1>
 			<p className="mx-auto mt-2 max-w-md text-sm text-gray-500 dark:text-gray-400">
-				Strom, Wasser, Gas &amp; Wärme im Blick: Zählerstände erfassen, Kosten hochrechnen, Ausreißer erkennen – und bei Solaranlagen die Einspeisung auswerten.
+				{t`Strom, Wasser, Gas & Wärme im Blick: Zählerstände erfassen, Kosten hochrechnen, Ausreißer erkennen – und bei Solaranlagen die Einspeisung auswerten.`}
 			</p>
 			<ol className="mx-auto mt-6 grid max-w-md gap-2 text-left text-sm text-gray-600 dark:text-gray-300">
 				{steps.map((step, i) => (
@@ -323,7 +325,7 @@ function FirstRun({ onStart }: { onStart: () => void }) {
 				))}
 			</ol>
 			<button type="button" className={`${btnPrimary} mt-6`} onClick={onStart}>
-				Standort anlegen
+				{t`Standort anlegen`}
 			</button>
 		</section>
 	);
@@ -391,9 +393,9 @@ function LocationOverview({
 
 			<section>
 				<div className="mb-2 mt-2 flex items-center justify-between px-1">
-					<h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300">Zähler</h2>
+					<h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300">{t`Zähler`}</h2>
 					<button type="button" className="rounded-lg px-2 py-1 text-xs font-semibold text-amber-700 hover:bg-amber-100/60 dark:text-amber-400 dark:hover:bg-amber-500/10" onClick={onAddMeter}>
-						+ Zähler hinzufügen
+						{t`+ Zähler hinzufügen`}
 					</button>
 				</div>
 				{meters.length > 0 ? (
@@ -411,10 +413,10 @@ function LocationOverview({
 				) : (
 					<div className={`${card} px-6 py-10 text-center`}>
 						<div className="text-4xl" aria-hidden="true">🔌</div>
-						<p className="mt-2 font-semibold text-gray-900 dark:text-gray-100">Noch keine Zähler in {location.name}</p>
-						<p className="mt-1 text-sm text-gray-500 dark:text-gray-400">Lege deinen ersten Zähler an – z.B. den Stromzähler im Keller.</p>
+						<p className="mt-2 font-semibold text-gray-900 dark:text-gray-100">{t`Noch keine Zähler in ${location.name}`}</p>
+						<p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{t`Lege deinen ersten Zähler an – z.B. den Stromzähler im Keller.`}</p>
 						<button type="button" className={`${btnPrimary} mt-4`} onClick={onAddMeter}>
-							Zähler hinzufügen
+							{t`Zähler hinzufügen`}
 						</button>
 					</div>
 				)}
@@ -423,7 +425,7 @@ function LocationOverview({
 			{activeType && (
 				<section className="pt-2">
 					<div className="mb-3 flex flex-wrap items-center justify-between gap-2 px-1">
-						<h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300">Auswertung {location.name}</h2>
+						<h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300">{t`Auswertung ${location.name}`}</h2>
 						{types.length > 1 && (
 							<div className="flex gap-1.5 overflow-x-auto">
 								{types.map((t) => (
@@ -465,7 +467,7 @@ function Header({ location, meters, onPickLocation, onEditLocation, onAddLocatio
 		<header className={`${card} p-4 sm:p-6`}>
 			<div className="flex items-start gap-2">
 				<button type="button" className="group min-w-0 flex-1 rounded-xl text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400" onClick={onPickLocation} aria-haspopup="dialog">
-					<p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-600 dark:text-amber-400">Verbrauch</p>
+					<p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-600 dark:text-amber-400">{t`Verbrauch`}</p>
 					<h1 className="mt-0.5 flex items-center gap-1.5 text-2xl font-bold text-gray-900 dark:text-gray-100 sm:text-3xl">
 						<span aria-hidden="true">{location.icon ?? '🏠'}</span>
 						<span className="truncate">{location.name}</span>
@@ -475,20 +477,21 @@ function Header({ location, meters, onPickLocation, onEditLocation, onAddLocatio
 					</h1>
 				</button>
 				<ActionMenu
-					label="Standort-Menü"
+					label={t`Standort-Menü`}
 					className="relative shrink-0"
 					buttonClass="flex h-10 w-10 items-center justify-center rounded-xl text-gray-500 transition hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
 					items={[
-						{ text: '➕ Zähler hinzufügen', onSelect: onAddMeter },
-						{ text: '✏️ Standort bearbeiten', onSelect: onEditLocation },
-						{ text: '🏠 Neuer Standort', onSelect: onAddLocation },
-						{ text: '⬇️ Alle Ablesungen als CSV', onSelect: onExport }
+						{ text: t`➕ Zähler hinzufügen`, onSelect: onAddMeter },
+						{ text: t`✏️ Standort bearbeiten`, onSelect: onEditLocation },
+						{ text: t`🏠 Neuer Standort`, onSelect: onAddLocation },
+						{ text: t`⬇️ Alle Ablesungen als CSV`, onSelect: onExport }
 					]}
 				/>
 			</div>
 
 			<p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
-				{meters.length} Zähler{lastReading && ` · zuletzt abgelesen ${relativeDay(lastReading)}`}
+				{plural(meters.length, { one: '# Zähler', other: '# Zähler' })}
+				{lastReading && ` · ${t`zuletzt abgelesen ${relativeDay(lastReading)}`}`}
 			</p>
 
 			{meters.length > 0 && (
@@ -497,7 +500,7 @@ function Header({ location, meters, onPickLocation, onEditLocation, onAddLocatio
 						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5">
 							<path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
 						</svg>
-						Zähler ablesen
+						{t`Zähler ablesen`}
 					</button>
 				</div>
 			)}
@@ -517,16 +520,26 @@ function StaleHint({ meters, onRead }: { meters: ConsumptionMeter[]; onRead: () 
 			<span className="min-w-0 flex-1 text-sm text-amber-900 dark:text-amber-200">
 				{meters.length === 1 ? (
 					<>
-						<strong>{first.name}</strong> wurde {first.latest_date ? 'seit über 5 Wochen' : 'noch nie'} abgelesen.
+						{first.latest_date ? (
+							<Trans>
+								<strong>{first.name}</strong> wurde seit über 5 Wochen nicht abgelesen.
+							</Trans>
+						) : (
+							<Trans>
+								<strong>{first.name}</strong> wurde noch nie abgelesen.
+							</Trans>
+						)}
 					</>
 				) : (
 					<>
-						<strong>{meters.length} Zähler</strong> wurden länger nicht abgelesen.
+						<Trans>
+							<strong>{meters.length} Zähler</strong> wurden länger nicht abgelesen.
+						</Trans>
 					</>
 				)}
-				<span className="block text-xs text-amber-700 dark:text-amber-300/80">Regelmäßige Werte machen Statistik und Prognosen genauer.</span>
+				<span className="block text-xs text-amber-700 dark:text-amber-300/80">{t`Regelmäßige Werte machen Statistik und Prognosen genauer.`}</span>
 			</span>
-			<span className="shrink-0 text-sm font-semibold text-amber-700 dark:text-amber-300">Ablesen ›</span>
+			<span className="shrink-0 text-sm font-semibold text-amber-700 dark:text-amber-300">{t`Ablesen ›`}</span>
 		</button>
 	);
 }
@@ -539,11 +552,11 @@ function CostSummary({ meters }: { meters: MeterOverview[] }) {
 		<section className={`${card} p-4 sm:p-5`}>
 			<div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
 				<div>
-					<h2 className="text-xs font-medium text-gray-500 dark:text-gray-400">Kosten-Hochrechnung</h2>
+					<h2 className="text-xs font-medium text-gray-500 dark:text-gray-400">{t`Kosten-Hochrechnung`}</h2>
 					<p className="mt-0.5 text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
-						≈ {fmtEuro(total)} <span className="text-base font-medium text-gray-400">/ Monat</span>
+						≈ {fmtEuro(total)} <span className="text-base font-medium text-gray-400">{t`/ Monat`}</span>
 					</p>
-					<p className="text-xs text-gray-500 dark:text-gray-400">≈ {fmtEuro(total * 12)} im Jahr · inkl. Grundgebühren, nach aktuellem Trend</p>
+					<p className="text-xs text-gray-500 dark:text-gray-400">{t`≈ ${fmtEuro(total * 12)} im Jahr · inkl. Grundgebühren, nach aktuellem Trend`}</p>
 				</div>
 				{costs.length > 1 && (
 					<ul className="flex flex-wrap gap-2">
@@ -577,7 +590,7 @@ interface SolarTeaserProps {
 }
 
 function SolarTeaser({ overview: { meter, solar }, named, href, onOpen }: SolarTeaserProps) {
-	const facts = [solar?.year_to_date_revenue != null && `≈ ${fmtEuro(solar.year_to_date_revenue)} Vergütung`, solar?.projected_year != null && `Prognose Jahr ≈ ${fmtNum(solar.projected_year, 0)} kWh`];
+	const facts = [solar?.year_to_date_revenue != null && t`≈ ${fmtEuro(solar.year_to_date_revenue)} Vergütung`, solar?.projected_year != null && t`Prognose Jahr ≈ ${fmtNum(solar.projected_year, 0)} kWh`];
 	return (
 		<PageLink
 			href={href}
@@ -587,22 +600,23 @@ function SolarTeaser({ overview: { meter, solar }, named, href, onOpen }: SolarT
 			<div className="flex items-start justify-between gap-3">
 				<div className="min-w-0">
 					<h2 className="flex items-center gap-1.5 text-sm font-semibold text-amber-900 dark:text-amber-200">
-						<span aria-hidden="true">☀️</span> Solar-Einspeisung{named ? ` · ${meter.name}` : ''}
+						<span aria-hidden="true">☀️</span> {t`Solar-Einspeisung`}
+						{named ? ` · ${meter.name}` : ''}
 					</h2>
 					{solar?.year_to_date != null ? (
 						<>
 							<p className="mt-1 text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
-								{fmtNum(solar.year_to_date, 0)} <span className="text-base font-medium text-gray-500">kWh {new Date().getFullYear()}</span>
+								{fmtNum(solar.year_to_date, 0)} <span className="text-base font-medium text-gray-500">{t`kWh`}{' '}{new Date().getFullYear()}</span>
 							</p>
 							<p className="text-xs text-gray-600 dark:text-gray-400">{facts.filter(Boolean).join(' · ')}</p>
 						</>
 					) : (
 						<p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-							{meter.latest_feed_in != null ? 'Ab der zweiten Einspeise-Ablesung siehst du hier Statistik und Prognose.' : 'Trag beim nächsten Ablesen den Einspeise-Stand (2.8.0) mit ein.'}
+							{meter.latest_feed_in != null ? t`Ab der zweiten Einspeise-Ablesung siehst du hier Statistik und Prognose.` : t`Trag beim nächsten Ablesen den Einspeise-Stand (2.8.0) mit ein.`}
 						</p>
 					)}
 				</div>
-				<span className="shrink-0 rounded-xl bg-white/70 px-3 py-1.5 text-xs font-semibold text-amber-800 transition group-hover:bg-white dark:bg-gray-900/60 dark:text-amber-300">Auswertung ›</span>
+				<span className="shrink-0 rounded-xl bg-white/70 px-3 py-1.5 text-xs font-semibold text-amber-800 transition group-hover:bg-white dark:bg-gray-900/60 dark:text-amber-300">{t`Auswertung ›`}</span>
 			</div>
 		</PageLink>
 	);
@@ -620,7 +634,7 @@ function ArchivedMeters({ meters, open, onToggle, href, onOpen }: ArchivedMeters
 	return (
 		<section className={card}>
 			<button type="button" className="flex w-full items-center justify-between px-4 py-3 text-left sm:px-5" onClick={onToggle} aria-expanded={open}>
-				<span className={cardTitle}>Archivierte Zähler ({meters.length})</span>
+				<span className={cardTitle}>{t`Archivierte Zähler (${meters.length})`}</span>
 				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className={`h-4 w-4 text-gray-400 transition ${open ? 'rotate-180' : ''}`}>
 					<path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
 				</svg>
@@ -632,7 +646,7 @@ function ArchivedMeters({ meters, open, onToggle, href, onOpen }: ArchivedMeters
 							<PageLink href={href(m.id)} onClick={(e) => onOpen(e, m.id)} className="flex items-center gap-3 px-4 py-3 text-sm hover:bg-gray-50 dark:hover:bg-gray-800/50 sm:px-5">
 								<span aria-hidden="true">{METER_TYPE_ICONS[m.meter_type]}</span>
 								<span className="min-w-0 flex-1 truncate text-gray-700 dark:text-gray-300">{m.name}</span>
-								<span className="text-xs text-gray-400">{m.latest_date ? `zuletzt ${relativeDay(m.latest_date)}` : 'keine Ablesung'}</span>
+								<span className="text-xs text-gray-400">{m.latest_date ? t`zuletzt ${relativeDay(m.latest_date)}` : t`keine Ablesung`}</span>
 							</PageLink>
 						</li>
 					))}
@@ -667,10 +681,10 @@ function LocationPicker({ locations, selectedId, onSelect, onAdd }: LocationPick
 							</span>
 							<span className="min-w-0 flex-1">
 								<span className="block truncate font-semibold text-gray-900 dark:text-gray-100">{loc.name}</span>
-								<span className="block text-xs text-gray-500 dark:text-gray-400">{(loc.meters ?? []).filter((m) => !m.archived).length} Zähler</span>
+								<span className="block text-xs text-gray-500 dark:text-gray-400">{plural((loc.meters ?? []).filter((m) => !m.archived).length, { one: '# Zähler', other: '# Zähler' })}</span>
 							</span>
 							{loc.id === selectedId && (
-								<span className="text-amber-600" aria-label="ausgewählt">
+								<span className="text-amber-600" aria-label={t`ausgewählt`}>
 									✓
 								</span>
 							)}
@@ -683,7 +697,7 @@ function LocationPicker({ locations, selectedId, onSelect, onAdd }: LocationPick
 				className="mt-3 w-full rounded-2xl border border-dashed border-gray-300 p-3 text-sm font-semibold text-gray-600 transition hover:border-amber-400 hover:text-amber-700 dark:border-gray-700 dark:text-gray-300"
 				onClick={onAdd}
 			>
-				+ Neuer Standort
+				{t`+ Neuer Standort`}
 			</button>
 		</>
 	);

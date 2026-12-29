@@ -7,5 +7,8 @@ export function clockTime(at: Date, timeZone?: string): string {
 	return t`${time} Uhr`;
 }
 
+/** "," or ".", for numbers in fields and texts that are not made by Intl */
+export const decimalMark = new Intl.NumberFormat(locale).format(1.5).charAt(1);
+
 /** "A", "A und B", "A, B und C" */
 export const listOf = (items: readonly string[]): string => new Intl.ListFormat(locale).format(items);

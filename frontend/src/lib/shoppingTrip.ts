@@ -2,6 +2,9 @@
  * Shopping together: who is out for a list right now, what the store did not have, and
  * what the others added meanwhile. Pure functions, the server keeps the trips.
  */
+import { plural, t } from '@lingui/core/macro';
+import { locale } from './i18n/language';
+import { listOf } from './i18n/format';
 import type { ShoppingListItem } from './shoppingListService';
 
 /** Someone who is out shopping for a list. */
@@ -27,8 +30,7 @@ export const TRIP_MS = 3 * 60 * 60_000;
 /** While nobody is out, "Gab's nicht" keeps an item out of the way this long. */
 export const ASIDE_MS = 6 * 60 * 60_000;
 
-const list = new Intl.ListFormat('de-DE', { type: 'conjunction' });
-const clock = new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit' });
+const clock = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' });
 
 /** Trips still going on, also when the list comes from the copy on this device. */
 export function activeShoppers(shoppers: Shopper[], now: number): Shopper[] {
@@ -60,30 +62,30 @@ export function arrivals(before: ShoppingListItem[], after: ShoppingListItem[]):
 
 /** "Ben kauft gerade ein, seit 10:12", "Anna und Ben kaufen gerade ein". */
 export function shoppersLine(shoppers: Shopper[]): string {
-	if (shoppers.length === 1) return `${shoppers[0].username} kauft gerade ein, seit ${clock.format(Date.parse(shoppers[0].since))}`;
-	return `${list.format(shoppers.map((shopper) => shopper.username))} kaufen gerade ein`;
+	if (shoppers.length === 1) return t`${shoppers[0].username} kauft gerade ein, seit ${clock.format(Date.parse(shoppers[0].since))}`;
+	return t`${listOf(shoppers.map((shopper) => shopper.username))} kaufen gerade ein`;
 }
 
 export function sinceLabel(shopper: Shopper): string {
-	return `seit ${clock.format(Date.parse(shopper.since))}`;
+	return t`seit ${clock.format(Date.parse(shopper.since))}`;
 }
-
-const know = (names: string[]) => `${list.format(names)} ${names.length === 1 ? 'weiß' : 'wissen'}`;
 
 /** Says honestly who heard of it: a message only reaches devices with push switched on. */
 export function tripMessage(result: TripResult): string {
 	const { others, notified } = result;
-	if (!others.length) return 'Viel Spaß beim Einkaufen';
-	if (result.already_told) return 'Die Nachricht ging eben schon raus';
+	if (!others.length) return t`Viel Spaß beim Einkaufen`;
+	if (result.already_told) return t`Die Nachricht ging eben schon raus`;
 	const missed = others.filter((name) => !notified.includes(name));
-	if (!missed.length) return `${know(others)} Bescheid`;
-	const unheard = `${list.format(missed)} ${missed.length === 1 ? 'sieht' : 'sehen'} es nur in der Liste`;
-	return notified.length ? `${know(notified)} Bescheid, ${unheard}` : `${unheard}, eine Nachricht kam nicht an`;
+	const [all, told, untold] = [listOf(others), listOf(notified), listOf(missed)];
+	if (!missed.length) return plural(others.length, { one: `${all} weiß Bescheid`, other: `${all} wissen Bescheid` });
+	const unheard = plural(missed.length, { one: `${untold} sieht es nur in der Liste`, other: `${untold} sehen es nur in der Liste` });
+	if (!notified.length) return t`${unheard}, eine Nachricht kam nicht an`;
+	return t`${plural(notified.length, { one: `${told} weiß Bescheid`, other: `${told} wissen Bescheid` })}, ${unheard}`;
 }
 
 /** "Neu auf der Liste: Butter, Eier und 3 weitere" */
 export function arrivalsMessage(items: ShoppingListItem[]): string {
 	const names = items.map((item) => item.name);
-	if (names.length > 3) return `Neu auf der Liste: ${names.slice(0, 2).join(', ')} und ${names.length - 2} weitere`;
-	return `Neu auf der Liste: ${list.format(names)}`;
+	if (names.length > 3) return t`Neu auf der Liste: ${names.slice(0, 2).join(', ')} und ${names.length - 2} weitere`;
+	return t`Neu auf der Liste: ${listOf(names)}`;
 }

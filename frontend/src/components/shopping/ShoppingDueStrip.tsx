@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { locale } from '$lib/i18n/language';
 import type { ShoppingListItem } from '$lib/shoppingListService';
 import { rhythmLabel, type DueItem } from '$lib/shoppingHabits';
 import { Icon } from '../ui/Icon';
@@ -9,7 +11,7 @@ interface Props {
 	onHide: () => void;
 }
 
-const relativeFormatter = new Intl.RelativeTimeFormat('de-DE', { numeric: 'auto' });
+const relativeFormatter = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
 
 function lastBought(at: number): string {
 	return relativeFormatter.format(-Math.max(1, Math.round((Date.now() - at) / 86_400_000)), 'day');
@@ -22,14 +24,14 @@ export function ShoppingDueStrip({ due, onAdd, onHide }: Props) {
 		<section className="min-w-0" aria-labelledby="sl-due-title">
 			<div className="flex items-center justify-between gap-3">
 				<h2 id="sl-due-title" className={`${kicker} m-0`}>
-					Bald wieder fällig
+					{t`Bald wieder fällig`}
 				</h2>
 				<button
 					type="button"
 					className="-my-1.5 inline-flex h-10 items-center rounded-full px-1 text-xs font-medium text-(--sl-ink-3) transition hover:text-(--sl-ink) focus-visible:outline-2 focus-visible:outline-(--sl-focus)"
 					onClick={onHide}
 				>
-					Ausblenden
+					{t`Ausblenden`}
 				</button>
 			</div>
 			{/* One line on phones: the list below must not move when something is added */}
@@ -40,8 +42,8 @@ export function ShoppingDueStrip({ due, onAdd, onHide }: Props) {
 							type="button"
 							className={chip(false)}
 							onClick={() => onAdd([item])}
-							aria-label={`„${item.name}“ auf die Liste setzen, sonst ${rhythmLabel(days)}, zuletzt ${lastBought(lastAt)}`}
-							title={`Zuletzt ${lastBought(lastAt)}`}
+							aria-label={t`„${item.name}“ auf die Liste setzen, sonst ${rhythmLabel(days)}, zuletzt ${lastBought(lastAt)}`}
+							title={t`Zuletzt ${lastBought(lastAt)}`}
 						>
 							<Icon name="plus" className="h-4 w-4 text-(--sl-ink-3)" />
 							<span className="max-w-44 truncate text-(--sl-ink)">{item.name}</span>
@@ -52,7 +54,7 @@ export function ShoppingDueStrip({ due, onAdd, onHide }: Props) {
 				{due.length > 1 && (
 					<li className="shrink-0">
 						<button type="button" className={chip(false)} onClick={() => onAdd(due.map((entry) => entry.item))}>
-							Alle {due.length} hinzufügen
+							{t`Alle ${due.length} hinzufügen`}
 						</button>
 					</li>
 				)}

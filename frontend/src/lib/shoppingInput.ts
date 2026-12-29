@@ -2,29 +2,16 @@
  * Parsing for the quick-add field: "2 Milch", "ca. 500g Hack", "Eier 10 Stück", "Brot, Butter; Käse".
  */
 
+import { language } from './i18n/language';
+import type { Language } from './i18n/languages';
+import { de, en, METRIC, type AmountWords } from './shoppingAmounts';
+
 export interface ParsedItem {
 	name: string;
 	quantity: string | null;
 }
 
-const UNITS = [
-	'x', '×', 'stk', 'stk.', 'stück', 'stücke', 'st', 'st.', 'kg', 'g', 'gr', 'l', 'ltr', 'liter', 'ml', 'cl', 'cm',
-	'pfund', 'pfd', 'pck', 'pck.', 'pkg', 'pack', 'packs', 'packung', 'packungen', 'päckchen', 'paket', 'pakete',
-	'dose', 'dosen', 'flasche', 'flaschen', 'fl', 'fl.', 'bund', 'beutel', 'becher', 'glas', 'gläser', 'gläschen',
-	'kiste', 'kisten', 'kasten', 'kästen', 'karton', 'kartons', 'sack', 'säcke', 'tüte', 'tüten', 'netz', 'netze',
-	'schale', 'schalen', 'schachtel', 'schachteln', 'tafel', 'tafeln', 'rolle', 'rollen', 'scheibe', 'scheiben',
-	'kopf', 'köpfe', 'stange', 'stangen', 'zehe', 'zehen', 'knolle', 'knollen', 'laib', 'tube', 'tuben', 'topf',
-	'töpfe', 'eimer', 'würfel', 'zweig', 'zweige', 'dutzend', 'paar', 'el', 'tl', 'prise', 'prisen'
-];
-
-const METRIC = ['kg', 'g', 'gr', 'l', 'ltr', 'liter', 'ml', 'cl'];
 const METRIC_UNITS = new Set(METRIC);
-
-const NUMBER_WORDS: Record<string, string> = {
-	ein: '1', eine: '1', einen: '1', zwei: '2', drei: '3', vier: '4', fünf: '5', sechs: '6',
-	sieben: '7', acht: '8', neun: '9', zehn: '10', elf: '11', zwölf: '12',
-	halbe: '½', halber: '½', halbes: '½', halben: '½', anderthalb: '1½', eineinhalb: '1½', zweieinhalb: '2½'
-};
 
 const FRACTIONS: Record<string, string> = { '1/2': '½', '1/3': '⅓', '2/3': '⅔', '1/4': '¼', '3/4': '¾' };
 
@@ -38,33 +25,39 @@ const anyOf = (words: string[]) =>
 		.join('|');
 
 const FRACTION = Object.keys(FRACTIONS).join('|');
-const NUMBER = `(?:\\d+\\s+)?(?:${FRACTION})|\\d*[½⅓⅔¼¾]|\\d+(?:[.,]\\d+)?|${anyOf(Object.keys(NUMBER_WORDS))}`;
-const UNIT = anyOf(UNITS);
 
-// An amount: "2", "ca. 500g", "2-3 Bund", "2x 500g", "3 Dosen à 400 g"
-const AMOUNT =
-	`(?<about>(?:ca\\.?|circa|etwa|ungefähr|rund)\\s*|~\\s*)?` +
-	`(?<from>${NUMBER})(?:\\s*(?:-|–|bis|oder)\\s*(?<to>${NUMBER}))?` +
-	`(?:\\s*(?<unit>${UNIT})\\.?(?![\\p{L}]))?` +
-	`(?:\\s*(?:[x×*à]\\s*)?(?<size>\\d+(?:[.,]\\d+)?)\\s*(?<sizeUnit>${anyOf(METRIC)})\\.?(?![\\p{L}]))?`;
-// "6er Pack", "2x 10er"
-const MULTIPACK = `(?:(?<count>\\d+|${anyOf(Object.keys(NUMBER_WORDS))})\\s*x?\\s+)?(?<multi>\\d{1,2}|100)er(?:[\\s-]*(?<pack>pack|packung|karton|kiste|kasten|träger|set))?`;
+/** Everything to read amounts with, built once per language */
+function patternsOf(words: AmountWords) {
+	const wordNumber = anyOf(Object.keys(words.numbers));
+	const number = `(?:\\d+\\s+)?(?:${FRACTION})|\\d*[½⅓⅔¼¾]|\\d+(?:[.,]\\d+)?|${wordNumber}`;
+	const of = words.of ? `(?:\\s+${words.of}(?=\\s))?` : '';
+	// An amount: "2", "ca. 500g", "2-3 Bund", "2x 500g", "3 Dosen à 400 g"
+	const amount =
+		`(?<about>(?:${words.about})\\s*|~\\s*)?` +
+		`(?<from>${number})(?:\\s*(?:-|–|${words.to})\\s*(?<to>${number}))?` +
+		`(?:\\s*(?<unit>${anyOf(words.units)})\\.?(?![\\p{L}]))?` +
+		`(?:\\s*(?:(?:[x×*]|${words.each})\\s*)?(?<size>\\d+(?:[.,]\\d+)?)\\s*(?<sizeUnit>${anyOf(METRIC)})\\.?(?![\\p{L}]))?`;
+	// "6er Pack", "2x 10er"
+	const multipack = `(?:(?<count>\\d+|${wordNumber})\\s*x?\\s+)?${words.multipack}`;
+	return {
+		words,
+		leading: new RegExp(`^${amount}${of}\\s+(?<name>.+)$`, 'iu'),
+		trailing: new RegExp(`^(?<name>.+?)\\s+(?:[x×]\\s*)?${amount}$`, 'iu'),
+		leadingMultipack: new RegExp(`^${multipack}\\s+(?<name>.+)$`, 'iu'),
+		trailingMultipack: new RegExp(`^(?<name>.+?)\\s+${multipack}$`, 'iu')
+	};
+}
+type Patterns = ReturnType<typeof patternsOf>;
 
-const LEADING = new RegExp(`^${AMOUNT}\\s+(?<name>.+)$`, 'iu');
-const TRAILING = new RegExp(`^(?<name>.+?)\\s+(?:[x×]\\s*)?${AMOUNT}$`, 'iu');
-const LEADING_MULTIPACK = new RegExp(`^${MULTIPACK}\\s+(?<name>.+)$`, 'iu');
-const TRAILING_MULTIPACK = new RegExp(`^(?<name>.+?)\\s+${MULTIPACK}$`, 'iu');
-// "ein paar Äpfel", but "ein Paar Wiener" is a pair
-const VAGUE = /^(?<amount>[Ee]in paar|[Ee]inige|[Mm]ehrere|[Ee]twas|[Ee]in bisschen|[Ee]in wenig)\s+(?<name>.+)$/u;
-/** A number after these belongs to the name: "Windeln Größe 4", "Mehl Type 405", "Tabs 3 in 1". */
-const NAMED_NUMBER = /(?:^|\s)(?:größe|gr\.?|type?|nr\.?|stufe|lsf|vitamin(?:\s\p{L})?|omega|in)$/iu;
+const PATTERNS: Record<Language, Patterns> = { de: patternsOf(de), en: patternsOf(en) };
+
 /** Without a unit nobody buys that many: "Mehl 550". */
 const MAX_PLAIN_COUNT = 99;
 /** Bullets and check boxes of pasted lists. */
 const BULLET = /^(?:[-–•*▪◦☐☑]|\[[ x]?\])\s+/iu;
 
-function formatNumber(raw: string): string {
-	const word = NUMBER_WORDS[raw.toLowerCase()];
+function formatNumber(raw: string, { numbers }: AmountWords): string {
+	const word = numbers[raw.toLowerCase()];
 	if (word) return word;
 	return raw.replace(/\s*(\d\/\d)$/, (_, fraction: string) => FRACTIONS[fraction]);
 }
@@ -73,24 +66,24 @@ function formatUnit(number: string, rawUnit: string | undefined): string {
 	if (!rawUnit || rawUnit.toLowerCase() === 'x' || rawUnit === '×') return number;
 	// Metric units stick to the number ("500g"), everything else gets a space ("2 Packungen")
 	const unit = rawUnit.toLowerCase();
-	return METRIC_UNITS.has(unit) ? `${number}${unit === 'ltr' || unit === 'liter' ? 'l' : unit}` : `${number} ${rawUnit}`;
+	return METRIC_UNITS.has(unit) ? `${number}${/^l(tr|iter|itre)/.test(unit) ? 'l' : unit}` : `${number} ${rawUnit}`;
 }
 
 /** "2x 500g", "3 Dosen à 400g" */
-function withSize(amount: string, size: string): string {
-	return /\p{L}/u.test(amount) ? `${amount} à ${size}` : `${amount}x ${size}`;
+function withSize(amount: string, size: string, { eachLabel }: AmountWords): string {
+	return /\p{L}/u.test(amount) ? `${amount}${eachLabel}${size}` : `${amount}x ${size}`;
 }
 
-function formatAmount(groups: Record<string, string | undefined>): string {
+function formatAmount(groups: Record<string, string | undefined>, words: AmountWords): string {
 	const { about, from, to, unit, size, sizeUnit } = groups;
-	const number = to ? `${formatNumber(from!)}-${formatNumber(to)}` : formatNumber(from!);
-	const amount = `${about ? 'ca. ' : ''}${formatUnit(number, unit)}`;
-	return size ? withSize(amount, formatUnit(size, sizeUnit)) : amount;
+	const number = to ? `${formatNumber(from!, words)}-${formatNumber(to, words)}` : formatNumber(from!, words);
+	const amount = `${about ? words.aboutLabel : ''}${formatUnit(number, unit)}`;
+	return size ? withSize(amount, formatUnit(size, sizeUnit), words) : amount;
 }
 
-function formatMultipack({ count, multi, pack }: Record<string, string | undefined>): string {
-	const packs = `${multi}er${pack ? ` ${capitalize(pack.toLowerCase())}` : ''}`;
-	const number = count ? formatNumber(count) : '1';
+function formatMultipack({ count, multi, multi2, pack }: Record<string, string | undefined>, words: AmountWords): string {
+	const packs = words.multipackLabel((multi ?? multi2)!, pack && capitalize(pack.toLowerCase()));
+	const number = count ? formatNumber(count, words) : '1';
 	return number === '1' ? packs : `${number}x ${packs}`;
 }
 
@@ -103,44 +96,49 @@ function item(name: string, quantity: string | null): ParsedItem {
 }
 
 /** The amount at the end, unless the number is part of the name. */
-function trailingAmount(text: string): RegExpExecArray | null {
-	const match = TRAILING.exec(text);
+function trailingAmount(text: string, { trailing, words }: Patterns): RegExpExecArray | null {
+	const match = trailing.exec(text);
 	if (!match) return null;
 	const { name, from, unit, size } = match.groups!;
-	if (NAMED_NUMBER.test(name)) return null;
+	if (words.namedNumber.test(name)) return null;
 	if (!unit && !size && Number(from.replace(',', '.')) > MAX_PLAIN_COUNT) return null;
 	return match;
 }
 
-export function parseItemInput(raw: string): ParsedItem {
-	const text = raw
-		.replace(/\s+/g, ' ')
-		.trim()
-		.replace(BULLET, '')
-		// "Hack (500g)", "eine halbe Gurke"
-		.replace(/\s*\(([^()]*\d[^()]*)\)$/, ' $1')
-		.replace(/^eine?n?\s+(?=halbe)/i, '');
+export const parseItemInput = (raw: string): ParsedItem => parseItemInputIn(language, raw);
+
+export function parseItemInputIn(into: Language, raw: string): ParsedItem {
+	const patterns = PATTERNS[into];
+	const { words, leadingMultipack, trailingMultipack } = patterns;
+	const text = words.half(
+		raw
+			.replace(/\s+/g, ' ')
+			.trim()
+			.replace(BULLET, '')
+			// "Hack (500g)"
+			.replace(/\s*\(([^()]*\d[^()]*)\)$/, ' $1')
+	);
 	if (!text) return { name: '', quantity: null };
 
-	const vague = VAGUE.exec(text)?.groups;
+	const vague = words.vague.exec(text)?.groups;
 	if (vague) return item(vague.name, vague.amount.toLowerCase());
 
-	const multipack = (LEADING_MULTIPACK.exec(text) ?? TRAILING_MULTIPACK.exec(text))?.groups;
-	if (multipack) return item(multipack.name, formatMultipack(multipack));
+	const multipack = (leadingMultipack.exec(text) ?? trailingMultipack.exec(text))?.groups;
+	if (multipack) return item(multipack.name, formatMultipack(multipack, words));
 
-	const leading = LEADING.exec(text)?.groups;
+	const leading = patterns.leading.exec(text)?.groups;
 	if (leading) {
-		const amount = formatAmount(leading);
+		const amount = formatAmount(leading, words);
 		// "2 Cola 1,5l"
-		const size = METRIC_UNITS.has(leading.unit?.toLowerCase() ?? '') || leading.size ? null : trailingAmount(leading.name)?.groups;
+		const size = METRIC_UNITS.has(leading.unit?.toLowerCase() ?? '') || leading.size ? null : trailingAmount(leading.name, patterns)?.groups;
 		if (size && !size.about && !size.to && !size.size && METRIC_UNITS.has(size.unit?.toLowerCase() ?? '')) {
-			return item(size.name, withSize(amount, formatAmount(size)));
+			return item(size.name, withSize(amount, formatAmount(size, words), words));
 		}
 		return item(leading.name, amount);
 	}
 
-	const trailing = trailingAmount(text)?.groups;
-	if (trailing) return item(trailing.name, formatAmount(trailing));
+	const trailing = trailingAmount(text, patterns)?.groups;
+	if (trailing) return item(trailing.name, formatAmount(trailing, words));
 	return item(text, null);
 }
 

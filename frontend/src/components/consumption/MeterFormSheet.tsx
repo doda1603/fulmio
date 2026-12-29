@@ -1,3 +1,5 @@
+import { Trans } from '@lingui/react/macro';
+import { t } from '@lingui/core/macro';
 import { startTransition, useActionState, useState, type ReactNode } from 'react';
 import {
 	createMeter,
@@ -10,7 +12,7 @@ import {
 	type ConsumptionMeter,
 	type MeterType
 } from '$lib/consumptionService';
-import { parseDecimal, toInputValue } from '$lib/consumptionFormat';
+import { example, parseDecimal, toInputValue } from '$lib/consumptionFormat';
 import { failureOf } from '$lib/react/errors';
 import { submitTo } from '$lib/react/submitTo';
 import { DEFAULT_TILT, PV_ORIENTATIONS, PV_ORIENTATION_LABELS, type PvOrientation } from '$lib/solarForecast';
@@ -32,10 +34,10 @@ interface Props {
 const METER_TYPES: MeterType[] = ['electricity', 'water', 'gas', 'heat', 'other'];
 
 const TILT_PRESETS: { value: string; text: string; sub: string }[] = [
-	{ value: '', text: 'Weiß nicht', sub: `≈ ${DEFAULT_TILT}°` },
-	{ value: '10', text: 'Flach', sub: '≈ 10°' },
-	{ value: '30', text: 'Mittel', sub: '≈ 30°' },
-	{ value: '45', text: 'Steil', sub: '≈ 45°' }
+	{ value: '', text: t`Weiß nicht`, sub: `≈ ${DEFAULT_TILT}°` },
+	{ value: '10', text: t`Flach`, sub: '≈ 10°' },
+	{ value: '30', text: t`Mittel`, sub: '≈ 30°' },
+	{ value: '45', text: t`Steil`, sub: '≈ 45°' }
 ];
 
 /** What stands in the fields. Numbers stay text until they are saved. */
@@ -104,16 +106,16 @@ function MeterForm({ meter, locationId, locations, onClose, onSaved, onDeleted }
 		function optionalNumber(raw: string, fieldName: string): number | null {
 			if (!raw.trim()) return null;
 			const value = parseDecimal(raw);
-			if (value == null || value < 0) problem = `${fieldName}: bitte eine gültige Zahl eingeben`;
+			if (value == null || value < 0) problem = t`${fieldName}: bitte eine gültige Zahl eingeben`;
 			return value;
 		}
-		const price = optionalNumber(fields.price, 'Arbeitspreis');
-		const baseFee = optionalNumber(fields.baseFee, 'Grundgebühr');
-		const target = optionalNumber(fields.target, 'Jahresziel');
-		const tariff = optionalNumber(fields.tariffCent, 'Einspeisevergütung');
-		const peak = optionalNumber(fields.peakKw, 'Anlagengröße');
-		const tilt = optionalNumber(fields.tilt, 'Neigung');
-		if (!problem && tilt != null && tilt > 90) problem = 'Neigung: bitte 0 bis 90 Grad eingeben';
+		const price = optionalNumber(fields.price, t`Arbeitspreis`);
+		const baseFee = optionalNumber(fields.baseFee, t`Grundgebühr`);
+		const target = optionalNumber(fields.target, t`Jahresziel`);
+		const tariff = optionalNumber(fields.tariffCent, t`Einspeisevergütung`);
+		const peak = optionalNumber(fields.peakKw, t`Anlagengröße`);
+		const tilt = optionalNumber(fields.tilt, t`Neigung`);
+		if (!problem && tilt != null && tilt > 90) problem = t`Neigung: bitte 0 bis 90 Grad eingeben`;
 		if (problem) throw new Error(problem);
 
 		const solar = type === 'electricity' && fields.feedIn;
@@ -136,10 +138,10 @@ function MeterForm({ meter, locationId, locations, onClose, onSaved, onDeleted }
 
 		if (meter) {
 			const updated = await updateMeter(meter.id, { ...req, archived });
-			onSaved(updated, archived && !meter.archived ? `${updated.name} archiviert` : 'Zähler gespeichert');
+			onSaved(updated, archived && !meter.archived ? t`${updated.name} archiviert` : t`Zähler gespeichert`);
 		} else {
 			const created = await createMeter(req);
-			onSaved(created, `${created.name} angelegt`);
+			onSaved(created, t`${created.name} angelegt`);
 		}
 	}
 
@@ -149,19 +151,19 @@ function MeterForm({ meter, locationId, locations, onClose, onSaved, onDeleted }
 		onDeleted(meter.id);
 	}
 
-	const [saveError, save, saving] = useActionState(() => failureOf(send, 'Speichern fehlgeschlagen'), null);
-	const [deleteError, remove, deleting] = useActionState(() => failureOf(sendDelete, 'Löschen fehlgeschlagen'), null);
+	const [saveError, save, saving] = useActionState(() => failureOf(send, t`Speichern fehlgeschlagen`), null);
+	const [deleteError, remove, deleting] = useActionState(() => failureOf(sendDelete, t`Löschen fehlgeschlagen`), null);
 
 	const busy = saving || deleting;
 
 	return (
 		<>
-			<SheetHeader title={meter ? 'Zähler bearbeiten' : 'Neuer Zähler'} />
+			<SheetHeader title={meter ? t`Zähler bearbeiten` : t`Neuer Zähler`} />
 			<SheetBody>
 				<form id="meter-form" className="space-y-4 pt-1" onSubmit={submitTo(save)}>
 					<div>
-						<span className={label}>Art</span>
-						<div className="grid grid-cols-5 gap-1.5" role="radiogroup" aria-label="Art des Zählers">
+						<span className={label}>{t`Art`}</span>
+						<div className="grid grid-cols-5 gap-1.5" role="radiogroup" aria-label={t`Art des Zählers`}>
 							{METER_TYPES.map((t) => (
 								<button
 									key={t}
@@ -184,21 +186,23 @@ function MeterForm({ meter, locationId, locations, onClose, onSaved, onDeleted }
 						</div>
 					</div>
 
-					<TextField id="m-name" label="Name" value={fields.name} onChange={(name) => set({ name })} placeholder="z.B. Hauptzähler Keller" required />
+					<TextField id="m-name" label={t`Name`} value={fields.name} onChange={(name) => set({ name })} placeholder={t`z.B. Hauptzähler Keller`} required />
 
 					<div className="grid grid-cols-2 gap-3">
-						<TextField id="m-unit" label="Einheit" value={fields.unit} onChange={(unit) => set({ unit })} required />
-						<TextField id="m-number" label="Zählernummer" value={fields.number} onChange={(number) => set({ number })} placeholder="optional" />
+						<TextField id="m-unit" label={t`Einheit`} value={fields.unit} onChange={(unit) => set({ unit })} required />
+						<TextField id="m-number" label={t`Zählernummer`} value={fields.number} onChange={(number) => set({ number })} placeholder={t`optional`} />
 					</div>
 
 					{!meter ? (
 						<div className="grid grid-cols-2 gap-3">
-							<TextField id="m-price" label={`Arbeitspreis (€/${fields.unit || 'Einheit'})`} decimal value={fields.price} onChange={(price) => set({ price })} placeholder="z.B. 0,32" />
-							<TextField id="m-fee" label="Grundgebühr (€/Monat)" decimal value={fields.baseFee} onChange={(baseFee) => set({ baseFee })} placeholder="z.B. 12,50" />
+							<TextField id="m-price" label={t`Arbeitspreis (€/${fields.unit || t`Einheit`})`} decimal value={fields.price} onChange={(price) => set({ price })} placeholder={example(0.32)} />
+							<TextField id="m-fee" label={t`Grundgebühr (€/Monat)`} decimal value={fields.baseFee} onChange={(baseFee) => set({ baseFee })} placeholder={example(12.5, 2)} />
 						</div>
 					) : (
 						<p className="rounded-xl bg-gray-50 px-3.5 py-2.5 text-xs text-gray-500 dark:bg-gray-800/60 dark:text-gray-400">
-							Preise und Tarifwechsel pflegst du im Tab <strong className="font-semibold">Preise</strong> des Zählers.
+							<Trans>
+								Preise und Tarifwechsel pflegst du im Tab <strong className="font-semibold">Preise</strong> des Zählers.
+							</Trans>
 						</p>
 					)}
 
@@ -206,13 +210,13 @@ function MeterForm({ meter, locationId, locations, onClose, onSaved, onDeleted }
 						id="m-target"
 						label={
 							<>
-								Jahresziel <span className="font-normal text-gray-400">(optional, {fields.unit || 'Einheit'}/Jahr)</span>
+								{t`Jahresziel`} <span className="font-normal text-gray-400">{t`(optional, ${fields.unit || t`Einheit`}/Jahr)`}</span>
 							</>
 						}
 						decimal
 						value={fields.target}
 						onChange={(target) => set({ target })}
-						placeholder="z.B. 2500"
+						placeholder={example(2500)}
 					/>
 
 					{fields.type === 'electricity' && <SolarFields fields={fields} set={set} />}
@@ -221,7 +225,7 @@ function MeterForm({ meter, locationId, locations, onClose, onSaved, onDeleted }
 						<>
 							{locations.length > 1 && (
 								<div>
-									<label htmlFor="m-location" className={label}>Standort</label>
+									<label htmlFor="m-location" className={label}>{t`Standort`}</label>
 									<select id="m-location" value={fields.locationId} onChange={(e) => set({ locationId: e.target.value })} className={input}>
 										{locations.map((loc) => (
 											<option key={loc.id} value={loc.id}>{`${loc.icon ?? '🏠'} ${loc.name}`}</option>
@@ -233,8 +237,8 @@ function MeterForm({ meter, locationId, locations, onClose, onSaved, onDeleted }
 								<Toggle
 									checked={fields.archived}
 									onToggle={() => set({ archived: !fields.archived })}
-									label="Archiviert"
-									hint="Alte oder ausgebaute Zähler: bleiben mit allen Ablesungen erhalten, tauchen aber nicht mehr in Übersicht und Ablesen auf."
+									label={t`Archiviert`}
+									hint={t`Alte oder ausgebaute Zähler: bleiben mit allen Ablesungen erhalten, tauchen aber nicht mehr in Übersicht und Ablesen auf.`}
 								/>
 							</div>
 						</>
@@ -247,8 +251,8 @@ function MeterForm({ meter, locationId, locations, onClose, onSaved, onDeleted }
 				form="meter-form"
 				saving={busy}
 				disabled={!fields.name.trim() || !fields.unit.trim()}
-				submitText={meter ? 'Speichern' : 'Anlegen'}
-				deleteText={confirmDelete ? 'Mit allen Ablesungen löschen?' : 'Löschen'}
+				submitText={meter ? t`Speichern` : t`Anlegen`}
+				deleteText={confirmDelete ? t`Mit allen Ablesungen löschen?` : t`Löschen`}
 				onDelete={meter ? () => (confirmDelete ? startTransition(remove) : setConfirmDelete(true)) : undefined}
 				onClose={onClose}
 			/>
@@ -263,40 +267,40 @@ function SolarFields({ fields, set }: { fields: Fields; set: (change: Partial<Fi
 			<Toggle
 				checked={feedIn}
 				onToggle={() => set({ feedIn: !feedIn })}
-				label="☀️ Solar-Einspeisung erfassen"
-				hint="Für Zweirichtungszähler: zusätzlich den Einspeise-Stand (2.8.0) ablesen. Wird getrennt ausgewertet und nie mit deinem Verbrauch oder den Kosten verrechnet."
+				label={t`☀️ Solar-Einspeisung erfassen`}
+				hint={t`Für Zweirichtungszähler: zusätzlich den Einspeise-Stand (2.8.0) ablesen. Wird getrennt ausgewertet und nie mit deinem Verbrauch oder den Kosten verrechnet.`}
 			/>
 			{feedIn && (
 				<>
 					<div className="grid grid-cols-2 gap-3">
-						<TextField id="m-tariff" label="Einspeisevergütung (ct/kWh)" decimal value={fields.tariffCent} onChange={(tariffCent) => set({ tariffCent })} placeholder="z.B. 7,94" />
-						<TextField id="m-kwp" label="Anlagengröße (kWp)" decimal value={fields.peakKw} onChange={(peakKw) => set({ peakKw })} placeholder="z.B. 9,8" />
+						<TextField id="m-tariff" label={t`Einspeisevergütung (ct/kWh)`} decimal value={fields.tariffCent} onChange={(tariffCent) => set({ tariffCent })} placeholder={example(7.94)} />
+						<TextField id="m-kwp" label={t`Anlagengröße (kWp)`} decimal value={fields.peakKw} onChange={(peakKw) => set({ peakKw })} placeholder={example(9.8)} />
 					</div>
-					<p className="-mt-2 text-xs text-gray-500 dark:text-gray-400">Mit der Anlagengröße schätzt die Sonnenprognose deine Leistung in kW.</p>
+					<p className="-mt-2 text-xs text-gray-500 dark:text-gray-400">{t`Mit der Anlagengröße schätzt die Sonnenprognose deine Leistung in kW.`}</p>
 					<div>
-						<span className={label}>Ausrichtung der Module</span>
-						<div className="grid grid-cols-3 gap-1.5" role="radiogroup" aria-label="Ausrichtung der Module">
+						<span className={label}>{t`Ausrichtung der Module`}</span>
+						<div className="grid grid-cols-3 gap-1.5" role="radiogroup" aria-label={t`Ausrichtung der Module`}>
 							{PV_ORIENTATIONS.map((o) => (
 								<Chip key={o} selected={orientation === o} onPick={() => set({ orientation: orientation === o ? null : o })} text={PV_ORIENTATION_LABELS[o]} />
 							))}
 						</div>
 						<p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
 							{orientation === 'EW'
-								? 'Je zur Hälfte nach Osten und Westen: mehr Strom morgens und abends, dafür weniger Mittagsspitze.'
+								? t`Je zur Hälfte nach Osten und Westen: mehr Strom morgens und abends, dafür weniger Mittagsspitze.`
 								: orientation == null
-									? 'Ohne Angabe rechnet die Prognose mit Süd.'
-									: 'Bestimmt, zu welcher Tageszeit deine Anlage am meisten liefert.'}
+									? t`Ohne Angabe rechnet die Prognose mit Süd.`
+									: t`Bestimmt, zu welcher Tageszeit deine Anlage am meisten liefert.`}
 						</p>
 					</div>
 					<div>
-						<span className={label}>Neigung der Module</span>
-						<div className="grid grid-cols-4 gap-1.5" role="radiogroup" aria-label="Neigung der Module">
+						<span className={label}>{t`Neigung der Module`}</span>
+						<div className="grid grid-cols-4 gap-1.5" role="radiogroup" aria-label={t`Neigung der Module`}>
 							{TILT_PRESETS.map((p) => (
 								<Chip key={p.value} selected={tilt.trim() === p.value} onPick={() => set({ tilt: p.value })} text={p.text} sub={p.sub} />
 							))}
 						</div>
 						<div className="mt-2 flex items-center gap-2">
-							<label htmlFor="m-tilt" className="text-xs text-gray-500 dark:text-gray-400">oder genau</label>
+							<label htmlFor="m-tilt" className="text-xs text-gray-500 dark:text-gray-400">{t`oder genau`}</label>
 							<input
 								id="m-tilt"
 								type="text"
@@ -306,19 +310,19 @@ function SolarFields({ fields, set }: { fields: Fields; set: (change: Partial<Fi
 								placeholder="–"
 								className="w-20 rounded-xl border border-gray-200 bg-white px-2 py-1.5 text-center text-base text-gray-900 placeholder:text-gray-400 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/30 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
 							/>
-							<span className="text-xs text-gray-500 dark:text-gray-400">Grad</span>
+							<span className="text-xs text-gray-500 dark:text-gray-400">{t`Grad`}</span>
 						</div>
 						{!tilt.trim() && (
 							<p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
-								Kein Problem – die Prognose nimmt {DEFAULT_TILT}° an. Die Neigung macht nur wenige Prozent aus, die Ausrichtung ist viel wichtiger. Normale Satteldächer haben meist 30–45°.
+								{t`Kein Problem – die Prognose nimmt ${DEFAULT_TILT}° an. Die Neigung macht nur wenige Prozent aus, die Ausrichtung ist viel wichtiger. Normale Satteldächer haben meist 30–45°.`}
 							</p>
 						)}
 					</div>
 					<Toggle
 						checked={fields.production}
 						onToggle={() => set({ production: !fields.production })}
-						label="PV-Erzeugung ebenfalls ablesen"
-						hint="Gesamterzeugung vom Wechselrichter oder Erzeugungszähler – damit siehst du Eigenverbrauch und Autarkie."
+						label={t`PV-Erzeugung ebenfalls ablesen`}
+						hint={t`Gesamterzeugung vom Wechselrichter oder Erzeugungszähler – damit siehst du Eigenverbrauch und Autarkie.`}
 					/>
 				</>
 			)}

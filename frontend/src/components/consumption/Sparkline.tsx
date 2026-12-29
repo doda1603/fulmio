@@ -1,5 +1,6 @@
+import { t } from '@lingui/core/macro';
 import type { ConsumptionBucket } from '$lib/consumptionService';
-import { fmtNum } from '$lib/consumptionFormat';
+import { fmtNum, periodLabel } from '$lib/consumptionFormat';
 
 interface Props {
 	buckets: ConsumptionBucket[];
@@ -18,7 +19,7 @@ export function Sparkline({ buckets, color, unit }: Props) {
 	// The newest complete period carries the accent; the running one stays light.
 	const accentIndex = buckets.findLastIndex((b) => b.usage != null && !b.measured_until);
 	return (
-		<svg width={WIDTH} height={HEIGHT} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label={`Verbrauch der letzten ${buckets.length} Monate`} className="shrink-0 overflow-visible">
+		<svg width={WIDTH} height={HEIGHT} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label={t`Verbrauch der letzten ${buckets.length} Monate`} className="shrink-0 overflow-visible">
 			{buckets.map((b, i) => {
 				if (b.usage == null || b.usage <= 0) return null;
 				const h = Math.max(2, (b.usage / max) * HEIGHT);
@@ -33,7 +34,7 @@ export function Sparkline({ buckets, color, unit }: Props) {
 						fill={i === accentIndex ? color : 'currentColor'}
 						className={i === accentIndex ? '' : b.measured_until ? 'text-gray-200 dark:text-gray-700' : 'text-gray-300 dark:text-gray-600'}
 					>
-						<title>{`${b.label}: ${fmtNum(b.usage)} ${unit}${b.measured_until ? ' (bisher)' : ''}`}</title>
+						<title>{`${periodLabel(b.label)}: ${fmtNum(b.usage)} ${unit}${b.measured_until ? ` ${t`(bisher)`}` : ''}`}</title>
 					</rect>
 				);
 			})}

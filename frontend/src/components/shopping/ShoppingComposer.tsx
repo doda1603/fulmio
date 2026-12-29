@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro';
 import { useRef, useState, type ClipboardEvent, type KeyboardEvent, type MouseEvent, type SubmitEvent, type TouchEvent } from 'react';
 import { getCategory, guessCategory } from '$lib/shoppingCategories';
 import { frequentItems, parseItemInput, rankSuggestions, splitItemInput } from '$lib/shoppingInput';
@@ -43,7 +44,7 @@ function optionsFor(text: string, purchasedItems: ShoppingListItem[], templates:
 /** What the text will become, shown below it. */
 function previewOf(text: string) {
 	const entries = splitItemInput(text).map(parseItemInput);
-	if (entries.length > 1) return { text: `${entries.length} Artikel: ${entries.map((entry) => entry.name).join(', ')}`, category: null };
+	if (entries.length > 1) return { text: t`${entries.length} Artikel: ${entries.map((entry) => entry.name).join(', ')}`, category: null };
 	const [entry] = entries;
 	if (!entry?.name) return null;
 	return { text: [entry.name, entry.quantity].filter(Boolean).join(' · '), category: getCategory(guessCategory(entry.name)) };
@@ -64,7 +65,7 @@ export function ShoppingComposer({ purchasedItems, templates, onSubmitText, onRe
 
 	const typing = text.trim().length > 0;
 	const options = optionsFor(text, purchasedItems, templates);
-	const optionsTitle = !typing ? 'Oft gekauft' : options.some((option) => option.template) ? 'Vorschläge' : 'Schon mal gekauft';
+	const optionsTitle = !typing ? t`Oft gekauft` : options.some((option) => option.template) ? t`Vorschläge` : t`Schon mal gekauft`;
 	const showOptions = focused && options.length > 0;
 	const among = [text, ...options.map((option) => option.id)].join('\n');
 	const activeIndex = choice.among === among ? choice.index : -1;
@@ -172,7 +173,7 @@ export function ShoppingComposer({ purchasedItems, templates, onSubmitText, onRe
 
 			<form className="flex items-end gap-2" onSubmit={handleSubmit}>
 				{focused && hasTouch && (
-					<button type="button" className={`${btnRound} !h-12 !w-12`} aria-label="Tastatur schließen" onMouseDown={keepFocus} onClick={() => input.current?.blur()}>
+					<button type="button" className={`${btnRound} !h-12 !w-12`} aria-label={t`Tastatur schließen`} onMouseDown={keepFocus} onClick={() => input.current?.blur()}>
 						<Icon name="caret-down" className="h-5 w-5" />
 					</button>
 				)}
@@ -182,8 +183,8 @@ export function ShoppingComposer({ purchasedItems, templates, onSubmitText, onRe
 						value={text}
 						onChange={(event) => setText(event.target.value)}
 						type="text"
-						aria-label="Artikel hinzufügen"
-						placeholder="Artikel hinzufügen, z.B. 2 Milch"
+						aria-label={t`Artikel hinzufügen`}
+						placeholder={t`Artikel hinzufügen, z.B. 2 Milch`}
 						autoComplete="off"
 						autoCapitalize="sentences"
 						enterKeyHint="enter"
@@ -211,7 +212,7 @@ export function ShoppingComposer({ purchasedItems, templates, onSubmitText, onRe
 					type="submit"
 					className="sl-volt flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition active:scale-95 disabled:opacity-50 disabled:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--sl-focus)"
 					disabled={!typing}
-					aria-label="Hinzufügen"
+					aria-label={t`Hinzufügen`}
 					onMouseDown={keepFocus}
 				>
 					<Icon name="plus" className="h-6 w-6" />
@@ -222,7 +223,7 @@ export function ShoppingComposer({ purchasedItems, templates, onSubmitText, onRe
 }
 
 function OptionLabel({ option, quantity }: { option: Option; quantity: string | null }) {
-	const note = option.template ? `${option.template.items.length} Zutaten` : quantity || option.item.quantity;
+	const note = option.template ? plural(option.template.items.length, { one: '# Zutat', other: '# Zutaten' }) : quantity || option.item.quantity;
 	return (
 		<>
 			<Icon name={option.template ? 'cooking-pot' : 'plus'} className="h-4 w-4 text-(--sl-ink-3)" />

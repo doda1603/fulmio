@@ -33,11 +33,12 @@ const reactFiles = ['src/**/*.tsx', 'src/components/**/*.ts', 'src/lib/react/**/
 /** What is translated. A module joins in when all of its texts are, from then on a forgotten one is an error. */
 const translated = [
 	'src/components/*.tsx',
-	'src/components/{account,auth,consent,dashboard,modules,navbar,push,settings,ui}/**/*.{ts,tsx}',
+	'src/components/{account,auth,consent,consumption,dashboard,modules,navbar,push,settings,shopping,ui}/**/*.{ts,tsx}',
 	'src/components/crew/CallDock.tsx',
 	'src/components/legal/LegalLinks.tsx',
 	'src/routes/*.tsx',
 	'src/lib/{accountDeletion,aiConsent,authForm,authService,dashboardInsights,dashboardService,moduleCatalog,moduleSaver,moduleSelection,navItems,pushService}.ts',
+	'src/lib/{consumption,shopping,solar}*.ts',
 	'src/lib/crew/away.ts',
 	'src/lib/{i18n,push,react}/*.ts',
 	'src/components/weather/{PushPreferencesForm,WeatherPush}.tsx',
@@ -48,14 +49,24 @@ const translated = [
 const later = [
 	'src/components/{AirQuality,EnsembleChartSection,EnsemblePlume,FavoritesFullscreen,LocationSearch,Minutely15Forecast,WeatherApp}.tsx',
 	'src/routes/admin.tsx',
+	// Words to understand what is typed, one set per language
+	'src/lib/shoppingAmounts.ts',
 	'src/**/*.test.ts'
 ];
 
 // A string counts as a text if it has an umlaut, a German quote, a common German word or starts like a
 // sentence. Everything else is class names, addresses and keys. Names are the same in every language.
-const NAMES = 'Deutsch|English|Crew|Fulmio|Dashboard|System|Online|Offline|Phosphor|Mona Sans|Made with|Chrome|Safari|Firefox|Edge|Browser|Google Chrome|Microsoft Edge|Samsung Internet|Service Worker|Open Source|GitHub|Offer|Web|Bearer|Minor|Moderate|Severe|Extreme';
+const NAMES = 'Deutsch|English|Crew|Fulmio|Dashboard|System|Online|Offline|Phosphor|Mona Sans|Made with|Chrome|Safari|Firefox|Edge|Browser|Google Chrome|Microsoft Edge|Samsung Internet|Service Worker|Open Source|GitHub|Content-Disposition|Offer|Web|Bearer|Minor|Moderate|Severe|Extreme';
 const WORDS = 'der|die|das|und|nicht|ein|eine|ist|für|mit|von|zu|auf|im|bei|noch|kein|keine|wird|du|dein|deine|hier|alle|oder|nur|mehr|am|ab|bis|aus|heute|jetzt|Uhr';
 const NOT_A_TEXT = `^(?![\\s\\S]*[äöüßÄÖÜ„])(?![\\s\\S]*(?:^|[\\s(])(?:${WORDS})(?:[\\s.,:!?)…]|$))(?!\\W*[A-Z][a-z]{2,}(?:[\\s.!?:…-]|$))`;
+
+// The rule above cannot tell one small word from a key. Here its place gives it away: shown as it is,
+// said by a screen reader, or behind a value (`${name} speichern`).
+const SHOWN = [
+	`JSXElement > JSXExpressionContainer > :matches(ConditionalExpression, LogicalExpression) > Literal[value=/[a-zäöü]{3}/i]:not([value=/^(?:${NAMES}|kWh)$/])`,
+	`JSXAttribute[name.name=/^(?:placeholder|title|alt|label|aria-label)$/] > Literal[value=/[a-zäöü]{3}|z\\.B/i]:not([value=/^(?:${NAMES}|SUPER-[X-]+)$/])`,
+	'TemplateLiteral:not(CallExpression[callee.name=/^(?:t|plural)$/] > *):not(TaggedTemplateExpression > *):not(JSXAttribute[name.name=/class/i] *):not(Property[key.name=/class/i] *) > TemplateElement[value.raw=/^\\s+[a-zäöüß]{4,}[.!?…]*$/]'
+];
 
 export default [
 	{
@@ -98,7 +109,8 @@ export default [
 			'lingui/no-unlocalized-strings': [
 				'error',
 				{ ignore: [NOT_A_TEXT, `^\\W*(?:${NAMES})\\W*(?:\\| Fulmio)?$`], ignoreNames: [{ regex: { pattern: 'class', flags: 'i' } }, 'type', 'id', 'key'], ignoreFunctions: ['t', 'plural', 'console.*', 'DOMException'] }
-			]
+			],
+			'no-restricted-syntax': ['error', ...SHOWN.map((selector) => ({ selector, message: 'A text nobody translates, write it with t`…`' }))]
 		}
 	}
 ];

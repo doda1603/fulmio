@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { serverText, type Refusal } from './i18n/serverText';
 import { config } from './config';
 import { authService } from './authService';
 import type { PvOrientation } from './solarForecast';
@@ -10,11 +12,11 @@ import { saveFile } from './ui/saveFile';
 export type MeterType = 'electricity' | 'water' | 'gas' | 'heat' | 'other';
 
 export const METER_TYPE_LABELS: Record<MeterType, string> = {
-    electricity: 'Strom',
-    water: 'Wasser',
-    gas: 'Gas',
-    heat: 'Fernwärme',
-    other: 'Sonstiges',
+    electricity: t`Strom`,
+    water: t`Wasser`,
+    gas: t`Gas`,
+    heat: t`Fernwärme`,
+    other: t`Sonstiges`,
 };
 
 export const METER_TYPE_ICONS: Record<MeterType, string> = {
@@ -151,6 +153,11 @@ export interface ConsumptionPrediction {
     year_over_year_change_pct?: number | null;
     confidence: number;
     anomaly_detected?: boolean;
+    /** How far above its usual level the meter runs, in percent */
+    anomaly_percent?: number | null;
+    /** At a location: which meters stand out */
+    anomaly_meters?: string[] | null;
+    /** The same as a German sentence, all that answers from before December 2026 have */
     anomaly_message?: string | null;
 }
 
@@ -272,11 +279,15 @@ function headers(): Record<string, string> {
     };
 }
 
+async function refused(res: Response): Promise<Error> {
+    const refusal = (await res.json().catch(() => null)) as Refusal | null;
+    return new Error(serverText(refusal, t`Der Server antwortet gerade nicht richtig (HTTP ${res.status}).`));
+}
+
 async function apiGet<T>(path: string): Promise<T> {
     const res = await fetch(`${config.apiBaseUrl}/consumption${path}`, { headers: headers() });
     if (!res.ok) {
-        const body = await res.json().catch(() => ({}));
-        throw new Error(body.error || `HTTP ${res.status}`);
+        throw await refused(res);
     }
     return res.json();
 }
@@ -288,8 +299,7 @@ async function apiPost<T>(path: string, body: unknown): Promise<T> {
         body: JSON.stringify(body),
     });
     if (!res.ok) {
-        const b = await res.json().catch(() => ({}));
-        throw new Error(b.error || `HTTP ${res.status}`);
+        throw await refused(res);
     }
     return res.json();
 }
@@ -301,8 +311,7 @@ async function apiPut<T>(path: string, body: unknown): Promise<T> {
         body: JSON.stringify(body),
     });
     if (!res.ok) {
-        const b = await res.json().catch(() => ({}));
-        throw new Error(b.error || `HTTP ${res.status}`);
+        throw await refused(res);
     }
     return res.json();
 }
@@ -313,8 +322,7 @@ async function apiDelete(path: string): Promise<void> {
         headers: headers(),
     });
     if (!res.ok) {
-        const b = await res.json().catch(() => ({}));
-        throw new Error(b.error || `HTTP ${res.status}`);
+        throw await refused(res);
     }
 }
 
@@ -323,8 +331,7 @@ async function apiDelete(path: string): Promise<void> {
 async function downloadCSV(path: string, filenameFallback: string): Promise<void> {
     const res = await fetch(`${config.apiBaseUrl}/consumption${path}`, { headers: headers() });
     if (!res.ok) {
-        const body = await res.json().catch(() => ({}));
-        throw new Error(body.error || `HTTP ${res.status}`);
+        throw await refused(res);
     }
     const disposition = res.headers.get('Content-Disposition') ?? '';
     const filename = disposition.match(/filename="([^"]+)"/)?.[1] ?? filenameFallback;

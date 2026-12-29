@@ -1,5 +1,6 @@
+import { t } from '@lingui/core/macro';
 import type { ReactNode } from 'react';
-import { fmtNum } from '$lib/consumptionFormat';
+import { fmtPct } from '$lib/consumptionFormat';
 import { card } from './ui';
 
 /** One figure of an evaluation. */
@@ -31,10 +32,10 @@ export function StatValue({ unit, children }: { unit?: string; children: ReactNo
 export function YearOverYear({ percent, known, unknown }: { percent: number | null | undefined; known?: string; unknown?: string }) {
 	const note = percent != null ? known : unknown;
 	return (
-		<StatCard label="ggü. Vorjahr">
+		<StatCard label={t`ggü. Vorjahr`}>
 			{percent != null ? (
 				<p className={`mt-1 text-xl font-bold ${percent > 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
-					{percent > 0 ? '↑' : '↓'} {fmtNum(Math.abs(percent), 0)} %
+					{percent > 0 ? '↑' : '↓'} {fmtPct(Math.abs(percent) / 100)}
 				</p>
 			) : (
 				<p className="mt-1 text-xl font-bold text-gray-300 dark:text-gray-600">–</p>

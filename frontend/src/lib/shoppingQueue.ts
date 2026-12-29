@@ -83,7 +83,7 @@ export function createShoppingQueue(deps: QueueDeps): ShoppingQueue {
 				await Promise.race([
 					job(),
 					new Promise<never>((_, reject) => {
-						timer = setTimeout(() => reject(new Error('Speicher antwortet nicht')), storageTimeoutMs);
+						timer = setTimeout(() => reject(new Error('storage does not answer')), storageTimeoutMs);
 					})
 				]);
 			} catch (error) {

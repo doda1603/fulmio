@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { ReactNode } from 'react';
 import type { ShoppingListItem } from '$lib/shoppingListService';
 import { Entries } from '$lib/react/Entries';
@@ -16,7 +17,8 @@ interface Props {
 	mark: ReactNode;
 	nameClass: string;
 	/** What a tap does, "„…“ wieder auf die Liste setzen". */
-	action: string;
+	/** What a tap does, said for the item of this name */
+	action: (name: string) => string;
 	tooltip?: string;
 	onReturn: (item: ShoppingListItem) => void;
 	/** Below the list. */
@@ -33,7 +35,7 @@ export function ShoppingReturnList({ id, title, items, pendingIds, highlightId, 
 				<span>
 					{title} <span className="font-normal tabular-nums tracking-normal">{items.length}</span>
 				</span>
-				<span className="font-normal normal-case tracking-normal">Antippen holt zurück</span>
+				<span className="font-normal normal-case tracking-normal">{t`Antippen holt zurück`}</span>
 			</h2>
 			<ul className={`${card} sl-rows m-0 mt-2 list-none overflow-hidden p-0`}>
 				<Entries items={items} keyOf={(item) => item.id} transition={slideRow}>
@@ -43,13 +45,13 @@ export function ShoppingReturnList({ id, title, items, pendingIds, highlightId, 
 								type="button"
 								className={`flex min-h-12 w-full items-center gap-0.5 pl-1.5 pr-4 text-left transition-colors duration-500 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--sl-focus) ${highlightId === item.id ? 'sl-row-flash' : ''}`}
 								onClick={() => onReturn(item)}
-								aria-label={`„${item.name}“ ${action}`}
+								aria-label={action(item.name)}
 								title={tooltip}
 							>
 								<span className="flex h-11 w-11 shrink-0 items-center justify-center">{mark}</span>
 								<span className={`min-w-0 flex-1 truncate text-[15px] ${nameClass}`}>{item.name}</span>
 								{item.quantity && <span className="shrink-0 text-xs tabular-nums text-(--sl-ink-3)">{item.quantity}</span>}
-								{pendingIds.has(item.id) && <span className="ml-2 h-1.5 w-1.5 shrink-0 rounded-full bg-(--sl-warn)" title="Noch nicht synchronisiert" />}
+								{pendingIds.has(item.id) && <span className="ml-2 h-1.5 w-1.5 shrink-0 rounded-full bg-(--sl-warn)" title={t`Noch nicht synchronisiert`} />}
 							</button>
 						</li>
 					)}

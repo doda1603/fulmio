@@ -1,7 +1,8 @@
+import { t } from '@lingui/core/macro';
 import { Fragment, useId, useState } from 'react';
 import { scaleBand } from 'd3';
 import type { ConsumptionBucket } from '$lib/consumptionService';
-import { displayDate, fmtEuro, fmtNum } from '$lib/consumptionFormat';
+import { displayDate, fmtEuro, fmtNum, fmtPct, periodLabel } from '$lib/consumptionFormat';
 import { useWidth } from '$lib/react/useWidth';
 import { barUp, labelStep, niceMax, tooltipLeft } from './chart';
 import { BarLabel, GridLine, HitArea } from './ChartParts';
@@ -49,7 +50,7 @@ export function BreakdownChart({ buckets, unit, color, height = 200 }: Props) {
 			<div className="relative w-full select-none" ref={box} style={{ height }}>
 				{width > 0 && buckets.length > 0 && (
 					<>
-						<svg width={width} height={height} role="img" aria-label="Verbrauch pro Zeitraum">
+						<svg width={width} height={height} role="img" aria-label={t`Verbrauch pro Zeitraum`}>
 							<defs>
 								{/* The running period is textured, so it can't be mistaken for the faded previous-year bar */}
 								<pattern id={`partial-${uid}`} patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)">
@@ -75,13 +76,13 @@ export function BreakdownChart({ buckets, unit, color, height = 200 }: Props) {
 													opacity={active != null && active !== i ? 0.75 : 1}
 												/>
 											)}
-											{i % step === 0 && <BarLabel center={(x(i) ?? 0) + x.bandwidth() / 2} width={innerW} y={innerH + 16} text={b.label} />}
+											{i % step === 0 && <BarLabel center={(x(i) ?? 0) + x.bandwidth() / 2} width={innerW} y={innerH + 16} text={periodLabel(b.label)} />}
 											<HitArea
 												index={i}
 												x={x(i)}
 												width={x.bandwidth()}
 												height={innerH}
-												label={`${b.label}: ${b.usage != null ? `${fmtNum(b.usage)} ${unit}` : 'keine Daten'}`}
+												label={`${periodLabel(b.label)}: ${b.usage != null ? `${fmtNum(b.usage)} ${unit}` : t`keine Daten`}`}
 												setActive={setActive}
 											/>
 										</Fragment>
@@ -98,11 +99,11 @@ export function BreakdownChart({ buckets, unit, color, height = 200 }: Props) {
 			{(hasPrevYear || hasPartial) && (
 				<div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-gray-500 dark:text-gray-400">
 					<span className="flex items-center gap-1.5">
-						<span className="h-2.5 w-2.5 rounded-sm" style={{ background: color }} /> Zeitraum
+						<span className="h-2.5 w-2.5 rounded-sm" style={{ background: color }} />{' '}{t`Zeitraum`}
 					</span>
 					{hasPrevYear && (
 						<span className="flex items-center gap-1.5">
-							<span className="h-2.5 w-2.5 rounded-sm opacity-35" style={{ background: color }} /> Vorjahr
+							<span className="h-2.5 w-2.5 rounded-sm opacity-35" style={{ background: color }} />{' '}{t`Vorjahr`}
 						</span>
 					)}
 					{hasPartial && (
@@ -110,7 +111,7 @@ export function BreakdownChart({ buckets, unit, color, height = 200 }: Props) {
 							<svg width="10" height="10" aria-hidden="true">
 								<rect width="10" height="10" rx="2" fill={`url(#partial-${uid})`} />
 							</svg>{' '}
-							laufend (bisher)
+							{t`laufend (bisher)`}
 						</span>
 					)}
 				</div>
@@ -126,7 +127,7 @@ function Tip({ bucket, unit, color, left }: { bucket: ConsumptionBucket; unit: s
 			className="pointer-events-none absolute top-0 z-10 w-44 rounded-xl border border-gray-200 bg-white/95 px-3 py-2 text-xs shadow-lg backdrop-blur dark:border-gray-700 dark:bg-gray-900/95"
 			style={{ left }}
 		>
-			<p className="font-medium text-gray-500 dark:text-gray-400">{bucket.label}</p>
+			<p className="font-medium text-gray-500 dark:text-gray-400">{periodLabel(bucket.label)}</p>
 			{bucket.usage != null ? (
 				<>
 					<p className="mt-0.5 flex items-center gap-1.5">
@@ -135,20 +136,20 @@ function Tip({ bucket, unit, color, left }: { bucket: ConsumptionBucket; unit: s
 							{fmtNum(bucket.usage)} {unit}
 						</span>
 					</p>
-					{bucket.measured_until && <p className="text-gray-500 dark:text-gray-400">bisher, bis {displayDate(bucket.measured_until, false)}</p>}
+					{bucket.measured_until && <p className="text-gray-500 dark:text-gray-400">{t`bisher, bis ${displayDate(bucket.measured_until, false)}`}</p>}
 					{bucket.cost != null && <p className="text-gray-500 dark:text-gray-400">≈ {fmtEuro(bucket.cost)}</p>}
 				</>
 			) : (
-				<p className="mt-0.5 text-gray-500 dark:text-gray-400">Keine Messwerte</p>
+				<p className="mt-0.5 text-gray-500 dark:text-gray-400">{t`Keine Messwerte`}</p>
 			)}
 			{bucket.previous_year_usage != null && (
 				<p className="mt-1 flex items-center gap-1.5 border-t border-gray-100 pt-1 text-gray-600 dark:border-gray-800 dark:text-gray-300">
 					<span className="h-0.5 w-3 rounded opacity-40" style={{ background: color }} />
-					Vorjahr {fmtNum(bucket.previous_year_usage)} {unit}
+					{t`Vorjahr ${fmtNum(bucket.previous_year_usage)} ${unit}`}
 					{change != null && (
 						<span className={`ml-auto font-semibold ${change > 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
 							{change > 0 ? '+' : '−'}
-							{fmtNum(Math.abs(change * 100), 0)} %
+							{fmtPct(Math.abs(change))}
 						</span>
 					)}
 				</p>

@@ -68,7 +68,7 @@ export function OfflineBanner() {
 								<path key={d} strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d={d} />
 							))}
 						</svg>
-						<span className="text-sm">{syncing ? t`Synchronisiere...` : result ? `${result.synced} synchronisiert` : `${pendingCount} ausstehend`}</span>
+						<span className="text-sm">{syncing ? t`Synchronisiere...` : result ? t`${result.synced} synchronisiert` : t`${pendingCount} ausstehend`}</span>
 					</button>
 				</div>
 			)}

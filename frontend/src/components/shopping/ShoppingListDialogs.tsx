@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useState, useTransition } from 'react';
 import { toast } from '$lib/ui/toast';
 import { DialogContent, ShoppingDialog } from './ShoppingDialog';
@@ -26,7 +27,7 @@ function NameForm({ naming: { mode, name, onSubmit }, onClose }: { naming: Namin
 
 	function submit() {
 		const trimmed = value.trim();
-		if (!trimmed) return toast.error('Bitte gib einen Namen ein');
+		if (!trimmed) return toast.error(t`Bitte gib einen Namen ein`);
 		startTransition(async () => {
 			if (await onSubmit(trimmed)) onClose();
 		});
@@ -34,15 +35,15 @@ function NameForm({ naming: { mode, name, onSubmit }, onClose }: { naming: Namin
 
 	return (
 		<DialogContent
-			title={isNew ? 'Neue Liste' : 'Liste umbenennen'}
-			description={isNew ? 'Eine eigene Liste, die du mit anderen teilen kannst.' : undefined}
+			title={isNew ? t`Neue Liste` : t`Liste umbenennen`}
+			description={isNew ? t`Eine eigene Liste, die du mit anderen teilen kannst.` : undefined}
 			footer={
 				<>
 					<button type="button" className={btnText} onClick={onClose}>
-						Abbrechen
+						{t`Abbrechen`}
 					</button>
 					<button type="submit" form="list-name-form" className={btnPrimary} disabled={saving}>
-						{isNew ? 'Erstellen' : 'Speichern'}
+						{isNew ? t`Erstellen` : t`Speichern`}
 					</button>
 				</>
 			}
@@ -56,12 +57,12 @@ function NameForm({ naming: { mode, name, onSubmit }, onClose }: { naming: Namin
 				}}
 			>
 				<label htmlFor="list-name" className={label}>
-					Name der Liste
+					{t`Name der Liste`}
 				</label>
 				<input
 					id="list-name"
 					type="text"
-					placeholder="z.B. Wocheneinkauf"
+					placeholder={t`z.B. Wocheneinkauf`}
 					autoComplete="off"
 					autoCapitalize="sentences"
 					enterKeyHint="done"
@@ -95,7 +96,7 @@ export function ConfirmDialog({ question, onClose }: { question: Question | null
 					footer={
 						<>
 							<button type="button" className={btnText} onClick={onClose}>
-								Abbrechen
+								{t`Abbrechen`}
 							</button>
 							<button
 								type="button"

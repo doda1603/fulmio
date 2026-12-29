@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro';
 import type { IconName } from '$lib/icons/glyphs';
 import type { ShoppingList } from '$lib/shoppingListService';
 import { Icon } from '../ui/Icon';
@@ -23,7 +24,7 @@ export function ShoppingListPicker({ open, lists, currentList, defaultLabel, use
 
 	function membersLabel(list: ShoppingList): string {
 		const others = list.members.filter((member) => member.user_id !== userId).map((member) => member.username);
-		return others.length ? `mit ${others.join(', ')}` : `${list.members.length} Mitglieder`;
+		return others.length ? t`mit ${others.join(', ')}` : plural(list.members.length, { one: '# Mitglied', other: '# Mitglieder' });
 	}
 
 	const entry = (list: ShoppingList | null, title: string, subtitle: string, icon: IconName) => (
@@ -41,19 +42,19 @@ export function ShoppingListPicker({ open, lists, currentList, defaultLabel, use
 	return (
 		<ShoppingDialog open={open} onClose={onClose}>
 			<DialogContent
-				title="Listen"
+				title={t`Listen`}
 				footer={
 					<button type="button" className={`${btnPrimary} w-full`} onClick={onCreate}>
 						<Icon name="plus" className="h-5 w-5" />
-						Neue Liste erstellen
+						{t`Neue Liste erstellen`}
 					</button>
 				}
 			>
 				<div className="flex flex-col gap-2 pt-1">
-					{entry(null, defaultLabel, 'Standard-Einkaufsliste', 'house')}
-					{own.length > 0 && <p className={`${kicker} m-0 px-1 pt-2`}>Eigene Listen</p>}
-					{own.map((list) => entry(list, list.name, 'Nur du', 'list-bullets'))}
-					{shared.length > 0 && <p className={`${kicker} m-0 px-1 pt-2`}>Geteilte Listen</p>}
+					{entry(null, defaultLabel, t`Standard-Einkaufsliste`, 'house')}
+					{own.length > 0 && <p className={`${kicker} m-0 px-1 pt-2`}>{t`Eigene Listen`}</p>}
+					{own.map((list) => entry(list, list.name, t`Nur du`, 'list-bullets'))}
+					{shared.length > 0 && <p className={`${kicker} m-0 px-1 pt-2`}>{t`Geteilte Listen`}</p>}
 					{shared.map((list) => entry(list, list.name, membersLabel(list), 'users'))}
 				</div>
 			</DialogContent>
@@ -85,8 +86,8 @@ function Entry({ title, subtitle, icon, count, selected, onSelect }: EntryProps)
 				<span className="block truncate text-[15px] font-semibold text-(--sl-ink)">{title}</span>
 				<span className="block truncate text-[13px] text-(--sl-ink-3)">{subtitle}</span>
 			</span>
-			{count ? <span className="shrink-0 text-[13px] tabular-nums text-(--sl-ink-3)">{count} offen</span> : null}
-			{selected && <Icon name="check" className="h-5 w-5 shrink-0 text-(--sl-ink)" label="Ausgewählt" />}
+			{count ? <span className="shrink-0 text-[13px] tabular-nums text-(--sl-ink-3)">{t`${count} offen`}</span> : null}
+			{selected && <Icon name="check" className="h-5 w-5 shrink-0 text-(--sl-ink)" label={t`Ausgewählt`} />}
 		</button>
 	);
 }

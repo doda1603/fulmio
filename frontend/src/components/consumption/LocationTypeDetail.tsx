@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro';
 import { useState } from 'react';
 import {
 	getLocationBreakdown,
@@ -55,7 +56,7 @@ export function LocationTypeDetail({ location, meterType, version }: Props) {
 
 	return (
 		<div className="space-y-4">
-			{prediction?.anomaly_detected && prediction.anomaly_message && <AnomalyBanner message={prediction.anomaly_message} />}
+			<AnomalyBanner prediction={prediction} type={meterType} />
 
 			<RangeSelector range={range} onChange={setRange} />
 
@@ -74,13 +75,13 @@ export function LocationTypeDetail({ location, meterType, version }: Props) {
 			) : (
 				<>
 					<div className={`grid grid-cols-2 gap-3 transition-opacity sm:grid-cols-4 ${figures.pending ? 'opacity-60' : ''}`}>
-						<StatCard label="Verbrauch">
+						<StatCard label={t({ message: 'Verbrauch', context: 'amount' })}>
 							<StatValue unit={unit}>{fmtNum(stats?.total_usage, 0)}</StatValue>
 						</StatCard>
-						<StatCard label="Kosten">
+						<StatCard label={t`Kosten`}>
 							<StatValue>{fmtEuro(stats?.estimated_cost)}</StatValue>
 						</StatCard>
-						<StatCard label="Hochrechnung Jahr">
+						<StatCard label={t`Hochrechnung Jahr`}>
 							<StatValue unit={unit}>{fmtNum(prediction?.projected_year, 0)}</StatValue>
 							{prediction?.estimated_yearly_cost != null && <p className="text-[11px] text-gray-400">≈ {fmtEuro(prediction.estimated_yearly_cost)}</p>}
 						</StatCard>
@@ -91,8 +92,8 @@ export function LocationTypeDetail({ location, meterType, version }: Props) {
 						<section className={`${card} pb-4`}>
 							<div className={cardHeader}>
 								<h3 className={cardTitle}>
-									{METER_TYPE_ICONS[meterType]} {METER_TYPE_LABELS[meterType]} pro {granularity === 'month' ? 'Monat' : 'Woche'}
-									{meterCount > 1 ? ` · ${meterCount} Zähler` : ''}
+									{METER_TYPE_ICONS[meterType]} {granularity === 'month' ? t`${METER_TYPE_LABELS[meterType]} pro Monat` : t`${METER_TYPE_LABELS[meterType]} pro Woche`}
+									{meterCount > 1 ? ` · ${plural(meterCount, { one: '# Zähler', other: '# Zähler' })}` : ''}
 								</h3>
 								<GranularitySwitch value={granularity} onChange={setGranularity} />
 							</div>
@@ -105,7 +106,7 @@ export function LocationTypeDetail({ location, meterType, version }: Props) {
 					{points.length > 1 ? (
 						<section className={`${card} pb-3`}>
 							<div className={cardHeader}>
-								<h3 className={cardTitle}>Zählerstand{meterCount > 1 ? ' (Summe)' : ''}</h3>
+								<h3 className={cardTitle}>{meterCount > 1 ? t`Zählerstand (Summe)` : t`Zählerstand`}</h3>
 							</div>
 							<div className="px-2 pt-2 sm:px-4">
 								<ReadingChart points={points} dailyRate={prediction?.daily_rate} color={color} unit={unit} />
@@ -114,7 +115,7 @@ export function LocationTypeDetail({ location, meterType, version }: Props) {
 					) : (
 						!hasUsage && (
 							<div className={`${card} px-6 py-10 text-center text-sm text-gray-500 dark:text-gray-400`}>
-								Noch zu wenig Ablesungen für {METER_TYPE_LABELS[meterType]} im gewählten Zeitraum.
+								{t`Noch zu wenig Ablesungen für ${METER_TYPE_LABELS[meterType]} im gewählten Zeitraum.`}
 							</div>
 						)
 					)}

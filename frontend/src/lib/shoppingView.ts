@@ -3,6 +3,7 @@
  * shoppingSession.ts). Pure, and every part is only worked out again when something it
  * depends on has changed: points and rhythms come from the whole purchase log.
  */
+import { plural, t } from '@lingui/core/macro';
 import type { IconName } from './icons/glyphs';
 import { categoryIdFor, getCategory } from './shoppingCategories';
 import { computeShopperStats, type ShopperStats } from './shoppingGamification';
@@ -112,7 +113,7 @@ export interface ViewOwner {
 }
 
 export function defaultListLabel({ sharesDefault }: ViewOwner): string {
-	return sharesDefault ? 'Gemeinsame Liste' : 'Meine Liste';
+	return sharesDefault ? t`Gemeinsame Liste` : t`Meine Liste`;
 }
 
 /** Works out the view of one account. Remembers its parts, so every page needs its own. */
@@ -213,15 +214,15 @@ type Captioned = Pick<ShoppingView, 'loading' | 'items' | 'activeItems' | 'aside
 
 /** The line below the ticks. `aisles` is how many the open items are in, null in the own order. */
 export function heroCaption({ loading, items, activeItems, asideItems, recentlyDone }: Captioned, aisles: number | null): string {
-	if (loading && !items.length) return 'Lade Liste …';
-	const missing = asideItems.length > 0 ? `${asideItems.length} gab’s nicht` : '';
+	if (loading && !items.length) return t`Lade Liste …`;
+	const missing = asideItems.length > 0 ? t`${asideItems.length} gab’s nicht` : '';
 	if (recentlyDone.length > 0) {
-		const inCart = activeItems.length || missing ? `${recentlyDone.length} von ${activeItems.length + recentlyDone.length} im Wagen` : 'Alles im Wagen';
+		const inCart = activeItems.length || missing ? t`${recentlyDone.length} von ${activeItems.length + recentlyDone.length} im Wagen` : t`Alles im Wagen`;
 		return missing ? `${inCart}, ${missing}` : inCart;
 	}
-	if (!activeItems.length) return missing || 'Nichts zu besorgen';
-	const count = activeItems.length === 1 ? '1 Artikel' : `${activeItems.length} Artikel`;
+	if (!activeItems.length) return missing || t`Nichts zu besorgen`;
+	const count = plural(activeItems.length, { one: '# Artikel', other: '# Artikel' });
 	if (missing) return `${count}, ${missing}`;
-	if (aisles === null) return `${count} in eigener Reihenfolge`;
-	return `${count} in ${aisles === 1 ? 'einem Gang' : `${aisles} Gängen`}`;
+	if (aisles === null) return t`${count} in eigener Reihenfolge`;
+	return t`${count} in ${plural(aisles, { one: 'einem Gang', other: '# Gängen' })}`;
 }

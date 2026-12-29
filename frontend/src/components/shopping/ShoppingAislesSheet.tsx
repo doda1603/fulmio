@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { getCategory } from '$lib/shoppingCategories';
 import { NO_HABITS, isOwnOrder, type ShoppingHabits } from '$lib/shoppingHabits';
 import { Icon } from '../ui/Icon';
@@ -17,11 +18,11 @@ interface Props {
 function explain({ trips }: ShoppingHabits, own: boolean, mode: AisleMode): string {
 	if (own) {
 		return mode === 'learned'
-			? `Gelernt aus ${trips} Einkäufen: So wird im Laden abgehakt. Neuere Einkäufe zählen mehr.`
-			: 'Die übliche Reihenfolge, für jeden Laden gleich.';
+			? t`Gelernt aus ${trips} Einkäufen: So wird im Laden abgehakt. Neuere Einkäufe zählen mehr.`
+			: t`Die übliche Reihenfolge, für jeden Laden gleich.`;
 	}
-	if (trips >= 3) return `Aus ${trips} Einkäufen gelernt. Bisher passt die übliche Reihenfolge.`;
-	return 'Hake im Laden ab, sobald etwas im Wagen liegt. Nach einigen Einkäufen richten sich die Gänge nach deinem Weg.';
+	if (trips >= 3) return t`Aus ${trips} Einkäufen gelernt. Bisher passt die übliche Reihenfolge.`;
+	return t`Hake im Laden ab, sobald etwas im Wagen liegt. Nach einigen Einkäufen richten sich die Gänge nach deinem Weg.`;
 }
 
 export function ShoppingAislesSheet({ open, habits, mode, onModeChange, onClose }: Props) {
@@ -30,15 +31,15 @@ export function ShoppingAislesSheet({ open, habits, mode, onModeChange, onClose 
 
 	return (
 		<ShoppingDialog open={open} onClose={onClose}>
-			<DialogContent title="Reihenfolge der Gänge">
+			<DialogContent title={t`Reihenfolge der Gänge`}>
 				<p className="m-0 text-sm leading-snug text-(--sl-ink-3)">{explain(habits, own, mode)}</p>
 				{own && (
-					<div className={`${seg} mt-3 w-full`} role="group" aria-label="Reihenfolge der Gänge">
+					<div className={`${seg} mt-3 w-full`} role="group" aria-label={t`Reihenfolge der Gänge`}>
 						<button type="button" className={segOption(mode === 'learned')} aria-pressed={mode === 'learned'} onClick={() => onModeChange('learned')}>
-							Gelernt
+							{t`Gelernt`}
 						</button>
 						<button type="button" className={segOption(mode === 'usual')} aria-pressed={mode === 'usual'} onClick={() => onModeChange('usual')}>
-							Standard
+							{t`Standard`}
 						</button>
 					</div>
 				)}

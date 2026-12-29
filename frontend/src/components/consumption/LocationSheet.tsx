@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { startTransition, useActionState, useState } from 'react';
 import { createLocation, deleteLocation, updateLocation, type ConsumptionLocation } from '$lib/consumptionService';
 import { failureOf } from '$lib/react/errors';
@@ -32,7 +33,7 @@ function LocationForm({ location, onClose, onSaved, onDeleted }: Omit<Props, 'op
 	async function send(): Promise<void> {
 		const req = { name: name.trim(), icon };
 		const saved = location ? await updateLocation(location.id, req) : await createLocation(req);
-		onSaved(saved, location ? 'Standort gespeichert' : `${saved.name} angelegt`);
+		onSaved(saved, location ? t`Standort gespeichert` : t`${saved.name} angelegt`);
 	}
 
 	async function sendDelete(): Promise<void> {
@@ -41,19 +42,19 @@ function LocationForm({ location, onClose, onSaved, onDeleted }: Omit<Props, 'op
 		onDeleted(location.id);
 	}
 
-	const [saveError, save, saving] = useActionState(() => failureOf(send, 'Speichern fehlgeschlagen'), null);
-	const [deleteError, remove, deleting] = useActionState(() => failureOf(sendDelete, 'Löschen fehlgeschlagen'), null);
+	const [saveError, save, saving] = useActionState(() => failureOf(send, t`Speichern fehlgeschlagen`), null);
+	const [deleteError, remove, deleting] = useActionState(() => failureOf(sendDelete, t`Löschen fehlgeschlagen`), null);
 
 	const busy = saving || deleting;
 
 	return (
 		<>
-			<SheetHeader title={location ? 'Standort bearbeiten' : 'Neuer Standort'} description={location ? undefined : 'Ein Standort bündelt Zähler, z.B. „Zuhause" oder „Ferienwohnung".'} />
+			<SheetHeader title={location ? t`Standort bearbeiten` : t`Neuer Standort`} description={location ? undefined : t`Ein Standort bündelt Zähler, z.B. „Zuhause" oder „Ferienwohnung".`} />
 			<SheetBody>
 				<form id="location-form" className="space-y-4 pt-1" onSubmit={submitTo(save)}>
 					<div>
-						<span className={label}>Symbol</span>
-						<div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Symbol">
+						<span className={label}>{t`Symbol`}</span>
+						<div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={t`Symbol`}>
 							{ICONS.map((i) => (
 								<button
 									key={i}
@@ -72,8 +73,8 @@ function LocationForm({ location, onClose, onSaved, onDeleted }: Omit<Props, 'op
 						</div>
 					</div>
 					<div>
-						<label htmlFor="loc-name" className={label}>Name</label>
-						<input id="loc-name" type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="z.B. Zuhause" required className={input} />
+						<label htmlFor="loc-name" className={label}>{t`Name`}</label>
+						<input id="loc-name" type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder={t`z.B. Zuhause`} required className={input} />
 					</div>
 					<SheetError message={busy ? null : (deleteError ?? saveError)} />
 				</form>
@@ -82,8 +83,8 @@ function LocationForm({ location, onClose, onSaved, onDeleted }: Omit<Props, 'op
 				form="location-form"
 				saving={busy}
 				disabled={!name.trim()}
-				submitText={location ? 'Speichern' : 'Anlegen'}
-				deleteText={confirmDelete ? 'Inkl. aller Zähler löschen?' : 'Löschen'}
+				submitText={location ? t`Speichern` : t`Anlegen`}
+				deleteText={confirmDelete ? t`Inkl. aller Zähler löschen?` : t`Löschen`}
 				onDelete={location ? () => (confirmDelete ? startTransition(remove) : setConfirmDelete(true)) : undefined}
 				onClose={onClose}
 			/>

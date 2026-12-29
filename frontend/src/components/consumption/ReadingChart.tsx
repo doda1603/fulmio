@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { locale } from '$lib/i18n/language';
 import { Fragment, useId, useState, type PointerEvent } from 'react';
 import { area, curveMonotoneX, line, scaleLinear, scaleTime } from 'd3';
 import { dateOnly, displayDate, fmtNum } from '$lib/consumptionFormat';
@@ -103,7 +105,7 @@ export function ReadingChart({ points, dailyRate = null, color, unit, height = 2
 		<div className="relative w-full select-none" ref={box} style={{ height }}>
 			{width > 0 && last && (
 				<>
-					<svg width={width} height={height} role="img" aria-label="Verlauf des Zählerstands">
+					<svg width={width} height={height} role="img" aria-label={t`Verlauf des Zählerstands`}>
 						<defs>
 							<linearGradient id={`reading-area-${uid}`} x1="0" x2="0" y1="0" y2="1">
 								<stop offset="0%" stopColor={color} stopOpacity="0.18" />
@@ -115,13 +117,13 @@ export function ReadingChart({ points, dailyRate = null, color, unit, height = 2
 								<Fragment key={t}>
 									<line x1="0" x2={innerW} y1={y(t)} y2={y(t)} className="stroke-gray-200 dark:stroke-gray-800" strokeWidth="1" />
 									<text x="-6" y={y(t)} dy="0.32em" textAnchor="end" className="fill-gray-400 text-[10px] tabular-nums dark:fill-gray-500">
-										{t.toLocaleString('de-DE', { maximumFractionDigits: 0 })}
+										{t.toLocaleString(locale, { maximumFractionDigits: 0 })}
 									</text>
 								</Fragment>
 							))}
 							{xTicks.map((t, i) => (
 								<text key={i} x={x(t)} y={innerH + 16} textAnchor={i === 0 ? 'start' : i === xTicks.length - 1 ? 'end' : 'middle'} className="fill-gray-400 text-[10px] dark:fill-gray-500">
-									{t.toLocaleString('de-DE', { day: 'numeric', month: 'short' })}
+									{t.toLocaleString(locale, { day: 'numeric', month: 'short' })}
 								</text>
 							))}
 
@@ -131,7 +133,7 @@ export function ReadingChart({ points, dailyRate = null, color, unit, height = 2
 								<>
 									<line x1={x(last.date)} y1={y(last.value)} x2={x(projected.date)} y2={y(projected.value)} stroke={color} strokeWidth="2" strokeDasharray="4 4" opacity="0.55" />
 									<circle cx={x(projected.date)} cy={y(projected.value)} r="4" fill="none" stroke={color} strokeWidth="1.5" opacity="0.6">
-										<title>{`In 30 Tagen ≈ ${fmtNum(projected.value, 0)} ${unit}`}</title>
+										<title>{t`In 30 Tagen ≈ ${fmtNum(projected.value, 0)} ${unit}`}</title>
 									</circle>
 								</>
 							)}
@@ -168,7 +170,7 @@ export function ReadingChart({ points, dailyRate = null, color, unit, height = 2
 							</p>
 							{before && (
 								<p className="text-gray-500 dark:text-gray-400">
-									+{fmtNum(tip.value - before.value)} {unit} in {Math.round((tip.date.getTime() - before.date.getTime()) / DAY_MS)} T.
+									{t`+${fmtNum(tip.value - before.value)} ${unit} in ${Math.round((tip.date.getTime() - before.date.getTime()) / DAY_MS)} T.`}
 								</p>
 							)}
 						</div>

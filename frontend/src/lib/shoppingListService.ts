@@ -1,9 +1,10 @@
+import { t } from '@lingui/core/macro';
+import { serverText, type Refusal } from './i18n/serverText';
 import { authService } from './authService';
 import { config } from './config';
 import { confirmOp, isServerId, opItemId, opListId, type ItemChanges, type ShoppingQueueOp } from './shoppingOps';
 import type { QueueEvent } from './shoppingQueue';
 import { SHOPPING_LIST_CACHE_PREFIX } from './pwa/accountData';
-import { parseHabits, type ShoppingHabits } from './shoppingHabits';
 import type { ShoppingTemplate, TemplateItem } from './shoppingTemplates';
 import type { Shopper, TripResult } from './shoppingTrip';
 
@@ -184,24 +185,6 @@ export function isGone(error: unknown): boolean {
 	return error instanceof ShoppingApiError && error.status === 404;
 }
 
-const HABITS_CACHE_PREFIX = LIST_CACHE_PREFIX + '@habits:';
-
-/** What was learned from the purchases of a list, so the page starts with it, also without a connection. */
-export function writeCachedHabits(habits: ShoppingHabits, listId?: string | null): void {
-	try {
-		if (typeof window !== 'undefined') localStorage.setItem(HABITS_CACHE_PREFIX + (listId || 'default'), JSON.stringify(habits));
-	} catch {}
-}
-
-export function readCachedHabits(listId?: string | null): ShoppingHabits | null {
-	try {
-		if (typeof window === 'undefined') return null;
-		return parseHabits(JSON.parse(localStorage.getItem(HABITS_CACHE_PREFIX + (listId || 'default')) ?? 'null'));
-	} catch {
-		return null;
-	}
-}
-
 const DUE_HIDDEN_PREFIX = LIST_CACHE_PREFIX + '@due-hidden:';
 
 /** Until when "Bald wieder fällig" stays hidden for a list, epoch ms. 0 shows it again. */
@@ -278,22 +261,16 @@ export function readCachedShoppingLists(): ShoppingList[] | null {
 
 async function handleResponse<T>(response: Response): Promise<T> {
 	if (!response.ok) {
-		let message = 'Unbekannter Fehler';
-		try {
-			const data = await response.json();
-			message = data.error ?? message;
-		} catch (error) {
-			// ignore json parse errors
-		}
-		throw new ShoppingApiError(message, response.status);
+		const refusal = (await response.json().catch(() => null)) as Refusal | null;
+		throw new ShoppingApiError(serverText(refusal, t`Unbekannter Fehler`), response.status);
 	}
 	return response.json() as Promise<T>;
 }
 
 async function ensureOk(response: Response, fallback: string): Promise<void> {
 	if (!response.ok) {
-		const data = await response.json().catch(() => ({ error: fallback }));
-		throw new ShoppingApiError(data.error ?? fallback, response.status);
+		const refusal = (await response.json().catch(() => null)) as Refusal | null;
+		throw new ShoppingApiError(serverText(refusal, fallback), response.status);
 	}
 }
 
@@ -369,7 +346,7 @@ async function deleteShoppingListItem(id: string): Promise<void> {
 		headers: authService.getAuthHeaders(),
 		signal: giveUpAfter(BACKGROUND_TIMEOUT_MS)
 	});
-	await ensureOk(response, 'Löschen fehlgeschlagen');
+	await ensureOk(response, t`Löschen fehlgeschlagen`);
 }
 
 async function reorderShoppingListItems(itemIds: string[], listId?: string): Promise<void> {
@@ -380,7 +357,7 @@ async function reorderShoppingListItems(itemIds: string[], listId?: string): Pro
 		body: JSON.stringify({ item_ids: itemIds }),
 		signal: giveUpAfter(BACKGROUND_TIMEOUT_MS)
 	});
-	await ensureOk(response, 'Sortierung fehlgeschlagen');
+	await ensureOk(response, t`Sortierung fehlgeschlagen`);
 }
 
 /** Purchase log of a list, or of the default list without listId. */
@@ -433,8 +410,8 @@ export async function deleteShoppingList(listId: string): Promise<void> {
 		headers: authService.getAuthHeaders(),
 	});
 	if (!response.ok) {
-		const data = await response.json().catch(() => ({ error: 'Löschen fehlgeschlagen' }));
-		throw new Error(data.error ?? 'Löschen fehlgeschlagen');
+		const refusal = (await response.json().catch(() => null)) as Refusal | null;
+		throw new Error(serverText(refusal, t`Löschen fehlgeschlagen`));
 	}
 }
 
@@ -452,8 +429,8 @@ export async function revokeShareCode(listId: string): Promise<void> {
 		headers: authService.getAuthHeaders(),
 	});
 	if (!response.ok) {
-		const data = await response.json().catch(() => ({ error: 'Fehler beim Deaktivieren' }));
-		throw new Error(data.error ?? 'Fehler beim Deaktivieren');
+		const refusal = (await response.json().catch(() => null)) as Refusal | null;
+		throw new Error(serverText(refusal, t`Fehler beim Deaktivieren`));
 	}
 }
 
@@ -491,8 +468,8 @@ export async function removeListMember(listId: string, userId: string): Promise<
 		headers: authService.getAuthHeaders(),
 	});
 	if (!response.ok) {
-		const data = await response.json().catch(() => ({ error: 'Fehler beim Entfernen' }));
-		throw new Error(data.error ?? 'Fehler beim Entfernen');
+		const refusal = (await response.json().catch(() => null)) as Refusal | null;
+		throw new Error(serverText(refusal, t`Fehler beim Entfernen`));
 	}
 }
 
@@ -502,8 +479,8 @@ export async function leaveShoppingList(listId: string): Promise<void> {
 		headers: authService.getAuthHeaders(),
 	});
 	if (!response.ok) {
-		const data = await response.json().catch(() => ({ error: 'Fehler beim Verlassen' }));
-		throw new Error(data.error ?? 'Fehler beim Verlassen');
+		const refusal = (await response.json().catch(() => null)) as Refusal | null;
+		throw new Error(serverText(refusal, t`Fehler beim Verlassen`));
 	}
 }
 
@@ -543,7 +520,7 @@ export async function deleteTemplate(listId: string | null, id: string): Promise
 		method: 'DELETE',
 		headers: authService.getAuthHeaders()
 	});
-	await ensureOk(response, 'Löschen fehlgeschlagen');
+	await ensureOk(response, t`Löschen fehlgeschlagen`);
 }
 
 /** Whether the account wants a message when someone goes shopping. */
@@ -558,5 +535,5 @@ export async function saveTripNotifications(trips: boolean): Promise<void> {
 		headers: authService.getAuthHeaders(),
 		body: JSON.stringify({ trips })
 	});
-	await ensureOk(response, 'Speichern fehlgeschlagen');
+	await ensureOk(response, t`Speichern fehlgeschlagen`);
 }

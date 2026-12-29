@@ -206,8 +206,12 @@ type ConsumptionPrediction struct {
 
 	// Anomaly detection: flags when the recent daily rate is far above the
 	// meter's own historical baseline (possible leak / unusually high use).
-	AnomalyDetected bool    `json:"anomaly_detected"`
-	AnomalyMessage  *string `json:"anomaly_message,omitempty"`
+	AnomalyDetected bool `json:"anomaly_detected"`
+	// How far above its usual level a meter runs, and at a location which meters do.
+	// The app writes the sentence in its own language, the message is for older versions of it.
+	AnomalyPercent *float64 `json:"anomaly_percent,omitempty"`
+	AnomalyMeters  []string `json:"anomaly_meters,omitempty"`
+	AnomalyMessage *string  `json:"anomaly_message,omitempty"`
 }
 
 // ConsumptionBucket is one aggregated period (week/month) of usage, used

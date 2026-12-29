@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useEffect, useState, useTransition } from 'react';
 import { fetchTripNotifications, saveTripNotifications } from '$lib/shoppingListService';
 import { PushHere } from '../push/PushHere';
@@ -26,7 +27,7 @@ export function ShoppingNotifySheet({ open, onClose }: Props) {
 
 	useEffect(() => {
 		if (!open) return;
-		fetchTripNotifications().then(setTrips, () => setError('Die Einstellungen sind gerade nicht erreichbar.'));
+		fetchTripNotifications().then(setTrips, () => setError(t`Die Einstellungen sind gerade nicht erreichbar.`));
 	}, [open]);
 
 	/** The next time it starts without the problem of this time. */
@@ -44,11 +45,11 @@ export function ShoppingNotifySheet({ open, onClose }: Props) {
 		run(async () => {
 			await saveTripNotifications(!trips);
 			setTrips(!trips);
-		}, 'Das ließ sich nicht speichern.');
+		}, t`Das ließ sich nicht speichern.`);
 
 	return (
 		<ShoppingDialog open={open} onClose={close}>
-			<DialogContent title="Benachrichtigungen">
+			<DialogContent title={t`Benachrichtigungen`}>
 				<div className="flex flex-col gap-3 pt-1">
 					<button
 						type="button"
@@ -59,9 +60,9 @@ export function ShoppingNotifySheet({ open, onClose }: Props) {
 						onClick={toggle}
 					>
 						<span className="min-w-0 flex-1">
-							<span className="block text-[15px] font-semibold text-(--sl-ink)">Wenn jemand einkaufen geht</span>
+							<span className="block text-[15px] font-semibold text-(--sl-ink)">{t`Wenn jemand einkaufen geht`}</span>
 							<span className="mt-0.5 block text-[13px] leading-snug text-(--sl-ink-3)">
-								Du bekommst eine Nachricht und kannst noch etwas auf die Liste setzen. Gilt für alle geteilten Listen, in deiner Ruhezeit bleibt es still.
+								{t`Du bekommst eine Nachricht und kannst noch etwas auf die Liste setzen. Gilt für alle geteilten Listen, in deiner Ruhezeit bleibt es still.`}
 							</span>
 						</span>
 						<span className={`sl-switch ${trips ? 'sl-switch-on' : ''}`} aria-hidden="true">

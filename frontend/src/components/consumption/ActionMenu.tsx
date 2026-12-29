@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useState } from 'react';
 import { menu, menuItem } from './ui';
 
@@ -21,7 +22,7 @@ export function ActionMenu({ label, buttonClass, className = 'relative', items }
 			</button>
 			{open && (
 				<>
-					<button type="button" className="fixed inset-0 z-30 cursor-default" aria-label="Menü schließen" tabIndex={-1} onClick={() => setOpen(false)} />
+					<button type="button" className="fixed inset-0 z-30 cursor-default" aria-label={t`Menü schließen`} tabIndex={-1} onClick={() => setOpen(false)} />
 					<div className={menu} role="menu">
 						{items.map((item) => (
 							<button

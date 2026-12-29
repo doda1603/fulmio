@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { User } from '$lib/authService';
 import { usePushDevice } from '$lib/push/usePushDevice';
@@ -50,8 +51,8 @@ export function ShoppingPage({ user, ...address }: Props) {
 		return (
 			<main className="sl-main mx-auto max-w-6xl px-4 pt-5 sm:px-6 sm:pt-8">
 				<div className={`${card} mx-auto max-w-md p-8 text-center`}>
-					<h1 className="m-0 text-lg font-semibold text-(--sl-ink)">Lade Benutzer …</h1>
-					<p className="m-0 mt-2 text-sm text-(--sl-ink-3)">Bitte melde dich an, um deine Einkaufsliste zu sehen.</p>
+					<h1 className="m-0 text-lg font-semibold text-(--sl-ink)">{t`Lade Benutzer …`}</h1>
+					<p className="m-0 mt-2 text-sm text-(--sl-ink-3)">{t`Bitte melde dich an, um deine Einkaufsliste zu sehen.`}</p>
 				</div>
 			</main>
 		);
@@ -118,25 +119,25 @@ function Page(options: PageProps) {
 
 	function askToClear(items: ShoppingListItem[]) {
 		setQuestion({
-			title: 'Erledigte löschen?',
-			message: `${items.length} erledigte Artikel werden endgültig gelöscht und nicht mehr vorgeschlagen.`,
-			confirmLabel: 'Alle löschen',
+			title: t`Erledigte löschen?`,
+			message: plural(items.length, { one: '# erledigter Artikel wird endgültig gelöscht und nicht mehr vorgeschlagen.', other: '# erledigte Artikel werden endgültig gelöscht und nicht mehr vorgeschlagen.' }),
+			confirmLabel: t`Alle löschen`,
 			onConfirm: () => session.deleteForGood(items)
 		});
 	}
 
 	const menu: MenuEntry[][] = [
 		[
-			{ icon: 'cooking-pot', text: 'Vorlagen', onClick: () => openTemplates() },
-			{ icon: 'trophy', text: 'Punkte & Statistik', onClick: openStats },
-			{ icon: 'path', text: 'Reihenfolge der Gänge', onClick: () => setSheet('aisles') },
-			...(view.isShared ? [{ icon: 'bell', text: 'Benachrichtigungen', onClick: () => setSheet('notify') } as const] : []),
-			{ icon: 'list-bullets', text: 'Liste wechseln', onClick: openLists },
-			{ icon: 'plus', text: 'Neue Liste', onClick: askForNewList },
+			{ icon: 'cooking-pot', text: t`Vorlagen`, onClick: () => openTemplates() },
+			{ icon: 'trophy', text: t`Punkte & Statistik`, onClick: openStats },
+			{ icon: 'path', text: t`Reihenfolge der Gänge`, onClick: () => setSheet('aisles') },
+			...(view.isShared ? [{ icon: 'bell', text: t`Benachrichtigungen`, onClick: () => setSheet('notify') } as const] : []),
+			{ icon: 'list-bullets', text: t`Liste wechseln`, onClick: openLists },
+			{ icon: 'plus', text: t`Neue Liste`, onClick: askForNewList },
 			...(currentList?.is_owner ? manageEntries(session, currentList, () => setSheet('share'), setNaming) : [])
 		],
 		[
-			...(purchasedItems.length > 0 ? [{ icon: 'trash', text: 'Erledigte löschen', danger: true, onClick: () => askToClear(purchasedItems) } as const] : []),
+			...(purchasedItems.length > 0 ? [{ icon: 'trash', text: t`Erledigte löschen`, danger: true, onClick: () => askToClear(purchasedItems) } as const] : []),
 			...(currentList ? [endEntry(session, currentList, setQuestion)] : [])
 		]
 	];
@@ -193,15 +194,15 @@ function Page(options: PageProps) {
 						{asideItems.length > 0 && (
 							<ShoppingReturnList
 								id="sl-aside-title"
-								title="Gab’s nicht"
+								title={t`Gab’s nicht`}
 								items={asideItems}
 								pendingIds={pendingIds}
 								mark={<Icon name="prohibit" className="h-5 w-5 text-(--sl-ink-3)" />}
 								nameClass="text-(--sl-ink-2)"
-								action="doch wieder auf die Liste setzen"
+								action={(name) => t`„${name}“ doch wieder auf die Liste setzen`}
 								onReturn={session.bringBack}
 							>
-								<p className="m-0 mt-2 px-1 text-xs text-(--sl-ink-3)">Beim nächsten Einkauf {asideItems.length === 1 ? 'steht es' : 'stehen sie'} wieder auf der Liste.</p>
+								<p className="m-0 mt-2 px-1 text-xs text-(--sl-ink-3)">{plural(asideItems.length, { one: 'Beim nächsten Einkauf steht es wieder auf der Liste.', other: 'Beim nächsten Einkauf stehen sie wieder auf der Liste.' })}</p>
 							</ShoppingReturnList>
 						)}
 					</div>
@@ -210,7 +211,7 @@ function Page(options: PageProps) {
 						{recentlyDone.length > 0 && (
 							<ShoppingReturnList
 								id="sl-done-title"
-								title="Im Wagen"
+								title={t`Im Wagen`}
 								items={recentlyDone}
 								pendingIds={pendingIds}
 								highlightId={view.flash?.id}
@@ -220,8 +221,8 @@ function Page(options: PageProps) {
 									</span>
 								}
 								nameClass="text-(--sl-ink-3) line-through"
-								action="wieder auf die Liste setzen"
-								tooltip="Wieder auf die Liste"
+								action={(name) => t`„${name}“ wieder auf die Liste setzen`}
+								tooltip={t`Wieder auf die Liste`}
 								onReturn={session.reactivate}
 							/>
 						)}
@@ -306,10 +307,10 @@ type CurrentList = NonNullable<ShoppingView['currentList']>;
 /** What only the owner of a list can do. */
 function manageEntries(session: ShoppingSession, { id, name }: CurrentList, onShare: () => void, onName: (naming: Naming) => void): MenuEntry[] {
 	return [
-		{ icon: 'users', text: 'Teilen & Mitglieder', onClick: onShare },
+		{ icon: 'users', text: t`Teilen & Mitglieder`, onClick: onShare },
 		{
 			icon: 'pencil-simple',
-			text: 'Umbenennen',
+			text: t`Umbenennen`,
 			onClick: () => onName({ mode: 'rename', name, onSubmit: (next) => session.renameList(id, next) })
 		}
 	];
@@ -320,26 +321,26 @@ function endEntry(session: ShoppingSession, list: CurrentList, ask: (question: Q
 	if (list.is_owner) {
 		return {
 			icon: 'trash',
-			text: 'Liste löschen',
+			text: t`Liste löschen`,
 			danger: true,
 			onClick: () =>
 				ask({
-					title: 'Liste löschen?',
-					message: `„${list.name}“ und alle Artikel darin werden für alle Mitglieder gelöscht.`,
-					confirmLabel: 'Liste löschen',
+					title: t`Liste löschen?`,
+					message: t`„${list.name}“ und alle Artikel darin werden für alle Mitglieder gelöscht.`,
+					confirmLabel: t`Liste löschen`,
 					onConfirm: () => session.deleteList(list)
 				})
 		};
 	}
 	return {
 		icon: 'sign-out',
-		text: 'Liste verlassen',
+		text: t`Liste verlassen`,
 		danger: true,
 		onClick: () =>
 			ask({
-				title: 'Liste verlassen?',
-				message: `Du siehst „${list.name}“ danach nicht mehr. Die Besitzerin oder der Besitzer kann dich erneut einladen.`,
-				confirmLabel: 'Verlassen',
+				title: t`Liste verlassen?`,
+				message: t`Du siehst „${list.name}“ danach nicht mehr. Die Besitzerin oder der Besitzer kann dich erneut einladen.`,
+				confirmLabel: t`Verlassen`,
 				onConfirm: () => session.leaveList(list)
 			})
 	};

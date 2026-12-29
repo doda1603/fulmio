@@ -3,7 +3,6 @@ package models
 import (
 	"database/sql/driver"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -110,14 +109,23 @@ type SaveShoppingTemplateRequest struct {
 	Items  []ShoppingTemplateItem `json:"items"`
 }
 
-// Clean trims everything, drops empty entries and says in German what is wrong.
+// TemplateError says what is wrong with a template: in German, and with a code for the texts of the app.
+type TemplateError struct {
+	Code  string
+	Limit int
+	Text  string
+}
+
+func (e *TemplateError) Error() string { return e.Text }
+
+// Clean trims everything, drops empty entries and says what is wrong, always as a TemplateError.
 func (r *SaveShoppingTemplateRequest) Clean() error {
 	r.Name = strings.TrimSpace(r.Name)
 	if r.Name == "" {
-		return errors.New("Die Vorlage braucht einen Namen.")
+		return &TemplateError{Code: "template_nameless", Text: "Die Vorlage braucht einen Namen."}
 	}
 	if utf8.RuneCountInString(r.Name) > maxShoppingTemplateName {
-		return fmt.Errorf("Der Name darf höchstens %d Zeichen haben.", maxShoppingTemplateName)
+		return &TemplateError{"template_name_too_long", maxShoppingTemplateName, fmt.Sprintf("Der Name darf höchstens %d Zeichen haben.", maxShoppingTemplateName)}
 	}
 	items := make([]ShoppingTemplateItem, 0, len(r.Items))
 	for _, item := range r.Items {
@@ -134,15 +142,15 @@ func (r *SaveShoppingTemplateRequest) Clean() error {
 		}
 		if utf8.RuneCountInString(item.Name) > maxShoppingTemplateEntry ||
 			(item.Quantity != nil && utf8.RuneCountInString(*item.Quantity) > maxShoppingTemplateAmount) {
-			return errors.New("Eine Zutat ist zu lang.")
+			return &TemplateError{Code: "ingredient_too_long", Text: "Eine Zutat ist zu lang."}
 		}
 		items = append(items, item)
 	}
 	if len(items) == 0 {
-		return errors.New("Die Vorlage braucht mindestens eine Zutat.")
+		return &TemplateError{Code: "template_empty", Text: "Die Vorlage braucht mindestens eine Zutat."}
 	}
 	if len(items) > maxShoppingTemplateItems {
-		return fmt.Errorf("Eine Vorlage fasst höchstens %d Zutaten.", maxShoppingTemplateItems)
+		return &TemplateError{"template_too_long", maxShoppingTemplateItems, fmt.Sprintf("Eine Vorlage fasst höchstens %d Zutaten.", maxShoppingTemplateItems)}
 	}
 	r.Items = items
 	return nil

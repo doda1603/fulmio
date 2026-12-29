@@ -78,7 +78,7 @@ export function WidgetGrid({ widgets, editing, data, onMove, onStep, onCommit, r
 									type="button"
 									data-drag-handle
 									className={`${css.handle} absolute right-2 top-2 z-10 flex h-10 w-10 cursor-grab items-center justify-center active:cursor-grabbing`}
-									aria-label={`${card.title} verschieben. Mit den Pfeiltasten bewegen.`}
+									aria-label={t`${card.title} verschieben. Mit den Pfeiltasten bewegen.`}
 									onKeyDown={(event) => handleKeyDown(event, id)}
 								>
 									<Icon name="dots-six-vertical" className="h-5 w-5" />

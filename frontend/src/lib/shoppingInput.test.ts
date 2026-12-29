@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { frequentItems, matchScore, parseItemInput, rankSuggestions, splitItemInput } from './shoppingInput';
+import { frequentItems, matchScore, parseItemInput, parseItemInputIn, rankSuggestions, splitItemInput } from './shoppingInput';
 
 describe('parseItemInput', () => {
 	it.each([
@@ -117,5 +117,39 @@ describe('rankSuggestions', () => {
 	});
 	it('frequentItems puts often bought items first', () => {
 		expect(frequentItems(items, 2).map((i) => i.name)).toEqual(['Brot', 'Milch']);
+	});
+});
+
+describe('parseItemInput in English', () => {
+	it.each([
+		['2 milk', 'Milk', '2'],
+		['two milk', 'Milk', '2'],
+		['500g mince', 'Mince', '500g'],
+		['about 500 g mince', 'Mince', 'approx. 500g'],
+		['eggs 10', 'Eggs', '10'],
+		['2 tins of tomatoes', 'Tomatoes', '2 tins'],
+		['a loaf of bread', 'Bread', '1 loaf'],
+		['half a cucumber', 'Cucumber', '½'],
+		['one and a half pounds of beef', 'Beef', '1½ pounds'],
+		['a dozen eggs', 'Eggs', '1 dozen'],
+		['a few apples', 'Apples', 'a few'],
+		['a couple of lemons', 'Lemons', 'a couple'],
+		['2x 500g pasta', 'Pasta', '2x 500g'],
+		['3 cans of 400g beans', 'Beans', '3 cans x 400g'],
+		['6 pack cola', 'Cola', '6-pack'],
+		['pack of 6 eggs', 'Eggs', '6-pack'],
+		['2 coke 1.5l', 'Coke', '2x 1.5l'],
+		['1.5 litres milk', 'Milk', '1.5l'],
+		['2-3 onions', 'Onions', '2-3'],
+		['2 or 3 onions', 'Onions', '2-3'],
+		['1/2 lb butter', 'Butter', '½ lb'],
+		['Nappies size 4', 'Nappies size 4', null],
+		['Sun cream factor 50', 'Sun cream factor 50', null],
+		['Bread rolls', 'Bread rolls', null],
+		['Apples', 'Apples', null],
+		['Anchovies', 'Anchovies', null],
+		['- butter', 'Butter', null]
+	])('%s', (raw, name, quantity) => {
+		expect(parseItemInputIn('en', raw)).toEqual({ name, quantity });
 	});
 });

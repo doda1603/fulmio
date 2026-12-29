@@ -25,11 +25,11 @@ func (h *ShoppingListHandler) SetTripNotifier(tell shoppingTripNotifier) {
 func togetherError(c *gin.Context, err error) {
 	switch {
 	case errors.Is(err, repository.ErrListNotFound):
-		c.JSON(http.StatusNotFound, gin.H{"error": "Diese Liste gibt es nicht mehr oder du bist kein Mitglied."})
+		refuse(c, http.StatusNotFound, "list_gone", "Diese Liste gibt es nicht mehr oder du bist kein Mitglied.")
 	case errors.Is(err, repository.ErrTemplateNotFound):
-		c.JSON(http.StatusNotFound, gin.H{"error": "Diese Vorlage gibt es nicht mehr."})
+		refuse(c, http.StatusNotFound, "template_gone", "Diese Vorlage gibt es nicht mehr.")
 	case errors.Is(err, repository.ErrTooManyTemplates):
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Mehr Vorlagen passen nicht auf diese Liste. Lösche zuerst eine alte."})
+		refuse(c, http.StatusBadRequest, "too_many_templates", "Mehr Vorlagen passen nicht auf diese Liste. Lösche zuerst eine alte.")
 	default:
 		internalError(c, err, "")
 	}
@@ -147,8 +147,9 @@ func (h *ShoppingListHandler) SaveTemplate(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid request body"})
 		return
 	}
-	if err := req.Clean(); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+	var wrong *models.TemplateError
+	if err := req.Clean(); errors.As(err, &wrong) {
+		refuseOver(c, wrong.Code, wrong.Limit, wrong.Text)
 		return
 	}
 	saved, err := h.repo.SaveTemplate(user, id.String(), &req)

@@ -1,3 +1,6 @@
+import { Trans } from '@lingui/react/macro';
+import { plural, t } from '@lingui/core/macro';
+import { locale } from '$lib/i18n/language';
 import { useState } from 'react';
 import type { ShoppingPurchaseEvent } from '$lib/shoppingListService';
 import {
@@ -39,15 +42,15 @@ interface Look {
 const SERIES_SLOTS = 8;
 const WEEKS = 8;
 const PERIODS: { id: StatsPeriod; label: string }[] = [
-	{ id: 'week', label: 'Woche' },
-	{ id: 'month', label: 'Monat' },
-	{ id: 'all', label: 'Gesamt' }
+	{ id: 'week', label: t`Woche` },
+	{ id: 'month', label: t`Monat` },
+	{ id: 'all', label: t`Gesamt` }
 ];
 const MEDALS = ['🥇', '🥈', '🥉'];
 
-const dateFormatter = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit' });
+const dateFormatter = new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit' });
 const heading = `${kicker} m-0 mb-2 px-1`;
-const number = (value: number) => value.toLocaleString('de-DE');
+const number = (value: number) => value.toLocaleString(locale);
 
 export function ShoppingStats({ open, events, stats, loading, error, userId, listTitle, isShared, onClose }: Props) {
 	// Kept while the sheet is closed
@@ -56,10 +59,10 @@ export function ShoppingStats({ open, events, stats, loading, error, userId, lis
 
 	return (
 		<ShoppingDialog open={open} size="lg" onClose={onClose}>
-			<DialogContent title="Punkte & Statistik" description={listTitle}>
+			<DialogContent title={t`Punkte & Statistik`} description={listTitle}>
 				<div className="sl-viz flex flex-col gap-5 pt-1">
 					{loading && !events.length ? (
-						<div className="space-y-3 py-2" aria-label="Lade Statistik">
+						<div className="space-y-3 py-2" aria-label={t`Lade Statistik`}>
 							<div className="h-24 animate-pulse rounded-2xl bg-(--sl-fill)" />
 							<div className="h-32 animate-pulse rounded-2xl bg-(--sl-fill)" />
 						</div>
@@ -100,7 +103,7 @@ function Statistics({ events, stats, userId, isShared, period, onPeriod, week, o
 			const slot = order.indexOf(id);
 			return slot >= 0 && slot < SERIES_SLOTS ? `var(--series-${slot + 1})` : 'var(--series-other)';
 		},
-		name: (entry) => (entry.userId === userId ? `${entry.name} (du)` : entry.name)
+		name: (entry) => (entry.userId === userId ? t`${entry.name} (du)` : entry.name)
 	};
 
 	return (
@@ -109,12 +112,12 @@ function Statistics({ events, stats, userId, isShared, period, onPeriod, week, o
 				<OwnLevel me={me} />
 			) : (
 				<section className="sl-well rounded-2xl p-4 text-sm text-(--sl-ink-2)">
-					<p className="m-0 font-semibold text-(--sl-ink)">Noch keine Punkte</p>
-					<p className="m-0 mt-1">Hake beim nächsten Einkauf ab, was im Wagen landet: Jeder Artikel bringt {POINTS_PER_ITEM} Punkte.</p>
+					<p className="m-0 font-semibold text-(--sl-ink)">{t`Noch keine Punkte`}</p>
+					<p className="m-0 mt-1">{t`Hake beim nächsten Einkauf ab, was im Wagen landet: Jeder Artikel bringt ${POINTS_PER_ITEM} Punkte.`}</p>
 				</section>
 			)}
 
-			<div className={`${seg} w-full`} role="group" aria-label="Zeitraum">
+			<div className={`${seg} w-full`} role="group" aria-label={t`Zeitraum`}>
 				{PERIODS.map((option) => (
 					<button key={option.id} type="button" className={segOption(period === option.id)} aria-pressed={period === option.id} onClick={() => onPeriod(option.id)}>
 						{option.label}
@@ -128,14 +131,14 @@ function Statistics({ events, stats, userId, isShared, period, onPeriod, week, o
 			<Favorites events={events} since={since} />
 
 			<details className="sl-well rounded-2xl px-4 py-3 text-sm text-(--sl-ink-2)">
-				<summary className="cursor-pointer font-semibold text-(--sl-ink)">So gibt's Punkte</summary>
+				<summary className="cursor-pointer font-semibold text-(--sl-ink)">{t`So gibt's Punkte`}</summary>
 				<ul className="mb-0 mt-2 list-disc space-y-1 pl-5">
-					<li>{POINTS_PER_ITEM} Punkte für jeden Artikel, den du abhakst</li>
+					<li>{t`${POINTS_PER_ITEM} Punkte für jeden Artikel, den du abhakst`}</li>
 					<li>
-						+{TRIP_BONUSES[0].points} ab {TRIP_BONUSES[0].items} Artikeln in einem Einkauf, weitere +{TRIP_BONUSES[1].points} ab {TRIP_BONUSES[1].items}
+						{t`+${TRIP_BONUSES[0].points} ab ${TRIP_BONUSES[0].items} Artikeln in einem Einkauf, weitere +${TRIP_BONUSES[1].points} ab ${TRIP_BONUSES[1].items}`}
 					</li>
-					<li>+{BADGE_POINTS} für jedes neue Abzeichen</li>
-					<li>Rückgängig oder Zurückholen innerhalb von 2 Stunden zieht die Punkte wieder ab</li>
+					<li>{t`+${BADGE_POINTS} für jedes neue Abzeichen`}</li>
+					<li>{t`Rückgängig oder Zurückholen innerhalb von 2 Stunden zieht die Punkte wieder ab`}</li>
 				</ul>
 			</details>
 		</>
@@ -144,30 +147,33 @@ function Statistics({ events, stats, userId, isShared, period, onPeriod, week, o
 
 function OwnLevel({ me }: { me: ShopperStats }) {
 	const { level, title, progress, next } = me.level;
+	const points = number(me.points);
 	return (
 		<section className="sl-hero rounded-[1.5rem] p-4">
 			<div className="flex items-center gap-3">
 				<div className="sl-hero-tile flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-2xl">
-					<span className="text-[10px] font-semibold uppercase tracking-wider text-white/60">Level</span>
+					<span className="text-[10px] font-semibold uppercase tracking-wider text-white/60">{t`Level`}</span>
 					<span className="sl-display text-[22px] leading-none">{level}</span>
 				</div>
 				<div className="min-w-0 flex-1">
 					<p className="m-0 truncate font-semibold">{title}</p>
 					<p className="m-0 text-sm text-white/70">
-						<strong className="font-semibold tabular-nums text-white">{number(me.points)}</strong> Punkte
+						<Trans>
+							<strong className="font-semibold tabular-nums text-white">{points}</strong> Punkte
+						</Trans>
 					</p>
 				</div>
 				{me.streak > 1 && (
-					<span className="sl-hero-tile inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold" title="Wochen in Folge eingekauft">
+					<span className="sl-hero-tile inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold" title={t`Wochen in Folge eingekauft`}>
 						<Icon name="fire" className="h-3.5 w-3.5 text-(--sl-hero-volt)" />
-						{me.streak} Wochen
+						{t`${me.streak} Wochen`}
 					</span>
 				)}
 			</div>
 			<div
 				className="mt-3 h-2 overflow-hidden rounded-full bg-white/12"
 				role="progressbar"
-				aria-label="Fortschritt zum nächsten Level"
+				aria-label={t`Fortschritt zum nächsten Level`}
 				aria-valuemin={0}
 				aria-valuemax={100}
 				aria-valuenow={Math.round(progress * 100)}
@@ -175,8 +181,8 @@ function OwnLevel({ me }: { me: ShopperStats }) {
 				<div className="h-full rounded-full bg-(--sl-hero-volt) transition-[width] duration-500" style={{ width: `${progress * 100}%` }} />
 			</div>
 			<p className="m-0 mt-1.5 text-xs text-white/65">
-				{next === null ? 'Höchstes Level erreicht' : `Noch ${number(next - me.points)} Punkte bis Level ${level + 1}`} · {me.items} Artikel · {me.trips}{' '}
-				{me.trips === 1 ? 'Einkauf' : 'Einkäufe'}
+				{next === null ? t`Höchstes Level erreicht` : t`Noch ${number(next - me.points)} Punkte bis Level ${level + 1}`} · {plural(me.items, { one: '# Artikel', other: '# Artikel' })} ·{' '}
+				{plural(me.trips, { one: '# Einkauf', other: '# Einkäufe' })}
 			</p>
 		</section>
 	);
@@ -200,7 +206,7 @@ function Ranking({ stats, since, userId, isShared, look }: RankingProps) {
 
 	return (
 		<section>
-			<h3 className={heading}>Rangliste</h3>
+			<h3 className={heading}>{t`Rangliste`}</h3>
 			{rows.length > 0 ? (
 				<ol className="m-0 flex list-none flex-col gap-2 p-0">
 					{rows.map(({ entry, points, items }, rank) => {
@@ -208,22 +214,23 @@ function Ranking({ stats, since, userId, isShared, look }: RankingProps) {
 						return (
 							<li key={entry.userId} className={`sl-option rounded-2xl px-3 py-2.5 ${entry.userId === userId ? 'sl-option-on' : ''}`}>
 								<div className="flex items-center gap-2">
-									<span className="w-7 shrink-0 text-center text-lg" aria-label={`Platz ${rank + 1}`}>
+									<span className="w-7 shrink-0 text-center text-lg" aria-label={t`Platz ${rank + 1}`}>
 										{alone ? '🏆' : (MEDALS[rank] ?? `${rank + 1}.`)}
 									</span>
 									<span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: look.color(entry.userId) }} aria-hidden="true" />
 									<span className="min-w-0 flex-1 truncate font-medium text-(--sl-ink)">{look.name(entry)}</span>
 									<span className="sl-tag shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-(--sl-ink-2)" title={entry.level.title}>
-										Lv. {entry.level.level}
+										{t`Lv. ${entry.level.level}`}
 									</span>
-									<span className="w-16 shrink-0 text-right font-semibold tabular-nums text-(--sl-ink)">{number(points)} P</span>
+									<span className="w-16 shrink-0 text-right font-semibold tabular-nums text-(--sl-ink)">{t`${number(points)} P`}</span>
 								</div>
 								<div className="ml-9 mt-1.5 flex items-center gap-2">
 									<div className="h-1.5 flex-1 overflow-hidden rounded-full bg-(--sl-fill)">
 										<div className="h-full rounded-full" style={{ width: `${share}%`, backgroundColor: look.color(entry.userId) }} />
 									</div>
 									<span className="shrink-0 text-xs tabular-nums text-(--sl-ink-3)">
-										{items} Artikel{alone ? '' : ` · ${Math.round(share)} %`}
+										{plural(items, { one: '# Artikel', other: '# Artikel' })}
+										{alone ? '' : ` · ${t`${Math.round(share)} %`}`}
 									</span>
 								</div>
 							</li>
@@ -231,9 +238,9 @@ function Ranking({ stats, since, userId, isShared, look }: RankingProps) {
 					})}
 				</ol>
 			) : (
-				<p className="sl-well m-0 rounded-2xl px-4 py-3 text-sm text-(--sl-ink-3)">In diesem Zeitraum wurde noch nichts abgehakt.</p>
+				<p className="sl-well m-0 rounded-2xl px-4 py-3 text-sm text-(--sl-ink-3)">{t`In diesem Zeitraum wurde noch nichts abgehakt.`}</p>
 			)}
-			{!isShared && <p className="m-0 mt-2 px-1 text-xs text-(--sl-ink-3)">Tipp: Teile die Liste über das Menü → „Teilen &amp; Mitglieder“, dann tretet ihr gegeneinander an.</p>}
+			{!isShared && <p className="m-0 mt-2 px-1 text-xs text-(--sl-ink-3)">{t`Tipp: Teile die Liste über das Menü → „Teilen & Mitglieder“, dann tretet ihr gegeneinander an.`}</p>}
 		</section>
 	);
 }
@@ -254,14 +261,14 @@ function Weeks({ events, stats, selected, onSelect, look }: WeeksProps) {
 
 	function detail(index: number): string {
 		const { start, total, counts } = weeks[index];
-		if (!total) return `Woche ab ${label(start)}: nichts gekauft`;
+		if (!total) return t`Woche ab ${label(start)}: nichts gekauft`;
 		const parts = stats.filter((entry) => counts.get(entry.userId)).map((entry) => `${entry.name} ${counts.get(entry.userId)}`);
-		return `Woche ab ${label(start)}: ${parts.join(' · ')}`;
+		return t`Woche ab ${label(start)}: ${parts.join(' · ')}`;
 	}
 
 	return (
 		<section>
-			<h3 className={heading}>Gekaufte Artikel, letzte {WEEKS} Wochen</h3>
+			<h3 className={heading}>{t`Gekaufte Artikel, letzte ${WEEKS} Wochen`}</h3>
 			<div className="flex h-32 items-end gap-1 border-b border-(--sl-line-2)">
 				{weeks.map((week, index) => (
 					<button
@@ -295,10 +302,10 @@ function Weeks({ events, stats, selected, onSelect, look }: WeeksProps) {
 				))}
 			</div>
 			<p className="m-0 mt-2 min-h-5 text-xs text-(--sl-ink-2)" aria-live="polite">
-				{selected === null ? 'Tippe auf eine Woche für Details.' : detail(selected)}
+				{selected === null ? t`Tippe auf eine Woche für Details.` : detail(selected)}
 			</p>
 			{stats.length > 1 && (
-				<ul className="m-0 mt-2 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-xs text-(--sl-ink-2)" aria-label="Legende">
+				<ul className="m-0 mt-2 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-xs text-(--sl-ink-2)" aria-label={t`Legende`}>
 					{stats.map((entry) => (
 						<li key={entry.userId} className="flex items-center gap-1.5">
 							<span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: look.color(entry.userId) }} aria-hidden="true" />
@@ -315,9 +322,9 @@ function Badges({ earned }: { earned: ReadonlySet<string> }) {
 	return (
 		<section>
 			<h3 className={`${kicker} m-0 mb-2 flex items-baseline justify-between px-1`}>
-				Deine Abzeichen
+				{t`Deine Abzeichen`}
 				<span className="font-normal normal-case tracking-normal">
-					{earned.size} von {BADGES.length}
+					{t`${earned.size} von ${BADGES.length}`}
 				</span>
 			</h3>
 			<ul className="m-0 grid list-none grid-cols-3 gap-2 p-0">
@@ -329,7 +336,7 @@ function Badges({ earned }: { earned: ReadonlySet<string> }) {
 								{badge.emoji}
 							</span>
 							<span className={`mt-1 text-xs font-semibold leading-tight ${has ? 'text-(--sl-ink)' : 'text-(--sl-ink-3)'}`}>{badge.label}</span>
-							<span className="mt-0.5 text-[10px] leading-tight text-(--sl-ink-3)">{has ? 'geschafft' : badge.description}</span>
+							<span className="mt-0.5 text-[10px] leading-tight text-(--sl-ink-3)">{has ? t`geschafft` : badge.description}</span>
 						</li>
 					);
 				})}
@@ -344,7 +351,7 @@ function Favorites({ events, since }: { events: ShoppingPurchaseEvent[]; since: 
 	if (!favorites.length) return null;
 	return (
 		<section>
-			<h3 className={heading}>Am häufigsten gekauft</h3>
+			<h3 className={heading}>{t`Am häufigsten gekauft`}</h3>
 			<ol className="sl-rows sl-well m-0 list-none overflow-hidden rounded-2xl p-0">
 				{favorites.map((favorite, index) => (
 					<li key={favorite.name} className="sl-row flex items-center gap-3 px-3.5 py-2.5 text-sm">

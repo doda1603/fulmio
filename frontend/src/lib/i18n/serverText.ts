@@ -6,10 +6,12 @@ import { SOURCE_LANGUAGE } from './languages';
 export interface Refusal {
 	error?: string;
 	code?: string;
+	/** Of refuseOver(): how many are allowed */
+	limit?: number;
 }
 
 // The server knows no languages, it sends a code and we have the text. A test compares the codes with the backend.
-export const SERVER_TEXTS: Record<string, string> = {
+export const SERVER_TEXTS: Record<string, string | ((limit: number) => string)> = {
 	too_many_logins: t`Zu viele Anmeldeversuche. Bitte versuch es später noch einmal.`,
 	too_many_logins_account: t`Zu viele Anmeldeversuche für dieses Konto. Bitte warte eine Stunde oder setz das Passwort mit deinem Recovery-Code zurück.`,
 	wrong_login: t`Benutzername oder Passwort stimmt nicht.`,
@@ -36,7 +38,30 @@ export const SERVER_TEXTS: Record<string, string> = {
 	account_half_deleted: t`Dein Konto ließ sich nicht ganz löschen. Bitte versuch es noch einmal.`,
 	consent_changed: t`Der Text hat sich geändert. Lade die App neu und lies ihn noch einmal.`,
 	device_gone: t`Dieses Gerät ist nicht mehr angemeldet.`,
-	push_service_unknown: t`Dieser Push-Dienst ist unbekannt.`
+	push_service_unknown: t`Dieser Push-Dienst ist unbekannt.`,
+	item_open: t`Der Artikel steht schon auf der Liste.`,
+	item_done: t`Den Artikel gibt es schon unter den erledigten.`,
+	item_name_open: t`Ein anderer Artikel mit diesem Namen steht schon auf der Liste.`,
+	item_name_done: t`Ein anderer Artikel mit diesem Namen steht schon unter den erledigten.`,
+	list_link_invalid: t`Der Einladungslink ist ungültig oder abgelaufen.`,
+	list_member_already: t`Du bist schon Mitglied dieser Liste.`,
+	list_gone: t`Diese Liste gibt es nicht mehr oder du bist kein Mitglied.`,
+	template_gone: t`Diese Vorlage gibt es nicht mehr.`,
+	too_many_templates: t`Mehr Vorlagen passen nicht auf diese Liste. Lösche zuerst eine alte.`,
+	too_many_items: (limit) => t`Mehr als ${limit} Artikel passen nicht auf eine Liste. Lösch erst die erledigten.`,
+	too_many_lists: (limit) => t`Mehr als ${limit} Listen gehen nicht. Lösch oder verlass erst eine andere.`,
+	template_nameless: t`Die Vorlage braucht einen Namen.`,
+	template_empty: t`Die Vorlage braucht mindestens eine Zutat.`,
+	template_name_too_long: (limit) => t`Der Name darf höchstens ${limit} Zeichen haben.`,
+	template_too_long: (limit) => t`Eine Vorlage fasst höchstens ${limit} Zutaten.`,
+	ingredient_too_long: t`Eine Zutat ist zu lang.`,
+	location_gone: t`Diesen Standort gibt es nicht mehr.`,
+	meter_gone: t`Diesen Zähler gibt es nicht mehr.`,
+	range_too_long: t`Der Zeitraum ist zu lang.`,
+	too_many_locations: (limit) => t`Mehr als ${limit} Standorte lassen sich nicht speichern.`,
+	too_many_meters: (limit) => t`Mehr als ${limit} Zähler lassen sich nicht speichern.`,
+	too_many_prices: (limit) => t`Mehr als ${limit} Preise je Zähler lassen sich nicht speichern.`,
+	too_many_readings: (limit) => t`Mehr als ${limit} Ablesungen lassen sich nicht speichern.`
 };
 
 /**
@@ -44,6 +69,7 @@ export const SERVER_TEXTS: Record<string, string> = {
  * in another language the fallback says less, but it can be read.
  */
 export function serverText(refusal: Refusal | null | undefined, fallback: string, into = language): string {
-	const known = refusal?.code && SERVER_TEXTS[refusal.code];
+	const text = refusal?.code ? SERVER_TEXTS[refusal.code] : undefined;
+	const known = typeof text === 'function' ? text(refusal?.limit ?? 0) : text;
 	return known || (into === SOURCE_LANGUAGE && refusal?.error) || fallback;
 }

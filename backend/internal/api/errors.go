@@ -14,6 +14,11 @@ func refuse(c *gin.Context, status int, code, msg string) {
 	c.JSON(status, gin.H{"error": msg, "code": code})
 }
 
+// refuseOver is refuse for a limit, the app puts the number into its text.
+func refuseOver(c *gin.Context, code string, limit int, msg string) {
+	c.JSON(http.StatusBadRequest, gin.H{"error": msg, "code": code, "limit": limit})
+}
+
 // internalErrorAs is internalError with a code, for messages that say more than that it failed.
 func internalErrorAs(c *gin.Context, err error, code, msg string) {
 	log.Printf("[API] %s %s: %v", c.Request.Method, c.FullPath(), err)

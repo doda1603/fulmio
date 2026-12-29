@@ -1,4 +1,5 @@
 // Error line and buttons that all sheets of the Verbrauchstracker share.
+import { t } from '@lingui/core/macro';
 import { SheetFooter } from '../ui/BottomSheet';
 import { btnPrimary, btnSecondary } from './ui';
 
@@ -38,10 +39,10 @@ export function SheetButtons({ form, saving, disabled, submitText, deleteText, o
 				</button>
 			)}
 			<button type="button" className={btnSecondary} onClick={onClose}>
-				Abbrechen
+				{t`Abbrechen`}
 			</button>
 			<button type="submit" form={form} className={btnPrimary} disabled={saving || disabled}>
-				{saving ? 'Speichere…' : submitText}
+				{saving ? t`Speichere…` : submitText}
 			</button>
 		</SheetFooter>
 	);

@@ -1,7 +1,9 @@
+import { Trans } from '@lingui/react/macro';
+import { t } from '@lingui/core/macro';
 import { Fragment, useId, useState, type ReactNode } from 'react';
 import { scaleBand } from 'd3';
 import type { SolarBucket } from '$lib/consumptionService';
-import { fmtNum } from '$lib/consumptionFormat';
+import { fmtNum, periodLabel } from '$lib/consumptionFormat';
 import { useWidth } from '$lib/react/useWidth';
 import { barDown, barUp, labelStep, niceMax, rectPath, tooltipLeft } from './chart';
 import { BarLabel, GridLine, HitArea } from './ChartParts';
@@ -65,7 +67,7 @@ export function SolarBalanceChart({ buckets, height = 260 }: Props) {
 			<div className="relative w-full select-none" ref={box} style={{ height }}>
 				{width > 0 && buckets.length > 0 && (
 					<>
-						<svg width={width} height={height} role="img" aria-label="Einspeisung und Netzbezug pro Zeitraum">
+						<svg width={width} height={height} role="img" aria-label={t`Einspeisung und Netzbezug pro Zeitraum`}>
 							<defs>
 								<pattern id={`forecast-${uid}`} patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)">
 									<rect width="6" height="6" style={{ fill: 'var(--solar-feed)' }} opacity="0.18" />
@@ -93,13 +95,13 @@ export function SolarBalanceChart({ buckets, height = 260 }: Props) {
 													<path d={barDown(left, zeroY + GAP, barW, Math.max(1, b.grid_import * pxPerKwh - GAP))} style={{ fill: 'var(--solar-grid)' }} />
 												)}
 											</g>
-											{i % step === 0 && <BarLabel center={(x(i) ?? 0) + x.bandwidth() / 2} width={innerW} y={innerH + 16} text={b.label} />}
+											{i % step === 0 && <BarLabel center={(x(i) ?? 0) + x.bandwidth() / 2} width={innerW} y={innerH + 16} text={periodLabel(b.label)} />}
 											<HitArea
 												index={i}
 												x={x(i)}
 												width={x.bandwidth()}
 												height={innerH}
-												label={`${b.label}: ${b.feed_in != null ? `${fmtNum(b.feed_in, 0)} kWh eingespeist` : 'keine Messwerte'}${b.grid_import != null ? `, ${fmtNum(b.grid_import, 0)} kWh Netzbezug` : ''}`}
+												label={`${periodLabel(b.label)}: ${[b.feed_in != null ? t`${fmtNum(b.feed_in, 0)} kWh eingespeist` : t`keine Messwerte`, b.grid_import != null && t`${fmtNum(b.grid_import, 0)} kWh Netzbezug`].filter(Boolean).join(', ')}`}
 												setActive={setActive}
 											/>
 										</Fragment>
@@ -114,15 +116,15 @@ export function SolarBalanceChart({ buckets, height = 260 }: Props) {
 			</div>
 
 			<div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-gray-500 dark:text-gray-400">
-				<Legend color="var(--solar-feed)">Eingespeist</Legend>
-				{hasSelf && <Legend color="var(--solar-self)">Selbst genutzt</Legend>}
-				{hasImport && <Legend color="var(--solar-grid)">Netzbezug (nach unten)</Legend>}
+				<Legend color="var(--solar-feed)">{t`Eingespeist`}</Legend>
+				{hasSelf && <Legend color="var(--solar-self)">{t`Selbst genutzt`}</Legend>}
+				{hasImport && <Legend color="var(--solar-grid)">{t`Netzbezug (nach unten)`}</Legend>}
 				{hasForecast && (
 					<span className="flex items-center gap-1.5">
 						<svg width="10" height="10" aria-hidden="true">
 							<rect width="10" height="10" rx="2" fill={`url(#forecast-${uid})`} />
 						</svg>{' '}
-						erwartet
+						{t`erwartet`}
 					</span>
 				)}
 			</div>
@@ -139,23 +141,26 @@ function Legend({ color, children }: { color: string; children: ReactNode }) {
 }
 
 function Tip({ bucket, left }: { bucket: SolarBucket; left: number }) {
+	const shiftable = fmtNum(bucket.shift_potential, 0);
 	return (
 		<div
 			className="pointer-events-none absolute top-0 z-10 w-48 rounded-xl border border-gray-200 bg-white/95 px-3 py-2 text-xs shadow-lg backdrop-blur dark:border-gray-700 dark:bg-gray-900/95"
 			style={{ left }}
 		>
-			<p className="mb-1 font-medium text-gray-500 dark:text-gray-400">{bucket.label}</p>
-			{bucket.feed_in == null && bucket.feed_in_forecast == null && <p className="text-gray-500 dark:text-gray-400">Keine Messwerte</p>}
-			{bucket.feed_in != null && <TipRow color="var(--solar-feed)" value={`${fmtNum(bucket.feed_in, 0)} kWh`} label="eingespeist" />}
-			{bucket.feed_in_forecast != null && <TipRow color="var(--solar-feed)" faded value={`≈ ${fmtNum(bucket.feed_in_forecast, 0)} kWh`} label="erwartet" />}
-			{bucket.self_consumption != null && <TipRow color="var(--solar-self)" value={`${fmtNum(bucket.self_consumption, 0)} kWh`} label="selbst genutzt" />}
-			{bucket.grid_import != null && <TipRow color="var(--solar-grid)" value={`${fmtNum(bucket.grid_import, 0)} kWh`} label="Netzbezug" />}
+			<p className="mb-1 font-medium text-gray-500 dark:text-gray-400">{periodLabel(bucket.label)}</p>
+			{bucket.feed_in == null && bucket.feed_in_forecast == null && <p className="text-gray-500 dark:text-gray-400">{t`Keine Messwerte`}</p>}
+			{bucket.feed_in != null && <TipRow color="var(--solar-feed)" value={`${fmtNum(bucket.feed_in, 0)} kWh`} label={t`eingespeist`} />}
+			{bucket.feed_in_forecast != null && <TipRow color="var(--solar-feed)" faded value={`≈ ${fmtNum(bucket.feed_in_forecast, 0)} kWh`} label={t`erwartet`} />}
+			{bucket.self_consumption != null && <TipRow color="var(--solar-self)" value={`${fmtNum(bucket.self_consumption, 0)} kWh`} label={t`selbst genutzt`} />}
+			{bucket.grid_import != null && <TipRow color="var(--solar-grid)" value={`${fmtNum(bucket.grid_import, 0)} kWh`} label={t`Netzbezug`} />}
 			{bucket.shift_potential != null && bucket.shift_potential >= 1 && (
 				<p className="mt-1 border-t border-gray-100 pt-1 text-gray-600 dark:border-gray-800 dark:text-gray-300">
-					Bis zu <strong className="font-semibold">{fmtNum(bucket.shift_potential, 0)} kWh</strong> verschiebbar
+					<Trans>
+						Bis zu <strong className="font-semibold">{shiftable} kWh</strong> verschiebbar
+					</Trans>
 				</p>
 			)}
-			{bucket.previous_year_feed_in != null && <p className="text-gray-500 dark:text-gray-400">Vorjahr: {fmtNum(bucket.previous_year_feed_in, 0)} kWh eingespeist</p>}
+			{bucket.previous_year_feed_in != null && <p className="text-gray-500 dark:text-gray-400">{t`Vorjahr: ${fmtNum(bucket.previous_year_feed_in, 0)} kWh eingespeist`}</p>}
 		</div>
 	);
 }

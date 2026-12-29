@@ -3,6 +3,8 @@
  * store, and how often an item is needed again. Pure functions over the events, the
  * result is small enough to be kept on the device.
  */
+import { plural, t } from '@lingui/core/macro';
+import { locale } from './i18n/language';
 import type { ShoppingPurchaseEvent } from './shoppingListService';
 import { FALLBACK_CATEGORY_ID, SHOPPING_CATEGORIES, categoryIdFor } from './shoppingCategories';
 import { TRIP_GAP_MS } from './shoppingGamification';
@@ -261,7 +263,7 @@ export function dueItems<T extends { name: string; updated_at: string }>(
 		due.push({ item, days: rhythm.days, lastAt, late: since / rhythm.days });
 	}
 	return due
-		.sort((a, b) => b.late - a.late || a.item.name.localeCompare(b.item.name, 'de'))
+		.sort((a, b) => b.late - a.late || a.item.name.localeCompare(b.item.name, locale))
 		.slice(0, limit)
 		.map(({ item, days, lastAt }) => ({ item, days, lastAt }));
 }
@@ -269,11 +271,11 @@ export function dueItems<T extends { name: string; updated_at: string }>(
 /** "alle 5 Tage", "jede Woche", "alle 2 Wochen", "jeden Monat" */
 export function rhythmLabel(days: number): string {
 	const whole = Math.round(days);
-	if (whole >= 27 && whole <= 33) return 'jeden Monat';
-	if (whole >= 56) return 'alle 2 Monate';
+	if (whole >= 27 && whole <= 33) return t`jeden Monat`;
+	if (whole >= 56) return t`alle 2 Monate`;
 	const weeks = Math.round(whole / 7);
-	if (weeks >= 1 && Math.abs(whole - weeks * 7) <= (weeks > 1 ? 1 : 0)) return weeks === 1 ? 'jede Woche' : `alle ${weeks} Wochen`;
-	return `alle ${whole} Tage`;
+	if (weeks >= 1 && Math.abs(whole - weeks * 7) <= (weeks > 1 ? 1 : 0)) return weeks === 1 ? t`jede Woche` : t`alle ${weeks} Wochen`;
+	return plural(whole, { one: 'jeden Tag', other: 'alle # Tage' });
 }
 
 // ---------- Kept on the device ----------

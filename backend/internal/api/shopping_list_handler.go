@@ -110,13 +110,13 @@ func (h *ShoppingListHandler) CreateItem(c *gin.Context) {
 			c.JSON(http.StatusNotFound, gin.H{"error": "list not found"})
 			return
 		case errors.Is(err, repository.ErrDuplicateActive):
-			c.JSON(http.StatusConflict, gin.H{"error": "Artikel existiert bereits in der aktuellen Einkaufsliste."})
+			refuse(c, http.StatusConflict, "item_open", "Artikel existiert bereits in der aktuellen Einkaufsliste.")
 			return
 		case errors.Is(err, repository.ErrDuplicatePurchased):
-			c.JSON(http.StatusConflict, gin.H{"error": "Artikel existiert bereits unter den erledigten. Bitte über 'Wieder aktivieren' reaktivieren."})
+			refuse(c, http.StatusConflict, "item_done", "Artikel existiert bereits unter den erledigten. Bitte über 'Wieder aktivieren' reaktivieren.")
 			return
 		case errors.Is(err, repository.ErrTooManyItems):
-			c.JSON(http.StatusBadRequest, gin.H{"error": fmt.Sprintf("Mehr als %d Artikel passen nicht auf eine Liste. Lösch erst die erledigten.", models.MaxShoppingItems)})
+			refuseOver(c, "too_many_items", models.MaxShoppingItems, fmt.Sprintf("Mehr als %d Artikel passen nicht auf eine Liste. Lösch erst die erledigten.", models.MaxShoppingItems))
 			return
 		default:
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to create item"})
@@ -164,10 +164,10 @@ func (h *ShoppingListHandler) UpdateItem(c *gin.Context) {
 		}
 		switch {
 		case errors.Is(err, repository.ErrDuplicateActive):
-			c.JSON(http.StatusConflict, gin.H{"error": "Ein anderer Eintrag mit diesem Namen existiert bereits in der aktuellen Einkaufsliste."})
+			refuse(c, http.StatusConflict, "item_name_open", "Ein anderer Eintrag mit diesem Namen existiert bereits in der aktuellen Einkaufsliste.")
 			return
 		case errors.Is(err, repository.ErrDuplicatePurchased):
-			c.JSON(http.StatusConflict, gin.H{"error": "Ein anderer Eintrag mit diesem Namen existiert bereits unter den erledigten. Bitte den vorhandenen Eintrag wieder aktivieren."})
+			refuse(c, http.StatusConflict, "item_name_done", "Ein anderer Eintrag mit diesem Namen existiert bereits unter den erledigten. Bitte den vorhandenen Eintrag wieder aktivieren.")
 			return
 		default:
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to update item"})
@@ -289,7 +289,7 @@ func (h *ShoppingListHandler) GetLists(c *gin.Context) {
 }
 
 func tooManyLists(c *gin.Context) {
-	c.JSON(http.StatusBadRequest, gin.H{"error": fmt.Sprintf("Mehr als %d Listen gehen nicht. Lösch oder verlass erst eine andere.", models.MaxShoppingLists)})
+	refuseOver(c, "too_many_lists", models.MaxShoppingLists, fmt.Sprintf("Mehr als %d Listen gehen nicht. Lösch oder verlass erst eine andere.", models.MaxShoppingLists))
 }
 
 // POST /api/shopping-lists
@@ -508,7 +508,7 @@ func (h *ShoppingListHandler) Invitation(c *gin.Context) {
 	}
 	invitation, err := h.repo.Invitation(user, code)
 	if errors.Is(err, repository.ErrInvalidShareCode) {
-		c.JSON(http.StatusNotFound, gin.H{"error": "Ungültiger oder abgelaufener Einladungslink"})
+		refuse(c, http.StatusNotFound, "list_link_invalid", "Ungültiger oder abgelaufener Einladungslink")
 		return
 	}
 	if err != nil {
@@ -535,11 +535,11 @@ func (h *ShoppingListHandler) JoinList(c *gin.Context) {
 			return
 		}
 		if errors.Is(err, repository.ErrInvalidShareCode) {
-			c.JSON(http.StatusNotFound, gin.H{"error": "Ungültiger oder abgelaufener Einladungslink"})
+			refuse(c, http.StatusNotFound, "list_link_invalid", "Ungültiger oder abgelaufener Einladungslink")
 			return
 		}
 		if errors.Is(err, repository.ErrAlreadyMember) {
-			c.JSON(http.StatusConflict, gin.H{"error": "Du bist bereits Mitglied dieser Liste"})
+			refuse(c, http.StatusConflict, "list_member_already", "Du bist bereits Mitglied dieser Liste")
 			return
 		}
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to join list"})

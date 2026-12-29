@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { Undo } from '$lib/shoppingView';
 import { Entries } from '$lib/react/Entries';
 import { useReducedMotion } from '$lib/react/reducedMotion';
@@ -34,7 +35,7 @@ export function ShoppingToasts({ undo, atTop, onUndo }: Props) {
 						<div className="sl-toast pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-2xl py-1.5 pl-4 pr-1.5 text-sm" role="status" aria-live="polite" ref={ref}>
 							<span className="min-w-0 flex-1 truncate">{entry.message}</span>
 							<button type="button" className="sl-toast-action inline-flex h-10 shrink-0 items-center rounded-full px-3.5 font-semibold" onClick={onUndo}>
-								Rückgängig
+								{t`Rückgängig`}
 							</button>
 						</div>
 					)}
