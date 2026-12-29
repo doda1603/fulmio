@@ -5,6 +5,7 @@ import (
 	"errors"
 	"slices"
 	"strconv"
+	"strings"
 	"testing"
 
 	"fulmio/backend/internal/models"
@@ -84,9 +85,35 @@ func TestPushDevices(t *testing.T) {
 		t.Errorf("quiet hours changed something else: %+v, %v", prefs, err)
 	}
 
+	widget := func(user string) bool {
+		t.Helper()
+		known, err := push.HasWidgetToken(user)
+		f.must(err)
+		return known
+	}
+	t.Cleanup(func() { conn.Exec(`DELETE FROM weather_widget_tokens WHERE user_id IN (?, ?)`, anna, ben) })
+	f.must(push.SaveWidgetToken(anna, strings.Repeat("a", 64)))
+	f.must(push.SaveWidgetToken(ben, strings.Repeat("b", 64)))
 	f.must(users.ReplacePassword(anna, "ein neues Passwort"))
-	if got := of(anna); len(got) != 0 {
-		t.Errorf("after a new password: %v", got)
+	if got := of(anna); len(got) != 0 || widget(anna) {
+		t.Errorf("after a new password: %v, widget still open: %v", got, widget(anna))
+	}
+	if !widget(ben) {
+		t.Error("the widget of ben is none of its business")
+	}
+	if err := users.ReplacePassword("nobody", "ein neues Passwort"); err == nil {
+		t.Error("an account that does not exist has a new password")
+	}
+
+	// The recovery code does the same, but only while it is still the stored one
+	f.must(push.SaveWidgetToken(anna, strings.Repeat("a", 64)))
+	_, err = conn.Exec(`UPDATE users SET recovery_code_hash = 'alt' WHERE id = ?`, anna)
+	f.must(err)
+	if ok, err := users.ResetPasswordWithCode(anna, "noch ein Passwort", "falsch", "neu"); ok || err != nil || !widget(anna) {
+		t.Errorf("a wrong code changed something: %v, %v", ok, err)
+	}
+	if ok, err := users.ResetPasswordWithCode(anna, "noch ein Passwort", "alt", "neu"); !ok || err != nil || widget(anna) {
+		t.Errorf("after the reset: %v, %v, widget still open: %v", ok, err, widget(anna))
 	}
 	if got := of(ben); len(got) != 1 {
 		t.Errorf("and of others: %v", got)

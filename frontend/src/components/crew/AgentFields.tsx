@@ -26,6 +26,7 @@ export function AgentTexts({ agent, onChange }: { agent: AgentText; onChange: (p
 					placeholder="Du … (Was soll er tun, worauf achten, was lassen?)"
 					onChange={(event) => onChange({ role: event.target.value })}
 				/>
+				<span className="cw-note mt-1 block">Andere sehen den Text nicht, im Gespräch kann ein Agent ihn aber verraten. Schreib nichts Geheimes hinein.</span>
 			</label>
 		</>
 	);

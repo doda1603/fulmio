@@ -18,7 +18,7 @@ const now = widget.addText(data.temperature == null ? "–" : Math.round(data.te
 now.font = Font.boldSystemFont(40);
 now.textColor = Color.white();
 
-const line = widget.addText(data.summary ?? "");
+const line = widget.addText(data.summary ?? data.error ?? "");
 line.font = Font.systemFont(12);
 line.textColor = new Color("#cbd5e1");
 line.lineLimit = 2;

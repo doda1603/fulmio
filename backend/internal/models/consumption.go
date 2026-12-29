@@ -2,6 +2,17 @@ package models
 
 import "time"
 
+// What an account can store, far above what a household has. The readings are
+// loaded all at once for every chart: 30,000 are ten meters read every day for
+// eight years.
+const (
+	MaxConsumptionLocations = 50
+	MaxConsumptionMeters    = 100
+	MaxConsumptionReadings  = 30_000
+	// MaxConsumptionPrices per meter
+	MaxConsumptionPrices = 200
+)
+
 // ============================================================================
 // Locations ("Zuhause") — group meters together for combined statistics
 // ============================================================================

@@ -2,6 +2,7 @@ package api
 
 import (
 	"encoding/csv"
+	"errors"
 	"fmt"
 	"net/http"
 	"strconv"
@@ -69,6 +70,10 @@ func (h *ConsumptionHandler) CreateLocation(c *gin.Context) {
 	}
 
 	loc, err := h.repo.CreateLocation(u.ID, &req)
+	if errors.Is(err, repository.ErrConsumptionFull) {
+		c.JSON(http.StatusBadRequest, gin.H{"error": fmt.Sprintf("Mehr als %d Standorte lassen sich nicht speichern.", models.MaxConsumptionLocations)})
+		return
+	}
 	if err != nil {
 		internalError(c, err, "Fehler beim Erstellen")
 		return
@@ -336,6 +341,10 @@ func (h *ConsumptionHandler) CreateMeter(c *gin.Context) {
 	}
 
 	meter, err := h.repo.CreateMeter(u.ID, &req)
+	if errors.Is(err, repository.ErrConsumptionFull) {
+		c.JSON(http.StatusBadRequest, gin.H{"error": fmt.Sprintf("Mehr als %d Zähler lassen sich nicht speichern.", models.MaxConsumptionMeters)})
+		return
+	}
 	if err != nil {
 		internalError(c, err, "Fehler beim Erstellen")
 		return
@@ -557,6 +566,10 @@ func (h *ConsumptionHandler) CreatePricePeriod(c *gin.Context) {
 	}
 
 	period, err := h.repo.CreatePricePeriod(u.ID, meterID, &req)
+	if errors.Is(err, repository.ErrConsumptionFull) {
+		c.JSON(http.StatusBadRequest, gin.H{"error": fmt.Sprintf("Mehr als %d Preise je Zähler lassen sich nicht speichern.", models.MaxConsumptionPrices)})
+		return
+	}
 	if err != nil {
 		internalError(c, err, "Fehler beim Speichern")
 		return
@@ -627,6 +640,10 @@ func (h *ConsumptionHandler) CreateReading(c *gin.Context) {
 	}
 
 	reading, err := h.repo.CreateReading(u.ID, meterID, &req)
+	if errors.Is(err, repository.ErrConsumptionFull) {
+		c.JSON(http.StatusBadRequest, gin.H{"error": fmt.Sprintf("Mehr als %d Ablesungen lassen sich nicht speichern.", models.MaxConsumptionReadings)})
+		return
+	}
 	if err != nil {
 		internalError(c, err, "Fehler beim Speichern")
 		return

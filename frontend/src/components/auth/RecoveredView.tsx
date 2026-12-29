@@ -11,7 +11,7 @@ export function RecoveredView({ code, onLogin }: { code: string; onLogin: () => 
 	return (
 		<>
 			<DoneMark icon="lock-key" />
-			<Heading text="Passwort geändert">Du kannst dich jetzt mit dem neuen Passwort anmelden.</Heading>
+			<Heading text="Passwort geändert">Du kannst dich jetzt mit dem neuen Passwort anmelden. Ein Wetter-Widget braucht danach einen neuen Token.</Heading>
 
 			<div className="mt-7 flex flex-col gap-4">
 				{code && <RecoveryCodeCard code={code} confirmed={saved} onConfirm={setSaved} note="Der alte Code gilt nicht mehr." />}

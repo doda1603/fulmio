@@ -718,13 +718,17 @@ func (r *CrewRepository) QueueRun(run models.CrewRun, limits CrewRunLimits, now 
 		return ErrCrewPaused
 	}
 	day := models.CrewDay(now)
-	// With an account two rows are locked, so every look has to be at the newest state
-	begin := r.inTx
-	if run.KeyServer != "" {
-		begin = r.inServerTx
-	}
-	return begin("queue run", func(tx *sqlx.Tx) error {
-		if run.KeyServer != "" {
+	// Two rows are locked, so every look has to be at the newest state
+	return r.inServerTx("queue run", func(tx *sqlx.Tx) error {
+		// The money is counted over all channels, so whoever pays is locked first.
+		// With the lock of the channel alone, runs in several channels at once
+		// each found the same money still there.
+		if run.KeyServer == "" {
+			var id int
+			if err := tx.Get(&id, `SELECT id FROM crew_settings WHERE id = 1 FOR UPDATE`); err != nil {
+				return err
+			}
+		} else {
 			own, err := lockServerAI(tx, run.KeyServer)
 			if err != nil {
 				return err

@@ -2,6 +2,7 @@ package repository
 
 import (
 	"database/sql"
+	"errors"
 	"fmt"
 	"math"
 	"sort"
@@ -156,7 +157,24 @@ func (r *ConsumptionRepository) addColumnIfNotExists(table, column, definition s
 // Locations
 // ============================================================================
 
+// ErrConsumptionFull: the account has as many of these as it can have.
+var ErrConsumptionFull = errors.New("consumption: limit reached")
+
+func (r *ConsumptionRepository) room(limit int, count string, args ...any) error {
+	var n int
+	if err := r.db.Get(&n, count, args...); err != nil {
+		return fmt.Errorf("failed to count: %w", err)
+	}
+	if n >= limit {
+		return ErrConsumptionFull
+	}
+	return nil
+}
+
 func (r *ConsumptionRepository) CreateLocation(userID string, req *models.CreateLocationRequest) (*models.ConsumptionLocation, error) {
+	if err := r.room(models.MaxConsumptionLocations, `SELECT COUNT(*) FROM consumption_locations WHERE user_id = ?`, userID); err != nil {
+		return nil, err
+	}
 	id := uuid.New().String()
 
 	var maxSort int
@@ -242,6 +260,9 @@ func (r *ConsumptionRepository) DeleteLocation(userID, id string) error {
 // ============================================================================
 
 func (r *ConsumptionRepository) CreateMeter(userID string, req *models.CreateMeterRequest) (*models.ConsumptionMeter, error) {
+	if err := r.room(models.MaxConsumptionMeters, `SELECT COUNT(*) FROM consumption_meters WHERE user_id = ?`, userID); err != nil {
+		return nil, err
+	}
 	id := uuid.New().String()
 
 	var maxSort int
@@ -293,6 +314,11 @@ func solarSettings(meterType models.MeterType, feedIn bool, tariff *float64, pro
 // ============================================================================
 
 func (r *ConsumptionRepository) CreatePricePeriod(userID, meterID string, req *models.CreatePricePeriodRequest) (*models.MeterPricePeriod, error) {
+	// One for a day that already has one replaces it
+	if err := r.room(models.MaxConsumptionPrices, `SELECT IF(EXISTS (SELECT 1 FROM consumption_meter_prices WHERE meter_id = ? AND valid_from = ?), 0,
+		(SELECT COUNT(*) FROM consumption_meter_prices WHERE meter_id = ?))`, meterID, req.ValidFrom, meterID); err != nil {
+		return nil, err
+	}
 	id := uuid.New().String()
 	_, err := r.db.Exec(`INSERT INTO consumption_meter_prices (id, meter_id, user_id, valid_from, price_per_unit, base_fee_month, note)
 		VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -513,6 +539,11 @@ func (r *ConsumptionRepository) DeleteMeter(userID, id string) error {
 
 // CreateReading logs (or, for an existing date, overwrites) a reading.
 func (r *ConsumptionRepository) CreateReading(userID, meterID string, req *models.CreateReadingRequest) (*models.ConsumptionReading, error) {
+	// A day that already has one can always be corrected
+	if err := r.room(models.MaxConsumptionReadings, `SELECT IF(EXISTS (SELECT 1 FROM consumption_readings WHERE meter_id = ? AND reading_date = ?), 0,
+		(SELECT COUNT(*) FROM consumption_readings WHERE user_id = ?))`, meterID, req.ReadingDate, userID); err != nil {
+		return nil, err
+	}
 	id := uuid.New().String()
 	_, err := r.db.Exec(`INSERT INTO consumption_readings (id, meter_id, user_id, reading_date, value, note, feed_in_value, production_value)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?)

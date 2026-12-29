@@ -3,6 +3,7 @@ package api
 import (
 	"database/sql"
 	"errors"
+	"fmt"
 	"log"
 	"net/http"
 	"strings"
@@ -113,6 +114,9 @@ func (h *ShoppingListHandler) CreateItem(c *gin.Context) {
 			return
 		case errors.Is(err, repository.ErrDuplicatePurchased):
 			c.JSON(http.StatusConflict, gin.H{"error": "Artikel existiert bereits unter den erledigten. Bitte über 'Wieder aktivieren' reaktivieren."})
+			return
+		case errors.Is(err, repository.ErrTooManyItems):
+			c.JSON(http.StatusBadRequest, gin.H{"error": fmt.Sprintf("Mehr als %d Artikel passen nicht auf eine Liste. Lösch erst die erledigten.", models.MaxShoppingItems)})
 			return
 		default:
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to create item"})
@@ -284,6 +288,10 @@ func (h *ShoppingListHandler) GetLists(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"lists": lists})
 }
 
+func tooManyLists(c *gin.Context) {
+	c.JSON(http.StatusBadRequest, gin.H{"error": fmt.Sprintf("Mehr als %d Listen gehen nicht. Lösch oder verlass erst eine andere.", models.MaxShoppingLists)})
+}
+
 // POST /api/shopping-lists
 func (h *ShoppingListHandler) CreateList(c *gin.Context) {
 	user, ok := h.requireShoppingListUser(c)
@@ -303,6 +311,10 @@ func (h *ShoppingListHandler) CreateList(c *gin.Context) {
 	req.Name = trimmedName
 	list, err := h.repo.CreateList(user, &req)
 	if err != nil {
+		if errors.Is(err, repository.ErrTooManyLists) {
+			tooManyLists(c)
+			return
+		}
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to create list"})
 		return
 	}
@@ -518,6 +530,10 @@ func (h *ShoppingListHandler) JoinList(c *gin.Context) {
 	}
 	list, err := h.repo.JoinListByCode(user, code)
 	if err != nil {
+		if errors.Is(err, repository.ErrTooManyLists) {
+			tooManyLists(c)
+			return
+		}
 		if errors.Is(err, repository.ErrInvalidShareCode) {
 			c.JSON(http.StatusNotFound, gin.H{"error": "Ungültiger oder abgelaufener Einladungslink"})
 			return

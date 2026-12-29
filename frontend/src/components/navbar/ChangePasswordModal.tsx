@@ -85,7 +85,7 @@ function Changed({ onClose }: { onClose: () => void }) {
 				</svg>
 			</div>
 			<p className="text-sm font-medium text-gray-900 dark:text-gray-100">Passwort erfolgreich geändert</p>
-			<p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Deine Sitzung bleibt aktiv.</p>
+			<p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Hier bleibst du angemeldet, alle anderen Geräte nicht. Ein Wetter-Widget braucht einen neuen Token.</p>
 			<button type="button" onClick={onClose} className="mt-4 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition-colors">
 				Schließen
 			</button>

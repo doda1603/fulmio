@@ -36,6 +36,9 @@ func shoppingTestRepo(t *testing.T) (*ShoppingListRepository, *sqlx.DB) {
 	}
 	t.Cleanup(func() { conn.Close() })
 
+	if err := NewUserRepository(conn).EnsureSchema(); err != nil {
+		t.Fatalf("schema: %v", err)
+	}
 	repo := NewShoppingListRepository(conn)
 	if err := repo.EnsureSchema(); err != nil {
 		t.Fatalf("schema: %v", err)

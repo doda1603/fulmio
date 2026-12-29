@@ -34,6 +34,8 @@ var (
 	ErrNotListOwner       = errors.New("only list owner can perform this action")
 	ErrAlreadyMember      = errors.New("user is already a member of this list")
 	ErrInvalidShareCode   = errors.New("invalid or expired share code")
+	ErrTooManyLists       = errors.New("account has reached the limit of shopping lists")
+	ErrTooManyItems       = errors.New("shopping list has reached the limit of items")
 )
 
 func (r *ShoppingListRepository) EnsureSchema() error {
@@ -164,7 +166,22 @@ func generateShareCode() string {
 
 // ============ List CRUD ============
 
+// roomForList says whether an account may have one more list.
+func (r *ShoppingListRepository) roomForList(userID string) error {
+	var count int
+	if err := r.db.Get(&count, `SELECT (SELECT COUNT(*) FROM shopping_lists WHERE owner_id = ?) + (SELECT COUNT(*) FROM shopping_list_shares WHERE user_id = ?)`, userID, userID); err != nil {
+		return fmt.Errorf("failed to count lists: %w", err)
+	}
+	if count >= models.MaxShoppingLists {
+		return ErrTooManyLists
+	}
+	return nil
+}
+
 func (r *ShoppingListRepository) CreateList(user *models.User, req *models.CreateShoppingListRequest) (*models.ShoppingList, error) {
+	if err := r.roomForList(user.ID); err != nil {
+		return nil, err
+	}
 	list := &models.ShoppingList{
 		ID:        uuid.New().String(),
 		OwnerID:   user.ID,
@@ -350,6 +367,10 @@ func (r *ShoppingListRepository) JoinListByCode(user *models.User, code string) 
 		return nil, ErrAlreadyMember
 	}
 
+	if err := r.roomForList(user.ID); err != nil {
+		return nil, err
+	}
+
 	// Add user as member
 	share := &models.ShoppingListShare{
 		ID:        uuid.New().String(),
@@ -523,6 +544,10 @@ func (r *ShoppingListRepository) CreateItemForList(user *models.User, listID str
 		return nil, ErrDuplicateActive
 	}
 
+	if err := r.roomForItem(`list_id = ?`, listID); err != nil {
+		return nil, err
+	}
+
 	// Get max sort_order
 	var maxOrder int
 	r.db.Get(&maxOrder, `SELECT COALESCE(MAX(sort_order), 0) FROM shopping_list_items WHERE list_id = ? AND is_purchased = FALSE`, listID)
@@ -549,6 +574,18 @@ func (r *ShoppingListRepository) CreateItemForList(user *models.User, listID str
 		return nil, fmt.Errorf("failed to create item: %w", err)
 	}
 	return item, nil
+}
+
+// roomForItem says whether a list, named by its condition, has room for one more item.
+func (r *ShoppingListRepository) roomForItem(where string, args ...any) error {
+	var count int
+	if err := r.db.Get(&count, `SELECT COUNT(*) FROM shopping_list_items WHERE `+where, args...); err != nil {
+		return fmt.Errorf("failed to count items: %w", err)
+	}
+	if count >= models.MaxShoppingItems {
+		return ErrTooManyItems
+	}
+	return nil
 }
 
 // itemIDFor returns the id the app chose for a new item, or a fresh one.
@@ -600,6 +637,14 @@ func (r *ShoppingListRepository) CreateItemForUser(user *models.User, req *model
 			return nil, ErrDuplicatePurchased
 		}
 		return nil, ErrDuplicateActive
+	}
+
+	where, whose := `user_id = ? AND (list_id IS NULL OR list_id = '')`, []any{user.ID}
+	if userID == nil {
+		where, whose = `user_id IS NULL AND (list_id IS NULL OR list_id = '')`, nil
+	}
+	if err := r.roomForItem(where, whose...); err != nil {
+		return nil, err
 	}
 
 	// Get max sort_order for user
@@ -754,6 +799,24 @@ func (r *ShoppingListRepository) logPurchase(user *models.User, item *models.Sho
 		VALUES (?, ?, ?, ?, ?, ?, ?, NOW() - INTERVAL ? SECOND)`,
 		uuid.New().String(), item.ID, listID, item.UserID, item.Name, item.Category, user.ID, ageSeconds); err != nil {
 		log.Printf("[ShoppingList] failed to log purchase of %s: %v", item.ID, err)
+		return
+	}
+	r.trimPurchases(listID, item.UserID)
+}
+
+// trimPurchases lets the oldest purchases of a list go once there are too many.
+func (r *ShoppingListRepository) trimPurchases(listID, ownerID *string) {
+	where, args := `list_id = ?`, []any{listID}
+	if listID == nil {
+		where, args = `list_id IS NULL AND owner_user_id <=> ?`, []any{ownerID}
+	}
+	var count int
+	err := r.db.Get(&count, `SELECT COUNT(*) FROM shopping_purchase_events WHERE `+where, args...)
+	if over := count - models.MaxShoppingPurchases; err == nil && over > 0 {
+		_, err = r.db.Exec(`DELETE FROM shopping_purchase_events WHERE `+where+` ORDER BY purchased_at LIMIT ?`, append(args, over)...)
+	}
+	if err != nil {
+		log.Printf("[ShoppingList] failed to trim the purchase log: %v", err)
 	}
 }
 

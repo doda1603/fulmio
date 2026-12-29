@@ -55,7 +55,13 @@ type ShoppingNotifications struct {
 
 // Limits of templates. They hold what goes into one dish or one evening.
 const (
-	MaxShoppingTemplates      = 60
+	MaxShoppingTemplates = 60
+	// MaxShoppingLists counts those somebody has made and those they have joined
+	MaxShoppingLists = 100
+	// MaxShoppingItems per list, with everything bought before
+	MaxShoppingItems = 2000
+	// MaxShoppingPurchases per list, the oldest make room
+	MaxShoppingPurchases      = 20_000
 	maxShoppingTemplateItems  = 80
 	maxShoppingTemplateName   = 80
 	maxShoppingTemplateEntry  = 255

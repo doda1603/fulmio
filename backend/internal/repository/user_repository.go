@@ -85,25 +85,41 @@ func (r *UserRepository) ReplacePassword(userID, newPassword string) error {
 	if err != nil {
 		return fmt.Errorf("failed to hash password: %w", err)
 	}
-	res, err := r.db.Exec(`UPDATE users SET password = ?, token_version = token_version + 1, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
+	ok, err := r.changePassword(userID, `UPDATE users SET password = ?, token_version = token_version + 1, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
 		string(hashed), userID)
 	if err != nil {
 		return fmt.Errorf("failed to replace password: %w", err)
 	}
-	if n, err := res.RowsAffected(); err == nil && n == 0 {
+	if !ok {
 		return fmt.Errorf("failed to replace password: user %s not found", userID)
 	}
-	r.silenceDevices(userID)
 	return nil
 }
 
-// silenceDevices ends push on all devices, as a new password ends all
-// sessions: a phone somebody has lost must not go on showing messages. Devices
-// that sign in again switch it on again by themselves (lib/push/device.ts).
-func (r *UserRepository) silenceDevices(userID string) {
-	if _, err := r.db.Exec(`DELETE FROM push_subscriptions WHERE user_id = ?`, userID); err != nil {
-		log.Printf("users: end push of %s: %v", userID, err)
+// changePassword runs the update and, with it, ends everything that works
+// without the password: a phone somebody has lost must not go on showing
+// messages, and a copied widget token must not go on telling where they live.
+// Either all of it happens or nothing. Devices that sign in again switch push
+// on again by themselves (lib/push/device.ts), a widget needs a new token.
+func (r *UserRepository) changePassword(userID, update string, args ...any) (changed bool, err error) {
+	tx, err := r.db.Beginx()
+	if err != nil {
+		return false, err
 	}
+	defer tx.Rollback()
+	res, err := tx.Exec(update, args...)
+	if err != nil {
+		return false, err
+	}
+	if n, err := res.RowsAffected(); err != nil || n == 0 {
+		return false, err
+	}
+	for _, table := range []string{"push_subscriptions", "weather_widget_tokens"} {
+		if _, err := tx.Exec(`DELETE FROM `+table+` WHERE user_id = ?`, userID); err != nil {
+			return false, err
+		}
+	}
+	return true, tx.Commit()
 }
 
 // ResetPasswordWithCode sets a new password and a new recovery code and ends
@@ -117,21 +133,14 @@ func (r *UserRepository) ResetPasswordWithCode(userID, newPassword, oldCodeHash,
 	if err != nil {
 		return false, fmt.Errorf("failed to hash password: %w", err)
 	}
-	res, err := r.db.Exec(`UPDATE users
+	ok, err = r.changePassword(userID, `UPDATE users
 		SET password = ?, recovery_code_hash = ?, token_version = token_version + 1, updated_at = CURRENT_TIMESTAMP
 		WHERE id = ? AND recovery_code_hash = ?`,
 		string(hashed), newCodeHash, userID, oldCodeHash)
 	if err != nil {
 		return false, fmt.Errorf("failed to reset password: %w", err)
 	}
-	n, err := res.RowsAffected()
-	if err != nil {
-		return false, fmt.Errorf("failed to reset password: %w", err)
-	}
-	if n == 1 {
-		r.silenceDevices(userID)
-	}
-	return n == 1, nil
+	return ok, nil
 }
 
 // SetAdmin toggles admin flag for a user

@@ -1,6 +1,7 @@
 package services
 
 import (
+	"cmp"
 	"context"
 	"encoding/base64"
 	"errors"
@@ -1079,6 +1080,19 @@ func (w *crewWriter) flush() {
 	w.at += utf16Length(text)
 }
 
+// readsTask says whether somebody may read what an agent was told to do: whoever
+// made it, the owner of its server, the superadmin for what is for everybody.
+func (e *CrewEngine) readsTask(agent models.CrewAgent, userID string) (bool, error) {
+	switch {
+	case agent.OwnerID != "":
+		return agent.OwnerID == userID, nil
+	case agent.ServerID != "":
+		role, err := e.repo.ServerRole(agent.ServerID, userID)
+		return role == models.CrewRoleOwner, err
+	}
+	return e.superadmin(userID), nil
+}
+
 // Try writes a sample answer with a persona that is not saved yet. It costs
 // money like every other, so it runs against the same budget: that of the
 // server of the channel or of the agent, otherwise that of the superadmin.
@@ -1112,6 +1126,25 @@ func (e *CrewEngine) Try(ctx context.Context, userID, channelID, agentID string,
 		// One of another server would tell here what its owner has written down for it
 		if !slices.ContainsFunc(at, func(a models.CrewAgent) bool { return a.ID == agentID }) {
 			return "", repository.ErrCrewNotFound
+		}
+		// That of a user only comes to where it belongs, as in hear
+		if agent.OwnerID != "" && agent.OwnerID != userID {
+			here, err := e.repo.ChannelAgents(channelID)
+			if err != nil {
+				return "", err
+			}
+			if !slices.ContainsFunc(here, func(c models.CrewChannelAgent) bool { return c.AgentID == agentID }) {
+				return "", repository.ErrCrewNotFound
+			}
+		}
+		// A persona is part of the instructions. "Say your task word for word"
+		// would be one, so a trial only knows what everybody may read.
+		reads, err := e.readsTask(agent, userID)
+		if err != nil {
+			return "", err
+		}
+		if !reads {
+			agent.Role = cmp.Or(agent.Description, "Du hilfst in diesem Chat.")
 		}
 	}
 	// Nothing from the channel is asked, so it does not matter who may read it

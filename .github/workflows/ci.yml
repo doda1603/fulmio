@@ -84,7 +84,7 @@ jobs:
           done
       - name: Tests against a database
         run: |
-          CREW_DB_ENV="$RUNNER_TEMP/one.env" SHOPPING_DB_TEST=1 SHOPPING_DB_ENV="$RUNNER_TEMP/one.env" go test -count=1 ./internal/repository -run 'TestCrew|TestPushDevice|TestShopping' &
+          CREW_DB_ENV="$RUNNER_TEMP/one.env" SHOPPING_DB_TEST=1 SHOPPING_DB_ENV="$RUNNER_TEMP/one.env" go test -count=1 ./internal/repository -run 'TestCrew|TestPushDevice|TestShopping|TestConsumption' &
           first=$!
           CREW_DB_ENV="$RUNNER_TEMP/two.env" go test -count=1 ./internal/services -run TestCrew
           wait $first
