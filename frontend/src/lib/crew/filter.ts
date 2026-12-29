@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { CrewChannel } from './types';
 
 /** What an account does not want to see without being asked. The words are on the server (models/crew_words.txt). */
@@ -9,7 +10,7 @@ export interface CrewFilter {
 
 export const DEFAULT_FILTER: CrewFilter = { texts: true, pictures: 'strangers' };
 
-export const VEILED = 'Vom Filter verdeckt';
+export const VEILED = t`Vom Filter verdeckt`;
 
 type Place = Pick<CrewChannel, 'kind' | 'stranger' | 'show_pictures'>;
 
@@ -21,10 +22,9 @@ export function coversPictures(filter: CrewFilter, channel: Place): boolean {
 
 /** What holds, in a line below the button that leads there */
 export function filterLine({ texts, pictures }: CrewFilter): string {
-	const covered = [texts && 'Texte', pictures === 'all' && 'alle Bilder', pictures === 'strangers' && 'Bilder von Fremden'].filter(Boolean);
-	if (covered.length === 0) return 'Aus';
-	const line = covered.join(' und ');
-	return `Verdeckt ${line.replace(/^Texte/, 'anstößige Texte')}`;
+	if (pictures === 'all') return texts ? t`Verdeckt anstößige Texte und alle Bilder` : t`Verdeckt alle Bilder`;
+	if (pictures === 'strangers') return texts ? t`Verdeckt anstößige Texte und Bilder von Fremden` : t`Verdeckt Bilder von Fremden`;
+	return texts ? t`Verdeckt anstößige Texte` : t`Aus`;
 }
 
 /** Entries of a list, one for each line */

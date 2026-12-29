@@ -2,11 +2,11 @@ package services
 
 import (
 	"context"
-	"fmt"
 	"log"
 	"strings"
 	"time"
 
+	"fulmio/backend/internal/i18n"
 	"fulmio/backend/internal/models"
 )
 
@@ -92,15 +92,15 @@ func mostSevereWarning(warnings []WeatherWarning) WeatherWarning {
 	return best
 }
 
-func warningTimeLabel(t, now time.Time) string {
+func warningTimeLabel(say i18n.Say, t, now time.Time) string {
 	local := t.In(now.Location())
 	switch local.Format("2006-01-02") {
 	case now.Format("2006-01-02"):
 		return local.Format("15:04")
 	case now.AddDate(0, 0, 1).Format("2006-01-02"):
-		return "morgen " + local.Format("15:04")
+		return say("morgen %s", local.Format("15:04"))
 	}
-	return local.Format("02.01. 15:04")
+	return local.Format(say("02.01. 15:04"))
 }
 
 func truncateRunes(s string, max int) string {
@@ -111,17 +111,58 @@ func truncateRunes(s string, max int) string {
 	return strings.TrimSpace(string(runes[:max-1])) + "…"
 }
 
+// dwdHazards are the events of the DWD. It writes in German, so another language gets the name of
+// the hazard with its times, and the text of the DWD stays in the app.
+var dwdHazards = []string{
+	i18n.Mark("FROST"), i18n.Mark("STRENGER FROST"), i18n.Mark("GLÄTTE"), i18n.Mark("GLATTEIS"), i18n.Mark("LEITERSEILSCHWINGUNGEN"),
+	i18n.Mark("GEWITTER"), i18n.Mark("STARKES GEWITTER"), i18n.Mark("SCHWERES GEWITTER"), i18n.Mark("EXTREMES GEWITTER"),
+	i18n.Mark("WINDBÖEN"), i18n.Mark("STURMBÖEN"), i18n.Mark("SCHWERE STURMBÖEN"), i18n.Mark("ORKANARTIGE BÖEN"), i18n.Mark("ORKANBÖEN"), i18n.Mark("EXTREME ORKANBÖEN"),
+	i18n.Mark("STARKWIND"), i18n.Mark("STURM"), i18n.Mark("SCHWERER STURM"), i18n.Mark("ORKANARTIGER STURM"), i18n.Mark("ORKAN"),
+	i18n.Mark("STARKREGEN"), i18n.Mark("HEFTIGER STARKREGEN"), i18n.Mark("EXTREM HEFTIGER STARKREGEN"),
+	i18n.Mark("DAUERREGEN"), i18n.Mark("ERGIEBIGER DAUERREGEN"), i18n.Mark("EXTREM ERGIEBIGER DAUERREGEN"),
+	i18n.Mark("LEICHTER SCHNEEFALL"), i18n.Mark("SCHNEEFALL"), i18n.Mark("STARKER SCHNEEFALL"), i18n.Mark("EXTREM STARKER SCHNEEFALL"),
+	i18n.Mark("SCHNEEVERWEHUNG"), i18n.Mark("STARKE SCHNEEVERWEHUNG"), i18n.Mark("EXTREM STARKE SCHNEEVERWEHUNG"),
+	i18n.Mark("TAUWETTER"), i18n.Mark("STARKES TAUWETTER"), i18n.Mark("NEBEL"), i18n.Mark("HITZE"), i18n.Mark("STARKE HITZE"), i18n.Mark("EXTREME HITZE"), i18n.Mark("UV-INDEX"),
+}
+
+// warningHazard is the hazard behind an event name, "" for one that is not in the list. The names of
+// thunderstorms go on with what comes along ("SCHWERES GEWITTER mit ORKANBÖEN"), the start is enough.
+func warningHazard(w WeatherWarning) string {
+	event, found := strings.ToUpper(strings.TrimSpace(w.Event)), ""
+	for _, hazard := range dwdHazards {
+		if (event == hazard || strings.HasPrefix(event, hazard+" ")) && len(hazard) > len(found) {
+			found = hazard
+		}
+	}
+	return found
+}
+
+// warningOnlyGerman: a text of the DWD for somebody who has chosen another language.
+func warningOnlyGerman(say i18n.Say, w WeatherWarning) bool {
+	return w.Scope == "" && !say.German()
+}
+
+func warningTitle(say i18n.Say, w WeatherWarning) string {
+	if hazard := warningHazard(w); hazard != "" && warningOnlyGerman(say, w) {
+		return say("Amtliche Warnung: %s", say(hazard))
+	}
+	if headline := strings.TrimSpace(w.Headline); headline != "" {
+		return headline
+	}
+	return w.Event
+}
+
 // formatWarningPayload builds the push for one warning; further new warnings
 // in the same scan are named as a count.
-func formatWarningPayload(w WeatherWarning, others int, place string, now time.Time) NotificationPayload {
+func formatWarningPayload(say i18n.Say, w WeatherWarning, others int, place string, now time.Time) NotificationPayload {
 	var when string
 	switch {
 	case !w.Onset.IsZero() && w.Onset.After(now) && !w.Expires.IsZero():
-		when = fmt.Sprintf("Ab %s bis %s Uhr.", warningTimeLabel(w.Onset, now), warningTimeLabel(w.Expires, now))
+		when = say("Ab %s bis %s Uhr.", warningTimeLabel(say, w.Onset, now), warningTimeLabel(say, w.Expires, now))
 	case !w.Onset.IsZero() && w.Onset.After(now):
-		when = fmt.Sprintf("Ab %s Uhr.", warningTimeLabel(w.Onset, now))
+		when = say("Ab %s Uhr.", warningTimeLabel(say, w.Onset, now))
 	case !w.Expires.IsZero():
-		when = fmt.Sprintf("Bis %s Uhr.", warningTimeLabel(w.Expires, now))
+		when = say("Bis %s Uhr.", warningTimeLabel(say, w.Expires, now))
 	}
 
 	parts := make([]string, 0, 3)
@@ -131,19 +172,15 @@ func formatWarningPayload(w WeatherWarning, others int, place string, now time.T
 	if when != "" {
 		parts = append(parts, when)
 	}
-	if d := truncateRunes(w.Description, warningBodyMaxRunes); d != "" {
+	if d := truncateRunes(w.Description, warningBodyMaxRunes); d != "" && !warningOnlyGerman(say, w) {
 		parts = append(parts, d)
 	}
 	if others > 0 {
-		parts = append(parts, fmt.Sprintf("Dazu %d weitere Warnung(en).", others))
+		parts = append(parts, say("Dazu %d weitere Warnung(en).", others))
 	}
 
-	headline := strings.TrimSpace(w.Headline)
-	if headline == "" {
-		headline = w.Event
-	}
 	return NotificationPayload{
-		Title: "⚠️ " + headline,
+		Title: "⚠️ " + warningTitle(say, w),
 		Body:  strings.Join(parts, " "),
 		Icon:  "/icon-192.png",
 		Url:   "/weather",
@@ -238,7 +275,7 @@ func (n *PushNotifier) sendUserWarnings(subs []models.PushSubscription, fav *mod
 	}
 
 	top := mostSevereWarning(result.push)
-	payload := formatWarningPayload(top, len(result.push)-1, fav.GetDisplayName(), local)
+	payload := formatWarningPayload(sayFor(subs), top, len(result.push)-1, fav.GetDisplayName(), local)
 	if !n.sendToDevices(subs, payload, "warning") {
 		return
 	}

@@ -1,3 +1,5 @@
+import { plural, t } from '@lingui/core/macro';
+import { listOf } from '$lib/i18n/format';
 import { useEffect, useState } from 'react';
 import { whoSpeaks } from '$lib/crew/away';
 import type { CallPerson } from '$lib/crew/call';
@@ -16,9 +18,9 @@ import { channelTitle, Problem } from './parts';
 import { Pictures } from './Pictures';
 
 /** Before somebody joins: what the others get to know about the device */
-const CALL_NOTE = 'Ton und Bild laufen verschlüsselt über Cloudflare, nie über den Server der App. Die anderen können deine IP-Adresse nicht sehen.';
+const CALL_NOTE = t`Ton und Bild laufen verschlüsselt über Cloudflare, nie über den Server der App. Die anderen können deine IP-Adresse nicht sehen.`;
 
-const LINKS = { connecting: 'verbindet…', on: null, lost: 'kein Ton' } as const;
+const LINKS = { connecting: t`verbindet…`, on: null, lost: t`kein Ton` } as const;
 
 function Person({ person }: { person: CallPerson }) {
 	const note = LINKS[person.link];
@@ -26,17 +28,17 @@ function Person({ person }: { person: CallPerson }) {
 		<li className="cw-seat" data-speaking={person.speaking || undefined} data-link={person.link}>
 			<Face id={person.user_id} name={person.username} size={56} />
 			<span className="flex max-w-full items-center gap-1 text-sm font-semibold">
-				{person.muted && <Icon name="microphone-slash" className="h-3.5 w-3.5" label="Stumm" />}
-				<span className="truncate">{person.me ? 'Du' : person.username}</span>
+				{person.muted && <Icon name="microphone-slash" className="h-3.5 w-3.5" label={t`Stumm`} />}
+				<span className="truncate">{person.me ? t`Du` : person.username}</span>
 			</span>
 			{person.quality && (
 				<span className="cw-label flex items-center gap-1 font-normal tabular-nums">
-					<Bars level={person.quality.level} label={`Verbindung ${LEVEL_WORDS[person.quality.level]}`} />
+					<Bars level={person.quality.level} label={t`Verbindung ${LEVEL_WORDS[person.quality.level]}`} />
 					{pingLabel(person.quality.ping)}
 				</span>
 			)}
 			{note && (
-				<span className="cw-label" title={person.link === 'lost' ? 'Eines der beiden Geräte erreicht Cloudflare gerade nicht' : undefined}>
+				<span className="cw-label" title={person.link === 'lost' ? t`Eines der beiden Geräte erreicht Cloudflare gerade nicht` : undefined}>
 					{note}
 				</span>
 			)}
@@ -44,7 +46,7 @@ function Person({ person }: { person: CallPerson }) {
 	);
 }
 
-const PHASES = { off: '', listening: 'hört dir zu', hearing: 'hört dir zu', sending: 'schreibt mit…', thinking: 'überlegt…' } as const;
+const PHASES = { off: '', listening: t`hört dir zu`, hearing: t`hört dir zu`, sending: t`schreibt mit…`, thinking: t`überlegt…` } as const;
 
 /** An agent of the channel. A tap begins to talk to it, or interrupts it. */
 function Agent({ view, channel, own }: { view: CrewView; channel: CrewChannel; own: ChannelAgent }) {
@@ -59,8 +61,8 @@ function Agent({ view, channel, own }: { view: CrewView; channel: CrewChannel; o
 	const mine = chosen === agent.id;
 	const speaks = speaking?.agent === agent.id;
 	const busy = view.runs.some((r) => r.agent === agent.id && r.state !== 'failed');
-	const doing = speaks ? 'spricht' : mine ? PHASES[phase] : busy ? 'überlegt…' : 'antippen und reden';
-	const action = speaks ? `${name} unterbrechen` : mine ? `Gespräch mit ${name} beenden` : `Mit ${name} reden`;
+	const doing = speaks ? t`spricht` : mine ? PHASES[phase] : busy ? t`überlegt…` : t`antippen und reden`;
+	const action = speaks ? t`${name} unterbrechen` : mine ? t`Gespräch mit ${name} beenden` : t`Mit ${name} reden`;
 	return (
 		<li>
 			<button
@@ -69,7 +71,7 @@ function Agent({ view, channel, own }: { view: CrewView; channel: CrewChannel; o
 				data-speaking={speaks || undefined}
 				data-hears={(mine && !speaks && (phase === 'listening' || phase === 'hearing') && phase) || undefined}
 				aria-label={`${action}. ${doing}`}
-				title={muted && !speaks ? 'Erst das Mikrofon einschalten' : action}
+				title={muted && !speaks ? t`Erst das Mikrofon einschalten` : action}
 				disabled={state !== 'on' || (muted && !speaks)}
 				onClick={() => {
 					if (speaks || (mine && phase === 'thinking')) talk.interrupt();
@@ -100,8 +102,8 @@ function CallButtons({ small }: { small?: boolean }) {
 				className={shape}
 				data-off={muted || undefined}
 				aria-pressed={muted}
-				aria-label="Stumm schalten"
-				data-tip={muted ? 'Mikrofon einschalten' : 'Stumm schalten'}
+				aria-label={t`Stumm schalten`}
+				data-tip={muted ? t`Mikrofon einschalten` : t`Stumm schalten`}
 				disabled={state !== 'on'}
 				onClick={() => call.setMuted(!muted)}
 			>
@@ -113,8 +115,8 @@ function CallButtons({ small }: { small?: boolean }) {
 					className={shape}
 					data-on={camera !== 'off' || undefined}
 					aria-pressed={camera !== 'off'}
-					aria-label="Kamera"
-					data-tip={camera === 'off' ? 'Kamera einschalten' : 'Kamera ausschalten'}
+					aria-label={t`Kamera`}
+					data-tip={camera === 'off' ? t`Kamera einschalten` : t`Kamera ausschalten`}
 					disabled={state !== 'on'}
 					onClick={() => (camera === 'off' ? void call.show('camera') : call.hide('camera'))}
 				>
@@ -127,15 +129,15 @@ function CallButtons({ small }: { small?: boolean }) {
 					className={shape}
 					data-on={screen !== 'off' || undefined}
 					aria-pressed={screen !== 'off'}
-					aria-label="Bildschirm teilen"
-					data-tip={screen === 'off' ? 'Bildschirm teilen' : 'Freigabe beenden'}
+					aria-label={t`Bildschirm teilen`}
+					data-tip={screen === 'off' ? t`Bildschirm teilen` : t`Freigabe beenden`}
 					disabled={state !== 'on'}
 					onClick={() => (screen === 'off' ? void call.show('screen') : call.hide('screen'))}
 				>
 					<Icon name="monitor-arrow-up" />
 				</button>
 			)}
-			<button type="button" className={shape} data-end="" aria-label="Gespräch verlassen" data-tip="Gespräch verlassen" onClick={() => call.leave()}>
+			<button type="button" className={shape} data-end="" aria-label={t`Gespräch verlassen`} data-tip={t`Gespräch verlassen`} onClick={() => call.leave()}>
 				<Icon name="phone-disconnect" />
 			</button>
 		</>
@@ -171,7 +173,7 @@ function Here({ view, channel, big, onBig }: StageProps) {
 	}, [call]);
 
 	return (
-		<section className="cw-stage" data-show={pictures || undefined} data-big={(pictures && big) || undefined} aria-label="Gespräch">
+		<section className="cw-stage" data-show={pictures || undefined} data-big={(pictures && big) || undefined} aria-label={t`Gespräch`}>
 			<div className="cw-stage-body">
 				{pictures && <Pictures people={current.people} />}
 				{(!pictures || view.channelAgents.length > 0) && (
@@ -183,41 +185,41 @@ function Here({ view, channel, big, onBig }: StageProps) {
 					</ul>
 				)}
 				{!pictures && view.channelAgents.length > 0 && talk.phase === 'off' && (
-					<p className="cw-note max-w-md text-center">Tipp einen Agenten an und sprich. Nur das wird von einer KI mitgeschrieben und steht danach als Text im Kanal.</p>
+					<p className="cw-note max-w-md text-center">{t`Tipp einen Agenten an und sprich. Nur das wird von einer KI mitgeschrieben und steht danach als Text im Kanal.`}</p>
 				)}
 			</div>
 			<Problem text={talk.problem} />
 			{current.state === 'starting' && (
 				<p className="cw-note" role="status">
-					Verbindung wird aufgebaut…
+					{t`Verbindung wird aufgebaut…`}
 				</p>
 			)}
 			{current.micLost && (
 				<p className="cw-problem" role="alert">
-					Dein Mikrofon ist gerade unterbrochen, die anderen hören dich nicht.
+					{t`Dein Mikrofon ist gerade unterbrochen, die anderen hören dich nicht.`}
 				</p>
 			)}
 			{weak.length > 0 && (
 				<p className="cw-note flex items-center gap-1.5" role="status">
 					<Icon name="warning" className="h-4 w-4 shrink-0" />
-					{weak.length === others && others > 1 ? 'Dein Netz ist gerade schwach, es kann stocken.' : `Die Verbindung zu ${weak.map((p) => p.username).join(' und ')} ist gerade schlecht.`}
+					{weak.length === others && others > 1 ? t`Dein Netz ist gerade schwach, es kann stocken.` : t`Die Verbindung zu ${listOf(weak.map((p) => p.username))} ist gerade schlecht.`}
 				</p>
 			)}
 			{current.screen === 'on' && (
 				<p className="cw-sharing" role="status">
 					<Icon name="monitor-arrow-up" className="h-4 w-4" />
-					Du teilst deinen Bildschirm
+					{t`Du teilst deinen Bildschirm`}
 				</p>
 			)}
 			{current.state === 'on' && current.people.length === 1 && (
 				<p className="cw-note" role="status">
-					{channel.kind === 'direct' ? `Warte auf ${nameOf(channel.name)}…` : 'Gerade bist du allein hier.'}
+					{channel.kind === 'direct' ? t`Warte auf ${nameOf(channel.name)}…` : t`Gerade bist du allein hier.`}
 				</p>
 			)}
 			<div className="cw-stage-bar">
 				<ConnectionButton />
 				<CallButtons />
-				<button type="button" className="cw-call-btn" data-extra="" aria-label="Ton und Bild einstellen" data-tip="Ton und Bild einstellen" onClick={() => open({ kind: 'media' })}>
+				<button type="button" className="cw-call-btn" data-extra="" aria-label={t`Ton und Bild einstellen`} data-tip={t`Ton und Bild einstellen`} onClick={() => open({ kind: 'media' })}>
 					<Icon name="sliders-horizontal" />
 				</button>
 				{pictures && (
@@ -225,13 +227,13 @@ function Here({ view, channel, big, onBig }: StageProps) {
 						type="button"
 						className="cw-call-btn relative"
 						aria-pressed={big}
-						aria-label="Chat ausblenden"
-						data-tip={big ? 'Chat einblenden' : 'Chat ausblenden'}
+						aria-label={t`Chat ausblenden`}
+						data-tip={big ? t`Chat einblenden` : t`Chat ausblenden`}
 						onClick={() => onBig(!big)}
 					>
 						<Icon name={big ? 'arrows-in' : 'arrows-out'} />
 						{big && channel.unread > 0 && (
-							<span className="cw-count absolute -right-1 -top-1" data-hot="" aria-label={`${channel.unread} ungelesen`}>
+							<span className="cw-count absolute -right-1 -top-1" data-hot="" aria-label={t`${channel.unread} ungelesen`}>
 								{channel.unread > 99 ? '99+' : channel.unread}
 							</span>
 						)}
@@ -249,6 +251,7 @@ export function VoiceStage(props: StageProps) {
 	const current = useCall();
 	const here = current.channel === channel.id;
 	const people = view.voices[channel.id] ?? [];
+	const present = people.map((p) => p.username).join(', ');
 	const others = current.channel && !here ? view.channels.find((c) => c.id === current.channel) : undefined;
 
 	if (here) return <Here {...props} />;
@@ -256,21 +259,21 @@ export function VoiceStage(props: StageProps) {
 	if (channel.kind === 'direct') {
 		const calling = people.every((p) => p.user_id !== me.id);
 		return (
-			<section className="cw-stage" aria-label="Anruf">
+			<section className="cw-stage" aria-label={t`Anruf`}>
 				<p className="font-semibold" role="status">
-					{calling ? `${nameOf(channel.name)} ruft an` : 'Du telefonierst gerade auf einem anderen Gerät'}
+					{calling ? t`${nameOf(channel.name)} ruft an` : t`Du telefonierst gerade auf einem anderen Gerät`}
 				</p>
 				<button type="button" className="cw-btn" data-kind="main" onClick={() => void call.join(channel.id)}>
 					<Icon name="phone" className="h-5 w-5" />
-					{calling ? 'Annehmen' : 'Hier weiterreden'}
+					{calling ? t`Annehmen` : t`Hier weiterreden`}
 				</button>
-				<p className="cw-note max-w-md text-center">{others ? `Das Gespräch in ${others.name} endet dann für dich.` : CALL_NOTE}</p>
+				<p className="cw-note max-w-md text-center">{others ? t`Das Gespräch in ${others.name} endet dann für dich.` : CALL_NOTE}</p>
 			</section>
 		);
 	}
 
 	return (
-		<section className="cw-stage" aria-label="Gespräch">
+		<section className="cw-stage" aria-label={t`Gespräch`}>
 			{people.length > 0 ? (
 				<div className="flex max-w-full items-center gap-3">
 					<span className="flex shrink-0 -space-x-2" aria-hidden="true">
@@ -280,19 +283,19 @@ export function VoiceStage(props: StageProps) {
 							</span>
 						))}
 					</span>
-					<p className="min-w-0 font-semibold [overflow-wrap:anywhere]">{`${people.map((p) => p.username).join(', ')} ${people.length === 1 ? 'ist' : 'sind'} gerade hier`}</p>
+					<p className="min-w-0 font-semibold [overflow-wrap:anywhere]">{plural(people.length, { one: `${present} ist gerade hier`, other: `${present} sind gerade hier` })}</p>
 				</div>
 			) : (
-				<p className="font-semibold">Gerade redet hier niemand</p>
+				<p className="font-semibold">{t`Gerade redet hier niemand`}</p>
 			)}
 			<button type="button" className="cw-btn" data-kind="main" onClick={() => void call.join(channel.id)}>
 				<Icon name="microphone" className="h-5 w-5" />
-				{people.length > 0 ? 'Mitreden' : 'Gespräch beginnen'}
+				{people.length > 0 ? t`Mitreden` : t`Gespräch beginnen`}
 			</button>
 			<button type="button" className="cw-link text-sm" onClick={() => open({ kind: 'media' })}>
-				Ton und Bild einstellen
+				{t`Ton und Bild einstellen`}
 			</button>
-			<p className="cw-note max-w-md text-center">{others ? `Das Gespräch in ${others.name} endet dann für dich.` : CALL_NOTE}</p>
+			<p className="cw-note max-w-md text-center">{others ? t`Das Gespräch in ${others.name} endet dann für dich.` : CALL_NOTE}</p>
 		</section>
 	);
 }
@@ -307,7 +310,7 @@ export function Ringing({ view }: { view: CrewView }) {
 	return (
 		<div className="cw-callbar" role="alert">
 			<Face id={channel.peer_id ?? ''} name={channel.name} size={28} />
-			<span className="min-w-0 flex-1 truncate pl-1.5 text-sm font-semibold">{`${nameOf(channel.name)} ruft an`}</span>
+			<span className="min-w-0 flex-1 truncate pl-1.5 text-sm font-semibold">{t`${nameOf(channel.name)} ruft an`}</span>
 			<button
 				type="button"
 				className="cw-btn"
@@ -317,9 +320,9 @@ export function Ringing({ view }: { view: CrewView }) {
 					show(channel.id);
 				}}
 			>
-				Annehmen
+				{t`Annehmen`}
 			</button>
-			<button type="button" className="cw-icon" aria-label="Nicht jetzt" data-tip="Nicht jetzt" onClick={() => setUnwanted(caller.call)}>
+			<button type="button" className="cw-icon" aria-label={t`Nicht jetzt`} data-tip={t`Nicht jetzt`} onClick={() => setUnwanted(caller.call)}>
 				<Icon name="x" />
 			</button>
 		</div>
@@ -342,7 +345,7 @@ export function CallBar({ view, touchOnly }: { view: CrewView; touchOnly?: boole
 					<span className="truncate">{channelTitle(channel)}</span>
 				</span>
 				<span className="cw-label block truncate font-normal">
-					{micLost ? 'Mikrofon unterbrochen' : whoSpeaks(people)}
+					{micLost ? t`Mikrofon unterbrochen` : whoSpeaks(people)}
 				</span>
 			</button>
 			<CallButtons small />

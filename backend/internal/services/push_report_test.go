@@ -36,7 +36,7 @@ func TestPrecipWindow(t *testing.T) {
 		{append(wetHours(precipFreezing, 6, 6), wetHours(precipRain, 7, 15)...), "Gefrierender Regen, dann Regen heute 06:00–16:00 Uhr."},
 	}
 	for _, c := range cases {
-		if got := precipWindow(c.wet); got != c.want {
+		if got := precipWindow(german, c.wet); got != c.want {
 			t.Errorf("got %q, want %q", got, c.want)
 		}
 	}
@@ -44,15 +44,15 @@ func TestPrecipWindow(t *testing.T) {
 
 func TestReportTextNamesTheType(t *testing.T) {
 	// A frosty night with rain in the mild afternoon used to be a snow day.
-	headline, body := reportDay{low: ptr(-1.0), high: ptr(6.0), rainChance: ptr(90.0), wet: wetHours(precipRain, 13, 16)}.text(firstOption)
+	headline, body := reportDay{low: ptr(-1.0), high: ptr(6.0), rainChance: ptr(90.0), wet: wetHours(precipRain, 13, 16)}.text(german, firstOption)
 	if headline != "🌧️ Regentag" || strings.Contains(body, "Schnee") {
 		t.Fatalf("rain after frost: %q, %q", headline, body)
 	}
-	headline, body = reportDay{low: ptr(-3.0), high: ptr(-0.3), rainChance: ptr(90.0), wet: wetHours(precipSnow, 8, 12), ice: true}.text(firstOption)
+	headline, body = reportDay{low: ptr(-3.0), high: ptr(-0.3), rainChance: ptr(90.0), wet: wetHours(precipSnow, 8, 12), ice: true}.text(german, firstOption)
 	if headline != "❄️ Heute Schneefall" || body != "Schnee heute 08:00–13:00 Uhr. Warm einpacken! Dabei 0°C. ⚠️ Vorsicht Glätte!" {
 		t.Fatalf("snow: %q, %q", headline, body)
 	}
-	headline, _ = reportDay{low: ptr(0.0), high: ptr(2.0), rainChance: ptr(90.0), wet: wetHours(precipSleet, 8, 12)}.text(firstOption)
+	headline, _ = reportDay{low: ptr(0.0), high: ptr(2.0), rainChance: ptr(90.0), wet: wetHours(precipSleet, 8, 12)}.text(german, firstOption)
 	if headline != "🌨️ Heute Schneeregen" {
 		t.Fatalf("sleet: %q", headline)
 	}
@@ -60,29 +60,29 @@ func TestReportTextNamesTheType(t *testing.T) {
 
 func TestReportTextFollowsTheConsensusOnRain(t *testing.T) {
 	unlikely := reportDay{low: ptr(4.0), high: ptr(9.0), rainChance: ptr(20.0), wet: wetHours(precipRain, 13, 14)}
-	headline, body := unlikely.text(firstOption)
+	headline, body := unlikely.text(german, firstOption)
 	if headline != "☁️ Meist bewölkt" || !strings.Contains(body, "Regen ist nicht ausgeschlossen (20 %)") || strings.Contains(body, "trocken") {
 		t.Fatalf("only the model has rain: %q, %q", headline, body)
 	}
 
 	likely := reportDay{low: ptr(4.0), high: ptr(9.0), rainChance: ptr(70.0)}
-	if _, body = likely.text(firstOption); !strings.Contains(body, "Regenrisiko 70 %") || strings.Contains(body, "trocken") {
+	if _, body = likely.text(german, firstOption); !strings.Contains(body, "Regenrisiko 70 %") || strings.Contains(body, "trocken") {
 		t.Fatalf("only the model is dry: %q", body)
 	}
 	likely.low, likely.high = ptr(-4.0), ptr(1.0)
-	if _, body = likely.text(firstOption); !strings.Contains(body, "Schneerisiko 70 %") {
+	if _, body = likely.text(german, firstOption); !strings.Contains(body, "Schneerisiko 70 %") {
 		t.Fatalf("cold: %q", body)
 	}
 
 	dry := reportDay{low: ptr(4.0), high: ptr(9.0), rainChance: ptr(5.0)}
-	if _, body = dry.text(firstOption); !strings.Contains(body, "Bleibt aber trocken") {
+	if _, body = dry.text(german, firstOption); !strings.Contains(body, "Bleibt aber trocken") {
 		t.Fatalf("dry: %q", body)
 	}
 }
 
 func TestReportTextCallsItAStormLikeTheApp(t *testing.T) {
 	for gust, want := range map[float64]string{59: "", 62: " Kräftige Böen bis 62 km/h", 65: " Sturmböen bis 65 km/h"} {
-		_, body := reportDay{low: ptr(4.0), high: ptr(9.0), rainChance: ptr(5.0), maxGust: gust}.text(firstOption)
+		_, body := reportDay{low: ptr(4.0), high: ptr(9.0), rainChance: ptr(5.0), maxGust: gust}.text(german, firstOption)
 		if want == "" && strings.Contains(body, "Böen") || !strings.Contains(body, want) {
 			t.Errorf("%.0f km/h: %q", gust, body)
 		}
@@ -114,7 +114,7 @@ func TestReportUsesTheConsensusValues(t *testing.T) {
 	}}
 	n, _ := newTestNotifier(&fakePushStore{}, &fakeFavoriteStore{}, rt)
 
-	p, err := n.buildTodayNarrative("u1", fav)
+	p, err := n.buildTodayNarrative(german, "u1", fav)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -124,7 +124,7 @@ func TestReportUsesTheConsensusValues(t *testing.T) {
 
 	var calls []string
 	n.SetDayConsensus(fakeDayConsensus{day: DayConsensus{High: ptr(8.2), Low: ptr(3.9), RainChance: ptr(64.0)}, calls: &calls})
-	if p, err = n.buildTodayNarrative("u1", fav); err != nil {
+	if p, err = n.buildTodayNarrative(german, "u1", fav); err != nil {
 		t.Fatal(err)
 	}
 	if !strings.Contains(p.Body, "4 bis 8°C") || !strings.Contains(p.Body, "Regenrisiko 64 %") {
@@ -133,7 +133,7 @@ func TestReportUsesTheConsensusValues(t *testing.T) {
 	if len(calls) != 1 || calls[0] != "u1|"+today {
 		t.Fatalf("got calls %v", calls)
 	}
-	if p, err = n.buildTodaySummary("u1", fav); err != nil {
+	if p, err = n.buildTodaySummary(german, "u1", fav); err != nil {
 		t.Fatal(err)
 	}
 	if p.Body != "Freiburg: Max 8°C / Min 4°C · Regenrisiko: 64% · UV: 1" {
@@ -141,7 +141,7 @@ func TestReportUsesTheConsensusValues(t *testing.T) {
 	}
 
 	n.SetDayConsensus(fakeDayConsensus{err: errors.New("down")})
-	if p, err = n.buildTodayNarrative("u1", fav); err != nil || !strings.Contains(p.Body, "7 bis 12°C") {
+	if p, err = n.buildTodayNarrative(german, "u1", fav); err != nil || !strings.Contains(p.Body, "7 bis 12°C") {
 		t.Fatalf("a missing consensus must not stop the report: %q, %v", p.Body, err)
 	}
 }

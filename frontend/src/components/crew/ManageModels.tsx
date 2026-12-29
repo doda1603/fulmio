@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useActionState, useDeferredValue, useState } from 'react';
 import { pricePerMillion, searchModels, type AdminModel, type ManageApi, type ManageSetup } from '$lib/crew/adminApi';
 import { answerCents, describeModel, formatCents, nameParts, ORDERS, tempoCandidates, topModels, type ModelOrder } from '$lib/crew/models';
@@ -49,7 +50,7 @@ export function Models({ setup, api, intro, choosers, uses, onChange }: Props) {
 
 	return (
 		<>
-			<p className="cw-note">{`${intro} Preise und Abschalttermine aktualisieren sich von selbst, das Tempo misst Crew bei jeder Antwort mit.`}</p>
+			<p className="cw-note">{t`${intro} Preise und Abschalttermine aktualisieren sich von selbst, das Tempo misst Crew bei jeder Antwort mit.`}</p>
 			<ul>
 				{setup.models.map((model) => (
 					<li key={model.id} className="cw-line" data-model="">
@@ -58,15 +59,15 @@ export function Models({ setup, api, intro, choosers, uses, onChange }: Props) {
 						</div>
 						<Switch
 							on={model.user_choice}
-							label={`${model.name}: ${choosers} dürfen es wählen`}
+							label={t`${model.name}: ${choosers} dürfen es wählen`}
 							disabled={busy}
 							onChange={(user_choice) => save(setup.models.map((m) => (m.id === model.id ? { ...m, user_choice } : m)))}
 						/>
 						<button
 							type="button"
 							className="cw-icon"
-							aria-label={`${model.name} entfernen`}
-							title={fixed(model.id) ? 'Ein Agent arbeitet damit' : 'Entfernen'}
+							aria-label={t`${model.name} entfernen`}
+							title={fixed(model.id) ? t`Ein Agent arbeitet damit` : t`Entfernen`}
 							disabled={busy || fixed(model.id) || setup.models.length === 1}
 							style={fixed(model.id) || setup.models.length === 1 ? { opacity: 0.35 } : undefined}
 							onClick={() => save(setup.models.filter((m) => m.id !== model.id))}
@@ -90,14 +91,14 @@ export function Models({ setup, api, intro, choosers, uses, onChange }: Props) {
 				/>
 			)}
 			<label className="block">
-				<span className="cw-label mb-1.5 block">Anderes Modell suchen</span>
-				<input className="cw-input" type="search" placeholder="Anbieter oder Name" value={text} onChange={(event) => setText(event.target.value)} />
+				<span className="cw-label mb-1.5 block">{t`Anderes Modell suchen`}</span>
+				<input className="cw-input" type="search" placeholder={t`Anbieter oder Name`} value={text} onChange={(event) => setText(event.target.value)} />
 			</label>
 			{/* Not the one of the model before, while the next is being tried */}
 			<Problem text={busy ? null : (problem ?? catalog.error)} />
 			{busy && (
 				<p className="cw-note" role="status">
-					Wird geprüft und gespeichert…
+					{t`Wird geprüft und gespeichert…`}
 				</p>
 			)}
 			{catalog.data && wanted.trim() && (
@@ -125,12 +126,12 @@ function ModelSummary({ model, note = '' }: { model: AdminModel; note?: string }
 		<span className="cw-summary block space-y-1.5">
 			<span className="block">
 				<span className="font-semibold">{short}</span>
-				<span className="cw-label">{[maker && ` von ${maker}`, note && ` · ${note}`].filter(Boolean).join('')}</span>
+				<span className="cw-label">{`${maker ? ` ${t`von ${maker}`}` : ''}${note ? ` · ${note}` : ''}`}</span>
 				<span className="cw-note block">{describeModel(model)}</span>
 			</span>
 			<Facts model={model} />
 			<Traits model={model} />
-			<span className="cw-label block">{`${pricePerMillion(model.prompt_price)} gelesen, ${pricePerMillion(model.completion_price)} geschrieben je Mio. Token`}</span>
+			<span className="cw-label block">{t`${pricePerMillion(model.prompt_price)} gelesen, ${pricePerMillion(model.completion_price)} geschrieben je Mio. Token`}</span>
 		</span>
 	);
 }
@@ -154,16 +155,16 @@ function TopTen({ catalog, api, taken, busy, onAdd, onMeasured }: { catalog: rea
 	return (
 		<section className="space-y-3">
 			<h3 className="text-lg font-extrabold" style={{ fontStretch: '112%' }}>
-				Top 10
+				{t`Top 10`}
 			</h3>
 			<OrderChips order={order} orders={TOP_ORDERS} onChange={setOrder} />
 			{order === 'quick' && (
 				<div className="space-y-2">
-					{top.length === 0 && <p className="cw-note">Noch hat Crew nichts gemessen.</p>}
+					{top.length === 0 && <p className="cw-note">{t`Noch hat Crew nichts gemessen.`}</p>}
 					<button type="button" className="cw-btn" data-kind="plain" disabled={busy || measuring} onClick={() => press(measure)}>
-						{measuring ? 'Misst, das dauert rund eine halbe Minute…' : 'Tempo jetzt messen'}
+						{measuring ? t`Misst, das dauert rund eine halbe Minute…` : t`Tempo jetzt messen`}
 					</button>
-					<p className="cw-note">{`Fragt ${candidates.length} Modelle je zweimal, so wie ein Agent im Gespräch: deine und die mit dem besten Preis. Kostet höchstens ${formatCents(2 * candidates.reduce((sum, m) => sum + answerCents(m), 0))}.`}</p>
+					<p className="cw-note">{t`Fragt ${candidates.length} Modelle je zweimal, so wie ein Agent im Gespräch: deine und die mit dem besten Preis. Kostet höchstens ${formatCents(2 * candidates.reduce((sum, m) => sum + answerCents(m), 0))}.`}</p>
 					<Problem text={problem} />
 				</div>
 			)}
@@ -174,7 +175,7 @@ function TopTen({ catalog, api, taken, busy, onAdd, onMeasured }: { catalog: rea
 							{i + 1}
 						</span>
 						<div className="min-w-0 flex-1">
-							<ModelSummary model={model} note={taken.has(model.id) ? 'schon dabei' : ''} />
+							<ModelSummary model={model} note={taken.has(model.id) ? t`schon dabei` : ''} />
 						</div>
 						{taken.has(model.id) ? (
 							// Keeps the place of the button, so that the numbers stand below each other
@@ -182,14 +183,14 @@ function TopTen({ catalog, api, taken, busy, onAdd, onMeasured }: { catalog: rea
 								<Icon name="check" />
 							</span>
 						) : (
-							<button type="button" className="cw-icon" aria-label={`${nameParts(model.name).short} hinzufügen`} title="Hinzufügen" disabled={busy} onClick={() => onAdd(model)}>
+							<button type="button" className="cw-icon" aria-label={t`${nameParts(model.name).short} hinzufügen`} title={t`Hinzufügen`} disabled={busy} onClick={() => onAdd(model)}>
 								<Icon name="plus" />
 							</button>
 						)}
 					</li>
 				))}
 			</ol>
-			<p className="cw-note">{`Verglichen werden nur die ${rated} von ${catalog.length} Modellen, die unabhängig bewertet sind. Ein neues prüft Crew vor dem Hinzufügen mit einer kurzen Anfrage.`}</p>
+			<p className="cw-note">{t`Verglichen werden nur die ${rated} von ${catalog.length} Modellen, die unabhängig bewertet sind. Ein neues prüft Crew vor dem Hinzufügen mit einer kurzen Anfrage.`}</p>
 			<FactsNote />
 		</section>
 	);

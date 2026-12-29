@@ -209,6 +209,11 @@ msgstr "{0} Wochen"
 
 #. placeholder {0}: member.username
 #: src/components/shopping/ShoppingShareSheet.tsx
+msgid "{0} wurde entfernt"
+msgstr "{0} wurde entfernt"
+
+#. placeholder {0}: member.username
+#: src/components/shopping/ShoppingShareSheet.tsx
 msgid "{0} wurde entfernt, der alte Einladungslink gilt nicht mehr"
 msgstr "{0} wurde entfernt, der alte Einladungslink gilt nicht mehr"
 

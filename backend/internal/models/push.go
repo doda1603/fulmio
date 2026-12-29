@@ -1,11 +1,14 @@
 package models
 
 import (
+	"errors"
 	"fmt"
 	"net/url"
 	"strconv"
 	"strings"
 	"time"
+
+	"fulmio/backend/internal/i18n"
 )
 
 // PushSubscription represents a Web Push subscription bound to a user
@@ -24,6 +27,8 @@ type PushSubscription struct {
 	LastSent   *time.Time `json:"last_sent" db:"last_sent"`
 	CreatedAt  time.Time  `json:"created_at" db:"created_at"`
 	UpdatedAt  time.Time  `json:"updated_at" db:"updated_at"`
+	// Language of the account, what the messages are written in
+	Language string `json:"-" db:"-"`
 }
 
 // SubscribeRequest is the payload from the frontend when subscribing
@@ -162,7 +167,7 @@ type QuietHours struct {
 func (q QuietHours) Validate() error {
 	for _, clock := range []string{q.Start, q.End} {
 		if _, ok := ParseClock(clock); !ok {
-			return fmt.Errorf("Diese Uhrzeit gibt es nicht: %q", clock)
+			return errors.New(i18n.Mark("Diese Uhrzeit gibt es nicht."))
 		}
 	}
 	return nil

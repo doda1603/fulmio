@@ -33,7 +33,7 @@ func TestBuildTodayNarrative_returnsBody(t *testing.T) {
 		Longitude: 11.582,
 		Timezone:  "Europe/Berlin",
 	}
-	p, err := n.buildTodayNarrative("u1", fav)
+	p, err := n.buildTodayNarrative(german, "u1", fav)
 	if err != nil {
 		t.Fatalf("buildTodayNarrative: %v", err)
 	}
@@ -53,7 +53,7 @@ func TestBuildTodaySummary_returnsBody(t *testing.T) {
 		Longitude: 11.582,
 		Timezone:  "Europe/Berlin",
 	}
-	p, err := n.buildTodaySummary("u1", fav)
+	p, err := n.buildTodaySummary(german, "u1", fav)
 	if err != nil {
 		t.Fatalf("buildTodaySummary: %v", err)
 	}
@@ -67,8 +67,8 @@ func TestBuildTodaySummary_returnsBody(t *testing.T) {
 
 func TestBuildPayloadForUser_noFavorite(t *testing.T) {
 	n := &PushNotifier{}
-	p := n.buildPayloadForUser("user-1", nil)
-	if p.Body != genericWeatherPayload().Body {
+	p := n.buildPayloadForUser(german, "user-1", nil)
+	if p.Body != genericWeatherPayload(german).Body {
 		t.Fatalf("expected generic payload, got %q", p.Body)
 	}
 }
@@ -141,7 +141,7 @@ func TestFormatKonradCellBody(t *testing.T) {
 		c.Overhead = true
 		c.Hail = true
 	})
-	if got := formatKonradCellBody(overhead, "München"); got != "Gewitterzelle direkt über München. Hagel möglich." {
+	if got := formatKonradCellBody(german, overhead, "München"); got != "Gewitterzelle direkt über München. Hagel möglich." {
 		t.Fatalf("got %q", got)
 	}
 
@@ -150,7 +150,7 @@ func TestFormatKonradCellBody(t *testing.T) {
 		c.EtaMinutes = 18
 		c.HeavyRain = true
 	})
-	if got := formatKonradCellBody(approaching, ""); got != "Gewitterzelle erreicht deinen Ort in ca. 18 Minuten. Starkregen möglich." {
+	if got := formatKonradCellBody(german, approaching, ""); got != "Gewitterzelle erreicht deinen Ort in ca. 18 Minuten. Starkregen möglich." {
 		t.Fatalf("got %q", got)
 	}
 
@@ -158,7 +158,7 @@ func TestFormatKonradCellBody(t *testing.T) {
 		c.Approaching = true
 		c.EtaMinutes = 5
 	})
-	if got := formatKonradCellBody(plain, "Berlin"); got != "Gewitterzelle erreicht Berlin in ca. 5 Minuten." {
+	if got := formatKonradCellBody(german, plain, "Berlin"); got != "Gewitterzelle erreicht Berlin in ca. 5 Minuten." {
 		t.Fatalf("got %q", got)
 	}
 }

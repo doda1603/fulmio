@@ -4,6 +4,9 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"log"
+	"maps"
+	"slices"
 	"time"
 
 	"github.com/google/uuid"
@@ -385,13 +388,44 @@ func (r *PushRepository) DeleteGone(endpoint string) error {
 	return nil
 }
 
+// speak adds the language of the account to every device. Not with a JOIN: in databases that have grown
+// over the years users has another collation than younger tables, and comparing the two columns fails.
+// If it goes wrong the messages are in German, that is better than none.
+func (r *PushRepository) speak(subs []models.PushSubscription) []models.PushSubscription {
+	languages := map[string]string{}
+	for _, sub := range subs {
+		languages[sub.UserID] = ""
+	}
+	if len(languages) == 0 {
+		return subs
+	}
+	var rows []struct {
+		ID       string `db:"id"`
+		Language string `db:"language"`
+	}
+	query, args, err := sqlx.In(`SELECT id, language FROM users WHERE id IN (?)`, slices.Collect(maps.Keys(languages)))
+	if err == nil {
+		err = r.db.Select(&rows, r.db.Rebind(query), args...)
+	}
+	if err != nil {
+		log.Printf("push: loading languages failed: %v", err)
+	}
+	for _, row := range rows {
+		languages[row.ID] = row.Language
+	}
+	for i := range subs {
+		subs[i].Language = languages[subs[i].UserID]
+	}
+	return subs
+}
+
 func (r *PushRepository) GetByUser(userID string) ([]models.PushSubscription, error) {
 	var subs []models.PushSubscription
 	err := r.db.Select(&subs, `SELECT * FROM push_subscriptions WHERE user_id = ?`, userID)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get subscriptions: %w", err)
 	}
-	return subs, nil
+	return r.speak(subs), nil
 }
 
 func (r *PushRepository) GetEnabled() ([]models.PushSubscription, error) {
@@ -403,7 +437,7 @@ func (r *PushRepository) GetEnabled() ([]models.PushSubscription, error) {
 	if err != nil {
 		return nil, fmt.Errorf("failed to get enabled subscriptions: %w", err)
 	}
-	return subs, nil
+	return r.speak(subs), nil
 }
 
 func (r *PushRepository) UpdateLastSent(id string, ts time.Time) error {

@@ -39,7 +39,7 @@ func (h *FinancePlanHandler) requireUser(c *gin.Context) (*models.User, bool) {
 		return nil, false
 	}
 	if !user.EffectiveModules().FinancePlan {
-		c.JSON(http.StatusForbidden, gin.H{"error": "Der Finanzplan ist für dieses Konto nicht freigeschaltet"})
+		fail(c, http.StatusForbidden, "Der Finanzplan ist für dieses Konto nicht freigeschaltet")
 		return nil, false
 	}
 	return user, true
@@ -90,13 +90,13 @@ func (h *FinancePlanHandler) Save(c *gin.Context) {
 	case err == nil:
 		c.JSON(http.StatusOK, gin.H{"id": id, "version": version})
 	case errors.Is(err, models.ErrFinancePlanMoved):
-		c.JSON(http.StatusConflict, gin.H{"error": "Du gehörst inzwischen zu einem anderen Finanzplan", "plan_changed": true, "id": id})
+		c.JSON(http.StatusConflict, gin.H{"error": sayTo(c)("Du gehörst inzwischen zu einem anderen Finanzplan"), "plan_changed": true, "id": id})
 	case errors.Is(err, models.ErrFinancePlanConflict):
-		c.JSON(http.StatusConflict, gin.H{"error": "Der Plan wurde inzwischen woanders gespeichert", "id": id, "version": version})
+		c.JSON(http.StatusConflict, gin.H{"error": sayTo(c)("Der Plan wurde inzwischen woanders gespeichert"), "id": id, "version": version})
 	case errors.Is(err, models.ErrFinancePlanBadData):
-		badRequest(c, "Der Plan muss verschlüsselt gespeichert werden")
+		fail(c, http.StatusBadRequest, "Der Plan muss verschlüsselt gespeichert werden")
 	case errors.Is(err, sql.ErrNoRows):
-		c.JSON(http.StatusNotFound, gin.H{"error": "Dein Finanzplan wurde nicht gefunden. Lade die Seite neu."})
+		fail(c, http.StatusNotFound, "Dein Finanzplan wurde nicht gefunden. Lade die Seite neu.")
 	default:
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to save plan"})
 	}
@@ -129,7 +129,7 @@ func (h *FinancePlanHandler) VersionData(c *gin.Context) {
 	}
 	data, err := h.repo.VersionData(user.ID, version)
 	if errors.Is(err, sql.ErrNoRows) {
-		c.JSON(http.StatusNotFound, gin.H{"error": "Diesen früheren Stand gibt es nicht mehr"})
+		fail(c, http.StatusNotFound, "Diesen früheren Stand gibt es nicht mehr")
 		return
 	}
 	if err != nil {
@@ -167,7 +167,7 @@ func (h *FinancePlanHandler) SaveReminder(c *gin.Context) {
 	req.UserID = user.ID
 	req.At = strings.TrimSpace(req.At)
 	if err := req.Validate(); err != nil {
-		badRequest(c, err.Error())
+		fail(c, http.StatusBadRequest, err.Error())
 		return
 	}
 	if err := h.repo.SaveReminder(req); err != nil {
@@ -183,9 +183,9 @@ func (h *FinancePlanHandler) SaveReminder(c *gin.Context) {
 func financeFail(c *gin.Context, err error, notFound, fallback string) {
 	switch {
 	case errors.Is(err, sql.ErrNoRows):
-		c.JSON(http.StatusNotFound, gin.H{"error": notFound})
+		fail(c, http.StatusNotFound, notFound)
 	case errors.Is(err, models.ErrFinancePlanTaken):
-		c.JSON(http.StatusConflict, gin.H{"error": "Diese Person hat schon einen eigenen Finanzplan. Nimm sie dort zuerst heraus."})
+		fail(c, http.StatusConflict, "Diese Person hat schon einen eigenen Finanzplan. Nimm sie dort zuerst heraus.")
 	default:
 		c.JSON(http.StatusInternalServerError, gin.H{"error": fallback})
 	}

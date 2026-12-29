@@ -26,7 +26,7 @@ const (
 // connection, and without that no time can be extended.
 const CrewUploads = `^/api/crew/channels/[^/]+/(files|photos)/upload$`
 
-// received takes in the whole upload, or answers with the problem.
+// received takes in the whole upload, or answers with the problem. tooLarge has gone through sayTo.
 func received(c *gin.Context, tooLarge string) bool {
 	err := receiveUpload(c, uploadStall)
 	if err == nil {
@@ -34,11 +34,11 @@ func received(c *gin.Context, tooLarge string) bool {
 	}
 	var limit *http.MaxBytesError
 	if errors.As(err, &limit) {
-		c.JSON(http.StatusRequestEntityTooLarge, gin.H{"error": tooLarge})
+		failWith(c, http.StatusRequestEntityTooLarge, tooLarge)
 		return false
 	}
 	log.Printf("[API] %s %s: upload broke off: %v", c.Request.Method, c.FullPath(), err)
-	c.JSON(http.StatusBadRequest, gin.H{"error": "Die Datei ist nicht ganz angekommen. Bitte noch einmal versuchen."})
+	fail(c, http.StatusBadRequest, "Die Datei ist nicht ganz angekommen. Bitte noch einmal versuchen.")
 	return false
 }
 

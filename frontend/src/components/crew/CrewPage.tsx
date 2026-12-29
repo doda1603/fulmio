@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro';
 import { useActionState, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { currentUser } from '$lib/authService';
 import { crewHost } from '$lib/crew/host';
@@ -128,6 +129,7 @@ export function CrewPage({ channelId, inviteCode, toInvitations, toReports, mana
 	const [returnDone, setReturnDone] = useState(false);
 	/** Server chosen at the left. Holds until another channel opens, from then on it is that of the channel. */
 	const [picked, setPicked] = useState<{ place: string; from: string | null } | null>(toInvitations || toReports ? { place: HOME, from: null } : aiServer ? { place: aiServer, from: null } : null);
+	// eslint-disable-next-line lingui/no-unlocalized-strings -- stored like this on the devices
 	const [people, setPeople] = useStoredChoice('crew_people', ['offen', 'zu']);
 	/** With less room the people lie over the chat, and only until somebody has seen enough (crew.css) */
 	const roomy = useMediaQuery('(width >= 64rem)');
@@ -204,7 +206,7 @@ export function CrewPage({ channelId, inviteCode, toInvitations, toReports, mana
 		setSheet(null);
 		show(id);
 		await session.open(id);
-		if (!(await session.jumpTo(messageId))) toast.error('Die Nachricht ist nicht mehr da.', 4500);
+		if (!(await session.jumpTo(messageId))) toast.error(t`Die Nachricht ist nicht mehr da.`, 4500);
 	}
 
 	/** The open channel is put away: it must not come back by itself with the next start */
@@ -368,16 +370,17 @@ export function CrewPage({ channelId, inviteCode, toInvitations, toReports, mana
 								onChannels={() => pane('channels')}
 								onPeople={() => {
 									if (matchMedia('(width < 48rem)').matches) pane('people');
-									else if (roomy) setPeople(people === 'offen' ? 'zu' : 'offen');
+									// eslint-disable-next-line lingui/no-unlocalized-strings -- see above
+		else if (roomy) setPeople(people === 'offen' ? 'zu' : 'offen');
 									else setPeeking(!peeking);
 								}}
 								peopleShown={peopleShown}
 							/>
 						)}
 						<div className="cw-shade" aria-hidden="true" ref={shade} />
-						{swiped && facing !== 'chat' && <button type="button" className="cw-return" aria-label="Zurück zum Chat" onClick={() => pane('chat')} />}
+						{swiped && facing !== 'chat' && <button type="button" className="cw-return" aria-label={t`Zurück zum Chat`} onClick={() => pane('chat')} />}
 					</main>
-					{peeking && !inSettings && <button type="button" className="cw-scrim" aria-label="Mitglieder schließen" onClick={() => setPeeking(false)} />}
+					{peeking && !inSettings && <button type="button" className="cw-scrim" aria-label={t`Mitglieder schließen`} onClick={() => setPeeking(false)} />}
 					<People view={view} channel={channel} />
 				</div>
 			</div>
@@ -419,7 +422,7 @@ export function CrewPage({ channelId, inviteCode, toInvitations, toReports, mana
 /** Only on phones, where the list of channels is a pane of its own */
 function BackToChannels({ news, onClick }: { news: number; onClick: () => void }) {
 	return (
-		<button type="button" className="cw-icon cw-only-touch" aria-label={news > 0 ? `Kanäle, ${news} für dich` : 'Kanäle'} onClick={onClick}>
+		<button type="button" className="cw-icon cw-only-touch" aria-label={news > 0 ? t`Kanäle, ${news} für dich` : t`Kanäle`} onClick={onClick}>
 			<Icon name="list" />
 			{news > 0 && (
 				<span className="cw-count" data-hot="" aria-hidden="true">
@@ -465,7 +468,11 @@ function Chat({ view, channel, reply, editing, marked, elsewhere, onDone, onChan
 	const inCall = talking === openId || (!!openId && (view.voices[openId]?.length ?? 0) > 0);
 
 	const back = <BackToChannels news={elsewhere} onClick={onChannels} />;
+	/** Agents here, and whether they get to read what this account writes */
 	const reading = view.channelAgents.map((own) => view.agents.find((a) => a.id === own.agent_id)?.name).filter(Boolean);
+
+	const names = reading.join(', ');
+	const readers = agreed ? plural(reading.length, { one: `${names} liest mit`, other: `${names} lesen mit` }) : plural(reading.length, { one: `${names} ist dabei`, other: `${names} sind dabei` });
 
 	if (!openId || !channel) {
 		const lost = !!openId && view.status === 'ready';
@@ -478,22 +485,22 @@ function Chat({ view, channel, reply, editing, marked, elsewhere, onDone, onChan
 							<>
 								<Problem text={view.problem} />
 								<button type="button" className="cw-btn mt-4" data-kind="plain" onClick={() => void session.retryStart()}>
-									Nochmal versuchen
+									{t`Nochmal versuchen`}
 								</button>
 							</>
 						) : view.status === 'loading' ? (
 							<p className="cw-note" role="status">
-								Crew wird geladen…
+								{t`Crew wird geladen…`}
 							</p>
 						) : (
 							<>
-								<p className="text-lg font-bold">{lost ? 'Diesen Kanal gibt es für dich nicht (mehr)' : lonely ? 'Hier ist noch Platz' : 'Wähl einen Kanal'}</p>
+								<p className="text-lg font-bold">{lost ? t`Diesen Kanal gibt es für dich nicht (mehr)` : lonely ? t`Hier ist noch Platz` : t`Wähl einen Kanal`}</p>
 								<p className="cw-note mt-1">
-									{lonely ? 'Leg einen Server an und lade ein, wen du dabeihaben willst.' : 'Server und Kanäle stehen links, am Handy wischst du dorthin.'}
+									{lonely ? t`Leg einen Server an und lade ein, wen du dabeihaben willst.` : t`Server und Kanäle stehen links, am Handy wischst du dorthin.`}
 								</p>
 								{lonely && (
 									<button type="button" className="cw-btn mt-4" data-kind="main" onClick={() => open({ kind: 'create-server' })}>
-										Server anlegen
+										{t`Server anlegen`}
 									</button>
 								)}
 							</>
@@ -521,23 +528,23 @@ function Chat({ view, channel, reply, editing, marked, elsewhere, onDone, onChan
 					{reading.length > 0 ? (
 						<span className="cw-label flex items-center gap-1 font-normal">
 							<Icon name="robot" className="h-3.5 w-3.5" />
-							<span className="truncate">{`${reading.join(', ')} ${agreed ? `${reading.length === 1 ? 'liest' : 'lesen'} mit` : `${reading.length === 1 ? 'ist' : 'sind'} dabei`}${channel.topic ? ` · ${channel.topic}` : ''}`}</span>
+							<span className="truncate">{[readers, channel.topic].filter(Boolean).join(' · ')}</span>
 						</span>
 					) : (
 						!direct && <span className="cw-label block truncate font-normal">{[channel.server_name, channel.topic].filter(Boolean).join(' · ')}</span>
 					)}
 				</button>
 				{writes && direct && !inCall && (
-					<button type="button" className="cw-icon" aria-label={`${channelTitle(channel)} anrufen`} data-tip="Anrufen" onClick={() => void call.join(channel.id)}>
+					<button type="button" className="cw-icon" aria-label={t`${channelTitle(channel)} anrufen`} data-tip={t`Anrufen`} onClick={() => void call.join(channel.id)}>
 						<Icon name="phone" />
 					</button>
 				)}
 				{writes && (
-					<button type="button" className="cw-icon" aria-label="Benachrichtigungen" data-tip="Benachrichtigungen" onClick={() => open({ kind: 'notify', channel })}>
+					<button type="button" className="cw-icon" aria-label={t`Benachrichtigungen`} data-tip={t`Benachrichtigungen`} onClick={() => open({ kind: 'notify', channel })}>
 						<Icon name={channel.notify === 'none' ? 'bell-slash' : 'bell'} />
 					</button>
 				)}
-				<button type="button" className="cw-icon" aria-label="Mitglieder" data-tip={peopleShown ? 'Mitglieder ausblenden' : 'Mitglieder zeigen'} aria-pressed={peopleShown} onClick={onPeople}>
+				<button type="button" className="cw-icon" aria-label={t`Mitglieder`} data-tip={peopleShown ? t`Mitglieder ausblenden` : t`Mitglieder zeigen`} aria-pressed={peopleShown} onClick={onPeople}>
 					<Icon name="users-three" />
 				</button>
 			</header>
@@ -575,8 +582,8 @@ function Chat({ view, channel, reply, editing, marked, elsewhere, onDone, onChan
 				<div className="flex flex-wrap items-center gap-3 border-t px-4 pt-3" style={{ borderColor: 'var(--cw-line)', paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}>
 					<p className="cw-note min-w-[12rem] flex-1">
 						{left
-							? 'Dieses Konto gibt es nicht mehr. Der Verlauf bleibt dir erhalten.'
-							: `Du hast ${channelTitle(channel)} blockiert. Solange kommt hier nichts an, von keinem von euch.`}
+							? t`Dieses Konto gibt es nicht mehr. Der Verlauf bleibt dir erhalten.`
+							: t`Du hast ${channelTitle(channel)} blockiert. Solange kommt hier nichts an, von keinem von euch.`}
 					</p>
 					{shutOut && <Unblock user={channel.peer_id!} />}
 				</div>
@@ -591,7 +598,7 @@ function Unblock({ user }: { user: string }) {
 	return (
 		<>
 			<button type="button" className="cw-btn" data-kind="plain" disabled={busy} onClick={() => press(run)}>
-				Blockierung aufheben
+				{t`Blockierung aufheben`}
 			</button>
 			<Problem text={problem} />
 		</>
@@ -614,7 +621,7 @@ function Connection({ view }: { view: CrewView }) {
 	if (!mounted) return null;
 	return (
 		<p className="border-b px-4 py-1.5 text-center text-sm" style={{ borderColor: 'var(--cw-line)', background: 'var(--cw-raise)', color: 'var(--cw-dim)' }} role="status" ref={line}>
-			{!broken ? 'Wieder verbunden' : view.live === 'off' ? 'Keine Verbindung. Was du schreibst, geht später raus.' : 'Verbindung wird aufgebaut…'}
+			{!broken ? t`Wieder verbunden` : view.live === 'off' ? t`Keine Verbindung. Was du schreibst, geht später raus.` : t`Verbindung wird aufgebaut…`}
 		</p>
 	);
 }
@@ -636,7 +643,7 @@ function Stored({ view, sheet: { file, waits, onGone }, onClose }: { view: CrewV
 }
 
 /** Nobody pays for the server of somebody else */
-const keyGoes = (server: CrewServer) => (server.role === 'owner' && server.ai_owner ? ' Dein OpenRouter-Schlüssel wird dabei gelöscht, die Agenten laufen dann wieder über die KI des Betreibers.' : '');
+const keyGoes = (server: CrewServer) => (server.role === 'owner' && server.ai_owner ? t`Dein OpenRouter-Schlüssel wird dabei gelöscht, die Agenten laufen dann wieder über die KI des Betreibers.` : '');
 
 function Sheets({ view, sheet, at, onClose, onShut }: { view: CrewView; sheet: Sheet | null; at: MenuPoint | null; onClose: () => void; onShut: () => void }) {
 	const { session, me } = useCrew();
@@ -667,9 +674,9 @@ function Sheets({ view, sheet, at, onClose, onShut }: { view: CrewView; sheet: S
 				const alone = server.member_count <= 1;
 				return (
 					<Confirm
-						title={`${server.name} verlassen?`}
-						text={`${partingText(server)}${alone ? '' : keyGoes(server)}`}
-						action={alone ? 'Verlassen und löschen' : 'Verlassen'}
+						title={t`${server.name} verlassen?`}
+						text={[partingText(server), alone ? '' : keyGoes(server)].filter(Boolean).join(' ')}
+						action={alone ? t`Verlassen und löschen` : t`Verlassen`}
 						onYes={() => session.run((api) => api.leaveServer(server.id))}
 						onClose={onClose}
 					/>
@@ -678,9 +685,9 @@ function Sheets({ view, sheet, at, onClose, onShut }: { view: CrewView; sheet: S
 			case 'delete-server':
 				return (
 					<Confirm
-						title={`${sheet.server.name} löschen?`}
-						text="Alle Kanäle, Nachrichten und Bilder verschwinden für alle Mitglieder, auch die aus privaten Kanälen. Das lässt sich nicht zurücknehmen."
-						action="Server löschen"
+						title={t`${sheet.server.name} löschen?`}
+						text={t`Alle Kanäle, Nachrichten und Bilder verschwinden für alle Mitglieder, auch die aus privaten Kanälen. Das lässt sich nicht zurücknehmen.`}
+						action={t`Server löschen`}
 						onYes={() => session.run((api) => api.deleteServer(sheet.server.id))}
 						onClose={onClose}
 					/>
@@ -688,9 +695,9 @@ function Sheets({ view, sheet, at, onClose, onShut }: { view: CrewView; sheet: S
 			case 'hand-over':
 				return (
 					<Confirm
-						title={`${sheet.member.username} zum Besitzer machen?`}
-						text={`Es gibt immer nur einen Besitzer. Du bist danach Moderator und kannst das nicht selbst zurücknehmen.${keyGoes(freshServer(sheet.server))}`}
-						action="Übergeben"
+						title={t`${sheet.member.username} zum Besitzer machen?`}
+						text={[t`Es gibt immer nur einen Besitzer. Du bist danach Moderator und kannst das nicht selbst zurücknehmen.`, keyGoes(freshServer(sheet.server))].filter(Boolean).join(' ')}
+						action={t`Übergeben`}
 						onYes={() => session.run((api) => api.setRole(sheet.server.id, sheet.member.user_id, 'owner'))}
 						onClose={onClose}
 					/>
@@ -698,9 +705,9 @@ function Sheets({ view, sheet, at, onClose, onShut }: { view: CrewView; sheet: S
 			case 'kick':
 				return (
 					<Confirm
-						title={`${sheet.member.username} vom Server entfernen?`}
-						text="Die Person verliert sofort alle Kanäle dieses Servers, ihre Nachrichten bleiben. Der Einladungslink wird abgeschaltet, damit sie nicht gleich zurückkommt."
-						action="Entfernen"
+						title={t`${sheet.member.username} vom Server entfernen?`}
+						text={t`Die Person verliert sofort alle Kanäle dieses Servers, ihre Nachrichten bleiben. Der Einladungslink wird abgeschaltet, damit sie nicht gleich zurückkommt.`}
+						action={t`Entfernen`}
 						onYes={() => session.run((api) => api.removeFromServer(sheet.server.id, sheet.member.user_id))}
 						onClose={onClose}
 					/>
@@ -730,9 +737,9 @@ function Sheets({ view, sheet, at, onClose, onShut }: { view: CrewView; sheet: S
 			case 'block':
 				return (
 					<Confirm
-						title={`${sheet.user.name} blockieren?`}
-						text="Ihr könnt euch nicht mehr schreiben und nicht anrufen, und Einladungen von dieser Person kommen nicht an. In gemeinsamen Kanälen bleibt sie, ihre Nachrichten sind für dich dann zugeklappt. Sie bekommt keine Meldung darüber."
-						action="Blockieren"
+						title={t`${sheet.user.name} blockieren?`}
+						text={t`Ihr könnt euch nicht mehr schreiben und nicht anrufen, und Einladungen von dieser Person kommen nicht an. In gemeinsamen Kanälen bleibt sie, ihre Nachrichten sind für dich dann zugeklappt. Sie bekommt keine Meldung darüber.`}
+						action={t`Blockieren`}
 						onYes={async () => {
 							const theirs = view.channels.find((c) => c.kind === 'direct' && c.peer_id === sheet.user.id)?.id;
 							await session.run((api) => api.block(sheet.user.id));
@@ -744,9 +751,13 @@ function Sheets({ view, sheet, at, onClose, onShut }: { view: CrewView; sheet: S
 			case 'delete-place':
 				return (
 					<Confirm
-						title={`${sheet.place} als Betreiber löschen?`}
-						text={`${sheet.whole === 'server' ? 'Alle Kanäle, Nachrichten und Dateien' : 'Alle Nachrichten und Dateien'} verschwinden für alle Mitglieder, auch was niemand gemeldet hat. Das lässt sich nicht zurücknehmen.`}
-						action={sheet.whole === 'server' ? 'Server löschen' : 'Kanal löschen'}
+						title={t`${sheet.place} als Betreiber löschen?`}
+						text={
+							sheet.whole === 'server'
+								? t`Alle Kanäle, Nachrichten und Dateien verschwinden für alle Mitglieder, auch was niemand gemeldet hat. Das lässt sich nicht zurücknehmen.`
+								: t`Alle Nachrichten und Dateien verschwinden für alle Mitglieder, auch was niemand gemeldet hat. Das lässt sich nicht zurücknehmen.`
+						}
+						action={sheet.whole === 'server' ? t`Server löschen` : t`Kanal löschen`}
 						onYes={sheet.settle}
 						onClose={onClose}
 					/>
@@ -781,9 +792,9 @@ function Sheets({ view, sheet, at, onClose, onShut }: { view: CrewView; sheet: S
 			case 'remove-agent':
 				return (
 					<Confirm
-						title={`${view.agents.find((a) => a.id === sheet.agentId)?.name ?? 'Agent'} aus dem Kanal nehmen?`}
-						text="Seine Persona hier und seine Aufträge gehen verloren. Was er geschrieben hat, bleibt."
-						action="Herausnehmen"
+						title={t`${view.agents.find((a) => a.id === sheet.agentId)?.name ?? t`Agent`} aus dem Kanal nehmen?`}
+						text={t`Seine Persona hier und seine Aufträge gehen verloren. Was er geschrieben hat, bleibt.`}
+						action={t`Herausnehmen`}
 						onYes={() => session.run((api) => api.removeAgent(sheet.channel.id, sheet.agentId))}
 						onClose={onClose}
 					/>
@@ -829,9 +840,9 @@ function Sheets({ view, sheet, at, onClose, onShut }: { view: CrewView; sheet: S
 			case 'delete-message':
 				return (
 					<Confirm
-						title={sheet.operator ? 'Als Betreiber löschen?' : 'Nachricht löschen?'}
-						text={`Sie verschwindet bei allen, samt Bildern, Dateien und Reaktionen. Das lässt sich nicht zurücknehmen.${sheet.operator ? ' Im Kanal steht danach, dass du eine Nachricht gelöscht hast.' : ''}`}
-						action="Löschen"
+						title={sheet.operator ? t`Als Betreiber löschen?` : t`Nachricht löschen?`}
+						text={[t`Sie verschwindet bei allen, samt Bildern, Dateien und Reaktionen. Das lässt sich nicht zurücknehmen.`, sheet.operator && t`Im Kanal steht danach, dass du eine Nachricht gelöscht hast.`].filter(Boolean).join(' ')}
+						action={t`Löschen`}
 						onYes={() => (sheet.operator ? session.moderate(sheet.message.id) : session.remove(sheet.message.id))}
 						onClose={onClose}
 					/>
@@ -840,13 +851,13 @@ function Sheets({ view, sheet, at, onClose, onShut }: { view: CrewView; sheet: S
 				const channel = fresh(sheet.channel);
 				const alone = channel.member_count <= 1;
 				const text = alone
-					? 'Du bist das letzte Mitglied. Der Kanal wird mit allen Nachrichten und Bildern gelöscht.'
-					: `${channel.owner_id === me.id ? 'Der Kanal geht an das Mitglied über, das am längsten dabei ist. ' : ''}Zurück kommst du nur, wenn dich jemand wieder dazuholt.`;
+					? t`Du bist das letzte Mitglied. Der Kanal wird mit allen Nachrichten und Bildern gelöscht.`
+					: [channel.owner_id === me.id && t`Der Kanal geht an das Mitglied über, das am längsten dabei ist.`, t`Zurück kommst du nur, wenn dich jemand wieder dazuholt.`].filter(Boolean).join(' ');
 				return (
 					<Confirm
-						title={`${channelTitle(channel)} verlassen?`}
+						title={t`${channelTitle(channel)} verlassen?`}
 						text={text}
-						action={alone ? 'Verlassen und löschen' : 'Verlassen'}
+						action={alone ? t`Verlassen und löschen` : t`Verlassen`}
 						onYes={async () => {
 							await session.run((api) => api.leave(channel.id));
 							session.lose(channel.id);
@@ -858,9 +869,9 @@ function Sheets({ view, sheet, at, onClose, onShut }: { view: CrewView; sheet: S
 			case 'delete':
 				return (
 					<Confirm
-						title={`${channelTitle(sheet.channel)} löschen?`}
-						text="Alle Nachrichten und Bilder verschwinden für alle Mitglieder. Das lässt sich nicht zurücknehmen."
-						action="Kanal löschen"
+						title={t`${channelTitle(sheet.channel)} löschen?`}
+						text={t`Alle Nachrichten und Bilder verschwinden für alle Mitglieder. Das lässt sich nicht zurücknehmen.`}
+						action={t`Kanal löschen`}
 						onYes={async () => {
 							await session.run((api) => api.deleteChannel(sheet.channel.id));
 							session.lose(sheet.channel.id);
@@ -871,9 +882,9 @@ function Sheets({ view, sheet, at, onClose, onShut }: { view: CrewView; sheet: S
 			case 'remove-member':
 				return (
 					<Confirm
-						title={`${sheet.user.name} entfernen?`}
-						text="Die Person liest in diesem Kanal ab sofort nicht mehr mit. Ihre Nachrichten bleiben, und sie bleibt auf dem Server."
-						action="Entfernen"
+						title={t`${sheet.user.name} entfernen?`}
+						text={t`Die Person liest in diesem Kanal ab sofort nicht mehr mit. Ihre Nachrichten bleiben, und sie bleibt auf dem Server.`}
+						action={t`Entfernen`}
 						onYes={() => session.run((api) => api.removeMember(sheet.channel.id, sheet.user.id))}
 						onClose={onClose}
 					/>

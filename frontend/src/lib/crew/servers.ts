@@ -1,9 +1,11 @@
+import { plural, t } from '@lingui/core/macro';
+import { listOf } from '../i18n/format';
 import type { CrewChannel, CrewServer, ServerRole, VoicePerson } from './types';
 
 /** Place in the bar at the left that is no server: direct messages and invitations. */
 export const HOME = 'home';
 
-export const ROLE_NAMES: Readonly<Record<ServerRole, string>> = { owner: 'Besitzer', mod: 'Moderator', member: 'Mitglied' };
+export const ROLE_NAMES: Readonly<Record<ServerRole, string>> = { owner: t`Besitzer`, mod: t`Moderator`, member: t`Mitglied` };
 
 /** May invite people, make channels and run those they are in. */
 export const leads = (role: ServerRole | '') => role === 'owner' || role === 'mod';
@@ -44,14 +46,25 @@ export function talkersIn(channels: readonly CrewChannel[], voices: Readonly<Rec
 	return [...new Set(channels.filter((c) => c.server_id === server && c.kind === 'voice').flatMap((c) => (voices[c.id] ?? []).map((p) => p.username)))];
 }
 
+function talkNote(talkers: readonly string[]): string {
+	if (talkers.length === 0) return '';
+	if (talkers.length > 2) return t`${talkers.length} reden gerade`;
+	const who = listOf(talkers);
+	return talkers.length === 1 ? t`${who} redet gerade` : t`${who} reden gerade`;
+}
+
+function newsNote(mentions: number, fresh: readonly string[]): string {
+	if (mentions > 0) return plural(mentions, { one: '# Erwähnung', other: '# Erwähnungen' });
+	if (fresh.length === 0) return '';
+	return fresh.length === 1 ? t`Neues in ${fresh[0]}` : t`Neues in ${fresh.length} Kanälen`;
+}
+
 /** The line below the name of a server: who talks, and what is new. Empty if there is nothing to say. */
 export function serverNote(channels: readonly CrewChannel[], server: string, talkers: readonly string[]): string {
-	if (isQuiet(channels, server)) return 'Stumm';
+	if (isQuiet(channels, server)) return t`Stumm`;
 	const fresh = channels.filter((c) => c.server_id === server && c.unread > 0 && c.notify !== 'none');
 	const mentions = fresh.reduce((sum, c) => sum + c.mentions, 0);
-	const talk = talkers.length === 0 ? '' : talkers.length < 3 ? `${talkers.join(' und ')} ${talkers.length === 1 ? 'redet' : 'reden'} gerade` : `${talkers.length} reden gerade`;
-	const news = mentions > 0 ? (mentions === 1 ? '1 Erwähnung' : `${mentions} Erwähnungen`) : fresh.length === 1 ? `Neues in ${fresh[0].name}` : fresh.length > 1 ? `Neues in ${fresh.length} Kanälen` : '';
-	return [talk, news].filter(Boolean).join(' · ');
+	return [talkNote(talkers), newsNote(mentions, fresh.map((c) => c.name))].filter(Boolean).join(' · ');
 }
 
 /** What opens when somebody goes to a place: the channel they were in last, otherwise the first of its text channels. */
@@ -77,6 +90,7 @@ export function neighbour(list: readonly CrewChannel[], current: string | null, 
 	return null;
 }
 
+// eslint-disable-next-line lingui/no-unlocalized-strings -- words in the names people give, whatever the language
 const SMALL_WORDS = new Set(['von', 'vom', 'der', 'die', 'das', 'und', 'für', 'am', 'im', 'the', 'of', 'and']);
 
 /** Two letters for the picture of a server: of the first two words that say something, otherwise of the only one. */
@@ -90,16 +104,16 @@ export function serverInitials(name: string): string {
 	return first.toUpperCase() + second;
 }
 
-export const memberCount = (count: number) => (count === 1 ? '1 Mitglied' : `${count} Mitglieder`);
+export const memberCount = (count: number) => plural(count, { one: '# Mitglied', other: '# Mitglieder' });
 
 /** From so many people on, newcomers only hear of mentions at first (backend CrewLargeServer). */
 export const LARGE_SERVER = 25;
 
 /** What becomes of a server when this account leaves it. */
 export function partingText({ role, member_count }: Pick<CrewServer, 'role' | 'member_count'>): string {
-	if (member_count <= 1) return 'Du bist das letzte Mitglied. Der Server wird mit allen Kanälen, Nachrichten und Bildern gelöscht.';
-	const heir = role === 'owner' ? 'Der Server geht an den Moderator über, der am längsten dabei ist, sonst an das älteste Mitglied. ' : '';
-	return `${heir}Du verlierst alle seine Kanäle. Zurück kommst du nur mit einer neuen Einladung.`;
+	if (member_count <= 1) return t`Du bist das letzte Mitglied. Der Server wird mit allen Kanälen, Nachrichten und Bildern gelöscht.`;
+	const lost = t`Du verlierst alle seine Kanäle. Zurück kommst du nur mit einer neuen Einladung.`;
+	return role === 'owner' ? `${t`Der Server geht an den Moderator über, der am längsten dabei ist, sonst an das älteste Mitglied.`} ${lost}` : lost;
 }
 
 // ---- The channel somebody was in last, per place. Signing out clears it (pwa/accountData.ts).

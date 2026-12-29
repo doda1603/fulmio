@@ -1,11 +1,12 @@
 package services
 
 import (
-	"fmt"
 	"strings"
 	"time"
 	"unicode"
 	"unicode/utf8"
+
+	"fulmio/backend/internal/i18n"
 )
 
 // precipTypeSource names the precipitation type the radar sees at a point
@@ -35,24 +36,25 @@ const (
 	precipHail
 )
 
+// noun is German, like advice: say(kind.noun())
 func (k precipKind) noun() string {
 	switch k {
 	case precipDrizzle:
-		return "Nieselregen"
+		return i18n.Mark("Nieselregen")
 	case precipRain:
-		return "Regen"
+		return i18n.Mark("Regen")
 	case precipSleet:
-		return "Schneeregen"
+		return i18n.Mark("Schneeregen")
 	case precipSnow:
-		return "Schnee"
+		return i18n.Mark("Schnee")
 	case precipGraupel:
-		return "Graupel"
+		return i18n.Mark("Graupel")
 	case precipFreezing:
-		return "gefrierender Regen"
+		return i18n.Mark("gefrierender Regen")
 	case precipHail:
-		return "Hagel"
+		return i18n.Mark("Hagel")
 	}
-	return "Niederschlag"
+	return i18n.Mark("Niederschlag")
 }
 
 // capitalized starts a sentence with the noun.
@@ -75,15 +77,15 @@ func (k precipKind) icon() string {
 func (k precipKind) advice() string {
 	switch k {
 	case precipSnow, precipGraupel:
-		return "warm und mit festen Schuhen raus"
+		return i18n.Mark("warm und mit festen Schuhen raus")
 	case precipSleet:
-		return "Regenjacke und feste Schuhe"
+		return i18n.Mark("Regenjacke und feste Schuhe")
 	case precipFreezing:
-		return "Vorsicht, es kann glatt werden"
+		return i18n.Mark("Vorsicht, es kann glatt werden")
 	case precipHail:
-		return "am besten drinnen bleiben"
+		return i18n.Mark("am besten drinnen bleiben")
 	}
-	return "Schirm einpacken"
+	return i18n.Mark("Schirm einpacken")
 }
 
 // precipKindOfRadar maps the type strings of GetPrecipType. "none" and
@@ -174,14 +176,14 @@ func (f *precipForecast) kindFor(t time.Time) precipKind {
 	return precipUnknown
 }
 
-func formatNowcastBody(kind precipKind, minutes int, place string) string {
+func formatNowcastBody(say i18n.Say, kind precipKind, minutes int, place string) string {
 	place = strings.TrimSpace(place)
 	if place == "" {
-		place = "deinem Ort"
+		place = say("deinem Ort")
 	}
-	body := fmt.Sprintf("%s in %d Minuten an %s.", capitalized(kind.noun()), minutes, place)
+	body := say("%s in %d Minuten an %s.", capitalized(say(kind.noun())), minutes, place)
 	if kind == precipFreezing {
-		body += " Vorsicht, es kann glatt werden."
+		body += " " + say("Vorsicht, es kann glatt werden.")
 	}
 	return body
 }

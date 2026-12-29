@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { locale } from '../i18n/language';
 import type { ModelFacts } from './types';
 
 /**
@@ -37,10 +39,10 @@ export function nameParts(name: string): { maker: string; short: string } {
 export type ModelOrder = 'value' | 'strong' | 'quick' | 'cheap';
 
 export const ORDERS: { id: ModelOrder; label: string; note: string }[] = [
-	{ id: 'value', label: 'Preis-Leistung', note: 'Leistung geteilt durch Preis. Es zählen nur Modelle, die mindestens halb so stark sind wie das stärkste.' },
-	{ id: 'strong', label: 'Stärkste', note: 'Nach der Leistung, der Preis spielt keine Rolle.' },
-	{ id: 'quick', label: 'Zum Reden', note: 'Wer in Crew am schnellsten den ersten Satz fertig hat. Mitschreiben und Sprechen übernehmen im Sprachkanal andere Modelle.' },
-	{ id: 'cheap', label: 'Günstigste', note: 'Nach dem Preis einer üblichen Antwort.' }
+	{ id: 'value', label: t`Preis-Leistung`, note: t`Leistung geteilt durch Preis. Es zählen nur Modelle, die mindestens halb so stark sind wie das stärkste.` },
+	{ id: 'strong', label: t`Stärkste`, note: t`Nach der Leistung, der Preis spielt keine Rolle.` },
+	{ id: 'quick', label: t`Zum Reden`, note: t`Wer in Crew am schnellsten den ersten Satz fertig hat. Mitschreiben und Sprechen übernehmen im Sprachkanal andere Modelle.` },
+	{ id: 'cheap', label: t`Günstigste`, note: t`Nach dem Preis einer üblichen Antwort.` }
 ];
 
 const isSolid = (m: ModelFacts) => (strengthOf(m) ?? 0) >= SOLID;
@@ -85,22 +87,22 @@ export function tempoCandidates<T extends ModelFacts>(catalog: readonly T[], tak
 export function describeModel(m: ModelFacts): string {
 	const strength = strengthOf(m);
 	const cents = answerCents(m);
-	if (strength === null) return cents <= CHEAP_CENTS ? 'Günstig, aber noch nicht unabhängig bewertet.' : 'Noch nicht unabhängig bewertet.';
-	if (strength >= STRONG) return cents >= DEAR_CENTS ? 'Für knifflige Aufgaben, kostet dafür mehr.' : 'Sehr stark für seinen Preis.';
+	if (strength === null) return cents <= CHEAP_CENTS ? t`Günstig, aber noch nicht unabhängig bewertet.` : t`Noch nicht unabhängig bewertet.`;
+	if (strength >= STRONG) return cents >= DEAR_CENTS ? t`Für knifflige Aufgaben, kostet dafür mehr.` : t`Sehr stark für seinen Preis.`;
 	if (strength >= SOLID) {
-		if (cents <= CHEAP_CENTS) return 'Guter Allrounder für den Alltag, günstig.';
-		return cents >= DEAR_CENTS ? 'Solide, aber für den Preis gibt es Stärkeres.' : 'Solide für die meisten Aufgaben.';
+		if (cents <= CHEAP_CENTS) return t`Guter Allrounder für den Alltag, günstig.`;
+		return cents >= DEAR_CENTS ? t`Solide, aber für den Preis gibt es Stärkeres.` : t`Solide für die meisten Aufgaben.`;
 	}
-	return cents <= CHEAP_CENTS ? 'Für einfache Aufgaben, dafür günstig.' : 'Eher schwach für seinen Preis.';
+	return cents <= CHEAP_CENTS ? t`Für einfache Aufgaben, dafür günstig.` : t`Eher schwach für seinen Preis.`;
 }
 
-const small = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const oneDigit = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
-const whole = new Intl.NumberFormat('de-DE');
+const small = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const oneDigit = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+const whole = new Intl.NumberFormat(locale);
 
 export function formatCents(cents: number): string {
-	if (cents <= 0) return 'kostenlos';
-	return cents < 0.01 ? 'unter 0,01 ct' : `${cents < 1 ? small.format(cents) : oneDigit.format(cents)} ct`;
+	if (cents <= 0) return t`kostenlos`;
+	return cents < 0.01 ? t`unter ${small.format(0.01)} ct` : t`${cents < 1 ? small.format(cents) : oneDigit.format(cents)} ct`;
 }
 
 export const formatSeconds = (seconds: number): string => `${oneDigit.format(seconds)} s`;
@@ -116,17 +118,17 @@ export function answersFor(m: ModelFacts, dollars: number): string | null {
 
 export function answersPerDay(m: ModelFacts, dollars: number): string | null {
 	const count = answersFor(m, dollars);
-	return count === null ? null : count === '0' ? 'reicht nicht für eine Antwort am Tag' : `rund ${count} am Tag`;
+	return count === null ? null : count === '0' ? t`reicht nicht für eine Antwort am Tag` : t`rund ${count} am Tag`;
 }
 
-const day = new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
+const day = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' });
 
 /** Says that a model ends. Far away it is not worth mentioning. */
 export function endOf(m: ModelFacts, now = new Date()): string | null {
-	if (m.gone) return 'Wird nicht mehr angeboten';
+	if (m.gone) return t`Wird nicht mehr angeboten`;
 	if (!m.expires) return null;
 	const end = new Date(`${m.expires}T12:00`);
 	const days = (end.getTime() - now.getTime()) / 86_400_000;
 	if (Number.isNaN(days) || days > 90) return null;
-	return days < 0 ? 'Ist abgeschaltet' : `Wird am ${day.format(end)} abgeschaltet`;
+	return days < 0 ? t`Ist abgeschaltet` : t`Wird am ${day.format(end)} abgeschaltet`;
 }

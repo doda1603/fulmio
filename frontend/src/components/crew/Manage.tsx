@@ -1,3 +1,6 @@
+import { plural, t } from '@lingui/core/macro';
+import { toInputValue } from '$lib/consumptionFormat';
+import { locale } from '$lib/i18n/language';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { formatDollars, type Spend, type SpendLine } from '$lib/crew/adminApi';
 import { useLoaded } from '$lib/react/useLoaded';
@@ -63,12 +66,12 @@ export function NumberLine({ label, value, mode, onChange }: { label: string; va
 }
 
 /** As somebody would type it */
-export const typed = (value: number) => String(value).replace('.', ',');
+export const typed = (value: number) => toInputValue(value);
 
 const RANGES = [
-	{ days: 1, label: 'Heute' },
-	{ days: 7, label: '7 Tage' },
-	{ days: 30, label: '30 Tage' }
+	{ days: 1, label: t`Heute` },
+	{ days: 7, label: t`7 Tage` },
+	{ days: 30, label: t`30 Tage` }
 ];
 
 /** What the agents have cost. `source` names whose money it is, so that nothing of another account stays on screen. */
@@ -79,7 +82,7 @@ export function Costs({ source, load, note }: { source: string; load: (days: num
 	const messages = data?.agent.reduce((sum, line) => sum + line.messages, 0) ?? 0;
 	return (
 		<>
-			<div className="flex gap-1.5" role="group" aria-label="Zeitraum">
+			<div className="flex gap-1.5" role="group" aria-label={t`Zeitraum`}>
 				{RANGES.map((range) => (
 					<button key={range.days} type="button" className="cw-chip" aria-pressed={days === range.days} onClick={() => setDays(range.days)}>
 						{range.label}
@@ -93,13 +96,13 @@ export function Costs({ source, load, note }: { source: string; load: (days: num
 						<span className="block text-4xl font-extrabold" style={{ fontStretch: '92%' }}>
 							{formatDollars(total)}
 						</span>
-						<span className="cw-note">{messages === 1 ? 'für 1 Nachricht' : `für ${messages} Nachrichten`}</span>
+						<span className="cw-note">{plural(messages, { one: 'für # Nachricht', other: 'für # Nachrichten' })}</span>
 					</p>
 					{note && <p className="cw-note">{note}</p>}
-					<Lines title="Nach Agent" lines={data.agent} />
-					<Lines title="Wer hat es ausgelöst?" lines={data.payer} note="Selbstständige Nachrichten zählen bei dem, der den Kanal angelegt hat." />
-					<Lines title="Nach Kanal" lines={data.channel} />
-					{days > 1 && <Lines title="Nach Tag" lines={data.day.map((line) => ({ ...line, label: new Date(`${line.label}T12:00`).toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'short' }) }))} />}
+					<Lines title={t`Nach Agent`} lines={data.agent} />
+					<Lines title={t`Wer hat es ausgelöst?`} lines={data.payer} note={t`Selbstständige Nachrichten zählen bei dem, der den Kanal angelegt hat.`} />
+					<Lines title={t`Nach Kanal`} lines={data.channel} />
+					{days > 1 && <Lines title={t`Nach Tag`} lines={data.day.map((line) => ({ ...line, label: new Date(`${line.label}T12:00`).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' }) }))} />}
 				</>
 			)}
 		</>
@@ -111,13 +114,13 @@ function Lines({ title, lines, note }: { title: string; lines: SpendLine[]; note
 	return (
 		<section>
 			<h3 className="cw-label pb-2">{title}</h3>
-			{lines.length === 0 && <p className="cw-note">Noch nichts.</p>}
+			{lines.length === 0 && <p className="cw-note">{t`Noch nichts.`}</p>}
 			<ul className="space-y-3">
 				{lines.map((line) => (
 					<li key={line.key}>
 						<div className="flex items-baseline justify-between gap-3">
 							<span className="min-w-0 truncate font-medium">{line.label}</span>
-							<span className="cw-note shrink-0">{`${line.messages} Nachr. · ${formatDollars(line.cost)}`}</span>
+							<span className="cw-note shrink-0">{t`${line.messages} Nachr. · ${formatDollars(line.cost)}`}</span>
 						</div>
 						<div className="cw-bar mt-1" aria-hidden="true">
 							<span style={{ width: `${(line.cost / most) * 100}%` }} />

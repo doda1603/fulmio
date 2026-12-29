@@ -12,12 +12,13 @@ import (
 	"log"
 	"net/http"
 	"slices"
-	"strconv"
+	"strings"
 	"time"
 	"unicode/utf8"
 
 	"github.com/gin-gonic/gin"
 
+	"fulmio/backend/internal/i18n"
 	"fulmio/backend/internal/models"
 	"fulmio/backend/internal/repository"
 	"fulmio/backend/internal/safe"
@@ -183,7 +184,7 @@ func (h *CrewHandler) PutAgent(c *gin.Context) {
 		return
 	}
 	if !models.ValidCrewMode(input.Mode) {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Unbekannte Einstellung"})
+		fail(c, http.StatusBadRequest, "Unbekannte Einstellung")
 		return
 	}
 	id := c.Param("id")
@@ -201,7 +202,7 @@ func (h *CrewHandler) PutAgent(c *gin.Context) {
 func (h *CrewHandler) persona(c *gin.Context, input models.CrewPersona) (models.CrewPersona, bool) {
 	persona, ok := models.CleanCrewPersona(input)
 	if !ok {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Die Persona ist zu lang (höchstens " + strconv.Itoa(models.CrewMaxPersona) + " Zeichen, der Name " + strconv.Itoa(models.CrewMaxPersonaName) + ")"})
+		fail(c, http.StatusBadRequest, "Die Persona ist zu lang (höchstens %d Zeichen, der Name %d)", models.CrewMaxPersona, models.CrewMaxPersonaName)
 		return persona, false
 	}
 	if !crewNameFits(c, persona.Name) {
@@ -238,7 +239,8 @@ const (
 	crewModelsLeast = 50
 )
 
-const crewTryQuestion = "Stell dich kurz vor und sag, wobei du hier helfen kannst."
+// It is answered in the language it is asked in
+var crewTryQuestion = i18n.Mark("Stell dich kurz vor und sag, wobei du hier helfen kannst.")
 
 // TryPersona answers with a persona that is not saved yet.
 // POST /api/crew/channels/:id/agents/:agent/try
@@ -279,7 +281,7 @@ func (h *CrewHandler) try(c *gin.Context, user *models.User, channelID string) {
 	if !ok {
 		return
 	}
-	text, err := h.engine.Try(c.Request.Context(), user.ID, channelID, c.Param("agent"), persona, crewTryQuestion)
+	text, err := h.engine.Try(c.Request.Context(), user.ID, channelID, c.Param("agent"), persona, sayTo(c)(crewTryQuestion))
 	if err != nil {
 		h.agentFail(c, err)
 		return
@@ -294,7 +296,7 @@ func (h *CrewHandler) agentFail(c *gin.Context, err error) {
 	case errors.As(err, &llm), errors.Is(err, services.ErrLLMNoKey):
 		upstreamError(c, err, services.CrewProblem(err))
 	case services.CrewLimitReached(err):
-		c.JSON(http.StatusConflict, gin.H{"error": services.CrewProblem(err)})
+		fail(c, http.StatusConflict, services.CrewProblem(err))
 	default:
 		crewFail(c, err)
 	}
@@ -332,12 +334,12 @@ func (h *CrewHandler) UploadAvatar(c *gin.Context) {
 	}
 	data, err := io.ReadAll(io.LimitReader(c.Request.Body, models.CrewAvatarBytes+1))
 	if err != nil || len(data) > models.CrewAvatarBytes {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Das Bild ist zu groß"})
+		fail(c, http.StatusBadRequest, "Das Bild ist zu groß")
 		return
 	}
 	config, format, err := image.DecodeConfig(bytes.NewReader(data))
 	if err != nil || config.Width > models.CrewAvatarSide || config.Height > models.CrewAvatarSide {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Dieses Bild lässt sich nicht verwenden"})
+		fail(c, http.StatusBadRequest, "Dieses Bild lässt sich nicht verwenden")
 		return
 	}
 	sum := sha256.Sum256(data)
@@ -380,25 +382,30 @@ func (h *CrewHandler) Jobs(c *gin.Context) {
 		crewFail(c, err)
 		return
 	}
+	say := sayTo(c)
+	for i := range jobs {
+		// Stored in German, see CrewProblem
+		jobs[i].LastError = say(jobs[i].LastError)
+	}
 	c.JSON(http.StatusOK, gin.H{"jobs": jobs})
 }
 
 // crewJobInput checks a job and finds out when it is due first.
-func crewJobInput(input models.CrewJob, now time.Time) (models.CrewJob, string) {
+func crewJobInput(input models.CrewJob, now time.Time, say i18n.Say) (models.CrewJob, string) {
 	prompt, _ := models.CleanCrewBody(input.Prompt)
 	input.Prompt = prompt
 	if prompt == "" || utf8.RuneCountInString(prompt) > models.CrewMaxJobPrompt {
-		return input, "Beschreib den Auftrag mit höchstens " + strconv.Itoa(models.CrewMaxJobPrompt) + " Zeichen"
+		return input, say("Beschreib den Auftrag mit höchstens %d Zeichen", models.CrewMaxJobPrompt)
 	}
 	if input.Days < 0 || input.Days > 127 {
-		return input, "Unbekannte Wochentage"
+		return input, say("Unbekannte Wochentage")
 	}
 	if input.Days > 0 {
 		input.RunDate = ""
 	}
 	next, ok := input.Next(now)
 	if !ok {
-		return input, "Dieser Zeitpunkt liegt in der Vergangenheit oder ist unvollständig"
+		return input, say("Dieser Zeitpunkt liegt in der Vergangenheit oder ist unvollständig")
 	}
 	input.NextRun.Time, input.NextRun.Valid = next, true
 	return input, ""
@@ -414,9 +421,9 @@ func (h *CrewHandler) SaveJob(c *gin.Context) {
 	if !crewBind(c, &input) {
 		return
 	}
-	job, problem := crewJobInput(input, time.Now())
+	job, problem := crewJobInput(input, time.Now(), sayTo(c))
 	if problem != "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": problem})
+		failWith(c, http.StatusBadRequest, problem)
 		return
 	}
 	job.ID, job.ChannelID = c.Param("job"), c.Param("id")
@@ -479,6 +486,11 @@ func (h *CrewHandler) AdminSetup(c *gin.Context) {
 		crewFail(c, err)
 		return
 	}
+	for i, row := range limits {
+		if rest, private := strings.CutPrefix(row.ChannelName, repository.CrewPrivateChannel); private {
+			limits[i].ChannelName = sayTo(c)(repository.CrewPrivateChannel) + rest
+		}
+	}
 	skills, err := h.repo.Skills("")
 	if err != nil {
 		crewFail(c, err)
@@ -489,7 +501,7 @@ func (h *CrewHandler) AdminSetup(c *gin.Context) {
 		crewFail(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"skills": skills, "owners": h.ownerNames(agents), "settings": settings, "agents": agents, "models": list, "limits": limits, "voices": models.CrewVoices, "ready": h.router.Ready(),
+	c.JSON(http.StatusOK, gin.H{"skills": skills, "owners": h.ownerNames(agents), "settings": settings, "agents": agents, "models": list, "limits": limits, "voices": crewVoicesIn(sayTo(c)), "ready": h.router.Ready(),
 		"own_keys_ready": h.vault != nil, "own_keys_servers": accounts})
 }
 
@@ -508,7 +520,7 @@ func (h *CrewHandler) AdminSaveSettings(c *gin.Context) {
 		return
 	}
 	if !input.Valid() {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Bitte die Zahlen prüfen: Budgets von 0 bis 100 $, Nachrichten bis 1.000, Kanäle bis 500, eigene Agenten bis 50"})
+		fail(c, http.StatusBadRequest, "Bitte die Zahlen prüfen: Budgets von 0 bis 100 $, Nachrichten bis 1.000, Kanäle bis 500, eigene Agenten bis 50")
 		return
 	}
 	if input.AgentModel != "" {
@@ -627,7 +639,7 @@ func (h *CrewHandler) measure(c *gin.Context, user *models.User, serverID string
 		}
 	}
 	if len(list) == 0 || len(list) > services.CrewTempoMost {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Bitte 1 bis " + strconv.Itoa(services.CrewTempoMost) + " Modelle zum Messen wählen"})
+		fail(c, http.StatusBadRequest, "Bitte 1 bis %d Modelle zum Messen wählen", services.CrewTempoMost)
 		return
 	}
 	measured, err := h.engine.Measure(c.Request.Context(), user.ID, serverID, list)
@@ -672,7 +684,7 @@ func (h *CrewHandler) wantedModels(c *gin.Context, known []models.CrewModel) ([]
 		return nil, false
 	}
 	if len(input.Models) > models.CrewMaxModels {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Höchstens " + strconv.Itoa(models.CrewMaxModels) + " Modelle"})
+		fail(c, http.StatusBadRequest, "Höchstens %d Modelle", models.CrewMaxModels)
 		return nil, false
 	}
 	catalog, err := h.router.Catalog(c.Request.Context())
@@ -758,20 +770,21 @@ func (h *CrewHandler) agentInput(c *gin.Context, list []models.CrewModel, open b
 	if !ok {
 		return input, false
 	}
+	say := sayTo(c)
 	offered := func(id string) bool {
 		return slices.ContainsFunc(list, func(m models.CrewModel) bool { return m.ID == id })
 	}
 	switch {
 	case problem != "":
 	case (!open || input.ModelID != "") && !offered(input.ModelID), input.FallbackID != "" && !offered(input.FallbackID), input.VoiceModelID != "" && !offered(input.VoiceModelID):
-		problem = "Bitte ein Modell aus deiner Liste wählen"
+		problem = say("Bitte ein Modell aus deiner Liste wählen")
 	case input.MaxTokens < 100 || input.MaxTokens > 8000:
-		problem = "Die Länge der Antworten liegt zwischen 100 und 8.000 Token"
+		problem = say("Die Länge der Antworten liegt zwischen 100 und 8.000 Token")
 	case input.AutoDaily < 0 || input.AutoDaily > 1000:
-		problem = "Selbstständige Nachrichten: 0 bis 1.000 am Tag"
+		problem = say("Selbstständige Nachrichten: 0 bis 1.000 am Tag")
 	}
 	if problem != "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": problem})
+		failWith(c, http.StatusBadRequest, problem)
 	}
 	return input, problem == ""
 }
@@ -810,7 +823,7 @@ func (h *CrewHandler) AdminSetLimit(c *gin.Context) {
 	limit := -1
 	if input.Limit != nil {
 		if limit = *input.Limit; limit < 0 || limit > 1000 {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "Selbstständige Nachrichten: 0 bis 1.000 am Tag"})
+			fail(c, http.StatusBadRequest, "Selbstständige Nachrichten: 0 bis 1.000 am Tag")
 			return
 		}
 	}
@@ -837,7 +850,27 @@ func (h *CrewHandler) AdminSpend(c *gin.Context) {
 			crewFail(c, err)
 			return
 		}
-		answer[by] = list
+		answer[by] = crewSpendIn(sayTo(c), list)
 	}
 	c.JSON(http.StatusOK, answer)
+}
+
+// crewSpendIn says the lines that stand for no name (a deleted channel, everything private) in the
+// language of whoever asks. The database only knows them in German.
+func crewSpendIn(say i18n.Say, list []repository.CrewSpend) []repository.CrewSpend {
+	for i, line := range list {
+		if slices.Contains(repository.CrewSpendWords, line.Label) {
+			list[i].Label = say(line.Label)
+		}
+	}
+	return list
+}
+
+// crewVoicesIn names the voices with what they sound like.
+func crewVoicesIn(say i18n.Say) []models.CrewVoice {
+	voices := slices.Clone(models.CrewVoices)
+	for i := range voices {
+		voices[i].Name = say(voices[i].Name)
+	}
+	return voices
 }

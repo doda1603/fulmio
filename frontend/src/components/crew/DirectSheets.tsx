@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useActionState, useId, useState } from 'react';
 import { crewApi } from '$lib/crew/api';
 import type { CrewChannel } from '$lib/crew/types';
@@ -40,13 +41,13 @@ export function NewDirect({ name: given = '', onClose }: { name?: string; onClos
 	if (asked) {
 		return (
 			<>
-				<SheetHeader title="Anfrage ist unterwegs" />
+				<SheetHeader title={t`Anfrage ist unterwegs`} />
 				<SheetBody>
-					<p className="cw-note" role="status">{`Gibt es ein Konto „${asked}“, das Crew nutzen darf, liest es jetzt deine Zeilen. Nimmt es an, steht die Unterhaltung in deiner Liste. Eine Absage bekommst du nicht mitgeteilt.`}</p>
+					<p className="cw-note" role="status">{t`Gibt es ein Konto „${asked}“, das Crew nutzen darf, liest es jetzt deine Zeilen. Nimmt es an, steht die Unterhaltung in deiner Liste. Eine Absage bekommst du nicht mitgeteilt.`}</p>
 				</SheetBody>
 				<SheetFooter>
 					<button type="button" className="cw-btn" data-kind="main" onClick={onClose}>
-						Fertig
+						{t`Fertig`}
 					</button>
 				</SheetFooter>
 			</>
@@ -55,23 +56,23 @@ export function NewDirect({ name: given = '', onClose }: { name?: string; onClos
 	if (stranger) {
 		return (
 			<form className="flex min-h-0 flex-col" onSubmit={submitTo(() => start({ username: stranger, body: words }))}>
-				<SheetHeader title={`Anfrage an ${stranger}`} description="Ihr habt keinen gemeinsamen Server und euch noch nie geschrieben. Stell dich deshalb kurz vor." />
+				<SheetHeader title={t`Anfrage an ${stranger}`} description={t`Ihr habt keinen gemeinsamen Server und euch noch nie geschrieben. Stell dich deshalb kurz vor.`} />
 				<SheetBody>
 					<label className="block">
-						<span className="cw-label mb-1.5 block">Deine Zeilen</span>
-						<textarea className="cw-input min-h-28 resize-y py-2.5" value={words} maxLength={500} required placeholder="Hallo, hier ist …" onChange={(event) => setWords(event.target.value)} />
+						<span className="cw-label mb-1.5 block">{t`Deine Zeilen`}</span>
+						<textarea className="cw-input min-h-28 resize-y py-2.5" value={words} maxLength={500} required placeholder={t`Hallo, hier ist …`} onChange={(event) => setWords(event.target.value)} />
 					</label>
-					<p className="cw-note mt-2">Bis die andere Seite annimmt, geht nur diese eine Nachricht.</p>
+					<p className="cw-note mt-2">{t`Bis die andere Seite annimmt, geht nur diese eine Nachricht.`}</p>
 					<div className="mt-2">
 						<Problem text={problem} />
 					</div>
 				</SheetBody>
 				<SheetFooter>
 					<button type="button" className="cw-btn" data-kind="plain" onClick={() => setStranger('')}>
-						Zurück
+						{t`Zurück`}
 					</button>
 					<button type="submit" className="cw-btn" data-kind="main" disabled={busy || !words.trim()}>
-						Anfrage schicken
+						{t`Anfrage schicken`}
 					</button>
 				</SheetFooter>
 			</form>
@@ -79,18 +80,18 @@ export function NewDirect({ name: given = '', onClose }: { name?: string; onClos
 	}
 	return (
 		<form className="flex min-h-0 flex-col" onSubmit={submitTo(() => start({ username: name.trim().replace(/^@/, '') }))}>
-			<SheetHeader title="Direktnachricht" description={PAIR_NOTE} />
+			<SheetHeader title={t`Direktnachricht`} description={PAIR_NOTE} />
 			<SheetBody>
 				<div>
 					<label className="cw-label mb-1.5 block" htmlFor={field}>
-						An wen?
+						{t`An wen?`}
 					</label>
 					<span className="flex gap-2">
 						<input
 							id={field}
 							className="cw-input min-w-0 flex-1"
 							value={name}
-							placeholder="Benutzername"
+							placeholder={t`Benutzername`}
 							autoCapitalize="none"
 							autoComplete="off"
 							autoCorrect="off"
@@ -98,7 +99,7 @@ export function NewDirect({ name: given = '', onClose }: { name?: string; onClos
 							onChange={(event) => setName(event.target.value)}
 						/>
 						<button type="submit" className="cw-btn" data-kind="main" disabled={busy || !wanted}>
-							Schreiben
+							{t`Schreiben`}
 						</button>
 					</span>
 				</div>
@@ -107,7 +108,7 @@ export function NewDirect({ name: given = '', onClose }: { name?: string; onClos
 				</div>
 				{found.length > 0 && (
 					<>
-						<p className="cw-label pb-1 pt-4">Von deinen Servern</p>
+						<p className="cw-label pb-1 pt-4">{t`Von deinen Servern`}</p>
 						<ul>
 							{found.map((person) => (
 								<li key={person.user_id}>
@@ -121,7 +122,7 @@ export function NewDirect({ name: given = '', onClose }: { name?: string; onClos
 					</>
 				)}
 				{data && found.length === 0 && (
-					<p className="cw-note pt-4">{data.length === 0 ? 'Du bist noch mit niemandem auf einem Server. Mit dem genauen Benutzernamen geht es trotzdem.' : 'Niemand von deinen Servern heißt so. Mit dem genauen Benutzernamen geht es trotzdem.'}</p>
+					<p className="cw-note pt-4">{data.length === 0 ? t`Du bist noch mit niemandem auf einem Server. Mit dem genauen Benutzernamen geht es trotzdem.` : t`Niemand von deinen Servern heißt so. Mit dem genauen Benutzernamen geht es trotzdem.`}</p>
 				)}
 			</SheetBody>
 		</form>
@@ -141,7 +142,7 @@ export function DirectDetails({ channel, onShut }: { channel: CrewChannel; onShu
 	);
 	return (
 		<>
-			<SheetHeader title={channelTitle(channel)} description="Direktnachricht" />
+			<SheetHeader title={channelTitle(channel)} description={t`Direktnachricht`} />
 			<SheetBody>
 				<p className="cw-note flex gap-2">
 					<Icon name="lock-simple" className="mt-0.5 h-4 w-4" />
@@ -153,8 +154,8 @@ export function DirectDetails({ channel, onShut }: { channel: CrewChannel; onShu
 					<button type="button" className="cw-act" disabled={busy} onClick={() => press(shut)}>
 						<Icon name="x" />
 						<span className="py-2 text-left">
-							<span className="block">Unterhaltung schließen</span>
-							<span className="cw-label block font-normal">Sie verschwindet aus deiner Liste, bis wieder jemand schreibt. Der Verlauf bleibt.</span>
+							<span className="block">{t`Unterhaltung schließen`}</span>
+							<span className="cw-label block font-normal">{t`Sie verschwindet aus deiner Liste, bis wieder jemand schreibt. Der Verlauf bleibt.`}</span>
 						</span>
 					</button>
 				</div>
@@ -162,13 +163,13 @@ export function DirectDetails({ channel, onShut }: { channel: CrewChannel; onShu
 				{channel.peer_id && channel.name && (
 					<button type="button" className="cw-act" onClick={() => open({ kind: 'report', subject: { kind: 'person', person: { id: channel.peer_id!, name: channel.name } } })}>
 						<Icon name="flag" />
-						{`${channelTitle(channel)} melden`}
+						{t`${channelTitle(channel)} melden`}
 					</button>
 				)}
 				{channel.peer_id && !blocked.has(channel.peer_id) && (
 					<button type="button" className="cw-act" onClick={() => open({ kind: 'block', user: { id: channel.peer_id!, name: channel.name } })}>
 						<Icon name="prohibit" />
-						{`${channelTitle(channel)} blockieren`}
+						{t`${channelTitle(channel)} blockieren`}
 					</button>
 				)}
 			</SheetBody>

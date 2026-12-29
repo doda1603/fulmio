@@ -118,7 +118,10 @@ describe('serverText', () => {
 		expect(Object.keys(SERVER_TEXTS).sort()).toEqual([...new Set(sent)].sort());
 	});
 
-	it('takes the German sentence of the server only in German', () => {
+	it('takes the sentence of the server only if it is in the language on screen', () => {
+		expect(serverText({ error: 'The list is full', lang: 'en' }, 'Fallback', 'en')).toBe('The list is full');
+		expect(serverText({ error: 'The list is full', lang: 'en' }, 'Fallback', 'de')).toBe('Fallback');
+		expect(serverText({ error: 'Liste ist voll', lang: 'de' }, 'Fallback', 'de')).toBe('Liste ist voll');
 		expect(serverText({ code: 'wrong_login', error: 'egal' }, 'Fallback')).toBe('Benutzername oder Passwort stimmt nicht.');
 		expect(serverText({ error: 'Liste ist voll' }, 'Fallback', 'de')).toBe('Liste ist voll');
 		expect(serverText({ error: 'Liste ist voll' }, 'Fallback', 'en')).toBe('Fallback');

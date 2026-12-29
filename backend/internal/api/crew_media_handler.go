@@ -17,7 +17,7 @@ func crewMediaInput(c *gin.Context) (models.CrewMedia, bool) {
 		return media, false
 	}
 	if !media.Valid() {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Unbekannte Einstellung"})
+		fail(c, http.StatusBadRequest, "Unbekannte Einstellung")
 		return media, false
 	}
 	return media, true

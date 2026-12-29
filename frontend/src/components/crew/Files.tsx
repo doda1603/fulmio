@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useEffect, useEffectEvent, useState, type ReactNode } from 'react';
 import { installPlatform } from '$lib/authForm';
 import { crewApi, problemOf } from '$lib/crew/api';
@@ -42,13 +43,13 @@ export function FileLook({ name, mime = '', note, children }: { name: string; mi
 
 export function FileButton({ file, onOpen }: { file: CrewFile; onOpen: () => void }) {
 	return (
-		<button type="button" className="cw-file" aria-label={`Datei ${file.name}, ${sizeLabel(file.size)}`} onClick={onOpen}>
+		<button type="button" className="cw-file" aria-label={t`Datei ${file.name}, ${sizeLabel(file.size)}`} onClick={onOpen}>
 			<FileLook name={file.name} mime={file.mime} note={sizeLabel(file.size)} />
 		</button>
 	);
 }
 
-const GONE: Record<GoneWhy, string> = { expired: 'abgelaufen', removed: 'gelöscht' };
+const GONE: Record<GoneWhy, string> = { expired: t`abgelaufen`, removed: t`gelöscht` };
 
 /** Where something was that the channel did not keep, or that somebody has taken out of the message */
 export function Gone({ what, why, picture = false }: { what: string; why: GoneWhy; picture?: boolean }) {
@@ -128,7 +129,7 @@ export function FileSheet({ file, reported = false, waits = false, children }: F
 
 	async function share() {
 		await navigator.share({ files: [handed!] }).catch((error: Error) => {
-			if (error.name !== 'AbortError') complain('Die Datei ließ sich nicht weitergeben.');
+			if (error.name !== 'AbortError') complain(t`Die Datei ließ sich nicht weitergeben.`);
 		});
 	}
 
@@ -146,14 +147,14 @@ export function FileSheet({ file, reported = false, waits = false, children }: F
 				)}
 				{wanted && !state && !problem && (
 					<div className="space-y-2 py-2">
-						<ProgressBar part={part} label="Datei wird geladen" />
-						<p className="cw-note">{`${sizeLabel(part * file.size)} von ${sizeLabel(file.size)}`}</p>
+						<ProgressBar part={part} label={t`Datei wird geladen`} />
+						<p className="cw-note">{t`${sizeLabel(part * file.size)} von ${sizeLabel(file.size)}`}</p>
 					</div>
 				)}
 				{isRisky(file.name) && (
 					<p className="cw-note flex gap-2 pt-2">
 						<Icon name="warning" className="mt-0.5 h-4 w-4" />
-						Solche Dateien führen beim Öffnen etwas aus. Öffne sie nur, wenn du weißt, was es ist.
+						{t`Solche Dateien führen beim Öffnen etwas aus. Öffne sie nur, wenn du weißt, was es ist.`}
 					</p>
 				)}
 				<Problem text={problem} />
@@ -163,7 +164,7 @@ export function FileSheet({ file, reported = false, waits = false, children }: F
 				<SheetFooter>
 					<button type="button" className="cw-btn" data-kind="plain" onClick={() => setWanted(true)}>
 						<Icon name="download-simple" className="h-4 w-4" />
-						Laden
+						{t`Laden`}
 					</button>
 				</SheetFooter>
 			)}
@@ -173,18 +174,18 @@ export function FileSheet({ file, reported = false, waits = false, children }: F
 					{kind === 'pdf' && !(installed && (inApp || installPlatform(navigator.userAgent, navigator.maxTouchPoints) === 'ios')) && (
 						<a className="cw-btn" data-kind="plain" href={state.url} target="_blank" rel="noreferrer">
 							<Icon name="arrow-square-out" className="h-4 w-4" />
-							Ansehen
+							{t`Ansehen`}
 						</a>
 					)}
 					{shares ? (
 						<button type="button" className="cw-btn" data-kind="main" onClick={() => void share()}>
 							<Icon name="export" className="h-4 w-4" />
-							Sichern oder teilen
+							{t`Sichern oder teilen`}
 						</button>
 					) : (
 						<a className="cw-btn" data-kind="main" href={state.url} download={file.name}>
 							<Icon name="download-simple" className="h-4 w-4" />
-							Sichern
+							{t`Sichern`}
 						</a>
 					)}
 				</SheetFooter>

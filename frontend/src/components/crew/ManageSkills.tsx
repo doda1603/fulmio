@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useState } from 'react';
 import type { ManageApi, ManageSetup } from '$lib/crew/adminApi';
 import type { CrewSkill } from '$lib/crew/types';
@@ -19,8 +20,8 @@ export function SharedSkills({ setup, api, scope, onChange }: Props) {
 	const skill = editing === 'new' ? null : editing;
 	return (
 		<>
-			<p className="cw-note">{`Diese Anleitungen kennt jeder Agent ${scope}. Was nur für einen Kanal gilt, legt an, wer ihn verwaltet. Hat ein Kanal einen Skill mit demselben Namen, gilt seiner.`}</p>
-			{setup.skills.length === 0 && <p className="cw-note">Noch keine.</p>}
+			<p className="cw-note">{t`Diese Anleitungen kennt jeder Agent ${scope}. Was nur für einen Kanal gilt, legt an, wer ihn verwaltet. Hat ein Kanal einen Skill mit demselben Namen, gilt seiner.`}</p>
+			{setup.skills.length === 0 && <p className="cw-note">{t`Noch keine.`}</p>}
 			<ul>
 				{setup.skills.map((s) => (
 					<li key={s.id} className="cw-line">
@@ -36,14 +37,14 @@ export function SharedSkills({ setup, api, scope, onChange }: Props) {
 			</ul>
 			<button type="button" className="cw-btn w-full" data-kind="main" onClick={() => setEditing('new')}>
 				<Icon name="plus" className="h-4 w-4" />
-				Skill anlegen
+				{t`Skill anlegen`}
 			</button>
 			<CrewSheet open={!!editing} size="lg" onClose={() => setEditing(null)}>
 				{editing && (
 					<SkillForm
 						key={skill?.id ?? 'new'}
 						start={skill}
-						description={`Gilt ${scope}`}
+						description={t`Gilt ${scope}`}
 						onSave={(next) => api.saveSkill(next, skill?.id)}
 						onRemove={skill ? () => api.deleteSkill(skill.id) : undefined}
 						onDone={() => {

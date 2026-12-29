@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { startTransition, useEffect, useRef, type ReactNode } from 'react';
 import { problemOf } from '$lib/crew/api';
 import type { CrewChannel } from '$lib/crew/types';
@@ -35,10 +36,10 @@ export function CrewSheet({ open, size, onClose, children }: { open: boolean; si
 /** Text or voice, public or private, at a glance. With one person it is their face. */
 export function ChannelIcon({ channel, className = 'h-4 w-4' }: { channel: Pick<CrewChannel, 'kind' | 'is_public' | 'name' | 'peer_id'>; className?: string }) {
 	if (channel.kind === 'direct') {
-		return channel.peer_id ? <Face id={channel.peer_id} name={channel.name} size={20} /> : <Icon name="chat-circle-dots" className={className} label="Zu zweit" />;
+		return channel.peer_id ? <Face id={channel.peer_id} name={channel.name} size={20} /> : <Icon name="chat-circle-dots" className={className} label={t`Zu zweit`} />;
 	}
-	const access = channel.is_public ? 'Offen' : 'Privat';
-	if (channel.kind === 'voice') return <Icon name="speaker-high" className={className} label={`Sprachkanal, ${access.toLowerCase()}`} />;
+	const access = channel.is_public ? t`Offen` : t`Privat`;
+	if (channel.kind === 'voice') return <Icon name="speaker-high" className={className} label={channel.is_public ? t`Sprachkanal, offen` : t`Sprachkanal, privat`} />;
 	return <Icon name={channel.is_public ? 'hash' : 'lock-simple'} className={className} label={access} />;
 }
 
@@ -81,18 +82,18 @@ export function Problem({ text }: { text: string | null }) {
  * the superadmin only what was reported, but on the server everything lies unencrypted: so both
  * sentences have to stand here, and in the one for two people.
  */
-export const PRIVATE_NOTE = 'Nur Eingeladene. Auch der Betreiber hat in der App keinen Einblick, außer in eine Nachricht, die jemand meldet. Nicht Ende-zu-Ende-verschlüsselt.';
-export const PAIR_NOTE = 'Nur ihr zwei. Auch der Betreiber hat in der App keinen Einblick, außer in eine Nachricht, die einer von euch meldet. Nicht Ende-zu-Ende-verschlüsselt.';
-export const PUBLIC_NOTE = 'Alle auf dem Server lesen und schreiben mit.';
+export const PRIVATE_NOTE = t`Nur Eingeladene. Auch der Betreiber hat in der App keinen Einblick, außer in eine Nachricht, die jemand meldet. Nicht Ende-zu-Ende-verschlüsselt.`;
+export const PAIR_NOTE = t`Nur ihr zwei. Auch der Betreiber hat in der App keinen Einblick, außer in eine Nachricht, die einer von euch meldet. Nicht Ende-zu-Ende-verschlüsselt.`;
+export const PUBLIC_NOTE = t`Alle auf dem Server lesen und schreiben mit.`;
 
 export function VisibilityChoice({ isPublic, onChange }: { isPublic: boolean; onChange: (isPublic: boolean) => void }) {
 	const options = [
-		{ value: true, title: 'Offen', note: PUBLIC_NOTE },
-		{ value: false, title: 'Privat', note: PRIVATE_NOTE }
+		{ value: true, title: t`Offen`, note: PUBLIC_NOTE },
+		{ value: false, title: t`Privat`, note: PRIVATE_NOTE }
 	];
 	return (
 		<fieldset className="space-y-2">
-			<legend className="cw-label mb-2">Wer darf rein?</legend>
+			<legend className="cw-label mb-2">{t`Wer darf rein?`}</legend>
 			{options.map((option) => (
 				<label key={option.title} className="cw-choice">
 					<input type="radio" name="visibility" checked={isPublic === option.value} onChange={() => onChange(option.value)} />

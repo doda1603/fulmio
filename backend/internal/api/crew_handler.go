@@ -43,11 +43,11 @@ func crewUser(c *gin.Context) (*models.User, bool) {
 	value, _ := c.Get("user")
 	user, ok := value.(*models.User)
 	if !ok || user == nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Nicht angemeldet"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return nil, false
 	}
 	if !user.EffectiveModules().Crew {
-		c.JSON(http.StatusForbidden, gin.H{"error": "Crew ist für dieses Konto nicht freigeschaltet"})
+		fail(c, http.StatusForbidden, "Crew ist für dieses Konto nicht freigeschaltet")
 		return nil, false
 	}
 	return user, true
@@ -60,7 +60,7 @@ func crewSuperadmin(c *gin.Context) (*models.User, bool) {
 		return nil, false
 	}
 	if !user.IsSuperadmin() {
-		c.JSON(http.StatusForbidden, gin.H{"error": "Das darf nur der Superadmin"})
+		fail(c, http.StatusForbidden, "Das darf nur der Superadmin")
 		return nil, false
 	}
 	return user, true
@@ -70,49 +70,49 @@ func crewFail(c *gin.Context, err error) {
 	var filtered *repository.CrewFilteredError
 	switch {
 	case errors.As(err, &filtered):
-		c.JSON(http.StatusUnprocessableEntity, gin.H{"error": "Der Filter dieses Servers lässt „" + models.CrewPreview(filtered.Word, 40) + "“ nicht zu"})
+		fail(c, http.StatusUnprocessableEntity, "Der Filter dieses Servers lässt „%s“ nicht zu", models.CrewPreview(filtered.Word, 40))
 	case errors.Is(err, repository.ErrCrewNotFound):
-		c.JSON(http.StatusNotFound, gin.H{"error": "Das gibt es nicht oder nicht mehr"})
+		fail(c, http.StatusNotFound, "Das gibt es nicht oder nicht mehr")
 	case errors.Is(err, repository.ErrCrewForbidden):
-		c.JSON(http.StatusForbidden, gin.H{"error": "Das darfst du in diesem Kanal nicht"})
+		fail(c, http.StatusForbidden, "Das darfst du in diesem Kanal nicht")
 	case errors.Is(err, repository.ErrCrewNotMember):
-		c.JSON(http.StatusForbidden, gin.H{"error": "Das geht nur als Mitglied"})
+		fail(c, http.StatusForbidden, "Das geht nur als Mitglied")
 	case errors.Is(err, repository.ErrCrewFull):
-		c.JSON(http.StatusConflict, gin.H{"error": "Hier ist kein Platz mehr (höchstens " + strconv.Itoa(models.CrewMaxMembers) + " Mitglieder und " + strconv.Itoa(models.CrewMaxInvitations) + " offene Einladungen)"})
+		fail(c, http.StatusConflict, "Hier ist kein Platz mehr (höchstens %d Mitglieder und %d offene Einladungen)", models.CrewMaxMembers, models.CrewMaxInvitations)
 	case errors.Is(err, repository.ErrCrewTooMany):
-		c.JSON(http.StatusConflict, gin.H{"error": "Mehr Kanäle sind gerade nicht erlaubt"})
+		fail(c, http.StatusConflict, "Mehr Kanäle sind gerade nicht erlaubt")
 	case errors.Is(err, repository.ErrCrewTooManyServers):
-		c.JSON(http.StatusConflict, gin.H{"error": "Mehr eigene Server gehen nicht (höchstens " + strconv.Itoa(models.CrewMaxServers) + ")"})
+		fail(c, http.StatusConflict, "Mehr eigene Server gehen nicht (höchstens %d)", models.CrewMaxServers)
 	case errors.Is(err, repository.ErrCrewOpenChannel):
-		c.JSON(http.StatusConflict, gin.H{"error": "In einem offenen Kanal sind alle vom Server. Du kannst ihn stummschalten."})
+		fail(c, http.StatusConflict, "In einem offenen Kanal sind alle vom Server. Du kannst ihn stummschalten.")
 	case errors.Is(err, repository.ErrCrewNotInServer):
-		c.JSON(http.StatusConflict, gin.H{"error": "Diese Person ist nicht auf dem Server"})
+		fail(c, http.StatusConflict, "Diese Person ist nicht auf dem Server")
 	case errors.Is(err, repository.ErrCrewBlocked):
-		c.JSON(http.StatusForbidden, gin.H{"error": "Zwischen euch gehen gerade keine Nachrichten"})
+		fail(c, http.StatusForbidden, "Zwischen euch gehen gerade keine Nachrichten")
 	case errors.Is(err, repository.ErrCrewAsked):
-		c.JSON(http.StatusConflict, gin.H{"error": "An diesen Namen wartet schon eine Anfrage von dir"})
+		fail(c, http.StatusConflict, "An diesen Namen wartet schon eine Anfrage von dir")
 	case errors.Is(err, repository.ErrCrewTooManyRequests):
-		c.JSON(http.StatusConflict, gin.H{"error": "Es warten schon " + strconv.Itoa(models.CrewMaxRequests) + " Anfragen von dir. Nimm erst eine zurück."})
+		fail(c, http.StatusConflict, "Es warten schon %d Anfragen von dir. Nimm erst eine zurück.", models.CrewMaxRequests)
 	case errors.Is(err, repository.ErrCrewTooManyBlocks):
-		c.JSON(http.StatusConflict, gin.H{"error": "Mehr als " + strconv.Itoa(models.CrewMaxBlocks) + " Leute lassen sich nicht blockieren"})
+		fail(c, http.StatusConflict, "Mehr als %d Leute lassen sich nicht blockieren", models.CrewMaxBlocks)
 	case errors.Is(err, repository.ErrCrewReported):
-		c.JSON(http.StatusConflict, gin.H{"error": "Das hast du schon gemeldet. Den Stand siehst du unter „Deine Meldungen“."})
+		fail(c, http.StatusConflict, "Das hast du schon gemeldet. Den Stand siehst du unter „Deine Meldungen“.")
 	case errors.Is(err, repository.ErrCrewSelf):
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Das bist du selbst"})
+		fail(c, http.StatusBadRequest, "Das bist du selbst")
 	case errors.Is(err, repository.ErrCrewNameTaken):
-		c.JSON(http.StatusConflict, gin.H{"error": "Diesen Namen trägt schon ein Agent oder ein Mensch"})
+		fail(c, http.StatusConflict, "Diesen Namen trägt schon ein Agent oder ein Mensch")
 	case errors.Is(err, repository.ErrCrewModelUsed):
-		c.JSON(http.StatusConflict, gin.H{"error": "Ein Agent arbeitet noch mit einem Modell, das fehlen würde"})
+		fail(c, http.StatusConflict, "Ein Agent arbeitet noch mit einem Modell, das fehlen würde")
 	case errors.Is(err, repository.ErrCrewBadModel):
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Dieses Modell steht nicht zur Wahl"})
+		fail(c, http.StatusBadRequest, "Dieses Modell steht nicht zur Wahl")
 	case errors.Is(err, repository.ErrCrewTooManyHere):
-		c.JSON(http.StatusConflict, gin.H{"error": "Mehr gehen in diesem Kanal nicht (höchstens " + strconv.Itoa(models.CrewMaxAgents) + " Agenten und " + strconv.Itoa(models.CrewMaxJobs) + " Aufträge)"})
+		fail(c, http.StatusConflict, "Mehr gehen in diesem Kanal nicht (höchstens %d Agenten und %d Aufträge)", models.CrewMaxAgents, models.CrewMaxJobs)
 	case errors.Is(err, repository.ErrCrewOwnConsent):
-		c.JSON(http.StatusForbidden, gin.H{"error": "Zustimmen muss jemand anderes aus diesem Kanal, denn es ist dein Konto"})
+		fail(c, http.StatusForbidden, "Zustimmen muss jemand anderes aus diesem Kanal, denn es ist dein Konto")
 	case errors.Is(err, repository.ErrCrewNoAccount):
-		c.JSON(http.StatusConflict, gin.H{"error": "Dieser Server nutzt gerade kein eigenes OpenRouter-Konto"})
+		fail(c, http.StatusConflict, "Dieser Server nutzt gerade kein eigenes OpenRouter-Konto")
 	case errors.Is(err, repository.ErrCrewBadImage):
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Ein Anhang ist nicht mehr da. Bitte noch einmal anhängen."})
+		fail(c, http.StatusBadRequest, "Ein Anhang ist nicht mehr da. Bitte noch einmal anhängen.")
 	default:
 		internalError(c, err, "")
 	}
@@ -348,11 +348,11 @@ func (input *crewChannelInput) clean(c *gin.Context) bool {
 	input.Topic, topicOK = models.CleanCrewLine(input.Topic, models.CrewMaxTopic)
 	switch {
 	case input.Name == "":
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Der Kanal braucht einen Namen"})
+		fail(c, http.StatusBadRequest, "Der Kanal braucht einen Namen")
 	case !nameOK:
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Der Name ist zu lang (höchstens " + strconv.Itoa(models.CrewMaxName) + " Zeichen)"})
+		fail(c, http.StatusBadRequest, "Der Name ist zu lang (höchstens %d Zeichen)", models.CrewMaxName)
 	case !topicOK:
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Die Beschreibung ist zu lang (höchstens " + strconv.Itoa(models.CrewMaxTopic) + " Zeichen)"})
+		fail(c, http.StatusBadRequest, "Die Beschreibung ist zu lang (höchstens %d Zeichen)", models.CrewMaxTopic)
 	default:
 		return crewNameFits(c, input.Name, input.Topic)
 	}
@@ -361,7 +361,7 @@ func (input *crewChannelInput) clean(c *gin.Context) bool {
 
 func crewBind(c *gin.Context, into any) bool {
 	if err := c.ShouldBindJSON(into); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Die Anfrage ist unvollständig"})
+		fail(c, http.StatusBadRequest, "Die Anfrage ist unvollständig")
 		return false
 	}
 	return true
@@ -379,7 +379,7 @@ func (h *CrewHandler) CreateChannel(c *gin.Context) {
 	}
 	if input.ServerID == "" {
 		// An app from before there were servers, it does not know where to put a channel
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Bitte die App neu laden, Kanäle gehören jetzt zu einem Server"})
+		fail(c, http.StatusBadRequest, "Bitte die App neu laden, Kanäle gehören jetzt zu einem Server")
 		return
 	}
 	if input.Kind != models.CrewKindVoice {
@@ -469,7 +469,7 @@ func (h *CrewHandler) SetVisibility(c *gin.Context) {
 		return
 	}
 	if input.IsPublic == nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Die Anfrage ist unvollständig"})
+		fail(c, http.StatusBadRequest, "Die Anfrage ist unvollständig")
 		return
 	}
 	id := c.Param("id")
@@ -604,7 +604,7 @@ func crewNotifyInput(c *gin.Context) (string, bool) {
 		return "", false
 	}
 	if !models.ValidCrewNotify(input.Notify) {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Unbekannte Einstellung"})
+		fail(c, http.StatusBadRequest, "Unbekannte Einstellung")
 		return "", false
 	}
 	return input.Notify, true
@@ -704,11 +704,11 @@ func (h *CrewHandler) Changes(c *gin.Context) {
 func crewBody(c *gin.Context, text string, attachments int) (string, bool) {
 	body, ok := models.CleanCrewBody(text)
 	if !ok {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Die Nachricht ist zu lang (höchstens " + strconv.Itoa(models.CrewMaxBody) + " Zeichen)"})
+		fail(c, http.StatusBadRequest, "Die Nachricht ist zu lang (höchstens %d Zeichen)", models.CrewMaxBody)
 		return "", false
 	}
 	if body == "" && attachments == 0 {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Die Nachricht ist leer"})
+		fail(c, http.StatusBadRequest, "Die Nachricht ist leer")
 		return "", false
 	}
 	return body, true
@@ -731,15 +731,15 @@ func (h *CrewHandler) Send(c *gin.Context) {
 		return
 	}
 	if _, err := uuid.Parse(input.ClientID); err != nil || len(input.ClientID) != 36 {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Die Anfrage ist unvollständig"})
+		fail(c, http.StatusBadRequest, "Die Anfrage ist unvollständig")
 		return
 	}
 	if len(input.Images) > models.CrewMaxImages {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Höchstens " + strconv.Itoa(models.CrewMaxImages) + " Bilder je Nachricht"})
+		fail(c, http.StatusBadRequest, "Höchstens %d Bilder je Nachricht", models.CrewMaxImages)
 		return
 	}
 	if len(input.Files) > models.CrewMaxFiles {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Höchstens " + strconv.Itoa(models.CrewMaxFiles) + " Dateien je Nachricht"})
+		fail(c, http.StatusBadRequest, "Höchstens %d Dateien je Nachricht", models.CrewMaxFiles)
 		return
 	}
 	body, ok := crewBody(c, input.Body, len(input.Images)+len(input.Files))
@@ -847,7 +847,7 @@ func (h *CrewHandler) React(c *gin.Context) {
 		return
 	}
 	if !models.ValidCrewReaction(input.Key) {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Unbekannte Reaktion"})
+		fail(c, http.StatusBadRequest, "Unbekannte Reaktion")
 		return
 	}
 	sent, err := h.repo.React(id, user.ID, input.Key, input.On)
@@ -862,7 +862,7 @@ func (h *CrewHandler) Search(c *gin.Context) {
 	}
 	text, fits := models.CleanCrewLine(c.Query("q"), 100)
 	if !fits || utf8.RuneCountInString(text) < 2 {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Bitte 2 bis 100 Zeichen eingeben"})
+		fail(c, http.StatusBadRequest, "Bitte 2 bis 100 Zeichen eingeben")
 		return
 	}
 	hits, err := h.repo.Search(user.ID, text, c.Query("channel"))

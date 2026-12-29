@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro';
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, useSyncExternalStore, useTransition, type RefObject } from 'react';
 import { keepLine } from '$lib/crew/keep';
 import { continues, lastMessage, missedIn, placeOf, rowsOf, type LogBlock } from '$lib/crew/log';
@@ -28,20 +29,20 @@ const REST_MS = 140;
 const ARRIVE_MS = 220;
 
 const SYSTEM: Record<SystemLine, string> = {
-	joined: 'ist beigetreten',
-	left: 'ist gegangen',
+	joined: t`ist beigetreten`,
+	left: t`ist gegangen`,
 	removed: 'wurde entfernt',
-	public: 'hat den Kanal für alle auf dem Server geöffnet',
-	private: 'hat den Kanal auf privat gestellt',
-	history: 'hat den früheren Verlauf für alle freigegeben',
-	moderated: 'hat als Betreiber der App eine Nachricht gelöscht',
-	own_key: 'hat erlaubt, dass Agenten hier über das OpenRouter-Konto des Serverbesitzers laufen',
-	no_key: 'hat beendet, dass Agenten hier über das OpenRouter-Konto des Serverbesitzers laufen'
+	public: t`hat den Kanal für alle auf dem Server geöffnet`,
+	private: t`hat den Kanal auf privat gestellt`,
+	history: t`hat den früheren Verlauf für alle freigegeben`,
+	moderated: t`hat als Betreiber der App eine Nachricht gelöscht`,
+	own_key: t`hat erlaubt, dass Agenten hier über das OpenRouter-Konto des Serverbesitzers laufen`,
+	no_key: t`hat beendet, dass Agenten hier über das OpenRouter-Konto des Serverbesitzers laufen`
 };
 
 const AGENT_LINES: Record<AgentLine, (name: string) => string> = {
-	agent_in: (name) => `hat den KI-Agenten ${name} dazugeholt`,
-	agent_out: (name) => `hat den KI-Agenten ${name} herausgenommen`
+	agent_in: (name) => t`hat den KI-Agenten ${name} dazugeholt`,
+	agent_out: (name) => t`hat den KI-Agenten ${name} herausgenommen`
 };
 
 function systemText(body: string): string {
@@ -99,7 +100,7 @@ function Block({ block, previous, unreadAfter, names, readOnly, pinned, marked, 
 					case 'unread':
 						return (
 							<div key={row.key} className="cw-rule" data-new="">
-								Neu
+								{t`Neu`}
 							</div>
 						);
 					case 'system':
@@ -159,10 +160,10 @@ function MissedBar({ count, onGo, onSkip }: { count: number; onGo: (byKeyboard: 
 				startGoing(() => onGo(byKeyboard));
 			}}>
 				<Icon name="arrow-up" className="h-4 w-4 shrink-0" />
-				<span className="cw-missed-count">{`${count.toLocaleString('de-DE')} ungelesen`}</span>
-				<span className="cw-missed-way">{going ? 'Lädt …' : 'Zur ersten'}</span>
+				<span className="cw-missed-count">{plural(count, { one: '# ungelesen', other: '# ungelesen' })}</span>
+				<span className="cw-missed-way">{going ? t`Lädt …` : t`Zur ersten`}</span>
 			</button>
-			<button type="button" className="cw-missed-skip" aria-label="Leiste ausblenden" data-tip="Ausblenden" onClick={onSkip}>
+			<button type="button" className="cw-missed-skip" aria-label={t`Leiste ausblenden`} data-tip={t`Ausblenden`} onClick={onSkip}>
 				<Icon name="x" className="h-4 w-4" />
 			</button>
 		</div>
@@ -375,7 +376,7 @@ export function MessageList({ view, readOnly, marked }: { view: CrewView; readOn
 
 	async function toUnread(byKeyboard: boolean) {
 		byKey.current = byKeyboard;
-		if (!(await session.toUnread())) toast.error('Die Nachrichten lassen sich gerade nicht laden.', 4500);
+		if (!(await session.toUnread())) toast.error(t`Die Nachrichten lassen sich gerade nicht laden.`, 4500);
 	}
 
 	const channel = view.channels.find((c) => c.id === view.openId);
@@ -396,19 +397,19 @@ export function MessageList({ view, readOnly, marked }: { view: CrewView; readOn
 	return (
 		<div className="relative flex min-h-0 flex-1 flex-col">
 			{/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the arrow keys start here */}
-			<div ref={scroller} className="cw-scroll cw-log" role="log" aria-label="Nachrichten" aria-live="off" tabIndex={0} onScroll={onScroll}>
+			<div ref={scroller} className="cw-scroll cw-log" role="log" aria-label={t`Nachrichten`} aria-live="off" tabIndex={0} onScroll={onScroll}>
 				<div className="cw-log-inner" ref={inner}>
 					{!log.moreBefore && (
 						<div className="cw-begin">
 							<p className="text-xl font-extrabold" style={{ fontStretch: '115%' }}>{channel ? channelTitle(channel) : ''}</p>
 							<p className="cw-note mt-1">
 								{channel?.history_hidden
-									? 'Hier beginnt der Verlauf, den du lesen darfst. Früheres ist den damaligen Mitgliedern vorbehalten.'
+									? t`Hier beginnt der Verlauf, den du lesen darfst. Früheres ist den damaligen Mitgliedern vorbehalten.`
 									: channel?.kind === 'direct'
-										? `Hier beginnt eure Unterhaltung. ${PAIR_NOTE}`
+										? t`Hier beginnt eure Unterhaltung. ${PAIR_NOTE}`
 										: empty
-											? 'Hier ist noch nichts los. Schreib die erste Nachricht.'
-											: 'Hier beginnt der Kanal.'}
+											? t`Hier ist noch nichts los. Schreib die erste Nachricht.`
+											: t`Hier beginnt der Kanal.`}
 							</p>
 						</div>
 					)}
@@ -437,7 +438,7 @@ export function MessageList({ view, readOnly, marked }: { view: CrewView; readOn
 			{offered && (
 				<button type="button" className="cw-to-end" data-new={fresh > 0 || undefined} ref={backButton} onClick={() => void toEnd()}>
 					<Icon name="arrow-down" className="h-4 w-4" />
-					{fresh > 0 ? `${fresh > 99 ? '99+' : fresh} neue` : 'Zum Ende'}
+					{fresh > 0 ? t`${fresh > 99 ? '99+' : String(fresh)} neue` : t`Zum Ende`}
 				</button>
 			)}
 		</div>
@@ -459,7 +460,7 @@ const LINES = [[62], [38, 71], [46], [83, 54], [29], [67], [44, 58], [35]];
 export function LogSkeleton() {
 	return (
 		<div className="cw-skeleton" role="status">
-			<span className="sr-only">Nachrichten werden geladen…</span>
+			<span className="sr-only">{t`Nachrichten werden geladen…`}</span>
 			{LINES.map((lines, i) => (
 				<div key={i} className="cw-skeleton-row" aria-hidden="true">
 					<i />

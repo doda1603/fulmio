@@ -5,7 +5,7 @@ Thank you for wanting to help. For anything larger than a small fix, please open
 ## Rules of the house
 
 - **Language:** code and comments are English, commit messages English or German. The interface is written in German and translated from there. Labels of the interface stay German in comments, in straight quotes.
-- **Texts:** in translated modules every text stands in `` t`…` `` or `<Trans>`, the linter finds forgotten ones. Run `npm run texts` afterwards and fill in the empty lines in `frontend/src/locales`.
+- **Texts:** in translated modules every text stands in `` t`…` `` or `<Trans>`, the linter finds forgotten ones. Run `npm run texts` afterwards and fill in the empty lines in `frontend/src/locales`. In the backend a sentence for people goes through `fail` or `say`, its translation into `internal/i18n/english.go`, a test names the missing ones.
 - **No keys, passwords, private names or addresses** in the code, not even as a fallback or in a test. They come from the environment.
 - **No new outside service** without talking about it first. If one is added, it goes into `frontend/src/lib/security/csp.ts`, the privacy policy (`components/legal/Privacy.tsx`) and `components/legal/Licenses.tsx`.
 - **React:** the React Compiler is on, so no `useMemo`, `useCallback` or `memo` by hand. The linter must have nothing to say.

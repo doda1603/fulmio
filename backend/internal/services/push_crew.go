@@ -1,12 +1,12 @@
 package services
 
 import (
-	"fmt"
 	"log"
 	"slices"
 	"sync"
 	"time"
 
+	"fulmio/backend/internal/i18n"
 	"fulmio/backend/internal/models"
 	"fulmio/backend/internal/repository"
 	"fulmio/backend/internal/safe"
@@ -73,29 +73,28 @@ func (p *CrewPusher) serverOf(channelID string) string {
 	return name
 }
 
+// crewText writes a message once it is known who gets it, and so in which language.
+type crewText func(say i18n.Say) NotificationPayload
+
 // crewVeiled stands on the lock screen instead of what the filter has found.
-const crewVeiled = "Vom Filter verdeckt. Tippen, um sie zu lesen"
+var crewVeiled = i18n.Mark("Vom Filter verdeckt. Tippen, um sie zu lesen")
 
-func crewVeil(payload NotificationPayload, hide bool) NotificationPayload {
-	if hide {
-		payload.Body = crewVeiled
-	}
-	return payload
-}
-
-func crewPushPayload(sent repository.CrewSent, server string) NotificationPayload {
+func crewPushPayload(say i18n.Say, sent repository.CrewSent, server string, veiled bool) NotificationPayload {
 	body := models.CrewPreview(sent.Message.Body, 140)
 	if body == "" {
-		body = "Hat ein Bild geschickt"
+		body = say("Hat ein Bild geschickt")
 		if len(sent.Message.Images) > 1 {
-			body = "Hat Bilder geschickt"
+			body = say("Hat Bilder geschickt")
 		}
 		if files := sent.Message.Files; len(files) > 0 && len(sent.Message.Images) == 0 {
-			body = "Hat eine Datei geschickt: " + files[0].Name
+			body = say("Hat eine Datei geschickt: %s", files[0].Name)
 			if len(files) > 1 {
-				body = fmt.Sprintf("Hat %d Dateien geschickt", len(files))
+				body = say("Hat %d Dateien geschickt", len(files))
 			}
 		}
+	}
+	if veiled {
+		body = say(crewVeiled)
 	}
 	title := sent.Message.AuthorName
 	if sent.Channel.Kind != models.CrewKindDirect {
@@ -173,73 +172,93 @@ func (p *CrewPusher) AnnounceVoice(channel models.CrewChannel, caller string, ca
 				log.Printf("crew push: %v", err)
 				return
 			}
-			payload := NotificationPayload{Title: caller + " ist in " + crewPlace(channel.Name, p.serverOf(channel.ID)), Body: "Tippen, um mitzureden", Icon: "/icon-192.png",
-				Url: "/crew?c=" + channel.ID, Tag: models.CrewTagVoice + channel.ID, TTL: 10 * time.Minute}
-			if channel.Kind == models.CrewKindDirect {
-				payload.Title, payload.Body = caller+" ruft an", "Tippen, um anzunehmen"
-				payload.TTL, payload.Urgent = pushKeepCall, true
+			place := crewPlace(channel.Name, p.serverOf(channel.ID))
+			text := func(say i18n.Say) NotificationPayload {
+				payload := NotificationPayload{Title: say("%s ist in %s", caller, place), Body: say("Tippen, um mitzureden"), Icon: "/icon-192.png",
+					Url: "/crew?c=" + channel.ID, Tag: models.CrewTagVoice + channel.ID, TTL: 10 * time.Minute}
+				if channel.Kind == models.CrewKindDirect {
+					payload.Title, payload.Body = say("%s ruft an", caller), say("Tippen, um anzunehmen")
+					payload.TTL, payload.Urgent = pushKeepCall, true
+				}
+				return payload
 			}
 			for _, userID := range targets {
-				p.tell(userID, prefs[userID], false, "voice-"+channel.ID, payload)
+				p.tell(userID, prefs[userID], false, "voice-"+channel.ID, text)
 			}
 		})
 	})
 }
 
 // tellOne sends something that is for one person and belongs to no channel.
-func (p *CrewPusher) tellOne(userID, kind, id, title, body, url string) {
+func (p *CrewPusher) tellOne(userID, kind, id, url string, words func(say i18n.Say) (title, body string)) {
 	safe.Go("crew push to one", func() {
 		prefs, err := p.notifier.pushRepo.GetPreferencesForUsers([]string{userID})
 		if err != nil {
 			log.Printf("crew push: %v", err)
 			return
 		}
-		p.tell(userID, prefs[userID], false, kind+id, NotificationPayload{Title: title, Body: body, Icon: "/icon-192.png", Url: url, Tag: kind + id, TTL: pushKeepMessage})
+		p.tell(userID, prefs[userID], false, kind+id, func(say i18n.Say) NotificationPayload {
+			title, body := words(say)
+			return NotificationPayload{Title: title, Body: body, Icon: "/icon-192.png", Url: url, Tag: kind + id, TTL: pushKeepMessage}
+		})
 	})
 }
 
 // AnnounceInvitation tells somebody that they are asked into a server.
 func (p *CrewPusher) AnnounceInvitation(userID, by string, invitation models.CrewInvitation) {
-	p.tellOne(userID, models.CrewTagInvitation, invitation.ServerID, by+" lädt dich ein", "Server „"+invitation.Name+"“ in Crew", "/crew?einladungen=1")
+	p.tellOne(userID, models.CrewTagInvitation, invitation.ServerID, "/crew?einladungen=1", func(say i18n.Say) (string, string) {
+		return say("%s lädt dich ein", by), say("Server „%s“ in Crew", invitation.Name)
+	})
 }
 
 // AnnounceRequest does not repeat what the stranger has written.
 func (p *CrewPusher) AnnounceRequest(userID, fromID, from string) {
-	p.tellOne(userID, models.CrewTagRequest, fromID, from+" möchte dir schreiben", "Tippen, um die Anfrage zu lesen", "/crew?einladungen=1")
+	p.tellOne(userID, models.CrewTagRequest, fromID, "/crew?einladungen=1", func(say i18n.Say) (string, string) {
+		return say("%s möchte dir schreiben", from), say("Tippen, um die Anfrage zu lesen")
+	})
 }
 
 func (p *CrewPusher) AnnounceAccepted(userID, by, channelID string) {
-	p.tellOne(userID, models.CrewTagAccepted, channelID, by+" hat deine Anfrage angenommen", "Ihr könnt euch jetzt schreiben", "/crew?c="+channelID)
+	p.tellOne(userID, models.CrewTagAccepted, channelID, "/crew?c="+channelID, func(say i18n.Say) (string, string) {
+		return say("%s hat deine Anfrage angenommen", by), say("Ihr könnt euch jetzt schreiben")
+	})
 }
 
 // AnnounceReport tells the operator that something waits. Several reports are one message.
 func (p *CrewPusher) AnnounceReport(userID string) {
-	p.tellOne(userID, models.CrewTagReport, "open", "Neue Meldung in Crew", "Tippen, um sie zu prüfen", "/crew?verwaltung=meldungen")
+	p.tellOne(userID, models.CrewTagReport, "open", "/crew?verwaltung=meldungen", func(say i18n.Say) (string, string) {
+		return say("Neue Meldung in Crew"), say("Tippen, um sie zu prüfen")
+	})
 }
 
 // RemindReports repeats it once a day while something is open: what comes in
 // during the quiet hours is not told at all.
 func (p *CrewPusher) RemindReports(userID string, open int) {
-	title := "Eine Meldung wartet auf dich"
-	if open > 1 {
-		title = fmt.Sprintf("%d Meldungen warten auf dich", open)
-	}
-	p.tellOne(userID, models.CrewTagReport, "open", title, "Tippen, um sie zu prüfen", "/crew?verwaltung=meldungen")
+	p.tellOne(userID, models.CrewTagReport, "open", "/crew?verwaltung=meldungen", func(say i18n.Say) (string, string) {
+		title := say("Eine Meldung wartet auf dich")
+		if open > 1 {
+			title = say("%d Meldungen warten auf dich", open)
+		}
+		return title, say("Tippen, um sie zu prüfen")
+	})
 }
 
 // AnnounceSettled tells somebody what came of their report.
 func (p *CrewPusher) AnnounceSettled(userID, decision string) {
-	body := "Wir haben etwas unternommen. Tippen, um es zu lesen"
-	if decision == models.CrewDecisionNone {
-		body = "Es war kein Verstoß. Tippen, um es zu lesen"
-	}
-	p.tellOne(userID, models.CrewTagReport, "answer", "Deine Meldung ist geprüft", body, "/crew?meldungen=1")
+	p.tellOne(userID, models.CrewTagReport, "answer", "/crew?meldungen=1", func(say i18n.Say) (string, string) {
+		if decision == models.CrewDecisionNone {
+			return say("Deine Meldung ist geprüft"), say("Es war kein Verstoß. Tippen, um es zu lesen")
+		}
+		return say("Deine Meldung ist geprüft"), say("Wir haben etwas unternommen. Tippen, um es zu lesen")
+	})
 }
 
 // AnnounceConsequence tells somebody what was done because of them, and where the reason is.
 func (p *CrewPusher) AnnounceConsequence(userID, decision string) {
 	if decision == models.CrewDecisionRemoved {
-		p.tellOne(userID, models.CrewTagReport, "about", "Eine Nachricht von dir wurde gelöscht", "Tippen, um den Grund zu lesen", "/crew?meldungen=1")
+		p.tellOne(userID, models.CrewTagReport, "about", "/crew?meldungen=1", func(say i18n.Say) (string, string) {
+			return say("Eine Nachricht von dir wurde gelöscht"), say("Tippen, um den Grund zu lesen")
+		})
 		return
 	}
 	// The one message for somebody without the module. Nothing of Crew waits for them any more.
@@ -257,13 +276,13 @@ func (p *CrewPusher) AnnounceConsequence(userID, decision string) {
 		devices = slices.DeleteFunc(devices, func(sub models.PushSubscription) bool { return !sub.Enabled })
 		// During the quiet hours the page has to do, it says the same
 		if len(devices) > 0 && !prefs[userID].InQuietHours(localTime(devices[0])) {
-			p.notifier.sendToDevices(devices, crewLockedPayload(), "crew")
+			p.notifier.sendToDevices(devices, crewLockedPayload(sayFor(devices)), "crew")
 		}
 	})
 }
 
-func crewLockedPayload() NotificationPayload {
-	payload := NotificationPayload{Title: "Du kannst Crew nicht mehr nutzen", Body: "Tippen, um den Grund zu lesen", Icon: "/icon-192.png", Url: "/crew", Tag: models.CrewTagReport + "about", TTL: pushKeepMessage}
+func crewLockedPayload(say i18n.Say) NotificationPayload {
+	payload := NotificationPayload{Title: say("Du kannst Crew nicht mehr nutzen"), Body: say("Tippen, um den Grund zu lesen"), Icon: "/icon-192.png", Url: "/crew", Tag: models.CrewTagReport + "about", TTL: pushKeepMessage}
 	payload.addWaiting(models.CrewWaiting{})
 	return payload
 }
@@ -279,7 +298,7 @@ func (p *CrewPusher) deliver(sent repository.CrewSent, targets []string) {
 		log.Printf("crew push: %v", err)
 		return
 	}
-	written := crewPushPayload(sent, p.serverOf(sent.Channel.ID))
+	server := p.serverOf(sent.Channel.ID)
 	var unfiltered map[string]bool
 	if sent.Message.Veiled {
 		if unfiltered, err = p.store.Unfiltered(targets); err != nil {
@@ -288,16 +307,18 @@ func (p *CrewPusher) deliver(sent repository.CrewSent, targets []string) {
 	}
 	for _, userID := range targets {
 		if unread[userID] {
-			payload := crewVeil(written, sent.Message.Veiled && !unfiltered[userID])
 			// Between two people every message is meant for the other one
 			meant := sent.Channel.Kind == models.CrewKindDirect || slices.Contains(sent.Mentioned, userID)
-			payload.Urgent = meant
-			p.tell(userID, prefs[userID], meant, sent.Channel.ID, payload)
+			p.tell(userID, prefs[userID], meant, sent.Channel.ID, func(say i18n.Say) NotificationPayload {
+				payload := crewPushPayload(say, sent, server, sent.Message.Veiled && !unfiltered[userID])
+				payload.Urgent = meant
+				return payload
+			})
 		}
 	}
 }
 
-func (p *CrewPusher) tell(userID string, prefs models.PushPreferences, mentioned bool, channelID string, payload NotificationPayload) {
+func (p *CrewPusher) tell(userID string, prefs models.PushPreferences, mentioned bool, channelID string, text crewText) {
 	stored, err := p.notifier.pushRepo.GetByUser(userID)
 	if err != nil {
 		log.Printf("crew push user=%s: %v", userID, err)
@@ -314,6 +335,7 @@ func (p *CrewPusher) tell(userID string, prefs models.PushPreferences, mentioned
 	if !p.due(userID, channelID, mentioned, time.Now()) {
 		return
 	}
+	payload := text(sayFor(devices))
 	if waiting, err := p.store.Waiting(userID); err != nil {
 		log.Printf("crew push: %v", err)
 	} else {

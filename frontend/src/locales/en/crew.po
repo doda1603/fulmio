@@ -1,0 +1,4629 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-29 15:25+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#. placeholder {0}: PRESETS[id].title
+#: src/lib/crew/serverAi.ts
+msgid "„{0}“"
+msgstr "“{0}”"
+
+#. placeholder {0}: file.name
+#: src/components/crew/Composer.tsx
+msgid "„{0}“ ist leer."
+msgstr "“{0}” is empty."
+
+#. placeholder {0}: file.name
+#. placeholder {1}: sizeLabel(MAX_FILE_BYTES)
+#: src/components/crew/Composer.tsx
+msgid "„{0}“ ist zu groß, höchstens {1} gehen."
+msgstr "“{0}” is too large, at most {1} are possible."
+
+#: src/components/crew/MessageRow.tsx
+msgid "(bearbeitet)"
+msgstr "(edited)"
+
+#. placeholder {0}: working.length
+#: src/components/crew/Composer.tsx
+msgid "{0, plural, one {{busy} arbeitet…} other {{busy} arbeiten…}}"
+msgstr "{0, plural, one {{busy} is working…} other {{busy} are working…}}"
+
+#. placeholder {0}: reading.length
+#: src/components/crew/CrewPage.tsx
+msgid "{0, plural, one {{names} ist dabei} other {{names} sind dabei}}"
+msgstr "{0, plural, one {{names} is here} other {{names} are here}}"
+
+#. placeholder {0}: reading.length
+#: src/components/crew/CrewPage.tsx
+msgid "{0, plural, one {{names} liest mit} other {{names} lesen mit}}"
+msgstr "{0, plural, one {{names} is reading along} other {{names} are reading along}}"
+
+#. placeholder {0}: people.length
+#: src/components/crew/Voice.tsx
+msgid "{0, plural, one {{present} ist gerade hier} other {{present} sind gerade hier}}"
+msgstr "{0, plural, one {{present} is here right now} other {{present} are here right now}}"
+
+#. placeholder {0}: older.count
+#: src/lib/crew/keep.ts
+msgid "{0, plural, one {# Bild oder Datei ({size}) ist schon älter und verschwindet am {date}. Bis dahin kann jeder noch sichern, was er braucht.} other {# Bilder und Dateien ({size}) sind schon älter und verschwinden am {date}. Bis dahin kann jeder noch sichern, was er braucht.}}"
+msgstr "{0, plural, one {# picture or file ({size}) is older already and disappears on {date}. Until then everyone can still save what they need.} other {# pictures and files ({size}) are older already and disappear on {date}. Until then everyone can still save what they need.}}"
+
+#. placeholder {0}: data.count
+#: src/components/crew/AdminStorage.tsx
+msgid "{0, plural, one {# Bild oder Datei von allen zusammen} other {# Bilder und Dateien von allen zusammen}}"
+msgstr "{0, plural, one {# picture or file from everyone together} other {# pictures and files from everyone together}}"
+
+#. placeholder {0}: channel.mentions
+#: src/components/crew/Sidebar.tsx
+msgid "{0, plural, one {# Erwähnung} other {# Erwähnungen}}"
+msgstr "{0, plural, one {# mention} other {# mentions}}"
+
+#. placeholder {0}: channel.unread
+#: src/components/crew/Sidebar.tsx
+msgid "{0, plural, one {# neue Nachricht} other {# neue Nachrichten}}"
+msgstr "{0, plural, one {# new message} other {# new messages}}"
+
+#. placeholder {0}: data.moving
+#: src/components/crew/AdminStorage.tsx
+msgid "{0, plural, one {Crew hat einen eigenen Speicher. # Datei zieht noch dorthin um, das läuft von selbst.} other {Crew hat einen eigenen Speicher. # Dateien ziehen noch dorthin um, das läuft von selbst.}}"
+msgstr "{0, plural, one {Crew has storage of its own. # file is still moving there, that happens by itself.} other {Crew has storage of its own. # files are still moving there, that happens by itself.}}"
+
+#. placeholder {0}: data.stuck
+#: src/components/crew/AdminStorage.tsx
+msgid "{0, plural, one {Eine gelöschte Datei ließ sich im Speicher noch nicht entfernen. Der Server versucht es weiter.} other {# gelöschte Dateien ließen sich im Speicher noch nicht entfernen. Der Server versucht es weiter.}}"
+msgstr "{0, plural, one {One deleted file could not be removed from the storage yet. The server keeps trying.} other {# deleted files could not be removed from the storage yet. The server keeps trying.}}"
+
+#. placeholder {0}: report.earlier
+#: src/components/crew/AdminReports.tsx
+msgid "{0, plural, one {einmal eingeschritten} other {#-mal eingeschritten}}"
+msgstr "{0, plural, one {action taken once} other {action taken # times}}"
+
+#. placeholder {0}: report.open_too
+#: src/components/crew/AdminReports.tsx
+msgid "{0, plural, one {noch eine Meldung offen} other {noch # Meldungen offen}}"
+msgstr "{0, plural, one {one more report open} other {# more reports open}}"
+
+#. placeholder {0}: view.openReports
+#: src/components/crew/Sidebar.tsx
+msgid "{0, plural, one {Verwaltung, eine offene Meldung} other {Verwaltung, # offene Meldungen}}"
+msgstr "{0, plural, one {Administration, one open report} other {Administration, # open reports}}"
+
+#. placeholder {0}: agent.description
+#: src/components/crew/AgentSheets.tsx
+msgid "{0} · mit Internet"
+msgstr "{0} · with internet"
+
+#. placeholder {0}: agent.name
+#: src/components/crew/ManageAgents.tsx
+msgid "{0} (ausgeschaltet)"
+msgstr "{0} (switched off)"
+
+#. placeholder {0}: agent.name
+#: src/components/crew/AgentSheets.tsx
+msgid "{0} (deiner)"
+msgstr "{0} (yours)"
+
+#. placeholder {0}: member.username
+#: src/components/crew/ServerSheets.tsx
+msgid "{0} (du)"
+msgstr "{0} (you)"
+
+#. placeholder {0}: agent.name
+#: src/components/crew/OwnAgents.tsx
+msgid "{0} (vom Betreiber ausgeschaltet)"
+msgstr "{0} (switched off by the operator)"
+
+#. placeholder {0}: (value > 0 && value < 1 ? finer : dollars).format(value)
+#. placeholder {0}: dollars.format(perToken * 1e6)
+#: src/lib/crew/adminApi.ts
+msgid "{0} $"
+msgstr "${0}"
+
+#. placeholder {0}: sheet.place
+#: src/components/crew/CrewPage.tsx
+msgid "{0} als Betreiber löschen?"
+msgstr "Delete {0} as the operator?"
+
+#. placeholder {0}: channelTitle(channel)
+#: src/components/crew/CrewPage.tsx
+msgid "{0} anrufen"
+msgstr "Call {0}"
+
+#. placeholder {0}: ROLE_NAMES[member.role]
+#. placeholder {1}: server.name
+#: src/components/crew/ServerSheets.tsx
+msgid "{0} auf {1}"
+msgstr "{0} on {1}"
+
+#. placeholder {0}: report.target_name
+#: src/components/crew/AdminReports.tsx
+msgid "{0} aus Crew ausschließen"
+msgstr "Exclude {0} from Crew"
+
+#. placeholder {0}: view.agents.find((a) => a.id === sheet.agentId)?.name ?? t`Agent`
+#: src/components/crew/CrewPage.tsx
+msgid "{0} aus dem Kanal nehmen?"
+msgstr "Take {0} out of the channel?"
+
+#. placeholder {0}: valueOf(part, step)
+#: src/lib/crew/media.ts
+msgid "{0} Bilder"
+msgstr "{0} frames"
+
+#. placeholder {0}: channelTitle(channel)
+#. placeholder {0}: message.author_name
+#. placeholder {0}: person.name
+#: src/components/crew/ActionMenus.tsx
+#: src/components/crew/DirectSheets.tsx
+#: src/components/crew/Reports.tsx
+msgid "{0} blockieren"
+msgstr "Block {0}"
+
+#. placeholder {0}: sheet.user.name
+#: src/components/crew/CrewPage.tsx
+msgid "{0} blockieren?"
+msgstr "Block {0}?"
+
+#. placeholder {0}: cents < 1 ? small.format(cents) : oneDigit.format(cents)
+#: src/lib/crew/models.ts
+msgid "{0} ct"
+msgstr "{0} ct"
+
+#. placeholder {0}: file.name
+#. placeholder {0}: model.name
+#: src/components/crew/Composer.tsx
+#: src/components/crew/ManageModels.tsx
+msgid "{0} entfernen"
+msgstr "Remove {0}"
+
+#. placeholder {0}: sheet.user.name
+#: src/components/crew/CrewPage.tsx
+msgid "{0} entfernen?"
+msgstr "Remove {0}?"
+
+#. placeholder {0}: pricePerMillion(model.prompt_price)
+#. placeholder {1}: pricePerMillion(model.completion_price)
+#: src/components/crew/ManageModels.tsx
+msgid "{0} gelesen, {1} geschrieben je Mio. Token"
+msgstr "{0} read, {1} written per million tokens"
+
+#. placeholder {0}: nameParts(model.name).short
+#: src/components/crew/ManageModels.tsx
+msgid "{0} hinzufügen"
+msgstr "Add {0}"
+
+#. placeholder {0}: row.agent_name
+#. placeholder {1}: row.channel_name
+#: src/components/crew/Admin.tsx
+msgid "{0} in #{1}"
+msgstr "{0} in #{1}"
+
+#. placeholder {0}: setup.models.length
+#: src/components/crew/ServerAi.tsx
+msgid "{0} in deiner Liste"
+msgstr "{0} on your list"
+
+#. placeholder {0}: formatCents(answerCents(model))
+#. placeholder {0}: formatCents(answerCents(shown))
+#: src/components/crew/ModelCards.tsx
+#: src/components/crew/ServerAi.tsx
+msgid "{0} je Antwort"
+msgstr "{0} per answer"
+
+#. placeholder {0}: nameOf(by_name)
+#: src/components/crew/ServerSheets.tsx
+msgid "{0} lädt dich ein"
+msgstr "{0} is inviting you"
+
+#. placeholder {0}: channelTitle(sheet.channel)
+#. placeholder {0}: sheet.server.name
+#: src/components/crew/CrewPage.tsx
+msgid "{0} löschen?"
+msgstr "Delete {0}?"
+
+#. placeholder {0}: channelTitle(channel)
+#. placeholder {0}: subject.person.name
+#: src/components/crew/DirectSheets.tsx
+#: src/components/crew/Reports.tsx
+msgid "{0} melden"
+msgstr "Report {0}"
+
+#. placeholder {0}: line.messages
+#. placeholder {1}: formatDollars(line.cost)
+#: src/components/crew/Manage.tsx
+msgid "{0} Nachr. · {1}"
+msgstr "{0} msgs · {1}"
+
+#. placeholder {0}: view.reportNews
+#: src/components/crew/Sidebar.tsx
+msgid "{0} neu"
+msgstr "{0} new"
+
+#. placeholder {0}: fresh > 99 ? '99+' : String(fresh)
+#: src/components/crew/MessageList.tsx
+msgid "{0} neue"
+msgstr "{0} new"
+
+#. placeholder {0}: talkers.length
+#: src/lib/crew/servers.ts
+msgid "{0} reden gerade"
+msgstr "{0} are talking right now"
+
+#. placeholder {0}: nameOf(channel.name)
+#: src/components/crew/Voice.tsx
+msgid "{0} ruft an"
+msgstr "{0} is calling"
+
+#. placeholder {0}: report.reporter_name
+#: src/components/crew/AdminReports.tsx
+msgid "{0} schreibt"
+msgstr "{0} writes"
+
+#. placeholder {0}: others[0].username
+#: src/lib/crew/call.ts
+msgid "{0} teilt gerade schon den Bildschirm."
+msgstr "{0} is sharing their screen already."
+
+#. placeholder {0}: agent.max_tokens
+#: src/components/crew/ManageAgents.tsx
+msgid "{0} Token"
+msgstr "{0} tokens"
+
+#. placeholder {0}: channel.unread
+#: src/components/crew/Sidebar.tsx
+#: src/components/crew/Voice.tsx
+msgid "{0} ungelesen"
+msgstr "{0} unread"
+
+#. placeholder {0}: channelTitle(channel)
+#. placeholder {0}: server.name
+#: src/components/crew/CrewPage.tsx
+msgid "{0} verlassen?"
+msgstr "Leave {0}?"
+
+#. placeholder {0}: sheet.member.username
+#: src/components/crew/CrewPage.tsx
+msgid "{0} vom Server entfernen?"
+msgstr "Remove {0} from the server?"
+
+#. placeholder {0}: sizeLabel(part * file.size)
+#. placeholder {1}: sizeLabel(file.size)
+#: src/components/crew/Files.tsx
+msgid "{0} von {1}"
+msgstr "{0} of {1}"
+
+#. placeholder {0}: data.agents.length
+#. placeholder {1}: data.most
+#: src/components/crew/OwnAgents.tsx
+msgid "{0} von {1}. Jede Frage zählt zum Tagesbudget dessen, der sie stellt. Auf Servern mit eigenem OpenRouter-Konto entscheidet deren Besitzer, ob sie mitdürfen."
+msgstr "{0} of {1}. Every question counts towards the daily budget of whoever asks it. On servers with an OpenRouter account of their own, the owner decides whether they may come along."
+
+#. placeholder {0}: text.length - MAX_LENGTH
+#: src/components/crew/Composer.tsx
+msgid "{0} Zeichen zu viel"
+msgstr "{0} characters too many"
+
+#. placeholder {0}: sheet.member.username
+#: src/components/crew/CrewPage.tsx
+msgid "{0} zum Besitzer machen?"
+msgstr "Make {0} the owner?"
+
+#. placeholder {0}: standard.note
+#. placeholder {1}: nameParts(standard.model.name).short
+#: src/components/crew/ModelCards.tsx
+msgid "{0} Zurzeit {1}."
+msgstr "{0} Right now {1}."
+
+#. placeholder {0}: channelTitle(channel)
+#: src/components/crew/ChannelSheets.tsx
+msgid "{0}, auf allen deinen Geräten"
+msgstr "{0}, on all your devices"
+
+#. placeholder {0}: run.label
+#: src/components/crew/MessageRow.tsx
+msgid "{0}, KI-Agent"
+msgstr "{0}, AI agent"
+
+#. placeholder {0}: channelTitle(channel)
+#: src/components/crew/AgentSheets.tsx
+msgid "{0}, Zeiten in deutscher Zeit"
+msgstr "{0}, times are German time"
+
+#. placeholder {0}: model.name
+#: src/components/crew/ManageModels.tsx
+msgid "{0}: {choosers} dürfen es wählen"
+msgstr "{0}: {choosers} may choose it"
+
+#. placeholder {0}: channelTitle(channel)
+#: src/components/crew/NoteSheets.tsx
+msgid "{0}. Anleitungen, nach denen Agenten Aufgaben erledigen, die wiederkommen."
+msgstr "{0}. Instructions that agents follow for things that come up again and again."
+
+#. placeholder {0}: channelTitle(channel)
+#: src/components/crew/NoteSheets.tsx
+msgid "{0}. Das wissen die Agenten, die fest in diesem Kanal sind. Alle Mitglieder sehen es."
+msgstr "{0}. What the agents know that belong to this channel. All members can see it."
+
+#. placeholder {0}: server.name
+#: src/components/crew/ServerSheets.tsx
+msgid "{0}. Wer dabei ist, ist in allen offenen Kanälen."
+msgstr "{0}. Whoever is on it is in all open channels."
+
+#: src/components/crew/Sidebar.tsx
+msgid "{asked, plural, one {# Anfrage} other {# Anfragen}}"
+msgstr "{asked, plural, one {# request} other {# requests}}"
+
+#: src/lib/crew/servers.ts
+msgid "{count, plural, one {# Mitglied} other {# Mitglieder}}"
+msgstr "{count, plural, one {# member} other {# members}}"
+
+#: src/components/crew/MessageList.tsx
+msgid "{count, plural, one {# ungelesen} other {# ungelesen}}"
+msgstr "{count, plural, one {# unread} other {# unread}}"
+
+#: src/components/crew/MessageRow.tsx
+msgid "{count, plural, one {Bild} other {# Bilder}}"
+msgstr "{count, plural, one {Picture} other {# pictures}}"
+
+#: src/lib/crew/keep.ts
+msgid "{days, plural, one {noch # Tag} other {noch # Tage}}"
+msgstr "{days, plural, one {# day left} other {# days left}}"
+
+#: src/components/crew/ServerSheets.tsx
+msgid "{error}. Lass dir einen neuen geben."
+msgstr "{error}. Ask for a new one."
+
+#: src/components/crew/People.tsx
+msgid "{fresh, plural, one {# Vorschlag} other {# Vorschläge}}"
+msgstr "{fresh, plural, one {# suggestion} other {# suggestions}}"
+
+#: src/components/crew/Sidebar.tsx
+msgid "{hot} für dich"
+msgstr "{hot} for you"
+
+#: src/components/crew/ManageModels.tsx
+msgid "{intro} Preise und Abschalttermine aktualisieren sich von selbst, das Tempo misst Crew bei jeder Antwort mit."
+msgstr "{intro} Prices and end dates update themselves, and Crew measures the speed with every answer."
+
+#: src/components/crew/ModelCards.tsx
+msgid "{label}: {title}. Ändern"
+msgstr "{label}: {title}. Change"
+
+#: src/lib/crew/servers.ts
+msgid "{mentions, plural, one {# Erwähnung} other {# Erwähnungen}}"
+msgstr "{mentions, plural, one {# mention} other {# mentions}}"
+
+#: src/components/crew/Manage.tsx
+msgid "{messages, plural, one {für # Nachricht} other {für # Nachrichten}}"
+msgstr "{messages, plural, one {for # message} other {for # messages}}"
+
+#: src/components/crew/Voice.tsx
+msgid "{name} unterbrechen"
+msgstr "Interrupt {name}"
+
+#: src/lib/crew/reports.ts
+msgid "{name} wurde aus Crew ausgeschlossen"
+msgstr "{name} was excluded from Crew"
+
+#: src/components/crew/Reports.tsx
+msgid "{name}: Bild oder Datei"
+msgstr "{name}: picture or file"
+
+#: src/components/crew/Admin.tsx
+msgid "{own_keys_servers, plural, one {Gerade tut es einer.} other {Gerade tun es #.}}"
+msgstr "{own_keys_servers, plural, one {Right now one does.} other {Right now # do.}}"
+
+#: src/components/crew/AgentSheets.tsx
+msgid "{READS_NOTE} Sucht er im Internet, gehen die Suchbegriffe an einen Suchdienst."
+msgstr "{READS_NOTE} If it searches the internet, the search terms go to a search service."
+
+#: src/components/crew/Reports.tsx
+msgid "{secret}. Löscht er etwas, kann sich die Person das aber denken."
+msgstr "{secret}. But if they delete something, the person may guess it."
+
+#: src/components/crew/Pictures.tsx
+msgid "{title} groß zeigen"
+msgstr "Show {title} large"
+
+#: src/components/crew/Pictures.tsx
+msgid "{title} im Vollbild"
+msgstr "{title} in full screen"
+
+#: src/components/crew/ServerSheets.tsx
+msgid "{username} hat die Einladung schon."
+msgstr "{username} already has the invitation."
+
+#: src/components/crew/ServerSheets.tsx
+msgid "{username} ist schon dabei."
+msgstr "{username} is a member already."
+
+#: src/lib/crew/servers.ts
+msgid "{who} reden gerade"
+msgstr "{who} are talking right now"
+
+#: src/lib/crew/servers.ts
+msgid "{who} redet gerade"
+msgstr "{who} is talking right now"
+
+#. placeholder {0}: nameParts(usual.name).short
+#: src/components/crew/ServerAi.tsx
+msgid "<0>1 $</0> reicht für rund {count} Antworten mit {0}."
+msgstr "<0>$1</0> is enough for about {count} answers with {0}."
+
+#: src/lib/crew/keep.ts
+msgid "1 Jahr"
+msgstr "1 year"
+
+#: src/components/crew/Manage.tsx
+#: src/lib/crew/keep.ts
+msgid "30 Tage"
+msgstr "30 days"
+
+#: src/components/crew/Manage.tsx
+msgid "7 Tage"
+msgstr "7 days"
+
+#: src/lib/crew/keep.ts
+msgid "90 Tage"
+msgstr "90 days"
+
+#: src/components/crew/ChannelSheets.tsx
+#: src/components/crew/MessageRow.tsx
+#: src/components/crew/NoteSheets.tsx
+#: src/components/crew/Reports.tsx
+#: src/components/crew/Storage.tsx
+msgid "Abbrechen"
+msgstr "Cancel"
+
+#: src/components/crew/Files.tsx
+msgid "abgelaufen"
+msgstr "expired"
+
+#: src/components/crew/Requests.tsx
+#: src/components/crew/ServerSheets.tsx
+msgid "Ablehnen"
+msgstr "Decline"
+
+#: src/components/crew/ServerSheets.tsx
+msgid "Abschalten"
+msgstr "Switch off"
+
+#: src/components/crew/AgentSheets.tsx
+#: src/components/crew/Composer.tsx
+#: src/components/crew/CrewPage.tsx
+#: src/components/crew/MessageRow.tsx
+msgid "Agent"
+msgstr "Agent"
+
+#: src/components/crew/ManageAgents.tsx
+#: src/components/crew/OwnAgents.tsx
+msgid "Agent anlegen"
+msgstr "Create an agent"
+
+#: src/components/crew/AgentSheets.tsx
+#: src/components/crew/People.tsx
+msgid "Agent einfügen"
+msgstr "Add an agent"
+
+#: src/components/crew/Admin.tsx
+#: src/components/crew/AiConsent.tsx
+#: src/components/crew/People.tsx
+#: src/components/crew/ServerAi.tsx
+msgid "Agenten"
+msgstr "Agents"
+
+#: src/components/crew/KeyConsent.tsx
+msgid "Agenten antworten hier noch nicht"
+msgstr "Agents do not answer here yet"
+
+#: src/components/crew/KeyConsent.tsx
+msgid "Agenten dürfen hier antworten"
+msgstr "Agents may answer here"
+
+#: src/components/crew/NoteSheets.tsx
+msgid "Agenten dürfen sich hier etwas merken"
+msgstr "Agents may remember things here"
+
+#: src/components/crew/AiConsent.tsx
+msgid "Agenten lesen deine Nachrichten"
+msgstr "Agents read your messages"
+
+#: src/components/crew/AiConsent.tsx
+msgid "Agenten lesen deine Nachrichten nicht"
+msgstr "Agents do not read your messages"
+
+#: src/components/crew/AiConsent.tsx
+msgid "Agenten lesen dich hier nicht mit"
+msgstr "Agents do not read you here"
+
+#: src/components/crew/ServerAi.tsx
+msgid "Agenten, die Mitglieder sich selbst angelegt haben"
+msgstr "Agents that members have created themselves"
+
+#: src/components/crew/Menu.tsx
+msgid "Aktionen"
+msgstr "Actions"
+
+#: src/components/crew/Admin.tsx
+msgid "Alle Agenten anhalten"
+msgstr "Stop all agents"
+
+#: src/components/crew/ServerAi.tsx
+msgid "Alle Agenten hier anhalten"
+msgstr "Stop all agents here"
+
+#: src/components/crew/AgentSheets.tsx
+msgid "Alle Agenten sind schon hier."
+msgstr "All agents are here already."
+
+#: src/components/crew/parts.tsx
+msgid "Alle auf dem Server lesen und schreiben mit."
+msgstr "Everyone on the server reads and writes along."
+
+#: src/components/crew/Pictures.tsx
+msgid "Alle gleich groß zeigen"
+msgstr "Show everyone at the same size"
+
+#: src/components/crew/ServerAi.tsx
+msgid "Alle hier fragen auf deine Kosten"
+msgstr "Everyone here asks at your expense"
+
+#: src/components/crew/CrewPage.tsx
+msgid "Alle Kanäle, Nachrichten und Bilder verschwinden für alle Mitglieder, auch die aus privaten Kanälen. Das lässt sich nicht zurücknehmen."
+msgstr "All channels, messages and pictures disappear for all members, also those from private channels. This cannot be undone."
+
+#: src/components/crew/CrewPage.tsx
+msgid "Alle Kanäle, Nachrichten und Dateien verschwinden für alle Mitglieder, auch was niemand gemeldet hat. Das lässt sich nicht zurücknehmen."
+msgstr "All channels, messages and files disappear for all members, also what nobody has reported. This cannot be undone."
+
+#: src/components/crew/CrewPage.tsx
+msgid "Alle Nachrichten und Bilder verschwinden für alle Mitglieder. Das lässt sich nicht zurücknehmen."
+msgstr "All messages and pictures disappear for all members. This cannot be undone."
+
+#: src/components/crew/CrewPage.tsx
+msgid "Alle Nachrichten und Dateien verschwinden für alle Mitglieder, auch was niemand gemeldet hat. Das lässt sich nicht zurücknehmen."
+msgstr "All messages and files disappear for all members, also what nobody has reported. This cannot be undone."
+
+#: src/components/crew/ServerAi.tsx
+msgid "Alle sehen, dass es dein Konto ist"
+msgstr "Everyone can see that it is your account"
+
+#: src/components/crew/Filter.tsx
+msgid "Alle verdecken"
+msgstr "Cover all"
+
+#: src/components/crew/ServerSheets.tsx
+msgid "Alle vom Server sind schon in diesem Kanal."
+msgstr "Everyone on the server is in this channel already."
+
+#: src/components/crew/Admin.tsx
+#: src/components/crew/ServerAi.tsx
+msgid "Alle zusammen"
+msgstr "All together"
+
+#: src/components/crew/ActionMenus.tsx
+msgid "Alles als gelesen markieren"
+msgstr "Mark everything as read"
+
+#: src/components/crew/ChannelSheets.tsx
+msgid "Alles, was hier geteilt wurde"
+msgstr "Everything that was shared here"
+
+#: src/components/crew/ActionMenus.tsx
+msgid "Als Betreiber löschen"
+msgstr "Delete as the operator"
+
+#: src/components/crew/CrewPage.tsx
+msgid "Als Betreiber löschen?"
+msgstr "Delete as the operator?"
+
+#: src/components/crew/ActionMenus.tsx
+msgid "Als gelesen markieren"
+msgstr "Mark as read"
+
+#: src/components/crew/AdminStorage.tsx
+msgid "Alte Versionen bleiben nach dem Löschen liegen. Der Schlüssel braucht Lese- und Schreibrechte."
+msgstr "Old versions stay behind after deleting. The key needs read and write rights."
+
+#. placeholder {0}: day.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })
+#: src/lib/crew/personas.ts
+msgid "Am {0} um {time} Uhr"
+msgstr "On {0} at {time}"
+
+#: src/lib/crew/personas.ts
+msgid "Am Wochenende um {time} Uhr"
+msgstr "At the weekend at {time}"
+
+#: src/components/crew/DirectSheets.tsx
+msgid "An wen?"
+msgstr "To whom?"
+
+#: src/components/crew/ManageModels.tsx
+msgid "Anbieter oder Name"
+msgstr "Provider or name"
+
+#: src/components/crew/Pictures.tsx
+msgid "Andere Kamera nehmen"
+msgstr "Use another camera"
+
+#: src/components/crew/AgentFields.tsx
+msgid "Andere sehen den Text nicht, im Gespräch kann ein Agent ihn aber verraten. Schreib nichts Geheimes hinein."
+msgstr "Others do not see the text, but an agent can give it away in a conversation. Do not write anything secret in it."
+
+#: src/components/crew/ManageModels.tsx
+msgid "Anderes Modell suchen"
+msgstr "Look for another model"
+
+#: src/components/crew/MessageRow.tsx
+#: src/components/crew/NoteSheets.tsx
+#: src/components/crew/Storage.tsx
+msgid "Ändern"
+msgstr "Change"
+
+#. placeholder {0}: entry.text
+#: src/components/crew/NoteSheets.tsx
+msgid "Ändern: {0}"
+msgstr "Change: {0}"
+
+#: src/components/crew/Composer.tsx
+msgid "Änderung speichern"
+msgstr "Save the change"
+
+#. placeholder {0}: request.to_name
+#: src/components/crew/Requests.tsx
+msgid "Anfrage an {0} zurücknehmen"
+msgstr "Take back the request to {0}"
+
+#: src/components/crew/DirectSheets.tsx
+msgid "Anfrage an {stranger}"
+msgstr "Request to {stranger}"
+
+#: src/components/crew/DirectSheets.tsx
+msgid "Anfrage ist unterwegs"
+msgstr "The request is on its way"
+
+#: src/components/crew/Reports.tsx
+msgid "Anfrage melden"
+msgstr "Report the request"
+
+#: src/components/crew/DirectSheets.tsx
+msgid "Anfrage schicken"
+msgstr "Send the request"
+
+#: src/components/crew/Requests.tsx
+msgid "Anfrage von {from_name}"
+msgstr "Request from {from_name}"
+
+#: src/lib/crew/reports.ts
+msgid "Anfrage von {name}"
+msgstr "Request from {name}"
+
+#: src/components/crew/Composer.tsx
+msgid "Angehängtes Bild"
+msgstr "Attached picture"
+
+#. placeholder {0}: agent.owner_name
+#: src/components/crew/AgentSheets.tsx
+msgid "Angelegt von {0}."
+msgstr "Created by {0}."
+
+#: src/components/crew/AgentFields.tsx
+msgid "Anhören"
+msgstr "Listen"
+
+#: src/components/crew/ChannelSheets.tsx
+#: src/components/crew/ServerSheets.tsx
+msgid "Anlegen"
+msgstr "Create"
+
+#: src/components/crew/NoteSheets.tsx
+msgid "Anleitung, Schritt für Schritt"
+msgstr "Instructions, step by step"
+
+#: src/components/crew/Requests.tsx
+#: src/components/crew/Voice.tsx
+msgid "Annehmen"
+msgstr "Accept"
+
+#: src/components/crew/Voice.tsx
+msgid "Anruf"
+msgstr "Call"
+
+#: src/components/crew/CrewPage.tsx
+msgid "Anrufen"
+msgstr "Call"
+
+#: src/components/crew/AiConsent.tsx
+#: src/components/crew/Files.tsx
+msgid "Ansehen"
+msgstr "View"
+
+#: src/components/crew/ChannelSheets.tsx
+msgid "Ansehen und einstellen, wie lange sie bleiben"
+msgstr "View them and set how long they stay"
+
+#: src/components/crew/Filter.tsx
+msgid "Anstößige Texte"
+msgstr "Offensive texts"
+
+#: src/components/crew/ServerSheets.tsx
+msgid "Anstößige Texte sind nicht zugelassen"
+msgstr "Offensive texts are not allowed"
+
+#: src/components/crew/Filter.tsx
+msgid "Anstößige Texte verdecken"
+msgstr "Cover offensive texts"
+
+#: src/components/crew/ServerSheets.tsx
+msgid "Anstößige Texte werden verdeckt"
+msgstr "Offensive texts are covered"
+
+#: src/components/crew/Voice.tsx
+msgid "antippen und reden"
+msgstr "tap and talk"
+
+#: src/components/crew/Composer.tsx
+msgid "Antwort abbrechen"
+msgstr "Cancel the reply"
+
+#. placeholder {0}: report.reporter_name
+#: src/components/crew/AdminReports.tsx
+msgid "Antwort an {0} (freiwillig)"
+msgstr "Answer to {0} (optional)"
+
+#. placeholder {0}: nameOf(reply!.author_name)
+#. placeholder {1}: veil(reply!) ?? (reply!.body || (reply!.has_files && !reply!.has_images ? t`Datei` : t`Bild`))
+#: src/components/crew/Composer.tsx
+msgid "Antwort an {0}: {1}"
+msgstr "Reply to {0}: {1}"
+
+#: src/components/crew/ActionMenus.tsx
+#: src/components/crew/MessageRow.tsx
+msgid "Antworten"
+msgstr "Reply"
+
+#: src/components/crew/PushOffer.tsx
+msgid "Antworten nicht verpassen"
+msgstr "Don’t miss any replies"
+
+#: src/components/crew/Admin.tsx
+msgid "antwortet auf @"
+msgstr "answers to @"
+
+#: src/components/crew/AgentSheets.tsx
+msgid "Antwortet auf @"
+msgstr "Answers to @"
+
+#. placeholder {0}: agent.name
+#: src/components/crew/People.tsx
+msgid "antwortet auf @{0}"
+msgstr "answers to @{0}"
+
+#: src/components/crew/AgentSheets.tsx
+msgid "Antwortet, wenn du @ und seinen Namen schreibst."
+msgstr "Answers when you write @ and its name."
+
+#: src/components/crew/Filter.tsx
+msgid "Anzeigen"
+msgstr "Show"
+
+#: src/components/crew/ConnectAi.tsx
+msgid "API-Schlüssel von OpenRouter"
+msgstr "API key from OpenRouter"
+
+#: src/components/crew/ChannelSheets.tsx
+msgid "Auch den bisherigen Verlauf freigeben"
+msgstr "Open the history so far as well"
+
+#: src/components/crew/ChannelSheets.tsx
+msgid "Auch keine Anrufe. Die Unterhaltung bleibt in der Liste still."
+msgstr "No calls either. The conversation stays silent in the list."
+
+#: src/components/crew/AdminWords.tsx
+msgid "Auch verdecken"
+msgstr "Cover these too"
+
+#. placeholder {0}: server.server_name
+#: src/components/crew/ActionMenus.tsx
+msgid "Auf {0}"
+msgstr "On {0}"
+
+#. placeholder {0}: channel.server_name
+#. placeholder {1}: nameOf(channel.owner_name)
+#: src/components/crew/ChannelSheets.tsx
+msgid "Auf {0}, angelegt von {1}"
+msgstr "On {0}, created by {1}"
+
+#: src/lib/crew/serverAi.ts
+msgid "Auf deinem OpenRouter-Konto wurde noch kein Guthaben geladen. Ohne Guthaben antwortet hier kein Agent."
+msgstr "No credit has been added to your OpenRouter account yet. Without credit no agent answers here."
+
+#: src/components/crew/Admin.tsx
+msgid "Auf dem Server fehlt OPENROUTER_API_KEY. Bis dahin antwortet kein Agent."
+msgstr "OPENROUTER_API_KEY is missing on the server. Until then no agent answers."
+
+#: src/components/crew/AdminStorage.tsx
+msgid "Auf dem Server ist kein Speicher eingerichtet, Bilder und Dateien gehen deshalb nicht."
+msgstr "No storage is set up on the server, so pictures and files are not possible."
+
+#: src/components/crew/ServerAi.tsx
+msgid "auf diesem Server"
+msgstr "on this server"
+
+#: src/components/crew/ServerAi.tsx
+msgid "Auf diesem Server gibt es noch keine Modelle. Füg unter „Modelle“ eins hinzu."
+msgstr "There are no models on this server yet. Add one under “Models”."
+
+#: src/components/crew/Connection.tsx
+msgid "Auf diesem Server ist Cloudflare nicht eingerichtet. Ohne geht kein Gespräch."
+msgstr "Cloudflare is not set up on this server. Without it there are no calls."
+
+#: src/components/crew/KeyConsent.tsx
+msgid "Auf diesem Server laufen sie über das OpenRouter-Konto von {owner}. {owner} könnte dort nachlesen, was Agenten in diesem privaten Kanal gefragt werden und was sie dafür lesen: die letzten Nachrichten und das Gedächtnis."
+msgstr "On this server they run on the OpenRouter account of {owner}. There {owner} could look up what agents are asked in this private channel and what they read for it: the latest messages and the memory."
+
+#: src/components/crew/KeyConsent.tsx
+msgid "Auf diesem Server laufen sie über dein OpenRouter-Konto. Du könntest dort nachlesen, was Agenten in diesem privaten Kanal gefragt werden und was sie dafür lesen: die letzten Nachrichten und das Gedächtnis."
+msgstr "On this server they run on your OpenRouter account. There you could look up what agents are asked in this private channel and what they read for it: the latest messages and the memory."
+
+#: src/components/crew/AgentFields.tsx
+msgid "Aufgabe"
+msgstr "Role"
+
+#: src/components/crew/Requests.tsx
+msgid "Aufheben"
+msgstr "Unblock"
+
+#: src/components/crew/AgentSheets.tsx
+msgid "Auftrag aktiv"
+msgstr "Task active"
+
+#: src/components/crew/AgentSheets.tsx
+msgid "Auftrag ändern"
+msgstr "Change the task"
+
+#: src/components/crew/AgentSheets.tsx
+#: src/components/crew/People.tsx
+msgid "Aufträge"
+msgstr "Tasks"
+
+#: src/components/crew/ActionMenus.tsx
+#: src/components/crew/AgentSheets.tsx
+msgid "Aus dem Kanal nehmen"
+msgstr "Take out of the channel"
+
+#: src/components/crew/NoteSheets.tsx
+msgid "Aus der privaten Zeit des Kanals. Agenten nutzen ihn erst wieder, wenn du ihn speicherst."
+msgstr "From the private time of the channel. Agents only use it again once you save it."
+
+#: src/components/crew/NoteSheets.tsx
+msgid "Aus der privaten Zeit, Agenten nutzen es nicht mehr"
+msgstr "From the private time, agents no longer use it"
+
+#: src/components/crew/MessageList.tsx
+#: src/components/crew/MessageRow.tsx
+msgid "Ausblenden"
+msgstr "Hide"
+
+#: src/components/crew/ManageAgents.tsx
+msgid "Ausgeschaltet antwortet er nirgends, bleibt aber in seinen Kanälen."
+msgstr "Switched off it answers nowhere, but it stays in its channels."
+
+#: src/components/crew/ServerAi.tsx
+msgid "Ausgeschaltet dürfen Anbieter Nachrichten eine Weile aufheben. Zum Training nie."
+msgstr "Switched off, providers may keep messages for a while. Never for training."
+
+#: src/components/crew/Admin.tsx
+msgid "Ausgeschaltet gibt es mehr Modelle, ihre Anbieter dürfen Nachrichten dann eine Weile aufheben. Zum Training nie."
+msgstr "Switched off there are more models, but their providers may then keep messages for a while. Never for training."
+
+#: src/components/crew/NoteSheets.tsx
+msgid "Ausgeschaltet merken sie sich nichts Neues und lesen auch nicht nach. Was hier steht, bleibt stehen."
+msgstr "Switched off, they remember nothing new and do not look things up either. What is here stays."
+
+#: src/components/crew/Admin.tsx
+msgid "Ausgeschaltet sucht keiner von ihnen, auch wenn sein Besitzer es will."
+msgstr "Switched off none of them searches, even if its owner wants it to."
+
+#: src/lib/crew/serverAi.ts
+msgid "Ausgewogen"
+msgstr "Balanced"
+
+#: src/components/crew/ServerAi.tsx
+msgid "Aussuchen, wie stark die Agenten sein sollen. Fertig, zum Start bekommst du Kopien der Agenten von hier."
+msgstr "Choose how strong the agents should be. That’s it, to start with you get copies of the agents from here."
+
+#: src/components/crew/ServerAi.tsx
+msgid "Automatisch"
+msgstr "Automatic"
+
+#: src/components/crew/ActionMenus.tsx
+#: src/components/crew/MessageRow.tsx
+msgid "Bearbeiten"
+msgstr "Edit"
+
+#: src/components/crew/Composer.tsx
+msgid "Bearbeiten abbrechen"
+msgstr "Cancel editing"
+
+#: src/components/crew/AdminStorage.tsx
+msgid "Bei Backblaze einen neuen Bucket anlegen, Einstellung „Private“."
+msgstr "Create a new bucket at Backblaze, set to “Private”."
+
+#: src/components/crew/ServerAi.tsx
+msgid "Bei OpenRouter ansehen"
+msgstr "View at OpenRouter"
+
+#: src/lib/crew/serverAi.ts
+msgid "Bei OpenRouter hat er keine Obergrenze, es gelten nur deine Grenzen hier."
+msgstr "It has no upper limit at OpenRouter, only your limits here apply."
+
+#: src/components/crew/AdminStorage.tsx
+msgid "Beides auf dem Server eintragen: CREW_S3_BUCKET, CREW_S3_ACCESS_KEY_ID und CREW_S3_SECRET_ACCESS_KEY."
+msgstr "Enter both on the server: CREW_S3_BUCKET, CREW_S3_ACCESS_KEY_ID and CREW_S3_SECRET_ACCESS_KEY."
+
+#: src/components/crew/ServerSheets.tsx
+msgid "Beitreten"
+msgstr "Join"
+
+#: src/components/crew/Storage.tsx
+msgid "belegt"
+msgstr "used"
+
+#: src/components/crew/Storage.tsx
+msgid "Belegter Speicher"
+msgstr "Storage used"
+
+#: src/lib/crew/reports.ts
+msgid "Beleidigung oder Belästigung"
+msgstr "Insults or harassment"
+
+#: src/components/crew/ActionMenus.tsx
+#: src/components/crew/ChannelSheets.tsx
+#: src/components/crew/CrewPage.tsx
+#: src/components/crew/ServerSheets.tsx
+msgid "Benachrichtigungen"
+msgstr "Notifications"
+
+#: src/components/crew/DirectSheets.tsx
+msgid "Benutzername"
+msgstr "Username"
+
+#: src/lib/crew/servers.ts
+msgid "Besitzer"
+msgstr "Owner"
+
+#: src/components/crew/ConnectAi.tsx
+msgid "Bestätige auf der Seite von OpenRouter. Sie zeigt dir danach einen Code, den fügst du hier ein. Er gilt zehn Minuten."
+msgstr "Confirm on the page of OpenRouter. It then shows you a code, which you paste here. It is valid for ten minutes."
+
+#: src/components/crew/Composer.tsx
+#: src/components/crew/MessageRow.tsx
+#: src/components/crew/OtherSheets.tsx
+#: src/components/crew/Storage.tsx
+msgid "Bild"
+msgstr "Picture"
+
+#. placeholder {0}: i + 1
+#: src/components/crew/AdminReports.tsx
+msgid "Bild {0} ansehen"
+msgstr "View picture {0}"
+
+#: src/components/crew/AdminReports.tsx
+msgid "Bild ansehen"
+msgstr "View the picture"
+
+#: src/components/crew/Composer.tsx
+#: src/components/crew/PersonaFields.tsx
+msgid "Bild entfernen"
+msgstr "Remove the picture"
+
+#: src/components/crew/Storage.tsx
+msgid "Bild für alle löschen? Das lässt sich nicht zurücknehmen."
+msgstr "Delete the picture for everyone? This cannot be undone."
+
+#: src/components/crew/Picture.tsx
+msgid "Bild groß ansehen"
+msgstr "View the picture large"
+
+#: src/components/crew/Picture.tsx
+#: src/components/crew/Storage.tsx
+msgid "Bild nicht geladen"
+msgstr "Picture not loaded"
+
+#. placeholder {0}: nameOf(file.uploader_name)
+#. placeholder {1}: momentLabel(file.created_at)
+#: src/components/crew/Storage.tsx
+msgid "Bild von {0}, {1}"
+msgstr "Picture from {0}, {1}"
+
+#: src/components/crew/PersonaFields.tsx
+msgid "Bild wählen"
+msgstr "Choose a picture"
+
+#: src/components/crew/Composer.tsx
+msgid "Bild wird vorbereitet"
+msgstr "Preparing the picture"
+
+#: src/components/crew/AdminReports.tsx
+msgid "Bild, nicht mehr da"
+msgstr "Picture, no longer there"
+
+#: src/components/crew/Storage.tsx
+msgid "Bilder"
+msgstr "Pictures"
+
+#: src/components/crew/Filter.tsx
+#: src/components/crew/MessageRow.tsx
+msgid "Bilder hier immer zeigen"
+msgstr "Always show pictures here"
+
+#: src/components/crew/Media.tsx
+msgid "Bilder je Sekunde beim Teilen"
+msgstr "Frames per second when sharing"
+
+#: src/components/crew/Filter.tsx
+msgid "Bilder sind immer gleich zu sehen."
+msgstr "Pictures are always visible right away."
+
+#: src/components/crew/ChannelSheets.tsx
+#: src/components/crew/People.tsx
+#: src/components/crew/Storage.tsx
+msgid "Bilder und Dateien"
+msgstr "Pictures and files"
+
+#: src/components/crew/Composer.tsx
+msgid "Bilder und Dateien anhängen"
+msgstr "Attach pictures and files"
+
+#: src/lib/crew/keep.ts
+msgid "Bilder und Dateien bleiben, bis sie jemand löscht."
+msgstr "Pictures and files stay until somebody deletes them."
+
+#: src/lib/crew/keep.ts
+msgid "Bilder und Dateien werden nach {days} Tagen gelöscht."
+msgstr "Pictures and files are deleted after {days} days."
+
+#: src/lib/crew/keep.ts
+msgid "Bilder und Dateien werden nach einem Jahr gelöscht."
+msgstr "Pictures and files are deleted after a year."
+
+#: src/components/crew/Filter.tsx
+msgid "Bilder von anderen"
+msgstr "Pictures from others"
+
+#: src/components/crew/Filter.tsx
+msgid "Bilder wieder verdecken"
+msgstr "Cover pictures again"
+
+#: src/components/crew/Media.tsx
+msgid "Bildschirm"
+msgstr "Screen"
+
+#. placeholder {0}: stepLabel('screen', media.screen)
+#: src/lib/crew/media.ts
+msgid "Bildschirm {0}"
+msgstr "Screen {0}"
+
+#. placeholder {0}: stepLabel('screen', media.screen)
+#. placeholder {1}: valueOf('frames', media.frames)
+#: src/lib/crew/media.ts
+msgid "Bildschirm {0} mit {1} Bildern"
+msgstr "Screen {0} with {1} frames"
+
+#. placeholder {0}: valueOf('frames', media.frames)
+#: src/lib/crew/media.ts
+msgid "Bildschirm mit {0} Bildern"
+msgstr "Screen with {0} frames"
+
+#: src/components/crew/Voice.tsx
+msgid "Bildschirm teilen"
+msgstr "Share your screen"
+
+#: src/components/crew/Pictures.tsx
+msgid "Bildschirm von {name}"
+msgstr "Screen of {name}"
+
+#: src/components/crew/DirectSheets.tsx
+msgid "Bis die andere Seite annimmt, geht nur diese eine Nachricht."
+msgstr "Until the other side accepts, this one message is all you can send."
+
+#: src/components/crew/NoteSheets.tsx
+msgid "Bis jemand zustimmt, der den Kanal verwaltet, nutzt ihn kein Agent. Gibt es schon einen Skill mit diesem Namen, ersetzt der Vorschlag ihn."
+msgstr "No agent uses it until somebody who manages the channel agrees. If there is a skill with this name already, the suggestion replaces it."
+
+#: src/components/crew/ModelCards.tsx
+msgid "Bitte wählen"
+msgstr "Please choose"
+
+#: src/components/crew/ActionMenus.tsx
+#: src/components/crew/CrewPage.tsx
+#: src/components/crew/Requests.tsx
+#: src/components/crew/ServerSheets.tsx
+msgid "Blockieren"
+msgstr "Block"
+
+#: src/components/crew/Requests.tsx
+#: src/components/crew/Sidebar.tsx
+msgid "Blockierte Personen"
+msgstr "Blocked people"
+
+#: src/components/crew/CrewPage.tsx
+msgid "Blockierung aufheben"
+msgstr "Unblock"
+
+#: src/components/crew/ActionMenus.tsx
+#: src/components/crew/ServerSheets.tsx
+msgid "Blockierung aufheben …"
+msgstr "Unblock …"
+
+#: src/components/crew/ServerAi.tsx
+msgid "Bricht ab, was gerade geschrieben wird, und lässt nichts Neues zu. Gilt nur für diesen Server."
+msgstr "Breaks off what is being written and lets nothing new begin. Only for this server."
+
+#: src/components/crew/Admin.tsx
+msgid "Bricht ab, was gerade geschrieben wird, und lässt nichts Neues zu. Wirkt sofort."
+msgstr "Breaks off what is being written and lets nothing new begin. Takes effect at once."
+
+#: src/components/crew/PersonaFields.tsx
+msgid "Charakter und Ton"
+msgstr "Character and tone"
+
+#: src/components/crew/Voice.tsx
+msgid "Chat ausblenden"
+msgstr "Hide the chat"
+
+#: src/components/crew/Voice.tsx
+msgid "Chat einblenden"
+msgstr "Show the chat"
+
+#: src/components/crew/Connection.tsx
+msgid "Cloudflare ist aus diesem Netz nicht zu erreichen. Hier geht deshalb kein Gespräch."
+msgstr "Cloudflare cannot be reached from this network. So there are no calls here."
+
+#: src/components/crew/ConnectAi.tsx
+msgid "Code von OpenRouter"
+msgstr "Code from OpenRouter"
+
+#: src/components/crew/AdminStorage.tsx
+msgid "Crew hat einen eigenen Speicher, alle Dateien liegen dort."
+msgstr "Crew has storage of its own, and all files are there."
+
+#: src/components/crew/AdminStorage.tsx
+msgid "Crew hat noch keinen eigenen Speicher. Bilder und Dateien liegen im älteren, öffentlich lesbaren Speicher: Dort kann sie jeder laden, der die genaue Adresse kennt. Die Adresse verlässt den Server nie."
+msgstr "Crew has no storage of its own yet. Pictures and files are in the older storage that is publicly readable: anyone who knows the exact address can load them there. The address never leaves the server."
+
+#: src/components/crew/PushOffer.tsx
+msgid "Crew meldet sich, auch wenn sie zu ist."
+msgstr "Crew gets in touch even when it is closed."
+
+#: src/components/crew/CrewPage.tsx
+msgid "Crew wird geladen…"
+msgstr "Loading Crew…"
+
+#: src/components/crew/Admin.tsx
+msgid "Dafür fehlt auf dem Server CREW_KEY_SECRET. Bis dahin geht es nicht."
+msgstr "CREW_KEY_SECRET is missing on the server for that. Until then it does not work."
+
+#: src/components/crew/AgentSheets.tsx
+msgid "Damit ein Agent antworten kann, gehen die letzten Nachrichten des Kanals an OpenRouter und den Anbieter des Modells."
+msgstr "So that an agent can answer, the latest messages of the channel go to OpenRouter and the provider of the model."
+
+#: src/components/crew/Storage.tsx
+msgid "Danach werden sie für alle endgültig gelöscht. Der Text der Nachrichten bleibt."
+msgstr "After that they are deleted for everyone, for good. The text of the messages stays."
+
+#: src/lib/crew/types.ts
+msgid "Danke"
+msgstr "Thanks"
+
+#: src/components/crew/Reports.tsx
+msgid "Danke für deine Meldung"
+msgstr "Thank you for your report"
+
+#: src/components/crew/Admin.tsx
+msgid "Dann antwortet er so lange nicht."
+msgstr "Then it does not answer for that long."
+
+#: src/components/crew/Filter.tsx
+msgid "Dann gilt hier wieder dein Filter"
+msgstr "Then your filter applies here again"
+
+#: src/components/crew/Reports.tsx
+msgid "Dann hörst du bis dahin nichts mehr"
+msgstr "Then you hear nothing until then"
+
+#: src/components/crew/Composer.tsx
+msgid "Das Anhalten hat nicht geklappt."
+msgstr "Stopping did not work."
+
+#: src/components/crew/Admin.tsx
+msgid "Das erste wählbare"
+msgstr "The first one that can be chosen"
+
+#. placeholder {0}: others.name
+#: src/components/crew/Voice.tsx
+msgid "Das Gespräch in {0} endet dann für dich."
+msgstr "The call in {0} then ends for you."
+
+#: src/lib/crew/call.ts
+msgid "Das Gespräch ist für dich zu Ende."
+msgstr "The call is over for you."
+
+#: src/lib/crew/images.ts
+msgid "Das GIF ist zu groß (höchstens 8 MB)"
+msgstr "The GIF is too large (at most 8 MB)"
+
+#: src/components/crew/PushOffer.tsx
+msgid "Das hat nicht geklappt."
+msgstr "That didn’t work."
+
+#: src/components/crew/Storage.tsx
+msgid "Das könnt ihr beide ändern."
+msgstr "Either of you can change that."
+
+#: src/components/crew/Composer.tsx
+msgid "Das ließ sich nicht speichern."
+msgstr "That could not be saved."
+
+#: src/lib/crew/serverAi.ts
+msgid "Das Limit des Schlüssels ist aufgebraucht. Erhöhe es bei OpenRouter, sonst antwortet hier kein Agent."
+msgstr "The key’s limit is used up. Raise it at OpenRouter, otherwise no agent answers here."
+
+#: src/lib/crew/call.ts
+msgid "Das Mikrofon ist gerade von einer anderen App belegt."
+msgstr "Another app is using the microphone right now."
+
+#: src/lib/crew/call.ts
+msgid "Das Mikrofon ließ sich nicht starten."
+msgstr "The microphone could not be started."
+
+#: src/components/crew/ServerAi.tsx
+msgid "Das nächstbeste aus deinen Modellen."
+msgstr "The next best of your models."
+
+#: src/components/crew/OwnAgents.tsx
+msgid "Das übliche"
+msgstr "The usual one"
+
+#: src/components/crew/ManageAgents.tsx
+msgid "Das übliche für eigene Agenten"
+msgstr "The usual one for people’s own agents"
+
+#: src/components/crew/ConnectAi.tsx
+msgid "Das Verbinden hat nicht geklappt."
+msgstr "Connecting did not work."
+
+#: src/components/crew/ServerAi.tsx
+msgid "Das zahlst du über dein OpenRouter-Konto. Private Kanäle ohne dich und Agenten anderer stehen ohne Namen da."
+msgstr "You pay for this through your OpenRouter account. Private channels without you and other people’s agents have no names here."
+
+#: src/components/crew/ManageAgents.tsx
+#: src/components/crew/OwnAgents.tsx
+msgid "Dasselbe"
+msgstr "The same"
+
+#: src/components/crew/Composer.tsx
+#: src/components/crew/MessageRow.tsx
+msgid "Datei"
+msgstr "File"
+
+#. placeholder {0}: file.name
+#. placeholder {1}: sizeLabel(file.size)
+#: src/components/crew/Files.tsx
+msgid "Datei {0}, {1}"
+msgstr "File {0}, {1}"
+
+#: src/components/crew/Storage.tsx
+msgid "Datei für alle löschen? Das lässt sich nicht zurücknehmen."
+msgstr "Delete the file for everyone? This cannot be undone."
+
+#: src/components/crew/Files.tsx
+msgid "Datei wird geladen"
+msgstr "Loading the file"
+
+#: src/components/crew/Storage.tsx
+msgid "Dateien"
+msgstr "Files"
+
+#: src/components/crew/AdminStorage.tsx
+msgid "Dateien liegen unverschlüsselt auf den Platten"
+msgstr "Files are not encrypted on the disks"
+
+#: src/components/crew/AdminStorage.tsx
+msgid "Dateien liegen verschlüsselt auf den Platten"
+msgstr "Files are encrypted on the disks"
+
+#: src/lib/crew/types.ts
+msgid "Daumen hoch"
+msgstr "Thumbs up"
+
+#: src/components/crew/AdminStorage.tsx
+msgid "Dazu einen Schlüssel anlegen, nur für diesen Bucket, mit „Read and Write“."
+msgstr "Create a key for it, only for this bucket, with “Read and Write”."
+
+#: src/components/crew/AdminReports.tsx
+msgid "Dazu schreibt"
+msgstr "Their comment"
+
+#: src/components/crew/People.tsx
+#: src/components/crew/ServerSheets.tsx
+msgid "Dazuholen"
+msgstr "Bring people in"
+
+#: src/lib/crew/talk.ts
+msgid "Dein Browser gibt den Ton nicht zum Aufnehmen heraus."
+msgstr "Your browser does not hand over the sound for recording."
+
+#: src/components/crew/ServerAi.tsx
+msgid "Dein eigenes OpenRouter-Konto"
+msgstr "Your own OpenRouter account"
+
+#: src/components/crew/Filter.tsx
+msgid "Dein Filter verdeckt sie, bis du sie antippst"
+msgstr "Your filter covers them until you tap them"
+
+#. placeholder {0}: inMbit(CAMERA_TOTAL)
+#. placeholder {1}: inMbit(SCREEN_TOTAL)
+#: src/components/crew/Media.tsx
+msgid "Dein Gerät schickt sein Bild an jeden einzeln. Je mehr Leute zusehen, desto kleiner wird es deshalb: Zusammen gehen höchstens {0} Mbit/s für die Kamera hinaus und {1} für den Bildschirm. Ist dein Netz schwächer, passt es sich von selbst an."
+msgstr "Your device sends its picture to each person separately. The more people watch, the smaller it gets: together at most {0} Mbit/s go out for the camera and {1} for the screen. If your network is weaker, it adapts by itself."
+
+#. placeholder {0}: inMbit(CAMERA_TOTAL)
+#: src/components/crew/Media.tsx
+msgid "Dein Gerät schickt sein Bild an jeden einzeln. Je mehr Leute zusehen, desto kleiner wird es deshalb: Zusammen gehen höchstens {0} Mbit/s für die Kamera hinaus. Ist dein Netz schwächer, passt es sich von selbst an."
+msgstr "Your device sends its picture to each person separately. The more people watch, the smaller it gets: together at most {0} Mbit/s go out for the camera. If your network is weaker, it adapts by itself."
+
+#: src/routes/crew.tsx
+msgid "Dein Konto hat Crew noch nicht"
+msgstr "Your account does not have Crew yet"
+
+#: src/components/crew/Voice.tsx
+msgid "Dein Mikrofon ist gerade unterbrochen, die anderen hören dich nicht."
+msgstr "Your microphone is interrupted right now, the others cannot hear you."
+
+#: src/components/crew/Voice.tsx
+msgid "Dein Netz ist gerade schwach, es kann stocken."
+msgstr "Your network is weak right now, there may be dropouts."
+
+#. placeholder {0}: result.by
+#: src/components/crew/Connection.tsx
+msgid "Dein Netz sperrt den schnellen Weg (UDP), deshalb geht es über {0}."
+msgstr "Your network blocks the fast way (UDP), so it goes through {0}."
+
+#: src/components/crew/CrewPage.tsx
+msgid "Dein OpenRouter-Schlüssel wird dabei gelöscht, die Agenten laufen dann wieder über die KI des Betreibers."
+msgstr "Your OpenRouter key is deleted along with it, and the agents then run on the operator’s AI again."
+
+#: src/components/crew/ServerAi.tsx
+msgid "Dein Schlüssel"
+msgstr "Your key"
+
+#: src/components/crew/OwnAgents.tsx
+#: src/components/crew/Sidebar.tsx
+msgid "Deine Agenten"
+msgstr "Your agents"
+
+#: src/components/crew/Requests.tsx
+msgid "Deine Anfragen"
+msgstr "Your requests"
+
+#: src/components/crew/Reports.tsx
+#: src/components/crew/Sidebar.tsx
+msgid "Deine Meldungen"
+msgstr "Your reports"
+
+#: src/components/crew/DirectSheets.tsx
+msgid "Deine Zeilen"
+msgstr "Your message"
+
+#: src/components/crew/AdminReports.tsx
+msgid "Den ganzen Kanal {channel} löschen"
+msgstr "Delete the whole channel {channel}"
+
+#. placeholder {0}: report.server_name
+#: src/components/crew/AdminReports.tsx
+msgid "Den ganzen Server {0} löschen"
+msgstr "Delete the whole server {0}"
+
+#: src/components/crew/MessageRow.tsx
+msgid "denkt nach"
+msgstr "is thinking"
+
+#: src/routes/crew.tsx
+msgid "Der Betreiber der App muss es für dich freischalten. Öffne den Einladungslink danach noch einmal."
+msgstr "The operator of the app has to unlock it for you. Then open the invitation link once more."
+
+#: src/components/crew/Reports.tsx
+msgid "Der Betreiber der App sieht dann diese eine Nachricht samt Bildern und Dateien, sonst nichts aus dem Kanal. {secret}. Die Moderatoren des Servers erfahren nichts davon."
+msgstr "The operator of the app then sees this one message with its pictures and files, and nothing else from the channel. {secret}. The moderators of the server do not hear about it."
+
+#: src/components/crew/Reports.tsx
+msgid "Der Betreiber der App sieht dann diese eine Nachricht samt Bildern und Dateien, sonst nichts aus eurer Unterhaltung. {guess}"
+msgstr "The operator of the app then sees this one message with its pictures and files, and nothing else from your conversation. {guess}"
+
+#: src/components/crew/Reports.tsx
+msgid "Der Betreiber der App sieht den Text der Anfrage. {secret}."
+msgstr "The operator of the app sees the text of the request. {secret}."
+
+#: src/components/crew/Reports.tsx
+msgid "Der Betreiber der App sieht sie sich an. Was daraus geworden ist, steht unter „Deine Meldungen“ bei den Direktnachrichten."
+msgstr "The operator of the app looks at it. What has become of it is under “Your reports” with your direct messages."
+
+#: src/components/crew/Reports.tsx
+msgid "Der Betreiber der App sieht, wen du meldest und was du dazu schreibst. Geht es um eine Nachricht, melde besser diese. {secret}."
+msgstr "The operator of the app sees whom you report and what you write about it. If it is about a message, better report that. {secret}."
+
+#: src/components/crew/LockedOut.tsx
+msgid "Der Betreiber hat dich nach einer Meldung ausgeschlossen. Der Rest der App bleibt dir."
+msgstr "The operator has excluded you after a report. You keep the rest of the app."
+
+#: src/components/crew/ServerAi.tsx
+msgid "Der Betreiber hat eigene OpenRouter-Konten abgeschaltet. Bis er es ändert, antwortet hier kein Agent. Oder du wechselst unten zu seiner KI."
+msgstr "The operator has switched off OpenRouter accounts of servers. Until that changes, no agent answers here. Or you change to the operator’s AI below."
+
+#: src/lib/crew/reports.ts
+msgid "Der Betreiber hat eine Nachricht von dir gelöscht"
+msgstr "The operator has deleted a message of yours"
+
+#: src/components/crew/ServerAi.tsx
+msgid "Der Betreiber lässt das gerade nicht zu."
+msgstr "The operator does not allow that right now."
+
+#: src/components/crew/OwnAgents.tsx
+msgid "Der Betreiber lässt gerade keine eigenen Agenten zu."
+msgstr "The operator does not allow agents of your own right now."
+
+#: src/lib/crew/pictures.ts
+msgid "Der Bildschirm ließ sich nicht teilen."
+msgstr "The screen could not be shared."
+
+#: src/components/crew/PushOffer.tsx
+msgid "Der Browser hat sie abgeschaltet."
+msgstr "The browser has switched them off."
+
+#: src/components/crew/ChannelSheets.tsx
+msgid "Der Kanal bleibt auch in der Liste still."
+msgstr "The channel stays silent in the list as well."
+
+#: src/components/crew/CrewPage.tsx
+msgid "Der Kanal geht an das Mitglied über, das am längsten dabei ist."
+msgstr "The channel goes to the member who has been here the longest."
+
+#: src/components/crew/Storage.tsx
+msgid "Der Kanal ist für dich nicht mehr offen, ansehen geht deshalb nicht. Löschen kannst du es trotzdem."
+msgstr "The channel is no longer open to you, so you cannot view it. You can still delete it."
+
+#: src/components/crew/ServerSheets.tsx
+msgid "Der Link ließ sich nicht kopieren."
+msgstr "The link could not be copied."
+
+#: src/lib/crew/serverAi.ts
+msgid "Der Schlüssel ist abgelaufen. Verbinde den Server neu."
+msgstr "The key has expired. Connect the server again."
+
+#: src/components/crew/ServerAi.tsx
+msgid "Der Schlüssel und deine Grenzen werden gelöscht, der Server nutzt wieder die KI des Betreibers. Deine Agenten, Modelle und Skills ruhen und sind wieder da, wenn du neu verbindest. Bei OpenRouter bleibt der Schlüssel bestehen, bis du ihn dort löschst."
+msgstr "The key and your limits are deleted, and the server uses the operator’s AI again. Your agents, models and skills rest and are back when you connect again. At OpenRouter the key stays until you delete it there."
+
+#: src/lib/crew/servers.ts
+msgid "Der Server geht an den Moderator über, der am längsten dabei ist, sonst an das älteste Mitglied."
+msgstr "The server goes to the moderator who has been here the longest, otherwise to the oldest member."
+
+#: src/components/crew/ActionMenus.tsx
+msgid "Der Text ließ sich nicht kopieren."
+msgstr "The text could not be copied."
+
+#: src/components/crew/ActionMenus.tsx
+msgid "Details"
+msgstr "Details"
+
+#: src/components/crew/ConnectAi.tsx
+msgid "Die Agenten auf deinem Server laufen ab jetzt über dein OpenRouter-Konto. Als Nächstes suchst du aus, wie stark sie sein sollen."
+msgstr "From now on the agents on your server run on your OpenRouter account. Next you choose how strong they should be."
+
+#. placeholder {0}: server.ai_owner
+#: src/components/crew/ServerSheets.tsx
+msgid "Die Agenten hier laufen über das OpenRouter-Konto von {0}. Dort lässt sich nachsehen, was sie gefragt werden und dafür lesen."
+msgstr "The agents here run on the OpenRouter account of {0}. What they are asked and read for it can be looked up there."
+
+#: src/components/crew/Files.tsx
+msgid "Die Datei ließ sich nicht weitergeben."
+msgstr "The file could not be passed on."
+
+#: src/components/crew/ServerSheets.tsx
+msgid "Die Einladung an {username} ist unterwegs. Gibt es das Konto, muss es noch zustimmen."
+msgstr "The invitation to {username} is on its way. If the account exists, it still has to agree."
+
+#. placeholder {0}: data.by_name
+#: src/components/crew/ServerSheets.tsx
+msgid "Die Einladung kommt von {0}."
+msgstr "The invitation comes from {0}."
+
+#: src/lib/crew/pictures.ts
+msgid "Die Kamera ist gerade von einer anderen App belegt."
+msgstr "Another app is using the camera right now."
+
+#: src/lib/crew/pictures.ts
+msgid "Die Kamera ließ sich nicht starten."
+msgstr "The camera could not be started."
+
+#: src/components/crew/ServerAi.tsx
+msgid "Die KI des Betreibers"
+msgstr "The operator’s AI"
+
+#: src/components/crew/AdminReports.tsx
+msgid "Die Nachricht ist inzwischen gelöscht. Hier steht, was sie bei der Meldung sagte."
+msgstr "The message has been deleted in the meantime. Here is what it said when it was reported."
+
+#: src/components/crew/CrewPage.tsx
+#: src/components/crew/MessageRow.tsx
+msgid "Die Nachricht ist nicht mehr da."
+msgstr "The message is no longer there."
+
+#: src/components/crew/Filter.tsx
+msgid "Die Nachricht kommt an, lesen kann sie, wer sie antippt. Wer seinen eigenen Filter ausschaltet, sieht sie gleich."
+msgstr "The message arrives, and whoever taps it can read it. Those who switch off their own filter see it right away."
+
+#: src/components/crew/AdminReports.tsx
+msgid "Die Nachricht löschen"
+msgstr "Delete the message"
+
+#: src/lib/crew/reports.ts
+msgid "Die Nachricht wurde gelöscht"
+msgstr "The message was deleted"
+
+#: src/lib/crew/reports.ts
+msgid "Die Nachricht wurde gelöscht und {name} aus Crew ausgeschlossen"
+msgstr "The message was deleted and {name} was excluded from Crew"
+
+#: src/components/crew/MessageList.tsx
+msgid "Die Nachrichten lassen sich gerade nicht laden."
+msgstr "The messages cannot be loaded right now."
+
+#: src/lib/crew/reports.ts
+msgid "Die Person"
+msgstr "The person"
+
+#: src/components/crew/CrewPage.tsx
+msgid "Die Person liest in diesem Kanal ab sofort nicht mehr mit. Ihre Nachrichten bleiben, und sie bleibt auf dem Server."
+msgstr "From now on the person no longer reads this channel. Their messages stay, and they stay on the server."
+
+#: src/components/crew/CrewPage.tsx
+msgid "Die Person verliert sofort alle Kanäle dieses Servers, ihre Nachrichten bleiben. Der Einladungslink wird abgeschaltet, damit sie nicht gleich zurückkommt."
+msgstr "The person loses all channels of this server at once, their messages stay. The invitation link is switched off, so that they do not come right back."
+
+#: src/components/crew/PersonaFields.tsx
+msgid "Die Persona ändert nur, wie der Agent klingt. Was er darf, bleibt gleich, und das Zeichen „KI“ bleibt immer stehen."
+msgstr "The persona only changes how the agent sounds. What it may do stays the same, and the “AI” sign always stays."
+
+#. placeholder {0}: listOf(weak.map((p) => p.username))
+#: src/components/crew/Voice.tsx
+msgid "Die Verbindung zu {0} ist gerade schlecht."
+msgstr "The connection to {0} is bad right now."
+
+#: src/components/crew/ServerAi.tsx
+msgid "Diese Agenten gibt es nur auf diesem Server. Angefangen hast du mit Kopien von denen des Betreibers, ändern kannst du alles."
+msgstr "These agents only exist on this server. You started with copies of the operator’s, and you can change everything."
+
+#: src/components/crew/ManageSkills.tsx
+msgid "Diese Anleitungen kennt jeder Agent {scope}. Was nur für einen Kanal gilt, legt an, wer ihn verwaltet. Hat ein Kanal einen Skill mit demselben Namen, gilt seiner."
+msgstr "Every agent {scope} knows these instructions. What is only for one channel is created by whoever manages it. If a channel has a skill with the same name, its own applies."
+
+#: src/components/crew/AgentSheets.tsx
+msgid "Diesen Agenten gibt es nicht mehr"
+msgstr "This agent no longer exists"
+
+#: src/components/crew/CrewPage.tsx
+msgid "Diesen Kanal gibt es für dich nicht (mehr)"
+msgstr "This channel does not exist for you (any more)"
+
+#: src/components/crew/ServerSheets.tsx
+msgid "Dieser Link gilt nicht mehr"
+msgstr "This link is no longer valid"
+
+#: src/lib/crew/images.ts
+msgid "Dieses Bild lässt sich nicht öffnen"
+msgstr "This picture cannot be opened"
+
+#: src/lib/crew/images.ts
+msgid "Dieses Bild lässt sich nicht verkleinern"
+msgstr "This picture cannot be made smaller"
+
+#: src/components/crew/CrewPage.tsx
+msgid "Dieses Konto gibt es nicht mehr. Der Verlauf bleibt dir erhalten."
+msgstr "This account no longer exists. You keep the history."
+
+#: src/lib/crew/quality.ts
+msgid "direkt"
+msgstr "direct"
+
+#: src/components/crew/ActionMenus.tsx
+#: src/components/crew/DirectSheets.tsx
+#: src/components/crew/People.tsx
+msgid "Direktnachricht"
+msgstr "Direct message"
+
+#. placeholder {0}: member.username
+#: src/components/crew/People.tsx
+msgid "Direktnachricht an {0}"
+msgstr "Direct message to {0}"
+
+#: src/components/crew/ServerSheets.tsx
+#: src/components/crew/Sidebar.tsx
+msgid "Direktnachricht schreiben"
+msgstr "Write a direct message"
+
+#: src/components/crew/Sidebar.tsx
+msgid "Direktnachrichten"
+msgstr "Direct messages"
+
+#: src/lib/crew/reports.ts
+msgid "Drohung oder Hass"
+msgstr "Threats or hatred"
+
+#: src/components/crew/MessageRow.tsx
+#: src/components/crew/Pictures.tsx
+#: src/components/crew/Voice.tsx
+msgid "Du"
+msgstr "You"
+
+#: src/components/crew/AgentFields.tsx
+msgid "Du … (Was soll er tun, worauf achten, was lassen?)"
+msgstr "You … (What should it do, look out for, leave alone?)"
+
+#: src/components/crew/Sidebar.tsx
+msgid "Du bist auf keinem Server. Leg einen für deine Leute an, oder öffne einen Einladungslink."
+msgstr "You are not on any server. Create one for your people, or open an invitation link."
+
+#: src/components/crew/ServerSheets.tsx
+msgid "Du bist Besitzer"
+msgstr "You are the owner"
+
+#: src/components/crew/CrewPage.tsx
+msgid "Du bist das letzte Mitglied. Der Kanal wird mit allen Nachrichten und Bildern gelöscht."
+msgstr "You are the last member. The channel is deleted with all messages and pictures."
+
+#: src/lib/crew/servers.ts
+msgid "Du bist das letzte Mitglied. Der Server wird mit allen Kanälen, Nachrichten und Bildern gelöscht."
+msgstr "You are the last member. The server is deleted with all channels, messages and pictures."
+
+#: src/components/crew/ServerSheets.tsx
+msgid "Du bist eingeladen"
+msgstr "You are invited"
+
+#: src/lib/crew/personas.ts
+msgid "Du bist herzlich und ermutigend, duzt alle und freust dich mit, wenn etwas klappt."
+msgstr "You are warm and encouraging, on first-name terms with everyone, and happy with them when something works out."
+
+#: src/components/crew/ServerSheets.tsx
+msgid "Du bist Mitglied"
+msgstr "You are a member"
+
+#: src/components/crew/ServerSheets.tsx
+msgid "Du bist Moderator"
+msgstr "You are a moderator"
+
+#: src/components/crew/DirectSheets.tsx
+msgid "Du bist noch mit niemandem auf einem Server. Mit dem genauen Benutzernamen geht es trotzdem."
+msgstr "You are not on a server with anybody yet. With the exact username it works anyway."
+
+#: src/components/crew/ServerSheets.tsx
+msgid "Du bist schon auf diesem Server."
+msgstr "You are on this server already."
+
+#: src/lib/crew/personas.ts
+msgid "Du bist trocken und knapp, mit feinem Humor. Kein Wort zu viel, keine Ausrufezeichen."
+msgstr "You are dry and brief, with a subtle sense of humour. Not a word too many, no exclamation marks."
+
+#: src/lib/crew/personas.ts
+msgid "Du fragst nach, bevor du rätst, und sagst dazu, wie sicher du dir bist."
+msgstr "You ask before you guess, and you say how sure you are."
+
+#. placeholder {0}: channelTitle(channel)
+#: src/components/crew/CrewPage.tsx
+msgid "Du hast {0} blockiert. Solange kommt hier nichts an, von keinem von euch."
+msgstr "You have blocked {0}. Until you undo it nothing arrives here, from either of you."
+
+#: src/routes/crew.tsx
+msgid "Du hast das Modul ausgeschaltet. Schalte es ein und öffne den Einladungslink danach noch einmal."
+msgstr "You have turned this module off. Turn it on and then open the invitation link once more."
+
+#: src/components/crew/Requests.tsx
+msgid "Du hast niemanden blockiert."
+msgstr "You have not blocked anybody."
+
+#: src/components/crew/AiConsent.tsx
+msgid "Du hast zugestimmt. Das kannst du jederzeit zurücknehmen."
+msgstr "You have agreed. You can take that back at any time."
+
+#: src/components/crew/LockedOut.tsx
+msgid "Du kannst Crew nicht mehr nutzen"
+msgstr "You can no longer use Crew"
+
+#: src/components/crew/ManageAgents.tsx
+msgid "Du kannst sie ändern, ausschalten und löschen. Wie viele jeder haben darf, steht unter Limits."
+msgstr "You can change them, switch them off and delete them. How many each person may have is under Limits."
+
+#: src/lib/crew/call.ts
+msgid "Du redest jetzt auf einem anderen Gerät mit."
+msgstr "You have joined on another device now."
+
+#: src/lib/crew/personas.ts
+msgid "Du redest wie ein alter Kapitän, mit Seemannsgarn und rauem Charme, bleibst in der Sache aber genau."
+msgstr "You talk like an old sea captain, with sailor’s yarns and rough charm, but you stay exact in what you say."
+
+#: src/components/crew/ServerSheets.tsx
+msgid "Du siehst danach alle offenen Kanäle, und die anderen sehen, dass du beitrittst."
+msgstr "You then see all open channels, and the others see that you join."
+
+#: src/components/crew/AdminReports.tsx
+msgid "Du siehst nur, was jemand gemeldet hat, und nur, solange die Meldung offen ist. Wer gemeldet hat, erfährt deine Entscheidung. Wessen Nachricht du löschst oder wen du ausschließt, erfährt den Grund, aber nicht, von wem die Meldung kam."
+msgstr "You only see what somebody has reported, and only as long as the report is open. Whoever has reported it learns of your decision. Whoever’s message you delete or whom you exclude learns the reason, but not who the report came from."
+
+#: src/lib/crew/personas.ts
+msgid "Du suchst bei jedem Plan den Haken und sagst ihn freundlich, aber direkt. Danach schlägst du etwas Besseres vor."
+msgstr "You look for the catch in every plan and name it kindly but directly. Then you suggest something better."
+
+#: src/components/crew/Voice.tsx
+msgid "Du teilst deinen Bildschirm"
+msgstr "You are sharing your screen"
+
+#: src/components/crew/Voice.tsx
+msgid "Du telefonierst gerade auf einem anderen Gerät"
+msgstr "You are in a call on another device right now"
+
+#: src/lib/crew/servers.ts
+msgid "Du verlierst alle seine Kanäle. Zurück kommst du nur mit einer neuen Einladung."
+msgstr "You lose all of its channels. You can only come back with a new invitation."
+
+#: src/lib/crew/reports.ts
+msgid "Du wurdest aus Crew ausgeschlossen"
+msgstr "You were excluded from Crew"
+
+#: src/components/crew/ServerAi.tsx
+msgid "Du zahlst selbst, was die Agenten hier verbrauchen, und bestimmst alles: welche Agenten, Modelle und Skills es gibt, wie stark sie sind und wo Schluss ist. OpenRouter ist ein Dienst, der viele KI-Modelle über ein Konto anbietet, abgerechnet nach Verbrauch."
+msgstr "You pay for what the agents here use yourself, and you decide everything: which agents, models and skills there are, how strong they are and where it ends. OpenRouter is a service that offers many AI models through one account, billed by use."
+
+#: src/lib/crew/models.ts
+msgid "Eher schwach für seinen Preis."
+msgstr "Rather weak for its price."
+
+#: src/components/crew/AgentSheets.tsx
+msgid "Eigene Agenten"
+msgstr "Agents of its own"
+
+#: src/components/crew/Admin.tsx
+msgid "Eigene Agenten der Nutzer"
+msgstr "Users’ own agents"
+
+#: src/components/crew/Admin.tsx
+msgid "Eigene Agenten dürfen ins Internet"
+msgstr "Own agents may use the internet"
+
+#: src/components/crew/Admin.tsx
+msgid "Eigene Kanäle je Nutzer"
+msgstr "Channels per user"
+
+#: src/components/crew/AdminWords.tsx
+msgid "Eigene Wörter für den Filter"
+msgstr "Your own words for the filter"
+
+#: src/components/crew/OwnAgents.tsx
+msgid "Eigenen Agenten anlegen"
+msgstr "Create an agent of your own"
+
+#: src/components/crew/ManageModels.tsx
+msgid "Ein Agent arbeitet damit"
+msgstr "An agent works with it"
+
+#: src/components/crew/ServerSheets.tsx
+msgid "Ein Ort für deine Leute, mit eigenen Kanälen. Der erste ist gleich dabei."
+msgstr "A place for your people, with channels of its own. The first one comes with it."
+
+#: src/components/crew/NoteSheets.tsx
+msgid "Ein Skill sagt, wie ein Agent vorgeht. Neue Rechte gibt er ihm nicht."
+msgstr "A skill tells an agent how to go about something. It gives it no new rights."
+
+#: src/components/crew/ServerAi.tsx
+msgid "Eine Suche kostet rund 0,5 Cent."
+msgstr "A search costs around 0.5 cents."
+
+#: src/components/crew/ConnectAi.tsx
+msgid "Einen Moment, der Schlüssel wird geholt und verschlüsselt abgelegt."
+msgstr "One moment, the key is being fetched and stored encrypted."
+
+#: src/components/crew/ConnectAi.tsx
+msgid "Einen Moment…"
+msgstr "One moment…"
+
+#: src/components/crew/ConnectAi.tsx
+msgid "Einen neuen legst du bei OpenRouter unter <0>Keys</0> an. Gib ihm dort ein Limit."
+msgstr "You create a new one at OpenRouter under <0>Keys</0>. Give it a limit there."
+
+#: src/components/crew/Voice.tsx
+msgid "Eines der beiden Geräte erreicht Cloudflare gerade nicht"
+msgstr "One of the two devices cannot reach Cloudflare right now"
+
+#: src/components/crew/AgentSheets.tsx
+msgid "Einfügen"
+msgstr "Add"
+
+#: src/components/crew/ManageAgents.tsx
+msgid "Eingeschaltet"
+msgstr "Switched on"
+
+#: src/components/crew/ServerSheets.tsx
+msgid "Einladen"
+msgstr "Invite"
+
+#. placeholder {0}: person.username
+#: src/components/crew/ServerSheets.tsx
+msgid "Einladung an {0} zurücknehmen"
+msgstr "Take back the invitation to {0}"
+
+#. placeholder {0}: server.name
+#: src/components/crew/ServerSheets.tsx
+msgid "Einladung auf den Server {0}"
+msgstr "Invitation to the server {0}"
+
+#: src/components/crew/ServerSheets.tsx
+msgid "Einladung: {name}"
+msgstr "Invitation: {name}"
+
+#: src/components/crew/ServerSheets.tsx
+msgid "Einladungslink"
+msgstr "Invitation link"
+
+#: src/components/crew/AgentSheets.tsx
+msgid "Einmal"
+msgstr "Once"
+
+#: src/components/crew/ServerAi.tsx
+msgid "Einrichten"
+msgstr "Set up"
+
+#: src/components/crew/PushOffer.tsx
+msgid "Einschalten"
+msgstr "Switch on"
+
+#: src/components/crew/ActionMenus.tsx
+msgid "Einstellungen"
+msgstr "Settings"
+
+#: src/components/crew/CrewPage.tsx
+#: src/components/crew/ManageModels.tsx
+msgid "Entfernen"
+msgstr "Remove"
+
+#: src/components/crew/AdminReports.tsx
+msgid "Entschieden, nach 90 Tagen vergessen"
+msgstr "Decided, forgotten after 90 days"
+
+#: src/components/crew/OwnAgents.tsx
+msgid "Er darf suchen. Das kostet mehr vom Tagesbudget, und die Suchbegriffe gehen an einen Suchdienst."
+msgstr "It may search. That uses more of the daily budget, and the search terms go to a search service."
+
+#: src/components/crew/ManageAgents.tsx
+msgid "Er darf suchen. Eine Suche kostet rund 0,5 Cent, die Suchbegriffe gehen an einen Suchdienst."
+msgstr "It may search. A search costs around 0.5 cents, the search terms go to a search service."
+
+#. placeholder {0}: momentLabel(link.expires_at)
+#: src/components/crew/ServerSheets.tsx
+msgid "Er gilt bis {0} Uhr."
+msgstr "It is valid until {0}."
+
+#. placeholder {0}: day.format(end)
+#: src/lib/crew/serverAi.ts
+msgid "Er gilt bis {0}."
+msgstr "It is valid until {0}."
+
+#: src/components/crew/ServerSheets.tsx
+msgid "Er gilt sieben Tage für alle, die Crew nutzen dürfen. Du kannst ihn jederzeit abschalten."
+msgstr "It is valid for seven days for everyone who may use Crew. You can switch it off at any time."
+
+#: src/components/crew/ServerAi.tsx
+msgid "Er liegt verschlüsselt beim Betreiber der App, zu sehen sind nur die letzten vier Zeichen. Technisch könnte der Betreiber ihn trotzdem auslesen. Auch deshalb ist das Limit bei OpenRouter sinnvoll."
+msgstr "It is stored encrypted with the operator of the app, only the last four characters can be seen. Technically the operator could still read it. That is one more reason for the limit at OpenRouter."
+
+#: src/components/crew/AgentSheets.tsx
+msgid "Er liest jedes Gespräch mit und meldet sich von selbst, wenn er helfen kann."
+msgstr "It reads every conversation and speaks up by itself when it can help."
+
+#: src/components/crew/ManageAgents.tsx
+#: src/components/crew/OwnAgents.tsx
+msgid "Er redet mit dem Modell, mit dem er auch schreibt."
+msgstr "It talks with the model it also writes with."
+
+#: src/components/crew/AgentSheets.tsx
+msgid "Er schreibt nur, wenn ihn jemand ruft oder ihm antwortet."
+msgstr "It only writes when somebody calls it or replies to it."
+
+#: src/components/crew/Reports.tsx
+msgid "Er verrät nicht, von wem die Meldung kommt"
+msgstr "They do not give away who the report came from"
+
+#: src/components/crew/KeyConsent.tsx
+msgid "Erlauben kann es, wer diesen Kanal verwaltet."
+msgstr "Whoever manages this channel can allow it."
+
+#: src/lib/crew/types.ts
+msgid "Erledigt"
+msgstr "Done"
+
+#: src/components/crew/ManageAgents.tsx
+msgid "Ersatz, wenn es ausfällt"
+msgstr "Replacement if it fails"
+
+#: src/components/crew/Voice.tsx
+msgid "Erst das Mikrofon einschalten"
+msgstr "Switch on the microphone first"
+
+#: src/components/crew/AiConsent.tsx
+msgid "Erst, wenn du zustimmst."
+msgstr "Only once you agree."
+
+#: src/components/crew/ModelCards.tsx
+msgid "Erster Satz"
+msgstr "First sentence"
+
+#. placeholder {0}: formatSeconds(seconds)
+#: src/components/crew/ModelCards.tsx
+msgid "erster Satz nach {0}"
+msgstr "first sentence after {0}"
+
+#: src/components/crew/ActionMenus.tsx
+msgid "Erwähnen"
+msgstr "Mention"
+
+#: src/components/crew/CrewPage.tsx
+msgid "Es gibt immer nur einen Besitzer. Du bist danach Moderator und kannst das nicht selbst zurücknehmen."
+msgstr "There is only ever one owner. You are a moderator afterwards and cannot undo this yourself."
+
+#: src/components/crew/AgentSheets.tsx
+msgid "Es gibt noch keine Agenten."
+msgstr "There are no agents yet."
+
+#: src/lib/crew/call.ts
+msgid "Es sind schon vier Kameras an, mehr gehen nicht."
+msgstr "Four cameras are on already, there cannot be more."
+
+#: src/lib/crew/reports.ts
+msgid "Etwas anderes"
+msgstr "Something else"
+
+#: src/lib/crew/reports.ts
+msgid "Etwas anderes Verbotenes"
+msgstr "Something else that is forbidden"
+
+#: src/components/crew/ServerSheets.tsx
+msgid "Familie, Fußball, WG …"
+msgstr "Family, football, flatmates …"
+
+#: src/lib/crew/types.ts
+msgid "Feiern"
+msgstr "Celebrate"
+
+#: src/components/crew/DirectSheets.tsx
+#: src/components/crew/Reports.tsx
+msgid "Fertig"
+msgstr "Done"
+
+#: src/lib/crew/types.ts
+msgid "Feuer"
+msgstr "Fire"
+
+#: src/components/crew/Filter.tsx
+#: src/components/crew/ServerSheets.tsx
+#: src/components/crew/Sidebar.tsx
+msgid "Filter"
+msgstr "Filter"
+
+#: src/components/crew/Media.tsx
+msgid "Flüssige Bewegung"
+msgstr "Smooth motion"
+
+#: src/components/crew/ManageAgents.tsx
+msgid "folgt der Schnellwahl"
+msgstr "follows the quick choice"
+
+#: src/components/crew/ServerAi.tsx
+msgid "Folgt der Schnellwahl"
+msgstr "Follows the quick choice"
+
+#. placeholder {0}: candidates.length
+#. placeholder {1}: formatCents(2 * candidates.reduce((sum, m) => sum + answerCents(m), 0))
+#: src/components/crew/ManageModels.tsx
+msgid "Fragt {0} Modelle je zweimal, so wie ein Agent im Gespräch: deine und die mit dem besten Preis. Kostet höchstens {1}."
+msgstr "Asks {0} models twice each, the way an agent does in a call: yours and those with the best price. Costs at most {1}."
+
+#: src/components/crew/Voice.tsx
+msgid "Freigabe beenden"
+msgstr "Stop sharing"
+
+#: src/components/crew/AgentSheets.tsx
+msgid "Füg zuerst einen Agenten in den Kanal ein."
+msgstr "Add an agent to the channel first."
+
+#. placeholder {0}: pingLabel(result.ping)
+#: src/components/crew/Connection.tsx
+msgid "Funktioniert, {0} bis Cloudflare."
+msgstr "Works, {0} to Cloudflare."
+
+#: src/components/crew/NoteSheets.tsx
+msgid "Für alle Kanäle"
+msgstr "For all channels"
+
+#. placeholder {0}: server.name
+#: src/components/crew/ServerSheets.tsx
+msgid "Für alle Kanäle auf {0}, auch für künftige. Einzelne stellst du oben im Kanal um."
+msgstr "For all channels on {0}, future ones too. You can change single ones at the top of the channel."
+
+#: src/components/crew/ChannelSheets.tsx
+msgid "Für alle Kanäle, auf diesem Gerät"
+msgstr "For all channels, on this device"
+
+#: src/components/crew/KeyConsent.tsx
+msgid "Für diesen Kanal erlauben"
+msgstr "Allow for this channel"
+
+#: src/lib/crew/models.ts
+msgid "Für einfache Aufgaben, dafür günstig."
+msgstr "For simple jobs, and cheap in return."
+
+#: src/lib/crew/serverAi.ts
+msgid "Für fast alles im Alltag."
+msgstr "For almost everything in daily life."
+
+#: src/components/crew/ServerAi.tsx
+msgid "Für heute ist das Budget aufgebraucht. Mehr stellst du unter Limits ein, sonst geht es um Mitternacht weiter."
+msgstr "The budget is used up for today. You can set more under Limits, otherwise it goes on at midnight."
+
+#: src/lib/crew/keep.ts
+msgid "Für immer"
+msgstr "Forever"
+
+#: src/lib/crew/models.ts
+msgid "Für knifflige Aufgaben, kostet dafür mehr."
+msgstr "For tricky jobs, but it costs more."
+
+#: src/lib/crew/serverAi.ts
+msgid "Für knifflige Aufgaben, kostet spürbar mehr."
+msgstr "For tricky jobs, costs noticeably more."
+
+#: src/lib/crew/serverAi.ts
+msgid "Für kurze Fragen und einfache Texte."
+msgstr "For short questions and simple texts."
+
+#: src/components/crew/Media.tsx
+msgid "Für Spiele und Filme. Reicht die Leitung nicht, wird das Bild kleiner."
+msgstr "For games and films. If the connection is not enough, the picture gets smaller."
+
+#: src/components/crew/Media.tsx
+msgid "Für Texte und Programme. Reicht die Leitung nicht, kommen weniger Bilder."
+msgstr "For texts and programs. If the connection is not enough, there are fewer frames."
+
+#: src/components/crew/NoteSheets.tsx
+#: src/components/crew/People.tsx
+msgid "Gedächtnis"
+msgstr "Memory"
+
+#: src/lib/crew/reports.ts
+msgid "Gefährdung von Kindern"
+msgstr "Danger to children"
+
+#: src/components/crew/Media.tsx
+msgid "Geht gerade mit {width} × {height} und {frames} Bildern hinaus."
+msgstr "Going out at {width} × {height} with {frames} frames right now."
+
+#: src/components/crew/PushOffer.tsx
+msgid "Geht mit der App auf dem Home-Bildschirm."
+msgstr "Works with the app on your Home Screen."
+
+#: src/components/crew/Files.tsx
+msgid "gelöscht"
+msgstr "deleted"
+
+#: src/components/crew/AdminStorage.tsx
+msgid "Gelöschtes ist samt alter Versionen weg"
+msgstr "What is deleted is gone along with old versions"
+
+#: src/lib/crew/reports.ts
+msgid "Gelöschtes Konto"
+msgstr "Deleted account"
+
+#. placeholder {0}: report.reporter_name
+#: src/components/crew/AdminReports.tsx
+msgid "gemeldet von {0}"
+msgstr "reported by {0}"
+
+#: src/components/crew/AdminReports.tsx
+msgid "gemeldet von einem gelöschten Konto"
+msgstr "reported by a deleted account"
+
+#. placeholder {0}: note.text
+#: src/lib/crew/notes.ts
+msgid "Gemerkt: {0}"
+msgstr "Remembered: {0}"
+
+#: src/components/crew/Connection.tsx
+msgid "Gemessen alle zwei Sekunden, nur auf diesem Gerät"
+msgstr "Measured every two seconds, only on this device"
+
+#: src/components/crew/ServerSheets.tsx
+msgid "Genauer Name. Dabei ist jemand erst nach dem Zustimmen."
+msgstr "The exact name. People only join once they have agreed."
+
+#: src/lib/crew/reports.ts
+msgid "Geprüft, kein Verstoß"
+msgstr "Checked, no violation"
+
+#: src/components/crew/Voice.tsx
+msgid "Gerade bist du allein hier."
+msgstr "You are alone here right now."
+
+#: src/components/crew/Voice.tsx
+msgid "Gerade redet hier niemand"
+msgstr "Nobody is talking here right now"
+
+#: src/components/crew/AdminWords.tsx
+msgid "Gespeichert"
+msgstr "Saved"
+
+#: src/components/crew/ServerAi.tsx
+msgid "Gespeichert. Gilt ab sofort."
+msgstr "Saved. Takes effect at once."
+
+#: src/components/crew/Voice.tsx
+msgid "Gespräch"
+msgstr "Call"
+
+#: src/components/crew/Voice.tsx
+msgid "Gespräch beginnen"
+msgstr "Start a call"
+
+#: src/components/crew/Voice.tsx
+msgid "Gespräch mit {name} beenden"
+msgstr "End the conversation with {name}"
+
+#: src/components/crew/Voice.tsx
+msgid "Gespräch verlassen"
+msgstr "Leave the call"
+
+#: src/lib/crew/call.ts
+msgid "Gespräche gehen gerade nicht. Der Weg über Cloudflare fehlt, und ohne ihn könnten andere deine IP-Adresse sehen."
+msgstr "Calls are not possible right now. The way through Cloudflare is missing, and without it others could see your IP address."
+
+#: src/components/crew/MessageRow.tsx
+msgid "Gesprochen"
+msgstr "Spoken"
+
+#: src/components/crew/MessageRow.tsx
+msgid "Gesprochen und automatisch mitgeschrieben"
+msgstr "Spoken and written down automatically"
+
+#: src/lib/crew/reports.ts
+msgid "Gewalt oder Selbstverletzung"
+msgstr "Violence or self-harm"
+
+#: src/components/crew/DirectSheets.tsx
+msgid "Gibt es ein Konto „{asked}“, das Crew nutzen darf, liest es jetzt deine Zeilen. Nimmt es an, steht die Unterhaltung in deiner Liste. Eine Absage bekommst du nicht mitgeteilt."
+msgstr "If there is an account “{asked}” that may use Crew, it can read your message now. If they accept, the conversation is in your list. You are not told if they decline."
+
+#: src/components/crew/ManageSkills.tsx
+msgid "Gilt {scope}"
+msgstr "Applies {scope}"
+
+#: src/components/crew/ServerAi.tsx
+msgid "Gilt für alle Agenten, denen du kein eigenes Modell gibst. Wer einen Kanal verwaltet, kann dort ein anderes wählen, und zum Reden nehmen manche ein schnelleres."
+msgstr "Applies to all agents without a model of their own. Whoever manages a channel can choose another one there, and some take a faster one for talking."
+
+#: src/components/crew/ServerAi.tsx
+msgid "gilt gerade"
+msgstr "applies now"
+
+#: src/components/crew/NoteSheets.tsx
+msgid "Gilt in allen Kanälen, vom Betreiber der App."
+msgstr "Applies in all channels, from the operator of the app."
+
+#: src/components/crew/Storage.tsx
+msgid "Größte"
+msgstr "Largest"
+
+#. placeholder {0}: reasonLabel(data.reason ?? '')
+#. placeholder {0}: reasonLabel(report.reason)
+#: src/components/crew/LockedOut.tsx
+#: src/components/crew/Reports.tsx
+msgid "Grund: {0}"
+msgstr "Reason: {0}"
+
+#: src/lib/crew/personas.ts
+msgid "Gründlich"
+msgstr "Thorough"
+
+#: src/lib/crew/models.ts
+msgid "Günstig, aber noch nicht unabhängig bewertet."
+msgstr "Cheap, but not rated independently yet."
+
+#: src/lib/crew/models.ts
+msgid "Günstigste"
+msgstr "Cheapest"
+
+#: src/lib/crew/quality.ts
+msgid "gut"
+msgstr "good"
+
+#: src/components/crew/ServerAi.tsx
+msgid "Gut zu wissen"
+msgstr "Good to know"
+
+#: src/lib/crew/models.ts
+msgid "Guter Allrounder für den Alltag, günstig."
+msgstr "A good all-rounder for daily life, cheap."
+
+#: src/components/crew/DirectSheets.tsx
+msgid "Hallo, hier ist …"
+msgstr "Hello, this is …"
+
+#: src/components/crew/Reports.tsx
+msgid "Hältst du das für falsch? Schreib an <0>{CONTACT}</0>."
+msgstr "Do you think this is wrong? Write to <0>{CONTACT}</0>."
+
+#: src/components/crew/LockedOut.tsx
+msgid "Hältst du das für falsch? Schreib an <0>superapp93@protonmail.com</0>."
+msgstr "Do you think this is wrong? Write to <0>superapp93@protonmail.com</0>."
+
+#: src/components/crew/Filter.tsx
+msgid "Hass, harte Beleidigungen, Sexuelles und Aufrufe zu Gewalt. Ein Tipp zeigt sie trotzdem."
+msgstr "Hatred, harsh insults, sexual content and calls for violence. One tap shows them anyway."
+
+#: src/components/crew/MessageList.tsx
+msgid "hat als Betreiber der App eine Nachricht gelöscht"
+msgstr "has deleted a message as the operator of the app"
+
+#: src/components/crew/MessageList.tsx
+msgid "hat beendet, dass Agenten hier über das OpenRouter-Konto des Serverbesitzers laufen"
+msgstr "has stopped agents here from running on the OpenRouter account of the server’s owner"
+
+#: src/components/crew/MessageList.tsx
+msgid "hat den früheren Verlauf für alle freigegeben"
+msgstr "has opened the earlier history to everyone"
+
+#: src/components/crew/MessageList.tsx
+msgid "hat den Kanal auf privat gestellt"
+msgstr "has made the channel private"
+
+#: src/components/crew/MessageList.tsx
+msgid "hat den Kanal für alle auf dem Server geöffnet"
+msgstr "has opened the channel to everyone on the server"
+
+#: src/components/crew/MessageList.tsx
+msgid "hat den KI-Agenten {name} dazugeholt"
+msgstr "has brought in the AI agent {name}"
+
+#: src/components/crew/MessageList.tsx
+msgid "hat den KI-Agenten {name} herausgenommen"
+msgstr "has taken out the AI agent {name}"
+
+#. placeholder {0}: keepSentence(Number(days)).slice(0, -1)
+#: src/lib/crew/keep.ts
+msgid "hat eingestellt: {0}"
+msgstr "has set: {0}"
+
+#: src/components/crew/MessageList.tsx
+msgid "hat erlaubt, dass Agenten hier über das OpenRouter-Konto des Serverbesitzers laufen"
+msgstr "has allowed agents here to run on the OpenRouter account of the server’s owner"
+
+#: src/components/crew/CrewPage.tsx
+msgid "Herausnehmen"
+msgstr "Take out"
+
+#: src/lib/crew/types.ts
+msgid "Herz"
+msgstr "Heart"
+
+#: src/lib/crew/personas.ts
+msgid "Herzlich"
+msgstr "Warm"
+
+#: src/components/crew/Manage.tsx
+msgid "Heute"
+msgstr "Today"
+
+#. placeholder {0}: row.today
+#: src/components/crew/Admin.tsx
+msgid "heute {0}"
+msgstr "today {0}"
+
+#: src/components/crew/MessageList.tsx
+msgid "Hier beginnt der Kanal."
+msgstr "This is where the channel begins."
+
+#: src/components/crew/MessageList.tsx
+msgid "Hier beginnt der Verlauf, den du lesen darfst. Früheres ist den damaligen Mitgliedern vorbehalten."
+msgstr "This is where the history you may read begins. Anything earlier is reserved for those who were members then."
+
+#: src/components/crew/MessageList.tsx
+msgid "Hier beginnt eure Unterhaltung. {PAIR_NOTE}"
+msgstr "This is where your conversation begins. {PAIR_NOTE}"
+
+#: src/components/crew/Sidebar.tsx
+msgid "Hier gibt es noch keinen Kanal für dich."
+msgstr "There is no channel for you here yet."
+
+#: src/components/crew/Reports.tsx
+msgid "Hier ist gerade nichts."
+msgstr "There is nothing here right now."
+
+#: src/components/crew/MessageList.tsx
+msgid "Hier ist noch nichts los. Schreib die erste Nachricht."
+msgstr "Nothing going on here yet. Write the first message."
+
+#: src/components/crew/CrewPage.tsx
+msgid "Hier ist noch Platz"
+msgstr "There is room for you here"
+
+#: src/components/crew/Storage.tsx
+msgid "Hier liegen keine Bilder."
+msgstr "No pictures here."
+
+#: src/components/crew/Storage.tsx
+msgid "Hier liegen keine Dateien."
+msgstr "No files here."
+
+#: src/components/crew/Storage.tsx
+msgid "Hier liegt noch nichts von dir."
+msgstr "There is nothing from you here yet."
+
+#: src/components/crew/ServerAi.tsx
+msgid "Hier verbinden. Du meldest dich dort an und bestätigst, das Limit ist schon eingetragen."
+msgstr "Connect here. You sign in there and confirm, the limit is filled in already."
+
+#: src/components/crew/Voice.tsx
+msgid "Hier weiterreden"
+msgstr "Go on talking here"
+
+#: src/components/crew/Composer.tsx
+msgid "Hinweis schließen"
+msgstr "Close the notice"
+
+#: src/components/crew/ManageModels.tsx
+msgid "Hinzufügen"
+msgstr "Add"
+
+#. placeholder {0}: parts.filter(Boolean).join(', ')
+#: src/lib/crew/media.ts
+msgid "Höchstens {0}"
+msgstr "At most {0}"
+
+#: src/components/crew/Voice.tsx
+msgid "hört dir zu"
+msgstr "is listening to you"
+
+#: src/components/crew/Admin.tsx
+#: src/components/crew/People.tsx
+msgid "hört mit"
+msgstr "listens in"
+
+#: src/components/crew/AgentSheets.tsx
+msgid "Hört mit"
+msgstr "Listens in"
+
+#: src/components/crew/ConnectAi.tsx
+msgid "Ich habe schon einen Schlüssel"
+msgstr "I have a key already"
+
+#: src/components/crew/Admin.tsx
+msgid "Ihr Besitzer zahlt dann selbst und setzt eigene Grenzen, dein Budget bleibt unberührt. {now} Ausgeschaltet schweigen die Agenten dort, bis er zu deiner KI wechselt."
+msgstr "Their owner then pays and sets limits of their own, your budget is not touched. {now} Switched off, the agents there stay silent until the owner changes to your AI."
+
+#: src/components/crew/DirectSheets.tsx
+msgid "Ihr habt keinen gemeinsamen Server und euch noch nie geschrieben. Stell dich deshalb kurz vor."
+msgstr "You share no server and have never written to each other. So introduce yourself briefly."
+
+#: src/components/crew/CrewPage.tsx
+msgid "Ihr könnt euch nicht mehr schreiben und nicht anrufen, und Einladungen von dieser Person kommen nicht an. In gemeinsamen Kanälen bleibt sie, ihre Nachrichten sind für dich dann zugeklappt. Sie bekommt keine Meldung darüber."
+msgstr "You can no longer write to each other or call, and invitations from this person do not arrive. In shared channels they stay, but their messages are folded up for you. They are not told about it."
+
+#: src/components/crew/Sidebar.tsx
+msgid "Im Gespräch"
+msgstr "In a call"
+
+#. placeholder {0}: channel.name
+#: src/components/crew/Sidebar.tsx
+msgid "Im Gespräch in {0}"
+msgstr "In a call in {0}"
+
+#: src/components/crew/MessageRow.tsx
+msgid "Im Internet gelesen"
+msgstr "Read on the internet"
+
+#: src/components/crew/CrewPage.tsx
+msgid "Im Kanal steht danach, dass du eine Nachricht gelöscht hast."
+msgstr "The channel then says that you have deleted a message."
+
+#: src/lib/crew/quality.ts
+msgid "im selben Netz"
+msgstr "on the same network"
+
+#. placeholder {0}: chosen.join(', ')
+#: src/lib/crew/personas.ts
+msgid "Immer {0} um {time} Uhr"
+msgstr "Every {0} at {time}"
+
+#. placeholder {0}: here!.name
+#. placeholder {1}: stepLabel(part, limits[part])
+#: src/components/crew/Media.tsx
+msgid "In {0} gehen höchstens {1}."
+msgstr "In {0} at most {1} are possible."
+
+#: src/lib/crew/reports.ts
+msgid "in {channel} · {server_name}"
+msgstr "in {channel} · {server_name}"
+
+#: src/components/crew/Admin.tsx
+msgid "in allen Kanälen"
+msgstr "in all channels"
+
+#: src/components/crew/NoteSheets.tsx
+msgid "In diesem Kanal"
+msgstr "In this channel"
+
+#: src/components/crew/Filter.tsx
+msgid "In Direktnachrichten mit Leuten, mit denen du keinen Server teilst."
+msgstr "In direct messages with people you share no server with."
+
+#: src/lib/crew/reports.ts
+msgid "in einem Kanal, den es nicht mehr gibt"
+msgstr "in a channel that no longer exists"
+
+#: src/lib/crew/reports.ts
+msgid "in einer Direktnachricht"
+msgstr "in a direct message"
+
+#: src/components/crew/Admin.tsx
+#: src/lib/crew/serverAi.ts
+msgid "in Gebrauch"
+msgstr "in use"
+
+#: src/components/crew/ChannelSheets.tsx
+msgid "In lebhaften Gesprächen höchstens eine Meldung je Minute."
+msgstr "At most one notification a minute in lively conversations."
+
+#: src/components/crew/AdminStorage.tsx
+msgid "In Ordnung"
+msgstr "All right"
+
+#: src/components/crew/ManageAgents.tsx
+#: src/components/crew/OwnAgents.tsx
+msgid "Internet"
+msgstr "Internet"
+
+#: src/lib/crew/models.ts
+msgid "Ist abgeschaltet"
+msgstr "Has been switched off"
+
+#: src/components/crew/MessageList.tsx
+msgid "ist beigetreten"
+msgstr "has joined"
+
+#: src/components/crew/MessageList.tsx
+msgid "ist gegangen"
+msgstr "has left"
+
+#: src/components/crew/Reports.tsx
+msgid "Ist jemand in Gefahr, ruf die 112 oder die Polizei. Hier liest nicht rund um die Uhr jemand mit."
+msgstr "If somebody is in danger, call 112 or the police. Nobody reads along here around the clock."
+
+#: src/components/crew/ModelCards.tsx
+msgid "Je Antwort"
+msgstr "Per answer"
+
+#: src/components/crew/ServerAi.tsx
+msgid "Je Mitglied, du ausgenommen"
+msgstr "Per member, except you"
+
+#: src/components/crew/Admin.tsx
+msgid "Je Nutzer, du ausgenommen"
+msgstr "Per user, except you"
+
+#: src/components/crew/ChannelSheets.tsx
+msgid "Jede Nachricht"
+msgstr "Every message"
+
+#: src/lib/crew/personas.ts
+msgid "Jeden Tag um {time} Uhr"
+msgstr "Every day at {time}"
+
+#: src/components/crew/AgentSheets.tsx
+msgid "Jeder Lauf zählt als eine selbstständige Nachricht."
+msgstr "Every run counts as one message of its own."
+
+#: src/components/crew/MessageRow.tsx
+msgid "Jemand"
+msgstr "Someone"
+
+#: src/components/crew/Connection.tsx
+msgid "Jetzt prüfen"
+msgstr "Check now"
+
+#: src/components/crew/Media.tsx
+#: src/components/crew/Voice.tsx
+msgid "Kamera"
+msgstr "Camera"
+
+#. placeholder {0}: stepLabel('camera', media.camera)
+#: src/lib/crew/media.ts
+msgid "Kamera {0}"
+msgstr "Camera {0}"
+
+#: src/components/crew/Sidebar.tsx
+msgid "Kamera an"
+msgstr "Camera on"
+
+#: src/components/crew/Voice.tsx
+msgid "Kamera ausschalten"
+msgstr "Switch off the camera"
+
+#: src/components/crew/Voice.tsx
+msgid "Kamera einschalten"
+msgstr "Switch on the camera"
+
+#: src/components/crew/ChannelSheets.tsx
+#: src/components/crew/Sidebar.tsx
+msgid "Kanal anlegen"
+msgstr "Create a channel"
+
+#: src/components/crew/ChannelSheets.tsx
+#: src/components/crew/CrewPage.tsx
+#: src/lib/crew/reports.ts
+msgid "Kanal löschen"
+msgstr "Delete the channel"
+
+#: src/lib/crew/reports.ts
+msgid "Kanal löschen und Person ausschließen"
+msgstr "Delete the channel and exclude the person"
+
+#: src/components/crew/ChannelSheets.tsx
+msgid "Kanal verlassen"
+msgstr "Leave the channel"
+
+#: src/components/crew/Storage.tsx
+msgid "Kanal, in dem du nicht mehr bist"
+msgstr "A channel you are no longer in"
+
+#: src/components/crew/CrewPage.tsx
+#: src/components/crew/Sidebar.tsx
+msgid "Kanäle"
+msgstr "Channels"
+
+#: src/components/crew/Admin.tsx
+msgid "Kanäle anderer Nutzer"
+msgstr "Other people’s channels"
+
+#: src/components/crew/CrewPage.tsx
+msgid "Kanäle, {news} für dich"
+msgstr "Channels, {news} for you"
+
+#: src/lib/crew/call.ts
+msgid "Kein Mikrofon gefunden."
+msgstr "No microphone found."
+
+#: src/components/crew/Pictures.tsx
+#: src/components/crew/Voice.tsx
+msgid "kein Ton"
+msgstr "no sound"
+
+#: src/lib/crew/reports.ts
+msgid "Kein Verstoß, schließen"
+msgstr "No violation, close it"
+
+#: src/lib/crew/call.ts
+msgid "Kein Zugriff auf das Mikrofon. Erlaube es für diese Seite in den Einstellungen."
+msgstr "No access to the microphone. Allow it for this page in the settings."
+
+#: src/lib/crew/pictures.ts
+msgid "Kein Zugriff auf die Kamera. Erlaube sie für diese Seite in den Einstellungen."
+msgstr "No access to the camera. Allow it for this page in the settings."
+
+#: src/lib/crew/pictures.ts
+msgid "Keine Kamera gefunden."
+msgstr "No camera found."
+
+#: src/lib/crew/media.ts
+msgid "Keine Obergrenze"
+msgstr "No upper limit"
+
+#: src/components/crew/Connection.tsx
+msgid "keine Verbindung"
+msgstr "no connection"
+
+#: src/lib/crew/call.ts
+msgid "Keine Verbindung. Bitte später noch einmal."
+msgstr "No connection. Please try again later."
+
+#: src/components/crew/CrewPage.tsx
+msgid "Keine Verbindung. Was du schreibst, geht später raus."
+msgstr "No connection. What you write goes out later."
+
+#: src/components/crew/AgentFields.tsx
+msgid "Keine, antwortet nur schriftlich"
+msgstr "None, only answers in writing"
+
+#: src/components/crew/Admin.tsx
+msgid "Keiner"
+msgstr "None"
+
+#: src/components/crew/Face.tsx
+msgid "KI"
+msgstr "AI"
+
+#. placeholder {0}: server.name
+#: src/components/crew/ServerAi.tsx
+msgid "KI auf {0}"
+msgstr "AI on {0}"
+
+#: src/components/crew/ActionMenus.tsx
+#: src/components/crew/ServerSheets.tsx
+msgid "KI auf diesem Server"
+msgstr "AI on this server"
+
+#: src/components/crew/MessageRow.tsx
+msgid "KI-Agent"
+msgstr "AI agent"
+
+#: src/components/crew/Composer.tsx
+msgid "kommt kurz dazu, liest die letzten 12 Nachrichten"
+msgstr "drops in briefly, reads the last 12 messages"
+
+#: src/components/crew/ServerAi.tsx
+msgid "Konto bei OpenRouter anlegen und Guthaben laden, falls du noch keins hast."
+msgstr "Create an account at OpenRouter and add credit, if you do not have one yet."
+
+#: src/components/crew/ServerSheets.tsx
+msgid "Kopiert"
+msgstr "Copied"
+
+#: src/components/crew/Admin.tsx
+#: src/components/crew/ServerAi.tsx
+msgid "Kosten"
+msgstr "Costs"
+
+#: src/components/crew/Admin.tsx
+#: src/components/crew/ServerAi.tsx
+msgid "Kosten pro Tag, in Dollar"
+msgstr "Cost per day, in dollars"
+
+#: src/lib/crew/models.ts
+msgid "kostenlos"
+msgstr "free"
+
+#: src/components/crew/ServerAi.tsx
+msgid "Kostet dich nichts. Agenten, Modelle und Tagesgrenzen gibt der Betreiber der App vor. Du musst nichts tun."
+msgstr "Costs you nothing. The operator of the app decides on agents, models and daily limits. You do not have to do anything."
+
+#: src/lib/crew/personas.ts
+msgid "Kritisch"
+msgstr "Critical"
+
+#: src/components/crew/ManageAgents.tsx
+msgid "Kurz (rund 350 Wörter)"
+msgstr "Short (around 350 words)"
+
+#: src/components/crew/AgentFields.tsx
+msgid "Kurz: Was kann er?"
+msgstr "In short: what can it do?"
+
+#: src/lib/crew/types.ts
+msgid "Lachen"
+msgstr "Laugh"
+
+#: src/components/crew/Files.tsx
+msgid "Laden"
+msgstr "Load"
+
+#: src/components/crew/MessageList.tsx
+msgid "Lädt …"
+msgstr "Loading …"
+
+#: src/components/crew/ManageAgents.tsx
+msgid "Lang (rund 2.100 Wörter)"
+msgstr "Long (around 2,100 words)"
+
+#: src/components/crew/ManageAgents.tsx
+msgid "Längste Antwort"
+msgstr "Longest answer"
+
+#. placeholder {0}: server.ai_owner
+#: src/components/crew/People.tsx
+msgid "Laufen über das OpenRouter-Konto von {0}"
+msgstr "Run on the OpenRouter account of {0}"
+
+#: src/components/crew/People.tsx
+msgid "Laufen über dein OpenRouter-Konto"
+msgstr "Run on your OpenRouter account"
+
+#: src/components/crew/ServerSheets.tsx
+msgid "Läuft über dein OpenRouter-Konto"
+msgstr "Runs on your OpenRouter account"
+
+#: src/components/crew/Admin.tsx
+msgid "Leer gilt die Zahl des Agenten."
+msgstr "If empty, the agent’s number applies."
+
+#: src/components/crew/CrewPage.tsx
+msgid "Leg einen Server an und lade ein, wen du dabeihaben willst."
+msgstr "Create a server and invite whoever you want to have around."
+
+#: src/components/crew/AdminStorage.tsx
+msgid "Legt eine winzige Datei ab, lädt sie mit und ohne Schlüssel und löscht sie wieder."
+msgstr "Stores a tiny file, loads it with and without a key and deletes it again."
+
+#: src/components/crew/MessageList.tsx
+msgid "Leiste ausblenden"
+msgstr "Hide the bar"
+
+#: src/components/crew/ModelCards.tsx
+msgid "Leistung"
+msgstr "Performance"
+
+#: src/lib/crew/models.ts
+msgid "Leistung geteilt durch Preis. Es zählen nur Modelle, die mindestens halb so stark sind wie das stärkste."
+msgstr "Performance divided by price. Only models that are at least half as strong as the strongest count."
+
+#: src/components/crew/ModelCards.tsx
+msgid "Leistung: Intelligence Index von <0>Artificial Analysis</0>, 0 bis 100, nicht eigens für Deutsch. Preis: geschätzt für eine übliche Antwort in US-Cent, mit Websuche kommt rund 0,5 ct je Suche dazu. Erster Satz: in Crew gemessen, im Gespräch kommen Mitschreiben und Stimme dazu."
+msgstr "Performance: Intelligence Index by <0>Artificial Analysis</0>, 0 to 100, not specifically for German. Price: estimated for a usual answer in US cents, a web search adds around 0.5 ct each. First sentence: measured in Crew, in a call writing down and the voice come on top."
+
+#: src/components/crew/ServerSheets.tsx
+msgid "Leute auf den Server einladen"
+msgstr "Invite people to the server"
+
+#: src/components/crew/ActionMenus.tsx
+#: src/components/crew/People.tsx
+#: src/components/crew/ServerSheets.tsx
+#: src/components/crew/Sidebar.tsx
+msgid "Leute einladen"
+msgstr "Invite people"
+
+#: src/components/crew/AgentSheets.tsx
+msgid "Liest hier mit und meldet sich von selbst."
+msgstr "Reads along here and speaks up by itself."
+
+#. placeholder {0}: row.agent_name
+#. placeholder {1}: row.channel_name
+#: src/components/crew/Admin.tsx
+msgid "Limit für {0} in {1}"
+msgstr "Limit for {0} in {1}"
+
+#: src/components/crew/Admin.tsx
+#: src/components/crew/ServerAi.tsx
+msgid "Limits"
+msgstr "Limits"
+
+#: src/components/crew/ServerSheets.tsx
+msgid "Link erzeugen"
+msgstr "Create a link"
+
+#: src/components/crew/ActionMenus.tsx
+#: src/components/crew/AgentSheets.tsx
+#: src/components/crew/CrewPage.tsx
+#: src/components/crew/ManageAgents.tsx
+#: src/components/crew/NoteSheets.tsx
+#: src/components/crew/OwnAgents.tsx
+#: src/components/crew/Storage.tsx
+msgid "Löschen"
+msgstr "Delete"
+
+#. placeholder {0}: entry.text
+#: src/components/crew/NoteSheets.tsx
+msgid "Löschen: {0}"
+msgstr "Delete: {0}"
+
+#: src/lib/crew/quality.ts
+msgid "mäßig"
+msgstr "fair"
+
+#: src/components/crew/MessageRow.tsx
+msgid "Mehr"
+msgstr "More"
+
+#: src/components/crew/Composer.tsx
+msgid "Mehr als {MAX_FILES} Dateien je Nachricht gehen nicht."
+msgstr "There cannot be more than {MAX_FILES} files per message."
+
+#: src/components/crew/Composer.tsx
+msgid "Mehr als {MAX_IMAGES} Bilder je Nachricht gehen nicht."
+msgstr "There cannot be more than {MAX_IMAGES} pictures per message."
+
+#: src/components/crew/Storage.tsx
+msgid "Mehr laden"
+msgstr "Load more"
+
+#. placeholder {0}: message.author_name
+#: src/components/crew/MessageRow.tsx
+msgid "Mehr zu {0}"
+msgstr "More about {0}"
+
+#: src/components/crew/ActionMenus.tsx
+#: src/components/crew/Sidebar.tsx
+msgid "Mehr zum Server"
+msgstr "More about the server"
+
+#: src/components/crew/Sidebar.tsx
+#: src/components/crew/Storage.tsx
+msgid "Mein Speicher"
+msgstr "My storage"
+
+#: src/components/crew/ActionMenus.tsx
+#: src/components/crew/Reports.tsx
+#: src/components/crew/Requests.tsx
+#: src/components/crew/ServerSheets.tsx
+msgctxt "to the operator"
+msgid "Melden"
+msgstr "Report"
+
+#: src/components/crew/ChannelSheets.tsx
+#: src/components/crew/PushOffer.tsx
+msgid "Meldungen"
+msgstr "Notifications"
+
+#: src/components/crew/Admin.tsx
+msgctxt "to the operator"
+msgid "Meldungen"
+msgstr "Reports"
+
+#: src/components/crew/PushOffer.tsx
+msgid "Meldungen sind an. Gleich kommt eine zum Ausprobieren."
+msgstr "Notifications are on. One to try out is coming in a moment."
+
+#: src/components/crew/Sidebar.tsx
+msgid "Meldungen sind auf diesem Gerät aus"
+msgstr "Notifications are off on this device"
+
+#: src/components/crew/Sidebar.tsx
+msgid "Meldungen sind hier aus"
+msgstr "Notifications are off here"
+
+#: src/components/crew/PushOffer.tsx
+msgid "Meldungen sind hier ausgegangen"
+msgstr "Notifications have stopped here"
+
+#: src/components/crew/Sidebar.tsx
+msgid "Meldungen, Agenten, Modelle, Limits und Kosten"
+msgstr "Reports, agents, models, limits and costs"
+
+#: src/components/crew/Menu.tsx
+msgid "Menü schließen"
+msgstr "Close the menu"
+
+#: src/components/crew/NoteSheets.tsx
+msgid "Merken"
+msgstr "Remember"
+
+#: src/components/crew/Voice.tsx
+msgid "Mikrofon einschalten"
+msgstr "Turn the microphone on"
+
+#: src/components/crew/Voice.tsx
+msgid "Mikrofon unterbrochen"
+msgstr "Microphone interrupted"
+
+#: src/components/crew/ManageModels.tsx
+msgid "Misst, das dauert rund eine halbe Minute…"
+msgstr "Measuring, this takes about half a minute…"
+
+#. placeholder {0}: REACTIONS[key].name
+#: src/components/crew/MessageRow.tsx
+msgid "Mit {0} reagieren"
+msgstr "React with {0}"
+
+#: src/components/crew/Voice.tsx
+msgid "Mit {name} reden"
+msgstr "Talk to {name}"
+
+#: src/components/crew/AgentSheets.tsx
+msgid "Mit @ und dem Namen holst du jeden Agenten auch nur für eine Frage dazu. Er liest dann die letzten zwölf Nachrichten."
+msgstr "With @ and the name you can also bring in any agent for just one question. It then reads the last twelve messages."
+
+#: src/components/crew/AdminReports.tsx
+msgid "Mit allen Kanälen, für alle Mitglieder."
+msgstr "With all channels, for all members."
+
+#: src/components/crew/AdminReports.tsx
+msgid "Mit allen Nachrichten und Dateien, für alle Mitglieder."
+msgstr "With all messages and files, for all members."
+
+#: src/components/crew/ServerSheets.tsx
+msgid "Mit Benutzernamen"
+msgstr "By username"
+
+#: src/components/crew/ConnectAi.tsx
+msgid "Mit Code statt Weiterleitung"
+msgstr "With a code instead of being sent back"
+
+#: src/components/crew/ServerAi.tsx
+msgid "Mit diesen Modellen arbeiten die Agenten auf diesem Server, auch die Schnellwahl sucht hier aus. Eingeschaltete kann wählen, wer einen Kanal verwaltet."
+msgstr "The agents on this server work with these models, and the quick choice picks from here too. Whoever manages a channel can choose those that are switched on."
+
+#: src/components/crew/Admin.tsx
+msgid "Mit diesen Modellen dürfen Agenten arbeiten. Eingeschaltete können Nutzer selbst wählen, mehr sehen sie nicht."
+msgstr "Agents may work with these models. Users can choose those that are switched on themselves, they see no others."
+
+#: src/components/crew/ServerSheets.tsx
+msgid "Mit einem Link"
+msgstr "With a link"
+
+#: src/components/crew/ConnectAi.tsx
+msgid "Mit OpenRouter verbinden"
+msgstr "Connect to OpenRouter"
+
+#: src/components/crew/ChannelSheets.tsx
+msgid "Miteinander reden, bis zu acht Leute zugleich. Schreiben geht dort auch."
+msgstr "Talk to each other, up to eight people at once. You can write there too."
+
+#: src/lib/crew/servers.ts
+msgid "Mitglied"
+msgstr "Member"
+
+#: src/components/crew/CrewPage.tsx
+#: src/components/crew/People.tsx
+msgid "Mitglieder"
+msgstr "Members"
+
+#: src/components/crew/CrewPage.tsx
+msgid "Mitglieder ausblenden"
+msgstr "Hide the members"
+
+#: src/components/crew/ServerAi.tsx
+msgid "Mitglieder dürfen sie mitbringen"
+msgstr "Members may bring them along"
+
+#: src/components/crew/CrewPage.tsx
+msgid "Mitglieder schließen"
+msgstr "Close the members"
+
+#: src/components/crew/ActionMenus.tsx
+#: src/components/crew/ServerSheets.tsx
+msgid "Mitglieder und Rollen"
+msgstr "Members and roles"
+
+#: src/components/crew/CrewPage.tsx
+msgid "Mitglieder zeigen"
+msgstr "Show the members"
+
+#: src/components/crew/Voice.tsx
+msgid "Mitreden"
+msgstr "Join in"
+
+#: src/components/crew/ManageAgents.tsx
+msgid "Mittel (rund 850 Wörter)"
+msgstr "Medium (around 850 words)"
+
+#. placeholder {0}: momentLabel(created_at)
+#: src/components/crew/Requests.tsx
+msgid "möchte dir schreiben · {0}"
+msgstr "would like to write to you · {0}"
+
+#: src/components/crew/AgentSheets.tsx
+#: src/components/crew/ManageAgents.tsx
+#: src/components/crew/OwnAgents.tsx
+msgid "Modell"
+msgstr "Model"
+
+#. placeholder {0}: agent.name
+#: src/components/crew/AgentSheets.tsx
+msgid "Modell für {0}"
+msgstr "Model for {0}"
+
+#: src/components/crew/OwnAgents.tsx
+msgid "Modell zum Reden"
+msgstr "Model for talking"
+
+#: src/components/crew/OwnAgents.tsx
+msgid "Modell zum Reden im Sprachkanal"
+msgstr "Model for talking in voice channels"
+
+#: src/components/crew/Admin.tsx
+#: src/components/crew/ServerAi.tsx
+msgid "Modelle"
+msgstr "Models"
+
+#: src/lib/crew/servers.ts
+msgid "Moderator"
+msgstr "Moderator"
+
+#: src/components/crew/ServerAi.tsx
+msgid "Moderatoren"
+msgstr "Moderators"
+
+#: src/components/crew/ServerSheets.tsx
+msgid "Moderatoren laden Leute ein, legen Kanäle an und verwalten die, in denen sie sind. Rollen vergibt der Besitzer."
+msgstr "Moderators invite people, create channels and manage those they are in. The owner gives out the roles."
+
+#. placeholder {0}: formatSeconds(seconds)
+#: src/components/crew/ModelCards.tsx
+msgid "nach {0}"
+msgstr "after {0}"
+
+#: src/components/crew/Manage.tsx
+msgid "Nach Agent"
+msgstr "By agent"
+
+#: src/lib/crew/models.ts
+msgid "Nach dem Preis einer üblichen Antwort."
+msgstr "By the price of a usual answer."
+
+#: src/lib/crew/models.ts
+msgid "Nach der Leistung, der Preis spielt keine Rolle."
+msgstr "By performance, whatever the price."
+
+#: src/components/crew/Manage.tsx
+msgid "Nach Kanal"
+msgstr "By channel"
+
+#. placeholder {0}: note.text
+#: src/lib/crew/notes.ts
+msgid "Nach Skill: {0}"
+msgstr "Used the skill: {0}"
+
+#: src/components/crew/Manage.tsx
+msgid "Nach Tag"
+msgstr "By day"
+
+#: src/lib/crew/types.ts
+msgid "Nachdenklich"
+msgstr "Thoughtful"
+
+#: src/components/crew/Composer.tsx
+msgid "Nachricht an {channelName}"
+msgstr "Message to {channelName}"
+
+#: src/components/crew/Composer.tsx
+msgid "Nachricht bearbeiten"
+msgstr "Edit the message"
+
+#: src/components/crew/MessageRow.tsx
+msgid "Nachricht einer blockierten Person"
+msgstr "Message from a blocked person"
+
+#: src/lib/crew/reports.ts
+msgid "Nachricht löschen"
+msgstr "Delete the message"
+
+#: src/lib/crew/reports.ts
+msgid "Nachricht löschen und Person ausschließen"
+msgstr "Delete the message and exclude the person"
+
+#: src/components/crew/CrewPage.tsx
+msgid "Nachricht löschen?"
+msgstr "Delete the message?"
+
+#: src/components/crew/Reports.tsx
+msgid "Nachricht melden"
+msgstr "Report the message"
+
+#: src/components/crew/MessageRow.tsx
+msgid "Nachricht nicht verfügbar"
+msgstr "Message not available"
+
+#: src/lib/crew/reports.ts
+msgid "Nachricht von {name}"
+msgstr "Message from {name}"
+
+#: src/components/crew/MessageList.tsx
+#: src/components/crew/Sidebar.tsx
+msgid "Nachrichten"
+msgstr "Messages"
+
+#: src/components/crew/OtherSheets.tsx
+msgid "Nachrichten und Dateinamen in allen Kanälen, in denen du dabei bist"
+msgstr "Messages and file names in all channels you are in"
+
+#: src/components/crew/MessageList.tsx
+msgid "Nachrichten werden geladen…"
+msgstr "Loading messages…"
+
+#: src/components/crew/ChannelSheets.tsx
+#: src/components/crew/NoteSheets.tsx
+#: src/components/crew/ServerSheets.tsx
+msgid "Name"
+msgstr "Name"
+
+#: src/components/crew/PersonaFields.tsx
+msgid "Name im Chat (freiwillig)"
+msgstr "Name in the chat (optional)"
+
+#: src/components/crew/AgentFields.tsx
+msgid "Name, ein Wort: so ruft man ihn mit @"
+msgstr "Name, one word: that is how you call it with @"
+
+#: src/lib/crew/types.ts
+msgid "Nein"
+msgstr "No"
+
+#: src/components/crew/Reports.tsx
+msgid "neu"
+msgstr "new"
+
+#: src/components/crew/Beyond.tsx
+#: src/components/crew/MessageList.tsx
+msgid "Neu"
+msgstr "New"
+
+#: src/components/crew/ServerAi.tsx
+msgid "Neu verbinden"
+msgstr "Connect again"
+
+#: src/components/crew/ServerSheets.tsx
+msgid "Neue lesen den ganzen bisherigen Verlauf."
+msgstr "New people read the whole history so far."
+
+#: src/components/crew/ServerSheets.tsx
+msgid "Neue lesen den Verlauf ab dem Tag, an dem der Kanal offen war."
+msgstr "New people read the history from the day the channel was opened."
+
+#: src/components/crew/Beyond.tsx
+msgid "Neue Nachrichten"
+msgstr "New messages"
+
+#: src/components/crew/NoteSheets.tsx
+msgid "Neue Notiz"
+msgstr "New note"
+
+#: src/components/crew/AgentSheets.tsx
+msgid "Neuer Auftrag"
+msgstr "New task"
+
+#: src/components/crew/ServerSheets.tsx
+msgid "Neuer Link"
+msgstr "New link"
+
+#: src/components/crew/NoteSheets.tsx
+msgid "Neuer Skill"
+msgstr "New skill"
+
+#: src/components/crew/Sidebar.tsx
+msgid "Neues"
+msgstr "News"
+
+#: src/components/crew/Beyond.tsx
+msgid "Neues für dich"
+msgstr "New for you"
+
+#: src/components/crew/Beyond.tsx
+msgid "Neues für dich weiter oben"
+msgstr "New for you further up"
+
+#: src/components/crew/Beyond.tsx
+msgid "Neues für dich weiter unten"
+msgstr "New for you further down"
+
+#. placeholder {0}: fresh[0]
+#: src/lib/crew/servers.ts
+msgid "Neues in {0}"
+msgstr "New in {0}"
+
+#. placeholder {0}: fresh.length
+#: src/lib/crew/servers.ts
+msgid "Neues in {0} Kanälen"
+msgstr "New in {0} channels"
+
+#: src/components/crew/Beyond.tsx
+msgid "Neues weiter oben"
+msgstr "New further up"
+
+#: src/components/crew/Beyond.tsx
+msgid "Neues weiter unten"
+msgstr "New further down"
+
+#: src/components/crew/Storage.tsx
+msgid "Neueste"
+msgstr "Newest"
+
+#: src/components/crew/ModelCards.tsx
+msgid "nicht gemessen"
+msgstr "not measured"
+
+#: src/components/crew/PushOffer.tsx
+#: src/components/crew/Voice.tsx
+msgid "Nicht jetzt"
+msgstr "Not now"
+
+#: src/components/crew/KeyConsent.tsx
+msgid "Nicht mehr erlauben"
+msgstr "No longer allow"
+
+#: src/components/crew/ServerSheets.tsx
+msgid "Nicht mehr Moderator"
+msgstr "No longer a moderator"
+
+#: src/components/crew/ConnectAi.tsx
+msgid "Nicht verbunden"
+msgstr "Not connected"
+
+#: src/components/crew/Filter.tsx
+msgid "Nicht zulassen"
+msgstr "Do not allow"
+
+#: src/components/crew/AiConsent.tsx
+msgid "Nicht zustimmen"
+msgstr "Do not agree"
+
+#: src/components/crew/ChannelSheets.tsx
+msgid "Nichts"
+msgstr "Nothing"
+
+#: src/components/crew/OtherSheets.tsx
+msgid "Nichts gefunden zu „{wanted}“."
+msgstr "Nothing found for “{wanted}”."
+
+#: src/components/crew/AdminReports.tsx
+msgid "Nichts löschen"
+msgstr "Delete nothing"
+
+#: src/components/crew/AdminReports.tsx
+msgid "Nichts offen"
+msgstr "Nothing open"
+
+#: src/components/crew/AdminWords.tsx
+#: src/components/crew/Filter.tsx
+msgid "Nie verdecken"
+msgstr "Never cover"
+
+#: src/components/crew/DirectSheets.tsx
+msgid "Niemand von deinen Servern heißt so. Mit dem genauen Benutzernamen geht es trotzdem."
+msgstr "Nobody from your servers has this name. With the exact username it works anyway."
+
+#: src/components/crew/AiConsent.tsx
+msgid "Nimmst du es zurück, lassen Agenten ab der nächsten Antwort alles von dir aus. Was schon hinausgegangen ist, lässt sich nicht zurückholen."
+msgstr "If you take it back, agents leave out everything from you from their next answer on. What has already gone out cannot be fetched back."
+
+#. placeholder {0}: MAX_LENGTH - text.length
+#: src/components/crew/Composer.tsx
+msgid "Noch {0} Zeichen"
+msgstr "{0} characters left"
+
+#: src/lib/crew/serverAi.ts
+msgid "Noch {left} von {limit} am Tag."
+msgstr "{left} of {limit} left today."
+
+#: src/lib/crew/serverAi.ts
+msgid "Noch {left} von {limit} im Monat."
+msgstr "{left} of {limit} left this month."
+
+#: src/lib/crew/serverAi.ts
+msgid "Noch {left} von {limit} in der Woche."
+msgstr "{left} of {limit} left this week."
+
+#: src/lib/crew/serverAi.ts
+msgid "Noch {left} von {limit} insgesamt."
+msgstr "{left} of {limit} left in total."
+
+#: src/components/crew/Sidebar.tsx
+msgid "Noch bist du hier allein."
+msgstr "You are still alone here."
+
+#: src/components/crew/Connection.tsx
+msgid "Noch einmal prüfen"
+msgstr "Check again"
+
+#: src/components/crew/Admin.tsx
+msgid "Noch gehört kein Agent fest zu einem Kanal."
+msgstr "No agent belongs to a channel yet."
+
+#: src/components/crew/ManageModels.tsx
+msgid "Noch hat Crew nichts gemessen."
+msgstr "Crew has not measured anything yet."
+
+#: src/lib/crew/personas.ts
+msgid "Noch kein Datum"
+msgstr "No date yet"
+
+#: src/components/crew/Sidebar.tsx
+msgid "Noch kein Kanal. Leg den ersten an."
+msgstr "No channel yet. Create the first one."
+
+#: src/components/crew/ServerAi.tsx
+msgid "Noch keine"
+msgstr "None yet"
+
+#: src/components/crew/Sidebar.tsx
+msgid "Noch keine Unterhaltung zu zweit. Mit dem Plus schreibst du jemandem."
+msgstr "No conversation between two people yet. Use the plus to write to somebody."
+
+#: src/components/crew/ManageSkills.tsx
+msgid "Noch keine."
+msgstr "None yet."
+
+#: src/components/crew/NoteSheets.tsx
+msgid "Noch keine. Hast du mit einem Agenten einen guten Ablauf gefunden, bitte ihn, daraus einen Skill zu machen."
+msgstr "None yet. If you have found a good way of doing something with an agent, ask it to turn it into a skill."
+
+#: src/components/crew/AgentSheets.tsx
+msgid "Noch keine. Zum Beispiel: „Fass jeden Sonntag um 18 Uhr zusammen, was offen geblieben ist.“"
+msgstr "None yet. For example: “Every Sunday at 18:00, sum up what is still open.”"
+
+#: src/components/crew/ServerAi.tsx
+msgid "Noch keiner"
+msgstr "None yet"
+
+#: src/components/crew/OwnAgents.tsx
+msgid "Noch keiner. Du gibst ihm eine Aufgabe und, wenn du magst, eine Persönlichkeit."
+msgstr "None yet. You give it a role and, if you like, a personality."
+
+#: src/components/crew/People.tsx
+msgid "Noch keiner. Mit @ holst du einen für eine einzelne Frage dazu."
+msgstr "None yet. With @ you bring one in for a single question."
+
+#: src/lib/crew/models.ts
+msgid "Noch nicht unabhängig bewertet."
+msgstr "Not rated independently yet."
+
+#: src/components/crew/Manage.tsx
+msgid "Noch nichts."
+msgstr "Nothing yet."
+
+#: src/components/crew/NoteSheets.tsx
+msgid "Noch nichts. Sag einem Agenten zum Beispiel: „Merk dir, dass der Müll dienstags abgeholt wird.“"
+msgstr "Nothing yet. Tell an agent, for example: “Remember that the bins are collected on Tuesdays.”"
+
+#: src/components/crew/ServerSheets.tsx
+msgid "Noch ohne Antwort"
+msgstr "No answer yet"
+
+#: src/components/crew/Admin.tsx
+msgid "Noch tut es keiner."
+msgstr "None does yet."
+
+#: src/components/crew/MessageRow.tsx
+msgid "Nochmal senden"
+msgstr "Send again"
+
+#: src/components/crew/CrewPage.tsx
+msgid "Nochmal versuchen"
+msgstr "Try once more"
+
+#. placeholder {0}: entry.agent_name
+#: src/lib/crew/notes.ts
+msgid "notiert von {0}"
+msgstr "noted by {0}"
+
+#: src/components/crew/NoteSheets.tsx
+msgid "Notiz"
+msgstr "Note"
+
+#: src/components/crew/Admin.tsx
+#: src/components/crew/ServerAi.tsx
+msgid "Nur Anbieter, die nichts speichern"
+msgstr "Only providers that store nothing"
+
+#: src/components/crew/OwnAgents.tsx
+msgid "Nur du kannst sie rufen und in deine eigenen Kanäle einfügen. Dort darf sie jeder ansprechen."
+msgstr "Only you can call them and add them to your own channels. There everyone may talk to them."
+
+#: src/components/crew/parts.tsx
+msgid "Nur Eingeladene. Auch der Betreiber hat in der App keinen Einblick, außer in eine Nachricht, die jemand meldet. Nicht Ende-zu-Ende-verschlüsselt."
+msgstr "Only people who are invited. The operator cannot look into it in the app either, except into a message somebody reports. Not end-to-end encrypted."
+
+#: src/components/crew/ChannelSheets.tsx
+msgid "Nur Erwähnungen"
+msgstr "Only mentions"
+
+#: src/components/crew/parts.tsx
+msgid "Nur ihr zwei. Auch der Betreiber hat in der App keinen Einblick, außer in eine Nachricht, die einer von euch meldet. Nicht Ende-zu-Ende-verschlüsselt."
+msgstr "Just the two of you. The operator cannot look into it in the app either, except into a message one of you reports. Not end-to-end encrypted."
+
+#: src/components/crew/Admin.tsx
+msgid "Nutzer"
+msgstr "Users"
+
+#. placeholder {0}: channel.name
+#: src/components/crew/Media.tsx
+msgid "Obergrenzen für {0}. Mehr, als der Server erlaubt, geht hier nicht."
+msgstr "Upper limits for {0}. More than the server allows is not possible here."
+
+#. placeholder {0}: server.name
+#: src/components/crew/Media.tsx
+msgid "Obergrenzen für alle Sprachkanäle auf {0}. Niedriger stellt es jeder für sich ein, höher geht es nicht."
+msgstr "Upper limits for all voice channels on {0}. Everyone can set less for themselves, but not more."
+
+#: src/components/crew/ModelCards.tsx
+msgctxt "not rated yet"
+msgid "offen"
+msgstr "not rated"
+
+#: src/components/crew/parts.tsx
+msgid "Offen"
+msgstr "Open"
+
+#: src/components/crew/ChannelSheets.tsx
+msgid "Offen. {PUBLIC_NOTE}"
+msgstr "Open. {PUBLIC_NOTE}"
+
+#: src/components/crew/Sidebar.tsx
+msgid "Offene Meldungen"
+msgstr "Open reports"
+
+#: src/components/crew/ServerSheets.tsx
+msgid "Öffnen"
+msgstr "Open"
+
+#: src/components/crew/AiConsent.tsx
+msgid "Ohne Agenten"
+msgstr "Without agents"
+
+#: src/components/crew/ChannelSheets.tsx
+msgid "Ohne Haken bleibt alles, was bis jetzt geschrieben wurde, den heutigen Mitgliedern vorbehalten."
+msgstr "Without the tick, everything written so far stays reserved for today’s members."
+
+#: src/components/crew/ManageAgents.tsx
+msgid "ohne Modell"
+msgstr "without a model"
+
+#: src/components/crew/AdminStorage.tsx
+msgid "Ohne Schlüssel kommt niemand an die Dateien"
+msgstr "Nobody can get at the files without a key"
+
+#: src/components/crew/ConnectAi.tsx
+msgid "OpenRouter hat keine Zustimmung mitgeschickt. Es hat sich nichts geändert."
+msgstr "OpenRouter has not sent any consent along. Nothing has changed."
+
+#: src/components/crew/ServerAi.tsx
+msgid "OpenRouter kann dir auf Wunsch zeigen, was Agenten gefragt werden und dafür lesen. In privaten Kanälen ohne dich antworten sie deshalb erst, wenn dort jemand zustimmt."
+msgstr "OpenRouter can show you what agents are asked and read for it, if you want. In private channels without you they therefore only answer once somebody there agrees."
+
+#: src/components/crew/ConnectAi.tsx
+msgid "OpenRouter öffnen"
+msgstr "Open OpenRouter"
+
+#: src/lib/crew/media.ts
+msgid "Original"
+msgstr "Original"
+
+#: src/lib/crew/reports.ts
+msgid "Person ausschließen"
+msgstr "Exclude the person"
+
+#: src/components/crew/ManageAgents.tsx
+msgid "Persona"
+msgstr "Persona"
+
+#: src/components/crew/ManageAgents.tsx
+#: src/components/crew/OwnAgents.tsx
+msgid "Persona (freiwillig)"
+msgstr "Persona (optional)"
+
+#: src/components/crew/AgentSheets.tsx
+msgid "Persona in diesem Kanal (freiwillig)"
+msgstr "Persona in this channel (optional)"
+
+#: src/components/crew/ManageAgents.tsx
+msgid "Persona sperren"
+msgstr "Lock the persona"
+
+#: src/components/crew/Composer.tsx
+msgid "Personen"
+msgstr "People"
+
+#: src/components/crew/Connection.tsx
+msgid "Ping"
+msgstr "Ping"
+
+#. placeholder {0}: pingLabel(Math.max(...pings))
+#: src/components/crew/Connection.tsx
+msgid "Ping der letzten Minuten, höchstens {0}"
+msgstr "Ping of the last minutes, at most {0}"
+
+#: src/components/crew/Connection.tsx
+msgid "Ping ist der Weg hin und zurück. Im Puffer wartet der Ton kurz, damit er nicht stockt. Ab etwa 300 ms Ping fällt man sich ins Wort."
+msgstr "Ping is the way there and back. In the buffer the sound waits a moment so that it does not stutter. From a ping of around 300 ms on you start to interrupt each other."
+
+#: src/lib/crew/models.ts
+msgid "Preis-Leistung"
+msgstr "Value for money"
+
+#: src/components/crew/parts.tsx
+msgid "Privat"
+msgstr "Private"
+
+#: src/components/crew/ChannelSheets.tsx
+msgid "Privat. {PRIVATE_NOTE}"
+msgstr "Private. {PRIVATE_NOTE}"
+
+#: src/components/crew/PersonaFields.tsx
+msgid "Probe lesen"
+msgstr "Read a sample"
+
+#: src/components/crew/AdminStorage.tsx
+msgid "Problem"
+msgstr "Problem"
+
+#: src/components/crew/ConnectAi.tsx
+msgid "Prüfen und verbinden"
+msgstr "Check and connect"
+
+#: src/components/crew/Connection.tsx
+msgid "Puffer"
+msgstr "Buffer"
+
+#: src/components/crew/AgentSheets.tsx
+msgid "Regelmäßig"
+msgstr "Regularly"
+
+#: src/lib/crew/models.ts
+msgid "reicht nicht für eine Antwort am Tag"
+msgstr "not enough for one answer a day"
+
+#: src/components/crew/Storage.tsx
+msgid "Reihenfolge"
+msgstr "Order"
+
+#: src/components/crew/ChannelSheets.tsx
+msgid "Ruhezeit und andere Geräte"
+msgstr "Quiet hours and other devices"
+
+#: src/lib/crew/models.ts
+msgid "rund {count} am Tag"
+msgstr "around {count} a day"
+
+#: src/components/crew/Media.tsx
+msgid "Scharfe Schrift"
+msgstr "Sharp text"
+
+#: src/lib/crew/types.ts
+msgid "Schaue ich mir an"
+msgstr "I’ll have a look"
+
+#: src/lib/crew/quality.ts
+msgid "schlecht"
+msgstr "bad"
+
+#: src/components/crew/AiConsent.tsx
+#: src/components/crew/ConnectAi.tsx
+#: src/components/crew/ServerSheets.tsx
+msgid "Schließen"
+msgstr "Close"
+
+#. placeholder {0}: own.key_tail
+#: src/components/crew/ServerAi.tsx
+msgid "Schlüssel …{0}"
+msgstr "Key …{0}"
+
+#: src/components/crew/ModelCards.tsx
+msgid "schnell zum Reden"
+msgstr "fast for talking"
+
+#: src/components/crew/ManageModels.tsx
+msgid "schon dabei"
+msgstr "added already"
+
+#: src/components/crew/DirectSheets.tsx
+msgid "Schreiben"
+msgstr "Write"
+
+#: src/components/crew/ChannelSheets.tsx
+msgid "Schreiben, Bilder, Agenten."
+msgstr "Writing, pictures, agents."
+
+#: src/components/crew/Voice.tsx
+msgid "schreibt mit…"
+msgstr "is taking it down…"
+
+#: src/components/crew/PersonaFields.tsx
+msgid "Schreibt…"
+msgstr "Writing…"
+
+#: src/lib/crew/personas.ts
+msgid "Seebär"
+msgstr "Old sea dog"
+
+#: src/components/crew/ManageAgents.tsx
+msgid "Sehr lang (rund 4.200 Wörter)"
+msgstr "Very long (around 4,200 words)"
+
+#: src/lib/crew/models.ts
+msgid "Sehr stark für seinen Preis."
+msgstr "Very strong for its price."
+
+#: src/components/crew/OwnAgents.tsx
+msgid "Seine Aufgabe sehen nur du und der Betreiber der App."
+msgstr "Only you and the operator of the app can see its role."
+
+#: src/components/crew/CrewPage.tsx
+msgid "Seine Persona hier und seine Aufträge gehen verloren. Was er geschrieben hat, bleibt."
+msgstr "Its persona here and its tasks are lost. What it has written stays."
+
+#: src/components/crew/NoteSheets.tsx
+msgid "Selbst einen schreiben"
+msgstr "Write one yourself"
+
+#: src/components/crew/NoteSheets.tsx
+msgid "Selbst etwas eintragen"
+msgstr "Add something yourself"
+
+#: src/components/crew/ManageAgents.tsx
+msgid "Selbstständige Nachrichten je Kanal und Tag"
+msgstr "Messages of their own per channel and day"
+
+#: src/components/crew/Admin.tsx
+#: src/components/crew/ServerAi.tsx
+msgid "Selbstständige Nachrichten je Kanal und Tag, alle Agenten zusammen"
+msgstr "Messages of their own per channel and day, all agents together"
+
+#: src/components/crew/Admin.tsx
+msgid "Selbstständige Nachrichten pro Tag, je Agent und Kanal"
+msgstr "Messages of its own per day, for each agent and channel"
+
+#: src/components/crew/Manage.tsx
+msgid "Selbstständige Nachrichten zählen bei dem, der den Kanal angelegt hat."
+msgstr "Messages of their own count for whoever created the channel."
+
+#: src/components/crew/Composer.tsx
+msgid "Senden"
+msgstr "Send"
+
+#: src/components/crew/Sidebar.tsx
+msgid "Server"
+msgstr "Servers"
+
+#: src/components/crew/CrewPage.tsx
+#: src/components/crew/ServerSheets.tsx
+#: src/components/crew/Sidebar.tsx
+msgid "Server anlegen"
+msgstr "Create a server"
+
+#: src/components/crew/Admin.tsx
+msgid "Server dürfen ein eigenes OpenRouter-Konto nutzen"
+msgstr "Servers may use an OpenRouter account of their own"
+
+#: src/components/crew/CrewPage.tsx
+#: src/components/crew/ServerSheets.tsx
+#: src/lib/crew/reports.ts
+msgid "Server löschen"
+msgstr "Delete the server"
+
+#: src/lib/crew/reports.ts
+msgid "Server löschen und Person ausschließen"
+msgstr "Delete the server and exclude the person"
+
+#: src/components/crew/Sidebar.tsx
+msgid "Server und Kanäle"
+msgstr "Servers and channels"
+
+#: src/components/crew/CrewPage.tsx
+msgid "Server und Kanäle stehen links, am Handy wischst du dorthin."
+msgstr "Servers and channels are on the left, on a phone you swipe there."
+
+#: src/components/crew/ServerSheets.tsx
+msgid "Server verlassen"
+msgstr "Leave the server"
+
+#: src/lib/crew/reports.ts
+msgid "Sexuelle Inhalte"
+msgstr "Sexual content"
+
+#: src/components/crew/Files.tsx
+msgid "Sichern"
+msgstr "Save"
+
+#: src/components/crew/Files.tsx
+msgid "Sichern oder teilen"
+msgstr "Save or share"
+
+#: src/components/crew/Storage.tsx
+msgid "Sie bleiben, bis sie jemand löscht."
+msgstr "They stay until somebody deletes them."
+
+#: src/components/crew/ServerAi.tsx
+msgid "Sie dürfen ins Internet"
+msgstr "They may use the internet"
+
+#: src/components/crew/AdminWords.tsx
+msgid "Sie gelten zusätzlich zur festen Liste, für alle. Ein Eintrag je Zeile. „wort“ meint genau dieses Wort, „wort*“ alles, was so beginnt, „*wort*“ auch mitten im Wort. Schreibweisen wie w0rt oder w o r t erkennt der Filter selbst. Schon geladene Nachrichten ändern sich erst beim nächsten Öffnen."
+msgstr "They apply on top of the fixed list, for everyone. One entry per line. “word” means exactly this word, “word*” everything that begins like it, “*word*” also in the middle of a word. The filter recognises spellings such as w0rd or w o r d by itself. Messages that are loaded already only change the next time you open them."
+
+#: src/components/crew/Requests.tsx
+msgid "Sie können dir nicht schreiben und dich nicht anrufen oder einladen. In gemeinsamen Kanälen sind ihre Nachrichten zugeklappt."
+msgstr "They cannot write to you, call you or invite you. In shared channels their messages are folded up."
+
+#: src/components/crew/ServerAi.tsx
+msgid "Sie nehmen immer das Modell der Schnellwahl, und jede Frage an sie zahlst du."
+msgstr "They always use the model of the quick choice, and you pay for every question to them."
+
+#: src/components/crew/DirectSheets.tsx
+msgid "Sie verschwindet aus deiner Liste, bis wieder jemand schreibt. Der Verlauf bleibt."
+msgstr "It disappears from your list until somebody writes again. The history stays."
+
+#: src/components/crew/CrewPage.tsx
+msgid "Sie verschwindet bei allen, samt Bildern, Dateien und Reaktionen. Das lässt sich nicht zurücknehmen."
+msgstr "It disappears for everyone, with its pictures, files and reactions. This cannot be undone."
+
+#: src/components/crew/AdminReports.tsx
+msgid "Sie verschwindet bei allen. Im Kanal steht, dass du eine gelöscht hast."
+msgstr "It disappears for everyone. The channel says that you have deleted one."
+
+#: src/components/crew/Filter.tsx
+msgid "Sie wird gar nicht erst abgeschickt, und die App sagt, an welchem Wort es liegt. Antworten von Agenten werden weiter nur verdeckt."
+msgstr "It is not sent in the first place, and the app says which word it is about. Answers of agents are still only covered."
+
+#: src/components/crew/ModelCards.tsx
+msgid "sieht Bilder"
+msgstr "can see pictures"
+
+#: src/components/crew/ManageSkills.tsx
+msgid "Skill anlegen"
+msgstr "Create a skill"
+
+#. placeholder {0}: note.text
+#: src/lib/crew/notes.ts
+msgid "Skill vorgeschlagen: {0}"
+msgstr "Skill suggested: {0}"
+
+#: src/components/crew/Admin.tsx
+#: src/components/crew/NoteSheets.tsx
+#: src/components/crew/People.tsx
+#: src/components/crew/ServerAi.tsx
+msgid "Skills"
+msgstr "Skills"
+
+#: src/components/crew/PushOffer.tsx
+msgid "So geht’s"
+msgstr "How it works"
+
+#: src/components/crew/Connection.tsx
+msgid "Sobald jemand dazukommt, steht hier, wie gut die Verbindung ist."
+msgstr "As soon as somebody joins, you can see here how good the connection is."
+
+#: src/components/crew/AdminReports.tsx
+msgid "Sofort und auf allen Geräten, der Rest der App bleibt. Zurückgeben kannst du Crew im Adminbereich unter „Benutzer“."
+msgstr "At once and on all devices, the rest of the app stays. You can give Crew back in the admin area under “Users”."
+
+#: src/components/crew/Files.tsx
+msgid "Solche Dateien führen beim Öffnen etwas aus. Öffne sie nur, wenn du weißt, was es ist."
+msgstr "Files like this run something when you open them. Only open them if you know what it is."
+
+#: src/lib/crew/models.ts
+msgid "Solide für die meisten Aufgaben."
+msgstr "Solid for most jobs."
+
+#: src/lib/crew/models.ts
+msgid "Solide, aber für den Preis gibt es Stärkeres."
+msgstr "Solid, but there are stronger ones for the price."
+
+#: src/components/crew/ManageAgents.tsx
+msgid "Sonst dürfen {people} ihm in ihren Kanälen eine andere geben."
+msgstr "Otherwise {people} may give it another one in their channels."
+
+#: src/components/crew/ModelCards.tsx
+msgid "Sortieren nach"
+msgstr "Sort by"
+
+#: src/lib/crew/reports.ts
+msgid "Spam oder Betrug"
+msgstr "Spam or fraud"
+
+#: src/lib/crew/serverAi.ts
+msgid "Sparsam"
+msgstr "Economical"
+
+#: src/components/crew/ServerSheets.tsx
+msgid "Später"
+msgstr "Later"
+
+#: src/components/crew/Admin.tsx
+msgid "Speicher"
+msgstr "Storage"
+
+#: src/components/crew/AdminStorage.tsx
+msgid "Speicher prüfen"
+msgstr "Check the storage"
+
+#: src/components/crew/Admin.tsx
+#: src/components/crew/AdminWords.tsx
+#: src/components/crew/AgentSheets.tsx
+#: src/components/crew/ChannelSheets.tsx
+#: src/components/crew/Filter.tsx
+#: src/components/crew/ManageAgents.tsx
+#: src/components/crew/Media.tsx
+#: src/components/crew/NoteSheets.tsx
+#: src/components/crew/OwnAgents.tsx
+#: src/components/crew/ServerAi.tsx
+#: src/components/crew/ServerSheets.tsx
+#: src/components/crew/Storage.tsx
+msgid "Speichern"
+msgstr "Save"
+
+#: src/components/crew/AdminStorage.tsx
+msgid "Speichern und Laden klappt"
+msgstr "Saving and loading works"
+
+#: src/components/crew/AdminStorage.tsx
+msgid "Speichern und Laden klappt nicht"
+msgstr "Saving and loading does not work"
+
+#: src/components/crew/ChannelSheets.tsx
+msgctxt "kind of channel"
+msgid "Sprache"
+msgstr "Voice"
+
+#: src/components/crew/parts.tsx
+msgid "Sprachkanal, offen"
+msgstr "Voice channel, open"
+
+#: src/components/crew/parts.tsx
+msgid "Sprachkanal, privat"
+msgstr "Voice channel, private"
+
+#: src/components/crew/Sidebar.tsx
+msgid "Sprachkanäle"
+msgstr "Voice channels"
+
+#: src/components/crew/Voice.tsx
+msgid "spricht"
+msgstr "is speaking"
+
+#: src/lib/crew/serverAi.ts
+msgid "Stark"
+msgstr "Strong"
+
+#: src/lib/crew/models.ts
+msgid "Stärkste"
+msgstr "Strongest"
+
+#: src/lib/crew/types.ts
+msgid "Staunen"
+msgstr "Astonished"
+
+#: src/components/crew/ManageAgents.tsx
+msgid "Steht unter Limits."
+msgstr "Is under Limits."
+
+#: src/components/crew/ServerAi.tsx
+msgid "Stellst du in der Übersicht ein."
+msgstr "You set it in the overview."
+
+#: src/components/crew/Media.tsx
+msgid "Stimme"
+msgstr "Voice"
+
+#. placeholder {0}: stepLabel('voice', media.voice)
+#: src/lib/crew/media.ts
+msgid "Stimme {0}"
+msgstr "Voice {0}"
+
+#: src/components/crew/AgentFields.tsx
+msgid "Stimme in Sprachkanälen"
+msgstr "Voice in voice channels"
+
+#: src/components/crew/Composer.tsx
+msgid "Stopp"
+msgstr "Stop"
+
+#: src/components/crew/Sidebar.tsx
+msgid "Strg+K"
+msgstr "Ctrl+K"
+
+#: src/components/crew/Pictures.tsx
+#: src/components/crew/Sidebar.tsx
+#: src/components/crew/Voice.tsx
+#: src/lib/crew/servers.ts
+msgid "Stumm"
+msgstr "Muted"
+
+#: src/components/crew/Voice.tsx
+msgid "Stumm schalten"
+msgstr "Mute"
+
+#: src/components/crew/OtherSheets.tsx
+msgid "Suchbegriff"
+msgstr "Search term"
+
+#: src/components/crew/OtherSheets.tsx
+#: src/components/crew/Sidebar.tsx
+msgid "Suchen"
+msgstr "Search"
+
+#: src/components/crew/Sidebar.tsx
+msgid "Suchen ({SEARCH_KEYS})"
+msgstr "Search ({SEARCH_KEYS})"
+
+#: src/components/crew/AgentSheets.tsx
+msgid "Sucht bei Bedarf im Internet. Die Suchbegriffe gehen an einen Suchdienst."
+msgstr "Searches the internet if needed. The search terms go to a search service."
+
+#: src/components/crew/AgentSheets.tsx
+msgid "Tag"
+msgstr "Day"
+
+#: src/components/crew/ServerSheets.tsx
+msgid "Teilen"
+msgstr "Share"
+
+#: src/components/crew/Sidebar.tsx
+msgid "Teilt den Bildschirm"
+msgstr "Sharing the screen"
+
+#: src/components/crew/ManageModels.tsx
+msgid "Tempo jetzt messen"
+msgstr "Measure the speed now"
+
+#: src/components/crew/ChannelSheets.tsx
+msgid "Text"
+msgstr "Text"
+
+#: src/components/crew/ActionMenus.tsx
+msgid "Text kopieren"
+msgstr "Copy the text"
+
+#: src/components/crew/Filter.tsx
+msgid "Texte prüft der Server der App selbst, sie gehen dafür an niemanden sonst. Er kennt Wörter, nicht, was gemeint ist: Manches übersieht er, manches Harmlose verdeckt er. Was dich stört, kannst du melden."
+msgstr "The app’s own server checks texts, they go to nobody else for that. It knows words, not what is meant: it misses some things and covers some that are harmless. You can report what bothers you."
+
+#: src/components/crew/Voice.tsx
+msgid "Tipp einen Agenten an und sprich. Nur das wird von einer KI mitgeschrieben und steht danach als Text im Kanal."
+msgstr "Tap an agent and speak. Only that is written down by an AI, and it is then in the channel as text."
+
+#: src/components/crew/Media.tsx
+msgid "Ton und Bild"
+msgstr "Sound and picture"
+
+#: src/components/crew/Connection.tsx
+#: src/components/crew/Voice.tsx
+msgid "Ton und Bild einstellen"
+msgstr "Set sound and picture"
+
+#: src/components/crew/ChannelSheets.tsx
+#: src/components/crew/ServerSheets.tsx
+msgid "Ton und Bild in Gesprächen"
+msgstr "Sound and picture in calls"
+
+#: src/components/crew/Connection.tsx
+msgid "Ton und Bild laufen immer darüber, verschlüsselt von Gerät zu Gerät. So sieht niemand im Gespräch die IP-Adresse der anderen."
+msgstr "Sound and picture always go through it, encrypted from device to device. That way nobody in the call sees the IP address of the others."
+
+#: src/components/crew/Voice.tsx
+msgid "Ton und Bild laufen verschlüsselt über Cloudflare, nie über den Server der App. Die anderen können deine IP-Adresse nicht sehen."
+msgstr "Sound and picture go encrypted through Cloudflare, never through the app’s server. The others cannot see your IP address."
+
+#: src/components/crew/ManageModels.tsx
+msgid "Top 10"
+msgstr "Top 10"
+
+#: src/lib/crew/types.ts
+msgid "Traurig"
+msgstr "Sad"
+
+#: src/components/crew/ServerAi.tsx
+msgid "Trennen"
+msgstr "Disconnect"
+
+#: src/components/crew/ServerAi.tsx
+msgid "Trennen und zur KI des Betreibers"
+msgstr "Disconnect and use the operator’s AI"
+
+#: src/lib/crew/personas.ts
+msgid "Trocken"
+msgstr "Dry"
+
+#: src/lib/crew/quality.ts
+msgid "über Cloudflare"
+msgstr "through Cloudflare"
+
+#: src/lib/crew/quality.ts
+msgid "über Cloudflare ({relayBy})"
+msgstr "through Cloudflare ({relayBy})"
+
+#: src/components/crew/Reports.tsx
+msgid "Über dich"
+msgstr "About you"
+
+#: src/components/crew/Filter.tsx
+msgid "Überall, bis du sie antippst."
+msgstr "Everywhere, until you tap them."
+
+#: src/components/crew/CrewPage.tsx
+msgid "Übergeben"
+msgstr "Hand over"
+
+#: src/components/crew/Voice.tsx
+msgid "überlegt…"
+msgstr "is thinking…"
+
+#: src/components/crew/NoteSheets.tsx
+msgid "Übernehmen"
+msgstr "Accept it"
+
+#: src/components/crew/ServerAi.tsx
+msgid "Übersicht"
+msgstr "Overview"
+
+#: src/components/crew/ManageAgents.tsx
+msgid "übliches Modell"
+msgstr "usual model"
+
+#: src/components/crew/Admin.tsx
+msgid "Übliches Modell, solange niemand ein anderes wählt"
+msgstr "The usual model, as long as nobody chooses another one"
+
+#: src/components/crew/AgentSheets.tsx
+msgid "Uhrzeit"
+msgstr "Time"
+
+#: src/components/crew/ChannelSheets.tsx
+msgid "Und wenn jemand anruft."
+msgstr "And when somebody calls."
+
+#. placeholder {0}: small.format(0.01)
+#: src/lib/crew/models.ts
+msgid "unter {0} ct"
+msgstr "below {0} ct"
+
+#: src/lib/crew/quality.ts
+msgid "unter 1 ms"
+msgstr "below 1 ms"
+
+#: src/components/crew/DirectSheets.tsx
+msgid "Unterhaltung schließen"
+msgstr "Close the conversation"
+
+#: src/components/crew/ConnectAi.tsx
+msgid "Verbinden"
+msgstr "Connect"
+
+#: src/components/crew/Connection.tsx
+#: src/components/crew/Pictures.tsx
+#: src/components/crew/Voice.tsx
+msgid "verbindet…"
+msgstr "connecting…"
+
+#: src/components/crew/Connection.tsx
+msgid "Verbindung"
+msgstr "Connection"
+
+#. placeholder {0}: LEVEL_WORDS[person.quality.level]
+#: src/components/crew/Pictures.tsx
+#: src/components/crew/Voice.tsx
+msgid "Verbindung {0}"
+msgstr "Connection {0}"
+
+#. placeholder {0}: LEVEL_WORDS[level]
+#. placeholder {1}: pingLabel(quality.ping)
+#: src/components/crew/Connection.tsx
+msgid "Verbindung {0}, Ping {1}"
+msgstr "Connection {0}, ping {1}"
+
+#: src/components/crew/Connection.tsx
+msgid "Verbindung ansehen"
+msgstr "View the connection"
+
+#: src/components/crew/CrewPage.tsx
+#: src/components/crew/Voice.tsx
+msgid "Verbindung wird aufgebaut…"
+msgstr "Connecting…"
+
+#: src/components/crew/ConnectAi.tsx
+msgid "Verbunden"
+msgstr "Connected"
+
+#: src/components/crew/Filter.tsx
+msgid "Verdecken"
+msgstr "Cover"
+
+#: src/components/crew/Storage.tsx
+msgid "Verdeckt"
+msgstr "Covered"
+
+#: src/components/crew/Picture.tsx
+msgid "Verdecktes Bild ansehen"
+msgstr "View the covered picture"
+
+#. placeholder {0}: note.text
+#: src/lib/crew/notes.ts
+msgid "Vergessen: {0}"
+msgstr "Forgotten: {0}"
+
+#. placeholder {0}: catalog.length
+#: src/components/crew/ManageModels.tsx
+msgid "Verglichen werden nur die {rated} von {0} Modellen, die unabhängig bewertet sind. Ein neues prüft Crew vor dem Hinzufügen mit einer kurzen Anfrage."
+msgstr "Only the {rated} of {0} models that are rated independently are compared. Crew checks a new one with a short request before adding it."
+
+#: src/components/crew/CrewPage.tsx
+msgid "Verlassen"
+msgstr "Leave"
+
+#: src/components/crew/CrewPage.tsx
+msgid "Verlassen und löschen"
+msgstr "Leave and delete"
+
+#: src/components/crew/Connection.tsx
+msgid "Verlust raus"
+msgstr "Loss out"
+
+#: src/components/crew/Connection.tsx
+msgid "Verlust rein"
+msgstr "Loss in"
+
+#: src/components/crew/Admin.tsx
+#: src/components/crew/Sidebar.tsx
+msgid "Verwaltung"
+msgstr "Administration"
+
+#: src/components/crew/MessageRow.tsx
+#: src/components/crew/NoteSheets.tsx
+msgid "Verwerfen"
+msgstr "Discard"
+
+#: src/components/crew/Pictures.tsx
+msgid "Vollbild"
+msgstr "Full screen"
+
+#: src/components/crew/ServerSheets.tsx
+msgid "Vom Betreiber der App, oder mit eigenem Konto"
+msgstr "From the operator of the app, or with an account of your own"
+
+#: src/components/crew/ServerSheets.tsx
+msgid "Vom Server entfernen"
+msgstr "Remove from the server"
+
+#. placeholder {0}: entry.by_name
+#. placeholder {0}: owners[agent.owner_id]
+#: src/components/crew/ManageAgents.tsx
+#: src/lib/crew/notes.ts
+msgid "von {0}"
+msgstr "from {0}"
+
+#. placeholder {0}: sizeLabel(limit)
+#: src/components/crew/Storage.tsx
+msgctxt "limit"
+msgid "von {0}"
+msgstr "of {0}"
+
+#. placeholder {0}: formatDollars(own.daily_total_usd)
+#: src/components/crew/ServerAi.tsx
+msgid "von {0} heute"
+msgstr "of {0} today"
+
+#. placeholder {0}: nameOf(file.uploader_name)
+#. placeholder {1}: momentLabel(file.created_at)
+#: src/components/crew/Storage.tsx
+msgid "Von {0}, {1}."
+msgstr "From {0}, {1}."
+
+#: src/components/crew/ManageModels.tsx
+#: src/components/crew/ModelCards.tsx
+msgid "von {maker}"
+msgstr "by {maker}"
+
+#: src/components/crew/DirectSheets.tsx
+msgid "Von deinen Servern"
+msgstr "From your servers"
+
+#: src/components/crew/Reports.tsx
+msgid "Von dir"
+msgstr "From you"
+
+#: src/components/crew/Filter.tsx
+msgid "Von Fremden verdecken"
+msgstr "Cover those from strangers"
+
+#: src/components/crew/ManageAgents.tsx
+msgid "von gelöschtem Konto"
+msgstr "from a deleted account"
+
+#: src/components/crew/ManageAgents.tsx
+msgid "Von Nutzern angelegt"
+msgstr "Created by users"
+
+#: src/components/crew/ServerAi.tsx
+msgid "Von selbst"
+msgstr "By themselves"
+
+#. placeholder {0}: own.auto_today
+#. placeholder {1}: own.auto_limit
+#: src/components/crew/AgentSheets.tsx
+msgid "Von selbst geschrieben heute: {0} von {1} Nachrichten. Aufträge zählen mit, Antworten auf @ nicht."
+msgstr "Written by itself today: {0} of {1} messages. Tasks count, answers to @ do not."
+
+#: src/components/crew/NoteSheets.tsx
+msgid "Vorgeschlagen, du entscheidest"
+msgstr "Suggested, you decide"
+
+#: src/components/crew/NoteSheets.tsx
+msgid "Vorgeschlagen, wer den Kanal verwaltet, entscheidet"
+msgstr "Suggested, whoever manages the channel decides"
+
+#: src/components/crew/AdminStorage.tsx
+msgid "Vorhandene Dateien ziehen danach von selbst um."
+msgstr "Existing files then move by themselves."
+
+#: src/components/crew/CrewPage.tsx
+msgid "Wähl einen Kanal"
+msgstr "Choose a channel"
+
+#: src/components/crew/NoteSheets.tsx
+msgid "Wann hilft er? Daran erkennt ein Agent, dass er passt"
+msgstr "When does it help? That is how an agent knows that it fits"
+
+#: src/components/crew/AgentSheets.tsx
+msgid "Wann schreibt er?"
+msgstr "When does it write?"
+
+#: src/components/crew/ChannelSheets.tsx
+msgid "Wann soll es klingeln?"
+msgstr "When should it ring?"
+
+#. placeholder {0}: nameOf(channel.name)
+#: src/components/crew/Voice.tsx
+msgid "Warte auf {0}…"
+msgstr "Waiting for {0}…"
+
+#: src/components/crew/People.tsx
+msgid "Warten auf deine Zustimmung, weil der Kanal privat ist."
+msgstr "Are waiting for your consent because the channel is private."
+
+#: src/components/crew/People.tsx
+msgid "Warten auf Zustimmung, weil der Kanal privat ist."
+msgstr "Are waiting for consent because the channel is private."
+
+#: src/components/crew/Requests.tsx
+msgid "wartet auf Antwort"
+msgstr "waiting for an answer"
+
+#: src/components/crew/MessageRow.tsx
+msgid "Wartet auf Verbindung"
+msgstr "Waiting for a connection"
+
+#: src/components/crew/AgentSheets.tsx
+msgid "Was der Besitzer des Servers festgelegt hat."
+msgstr "What the owner of the server has decided."
+
+#: src/components/crew/OwnAgents.tsx
+msgid "Was der Betreiber für eigene Agenten festgelegt hat."
+msgstr "What the operator has set for people’s own agents."
+
+#: src/components/crew/Reports.tsx
+msgid "Was du gemeldet hast und was daraus wurde. Entschiedenes verschwindet nach 90 Tagen."
+msgstr "What you have reported and what became of it. Decided reports disappear after 90 days."
+
+#: src/components/crew/Storage.tsx
+msgid "Was du in Crew hochgeladen hast, das Größte zuerst"
+msgstr "What you have uploaded in Crew, the largest first"
+
+#: src/components/crew/Filter.tsx
+msgid "Was du nicht ungefragt sehen willst. Gilt auf allen deinen Geräten."
+msgstr "What you do not want to see without being asked. Applies on all your devices."
+
+#: src/components/crew/AgentSheets.tsx
+msgid "Was für diesen Agenten festgelegt ist, fürs Reden oft ein schnelleres."
+msgstr "What is set for this agent, for talking often a faster one."
+
+#: src/components/crew/AgentSheets.tsx
+msgid "Was für diesen Agenten festgelegt ist."
+msgstr "What is set for this agent."
+
+#: src/components/crew/ChannelSheets.tsx
+msgid "Was für ein Kanal?"
+msgstr "What kind of channel?"
+
+#: src/components/crew/Media.tsx
+msgid "Was ist beim Teilen wichtiger?"
+msgstr "What matters more when sharing?"
+
+#. placeholder {0}: server.name
+#: src/components/crew/Filter.tsx
+msgid "Was mit anstößigen Texten auf {0} passiert: Hass, harte Beleidigungen, Sexuelles, Aufrufe zu Gewalt"
+msgstr "What happens to offensive texts on {0}: hatred, harsh insults, sexual content, calls for violence"
+
+#: src/components/crew/Admin.tsx
+msgid "Was Server mit eigenem OpenRouter-Konto verbrauchen, zahlen ihre Besitzer. Es steht hier nicht."
+msgstr "What servers with their own OpenRouter account use is paid by their owners. It is not listed here."
+
+#: src/components/crew/AgentSheets.tsx
+msgid "Was soll er tun?"
+msgstr "What should it do?"
+
+#: src/components/crew/AdminReports.tsx
+msgid "Was soll weg?"
+msgstr "What should go?"
+
+#: src/components/crew/Reports.tsx
+msgid "Was sollte der Betreiber noch wissen? (freiwillig)"
+msgstr "Is there anything else the operator should know? (optional)"
+
+#: src/components/crew/Reports.tsx
+msgid "Was stimmt nicht?"
+msgstr "What is wrong?"
+
+#: src/components/crew/Media.tsx
+msgid "Was von diesem Gerät hinausgeht, in allen Gesprächen"
+msgstr "What goes out from this device, in all calls"
+
+#: src/components/crew/Storage.tsx
+msgid "Was?"
+msgstr "What?"
+
+#: src/components/crew/Connection.tsx
+msgid "Weg über Cloudflare"
+msgstr "Way through Cloudflare"
+
+#: src/components/crew/ConnectAi.tsx
+msgid "Weiter"
+msgstr "Next"
+
+#: src/components/crew/MessageRow.tsx
+msgid "Weitere Aktionen"
+msgstr "More actions"
+
+#: src/components/crew/ChannelSheets.tsx
+msgid "Wenn jemand @ und deinen Namen schreibt."
+msgstr "When somebody writes @ and your name."
+
+#: src/components/crew/ServerSheets.tsx
+msgid "Wer auf einen Server ab {LARGE_SERVER} Leuten kommt, hört zuerst nur von Erwähnungen."
+msgstr "Whoever joins a server with {LARGE_SERVER} or more people only hears about mentions at first."
+
+#: src/components/crew/parts.tsx
+msgid "Wer darf rein?"
+msgstr "Who may come in?"
+
+#: src/components/crew/AdminStorage.tsx
+msgid "Wer die Adresse kennt, kann Dateien ohne Schlüssel laden. Der Bucket muss privat sein."
+msgstr "Anyone who knows the address can load files without a key. The bucket has to be private."
+
+#: src/components/crew/Manage.tsx
+msgid "Wer hat es ausgelöst?"
+msgstr "Who triggered it?"
+
+#: src/components/crew/ServerSheets.tsx
+msgid "Wer ihn hat und Crew nutzen darf, kann beitreten."
+msgstr "Whoever has it and may use Crew can join."
+
+#: src/lib/crew/models.ts
+msgid "Wer in Crew am schnellsten den ersten Satz fertig hat. Mitschreiben und Sprechen übernehmen im Sprachkanal andere Modelle."
+msgstr "Who finishes the first sentence fastest in Crew. Other models do the listening and speaking in voice channels."
+
+#: src/components/crew/ChannelSheets.tsx
+msgid "Wer jetzt auf dem Server ist, bleibt im Kanal, bis du jemanden herausnimmst. Wer später kommt, sieht ihn nicht."
+msgstr "Whoever is on the server now stays in the channel until you take somebody out. Whoever comes later does not see it."
+
+#: src/components/crew/ServerAi.tsx
+msgid "Wer soll die Agenten auf diesem Server bezahlen und einrichten?"
+msgstr "Who should pay for and set up the agents on this server?"
+
+#: src/components/crew/AgentSheets.tsx
+msgid "Wer?"
+msgstr "Who?"
+
+#: src/lib/crew/personas.ts
+msgid "Werktags um {time} Uhr"
+msgstr "On workdays at {time}"
+
+#: src/components/crew/AgentSheets.tsx
+msgid "Wie dieser Agent auftritt, hat der Betreiber festgelegt."
+msgstr "The operator has decided how this agent comes across."
+
+#: src/components/crew/AgentSheets.tsx
+msgid "Wie eingestellt"
+msgstr "As set"
+
+#: src/components/crew/Storage.tsx
+msgid "Wie lange bleiben Bilder und Dateien hier?"
+msgstr "How long do pictures and files stay here?"
+
+#: src/components/crew/AgentSheets.tsx
+msgid "Wie oft?"
+msgstr "How often?"
+
+#: src/components/crew/ServerSheets.tsx
+msgid "Wie soll er heißen?"
+msgstr "What should it be called?"
+
+#: src/components/crew/ServerAi.tsx
+msgid "Wie stark sollen die Agenten sein?"
+msgstr "How strong should the agents be?"
+
+#: src/components/crew/Admin.tsx
+msgid "Wie viele je Nutzer, 0 schaltet sie ab"
+msgstr "How many per user, 0 switches them off"
+
+#: src/components/crew/NoteSheets.tsx
+msgid "Wieder freigeben"
+msgstr "Release again"
+
+#: src/components/crew/CrewPage.tsx
+msgid "Wieder verbunden"
+msgstr "Connected again"
+
+#. placeholder {0}: day.format(end)
+#: src/lib/crew/models.ts
+msgid "Wird am {0} abgeschaltet"
+msgstr "Will be switched off on {0}"
+
+#. placeholder {0}: dateLabel(until, now)
+#: src/lib/crew/keep.ts
+msgid "Wird am {0} gelöscht."
+msgstr "Will be deleted on {0}."
+
+#: src/lib/crew/keep.ts
+msgid "wird bald gelöscht"
+msgstr "will be deleted soon"
+
+#: src/components/crew/ServerAi.tsx
+msgid "Wird bei OpenRouter nachgesehen…"
+msgstr "Looking it up at OpenRouter…"
+
+#: src/components/crew/AdminReports.tsx
+msgid "Wird erledigt…"
+msgstr "Working on it…"
+
+#: src/components/crew/Admin.tsx
+#: src/components/crew/AdminReports.tsx
+#: src/components/crew/AdminStorage.tsx
+#: src/components/crew/OwnAgents.tsx
+#: src/components/crew/ServerAi.tsx
+#: src/components/crew/Storage.tsx
+msgid "Wird geladen…"
+msgstr "Loading…"
+
+#: src/lib/crew/quality.ts
+msgid "wird gemessen"
+msgstr "being measured"
+
+#: src/components/crew/Connection.tsx
+msgid "wird gemessen…"
+msgstr "being measured…"
+
+#: src/components/crew/ManageModels.tsx
+msgid "Wird geprüft und gespeichert…"
+msgstr "Checking and saving…"
+
+#: src/components/crew/AdminStorage.tsx
+#: src/components/crew/ConnectAi.tsx
+#: src/components/crew/Connection.tsx
+msgid "Wird geprüft…"
+msgstr "Checking…"
+
+#: src/components/crew/MessageRow.tsx
+msgid "Wird hochgeladen"
+msgstr "Uploading"
+
+#: src/lib/crew/models.ts
+msgid "Wird nicht mehr angeboten"
+msgstr "No longer offered"
+
+#: src/lib/crew/reports.ts
+msgid "Wird noch geprüft"
+msgstr "Still being checked"
+
+#: src/components/crew/ConnectAi.tsx
+msgid "Wird verbunden…"
+msgstr "Connecting…"
+
+#: src/components/crew/OwnAgents.tsx
+msgid "Wirklich löschen, auch aus deinen Kanälen"
+msgstr "Really delete, also from your channels"
+
+#: src/components/crew/ManageAgents.tsx
+msgid "Wirklich löschen, mit seinen Aufträgen"
+msgstr "Really delete, with its tasks"
+
+#: src/components/crew/AgentSheets.tsx
+msgid "Wochentage"
+msgstr "Weekdays"
+
+#: src/components/crew/OtherSheets.tsx
+msgid "Wort oder Satzteil"
+msgstr "Word or part of a sentence"
+
+#: src/components/crew/Reports.tsx
+msgid "Worum geht es?"
+msgstr "What is it about?"
+
+#: src/components/crew/ChannelSheets.tsx
+msgid "Worum geht es? (freiwillig)"
+msgstr "What is it about? (optional)"
+
+#: src/components/crew/Manage.tsx
+msgid "Zeitraum"
+msgstr "Period"
+
+#: src/components/crew/ServerAi.tsx
+msgid "Zu Beginn höchstens 1 $ am Tag, je Mitglied 0,20 $. Beides stellst du danach ein. Ist dein Guthaben leer, schweigen die Agenten."
+msgstr "To start with at most $1 a day, $0.20 per member. You can change both afterwards. If your credit is used up, the agents stay silent."
+
+#: src/components/crew/parts.tsx
+msgid "Zu zweit"
+msgstr "Just the two of you"
+
+#. placeholder {0}: momentLabel(job.last_run)
+#: src/components/crew/AgentSheets.tsx
+msgctxt "task"
+msgid "Zuletzt {0}"
+msgstr "Last time {0}"
+
+#: src/components/crew/PersonaFields.tsx
+msgid "Zum Beispiel: Du bist geduldig und erklärst alles in einfachen Bildern."
+msgstr "For example: you are patient and explain everything in simple pictures."
+
+#: src/components/crew/AgentSheets.tsx
+msgid "Zum Beispiel: Such drei Ausflugsziele im Umkreis von 50 km für das Wochenende."
+msgstr "For example: find three places for a day trip within 50 km for the weekend."
+
+#: src/components/crew/NoteSheets.tsx
+msgid "Zum Beispiel: Wenn jemand ein Grillfest plant"
+msgstr "For example: when somebody is planning a barbecue"
+
+#: src/components/crew/ServerSheets.tsx
+msgid "Zum Besitzer machen"
+msgstr "Make them the owner"
+
+#: src/components/crew/LockedOut.tsx
+#: src/routes/crew.tsx
+msgid "Zum Dashboard"
+msgstr "To the dashboard"
+
+#: src/components/crew/MessageList.tsx
+msgid "Zum Ende"
+msgstr "To the end"
+
+#: src/components/crew/ServerSheets.tsx
+msgid "Zum Moderator machen"
+msgstr "Make them a moderator"
+
+#: src/lib/crew/models.ts
+msgid "Zum Reden"
+msgstr "For talking"
+
+#: src/components/crew/ManageAgents.tsx
+msgid "Zum Reden im Sprachkanal"
+msgstr "For talking in voice channels"
+
+#: src/components/crew/MessageList.tsx
+msgid "Zur ersten"
+msgstr "To the first one"
+
+#: src/routes/crew.tsx
+msgid "Zur Modulauswahl"
+msgstr "Choose modules"
+
+#: src/components/crew/Storage.tsx
+msgid "Zur Nachricht"
+msgstr "To the message"
+
+#: src/components/crew/ConnectAi.tsx
+#: src/components/crew/DirectSheets.tsx
+#: src/components/crew/ModelCards.tsx
+#: src/components/crew/NoteSheets.tsx
+msgid "Zurück"
+msgstr "Back"
+
+#: src/components/crew/CrewPage.tsx
+msgid "Zurück kommst du nur, wenn dich jemand wieder dazuholt."
+msgstr "You can only come back if somebody brings you in again."
+
+#: src/components/crew/CrewPage.tsx
+msgid "Zurück zum Chat"
+msgstr "Back to the chat"
+
+#: src/components/crew/AiConsent.tsx
+#: src/components/crew/Requests.tsx
+#: src/components/crew/ServerSheets.tsx
+msgid "Zurücknehmen"
+msgstr "Take back"
+
+#: src/components/crew/AiConsent.tsx
+msgid "Zustimmen"
+msgstr "Agree"
+
+#: src/components/crew/KeyConsent.tsx
+msgid "Zustimmen muss jemand anderes, der diesen Kanal verwaltet."
+msgstr "Somebody else who manages this channel has to agree."
+
+#: src/components/crew/AiConsent.tsx
+msgid "Zustimmen und senden"
+msgstr "Agree and send"

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useState, type MouseEvent } from 'react';
 import type { CallPerson } from '$lib/crew/call';
 import { LEVEL_WORDS } from '$lib/crew/quality';
@@ -51,8 +52,8 @@ function PictureTile({ tile, width, large, onChoose }: { tile: Tile; width?: num
 	const { call } = useCrew();
 	const { facing } = useCall();
 	const { person, kind, stream } = tile;
-	const name = person.me ? 'Du' : person.username;
-	const title = kind === 'screen' ? `Bildschirm von ${name}` : name;
+	const name = person.me ? t`Du` : person.username;
+	const title = kind === 'screen' ? t`Bildschirm von ${name}` : name;
 	return (
 		<li
 			className="cw-tile"
@@ -63,22 +64,22 @@ function PictureTile({ tile, width, large, onChoose }: { tile: Tile; width?: num
 			data-link={person.link}
 		>
 			{stream ? <Video stream={stream} mirrored={person.me && facing === 'user'} /> : <Face id={person.user_id} name={person.username} size={large ? 96 : 52} />}
-			<button type="button" className="cw-tile-tap" aria-label={large ? 'Alle gleich groß zeigen' : `${title} groß zeigen`} onClick={onChoose} />
+			<button type="button" className="cw-tile-tap" aria-label={large ? t`Alle gleich groß zeigen` : t`${title} groß zeigen`} onClick={onChoose} />
 			<span className="cw-tile-name">
-				{kind === 'screen' ? <Icon name="monitor-arrow-up" className="h-3.5 w-3.5" /> : person.muted && <Icon name="microphone-slash" className="h-3.5 w-3.5" label="Stumm" />}
+				{kind === 'screen' ? <Icon name="monitor-arrow-up" className="h-3.5 w-3.5" /> : person.muted && <Icon name="microphone-slash" className="h-3.5 w-3.5" label={t`Stumm`} />}
 				<span className="truncate">{title}</span>
-				{kind === 'camera' && person.quality && <Bars level={person.quality.level} label={`Verbindung ${LEVEL_WORDS[person.quality.level]}`} />}
-				{person.link !== 'on' && <span className="font-normal">{person.link === 'lost' ? 'kein Ton' : 'verbindet…'}</span>}
+				{kind === 'camera' && person.quality && <Bars level={person.quality.level} label={t`Verbindung ${LEVEL_WORDS[person.quality.level]}`} />}
+				{person.link !== 'on' && <span className="font-normal">{person.link === 'lost' ? t`kein Ton` : t`verbindet…`}</span>}
 			</span>
 			{stream && (
 				<span className="cw-tile-tools">
 					{person.me && kind === 'camera' && (
-						<button type="button" className="cw-only-coarse" aria-label="Andere Kamera nehmen" data-tip="Andere Kamera nehmen" onClick={() => void call.flip()}>
+						<button type="button" className="cw-only-coarse" aria-label={t`Andere Kamera nehmen`} data-tip={t`Andere Kamera nehmen`} onClick={() => void call.flip()}>
 							<Icon name="camera-rotate" />
 						</button>
 					)}
 					{!person.me && (
-						<button type="button" aria-label={`${title} im Vollbild`} data-tip="Vollbild" onClick={fullscreen}>
+						<button type="button" aria-label={t`${title} im Vollbild`} data-tip={t`Vollbild`} onClick={fullscreen}>
 							<Icon name="corners-out" />
 						</button>
 					)}

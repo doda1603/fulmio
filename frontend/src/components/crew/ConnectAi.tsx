@@ -1,3 +1,5 @@
+import { Trans } from '@lingui/react/macro';
+import { t } from '@lingui/core/macro';
 import { useActionState, useState } from 'react';
 import { readEnvironment } from '$lib/push/way';
 import { needsCode, serverAiApi, signInUrl, type SignIn } from '$lib/crew/serverAi';
@@ -37,24 +39,24 @@ export function ConnectAi({ server, onDone }: { server: CrewServer; onDone: () =
 				<KeyForm server={server} onDone={onDone} />
 			) : (
 				<button type="button" className="cw-btn w-full" data-kind="main" disabled={busy} onClick={() => press(() => begin(roundabout))}>
-					{busy ? 'Einen Moment…' : 'Mit OpenRouter verbinden'}
+					{busy ? t`Einen Moment…` : t`Mit OpenRouter verbinden`}
 				</button>
 			)}
 			<Problem text={problem} />
 			<div className="flex flex-wrap justify-center gap-x-5 gap-y-1">
 				{way && (
 					<button type="button" className="cw-link" onClick={() => setWay(null)}>
-						Zurück
+						{t`Zurück`}
 					</button>
 				)}
 				{!way && !roundabout && (
 					<button type="button" className="cw-link" disabled={busy} onClick={() => press(() => begin(true))}>
-						Mit Code statt Weiterleitung
+						{t`Mit Code statt Weiterleitung`}
 					</button>
 				)}
 				{way !== 'key' && (
 					<button type="button" className="cw-link" onClick={() => setWay('key')}>
-						Ich habe schon einen Schlüssel
+						{t`Ich habe schon einen Schlüssel`}
 					</button>
 				)}
 			</div>
@@ -75,18 +77,18 @@ function CodeForm({ signIn, onDone }: { signIn: SignIn; onDone: () => void }) {
 	);
 	return (
 		<form className="space-y-3" onSubmit={submitTo(finish)}>
-			<p className="cw-note">Bestätige auf der Seite von OpenRouter. Sie zeigt dir danach einen Code, den fügst du hier ein. Er gilt zehn Minuten.</p>
+			<p className="cw-note">{t`Bestätige auf der Seite von OpenRouter. Sie zeigt dir danach einen Code, den fügst du hier ein. Er gilt zehn Minuten.`}</p>
 			<a className="cw-btn w-full" data-kind="plain" href={signInUrl(signIn, null)} target="_blank" rel="noopener noreferrer">
-				OpenRouter öffnen
+				{t`OpenRouter öffnen`}
 				<Icon name="arrow-square-out" className="h-4 w-4" />
 			</a>
 			<label className="block">
-				<span className="cw-label mb-1.5 block">Code von OpenRouter</span>
+				<span className="cw-label mb-1.5 block">{t`Code von OpenRouter`}</span>
 				<input className="cw-input" value={code} autoCapitalize="none" autoComplete="off" autoCorrect="off" spellCheck={false} onChange={(event) => setCode(event.target.value)} />
 			</label>
 			<Problem text={problem} />
 			<button type="submit" className="cw-btn w-full" data-kind="main" disabled={busy || !code.trim()}>
-				{busy ? 'Wird verbunden…' : 'Verbinden'}
+				{busy ? t`Wird verbunden…` : t`Verbinden`}
 			</button>
 		</form>
 	);
@@ -107,7 +109,7 @@ function KeyForm({ server, onDone }: { server: CrewServer; onDone: () => void })
 	return (
 		<form className="space-y-3" onSubmit={submitTo(save)}>
 			<label className="block">
-				<span className="cw-label mb-1.5 block">API-Schlüssel von OpenRouter</span>
+				<span className="cw-label mb-1.5 block">{t`API-Schlüssel von OpenRouter`}</span>
 				{/* No password field: browsers would offer to keep it as one for this page */}
 				<input
 					className="cw-input cw-secret"
@@ -122,15 +124,17 @@ function KeyForm({ server, onDone }: { server: CrewServer; onDone: () => void })
 				/>
 			</label>
 			<p className="cw-note">
-				{'Einen neuen legst du bei OpenRouter unter '}
-				<a className="underline" href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">
-					Keys
-				</a>
-				{' an. Gib ihm dort ein Limit.'}
+				<Trans>
+					Einen neuen legst du bei OpenRouter unter{' '}
+					<a className="underline" href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">
+						Keys
+					</a>{' '}
+					an. Gib ihm dort ein Limit.
+				</Trans>
 			</p>
 			<Problem text={problem} />
 			<button type="submit" className="cw-btn w-full" data-kind="main" disabled={busy || !key.trim()}>
-				{busy ? 'Wird geprüft…' : 'Prüfen und verbinden'}
+				{busy ? t`Wird geprüft…` : t`Prüfen und verbinden`}
 			</button>
 		</form>
 	);
@@ -152,24 +156,24 @@ export function FinishAi({ code, state, onDone }: Returned & { onDone: (serverId
 				history.replaceState(history.state, '', '/crew');
 				return code && state ? session.run(() => serverAiApi.finish(state, code)) : null;
 			}),
-		'Das Verbinden hat nicht geklappt.'
+		t`Das Verbinden hat nicht geklappt.`
 	);
 	const denied = !code || !state;
-	const title = denied ? 'Nicht verbunden' : data ? 'Verbunden' : error ? 'Nicht verbunden' : 'Wird verbunden…';
+	const title = denied ? t`Nicht verbunden` : data ? t`Verbunden` : error ? t`Nicht verbunden` : t`Wird verbunden…`;
 	return (
 		<>
 			<SheetHeader title={title} />
 			<SheetBody>
 				<div role="status">
-					{denied && <p>OpenRouter hat keine Zustimmung mitgeschickt. Es hat sich nichts geändert.</p>}
-					{!denied && !data && !error && <p className="cw-note">Einen Moment, der Schlüssel wird geholt und verschlüsselt abgelegt.</p>}
-					{data && <p>Die Agenten auf deinem Server laufen ab jetzt über dein OpenRouter-Konto. Als Nächstes suchst du aus, wie stark sie sein sollen.</p>}
+					{denied && <p>{t`OpenRouter hat keine Zustimmung mitgeschickt. Es hat sich nichts geändert.`}</p>}
+					{!denied && !data && !error && <p className="cw-note">{t`Einen Moment, der Schlüssel wird geholt und verschlüsselt abgelegt.`}</p>}
+					{data && <p>{t`Die Agenten auf deinem Server laufen ab jetzt über dein OpenRouter-Konto. Als Nächstes suchst du aus, wie stark sie sein sollen.`}</p>}
 				</div>
 				<Problem text={denied ? null : error} />
 			</SheetBody>
 			<SheetFooter>
 				<button type="button" className="cw-btn" data-kind="main" disabled={!denied && !data && !error} onClick={() => onDone(data)}>
-					{data ? 'Weiter' : 'Schließen'}
+					{data ? t`Weiter` : t`Schließen`}
 				</button>
 			</SheetFooter>
 		</>

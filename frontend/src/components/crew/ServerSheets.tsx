@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useActionState, useId, useState } from 'react';
 import { crewApi } from '$lib/crew/api';
 import { limitsText } from '$lib/crew/media';
@@ -15,6 +16,9 @@ import { useCrew } from './context';
 import { Face, hueStyle, nameOf } from './Face';
 import { attempt, press, Problem } from './parts';
 
+/** Below the name of a server. In a sentence of its own, as the role comes with an article in other languages. */
+const YOUR_ROLE = { owner: t`Du bist Besitzer`, mod: t`Du bist Moderator`, member: t`Du bist Mitglied` };
+
 export function CreateServer({ onClose }: { onClose: () => void }) {
 	const { session, show } = useCrew();
 	const [name, setName] = useState('');
@@ -29,11 +33,11 @@ export function CreateServer({ onClose }: { onClose: () => void }) {
 	);
 	return (
 		<form className="flex min-h-0 flex-col" onSubmit={submitTo(create)}>
-			<SheetHeader title="Server anlegen" description="Ein Ort für deine Leute, mit eigenen Kanälen. Der erste ist gleich dabei." />
+			<SheetHeader title={t`Server anlegen`} description={t`Ein Ort für deine Leute, mit eigenen Kanälen. Der erste ist gleich dabei.`} />
 			<SheetBody>
 				<label className="block">
-					<span className="cw-label mb-1.5 block">Wie soll er heißen?</span>
-					<input className="cw-input" value={name} maxLength={60} required autoComplete="off" placeholder="Familie, Fußball, WG …" onChange={(event) => setName(event.target.value)} />
+					<span className="cw-label mb-1.5 block">{t`Wie soll er heißen?`}</span>
+					<input className="cw-input" value={name} maxLength={60} required autoComplete="off" placeholder={t`Familie, Fußball, WG …`} onChange={(event) => setName(event.target.value)} />
 				</label>
 				<div className="mt-3">
 					<Problem text={problem} />
@@ -41,7 +45,7 @@ export function CreateServer({ onClose }: { onClose: () => void }) {
 			</SheetBody>
 			<SheetFooter>
 				<button type="submit" className="cw-btn" data-kind="main" disabled={busy || !name.trim()}>
-					Anlegen
+					{t`Anlegen`}
 				</button>
 			</SheetFooter>
 		</form>
@@ -53,28 +57,28 @@ export function ServerMenu({ server }: { server: CrewServer }) {
 	const { open, showAi } = useCrew();
 	return (
 		<>
-			<SheetHeader title={server.name} description={`${memberCount(server.member_count)} · Du bist ${ROLE_NAMES[server.role]}`} />
+			<SheetHeader title={server.name} description={`${memberCount(server.member_count)} · ${YOUR_ROLE[server.role]}`} />
 			<SheetBody>
 				{server.role === 'owner' && <Rename server={server} />}
 				{leads(server.role) && (
 					<button type="button" className="cw-act" onClick={() => open({ kind: 'server-invite', server })}>
 						<Icon name="user-plus" />
-						Leute einladen
+						{t`Leute einladen`}
 					</button>
 				)}
 				<button type="button" className="cw-act" onClick={() => open({ kind: 'server-members', server })}>
 					<Icon name="users-three" />
-					Mitglieder und Rollen
+					{t`Mitglieder und Rollen`}
 				</button>
 				<button type="button" className="cw-act" onClick={() => open({ kind: 'server-notify', server })}>
 					<Icon name="bell" />
-					Benachrichtigungen
+					{t`Benachrichtigungen`}
 				</button>
 				{server.role === 'owner' && (
 					<button type="button" className="cw-act" onClick={() => open({ kind: 'server-media', server })}>
 						<Icon name="sliders-horizontal" />
 						<span className="py-2 text-left">
-							<span className="block">Ton und Bild in Gesprächen</span>
+							<span className="block">{t`Ton und Bild in Gesprächen`}</span>
 							<span className="cw-label block font-normal">{limitsText(server.media)}</span>
 						</span>
 					</button>
@@ -83,8 +87,8 @@ export function ServerMenu({ server }: { server: CrewServer }) {
 					<button type="button" className="cw-act" onClick={() => open({ kind: 'server-filter', server })}>
 						<Icon name="eye-slash" />
 						<span className="py-2 text-left">
-							<span className="block">Filter</span>
-							<span className="cw-label block font-normal">{server.strict ? 'Anstößige Texte sind nicht zugelassen' : 'Anstößige Texte werden verdeckt'}</span>
+							<span className="block">{t`Filter`}</span>
+							<span className="cw-label block font-normal">{server.strict ? t`Anstößige Texte sind nicht zugelassen` : t`Anstößige Texte werden verdeckt`}</span>
 						</span>
 					</button>
 				)}
@@ -92,23 +96,23 @@ export function ServerMenu({ server }: { server: CrewServer }) {
 					<button type="button" className="cw-act" onClick={() => showAi(server.id)}>
 						<Icon name="robot" />
 						<span className="py-2 text-left">
-							<span className="block">KI auf diesem Server</span>
-							<span className="cw-label block font-normal">{server.ai_owner ? 'Läuft über dein OpenRouter-Konto' : 'Vom Betreiber der App, oder mit eigenem Konto'}</span>
+							<span className="block">{t`KI auf diesem Server`}</span>
+							<span className="cw-label block font-normal">{server.ai_owner ? t`Läuft über dein OpenRouter-Konto` : t`Vom Betreiber der App, oder mit eigenem Konto`}</span>
 						</span>
 					</button>
 				)}
 				<button type="button" className="cw-act" onClick={() => open({ kind: 'leave-server', server })}>
 					<Icon name="sign-out" />
-					Server verlassen
+					{t`Server verlassen`}
 				</button>
 				{server.role === 'owner' && (
 					<button type="button" className="cw-act" onClick={() => open({ kind: 'delete-server', server })}>
 						<Icon name="trash" />
-						Server löschen
+						{t`Server löschen`}
 					</button>
 				)}
 				{server.ai_owner && server.role !== 'owner' && (
-					<p className="cw-note px-3 pt-3">{`Die Agenten hier laufen über das OpenRouter-Konto von ${server.ai_owner}. Dort lässt sich nachsehen, was sie gefragt werden und dafür lesen.`}</p>
+					<p className="cw-note px-3 pt-3">{t`Die Agenten hier laufen über das OpenRouter-Konto von ${server.ai_owner}. Dort lässt sich nachsehen, was sie gefragt werden und dafür lesen.`}</p>
 				)}
 			</SheetBody>
 		</>
@@ -122,11 +126,11 @@ function Rename({ server }: { server: CrewServer }) {
 	return (
 		<form className="mb-2 space-y-2 border-b pb-4" style={{ borderColor: 'var(--cw-line)' }} onSubmit={submitTo(save)}>
 			<label className="block">
-				<span className="cw-label mb-1.5 block">Name</span>
+				<span className="cw-label mb-1.5 block">{t`Name`}</span>
 				<span className="flex gap-2">
 					<input className="cw-input min-w-0 flex-1" value={name} maxLength={60} required autoComplete="off" onChange={(event) => setName(event.target.value)} />
 					<button type="submit" className="cw-btn" data-kind="plain" disabled={busy || !name.trim() || name.trim() === server.name}>
-						Speichern
+						{t`Speichern`}
 					</button>
 				</span>
 			</label>
@@ -146,7 +150,7 @@ export function ServerInvite({ server }: { server: CrewServer }) {
 	const { data, error, again } = useRoster(server);
 	return (
 		<>
-			<SheetHeader title="Leute einladen" description={`${server.name}. Wer dabei ist, ist in allen offenen Kanälen.`} />
+			<SheetHeader title={t`Leute einladen`} description={t`${server.name}. Wer dabei ist, ist in allen offenen Kanälen.`} />
 			<SheetBody>
 				<Problem text={error} />
 				{data && (
@@ -175,42 +179,42 @@ function InviteLink({ server, link, onChange }: { server: CrewServer; link: Serv
 
 	async function hand() {
 		if (navigator.share && matchMedia('(hover: none)').matches) {
-			await navigator.share({ title: `Einladung auf den Server ${server.name}`, url: address }).catch(() => {});
+			await navigator.share({ title: t`Einladung auf den Server ${server.name}`, url: address }).catch(() => {});
 			return;
 		}
 		await navigator.clipboard.writeText(address).then(
 			() => setCopied(address),
-			() => complain('Der Link ließ sich nicht kopieren.')
+			() => complain(t`Der Link ließ sich nicht kopieren.`)
 		);
 	}
 
 	return (
 		<section className="space-y-2">
-			<h3 className="font-semibold">Mit einem Link</h3>
+			<h3 className="font-semibold">{t`Mit einem Link`}</h3>
 			{link.code ? (
 				<>
-					<p className="cw-note">{`Wer ihn hat und Crew nutzen darf, kann beitreten.${link.expires_at ? ` Er gilt bis ${momentLabel(link.expires_at)} Uhr.` : ''}`}</p>
+					<p className="cw-note">{[t`Wer ihn hat und Crew nutzen darf, kann beitreten.`, link.expires_at && t`Er gilt bis ${momentLabel(link.expires_at)} Uhr.`].filter(Boolean).join(' ')}</p>
 					<div className="flex gap-2">
-						<input className="cw-input min-w-0 flex-1" readOnly value={address} aria-label="Einladungslink" onFocus={(event) => event.target.select()} />
+						<input className="cw-input min-w-0 flex-1" readOnly value={address} aria-label={t`Einladungslink`} onFocus={(event) => event.target.select()} />
 						<button type="button" className="cw-btn" data-kind="main" onClick={() => void hand()}>
-							{copied === address ? 'Kopiert' : 'Teilen'}
+							{copied === address ? t`Kopiert` : t`Teilen`}
 						</button>
 					</div>
 					<div className="flex gap-2">
 						<button type="button" className="cw-btn flex-1" data-kind="plain" disabled={busy} onClick={() => press(() => change(true))}>
-							Neuer Link
+							{t`Neuer Link`}
 						</button>
 						<button type="button" className="cw-btn flex-1" data-kind="plain" disabled={busy} onClick={() => press(() => change(false))}>
-							Abschalten
+							{t`Abschalten`}
 						</button>
 					</div>
 				</>
 			) : (
 				<>
-					<p className="cw-note">Er gilt sieben Tage für alle, die Crew nutzen dürfen. Du kannst ihn jederzeit abschalten.</p>
+					<p className="cw-note">{t`Er gilt sieben Tage für alle, die Crew nutzen dürfen. Du kannst ihn jederzeit abschalten.`}</p>
 					<button type="button" className="cw-btn w-full" data-kind="plain" disabled={busy} onClick={() => press(() => change(true))}>
 						<Icon name="link-simple" className="h-4 w-4" />
-						Link erzeugen
+						{t`Link erzeugen`}
 					</button>
 				</>
 			)}
@@ -228,7 +232,7 @@ function InviteByName({ server, invited, onChange }: { server: CrewServer; invit
 			attempt(async () => {
 				setDone(null);
 				const { username, fresh, member } = await crewApi.invite(server.id, name);
-				setDone(member ? `${username} ist schon dabei.` : fresh ? `Die Einladung an ${username} ist unterwegs. Gibt es das Konto, muss es noch zustimmen.` : `${username} hat die Einladung schon.`);
+				setDone(member ? t`${username} ist schon dabei.` : fresh ? t`Die Einladung an ${username} ist unterwegs. Gibt es das Konto, muss es noch zustimmen.` : t`${username} hat die Einladung schon.`);
 				setName('');
 				onChange();
 			}),
@@ -244,10 +248,10 @@ function InviteByName({ server, invited, onChange }: { server: CrewServer; invit
 	);
 	return (
 		<section className="space-y-2">
-			<h3 className="font-semibold">Mit Benutzernamen</h3>
+			<h3 className="font-semibold">{t`Mit Benutzernamen`}</h3>
 			<form className="space-y-2" onSubmit={submitTo(invite)}>
 				<label className="cw-label block" htmlFor={field}>
-					Genauer Name. Dabei ist jemand erst nach dem Zustimmen.
+					{t`Genauer Name. Dabei ist jemand erst nach dem Zustimmen.`}
 				</label>
 				<span className="flex gap-2">
 					<input
@@ -261,7 +265,7 @@ function InviteByName({ server, invited, onChange }: { server: CrewServer; invit
 						onChange={(event) => setName(event.target.value)}
 					/>
 					<button type="submit" className="cw-btn" data-kind="main" disabled={busy || !name.trim()}>
-						Einladen
+						{t`Einladen`}
 					</button>
 				</span>
 			</form>
@@ -273,13 +277,13 @@ function InviteByName({ server, invited, onChange }: { server: CrewServer; invit
 			)}
 			{invited.length > 0 && (
 				<>
-					<p className="cw-label pt-2">Noch ohne Antwort</p>
+					<p className="cw-label pt-2">{t`Noch ohne Antwort`}</p>
 					<ul>
 						{invited.map((person) => (
 							<li key={person.user_id} className="flex min-h-11 items-center gap-2.5">
 								<Face id={person.user_id} name={person.username} size={32} />
 								<span className="min-w-0 flex-1 truncate">{person.username}</span>
-								<button type="button" className="cw-icon" aria-label={`Einladung an ${person.username} zurücknehmen`} data-tip="Zurücknehmen" disabled={busyBack} onClick={() => press(() => takeBack(person.user_id))}>
+								<button type="button" className="cw-icon" aria-label={t`Einladung an ${person.username} zurücknehmen`} data-tip={t`Zurücknehmen`} disabled={busyBack} onClick={() => press(() => takeBack(person.user_id))}>
 									<Icon name="x" className="h-4 w-4" />
 								</button>
 							</li>
@@ -301,7 +305,7 @@ export function ServerMembers({ server }: { server: CrewServer }) {
 	const { data, error } = useRoster(server);
 	return (
 		<>
-			<SheetHeader title="Mitglieder und Rollen" description={server.name} />
+			<SheetHeader title={t`Mitglieder und Rollen`} description={server.name} />
 			<SheetBody>
 				<Problem text={error} />
 				<ul>
@@ -309,7 +313,7 @@ export function ServerMembers({ server }: { server: CrewServer }) {
 						<li key={member.user_id}>
 							<button type="button" className="cw-act" disabled={member.user_id === me.id} onClick={() => open({ kind: 'server-member', server, member })}>
 								<Face id={member.user_id} name={member.username} size={32} />
-								<span className="min-w-0 flex-1 truncate text-left">{member.user_id === me.id ? `${member.username} (du)` : member.username}</span>
+								<span className="min-w-0 flex-1 truncate text-left">{member.user_id === me.id ? t`${member.username} (du)` : member.username}</span>
 								<span className="cw-label flex items-center gap-1.5">
 									<RoleMark role={member.role} />
 									{ROLE_NAMES[member.role]}
@@ -318,7 +322,7 @@ export function ServerMembers({ server }: { server: CrewServer }) {
 						</li>
 					))}
 				</ul>
-				<p className="cw-note pt-4">Moderatoren laden Leute ein, legen Kanäle an und verwalten die, in denen sie sind. Rollen vergibt der Besitzer.</p>
+				<p className="cw-note pt-4">{t`Moderatoren laden Leute ein, legen Kanäle an und verwalten die, in denen sie sind. Rollen vergibt der Besitzer.`}</p>
 			</SheetBody>
 		</>
 	);
@@ -337,7 +341,7 @@ export function ServerMemberSheet({ server, member, onClose }: { server: CrewSer
 		);
 	return (
 		<>
-			<SheetHeader title={member.username} description={`${ROLE_NAMES[member.role]} auf ${server.name}`} />
+			<SheetHeader title={member.username} description={t`${ROLE_NAMES[member.role]} auf ${server.name}`} />
 			<SheetBody>
 				<button
 					type="button"
@@ -353,32 +357,32 @@ export function ServerMemberSheet({ server, member, onClose }: { server: CrewSer
 					}
 				>
 					<Icon name="chat-circle-dots" />
-					Direktnachricht schreiben
+					{t`Direktnachricht schreiben`}
 				</button>
 				{server.role === 'owner' && (
 					<>
 						<button type="button" className="cw-act" disabled={busy} onClick={() => setRole(member.role === 'mod' ? 'member' : 'mod')}>
 							<Icon name="shield-check" />
-							{member.role === 'mod' ? 'Nicht mehr Moderator' : 'Zum Moderator machen'}
+							{member.role === 'mod' ? t`Nicht mehr Moderator` : t`Zum Moderator machen`}
 						</button>
 						<button type="button" className="cw-act" onClick={() => open({ kind: 'hand-over', server, member })}>
 							<Icon name="crown-simple" />
-							Zum Besitzer machen
+							{t`Zum Besitzer machen`}
 						</button>
 					</>
 				)}
 				<button type="button" className="cw-act" onClick={() => open({ kind: 'report', subject: { kind: 'person', person: { id: member.user_id, name: member.username } } })}>
 					<Icon name="flag" />
-					Melden
+					{t({ message: 'Melden', context: 'to the operator' })}
 				</button>
 				<button type="button" className="cw-act" onClick={() => open(blocked.has(member.user_id) ? { kind: 'blocked' } : { kind: 'block', user: { id: member.user_id, name: member.username } })}>
 					<Icon name="prohibit" />
-					{blocked.has(member.user_id) ? 'Blockierung aufheben …' : 'Blockieren'}
+					{blocked.has(member.user_id) ? t`Blockierung aufheben …` : t`Blockieren`}
 				</button>
 				{mayRemove(server.role, member.role) && (
 					<button type="button" className="cw-act" onClick={() => open({ kind: 'kick', server, member })}>
 						<Icon name="user-minus" />
-						Vom Server entfernen
+						{t`Vom Server entfernen`}
 					</button>
 				)}
 				<Problem text={problem} />
@@ -400,17 +404,17 @@ export function ServerNotify({ server, onClose }: { server: CrewServer; onClose:
 	);
 	return (
 		<form className="flex min-h-0 flex-col" onSubmit={submitTo(save)}>
-			<SheetHeader title="Benachrichtigungen" description={`Für alle Kanäle auf ${server.name}, auch für künftige. Einzelne stellst du oben im Kanal um.`} />
+			<SheetHeader title={t`Benachrichtigungen`} description={t`Für alle Kanäle auf ${server.name}, auch für künftige. Einzelne stellst du oben im Kanal um.`} />
 			<SheetBody>
 				<LevelChoice levels={LEVELS} level={level} onChange={setLevel} />
-				{server.member_count >= LARGE_SERVER && <p className="cw-note mt-3">{`Wer auf einen Server ab ${LARGE_SERVER} Leuten kommt, hört zuerst nur von Erwähnungen.`}</p>}
+				{server.member_count >= LARGE_SERVER && <p className="cw-note mt-3">{t`Wer auf einen Server ab ${LARGE_SERVER} Leuten kommt, hört zuerst nur von Erwähnungen.`}</p>}
 				<div className="mt-3">
 					<Problem text={problem} />
 				</div>
 			</SheetBody>
 			<SheetFooter>
 				<button type="submit" className="cw-btn" data-kind="main" disabled={busy}>
-					Speichern
+					{t`Speichern`}
 				</button>
 			</SheetFooter>
 		</form>
@@ -426,14 +430,14 @@ export function AddPeople({ server, channel, view }: { server: CrewServer; chann
 	const [problem, add, busy] = useActionState((_: string | null, user: string) => attempt(() => session.run((api) => api.addMember(channel.id, user))), null);
 	return (
 		<>
-			<SheetHeader title="Dazuholen" description={`${channel.name}. ${channel.history_hidden ? 'Neue lesen den Verlauf ab dem Tag, an dem der Kanal offen war.' : 'Neue lesen den ganzen bisherigen Verlauf.'}`} />
+			<SheetHeader title={t`Dazuholen`} description={`${channel.name}. ${channel.history_hidden ? t`Neue lesen den Verlauf ab dem Tag, an dem der Kanal offen war.` : t`Neue lesen den ganzen bisherigen Verlauf.`}`} />
 			<SheetBody>
 				<Problem text={problem ?? error} />
 				{others?.length === 0 && (
 					<div className="space-y-3">
-						<p className="cw-note">Alle vom Server sind schon in diesem Kanal.</p>
+						<p className="cw-note">{t`Alle vom Server sind schon in diesem Kanal.`}</p>
 						<button type="button" className="cw-btn w-full" data-kind="plain" onClick={() => open({ kind: 'server-invite', server })}>
-							Leute auf den Server einladen
+							{t`Leute auf den Server einladen`}
 						</button>
 					</div>
 				)}
@@ -443,7 +447,7 @@ export function AddPeople({ server, channel, view }: { server: CrewServer; chann
 							<button type="button" className="cw-act" disabled={busy} onClick={() => press(() => add(person.user_id))}>
 								<Face id={person.user_id} name={person.username} size={32} />
 								<span className="min-w-0 flex-1 truncate text-left">{person.username}</span>
-								<Icon name="plus" className="h-4 w-4" label="Dazuholen" />
+								<Icon name="plus" className="h-4 w-4" label={t`Dazuholen`} />
 							</button>
 						</li>
 					))}
@@ -483,15 +487,15 @@ function InvitationCard({ invitation: { server_id, name, by_name, member_count }
 		null
 	);
 	return (
-		<section className="cw-invitation" aria-label={`Einladung: ${name}`}>
-			<p className="cw-label pb-2">{`${nameOf(by_name)} lädt dich ein`}</p>
+		<section className="cw-invitation" aria-label={t`Einladung: ${name}`}>
+			<p className="cw-label pb-2">{t`${nameOf(by_name)} lädt dich ein`}</p>
 			<ServerCard id={server_id} name={name} count={member_count} />
 			<div className="mt-3 flex gap-2">
 				<button type="button" className="cw-btn flex-1 !px-2" data-kind="main" disabled={busy} onClick={() => press(() => answer(true))}>
-					Beitreten
+					{t`Beitreten`}
 				</button>
 				<button type="button" className="cw-btn flex-1 !px-2" data-kind="plain" disabled={busy} onClick={() => press(() => answer(false))}>
-					Ablehnen
+					{t`Ablehnen`}
 				</button>
 			</div>
 			<Problem text={problem} />
@@ -506,14 +510,14 @@ export function AcceptInvite({ code, onDone }: { code: string; onDone: (channelI
 	const [problem, join, busy] = useActionState(() => attempt(async () => onDone((await session.run((api) => api.joinByInvite(code))).channel_id || null)), null);
 	return (
 		<form className="flex min-h-0 flex-col" onSubmit={submitTo(join)}>
-			<SheetHeader title={error ? 'Dieser Link gilt nicht mehr' : 'Du bist eingeladen'} />
+			<SheetHeader title={error ? t`Dieser Link gilt nicht mehr` : t`Du bist eingeladen`} />
 			<SheetBody>
-				{error && <p className="cw-note">{`${error}. Lass dir einen neuen geben.`}</p>}
+				{error && <p className="cw-note">{t`${error}. Lass dir einen neuen geben.`}</p>}
 				{data && (
 					<>
 						<ServerCard id={data.server_id} name={data.name} count={data.member_count} />
 						<p className="cw-note mt-3">
-							{data.member ? 'Du bist schon auf diesem Server.' : `${data.by_name ? `Die Einladung kommt von ${data.by_name}. ` : ''}Du siehst danach alle offenen Kanäle, und die anderen sehen, dass du beitrittst.`}
+							{data.member ? t`Du bist schon auf diesem Server.` : [data.by_name && t`Die Einladung kommt von ${data.by_name}.`, t`Du siehst danach alle offenen Kanäle, und die anderen sehen, dass du beitrittst.`].filter(Boolean).join(' ')}
 						</p>
 					</>
 				)}
@@ -523,11 +527,11 @@ export function AcceptInvite({ code, onDone }: { code: string; onDone: (channelI
 			</SheetBody>
 			<SheetFooter>
 				<button type="button" className="cw-btn" data-kind="plain" onClick={() => onDone(null)}>
-					{error ? 'Schließen' : 'Später'}
+					{error ? t`Schließen` : t`Später`}
 				</button>
 				{data && (
 					<button type="submit" className="cw-btn" data-kind="main" disabled={busy}>
-						{data.member ? 'Öffnen' : 'Beitreten'}
+						{data.member ? t`Öffnen` : t`Beitreten`}
 					</button>
 				)}
 			</SheetFooter>

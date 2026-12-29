@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useState, useTransition } from 'react';
 import { enablePush, pushHere } from '$lib/push/pushHere';
 import { mayOffer, refuseOffer } from '$lib/push/record';
@@ -24,33 +25,33 @@ export function PushOffer({ wrote }: { wrote: boolean }) {
 
 	function enable() {
 		start(async () => {
-			const problem = await failureOf(() => enablePush(false), 'Das hat nicht geklappt.');
+			const problem = await failureOf(() => enablePush(false), t`Das hat nicht geklappt.`);
 			if (problem) {
 				complain(problem);
 				open({ kind: 'push' });
 				return;
 			}
-			toast.success('Meldungen sind an. Gleich kommt eine zum Ausprobieren.');
+			toast.success(t`Meldungen sind an. Gleich kommt eine zum Ausprobieren.`);
 			// It says itself whether it got through, by appearing
 			void pushHere.test().catch(() => {});
 		});
 	}
 
 	return (
-		<div className="cw-offer" role="region" aria-label="Meldungen">
+		<div className="cw-offer" role="region" aria-label={t`Meldungen`}>
 			<Icon name="bell-ringing" className="h-5 w-5 shrink-0" />
 			<p>
-				<strong>{lost ? 'Meldungen sind hier ausgegangen' : 'Antworten nicht verpassen'}</strong>
-				<span>{way === 'install' ? 'Geht mit der App auf dem Home-Bildschirm.' : lost ? 'Der Browser hat sie abgeschaltet.' : 'Crew meldet sich, auch wenn sie zu ist.'}</span>
+				<strong>{lost ? t`Meldungen sind hier ausgegangen` : t`Antworten nicht verpassen`}</strong>
+				<span>{way === 'install' ? t`Geht mit der App auf dem Home-Bildschirm.` : lost ? t`Der Browser hat sie abgeschaltet.` : t`Crew meldet sich, auch wenn sie zu ist.`}</span>
 			</p>
 			<button type="button" className="cw-btn" data-kind="main" disabled={busy} onClick={way === 'off' ? enable : () => open({ kind: 'push' })}>
-				{way === 'off' ? 'Einschalten' : 'So geht’s'}
+				{way === 'off' ? t`Einschalten` : t`So geht’s`}
 			</button>
 			<button
 				type="button"
 				className="cw-icon"
-				aria-label="Nicht jetzt"
-				data-tip="Nicht jetzt"
+				aria-label={t`Nicht jetzt`}
+				data-tip={t`Nicht jetzt`}
 				onClick={() => {
 					refuseOffer(me.id, Date.now());
 					setGone(true);

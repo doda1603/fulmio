@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useActionState, useState } from 'react';
 import { keepSentence, mayKeep } from '$lib/crew/keep';
 import { limitsText, tighter } from '$lib/crew/media';
@@ -19,11 +20,11 @@ function NameFields({ name, topic, onName, onTopic }: { name: string; topic: str
 	return (
 		<>
 			<label className="block">
-				<span className="cw-label mb-1.5 block">Name</span>
+				<span className="cw-label mb-1.5 block">{t`Name`}</span>
 				<input className="cw-input" value={name} maxLength={60} required autoComplete="off" onChange={(event) => onName(event.target.value)} />
 			</label>
 			<label className="block">
-				<span className="cw-label mb-1.5 block">Worum geht es? (freiwillig)</span>
+				<span className="cw-label mb-1.5 block">{t`Worum geht es? (freiwillig)`}</span>
 				<input className="cw-input" value={topic} maxLength={300} autoComplete="off" onChange={(event) => onTopic(event.target.value)} />
 			</label>
 		</>
@@ -31,14 +32,14 @@ function NameFields({ name, topic, onName, onTopic }: { name: string; topic: str
 }
 
 const KINDS: { value: ChannelKind; title: string; note: string }[] = [
-	{ value: 'text', title: 'Text', note: 'Schreiben, Bilder, Agenten.' },
-	{ value: 'voice', title: 'Sprache', note: 'Miteinander reden, bis zu acht Leute zugleich. Schreiben geht dort auch.' }
+	{ value: 'text', title: t`Text`, note: t`Schreiben, Bilder, Agenten.` },
+	{ value: 'voice', title: t({ message: 'Sprache', context: 'kind of channel' }), note: t`Miteinander reden, bis zu acht Leute zugleich. Schreiben geht dort auch.` }
 ];
 
 function KindChoice({ kind, onChange }: { kind: ChannelKind; onChange: (kind: ChannelKind) => void }) {
 	return (
 		<fieldset className="space-y-2">
-			<legend className="cw-label mb-2">Was für ein Kanal?</legend>
+			<legend className="cw-label mb-2">{t`Was für ein Kanal?`}</legend>
 			{KINDS.map((option) => (
 				<label key={option.value} className="cw-choice">
 					<input type="radio" name="kind" checked={kind === option.value} onChange={() => onChange(option.value)} />
@@ -69,7 +70,7 @@ export function CreateChannel({ server, onClose }: { server: CrewServer; onClose
 	);
 	return (
 		<form className="flex min-h-0 flex-col" onSubmit={submitTo(create)}>
-			<SheetHeader title="Kanal anlegen" description={server.name} />
+			<SheetHeader title={t`Kanal anlegen`} description={server.name} />
 			<SheetBody>
 				<div className="space-y-4">
 					<KindChoice kind={kind} onChange={setKind} />
@@ -80,7 +81,7 @@ export function CreateChannel({ server, onClose }: { server: CrewServer; onClose
 			</SheetBody>
 			<SheetFooter>
 				<button type="submit" className="cw-btn" data-kind="main" disabled={busy || !name.trim()}>
-					Anlegen
+					{t`Anlegen`}
 				</button>
 			</SheetFooter>
 		</form>
@@ -94,8 +95,8 @@ export function FilesButton({ channel }: { channel: CrewChannel }) {
 		<button type="button" className="cw-act" onClick={() => open({ kind: 'files', channel })}>
 			<Icon name="images" />
 			<span className="py-2 text-left">
-				<span className="block">Bilder und Dateien</span>
-				<span className="cw-label block font-normal">{channel.keep_days ? keepSentence(channel.keep_days) : mayKeep(channel) ? 'Ansehen und einstellen, wie lange sie bleiben' : 'Alles, was hier geteilt wurde'}</span>
+				<span className="block">{t`Bilder und Dateien`}</span>
+				<span className="cw-label block font-normal">{channel.keep_days ? keepSentence(channel.keep_days) : mayKeep(channel) ? t`Ansehen und einstellen, wie lange sie bleiben` : t`Alles, was hier geteilt wurde`}</span>
 			</span>
 		</button>
 	);
@@ -107,7 +108,7 @@ export function ChannelDetails({ channel, server, onClose }: { channel: CrewChan
 	const owner = channel.manages;
 	return (
 		<>
-			<SheetHeader title={channelTitle(channel)} description={`Auf ${channel.server_name}, angelegt von ${nameOf(channel.owner_name)}`} />
+			<SheetHeader title={channelTitle(channel)} description={t`Auf ${channel.server_name}, angelegt von ${nameOf(channel.owner_name)}`} />
 			<SheetBody>
 				<div className="space-y-5">
 					<KeyConsent channel={channel} server={server} />
@@ -118,7 +119,7 @@ export function ChannelDetails({ channel, server, onClose }: { channel: CrewChan
 							{channel.topic && <p>{channel.topic}</p>}
 							<p className="cw-note flex gap-2">
 								<Icon name={channel.is_public ? 'globe-simple' : 'lock-simple'} className="mt-0.5 h-4 w-4" />
-								{channel.is_public ? `Offen. ${PUBLIC_NOTE}` : `Privat. ${PRIVATE_NOTE}`}
+								{channel.is_public ? t`Offen. ${PUBLIC_NOTE}` : t`Privat. ${PRIVATE_NOTE}`}
 							</p>
 						</>
 					)}
@@ -127,7 +128,7 @@ export function ChannelDetails({ channel, server, onClose }: { channel: CrewChan
 							<button type="button" className="cw-act" onClick={() => open({ kind: 'channel-media', channel })}>
 								<Icon name="sliders-horizontal" />
 								<span className="py-2 text-left">
-									<span className="block">Ton und Bild in Gesprächen</span>
+									<span className="block">{t`Ton und Bild in Gesprächen`}</span>
 									<span className="cw-label block font-normal">{limitsText(tighter(server?.media, channel.media))}</span>
 								</span>
 							</button>
@@ -137,13 +138,13 @@ export function ChannelDetails({ channel, server, onClose }: { channel: CrewChan
 						{!channel.is_public && (
 							<button type="button" className="cw-act" onClick={() => open({ kind: 'leave', channel })}>
 								<Icon name="sign-out" />
-								Kanal verlassen
+								{t`Kanal verlassen`}
 							</button>
 						)}
 						{owner && (
 							<button type="button" className="cw-act" onClick={() => open({ kind: 'delete', channel })}>
 								<Icon name="trash" />
-								Kanal löschen
+								{t`Kanal löschen`}
 							</button>
 						)}
 					</div>
@@ -179,36 +180,36 @@ function ChannelSettings({ channel, onClose }: { channel: CrewChannel; onClose: 
 				<label className="cw-choice">
 					<input type="checkbox" checked={release} onChange={(event) => setRelease(event.target.checked)} />
 					<span>
-						<span className="block font-semibold">Auch den bisherigen Verlauf freigeben</span>
-						<span className="cw-note block">Ohne Haken bleibt alles, was bis jetzt geschrieben wurde, den heutigen Mitgliedern vorbehalten.</span>
+						<span className="block font-semibold">{t`Auch den bisherigen Verlauf freigeben`}</span>
+						<span className="cw-note block">{t`Ohne Haken bleibt alles, was bis jetzt geschrieben wurde, den heutigen Mitgliedern vorbehalten.`}</span>
 					</span>
 				</label>
 			)}
-			{!isPublic && channel.is_public && <p className="cw-note">Wer jetzt auf dem Server ist, bleibt im Kanal, bis du jemanden herausnimmst. Wer später kommt, sieht ihn nicht.</p>}
+			{!isPublic && channel.is_public && <p className="cw-note">{t`Wer jetzt auf dem Server ist, bleibt im Kanal, bis du jemanden herausnimmst. Wer später kommt, sieht ihn nicht.`}</p>}
 			<Problem text={problem} />
 			<button type="submit" className="cw-btn w-full" data-kind="main" disabled={busy || !name.trim()}>
-				Speichern
+				{t`Speichern`}
 			</button>
 		</form>
 	);
 }
 
 export const LEVELS: { value: NotifyLevel; title: string; note: string }[] = [
-	{ value: 'all', title: 'Jede Nachricht', note: 'In lebhaften Gesprächen höchstens eine Meldung je Minute.' },
-	{ value: 'mentions', title: 'Nur Erwähnungen', note: 'Wenn jemand @ und deinen Namen schreibt.' },
-	{ value: 'none', title: 'Nichts', note: 'Der Kanal bleibt auch in der Liste still.' }
+	{ value: 'all', title: t`Jede Nachricht`, note: t`In lebhaften Gesprächen höchstens eine Meldung je Minute.` },
+	{ value: 'mentions', title: t`Nur Erwähnungen`, note: t`Wenn jemand @ und deinen Namen schreibt.` },
+	{ value: 'none', title: t`Nichts`, note: t`Der Kanal bleibt auch in der Liste still.` }
 ];
 
 /** Between two people every message is meant for the other one */
 const PAIR_LEVELS: typeof LEVELS = [
-	{ value: 'all', title: 'Jede Nachricht', note: 'Und wenn jemand anruft.' },
-	{ value: 'none', title: 'Nichts', note: 'Auch keine Anrufe. Die Unterhaltung bleibt in der Liste still.' }
+	{ value: 'all', title: t`Jede Nachricht`, note: t`Und wenn jemand anruft.` },
+	{ value: 'none', title: t`Nichts`, note: t`Auch keine Anrufe. Die Unterhaltung bleibt in der Liste still.` }
 ];
 
 export function LevelChoice({ levels, level, onChange }: { levels: typeof LEVELS; level: NotifyLevel; onChange: (level: NotifyLevel) => void }) {
 	return (
 		<fieldset className="space-y-2">
-			<legend className="sr-only">Wann soll es klingeln?</legend>
+			<legend className="sr-only">{t`Wann soll es klingeln?`}</legend>
 			{levels.map((option) => (
 				<label key={option.value} className="cw-choice">
 					<input type="radio" name="notify" checked={level === option.value} onChange={() => onChange(option.value)} />
@@ -226,11 +227,11 @@ export function LevelChoice({ levels, level, onChange }: { levels: typeof LEVELS
 export function PushSheet() {
 	return (
 		<>
-			<SheetHeader title="Meldungen" description="Für alle Kanäle, auf diesem Gerät" />
+			<SheetHeader title={t`Meldungen`} description={t`Für alle Kanäle, auf diesem Gerät`} />
 			<SheetBody>
 				<PushHere full className="cw-push" />
 				<PageLink href="/benachrichtigungen" className="cw-btn mt-3 w-full" data-kind="plain">
-					Ruhezeit und andere Geräte
+					{t`Ruhezeit und andere Geräte`}
 				</PageLink>
 			</SheetBody>
 		</>
@@ -250,7 +251,7 @@ export function Notify({ channel, onClose }: { channel: CrewChannel; onClose: ()
 	);
 	return (
 		<form className="flex min-h-0 flex-col" onSubmit={submitTo(save)}>
-			<SheetHeader title="Benachrichtigungen" description={`${channelTitle(channel)}, auf allen deinen Geräten`} />
+			<SheetHeader title={t`Benachrichtigungen`} description={t`${channelTitle(channel)}, auf allen deinen Geräten`} />
 			<SheetBody>
 				<LevelChoice levels={channel.kind === 'direct' ? PAIR_LEVELS : LEVELS} level={level} onChange={setLevel} />
 				{level !== 'none' && <PushHere className="cw-push mt-4" />}
@@ -260,7 +261,7 @@ export function Notify({ channel, onClose }: { channel: CrewChannel; onClose: ()
 			</SheetBody>
 			<SheetFooter>
 				<button type="submit" className="cw-btn" data-kind="main" disabled={busy}>
-					Speichern
+					{t`Speichern`}
 				</button>
 			</SheetFooter>
 		</form>
@@ -288,7 +289,7 @@ export function Confirm({ title, text, action, onYes, onClose }: { title: string
 			</SheetBody>
 			<SheetFooter>
 				<button type="button" className="cw-btn" data-kind="plain" onClick={onClose}>
-					Abbrechen
+					{t`Abbrechen`}
 				</button>
 				<button type="submit" className="cw-btn" data-kind="danger" disabled={busy}>
 					{action}

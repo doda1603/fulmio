@@ -103,14 +103,14 @@ func TestCrewPushPause(t *testing.T) {
 func TestCrewPushPayload(t *testing.T) {
 	sent := repository.CrewSent{Channel: models.CrewChannel{ID: "c1", Name: "haus"},
 		Message: models.CrewMessage{AuthorName: "Anna", Images: []models.CrewImage{{}}}}
-	if p := crewPushPayload(sent, "Familie"); p.Title != "Anna in #haus (Familie)" || p.Body != "Hat ein Bild geschickt" || p.Url != "/crew?c=c1" || p.Tag != "crew-c1" {
+	if p := crewPushPayload(german, sent, "Familie", false); p.Title != "Anna in #haus (Familie)" || p.Body != "Hat ein Bild geschickt" || p.Url != "/crew?c=c1" || p.Tag != "crew-c1" {
 		t.Errorf("%+v", p)
 	}
 }
 
 func TestCrewPushOfADirectMessage(t *testing.T) {
 	sent := repository.CrewSent{Channel: models.CrewChannel{ID: "c1", Kind: models.CrewKindDirect}, Message: models.CrewMessage{AuthorName: "Anna", Body: "Bist du da?"}}
-	if p := crewPushPayload(sent, ""); p.Title != "Anna" || p.Body != "Bist du da?" {
+	if p := crewPushPayload(german, sent, "", false); p.Title != "Anna" || p.Body != "Bist du da?" {
 		t.Errorf("%+v", p)
 	}
 }
@@ -126,15 +126,15 @@ func TestCrewPromptBetweenTwoPeople(t *testing.T) {
 
 func TestCrewPushOfFiles(t *testing.T) {
 	sent := repository.CrewSent{Channel: models.CrewChannel{ID: "c1", Name: "haus"}, Message: models.CrewMessage{AuthorName: "Anna", Files: []models.CrewFile{{Name: "plan.pdf"}}}}
-	if p := crewPushPayload(sent, ""); p.Body != "Hat eine Datei geschickt: plan.pdf" {
+	if p := crewPushPayload(german, sent, "", false); p.Body != "Hat eine Datei geschickt: plan.pdf" {
 		t.Error(p.Body)
 	}
 	sent.Message.Files = append(sent.Message.Files, models.CrewFile{Name: "b.txt"})
-	if p := crewPushPayload(sent, ""); p.Body != "Hat 2 Dateien geschickt" {
+	if p := crewPushPayload(german, sent, "", false); p.Body != "Hat 2 Dateien geschickt" {
 		t.Error(p.Body)
 	}
 	sent.Message.Body = "Hier"
-	if p := crewPushPayload(sent, ""); p.Body != "Hier" {
+	if p := crewPushPayload(german, sent, "", false); p.Body != "Hier" {
 		t.Error(p.Body)
 	}
 }

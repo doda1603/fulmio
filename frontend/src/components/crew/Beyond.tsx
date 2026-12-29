@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useEffect, useState, type RefObject } from 'react';
 import { glide } from '$lib/ui/glide';
 import { Icon } from '../ui/Icon';
@@ -62,9 +63,9 @@ export function Beyond({ list, version, short }: { list: RefObject<HTMLElement |
 		if (news[way] === 'none') return null;
 		const hot = news[way] === 'hot';
 		// The bar of the servers has only room for one word, there the color says the rest
-		const text = short ? 'Neu' : hot ? 'Neues für dich' : 'Neue Nachrichten';
+		const text = short ? t`Neu` : hot ? t`Neues für dich` : t`Neue Nachrichten`;
 		return (
-			<button key={way} type="button" className="cw-beyond" data-way={way} data-hot={hot || undefined} aria-label={`${hot ? 'Neues für dich' : 'Neues'} weiter ${way === 'up' ? 'oben' : 'unten'}`} onClick={() => go(way === 'up')}>
+			<button key={way} type="button" className="cw-beyond" data-way={way} data-hot={hot || undefined} aria-label={hot ? (way === 'up' ? t`Neues für dich weiter oben` : t`Neues für dich weiter unten`) : way === 'up' ? t`Neues weiter oben` : t`Neues weiter unten`} onClick={() => go(way === 'up')}>
 				<Icon name={way === 'up' ? 'arrow-up' : 'arrow-down'} className="h-3 w-3" />
 				{text}
 			</button>

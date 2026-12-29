@@ -64,19 +64,19 @@ func (h *InviteHandler) CreateInvite(c *gin.Context) {
 		ExpiresInDays     *int                     `json:"expires_in_days"`
 	}
 	if err := c.ShouldBindJSON(&body); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Ungültiges Anfrageformat"})
+		fail(c, http.StatusBadRequest, "Ungültiges Anfrageformat")
 		return
 	}
 
 	label := strings.TrimSpace(body.Label)
 	if len([]rune(label)) > 100 {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Bezeichnung darf höchstens 100 Zeichen lang sein"})
+		fail(c, http.StatusBadRequest, "Bezeichnung darf höchstens 100 Zeichen lang sein")
 		return
 	}
 
 	perms := body.ModulePermissions
 	if len(perms.ModuleKeys()) == 0 {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Mindestens ein Modul auswählen"})
+		fail(c, http.StatusBadRequest, "Mindestens ein Modul auswählen")
 		return
 	}
 
@@ -85,7 +85,7 @@ func (h *InviteHandler) CreateInvite(c *gin.Context) {
 		maxUses = *body.MaxUses
 	}
 	if maxUses < 1 || maxUses > 100 {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Maximale Nutzungen muss zwischen 1 und 100 liegen"})
+		fail(c, http.StatusBadRequest, "Maximale Nutzungen muss zwischen 1 und 100 liegen")
 		return
 	}
 
@@ -94,7 +94,7 @@ func (h *InviteHandler) CreateInvite(c *gin.Context) {
 		expiresInDays = *body.ExpiresInDays
 	}
 	if expiresInDays < 0 || expiresInDays > 90 {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Gültigkeit muss 0 (unbegrenzt) oder 1–90 Tage sein"})
+		fail(c, http.StatusBadRequest, "Gültigkeit muss 0 (unbegrenzt) oder 1–90 Tage sein")
 		return
 	}
 
@@ -107,14 +107,14 @@ func (h *InviteHandler) CreateInvite(c *gin.Context) {
 
 	token, err := generateInviteToken()
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Token konnte nicht erstellt werden"})
+		fail(c, http.StatusInternalServerError, "Token konnte nicht erstellt werden")
 		return
 	}
 
 	invite, err := h.inviteRepo.Create(hashInviteToken(token), label, perms, maxUses, expiresInDays, createdBy)
 	if err != nil || invite == nil {
 		log.Printf("[Invite] failed to create invite: %v", err)
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Einladung konnte nicht erstellt werden"})
+		fail(c, http.StatusInternalServerError, "Einladung konnte nicht erstellt werden")
 		return
 	}
 
@@ -148,11 +148,11 @@ func (h *InviteHandler) RevokeInvite(c *gin.Context) {
 	}
 	found, err := h.inviteRepo.Revoke(id)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Einladung konnte nicht widerrufen werden"})
+		fail(c, http.StatusInternalServerError, "Einladung konnte nicht widerrufen werden")
 		return
 	}
 	if !found {
-		c.JSON(http.StatusNotFound, gin.H{"error": "Einladung nicht gefunden"})
+		fail(c, http.StatusNotFound, "Einladung nicht gefunden")
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"ok": true})
@@ -161,7 +161,7 @@ func (h *InviteHandler) RevokeInvite(c *gin.Context) {
 // GET /api/auth/invite/:token (public)
 func (h *InviteHandler) GetInvite(c *gin.Context) {
 	if !checkRateLimit(&inviteRateStore, clientNetwork(c.ClientIP()), rateMaxInvite, rateWindowInvite) {
-		c.JSON(http.StatusTooManyRequests, gin.H{"error": "Zu viele Anfragen. Bitte später erneut versuchen."})
+		fail(c, http.StatusTooManyRequests, "Zu viele Anfragen. Bitte später erneut versuchen.")
 		return
 	}
 	token := strings.TrimSpace(c.Param("token"))

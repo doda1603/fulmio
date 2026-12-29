@@ -47,13 +47,13 @@ func (h *CrewHandler) Report(c *gin.Context) {
 	note, fits := crewReportText(input.Note)
 	switch {
 	case !models.IsCrewReportReason(input.Reason):
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Bitte wähle einen Grund"})
+		fail(c, http.StatusBadRequest, "Bitte wähle einen Grund")
 		return
 	case !fits:
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Die Beschreibung ist zu lang (höchstens 500 Zeichen)"})
+		fail(c, http.StatusBadRequest, "Die Beschreibung ist zu lang (höchstens 500 Zeichen)")
 		return
 	case input.Reason == "other" && note == "":
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Bitte beschreibe kurz, worum es geht"})
+		fail(c, http.StatusBadRequest, "Bitte beschreibe kurz, worum es geht")
 		return
 	}
 	err := h.repo.Report(repository.CrewReportDraft{ReporterID: user.ID, MessageID: input.MessageID, RequestID: input.RequestID, PersonID: input.UserID, Reason: input.Reason, Note: note})
@@ -121,7 +121,7 @@ func (h *CrewHandler) Lockout(c *gin.Context) {
 	value, _ := c.Get("user")
 	user, ok := value.(*models.User)
 	if !ok || user == nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Nicht angemeldet"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 	about, err := h.repo.ReportsAbout(user.ID)
@@ -187,12 +187,12 @@ func (h *CrewHandler) AdminSettleReport(c *gin.Context) {
 		return
 	}
 	if input.Whole != "" && input.Whole != crewWholeChannel && input.Whole != crewWholeServer {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Ungültige Anfrage"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	answer, fits := crewReportText(input.Answer)
 	if !fits {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Die Antwort ist zu lang (höchstens 500 Zeichen)"})
+		fail(c, http.StatusBadRequest, "Die Antwort ist zu lang (höchstens 500 Zeichen)")
 		return
 	}
 	report, err := h.repo.Case(c.Param("id"))

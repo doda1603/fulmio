@@ -12,6 +12,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
 
+	"fulmio/backend/internal/i18n"
 	"fulmio/backend/internal/models"
 )
 
@@ -205,7 +206,11 @@ func (r *CrewRepository) CreateServer(ownerID, name string, max int) (id, channe
 		if id, err = insertServer(tx, ownerID, name); err != nil {
 			return err
 		}
-		channelID, err = insertChannel(tx, id, ownerID, models.CrewKindText, models.CrewFirstChannel, "", true)
+		var language string
+		if err := tx.Get(&language, `SELECT COALESCE(MAX(language), '') FROM users WHERE id = ?`, ownerID); err != nil {
+			return err
+		}
+		channelID, err = insertChannel(tx, id, ownerID, models.CrewKindText, i18n.In(language)(models.CrewFirstChannel), "", true)
 		return err
 	})
 	return id, channelID, err

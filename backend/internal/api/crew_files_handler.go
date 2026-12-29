@@ -3,7 +3,6 @@ package api
 import (
 	"context"
 	"errors"
-	"fmt"
 	"image"
 	_ "image/gif"
 	_ "image/jpeg"
@@ -65,22 +64,22 @@ func (h *CrewHandler) UploadImage(c *gin.Context) {
 		return
 	}
 	if h.files == nil {
-		c.JSON(http.StatusServiceUnavailable, gin.H{"error": "Bilder sind auf diesem Server nicht eingerichtet"})
+		fail(c, http.StatusServiceUnavailable, "Bilder sind auf diesem Server nicht eingerichtet")
 		return
 	}
-	if !received(c, "Das Bild ist zu groß (höchstens 10 MB)") {
+	if !received(c, sayTo(c)("Das Bild ist zu groß (höchstens 10 MB)")) {
 		return
 	}
 	file, header, err := c.Request.FormFile("photo")
 	if err != nil || header.Size > crewMaxImageBytes {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Kein Bild oder zu groß (höchstens 10 MB)"})
+		fail(c, http.StatusBadRequest, "Kein Bild oder zu groß (höchstens 10 MB)")
 		return
 	}
 	defer file.Close()
 	// The content decides, not the name or what the browser claims it to be
 	config, format, err := image.DecodeConfig(file)
 	if err != nil || config.Width < 1 || config.Height < 1 || config.Width > crewMaxImageSide || config.Height > crewMaxImageSide {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Nur JPEG, PNG und GIF bis 8.000 Pixel je Seite"})
+		fail(c, http.StatusBadRequest, "Nur JPEG, PNG und GIF bis 8.000 Pixel je Seite")
 		return
 	}
 	if _, err := file.Seek(0, io.SeekStart); err != nil {
@@ -116,21 +115,21 @@ func (h *CrewHandler) UploadFile(c *gin.Context) {
 		return
 	}
 	if h.files == nil {
-		c.JSON(http.StatusServiceUnavailable, gin.H{"error": "Dateien sind auf diesem Server nicht eingerichtet"})
+		fail(c, http.StatusServiceUnavailable, "Dateien sind auf diesem Server nicht eingerichtet")
 		return
 	}
-	if !received(c, crewFileTooLarge) {
+	if !received(c, crewFileTooLarge(c)) {
 		return
 	}
 	defer c.Request.MultipartForm.RemoveAll()
 	file, header, err := c.Request.FormFile("file")
 	if err != nil || header.Size == 0 {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Die Datei ist leer"})
+		fail(c, http.StatusBadRequest, "Die Datei ist leer")
 		return
 	}
 	defer file.Close()
 	if header.Size > models.CrewMaxFileSize {
-		c.JSON(http.StatusRequestEntityTooLarge, gin.H{"error": crewFileTooLarge})
+		failWith(c, http.StatusRequestEntityTooLarge, crewFileTooLarge(c))
 		return
 	}
 	if !h.hasRoom(c, user, header.Size) {
@@ -166,7 +165,7 @@ func (h *CrewHandler) hasRoom(c *gin.Context, user *models.User, size int64) boo
 		return false
 	}
 	if used+size > models.CrewMaxStorage {
-		c.JSON(http.StatusConflict, gin.H{"error": "Dein Platz für Anhänge ist voll (1 GB). Unter „Mein Speicher“ siehst du, was ihn belegt."})
+		fail(c, http.StatusConflict, "Dein Platz für Anhänge ist voll (1 GB). Unter „Mein Speicher“ siehst du, was ihn belegt.")
 		return false
 	}
 	return true
@@ -191,7 +190,9 @@ func (h *CrewHandler) store(c *gin.Context, stored *models.CrewImage, file io.Re
 	return true
 }
 
-var crewFileTooLarge = fmt.Sprintf("Die Datei ist zu groß (höchstens %d MB)", models.CrewMaxFileSize>>20)
+func crewFileTooLarge(c *gin.Context) string {
+	return sayTo(c)("Die Datei ist zu groß (höchstens %d MB)", models.CrewMaxFileSize>>20)
+}
 
 // crewMayView decides about an attachment. Before its message is sent only the
 // uploader sees it.
@@ -314,7 +315,7 @@ func (h *CrewHandler) SetKeep(c *gin.Context) {
 		return
 	}
 	if input.Days == nil || !models.ValidCrewKeep(*input.Days) {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Unbekannte Einstellung"})
+		fail(c, http.StatusBadRequest, "Unbekannte Einstellung")
 		return
 	}
 	if err := h.repo.SetKeep(c.Param("id"), user.ID, *input.Days); err != nil {
@@ -410,7 +411,7 @@ func (h *CrewHandler) AdminCheckStorage(c *gin.Context) {
 		return
 	}
 	if h.files == nil {
-		c.JSON(http.StatusServiceUnavailable, gin.H{"error": "Dateien sind auf diesem Server nicht eingerichtet"})
+		fail(c, http.StatusServiceUnavailable, "Dateien sind auf diesem Server nicht eingerichtet")
 		return
 	}
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 45*time.Second)

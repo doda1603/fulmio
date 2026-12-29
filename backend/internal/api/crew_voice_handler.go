@@ -13,6 +13,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 
+	"fulmio/backend/internal/i18n"
 	"fulmio/backend/internal/models"
 	"fulmio/backend/internal/repository"
 	"fulmio/backend/internal/safe"
@@ -67,30 +68,31 @@ type crewVoiceRefusal struct {
 // voiceFrame handles what a device says about a conversation. Only members
 // talk, also the superadmin: nobody listens without being seen.
 func (h *CrewHandler) voiceFrame(client *services.CrewClient, user *models.User, frame crewFrame) {
+	say := i18n.In(user.Language)
 	switch frame.Action {
 	case "join":
 		refuse := func(problem string) {
 			h.hub.ToClient(client, crewVoiceRefusal{Type: "voice", Action: "refused", Channel: frame.Channel, Problem: problem})
 		}
 		if _, err := uuid.Parse(frame.ID); err != nil {
-			refuse("Die Anfrage ist unvollständig")
+			refuse(say("Die Anfrage ist unvollständig"))
 			return
 		}
 		access, err := h.repo.Access(frame.Channel, user.ID)
 		if err != nil || !access.Member || !models.CrewTalks(access.Channel.Kind) {
-			refuse("Hier kannst du gerade nicht mitreden")
+			refuse(say("Hier kannst du gerade nicht mitreden"))
 			return
 		}
 		if access.Channel.Kind == models.CrewKindDirect {
 			if blocked, err := h.repo.PairBlocked(access.Channel.ID); err != nil || blocked {
-				refuse("Zwischen euch gehen gerade keine Anrufe")
+				refuse(say("Zwischen euch gehen gerade keine Anrufe"))
 				return
 			}
 		}
 		first, err := h.voice.Join(client, frame.Channel, services.VoicePerson{ID: frame.ID, UserID: user.ID, Username: user.Username, Muted: frame.Muted, Camera: frame.Camera, Screen: frame.Screen,
 			Pair: access.Channel.Kind == models.CrewKindDirect})
 		if errors.Is(err, services.ErrVoiceFull) {
-			refuse("Hier reden schon acht Leute, mehr gehen nicht")
+			refuse(say("Hier reden schon acht Leute, mehr gehen nicht"))
 			return
 		}
 		if first {
@@ -109,10 +111,10 @@ func (h *CrewHandler) voiceFrame(client *services.CrewClient, user *models.User,
 			h.hub.ToClient(client, crewVoiceRefusal{Type: "voice", Action: "blocked", Channel: frame.Channel, What: what, Problem: problem})
 		}
 		if frame.Camera && !camera {
-			block("camera", "Es sind schon vier Kameras an, mehr gehen nicht")
+			block("camera", say("Es sind schon vier Kameras an, mehr gehen nicht"))
 		}
 		if frame.Screen && !screen {
-			block("screen", "Es teilt schon jemand den Bildschirm")
+			block("screen", say("Es teilt schon jemand den Bildschirm"))
 		}
 	case "signal":
 		// A device that has just left still gets signals, that is no error
@@ -174,12 +176,12 @@ func (h *CrewHandler) VoiceAsk(c *gin.Context) {
 	}
 	// Whoever is in the conversation is a member and is seen by the others
 	if access.Channel.Kind != models.CrewKindVoice || !h.voice.Has(access.Channel.ID, user.ID) {
-		c.JSON(http.StatusConflict, gin.H{"error": "Dafür musst du im Gespräch sein"})
+		fail(c, http.StatusConflict, "Dafür musst du im Gespräch sein")
 		return
 	}
 	wav, err := io.ReadAll(c.Request.Body)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Die Aufnahme ist nicht angekommen"})
+		fail(c, http.StatusBadRequest, "Die Aufnahme ist nicht angekommen")
 		return
 	}
 	// What was said is worth an answer even if the device goes away meanwhile
@@ -197,11 +199,11 @@ func (h *CrewHandler) crewVoiceFail(c *gin.Context, err error) {
 	var llm *services.LLMError
 	switch {
 	case errors.Is(err, services.ErrCrewBadSound):
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Diese Aufnahme lässt sich nicht verwenden"})
+		fail(c, http.StatusBadRequest, "Diese Aufnahme lässt sich nicht verwenden")
 	case errors.Is(err, services.ErrCrewNothingHeard):
-		c.JSON(http.StatusUnprocessableEntity, gin.H{"error": services.CrewProblem(err)})
+		fail(c, http.StatusUnprocessableEntity, services.CrewProblem(err))
 	case services.CrewLimitReached(err), services.CrewRefused(err):
-		c.JSON(http.StatusConflict, gin.H{"error": services.CrewProblem(err)})
+		fail(c, http.StatusConflict, services.CrewProblem(err))
 	case errors.As(err, &llm), errors.Is(err, context.DeadlineExceeded):
 		upstreamError(c, err, "Die Spracherkennung antwortet gerade nicht. Bitte noch einmal.")
 	default:
@@ -218,7 +220,7 @@ func (h *CrewHandler) VoiceClip(c *gin.Context) {
 	}
 	sound, channelID, ok := h.engine.Clip(strings.TrimSuffix(c.Param("file"), ".mp3"))
 	if !ok || !h.voice.Has(channelID, user.ID) {
-		c.JSON(http.StatusNotFound, gin.H{"error": "Das gibt es nicht oder nicht mehr"})
+		fail(c, http.StatusNotFound, "Das gibt es nicht oder nicht mehr")
 		return
 	}
 	c.Header("Content-Type", "audio/mpeg")

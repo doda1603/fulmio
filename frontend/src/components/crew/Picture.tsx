@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useState } from 'react';
 import { imageUrl } from '$lib/crew/images';
 import type { CrewImage } from '$lib/crew/types';
@@ -30,7 +31,7 @@ export function Picture({ channelId, image, alone, sent, covered }: PictureProps
 			<button type="button" className="cw-picture" style={{ width: Math.max(width, 200), maxWidth: '100%', aspectRatio: alone ? `${image.width} / ${image.height}` : '1', minHeight: '6rem' }} onClick={() => setWanted(true)}>
 				<span className="grid h-full place-content-center justify-items-center gap-1.5 p-3 text-sm font-semibold" style={{ color: 'var(--cw-faint)' }}>
 					<Icon name="eye-slash" className="h-6 w-6" />
-					Verdecktes Bild ansehen
+					{t`Verdecktes Bild ansehen`}
 				</span>
 			</button>
 		);
@@ -40,13 +41,13 @@ export function Picture({ channelId, image, alone, sent, covered }: PictureProps
 			type="button"
 			className="cw-picture"
 			style={{ width, maxWidth: '100%', aspectRatio: alone ? `${image.width} / ${image.height}` : '1' }}
-			aria-label="Bild groß ansehen"
+			aria-label={t`Bild groß ansehen`}
 			onClick={() => open({ kind: 'image', channelId, image, sent })}
 		>
 			{data && <img src={data} alt="" draggable={false} decoding="async" />}
 			{error && (
 				<span className="grid h-full place-items-center" style={{ color: 'var(--cw-faint)' }}>
-					<Icon name="image" className="h-6 w-6" label="Bild nicht geladen" />
+					<Icon name="image" className="h-6 w-6" label={t`Bild nicht geladen`} />
 				</span>
 			)}
 		</button>

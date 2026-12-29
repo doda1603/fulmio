@@ -1,3 +1,5 @@
+import { plural, t } from '@lingui/core/macro';
+import { listOf } from '../i18n/format';
 import { VEILED } from './filter';
 import { parseLine, type Span } from './format';
 import { nameOf } from './hue';
@@ -22,9 +24,9 @@ export interface CrewDigest {
 /** What waits for a yes or no, as one line. Null if nothing does. */
 export function waitingLine({ invitations, requests }: Pick<CrewDigest, 'invitations' | 'requests'>): string | null {
 	const count = invitations.length + requests.length;
-	if (count > 1) return `${count} Anfragen warten auf dich`;
-	if (requests.length > 0) return `${nameOf(requests[0].from_name)} möchte dir schreiben`;
-	return invitations.length > 0 ? `${nameOf(invitations[0].by_name)} lädt dich auf „${invitations[0].name}“ ein` : null;
+	if (count > 1) return plural(count, { one: '# Anfrage wartet auf dich', other: '# Anfragen warten auf dich' });
+	if (requests.length > 0) return t`${nameOf(requests[0].from_name)} möchte dir schreiben`;
+	return invitations.length > 0 ? t`${nameOf(invitations[0].by_name)} lädt dich auf „${invitations[0].name}“ ein` : null;
 }
 
 export interface DigestChat {
@@ -60,18 +62,17 @@ export function plainLine(body: string): string {
 
 /** Last message of a chat with who wrote it, unless the title of the chat says that already. */
 export function lastLine({ kind, name, last }: Pick<DigestChat, 'kind' | 'name' | 'last'>, me: string): string {
-	if (!last) return 'Noch keine Nachricht für dich';
-	const text = plainLine(last.body) || (last.has_images ? 'Bild' : last.has_files ? 'Datei' : 'Nachricht');
-	if (last.author_name === me) return `Du: ${text}`;
+	if (!last) return t`Noch keine Nachricht für dich`;
+	const text = plainLine(last.body) || (last.has_images ? t`Bild` : last.has_files ? t`Datei` : t`Nachricht`);
+	if (last.author_name === me) return t`Du: ${text}`;
 	// The server says so only to those who want it hidden
 	const shown = last.veiled ? VEILED : text;
 	return kind === 'direct' && last.author_name === name ? shown : `${nameOf(last.author_name)}: ${shown}`;
 }
 
 function listed(names: readonly string[]): string {
-	if (names.length < 3) return names.join(' und ');
 	const more = names.length - 2;
-	return `${names[0]}, ${names[1]} und ${more === 1 ? names[2] : `${more} weitere`}`;
+	return listOf(more > 1 ? [names[0], names[1], plural(more, { one: '# weitere', other: '# weitere' })] : names);
 }
 
 /** Who talks where, seen from the account. */
@@ -79,12 +80,12 @@ export function talkLine({ kind, name, people }: DigestTalk, myId: string): stri
 	const inside = people.some((p) => p.user_id === myId);
 	const others = people.filter((p) => p.user_id !== myId).map((p) => p.username);
 	if (kind === 'direct') {
-		if (!inside) return `${nameOf(name)} ruft an`;
-		return others.length > 0 ? `Im Gespräch mit ${nameOf(name)}` : `Du rufst ${nameOf(name)} an`;
+		if (!inside) return t`${nameOf(name)} ruft an`;
+		return others.length > 0 ? t`Im Gespräch mit ${nameOf(name)}` : t`Du rufst ${nameOf(name)} an`;
 	}
-	if (others.length === 0) return `Nur du bist in „${name}“`;
-	const who = inside ? [...others, 'du'] : others;
-	return `${listed(who)} ${who.length > 1 ? 'reden' : 'ist'} in „${name}“`;
+	if (others.length === 0) return t`Nur du bist in „${name}“`;
+	const who = listed(inside ? [...others, t`du`] : others);
+	return plural(others.length + (inside ? 1 : 0), { one: `${who} ist in „${name}“`, other: `${who} reden in „${name}“` });
 }
 
 /** A call for this account comes first, then a conversation it is in, then the others. */

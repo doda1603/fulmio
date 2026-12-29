@@ -1,5 +1,6 @@
 /** Crew: channels for people and AI agents. What the server sends (backend models/crew.go). */
 
+import { t } from '@lingui/core/macro';
 import type { CrewFilter } from './filter';
 import type { Media } from './media';
 
@@ -172,7 +173,7 @@ export type VoiceEvent = { t: 'voice'; channel: string } & (
 	/** `hung_up`: between two people, the other one has */
 	| { a: 'ended'; hung_up?: boolean }
 	/** A piece of what an agent says, `last` comes without one */
-	| { a: 'speech'; run: string; agent: string; clip?: string; last?: boolean; problem?: string }
+	| { a: 'speech'; run: string; agent: string; clip?: string; last?: boolean; problem?: string; problems?: Problems }
 	/** An agent was interrupted, all of them without a run */
 	| { a: 'hush'; run: string }
 );
@@ -529,29 +530,32 @@ export interface CrewHit {
 	veiled?: boolean;
 }
 
+/** What went wrong in the languages besides German: it goes to everybody in the channel at once. live.ts picks ours. */
+export type Problems = Readonly<Record<string, string>>;
+
 export type CrewEvent =
 	| { t: 'ready' }
 	| VoiceEvent
 	| { t: 'sync'; channel?: string; server?: string }
 	| { t: 'gone'; channel: string }
 	| { t: 'read'; channel: string; read_id: number }
-	| ({ t: 'agent'; channel: string; run: string; agent: string; label?: string; avatar?: string; at?: number; text?: string; problem?: string } & {
+	| ({ t: 'agent'; channel: string; run: string; agent: string; label?: string; avatar?: string; at?: number; text?: string; problem?: string; problems?: Problems } & {
 			state: 'waiting' | 'writing' | 'done' | 'failed' | 'stopped';
 	  })
 	| { t: 'message'; channel: string; rev: number; message?: CrewMessage };
 
 /** Reactions on offer. The keys are what the server knows, see crewReactions in models/crew.go. */
 export const REACTIONS: Readonly<Record<string, { emoji: string; name: string }>> = {
-	thumb: { emoji: '👍', name: 'Daumen hoch' },
-	heart: { emoji: '❤️', name: 'Herz' },
-	laugh: { emoji: '😂', name: 'Lachen' },
-	party: { emoji: '🎉', name: 'Feiern' },
-	wow: { emoji: '😮', name: 'Staunen' },
-	sad: { emoji: '😢', name: 'Traurig' },
-	eyes: { emoji: '👀', name: 'Schaue ich mir an' },
-	check: { emoji: '✅', name: 'Erledigt' },
-	cross: { emoji: '❌', name: 'Nein' },
-	fire: { emoji: '🔥', name: 'Feuer' },
-	thanks: { emoji: '🙏', name: 'Danke' },
-	think: { emoji: '🤔', name: 'Nachdenklich' }
+	thumb: { emoji: '👍', name: t`Daumen hoch` },
+	heart: { emoji: '❤️', name: t`Herz` },
+	laugh: { emoji: '😂', name: t`Lachen` },
+	party: { emoji: '🎉', name: t`Feiern` },
+	wow: { emoji: '😮', name: t`Staunen` },
+	sad: { emoji: '😢', name: t`Traurig` },
+	eyes: { emoji: '👀', name: t`Schaue ich mir an` },
+	check: { emoji: '✅', name: t`Erledigt` },
+	cross: { emoji: '❌', name: t`Nein` },
+	fire: { emoji: '🔥', name: t`Feuer` },
+	thanks: { emoji: '🙏', name: t`Danke` },
+	think: { emoji: '🤔', name: t`Nachdenklich` }
 };

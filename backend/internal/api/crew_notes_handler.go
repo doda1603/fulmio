@@ -4,7 +4,6 @@ import (
 	"errors"
 	"net/http"
 	"slices"
-	"strconv"
 	"strings"
 	"unicode/utf8"
 
@@ -16,23 +15,23 @@ import (
 
 // crewNotesFail says what memory, skills and agents of users do not allow.
 func crewNotesFail(c *gin.Context, err error) {
-	problem, status := "", http.StatusConflict
+	say, problem := sayTo(c), ""
 	switch {
 	case errors.Is(err, repository.ErrCrewKnown):
-		problem = "Das steht schon im Gedächtnis"
+		problem = say("Das steht schon im Gedächtnis")
 	case errors.Is(err, repository.ErrCrewMemoryFull):
-		problem = "Das Gedächtnis ist voll (höchstens " + strconv.Itoa(models.CrewMaxMemories) + " Notizen). Lösch zuerst etwas."
+		problem = say("Das Gedächtnis ist voll (höchstens %d Notizen). Lösch zuerst etwas.", models.CrewMaxMemories)
 	case errors.Is(err, repository.ErrCrewSkillTaken):
-		problem = "Einen Skill mit diesem Namen gibt es schon"
+		problem = say("Einen Skill mit diesem Namen gibt es schon")
 	case errors.Is(err, repository.ErrCrewTooManyAgents):
-		problem = "Mehr eigene Agenten sind gerade nicht erlaubt"
+		problem = say("Mehr eigene Agenten sind gerade nicht erlaubt")
 	case errors.Is(err, repository.ErrCrewTooManyHere):
-		problem = "Mehr Skills gehen hier nicht (höchstens " + strconv.Itoa(models.CrewMaxSkills) + ")"
+		problem = say("Mehr Skills gehen hier nicht (höchstens %d)", models.CrewMaxSkills)
 	default:
 		crewFail(c, err)
 		return
 	}
-	c.JSON(status, gin.H{"error": problem})
+	failWith(c, http.StatusConflict, problem)
 }
 
 // notesAccess: memory and skills are for the members, like the messages.
@@ -96,7 +95,7 @@ func (h *CrewHandler) SwitchMemory(c *gin.Context) {
 func crewMemoryText(c *gin.Context, text string) (string, bool) {
 	text, ok := models.CleanCrewLine(text, models.CrewMaxMemory)
 	if !ok || text == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Eine Notiz hat 1 bis " + strconv.Itoa(models.CrewMaxMemory) + " Zeichen"})
+		fail(c, http.StatusBadRequest, "Eine Notiz hat 1 bis %d Zeichen", models.CrewMaxMemory)
 		return "", false
 	}
 	return text, true
@@ -178,8 +177,8 @@ func crewSkillInput(c *gin.Context) (models.CrewSkill, bool) {
 	}
 	skill, ok := models.CrewSkill{ID: c.Param("skill"), Name: input.Name, Note: input.Note, Body: input.Body}.Clean()
 	if !ok {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Ein Skill braucht einen Namen (höchstens " + strconv.Itoa(models.CrewMaxSkillName) + " Zeichen), einen Satz, wann er hilft (" +
-			strconv.Itoa(models.CrewMaxSkillNote) + "), und eine Anleitung (" + strconv.Itoa(models.CrewMaxSkillBody) + ")"})
+		fail(c, http.StatusBadRequest, "Ein Skill braucht einen Namen (höchstens %d Zeichen), einen Satz, wann er hilft (%d), und eine Anleitung (%d)",
+			models.CrewMaxSkillName, models.CrewMaxSkillNote, models.CrewMaxSkillBody)
 	}
 	return skill, ok
 }
@@ -263,7 +262,7 @@ func (h *CrewHandler) OwnAgents(c *gin.Context) {
 		return
 	}
 	agents = slices.DeleteFunc(agents, func(a models.CrewAgent) bool { return a.OwnerID != user.ID })
-	c.JSON(http.StatusOK, gin.H{"agents": agents, "most": settings.AgentsPerUser, "internet": settings.AgentInternet, "voices": models.CrewVoices})
+	c.JSON(http.StatusOK, gin.H{"agents": agents, "most": settings.AgentsPerUser, "internet": settings.AgentInternet, "voices": crewVoicesIn(sayTo(c))})
 }
 
 // agentText checks what an agent of the superadmin and one of a user have in common.
@@ -277,17 +276,18 @@ func (h *CrewHandler) agentText(c *gin.Context, input *models.CrewAgent) (proble
 	input.Description = description
 	input.Role, _ = models.CleanCrewBody(input.Role)
 	_, voiceOK := models.CrewVoiceNamed(input.Voice)
+	say := sayTo(c)
 	switch {
 	case !models.ValidCrewAgentName(input.Name):
-		problem = "Der Name ist ein Wort aus 2 bis 24 Buchstaben, Ziffern oder Unterstrichen, damit @Name funktioniert"
+		problem = say("Der Name ist ein Wort aus 2 bis 24 Buchstaben, Ziffern oder Unterstrichen, damit @Name funktioniert")
 	case models.CrewNameOffends(input.Name):
-		problem = crewBadName
+		problem = say(crewBadName)
 	case !fits:
-		problem = "Die Beschreibung ist zu lang (höchstens " + strconv.Itoa(models.CrewMaxDescription) + " Zeichen)"
+		problem = say("Die Beschreibung ist zu lang (höchstens %d Zeichen)", models.CrewMaxDescription)
 	case input.Role == "" || utf8.RuneCountInString(input.Role) > models.CrewMaxRole:
-		problem = "Beschreib die Aufgabe mit höchstens " + strconv.Itoa(models.CrewMaxRole) + " Zeichen"
+		problem = say("Beschreib die Aufgabe mit höchstens %d Zeichen", models.CrewMaxRole)
 	case !voiceOK && input.Voice != "":
-		problem = "Diese Stimme gibt es nicht"
+		problem = say("Diese Stimme gibt es nicht")
 	}
 	return problem, true
 }
@@ -333,11 +333,11 @@ func (h *CrewHandler) SaveOwnAgent(c *gin.Context) {
 	}
 	for _, id := range []string{input.ModelID, input.VoiceModelID} {
 		if problem == "" && id != "" && !slices.ContainsFunc(list, func(m models.CrewModel) bool { return m.ID == id && m.UserChoice }) {
-			problem = "Dieses Modell steht nicht zur Wahl"
+			problem = sayTo(c)("Dieses Modell steht nicht zur Wahl")
 		}
 	}
 	if problem != "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": problem})
+		failWith(c, http.StatusBadRequest, problem)
 		return
 	}
 	id, err := h.repo.SaveOwnAgent(user.ID, input, settings.AgentsPerUser)

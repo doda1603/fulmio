@@ -14,7 +14,7 @@ func TestFormatPollenPush(t *testing.T) {
 		"Hasel":   {Today: "", NameDE: "Hasel"},
 	}
 
-	p, ok := formatPollenPush([]string{"Birke", "Graeser", "Erle"}, pollen, "Köln")
+	p, ok := formatPollenPush(german, []string{"Birke", "Graeser", "Erle"}, pollen, "Köln")
 	if !ok {
 		t.Fatal("expected a push")
 	}
@@ -22,12 +22,12 @@ func TestFormatPollenPush(t *testing.T) {
 		t.Fatalf("body %q", p.Body)
 	}
 
-	if _, ok := formatPollenPush([]string{"Erle", "Hasel", "Roggen"}, pollen, "Köln"); ok {
+	if _, ok := formatPollenPush(german, []string{"Erle", "Hasel", "Roggen"}, pollen, "Köln"); ok {
 		t.Fatal("low, empty and missing values must not push")
 	}
 
 	// Plants the user did not pick stay out, even at a high load.
-	if p, ok := formatPollenPush([]string{"Birke"}, pollen, ""); !ok || strings.Contains(p.Body, "Gräser") {
+	if p, ok := formatPollenPush(german, []string{"Birke"}, pollen, ""); !ok || strings.Contains(p.Body, "Gräser") {
 		t.Fatalf("got %q, %v", p.Body, ok)
 	}
 }

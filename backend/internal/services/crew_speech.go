@@ -19,6 +19,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"fulmio/backend/internal/i18n"
 	"fulmio/backend/internal/models"
 	"fulmio/backend/internal/safe"
 )
@@ -269,7 +270,9 @@ type crewSpeechEvent struct {
 	Agent   string `json:"agent,omitempty"`
 	Clip    string `json:"clip,omitempty"`
 	Last    bool   `json:"last,omitempty"`
-	Problem string `json:"problem,omitempty"`
+	// As in crewAgentEvent
+	Problem  string            `json:"problem,omitempty"`
+	Problems map[string]string `json:"problems,omitempty"`
 }
 
 // crewSpeaker turns an answer into sound while it is being written: every
@@ -377,15 +380,16 @@ func (s *crewSpeaker) deliver() {
 		}
 		if spoken.err != nil {
 			log.Printf("crew speech: %v", spoken.err)
-			last.Problem = "Ein Teil ließ sich nicht vorlesen, die ganze Antwort steht im Kanal."
+			last.Problem = i18n.Mark("Ein Teil ließ sich nicht vorlesen, die ganze Antwort steht im Kanal.")
 			continue
 		}
 		out++
 		s.tell(crewSpeechEvent{Clip: s.engine.clips.put(s.run.ChannelID, spoken.sound, time.Now())})
 	}
 	if last.Problem != "" && out == 0 {
-		last.Problem = "Die Stimme ist gerade nicht zu erreichen, die Antwort steht im Kanal."
+		last.Problem = i18n.Mark("Die Stimme ist gerade nicht zu erreichen, die Antwort steht im Kanal.")
 	}
+	last.Problems = i18n.All(last.Problem)
 	s.tell(last)
 }
 

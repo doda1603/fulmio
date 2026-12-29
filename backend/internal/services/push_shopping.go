@@ -1,11 +1,11 @@
 package services
 
 import (
-	"fmt"
 	"log"
 	"os"
 	"sync"
 
+	"fulmio/backend/internal/i18n"
 	"fulmio/backend/internal/models"
 	"fulmio/backend/internal/safe"
 )
@@ -30,18 +30,21 @@ type ShoppingTrip struct {
 	Open     int
 }
 
-func shoppingTripPayload(trip ShoppingTrip) NotificationPayload {
+func shoppingTripPayload(say i18n.Say, trip ShoppingTrip) NotificationPayload {
 	list, link := trip.ListName, trip.ListID
 	if link == "" {
-		list, link = "Gemeinsame Liste", "default"
+		list, link = say("Gemeinsame Liste"), "default"
 	}
-	state := fmt.Sprintf("%d Artikel offen", trip.Open)
-	if trip.Open == 0 {
-		state = "noch leer"
+	state := say("%d Artikel offen", trip.Open)
+	switch trip.Open {
+	case 0:
+		state = say("noch leer")
+	case 1:
+		state = say("1 Artikel offen")
 	}
 	return NotificationPayload{
-		Title: trip.Shopper + " geht jetzt einkaufen",
-		Body:  fmt.Sprintf("„%s“: %s. Fehlt noch etwas?", list, state),
+		Title: say("%s geht jetzt einkaufen", trip.Shopper),
+		Body:  say("„%s“: %s. Fehlt noch etwas?", list, state),
 		Icon:  "/icon-192.png",
 		Url:   "/shopping-list?list=" + link,
 	}
@@ -67,7 +70,6 @@ func (n *PushNotifier) SendShoppingTrip(trip ShoppingTrip, others []models.Shopp
 		log.Printf("shopping trip push: %v", err)
 		return reached
 	}
-	payload := shoppingTripPayload(trip)
 	// All at once: the shopper waits for the answer, and a slow push service takes up to 15 seconds
 	delivered := make([]bool, len(others))
 	var wg sync.WaitGroup
@@ -76,7 +78,7 @@ func (n *PushNotifier) SendShoppingTrip(trip ShoppingTrip, others []models.Shopp
 		go func() {
 			defer wg.Done()
 			defer safe.Recover("shopping trip push")
-			delivered[i] = n.tellAboutTrip(member.UserID, prefs[member.UserID], payload)
+			delivered[i] = n.tellAboutTrip(member.UserID, prefs[member.UserID], trip)
 		}()
 	}
 	wg.Wait()
@@ -88,7 +90,7 @@ func (n *PushNotifier) SendShoppingTrip(trip ShoppingTrip, others []models.Shopp
 	return reached
 }
 
-func (n *PushNotifier) tellAboutTrip(userID string, prefs models.PushPreferences, payload NotificationPayload) bool {
+func (n *PushNotifier) tellAboutTrip(userID string, prefs models.PushPreferences, trip ShoppingTrip) bool {
 	stored, err := n.pushRepo.GetByUser(userID)
 	if err != nil {
 		log.Printf("shopping trip push user=%s: %v", userID, err)
@@ -111,7 +113,7 @@ func (n *PushNotifier) tellAboutTrip(userID string, prefs models.PushPreferences
 	if !settings.Trips || !n.userHasShoppingList(userID) {
 		return false
 	}
-	return n.sendToDevices(devices, payload, "shopping trip")
+	return n.sendToDevices(devices, shoppingTripPayload(sayFor(devices), trip), "shopping trip")
 }
 
 // userHasShoppingList checks the module right, only for users about to get a push.

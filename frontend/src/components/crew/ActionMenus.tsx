@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { problemOf } from '$lib/crew/api';
 import { leads, memberCount } from '$lib/crew/servers';
 import type { CrewView } from '$lib/crew/session';
@@ -46,37 +47,37 @@ export function MessageActions({ message, canModerate, operator, direct, onClose
 				))}
 			</div>
 			<Act icon="arrow-bend-up-left" onClick={then(() => reply(replyTo(message)))}>
-				Antworten
+				{t`Antworten`}
 			</Act>
 			{mine && message.body && (
 				<Act icon="pencil-simple" onClick={then(() => edit(message))}>
-					Bearbeiten
+					{t`Bearbeiten`}
 				</Act>
 			)}
 			{message.body && (
-				<Act icon="copy" onClick={then(() => void navigator.clipboard.writeText(message.body).catch(() => complain('Der Text ließ sich nicht kopieren.')))}>
-					Text kopieren
+				<Act icon="copy" onClick={then(() => void navigator.clipboard.writeText(message.body).catch(() => complain(t`Der Text ließ sich nicht kopieren.`)))}>
+					{t`Text kopieren`}
 				</Act>
 			)}
 			{(reportable || mine || canModerate || operator) && <ActLine />}
 			{reportable && (
 				<Act icon="flag" onClick={() => open({ kind: 'report', subject: { kind: 'message', message, direct } })}>
-					Melden
+					{t({ message: 'Melden', context: 'to the operator' })}
 				</Act>
 			)}
 			{person && !blocked.has(message.author_id) && (
 				<Act icon="prohibit" onClick={() => open({ kind: 'block', user: { id: message.author_id, name: message.author_name } })}>
-					{`${message.author_name} blockieren`}
+					{t`${message.author_name} blockieren`}
 				</Act>
 			)}
 			{person && blocked.has(message.author_id) && (
 				<Act icon="prohibit" onClick={() => open({ kind: 'blocked' })}>
-					Blockierung aufheben …
+					{t`Blockierung aufheben …`}
 				</Act>
 			)}
 			{(mine || canModerate || operator) && (
 				<Act icon="trash" danger onClick={() => open({ kind: 'delete-message', message, operator: !mine && !canModerate })}>
-					{mine || canModerate ? 'Löschen' : 'Als Betreiber löschen'}
+					{mine || canModerate ? t`Löschen` : t`Als Betreiber löschen`}
 				</Act>
 			)}
 		</Actions>
@@ -89,7 +90,7 @@ export function PersonActions({ person, channel, onClose }: { person: { id: stri
 	const others = person.id !== me.id;
 	const server = channel?.kind === 'direct' ? undefined : channel;
 	return (
-		<Actions title={person.name} description={server ? `Auf ${server.server_name}` : undefined}>
+		<Actions title={person.name} description={server ? t`Auf ${server.server_name}` : undefined}>
 			{others && server && (
 				<Act
 					icon="chat-circle-dots"
@@ -98,7 +99,7 @@ export function PersonActions({ person, channel, onClose }: { person: { id: stri
 						void writeTo(person.name).catch((error: Error) => complain(error.message));
 					}}
 				>
-					Direktnachricht
+					{t`Direktnachricht`}
 				</Act>
 			)}
 			{server && (
@@ -109,23 +110,23 @@ export function PersonActions({ person, channel, onClose }: { person: { id: stri
 						mention(person.name);
 					}}
 				>
-					Erwähnen
+					{t`Erwähnen`}
 				</Act>
 			)}
 			{others && <ActLine />}
 			{others && server?.manages && !server.is_public && (
 				<Act icon="user-minus" onClick={() => open({ kind: 'remove-member', channel: server, user: person })}>
-					Aus dem Kanal nehmen
+					{t`Aus dem Kanal nehmen`}
 				</Act>
 			)}
 			{others && (
 				<Act icon="flag" onClick={() => open({ kind: 'report', subject: { kind: 'person', person } })}>
-					Melden
+					{t({ message: 'Melden', context: 'to the operator' })}
 				</Act>
 			)}
 			{others && (
 				<Act icon="prohibit" danger={!blocked.has(person.id)} onClick={() => open(blocked.has(person.id) ? { kind: 'blocked' } : { kind: 'block', user: person })}>
-					{blocked.has(person.id) ? 'Blockierung aufheben …' : 'Blockieren'}
+					{blocked.has(person.id) ? t`Blockierung aufheben …` : t`Blockieren`}
 				</Act>
 			)}
 		</Actions>
@@ -145,14 +146,14 @@ export function ChannelActions({ channel, onClose }: { channel: CrewChannel; onC
 					session.readAll([channel.id]);
 				}}
 			>
-				Als gelesen markieren
+				{t`Als gelesen markieren`}
 			</Act>
 			<ActLine />
 			<Act icon={channel.notify === 'none' ? 'bell-slash' : 'bell'} onClick={() => open({ kind: 'notify', channel })}>
-				Benachrichtigungen
+				{t`Benachrichtigungen`}
 			</Act>
 			<Act icon="sliders-horizontal" onClick={() => open({ kind: 'details', channel })}>
-				{channel.manages ? 'Einstellungen' : 'Details'}
+				{channel.manages ? t`Einstellungen` : t`Details`}
 			</Act>
 		</Actions>
 	);
@@ -172,27 +173,27 @@ export function ServerActions({ server, view, onClose }: { server: CrewServer; v
 					session.readAll(fresh);
 				}}
 			>
-				Alles als gelesen markieren
+				{t`Alles als gelesen markieren`}
 			</Act>
 			<ActLine />
 			{leads(server.role) && (
 				<Act icon="user-plus" onClick={() => open({ kind: 'server-invite', server })}>
-					Leute einladen
+					{t`Leute einladen`}
 				</Act>
 			)}
 			<Act icon="users-three" onClick={() => open({ kind: 'server-members', server })}>
-				Mitglieder und Rollen
+				{t`Mitglieder und Rollen`}
 			</Act>
 			<Act icon="bell" onClick={() => open({ kind: 'server-notify', server })}>
-				Benachrichtigungen
+				{t`Benachrichtigungen`}
 			</Act>
 			{server.role === 'owner' && (
 				<Act icon="robot" onClick={() => showAi(server.id)}>
-					KI auf diesem Server
+					{t`KI auf diesem Server`}
 				</Act>
 			)}
 			<Act icon="sliders-horizontal" onClick={() => open({ kind: 'server', server })}>
-				Mehr zum Server
+				{t`Mehr zum Server`}
 			</Act>
 		</Actions>
 	);

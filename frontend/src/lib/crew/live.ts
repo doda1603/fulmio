@@ -1,3 +1,4 @@
+import { language } from '../i18n/language';
 import type { CrewEvent } from './types';
 
 export type LiveStatus = 'on' | 'connecting' | 'off';
@@ -24,6 +25,11 @@ const LAST_RETRY_MS = 20_000;
 const SLEPT_MS = 20_000;
 /** Render needs about a minute to wake the server. */
 const CONNECT_TIMEOUT_MS = 75_000;
+
+/** What went wrong goes to everybody in the channel at once, in every language. */
+export function inOurLanguage(event: CrewEvent, ours: string = language): CrewEvent {
+	return 'problems' in event && event.problems?.[ours] ? { ...event, problem: event.problems[ours] } : event;
+}
 
 /** Waiting time before the next try: longer each time, and not the same for everybody after a deploy. */
 export function retryDelay(attempt: number, random: number): number {
@@ -72,7 +78,7 @@ export function connectLive(options: LiveOptions) {
 		current.onmessage = (message) => {
 			let event: CrewEvent;
 			try {
-				event = JSON.parse(String(message.data)) as CrewEvent;
+				event = inOurLanguage(JSON.parse(String(message.data)) as CrewEvent);
 			} catch {
 				return;
 			}

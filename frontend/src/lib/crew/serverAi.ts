@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { locale } from '../i18n/language';
 import type { PushEnvironment } from '../push/way';
 import { formatDollars, manageAt, type ManageApi, type ManageSetup, type Spend } from './adminApi';
 import { crewApi, crewJson as json } from './api';
@@ -89,18 +91,18 @@ export const manageServer = (server: string): ManageApi => ({
 /** Where the models of a server are in use. One an agent was given cannot go, the presets look for another. */
 export function modelUses({ agents }: ManageSetup, presets: readonly Preset[]): Map<string, { text: string; fixed: boolean }> {
 	const given = new Set(agents.flatMap((a) => [a.model_id, a.fallback_id, a.voice_model_id]).filter(Boolean));
-	const uses = new Map<string, { text: string; fixed: boolean }>([...given].map((id) => [id, { text: 'in Gebrauch', fixed: true }]));
+	const uses = new Map<string, { text: string; fixed: boolean }>([...given].map((id) => [id, { text: t`in Gebrauch`, fixed: true }]));
 	for (const { id, model } of presets) {
 		const known = uses.get(model.id);
-		uses.set(model.id, { text: [known?.text, `„${PRESETS[id].title}“`].filter(Boolean).join(' · '), fixed: !!known?.fixed });
+		uses.set(model.id, { text: [known?.text, t`„${PRESETS[id].title}“`].filter(Boolean).join(' · '), fixed: !!known?.fixed });
 	}
 	return uses;
 }
 
 export const PRESETS: Record<PresetId, { title: string; note: string }> = {
-	cheap: { title: 'Sparsam', note: 'Für kurze Fragen und einfache Texte.' },
-	balanced: { title: 'Ausgewogen', note: 'Für fast alles im Alltag.' },
-	strong: { title: 'Stark', note: 'Für knifflige Aufgaben, kostet spürbar mehr.' }
+	cheap: { title: t`Sparsam`, note: t`Für kurze Fragen und einfache Texte.` },
+	balanced: { title: t`Ausgewogen`, note: t`Für fast alles im Alltag.` },
+	strong: { title: t`Stark`, note: t`Für knifflige Aufgaben, kostet spürbar mehr.` }
 };
 
 /** Where OpenRouter sends people back to, see router.tsx */
@@ -121,21 +123,27 @@ export function signInUrl({ challenge, state }: SignIn, origin: string | null): 
 /** Leading away and back does not work in the apps or on the home screen of an iPhone, and it would end a conversation. */
 export const needsCode = (env: Pick<PushEnvironment, 'platform' | 'standalone' | 'app'>, talking: boolean): boolean => talking || env.app || (env.platform === 'ios' && env.standalone);
 
-const PERIODS: Record<string, string> = { daily: 'am Tag', weekly: 'in der Woche', monthly: 'im Monat' };
-const day = new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'long' });
+const day = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long' });
+
+function leftOf(reset: string, left: string, limit: string): string {
+	if (reset === 'daily') return t`Noch ${left} von ${limit} am Tag.`;
+	if (reset === 'weekly') return t`Noch ${left} von ${limit} in der Woche.`;
+	if (reset === 'monthly') return t`Noch ${left} von ${limit} im Monat.`;
+	return t`Noch ${left} von ${limit} insgesamt.`;
+}
 
 /** How the key is doing, and whether its owner has to do something about it. */
 export function keyNote(key: KeyFacts, now = new Date()): { text: string; warn: boolean } {
 	const warn = (text: string) => ({ text, warn: true });
 	const end = key.expires_at ? new Date(key.expires_at) : null;
-	if (end && end <= now) return warn('Der Schlüssel ist abgelaufen. Verbinde den Server neu.');
-	if (key.is_free_tier) return warn('Auf deinem OpenRouter-Konto wurde noch kein Guthaben geladen. Ohne Guthaben antwortet hier kein Agent.');
+	const until = end && t`Er gilt bis ${day.format(end)}.`;
+	if (end && end <= now) return warn(t`Der Schlüssel ist abgelaufen. Verbinde den Server neu.`);
+	if (key.is_free_tier) return warn(t`Auf deinem OpenRouter-Konto wurde noch kein Guthaben geladen. Ohne Guthaben antwortet hier kein Agent.`);
 	if (key.limit !== null && key.limit_remaining !== null) {
-		if (key.limit_remaining <= 0) return warn('Das Limit des Schlüssels ist aufgebraucht. Erhöhe es bei OpenRouter, sonst antwortet hier kein Agent.');
-		const left = `Noch ${formatDollars(key.limit_remaining)} von ${formatDollars(key.limit)} ${PERIODS[key.limit_reset] ?? 'insgesamt'}.`;
-		return end ? { text: `${left} Er gilt bis ${day.format(end)}.`, warn: false } : { text: left, warn: false };
+		if (key.limit_remaining <= 0) return warn(t`Das Limit des Schlüssels ist aufgebraucht. Erhöhe es bei OpenRouter, sonst antwortet hier kein Agent.`);
+		return { text: [leftOf(key.limit_reset, formatDollars(key.limit_remaining), formatDollars(key.limit)), until].filter(Boolean).join(' '), warn: false };
 	}
-	return { text: `Bei OpenRouter hat er keine Obergrenze, es gelten nur deine Grenzen hier.${end ? ` Er gilt bis ${day.format(end)}.` : ''}`, warn: false };
+	return { text: [t`Bei OpenRouter hat er keine Obergrenze, es gelten nur deine Grenzen hier.`, until].filter(Boolean).join(' '), warn: false };
 }
 
 /** Part of the budget that is gone, 0 to 100. A little is never nothing. */

@@ -23,7 +23,7 @@ func (h *CrewHandler) serverOwner(c *gin.Context) (*models.User, bool) {
 		return nil, false
 	}
 	if role != models.CrewRoleOwner {
-		c.JSON(http.StatusForbidden, gin.H{"error": "Das stellt der Besitzer des Servers ein"})
+		fail(c, http.StatusForbidden, "Das stellt der Besitzer des Servers ein")
 		return nil, false
 	}
 	return crewUser(c)
@@ -122,13 +122,13 @@ type crewPresetView struct {
 func crewKeyFail(c *gin.Context, err error) {
 	switch {
 	case errors.Is(err, services.ErrCrewSignIn):
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Diese Anmeldung bei OpenRouter ist abgelaufen oder gehört zu einem anderen Konto. Bitte noch einmal verbinden."})
+		fail(c, http.StatusBadRequest, "Diese Anmeldung bei OpenRouter ist abgelaufen oder gehört zu einem anderen Konto. Bitte noch einmal verbinden.")
 	case errors.Is(err, services.ErrLLMCodeSpent):
-		c.JSON(http.StatusBadRequest, gin.H{"error": "OpenRouter nimmt diesen Code nicht an. Er gilt nur zehn Minuten und nur einmal. Bitte noch einmal verbinden."})
+		fail(c, http.StatusBadRequest, "OpenRouter nimmt diesen Code nicht an. Er gilt nur zehn Minuten und nur einmal. Bitte noch einmal verbinden.")
 	case errors.Is(err, services.ErrLLMKeyUnknown):
-		c.JSON(http.StatusBadRequest, gin.H{"error": "OpenRouter kennt diesen Schlüssel nicht. Ist er vollständig, abgelaufen oder gelöscht?"})
+		fail(c, http.StatusBadRequest, "OpenRouter kennt diesen Schlüssel nicht. Ist er vollständig, abgelaufen oder gelöscht?")
 	case errors.Is(err, services.ErrLLMKeyMighty):
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Das ist ein Verwaltungsschlüssel, damit lassen sich keine Modelle fragen. Bitte einen gewöhnlichen API-Schlüssel nehmen."})
+		fail(c, http.StatusBadRequest, "Das ist ein Verwaltungsschlüssel, damit lassen sich keine Modelle fragen. Bitte einen gewöhnlichen API-Schlüssel nehmen.")
 	default:
 		upstreamError(c, err, "OpenRouter ist gerade nicht erreichbar. Bitte gleich noch einmal.")
 	}
@@ -152,7 +152,7 @@ func (h *CrewHandler) ConnectServerAI(c *gin.Context) {
 	}
 	key, ok := models.CleanCrewKey(input.Key)
 	if !ok {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Das sieht nicht nach einem Schlüssel von OpenRouter aus. Er beginnt mit sk-or-."})
+		fail(c, http.StatusBadRequest, "Das sieht nicht nach einem Schlüssel von OpenRouter aus. Er beginnt mit sk-or-.")
 		return
 	}
 	about, err := h.router.AboutKey(c.Request.Context(), key)
@@ -172,7 +172,7 @@ func (h *CrewHandler) ownKeysOffered(c *gin.Context) bool {
 		return false
 	}
 	if h.vault == nil || !settings.OwnKeys {
-		c.JSON(http.StatusConflict, gin.H{"error": "Eigene OpenRouter-Konten sind hier gerade nicht möglich"})
+		fail(c, http.StatusConflict, "Eigene OpenRouter-Konten sind hier gerade nicht möglich")
 		return false
 	}
 	return true
@@ -268,7 +268,7 @@ func (h *CrewHandler) ServerKey(c *gin.Context) {
 	}
 	key, err := h.vault.Open(own.ServerID, own.OwnerID, sealed)
 	if err != nil {
-		c.JSON(http.StatusConflict, gin.H{"error": services.CrewProblem(services.ErrCrewKeyBroken)})
+		fail(c, http.StatusConflict, services.CrewProblem(services.ErrCrewKeyBroken))
 		return
 	}
 	about, err := h.router.AboutKey(c.Request.Context(), key)
@@ -297,7 +297,7 @@ func (h *CrewHandler) SaveServerLimits(c *gin.Context) {
 		return
 	}
 	if !limits.Valid() {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Bitte die Zahlen prüfen: Budgets von 0 bis 100 $, Nachrichten bis 1.000"})
+		fail(c, http.StatusBadRequest, "Bitte die Zahlen prüfen: Budgets von 0 bis 100 $, Nachrichten bis 1.000")
 		return
 	}
 	if err := h.repo.SaveServerLimits(id, user.ID, limits); err != nil {
@@ -341,7 +341,7 @@ func (h *CrewHandler) ServerSpend(c *gin.Context) {
 			crewFail(c, err)
 			return
 		}
-		answer[by] = list
+		answer[by] = crewSpendIn(sayTo(c), list)
 	}
 	c.JSON(http.StatusOK, answer)
 }

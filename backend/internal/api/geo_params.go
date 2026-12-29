@@ -94,13 +94,13 @@ func UserRateLimitPerMinute(limit int) gin.HandlerFunc {
 // handler on several routes to share it. code as in refuse, where the app has a text for it.
 func UserRateLimit(limit int, window time.Duration, message string, code ...string) gin.HandlerFunc {
 	l := newIPRateLimiter(limit, window)
-	answer := gin.H{"error": message}
-	if len(code) > 0 {
-		answer["code"] = code[0]
-	}
 	return func(c *gin.Context) {
 		if !l.allow(c.GetString("user_id"), time.Now()) {
 			c.Header("Retry-After", strconv.Itoa(int(window.Seconds())))
+			answer := saidBy(c, sayTo(c)(message))
+			if len(code) > 0 {
+				answer["code"] = code[0]
+			}
 			c.AbortWithStatusJSON(http.StatusTooManyRequests, answer)
 			return
 		}

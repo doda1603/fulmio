@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useActionState, useState } from 'react';
 import { crewApi } from '$lib/crew/api';
 import { MAX_MEMORY, MAX_SKILL_BODY, MAX_SKILL_NAME, MAX_SKILL_NOTE, originOf } from '$lib/crew/notes';
@@ -44,11 +45,11 @@ export function Memory({ view, channel }: Props) {
 	);
 	return (
 		<>
-			<SheetHeader title="Gedächtnis" description={`${channelTitle(channel)}. Das wissen die Agenten, die fest in diesem Kanal sind. Alle Mitglieder sehen es.`} />
+			<SheetHeader title={t`Gedächtnis`} description={t`${channelTitle(channel)}. Das wissen die Agenten, die fest in diesem Kanal sind. Alle Mitglieder sehen es.`} />
 			<SheetBody>
 				<div className="space-y-4">
 					<Problem text={error ?? problem} />
-					{data?.entries.length === 0 && <p className="cw-note">Noch nichts. Sag einem Agenten zum Beispiel: „Merk dir, dass der Müll dienstags abgeholt wird.“</p>}
+					{data?.entries.length === 0 && <p className="cw-note">{t`Noch nichts. Sag einem Agenten zum Beispiel: „Merk dir, dass der Müll dienstags abgeholt wird.“`}</p>}
 					<ul>
 						{data?.entries.map((entry) =>
 							editing === entry.id ? (
@@ -59,19 +60,19 @@ export function Memory({ view, channel }: Props) {
 								<li key={entry.id} className="cw-line">
 									<div className="min-w-0 flex-1">
 										<p>{entry.text}</p>
-										<p className="cw-label">{entry.hidden ? 'Aus der privaten Zeit, Agenten nutzen es nicht mehr' : originOf(entry)}</p>
+										<p className="cw-label">{entry.hidden ? t`Aus der privaten Zeit, Agenten nutzen es nicht mehr` : originOf(entry)}</p>
 										{entry.hidden && owner && (
 											<button type="button" className="cw-chip mt-1.5" disabled={busy} onClick={() => act(() => crewApi.saveMemory(channel.id, entry.text, entry.id, true))}>
-												Wieder freigeben
+												{t`Wieder freigeben`}
 											</button>
 										)}
 									</div>
 									{entry.may_change && (
 										<>
-											<button type="button" className="cw-icon" aria-label={`Ändern: ${entry.text}`} data-tip="Ändern" onClick={() => setEditing(entry.id)}>
+											<button type="button" className="cw-icon" aria-label={t`Ändern: ${entry.text}`} data-tip={t`Ändern`} onClick={() => setEditing(entry.id)}>
 												<Icon name="pencil-simple" className="h-4 w-4" />
 											</button>
-											<button type="button" className="cw-icon" aria-label={`Löschen: ${entry.text}`} data-tip="Löschen" disabled={busy} onClick={() => act(() => crewApi.deleteMemory(channel.id, entry.id))}>
+											<button type="button" className="cw-icon" aria-label={t`Löschen: ${entry.text}`} data-tip={t`Löschen`} disabled={busy} onClick={() => act(() => crewApi.deleteMemory(channel.id, entry.id))}>
 												<Icon name="trash" className="h-4 w-4" />
 											</button>
 										</>
@@ -82,17 +83,17 @@ export function Memory({ view, channel }: Props) {
 					</ul>
 					{data && (
 						<form className="flex gap-2" onSubmit={add}>
-							<input className="cw-input min-w-0 flex-1" aria-label="Neue Notiz" placeholder="Selbst etwas eintragen" maxLength={MAX_MEMORY} value={text} onChange={(event) => setText(event.target.value)} />
+							<input className="cw-input min-w-0 flex-1" aria-label={t`Neue Notiz`} placeholder={t`Selbst etwas eintragen`} maxLength={MAX_MEMORY} value={text} onChange={(event) => setText(event.target.value)} />
 							<button type="submit" className="cw-btn" data-kind="main" disabled={busy || !text.trim()}>
-								Merken
+								{t`Merken`}
 							</button>
 						</form>
 					)}
 					{owner && data && (
 						<div className="border-t pt-4" style={{ borderColor: 'var(--cw-line)' }}>
 							<Toggle
-								title="Agenten dürfen sich hier etwas merken"
-								note="Ausgeschaltet merken sie sich nichts Neues und lesen auch nicht nach. Was hier steht, bleibt stehen."
+								title={t`Agenten dürfen sich hier etwas merken`}
+								note={t`Ausgeschaltet merken sie sich nichts Neues und lesen auch nicht nach. Was hier steht, bleibt stehen.`}
 								on={data.on}
 								onChange={(on) => act(() => crewApi.switchMemory(channel.id, on))}
 							/>
@@ -108,13 +109,13 @@ function MemoryEditor({ entry, busy, onSave, onClose }: { entry: CrewMemory; bus
 	const [text, setText] = useState(entry.text);
 	return (
 		<form className="space-y-2" onSubmit={submitTo(() => onSave(text))}>
-			<textarea className="cw-input" rows={2} aria-label="Notiz" maxLength={MAX_MEMORY} value={text} onChange={(event) => setText(event.target.value)} />
+			<textarea className="cw-input" rows={2} aria-label={t`Notiz`} maxLength={MAX_MEMORY} value={text} onChange={(event) => setText(event.target.value)} />
 			<div className="flex justify-end gap-2">
 				<button type="button" className="cw-btn" data-kind="plain" onClick={onClose}>
-					Abbrechen
+					{t`Abbrechen`}
 				</button>
 				<button type="submit" className="cw-btn" data-kind="main" disabled={busy || !text.trim()}>
-					Speichern
+					{t`Speichern`}
 				</button>
 			</div>
 		</form>
@@ -156,30 +157,30 @@ export function Skills({ view, channel }: Props) {
 	);
 	return (
 		<>
-			<SheetHeader title="Skills" description={`${channelTitle(channel)}. Anleitungen, nach denen Agenten Aufgaben erledigen, die wiederkommen.`} />
+			<SheetHeader title={t`Skills`} description={t`${channelTitle(channel)}. Anleitungen, nach denen Agenten Aufgaben erledigen, die wiederkommen.`} />
 			<SheetBody>
 				<div className="space-y-5">
 					<Problem text={error} />
 					{proposals.length > 0 && (
 						<section>
-							<h3 className="cw-label">{owner ? 'Vorgeschlagen, du entscheidest' : 'Vorgeschlagen, wer den Kanal verwaltet, entscheidet'}</h3>
+							<h3 className="cw-label">{owner ? t`Vorgeschlagen, du entscheidest` : t`Vorgeschlagen, wer den Kanal verwaltet, entscheidet`}</h3>
 							<ul>{proposals.map(line)}</ul>
 						</section>
 					)}
 					<section>
-						<h3 className="cw-label">In diesem Kanal</h3>
-						{data && data.own.length === proposals.length && <p className="cw-note py-2">Noch keine. Hast du mit einem Agenten einen guten Ablauf gefunden, bitte ihn, daraus einen Skill zu machen.</p>}
+						<h3 className="cw-label">{t`In diesem Kanal`}</h3>
+						{data && data.own.length === proposals.length && <p className="cw-note py-2">{t`Noch keine. Hast du mit einem Agenten einen guten Ablauf gefunden, bitte ihn, daraus einen Skill zu machen.`}</p>}
 						<ul>{data?.own.filter((s) => !s.proposed).map(line)}</ul>
 						{owner && (
 							<button type="button" className="cw-btn mt-2 w-full" data-kind="plain" onClick={() => setChosen('new')}>
 								<Icon name="plus" className="h-4 w-4" />
-								Selbst einen schreiben
+								{t`Selbst einen schreiben`}
 							</button>
 						)}
 					</section>
 					{data && data.shared.length > 0 && (
 						<section>
-							<h3 className="cw-label">Für alle Kanäle</h3>
+							<h3 className="cw-label">{t`Für alle Kanäle`}</h3>
 							<ul>{data.shared.map(line)}</ul>
 						</section>
 					)}
@@ -210,29 +211,29 @@ function SkillView({ skill, channel, mine, shared, onDone }: { skill: CrewSkill;
 					<div className="rounded-2xl p-3" style={{ background: 'var(--cw-raise)' }}>
 						<MessageBody body={skill.body} me={me.name} />
 					</div>
-					<p className="cw-note">{shared ? 'Gilt in allen Kanälen, vom Betreiber der App.' : originOf(skill)}</p>
-					{skill.hidden && <p className="cw-note">Aus der privaten Zeit des Kanals. Agenten nutzen ihn erst wieder, wenn du ihn speicherst.</p>}
-					{skill.proposed && <p className="cw-note">Bis jemand zustimmt, der den Kanal verwaltet, nutzt ihn kein Agent. Gibt es schon einen Skill mit diesem Namen, ersetzt der Vorschlag ihn.</p>}
+					<p className="cw-note">{shared ? t`Gilt in allen Kanälen, vom Betreiber der App.` : originOf(skill)}</p>
+					{skill.hidden && <p className="cw-note">{t`Aus der privaten Zeit des Kanals. Agenten nutzen ihn erst wieder, wenn du ihn speicherst.`}</p>}
+					{skill.proposed && <p className="cw-note">{t`Bis jemand zustimmt, der den Kanal verwaltet, nutzt ihn kein Agent. Gibt es schon einen Skill mit diesem Namen, ersetzt der Vorschlag ihn.`}</p>}
 					<Problem text={problem} />
 				</div>
 			</SheetBody>
 			<SheetFooter>
 				<button type="button" className="cw-btn" data-kind="plain" onClick={onDone}>
-					Zurück
+					{t`Zurück`}
 				</button>
 				{mine && (
 					<button type="button" className="cw-btn" data-kind="danger" disabled={busy} onClick={() => act(() => crewApi.deleteSkill(channel.id, skill.id))}>
-						{skill.proposed ? 'Verwerfen' : 'Löschen'}
+						{skill.proposed ? t`Verwerfen` : t`Löschen`}
 					</button>
 				)}
 				{mine && skill.proposed && (
 					<button type="button" className="cw-btn" data-kind="main" disabled={busy} onClick={() => act(() => crewApi.acceptSkill(channel.id, skill.id))}>
-						Übernehmen
+						{t`Übernehmen`}
 					</button>
 				)}
 				{mine && !skill.proposed && (
 					<button type="button" className="cw-btn" data-kind="main" onClick={() => setEditing(true)}>
-						Ändern
+						{t`Ändern`}
 					</button>
 				)}
 			</SheetFooter>
@@ -254,36 +255,36 @@ export function SkillForm({ start, description, onSave, onRemove, onDone }: { st
 	);
 	return (
 		<form className="flex min-h-0 flex-col" onSubmit={submitTo(() => run(() => onSave(skill)))}>
-			<SheetHeader title={start ? start.name : 'Neuer Skill'} description={description} />
+			<SheetHeader title={start ? start.name : t`Neuer Skill`} description={description} />
 			<SheetBody>
 				<div className="space-y-4">
 					<label className="block">
-						<span className="cw-label mb-1.5 block">Name</span>
+						<span className="cw-label mb-1.5 block">{t`Name`}</span>
 						<input className="cw-input" required maxLength={MAX_SKILL_NAME} autoComplete="off" value={skill.name} onChange={(event) => change({ name: event.target.value })} />
 					</label>
 					<label className="block">
-						<span className="cw-label mb-1.5 block">Wann hilft er? Daran erkennt ein Agent, dass er passt</span>
-						<input className="cw-input" required maxLength={MAX_SKILL_NOTE} autoComplete="off" placeholder="Zum Beispiel: Wenn jemand ein Grillfest plant" value={skill.note} onChange={(event) => change({ note: event.target.value })} />
+						<span className="cw-label mb-1.5 block">{t`Wann hilft er? Daran erkennt ein Agent, dass er passt`}</span>
+						<input className="cw-input" required maxLength={MAX_SKILL_NOTE} autoComplete="off" placeholder={t`Zum Beispiel: Wenn jemand ein Grillfest plant`} value={skill.note} onChange={(event) => change({ note: event.target.value })} />
 					</label>
 					<label className="block">
-						<span className="cw-label mb-1.5 block">Anleitung, Schritt für Schritt</span>
+						<span className="cw-label mb-1.5 block">{t`Anleitung, Schritt für Schritt`}</span>
 						<textarea className="cw-input" required rows={10} maxLength={MAX_SKILL_BODY} value={skill.body} onChange={(event) => change({ body: event.target.value })} />
 					</label>
-					<p className="cw-note">Ein Skill sagt, wie ein Agent vorgeht. Neue Rechte gibt er ihm nicht.</p>
+					<p className="cw-note">{t`Ein Skill sagt, wie ein Agent vorgeht. Neue Rechte gibt er ihm nicht.`}</p>
 					<Problem text={problem} />
 				</div>
 			</SheetBody>
 			<SheetFooter>
 				<button type="button" className="cw-btn" data-kind="plain" onClick={onDone}>
-					Zurück
+					{t`Zurück`}
 				</button>
 				{onRemove && (
 					<button type="button" className="cw-btn" data-kind="danger" disabled={busy} onClick={() => press(() => run(onRemove))}>
-						Löschen
+						{t`Löschen`}
 					</button>
 				)}
 				<button type="submit" className="cw-btn" data-kind="main" disabled={busy}>
-					Speichern
+					{t`Speichern`}
 				</button>
 			</SheetFooter>
 		</form>

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useActionState, useRef, useState } from 'react';
 import { crewApi, problemOf } from '$lib/crew/api';
 import { prepareAvatar } from '$lib/crew/images';
@@ -50,13 +51,13 @@ export function PersonaFields({ persona, onChange, onTry }: Props) {
 				))}
 			</div>
 			<label className="block">
-				<span className="cw-label mb-1.5 block">Charakter und Ton</span>
+				<span className="cw-label mb-1.5 block">{t`Charakter und Ton`}</span>
 				<textarea
 					className="cw-input"
 					rows={4}
 					maxLength={MAX_PERSONA}
 					value={persona.text}
-					placeholder="Zum Beispiel: Du bist geduldig und erklärst alles in einfachen Bildern."
+					placeholder={t`Zum Beispiel: Du bist geduldig und erklärst alles in einfachen Bildern.`}
 					onChange={(event) => onChange({ text: event.target.value })}
 				/>
 			</label>
@@ -72,23 +73,23 @@ export function PersonaFields({ persona, onChange, onTry }: Props) {
 						if (picked) press(() => upload(picked));
 					}}
 				/>
-				<button type="button" className="relative rounded-full" aria-label="Bild wählen" title="Bild wählen" disabled={uploading} onClick={() => file.current?.click()}>
+				<button type="button" className="relative rounded-full" aria-label={t`Bild wählen`} title={t`Bild wählen`} disabled={uploading} onClick={() => file.current?.click()}>
 					<AgentFace avatar={persona.avatar} size={48} />
 				</button>
 				<label className="min-w-0 flex-1">
-					<span className="cw-label mb-1.5 block">Name im Chat (freiwillig)</span>
+					<span className="cw-label mb-1.5 block">{t`Name im Chat (freiwillig)`}</span>
 					<input className="cw-input" maxLength={MAX_PERSONA_NAME} autoComplete="off" value={persona.name} onChange={(event) => onChange({ name: event.target.value })} />
 				</label>
 			</div>
 			<div className="flex flex-wrap gap-2">
 				{onTry && (
 					<button type="button" className="cw-btn" data-kind="plain" disabled={asking} onClick={() => asked(() => press(ask))}>
-						{asking ? 'Schreibt…' : 'Probe lesen'}
+						{asking ? t`Schreibt…` : t`Probe lesen`}
 					</button>
 				)}
 				{persona.avatar && (
 					<button type="button" className="cw-btn" data-kind="plain" onClick={() => onChange({ avatar: '' })}>
-						Bild entfernen
+						{t`Bild entfernen`}
 					</button>
 				)}
 			</div>
@@ -98,7 +99,7 @@ export function PersonaFields({ persona, onChange, onTry }: Props) {
 					<MessageBody body={sample} me={me.name} />
 				</div>
 			)}
-			<p className="cw-note">Die Persona ändert nur, wie der Agent klingt. Was er darf, bleibt gleich, und das Zeichen „KI“ bleibt immer stehen.</p>
+			<p className="cw-note">{t`Die Persona ändert nur, wie der Agent klingt. Was er darf, bleibt gleich, und das Zeichen „KI“ bleibt immer stehen.`}</p>
 		</div>
 	);
 }

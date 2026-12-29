@@ -1,15 +1,16 @@
+import { t } from '@lingui/core/macro';
 import type { CrewFile, CrewImage, CrewMessage, CrewRequest } from './types';
 
 /** Reports to the operator of the app. The server knows the same reasons (models/crew_reports.go). */
 export const REASONS = [
-	{ id: 'insult', label: 'Beleidigung oder Belästigung' },
-	{ id: 'threat', label: 'Drohung oder Hass' },
-	{ id: 'sexual', label: 'Sexuelle Inhalte' },
-	{ id: 'children', label: 'Gefährdung von Kindern' },
-	{ id: 'violence', label: 'Gewalt oder Selbstverletzung' },
-	{ id: 'spam', label: 'Spam oder Betrug' },
-	{ id: 'illegal', label: 'Etwas anderes Verbotenes' },
-	{ id: 'other', label: 'Etwas anderes' }
+	{ id: 'insult', label: t`Beleidigung oder Belästigung` },
+	{ id: 'threat', label: t`Drohung oder Hass` },
+	{ id: 'sexual', label: t`Sexuelle Inhalte` },
+	{ id: 'children', label: t`Gefährdung von Kindern` },
+	{ id: 'violence', label: t`Gewalt oder Selbstverletzung` },
+	{ id: 'spam', label: t`Spam oder Betrug` },
+	{ id: 'illegal', label: t`Etwas anderes Verbotenes` },
+	{ id: 'other', label: t`Etwas anderes` }
 ] as const;
 
 export type Reason = (typeof REASONS)[number]['id'];
@@ -73,50 +74,58 @@ export interface Lockout {
 	at?: string;
 }
 
-export const reasonLabel = (id: string) => REASONS.find((reason) => reason.id === id)?.label ?? 'Etwas anderes';
+export const reasonLabel = (id: string) => REASONS.find((reason) => reason.id === id)?.label ?? t`Etwas anderes`;
 
 /** Somebody may need help faster than anybody reads this */
 export const isUrgent = (reason: string | null) => reason === 'threat' || reason === 'children' || reason === 'violence';
 
 /** What a report is about, in one line. An agent only ever has messages. */
 export function reportTitle({ kind, target_name }: Pick<CrewReport, 'kind' | 'target_name'>): string {
-	const name = target_name || 'Gelöschtes Konto';
-	return kind === 'message' ? `Nachricht von ${name}` : kind === 'request' ? `Anfrage von ${name}` : name;
+	const name = target_name || t`Gelöschtes Konto`;
+	return kind === 'message' ? t`Nachricht von ${name}` : kind === 'request' ? t`Anfrage von ${name}` : name;
 }
 
 /** For the one who has reported it */
 export function outcome({ decision, target_name }: Pick<CrewReport, 'decision' | 'target_name'>): string {
-	const name = target_name || 'Die Person';
+	const name = target_name || t`Die Person`;
 	switch (decision) {
 		case '':
-			return 'Wird noch geprüft';
+			return t`Wird noch geprüft`;
 		case 'none':
-			return 'Geprüft, kein Verstoß';
+			return t`Geprüft, kein Verstoß`;
 		case 'removed':
-			return 'Die Nachricht wurde gelöscht';
+			return t`Die Nachricht wurde gelöscht`;
 		case 'locked':
-			return `${name} wurde aus Crew ausgeschlossen`;
+			return t`${name} wurde aus Crew ausgeschlossen`;
 		case 'both':
-			return `Die Nachricht wurde gelöscht und ${name} aus Crew ausgeschlossen`;
+			return t`Die Nachricht wurde gelöscht und ${name} aus Crew ausgeschlossen`;
 	}
 }
 
 /** For the one it is about */
-export const consequence = ({ decision }: Pick<CrewReport, 'decision'>) => (decision === 'locked' ? 'Du wurdest aus Crew ausgeschlossen' : 'Der Betreiber hat eine Nachricht von dir gelöscht');
+export const consequence = ({ decision }: Pick<CrewReport, 'decision'>) => (decision === 'locked' ? t`Du wurdest aus Crew ausgeschlossen` : t`Der Betreiber hat eine Nachricht von dir gelöscht`);
 
 /** Where it happened */
 export function placeOfCase({ channel_kind, channel_name, server_name, channel_id }: Pick<ReportCase, 'channel_kind' | 'channel_name' | 'server_name' | 'channel_id'>): string {
 	if (!channel_id) return '';
-	if (channel_kind === 'direct') return 'in einer Direktnachricht';
-	if (!channel_kind) return 'in einem Kanal, den es nicht mehr gibt';
-	return `in ${channel_kind === 'voice' ? '' : '#'}${channel_name} · ${server_name}`;
+	if (channel_kind === 'direct') return t`in einer Direktnachricht`;
+	if (!channel_kind) return t`in einem Kanal, den es nicht mehr gibt`;
+	const channel = `${channel_kind === 'voice' ? '' : '#'}${channel_name}`;
+	return t`in ${channel} · ${server_name}`;
 }
 
 /** What the button of the operator says, so that nobody has to guess what follows */
 export function settleLabel(remove: Removal, lock: boolean): string {
-	const what = { '': '', message: 'Nachricht', channel: 'Kanal', server: 'Server' }[remove];
-	if (what) return `${what} löschen${lock ? ' und Person ausschließen' : ''}`;
-	return lock ? 'Person ausschließen' : 'Kein Verstoß, schließen';
+	switch (remove) {
+		case 'message':
+			return lock ? t`Nachricht löschen und Person ausschließen` : t`Nachricht löschen`;
+		case 'channel':
+			return lock ? t`Kanal löschen und Person ausschließen` : t`Kanal löschen`;
+		case 'server':
+			return lock ? t`Server löschen und Person ausschließen` : t`Server löschen`;
+		default:
+			return lock ? t`Person ausschließen` : t`Kein Verstoß, schließen`;
+	}
 }
 
 /** What can still be deleted. Between two people never more than the message that was reported. */

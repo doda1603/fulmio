@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { crewApi } from './api';
 import { deviceCache } from './deviceCache';
 
@@ -27,12 +28,12 @@ export function fitInto(width: number, height: number, max: number): { width: nu
  */
 export async function prepareImage(file: Blob): Promise<PreparedImage> {
 	const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' }).catch(() => null);
-	if (!bitmap) throw new Error('Dieses Bild lässt sich nicht öffnen');
+	if (!bitmap) throw new Error(t`Dieses Bild lässt sich nicht öffnen`);
 	const { width, height } = bitmap;
 	// Drawing would stop the animation
 	if (file.type === 'image/gif') {
 		bitmap.close();
-		if (file.size > MAX_GIF_BYTES) throw new Error('Das GIF ist zu groß (höchstens 8 MB)');
+		if (file.size > MAX_GIF_BYTES) throw new Error(t`Das GIF ist zu groß (höchstens 8 MB)`);
 		return { blob: file, width, height };
 	}
 	const size = fitInto(width, height, MAX_SIDE);
@@ -40,7 +41,7 @@ export async function prepareImage(file: Blob): Promise<PreparedImage> {
 	canvas.width = size.width;
 	canvas.height = size.height;
 	const context = canvas.getContext('2d');
-	if (!context) throw new Error('Dieses Bild lässt sich nicht öffnen');
+	if (!context) throw new Error(t`Dieses Bild lässt sich nicht öffnen`);
 	const png = file.type === 'image/png' && file.size <= KEEP_PNG_BYTES && size.width === width;
 	if (!png) {
 		// JPEG knows no transparency, it would turn black
@@ -50,7 +51,7 @@ export async function prepareImage(file: Blob): Promise<PreparedImage> {
 	context.drawImage(bitmap, 0, 0, size.width, size.height);
 	bitmap.close();
 	const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, png ? 'image/png' : 'image/jpeg', JPEG_QUALITY));
-	if (!blob) throw new Error('Dieses Bild lässt sich nicht verkleinern');
+	if (!blob) throw new Error(t`Dieses Bild lässt sich nicht verkleinern`);
 	return { blob, ...size };
 }
 
@@ -65,14 +66,14 @@ async function squareOf(file: Blob, size: number): Promise<Blob> {
 	const canvas = document.createElement('canvas');
 	canvas.width = canvas.height = size;
 	const context = canvas.getContext('2d');
-	if (!bitmap || !context) throw new Error('Dieses Bild lässt sich nicht öffnen');
+	if (!bitmap || !context) throw new Error(t`Dieses Bild lässt sich nicht öffnen`);
 	const side = Math.min(bitmap.width, bitmap.height);
 	context.fillStyle = '#fff';
 	context.fillRect(0, 0, size, size);
 	context.drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, size, size);
 	bitmap.close();
 	const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/jpeg', JPEG_QUALITY));
-	if (!blob) throw new Error('Dieses Bild lässt sich nicht verkleinern');
+	if (!blob) throw new Error(t`Dieses Bild lässt sich nicht verkleinern`);
 	return blob;
 }
 

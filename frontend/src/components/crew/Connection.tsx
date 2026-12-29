@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useState } from 'react';
 import { crewApi, problemOf } from '$lib/crew/api';
 import type { CallPerson } from '$lib/crew/call';
@@ -30,8 +31,8 @@ export function ConnectionButton() {
 		<button
 			type="button"
 			className="cw-signal"
-			aria-label={quality ? `Verbindung ${LEVEL_WORDS[level]}, Ping ${pingLabel(quality.ping)}` : 'Verbindung'}
-			data-tip="Verbindung ansehen"
+			aria-label={quality ? t`Verbindung ${LEVEL_WORDS[level]}, Ping ${pingLabel(quality.ping)}` : t`Verbindung`}
+			data-tip={t`Verbindung ansehen`}
 			onClick={() => open({ kind: 'connection' })}
 		>
 			<Bars level={level} />
@@ -56,7 +57,7 @@ function PingChart({ history }: { history: readonly Quality[] }) {
 	const y = (ping: number) => HEIGHT - 1 - (ping / top) * (HEIGHT - 2);
 	const line = pings.map((ping, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(ping).toFixed(1)}`).join('');
 	return (
-		<svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="cw-ping" preserveAspectRatio="none" role="img" aria-label={`Ping der letzten Minuten, höchstens ${pingLabel(Math.max(...pings))}`}>
+		<svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="cw-ping" preserveAspectRatio="none" role="img" aria-label={t`Ping der letzten Minuten, höchstens ${pingLabel(Math.max(...pings))}`}>
 			<path d={`${line}L${WIDTH} ${HEIGHT}L${x(0).toFixed(1)} ${HEIGHT}Z`} className="cw-ping-area" />
 			<path d={line} className="cw-ping-line" vectorEffect="non-scaling-stroke" />
 		</svg>
@@ -81,7 +82,7 @@ function Line({ person }: { person: CallPerson }) {
 				<span className="min-w-0 flex-1">
 					<span className="block truncate font-semibold">{person.username}</span>
 					<span className="cw-label block font-normal">
-						{quality ? `${LEVEL_WORDS[quality.level]}, ${routeLabel(quality)}` : person.link === 'on' ? 'wird gemessen…' : person.link === 'lost' ? 'keine Verbindung' : 'verbindet…'}
+						{quality ? `${LEVEL_WORDS[quality.level]}, ${routeLabel(quality)}` : person.link === 'on' ? t`wird gemessen…` : person.link === 'lost' ? t`keine Verbindung` : t`verbindet…`}
 					</span>
 				</span>
 				<Bars level={quality?.level ?? 0} />
@@ -90,10 +91,10 @@ function Line({ person }: { person: CallPerson }) {
 				<>
 					<PingChart history={history} />
 					<dl className="grid grid-cols-4 gap-2 text-sm">
-						<Value name="Ping">{pingLabel(quality.ping)}</Value>
-						<Value name="Puffer">{pingLabel(quality.buffer)}</Value>
-						<Value name="Verlust rein">{lossLabel(quality.lossIn)}</Value>
-						<Value name="Verlust raus">{lossLabel(quality.lossOut)}</Value>
+						<Value name={t`Ping`}>{pingLabel(quality.ping)}</Value>
+						<Value name={t`Puffer`}>{pingLabel(quality.buffer)}</Value>
+						<Value name={t`Verlust rein`}>{lossLabel(quality.lossIn)}</Value>
+						<Value name={t`Verlust raus`}>{lossLabel(quality.lossOut)}</Value>
 					</dl>
 				</>
 			)}
@@ -102,14 +103,14 @@ function Line({ person }: { person: CallPerson }) {
 }
 
 const RELAY_WORDS = {
-	missing: 'Auf diesem Server ist Cloudflare nicht eingerichtet. Ohne geht kein Gespräch.',
-	blocked: 'Cloudflare ist aus diesem Netz nicht zu erreichen. Hier geht deshalb kein Gespräch.'
+	missing: t`Auf diesem Server ist Cloudflare nicht eingerichtet. Ohne geht kein Gespräch.`,
+	blocked: t`Cloudflare ist aus diesem Netz nicht zu erreichen. Hier geht deshalb kein Gespräch.`
 };
 
 function relayText(result: RelayResult): string {
 	if (result.state !== 'works') return RELAY_WORDS[result.state];
-	const slow = result.by === 'UDP' ? '' : ` Dein Netz sperrt den schnellen Weg (UDP), deshalb geht es über ${result.by}.`;
-	return `Funktioniert, ${pingLabel(result.ping)} bis Cloudflare.${slow}`;
+	const works = t`Funktioniert, ${pingLabel(result.ping)} bis Cloudflare.`;
+	return result.by === 'UDP' ? works : `${works} ${t`Dein Netz sperrt den schnellen Weg (UDP), deshalb geht es über ${result.by}.`}`;
 }
 
 export function ConnectionSheet() {
@@ -132,10 +133,10 @@ export function ConnectionSheet() {
 
 	return (
 		<>
-			<SheetHeader title="Verbindung" description="Gemessen alle zwei Sekunden, nur auf diesem Gerät" />
+			<SheetHeader title={t`Verbindung`} description={t`Gemessen alle zwei Sekunden, nur auf diesem Gerät`} />
 			<SheetBody>
 				<div className="space-y-3">
-					{others.length === 0 && <p className="cw-note">Sobald jemand dazukommt, steht hier, wie gut die Verbindung ist.</p>}
+					{others.length === 0 && <p className="cw-note">{t`Sobald jemand dazukommt, steht hier, wie gut die Verbindung ist.`}</p>}
 					{others.length > 0 && (
 						<ul className="space-y-3">
 							{others.map((person) => (
@@ -143,14 +144,14 @@ export function ConnectionSheet() {
 							))}
 						</ul>
 					)}
-					{others.length > 0 && <p className="cw-note">Ping ist der Weg hin und zurück. Im Puffer wartet der Ton kurz, damit er nicht stockt. Ab etwa 300 ms Ping fällt man sich ins Wort.</p>}
+					{others.length > 0 && <p className="cw-note">{t`Ping ist der Weg hin und zurück. Im Puffer wartet der Ton kurz, damit er nicht stockt. Ab etwa 300 ms Ping fällt man sich ins Wort.`}</p>}
 					<button type="button" className="cw-btn w-full" data-kind="plain" onClick={() => open({ kind: 'media' })}>
 						<Icon name="sliders-horizontal" className="h-4 w-4" />
-						Ton und Bild einstellen
+						{t`Ton und Bild einstellen`}
 					</button>
 					<section className="border-t pt-3" style={{ borderColor: 'var(--cw-line)' }}>
-						<h3 className="font-semibold">Weg über Cloudflare</h3>
-						<p className="cw-note mt-0.5">Ton und Bild laufen immer darüber, verschlüsselt von Gerät zu Gerät. So sieht niemand im Gespräch die IP-Adresse der anderen.</p>
+						<h3 className="font-semibold">{t`Weg über Cloudflare`}</h3>
+						<p className="cw-note mt-0.5">{t`Ton und Bild laufen immer darüber, verschlüsselt von Gerät zu Gerät. So sieht niemand im Gespräch die IP-Adresse der anderen.`}</p>
 						{result && (
 							<p className="mt-2 flex gap-2 text-sm font-semibold" role="status">
 								<Icon name={result.state === 'works' ? 'check-circle' : 'warning'} className="mt-0.5 h-4 w-4 shrink-0" />
@@ -160,7 +161,7 @@ export function ConnectionSheet() {
 						<Problem text={problem} />
 						<button type="button" className="cw-btn mt-3 w-full" data-kind="plain" disabled={checking} onClick={() => void check()}>
 							<Icon name="arrows-clockwise" className={`h-4 w-4 ${checking ? 'animate-spin' : ''}`} />
-							{checking ? 'Wird geprüft…' : result ? 'Noch einmal prüfen' : 'Jetzt prüfen'}
+							{checking ? t`Wird geprüft…` : result ? t`Noch einmal prüfen` : t`Jetzt prüfen`}
 						</button>
 					</section>
 				</div>

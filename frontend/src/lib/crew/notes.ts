@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { locale } from '../i18n/language';
 import type { IconName } from '../icons/glyphs';
 import type { CrewAgent, CrewNote, ServerAiFacts } from './types';
 
@@ -7,12 +9,12 @@ export const MAX_SKILL_NAME = 40;
 export const MAX_SKILL_NOTE = 200;
 export const MAX_SKILL_BODY = 4000;
 
-const day = new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
+const day = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' });
 
 /** Where a note or a skill comes from: person, agent that wrote it down, day. */
 export function originOf(entry: { by_name: string; agent_name: string; created_at?: string; updated_at?: string }): string {
 	const at = entry.created_at ?? entry.updated_at;
-	const who = [entry.by_name && `von ${entry.by_name}`, entry.agent_name && `notiert von ${entry.agent_name}`, at && day.format(new Date(at))].filter(Boolean).join(', ');
+	const who = [entry.by_name && t`von ${entry.by_name}`, entry.agent_name && t`notiert von ${entry.agent_name}`, at && day.format(new Date(at))].filter(Boolean).join(', ');
 	return who.charAt(0).toUpperCase() + who.slice(1);
 }
 
@@ -20,13 +22,13 @@ export function originOf(entry: { by_name: string; agent_name: string; created_a
 export function noteLabel(note: CrewNote): { text: string; icon: IconName; sheet: 'memory' | 'skills' } {
 	switch (note.kind) {
 		case 'remembered':
-			return { text: `Gemerkt: ${note.text}`, icon: 'brain', sheet: 'memory' };
+			return { text: t`Gemerkt: ${note.text}`, icon: 'brain', sheet: 'memory' };
 		case 'forgot':
-			return { text: `Vergessen: ${note.text}`, icon: 'eraser', sheet: 'memory' };
+			return { text: t`Vergessen: ${note.text}`, icon: 'eraser', sheet: 'memory' };
 		case 'proposed':
-			return { text: `Skill vorgeschlagen: ${note.text}`, icon: 'toolbox', sheet: 'skills' };
+			return { text: t`Skill vorgeschlagen: ${note.text}`, icon: 'toolbox', sheet: 'skills' };
 		default:
-			return { text: `Nach Skill: ${note.text}`, icon: 'toolbox', sheet: 'skills' };
+			return { text: t`Nach Skill: ${note.text}`, icon: 'toolbox', sheet: 'skills' };
 	}
 }
 

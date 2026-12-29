@@ -49,7 +49,7 @@ func TestPushTellsWhatStillWaits(t *testing.T) {
 
 // Whoever is locked out of Crew hears of it once, and nothing of Crew stays behind on the device.
 func TestCrewLockedPayload(t *testing.T) {
-	sent, err := json.Marshal(crewLockedPayload())
+	sent, err := json.Marshal(crewLockedPayload(german))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -63,8 +63,8 @@ func TestCrewLockedPayload(t *testing.T) {
 // The lock screen shows nothing the filter has found, and one member's choice does not change what the next one gets.
 func TestCrewPushVeiled(t *testing.T) {
 	message := models.CrewMessage{AuthorName: "ben", Body: "du Hurensohn", Veiled: true}
-	written := crewPushPayload(repository.CrewSent{Message: message, Channel: models.CrewChannel{ID: "c", Kind: models.CrewKindDirect}}, "")
-	hidden, open := crewVeil(written, true), crewVeil(written, false)
+	sent := repository.CrewSent{Message: message, Channel: models.CrewChannel{ID: "c", Kind: models.CrewKindDirect}}
+	hidden, open := crewPushPayload(german, sent, "", true), crewPushPayload(german, sent, "", false)
 	if hidden.Body != crewVeiled || hidden.Title != "ben" || open.Body != message.Body {
 		t.Errorf("hidden %+v, open %+v", hidden, open)
 	}

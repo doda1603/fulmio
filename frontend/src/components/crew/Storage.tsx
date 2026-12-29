@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useActionState, useEffect, useRef, useState, type ReactNode } from 'react';
 import { crewApi } from '$lib/crew/api';
 import { sizeLabel } from '$lib/crew/files';
@@ -46,7 +47,7 @@ function useStored<T extends StoredFiles>(key: string, load: (skip: number) => P
 function More({ list }: { list: { more: boolean; busy: boolean; grow: () => void } }) {
 	return list.more ? (
 		<button type="button" className="cw-btn mt-3 w-full" data-kind="plain" disabled={list.busy} onClick={list.grow}>
-			Mehr laden
+			{t`Mehr laden`}
 		</button>
 	) : null;
 }
@@ -64,7 +65,7 @@ function Small({ file }: { file: StoredFile }) {
 	return (
 		<span ref={node} className="cw-small">
 			{data && <img src={data} alt="" draggable={false} decoding="async" />}
-			{error && <Icon name="image" className="h-5 w-5" label="Bild nicht geladen" />}
+			{error && <Icon name="image" className="h-5 w-5" label={t`Bild nicht geladen`} />}
 		</span>
 	);
 }
@@ -72,10 +73,10 @@ function Small({ file }: { file: StoredFile }) {
 function Thumb({ file, note, onOpen }: { file: StoredFile; note: string | null; onOpen: () => void }) {
 	const { me, covered } = useCrew();
 	return (
-		<button type="button" className="cw-picture cw-thumb" aria-label={`Bild von ${nameOf(file.uploader_name)}, ${momentLabel(file.created_at)}`} onClick={onOpen}>
+		<button type="button" className="cw-picture cw-thumb" aria-label={t`Bild von ${nameOf(file.uploader_name)}, ${momentLabel(file.created_at)}`} onClick={onOpen}>
 			{covered.has(file.channel_id) && file.uploader_id !== me.id ? (
 				<span className="cw-small" style={{ color: 'var(--cw-faint)' }}>
-					<Icon name="eye-slash" className="h-6 w-6" label="Verdeckt" />
+					<Icon name="eye-slash" className="h-6 w-6" label={t`Verdeckt`} />
 				</span>
 			) : (
 				<Small file={file} />
@@ -95,7 +96,7 @@ function StoredRow({ file, note, onOpen }: { file: StoredFile; note: string; onO
 					<>
 						<span className="cw-file-icon overflow-hidden">{file.readable ? <Small file={file} /> : <Icon name="image" className="h-5 w-5" />}</span>
 						<span className="grid min-w-0 flex-1 text-left leading-tight">
-							<span className="text-sm font-semibold">Bild</span>
+							<span className="text-sm font-semibold">{t`Bild`}</span>
 							<span className="cw-label truncate font-normal">{note}</span>
 						</span>
 					</>
@@ -134,10 +135,10 @@ function Keeping({ channel }: { channel: CrewChannel }) {
 	if (choice === null) {
 		return (
 			<div className="flex items-center gap-3">
-				<p className="cw-note flex-1">{`${keepSentence(now)}${mayKeep(channel) && channel.kind === 'direct' ? ' Das könnt ihr beide ändern.' : ''}`}</p>
+				<p className="cw-note flex-1">{[keepSentence(now), mayKeep(channel) && channel.kind === 'direct' && t`Das könnt ihr beide ändern.`].filter(Boolean).join(' ')}</p>
 				{mayKeep(channel) && (
 					<button type="button" className="cw-btn" data-kind="plain" onClick={() => setChoice(now)}>
-						Ändern
+						{t`Ändern`}
 					</button>
 				)}
 			</div>
@@ -147,7 +148,7 @@ function Keeping({ channel }: { channel: CrewChannel }) {
 	return (
 		<div className="space-y-3 rounded-2xl border p-3.5" style={{ borderColor: 'var(--cw-line)' }}>
 			<fieldset>
-				<legend className="cw-label mb-2">Wie lange bleiben Bilder und Dateien hier?</legend>
+				<legend className="cw-label mb-2">{t`Wie lange bleiben Bilder und Dateien hier?`}</legend>
 				<div className="flex flex-wrap gap-1.5">
 					{KEEP_CHOICES.map(({ days, label }) => (
 						<label key={days} className="cw-chip cw-pick">
@@ -157,7 +158,7 @@ function Keeping({ channel }: { channel: CrewChannel }) {
 					))}
 				</div>
 			</fieldset>
-			<p className="cw-note">{choice === 0 ? 'Sie bleiben, bis sie jemand löscht.' : 'Danach werden sie für alle endgültig gelöscht. Der Text der Nachrichten bleibt.'}</p>
+			<p className="cw-note">{choice === 0 ? t`Sie bleiben, bis sie jemand löscht.` : t`Danach werden sie für alle endgültig gelöscht. Der Text der Nachrichten bleibt.`}</p>
 			{shorter && (
 				<p className="cw-problem" role="status">
 					{shorter}
@@ -166,10 +167,10 @@ function Keeping({ channel }: { channel: CrewChannel }) {
 			<Problem text={problem ?? kept.error} />
 			<div className="flex justify-end gap-2">
 				<button type="button" className="cw-btn" data-kind="plain" onClick={() => setChoice(null)}>
-					Abbrechen
+					{t`Abbrechen`}
 				</button>
 				<button type="button" className="cw-btn" data-kind="main" disabled={busy || choice === now} onClick={() => press(save)}>
-					Speichern
+					{t`Speichern`}
 				</button>
 			</div>
 		</div>
@@ -186,21 +187,21 @@ export function ChannelFiles({ channel }: { channel: CrewChannel }) {
 	const left = (file: StoredFile) => daysLeft(expiresAt(channel, file.created_at));
 	return (
 		<>
-			<SheetHeader title="Bilder und Dateien" description={channelTitle(channel)} />
+			<SheetHeader title={t`Bilder und Dateien`} description={channelTitle(channel)} />
 			<SheetBody>
 				<Keeping channel={channel} />
 				<div className="flex flex-wrap justify-between gap-2 pb-3 pt-4">
-					<Chips label="Was?" value={what} options={[['pictures', 'Bilder'], ['files', 'Dateien']]} onChange={setWhat} />
-					<Chips label="Reihenfolge" value={order} options={[['new', 'Neueste'], ['large', 'Größte']]} onChange={setOrder} />
+					<Chips label={t`Was?`} value={what} options={[['pictures', t`Bilder`], ['files', t`Dateien`]]} onChange={setWhat} />
+					<Chips label={t`Reihenfolge`} value={order} options={[['new', t`Neueste`], ['large', t`Größte`]]} onChange={setOrder} />
 				</div>
 				<div className="min-h-[40vh]">
 					<Problem text={list.error} />
 					{!list.page && !list.error && (
 						<p className="cw-note" role="status">
-							Wird geladen…
+							{t`Wird geladen…`}
 						</p>
 					)}
-					{list.page && list.files.length === 0 && <p className="cw-note">{what === 'pictures' ? 'Hier liegen keine Bilder.' : 'Hier liegen keine Dateien.'}</p>}
+					{list.page && list.files.length === 0 && <p className="cw-note">{what === 'pictures' ? t`Hier liegen keine Bilder.` : t`Hier liegen keine Dateien.`}</p>}
 					{what === 'pictures' ? (
 						<div className="cw-thumbs">
 							{list.files.map((file) => (
@@ -229,18 +230,18 @@ export function MyStorage({ view }: { view: CrewView }) {
 	const channels = new Map(view.channels.map((c) => [c.id, c]));
 	const where = (file: StoredFile) => {
 		const channel = channels.get(file.channel_id);
-		return channel ? channelTitle(channel) : 'Kanal, in dem du nicht mehr bist';
+		return channel ? channelTitle(channel) : t`Kanal, in dem du nicht mehr bist`;
 	};
 	const used = Math.max(0, (list.page?.used ?? 0) - freed);
 	const limit = list.page?.limit ?? 0;
 	return (
 		<>
-			<SheetHeader title="Mein Speicher" description="Was du in Crew hochgeladen hast, das Größte zuerst" />
+			<SheetHeader title={t`Mein Speicher`} description={t`Was du in Crew hochgeladen hast, das Größte zuerst`} />
 			<SheetBody>
 				<Problem text={list.error} />
 				{!list.page && !list.error && (
 					<p className="cw-note" role="status">
-						Wird geladen…
+						{t`Wird geladen…`}
 					</p>
 				)}
 				{list.page && (
@@ -249,16 +250,16 @@ export function MyStorage({ view }: { view: CrewView }) {
 							<span className="text-3xl font-extrabold" style={{ fontStretch: '92%' }}>
 								{sizeLabel(used)}
 							</span>
-							<span className="cw-note">{limit ? ` von ${sizeLabel(limit)}` : ' belegt'}</span>
+							<span className="cw-note">{` ${limit ? t({ message: `von ${sizeLabel(limit)}`, context: 'limit' }) : t`belegt`}`}</span>
 						</p>
 						{limit > 0 && (
 							<div className="pt-2">
-								<ProgressBar part={Math.min(1, used / limit)} label="Belegter Speicher" />
+								<ProgressBar part={Math.min(1, used / limit)} label={t`Belegter Speicher`} />
 							</div>
 						)}
 					</div>
 				)}
-				{list.page && list.files.length === 0 && <p className="cw-note">Hier liegt noch nichts von dir.</p>}
+				{list.page && list.files.length === 0 && <p className="cw-note">{t`Hier liegt noch nichts von dir.`}</p>}
 				<ul>
 					{list.files.map((file) => {
 						const left = daysLeft(expiresAt(channels.get(file.channel_id), file.created_at));
@@ -301,21 +302,20 @@ export function StoredActions({ file, channel, onGone, onClose }: { file: Stored
 			}),
 		null
 	);
-	const what = file.name ? 'Datei' : 'Bild';
 	const may = file.uploader_id === me.id || !!channel?.manages;
 	return (
 		<div className="pt-3">
-			<p className="cw-note">{[`Von ${nameOf(file.uploader_name)}, ${momentLabel(file.created_at)}.`, goesOn(expiresAt(channel, file.created_at))].filter(Boolean).join(' ')}</p>
+			<p className="cw-note">{[t`Von ${nameOf(file.uploader_name)}, ${momentLabel(file.created_at)}.`, goesOn(expiresAt(channel, file.created_at))].filter(Boolean).join(' ')}</p>
 			{asking ? (
 				<div className="mt-3 space-y-3">
-					<p className="font-semibold">{`${what} für alle löschen? Das lässt sich nicht zurücknehmen.`}</p>
+					<p className="font-semibold">{file.name ? t`Datei für alle löschen? Das lässt sich nicht zurücknehmen.` : t`Bild für alle löschen? Das lässt sich nicht zurücknehmen.`}</p>
 					<Problem text={problem} />
 					<div className="flex justify-end gap-2">
 						<button type="button" className="cw-btn" data-kind="plain" onClick={() => setAsking(false)}>
-							Abbrechen
+							{t`Abbrechen`}
 						</button>
 						<button type="button" className="cw-btn" data-kind="danger" disabled={busy} onClick={() => press(remove)}>
-							Löschen
+							{t`Löschen`}
 						</button>
 					</div>
 				</div>
@@ -324,13 +324,13 @@ export function StoredActions({ file, channel, onGone, onClose }: { file: Stored
 					{file.readable && channel && (
 						<button type="button" className="cw-act !px-1" onClick={() => void goTo(file.channel_id, file.message_id)}>
 							<Icon name="chat-circle-dots" />
-							Zur Nachricht
+							{t`Zur Nachricht`}
 						</button>
 					)}
 					{may && (
 						<button type="button" className="cw-act !px-1" onClick={() => setAsking(true)}>
 							<Icon name="trash" />
-							Löschen
+							{t`Löschen`}
 						</button>
 					)}
 				</div>
@@ -343,9 +343,9 @@ export function StoredActions({ file, channel, onGone, onClose }: { file: Stored
 export function LeftBehind({ file, children }: { file: StoredFile; children: ReactNode }) {
 	return (
 		<>
-			<SheetHeader title={file.name || 'Bild'} description={sizeLabel(file.size)} />
+			<SheetHeader title={file.name || t`Bild`} description={sizeLabel(file.size)} />
 			<SheetBody>
-				<p className="cw-note">Der Kanal ist für dich nicht mehr offen, ansehen geht deshalb nicht. Löschen kannst du es trotzdem.</p>
+				<p className="cw-note">{t`Der Kanal ist für dich nicht mehr offen, ansehen geht deshalb nicht. Löschen kannst du es trotzdem.`}</p>
 				{children}
 			</SheetBody>
 		</>

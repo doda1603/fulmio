@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"fulmio/backend/internal/i18n"
 	"fulmio/backend/internal/models"
 )
 
@@ -159,7 +160,7 @@ type wetHour struct {
 }
 
 // buildTodayNarrative creates a short human-readable forecast for today.
-func (n *PushNotifier) buildTodayNarrative(userID string, fav *models.Favorite) (NotificationPayload, error) {
+func (n *PushNotifier) buildTodayNarrative(say i18n.Say, userID string, fav *models.Favorite) (NotificationPayload, error) {
 	apiURL := openMeteoForecastURL(fav,
 		"temperature_2m,precipitation,rain,showers,snowfall,weather_code,wind_gusts_10m",
 		"uv_index_max,sunshine_duration,precipitation_probability_max",
@@ -176,7 +177,7 @@ func (n *PushNotifier) buildTodayNarrative(userID string, fav *models.Favorite) 
 		day.sunHours = h
 	}
 	day.applyConsensus(n.consensusFor(userID, fav, today))
-	headline, body := day.text(func(opts ...string) string { return opts[rand.Intn(len(opts))] })
+	headline, body := day.text(say, func(opts ...string) string { return opts[rand.Intn(len(opts))] })
 
 	if n.warningsSvc != nil {
 		ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
@@ -184,8 +185,8 @@ func (n *PushNotifier) buildTodayNarrative(userID string, fav *models.Favorite) 
 		cancel()
 		if werr == nil && len(warns) > 0 {
 			w := mostSevereWarning(warns)
-			headline = "⚠️ " + w.Headline
-			if w.Description != "" {
+			headline = "⚠️ " + warningTitle(say, w)
+			if w.Description != "" && !warningOnlyGerman(say, w) {
 				body = w.Description + " — " + body
 			}
 		}
@@ -290,16 +291,16 @@ func degrees(v float64) string {
 	return fmt.Sprintf("%.0f", r)
 }
 
-func (d reportDay) tempText() string {
+func (d reportDay) tempText(say i18n.Say) string {
 	switch {
 	case d.low == nil || d.high == nil:
 		return "—"
 	case *d.high-*d.low <= 3:
 		return degrees(*d.high) + "°C"
 	case *d.high >= 20:
-		return "bis zu " + degrees(*d.high) + "°C"
+		return say("bis zu %s°C", degrees(*d.high))
 	}
-	return degrees(*d.low) + " bis " + degrees(*d.high) + "°C"
+	return say("%s bis %s°C", degrees(*d.low), degrees(*d.high))
 }
 
 // riskWord names the risk while no hour is wet, as coldRiskWord does in the app.
@@ -307,12 +308,12 @@ func (d reportDay) riskWord() string {
 	if d.low != nil && d.high != nil {
 		switch mid := (*d.low + *d.high) / 2; {
 		case mid <= 0:
-			return "Schneerisiko"
+			return i18n.Mark("Schneerisiko")
 		case mid <= 2:
-			return "Niederschlagsrisiko"
+			return i18n.Mark("Niederschlagsrisiko")
 		}
 	}
-	return "Regenrisiko"
+	return i18n.Mark("Regenrisiko")
 }
 
 // mainKind is the type of most wet hours, the first one on a tie.
@@ -331,7 +332,7 @@ func mainKind(wet []wetHour) precipKind {
 }
 
 // precipWindow names what falls and when: "Schnee, dann Regen heute 08:00–14:00 Uhr."
-func precipWindow(wet []wetHour) string {
+func precipWindow(say i18n.Say, wet []wetHour) string {
 	if len(wet) == 0 {
 		return ""
 	}
@@ -350,25 +351,25 @@ func precipWindow(wet []wetHour) string {
 			changes++
 		}
 		last = h.kind
-		if !slices.Contains(kinds, h.kind.noun()) {
-			kinds = append(kinds, h.kind.noun())
+		if noun := say(h.kind.noun()); !slices.Contains(kinds, noun) {
+			kinds = append(kinds, noun)
 		}
 	}
-	what := strings.Join(kinds, ", dann ")
+	what := strings.Join(kinds, say(", dann "))
 	if changes >= len(kinds) {
 		end := len(kinds) - 1
-		what = strings.Join(kinds[:end], ", ") + " und " + kinds[end] + " im Wechsel"
+		what = say("%s und %s im Wechsel", strings.Join(kinds[:end], ", "), kinds[end])
 	}
 	what = capitalized(what)
 	from, to := wet[0].hour, wet[len(wet)-1].hour
 	if from == to {
-		return fmt.Sprintf("%s gegen %02d:00 Uhr.", what, from)
+		return say("%s gegen %02d:00 Uhr.", what, from)
 	}
-	return fmt.Sprintf("%s heute %02d:00–%02d:00 Uhr.", what, from, to+1)
+	return say("%s heute %02d:00–%02d:00 Uhr.", what, from, to+1)
 }
 
 // text writes headline and body. pick chooses one of several phrasings.
-func (d reportDay) text(pick func(...string) string) (headline, body string) {
+func (d reportDay) text(say i18n.Say, pick func(...string) string) (headline, body string) {
 	chance := 0.0
 	if d.rainChance != nil {
 		chance = *d.rainChance
@@ -381,119 +382,119 @@ func (d reportDay) text(pick func(...string) string) (headline, body string) {
 	}
 
 	if len(wet) > 0 {
-		headline, body = d.wetText(wet, chance, pick)
+		headline, body = d.wetText(say, wet, chance, pick)
 	} else {
-		headline, body = d.dryText(pick)
+		headline, body = d.dryText(say, pick)
 		switch {
 		case unlikely:
-			body += fmt.Sprintf(" %s ist nicht ausgeschlossen (%.0f %%).", capitalized(mainKind(d.wet).noun()), chance)
+			body += say(" %s ist nicht ausgeschlossen (%.0f %%).", capitalized(say(mainKind(d.wet).noun())), chance)
 		case chance >= reportLikelyRain:
-			body += fmt.Sprintf(" %s %.0f %%.", d.riskWord(), chance)
+			body += fmt.Sprintf(" %s %.0f %%.", say(d.riskWord()), chance)
 		case chance < 20 && d.sunHours < 8:
-			body += pick(" Bleibt aber trocken.", " Kein Niederschlag in Sicht.")
+			body += pick(say(" Bleibt aber trocken."), say(" Kein Niederschlag in Sicht."))
 		}
 	}
 
 	if d.thunder {
-		body += pick(" ⛈️ Gewitter möglich!", " ⛈️ Gewittergefahr!")
+		body += pick(say(" ⛈️ Gewitter möglich!"), say(" ⛈️ Gewittergefahr!"))
 	}
 	if d.maxGust >= 60 {
 		headline += " 🌬️"
-		word := "Kräftige Böen"
+		word := say("Kräftige Böen")
 		if d.maxGust >= reportStormGust {
-			word = "Sturmböen"
+			word = say("Sturmböen")
 		}
-		body += fmt.Sprintf(" %s bis %.0f km/h — Vorsicht draußen.", word, d.maxGust)
+		body += say(" %s bis %.0f km/h — Vorsicht draußen.", word, d.maxGust)
 	}
 	if d.uvMax >= 8 {
-		body += fmt.Sprintf(" ☀️ UV-Index sehr hoch (%.0f) — unbedingt Sonnenschutz!", d.uvMax)
+		body += say(" ☀️ UV-Index sehr hoch (%.0f) — unbedingt Sonnenschutz!", d.uvMax)
 	} else if d.uvMax >= 6 {
-		body += fmt.Sprintf(" ☀️ UV-Index hoch (%.0f) — Sonnenschutz empfohlen.", d.uvMax)
+		body += say(" ☀️ UV-Index hoch (%.0f) — Sonnenschutz empfohlen.", d.uvMax)
 	}
 	if d.tempDrop {
-		body += pick(" 🌡️ Temperatursturz am Nachmittag — eine Schicht mehr einpacken.",
-			" 🌡️ Es wird nachmittags deutlich kühler.")
+		body += pick(say(" 🌡️ Temperatursturz am Nachmittag — eine Schicht mehr einpacken."),
+			say(" 🌡️ Es wird nachmittags deutlich kühler."))
 	}
-	if window := precipWindow(wet); window != "" {
+	if window := precipWindow(say, wet); window != "" {
 		body = window + " " + body
 	}
 	return headline, body
 }
 
-func (d reportDay) wetText(wet []wetHour, chance float64, pick func(...string) string) (headline, body string) {
+func (d reportDay) wetText(say i18n.Say, wet []wetHour, chance float64, pick func(...string) string) (headline, body string) {
 	from, to := wet[0].hour, wet[len(wet)-1].hour
 	switch mainKind(wet) {
 	case precipFreezing:
-		headline = "🧊 Gefrierender Regen"
-		body = fmt.Sprintf("%s Dabei %s.", pick("Lieber mehr Zeit einplanen.", "Wege und Straßen können spiegelglatt sein."), d.tempText())
+		headline = say("🧊 Gefrierender Regen")
+		body = say("%s Dabei %s.", pick(say("Lieber mehr Zeit einplanen."), say("Wege und Straßen können spiegelglatt sein.")), d.tempText(say))
 	case precipSnow, precipGraupel:
-		headline = pick("❄️ Heute Schneefall", "❄️ Heute schneit es")
-		body = fmt.Sprintf("%s Dabei %s.", pick("Warm einpacken!", "Dick anziehen!"), d.tempText())
+		headline = pick(say("❄️ Heute Schneefall"), say("❄️ Heute schneit es"))
+		body = say("%s Dabei %s.", pick(say("Warm einpacken!"), say("Dick anziehen!")), d.tempText(say))
 	case precipSleet:
-		headline = pick("🌨️ Heute Schneeregen", "🌨️ Nasskalter Tag")
-		body = fmt.Sprintf("%s Dabei %s.", pick("Regenjacke und feste Schuhe helfen.", "Warm und wasserdicht anziehen."), d.tempText())
+		headline = pick(say("🌨️ Heute Schneeregen"), say("🌨️ Nasskalter Tag"))
+		body = say("%s Dabei %s.", pick(say("Regenjacke und feste Schuhe helfen."), say("Warm und wasserdicht anziehen.")), d.tempText(say))
 	default:
 		if chance >= 80 {
-			headline = pick("🌧️ Regentag", "🌧️ Heute wird es nass")
+			headline = pick(say("🌧️ Regentag"), say("🌧️ Heute wird es nass"))
 			switch {
 			case from > 8:
-				body = pick("Den Vormittag noch trocken nutzen.", "Noch Zeit vor dem Regen.")
+				body = pick(say("Den Vormittag noch trocken nutzen."), say("Noch Zeit vor dem Regen."))
 			case to < 18:
-				body = fmt.Sprintf("%s Der Regen hört gegen %02d Uhr auf.", pick("Durchhalten!", "Kopf hoch:"), to+1)
+				body = say("%s Der Regen hört gegen %02d Uhr auf.", pick(say("Durchhalten!"), say("Kopf hoch:")), to+1)
 			default:
-				body = pick("Schirm nicht vergessen, es wird nass.", "Der Regenschirm ist heute dein bester Freund.")
+				body = pick(say("Schirm nicht vergessen, es wird nass."), say("Der Regenschirm ist heute dein bester Freund."))
 			}
 		} else {
-			headline = pick("🌦️ Wechselhaft", "🌦️ Mal Sonne, mal Schauer")
-			body = pick("Ein launischer Tag.", "Das Wetter kann sich nicht entscheiden.")
+			headline = pick(say("🌦️ Wechselhaft"), say("🌦️ Mal Sonne, mal Schauer"))
+			body = pick(say("Ein launischer Tag."), say("Das Wetter kann sich nicht entscheiden."))
 			if d.rainChance != nil {
-				body += fmt.Sprintf(" Regenwahrscheinlichkeit bei %.0f%%.", chance)
+				body += say(" Regenwahrscheinlichkeit bei %.0f%%.", chance)
 			}
 		}
-		body += fmt.Sprintf(" Dabei %s.", d.tempText())
+		body += say(" Dabei %s.", d.tempText(say))
 	}
 	if d.ice {
-		body += " ⚠️ Vorsicht Glätte!"
+		body += say(" ⚠️ Vorsicht Glätte!")
 	}
 	return headline, body
 }
 
-func (d reportDay) dryText(pick func(...string) string) (headline, body string) {
+func (d reportDay) dryText(say i18n.Say, pick func(...string) string) (headline, body string) {
 	high := 0.0
 	if d.high != nil {
 		high = *d.high
 	}
 	switch {
 	case d.sunHours >= 8:
-		headline = pick("☀️ Strahlender Sonnenschein!", "☀️ Sonne pur!")
+		headline = pick(say("☀️ Strahlender Sonnenschein!"), say("☀️ Sonne pur!"))
 		switch {
 		case high >= 25:
-			body = fmt.Sprintf("%s bei %s. %s", pick("Ab nach draußen", "Perfektes Wetter"), d.tempText(),
-				pick("Ein toller Sommertag! 🍦", "Eis-Wetter! 🍦"))
+			body = say("%s bei %s. %s", pick(say("Ab nach draußen"), say("Perfektes Wetter")), d.tempText(say),
+				pick(say("Ein toller Sommertag! 🍦"), say("Eis-Wetter! 🍦")))
 		case high <= 15:
-			body = fmt.Sprintf("%.0fh Sonne bei %s — in der Sonne angenehm.", d.sunHours, d.tempText())
+			body = say("%.0fh Sonne bei %s — in der Sonne angenehm.", d.sunHours, d.tempText(say))
 		default:
-			body = fmt.Sprintf("%s %.0fh Sonne bei %s.", pick("Genieß den Tag!", "Raus in die Sonne!"), d.sunHours, d.tempText())
+			body = say("%s %.0fh Sonne bei %s.", pick(say("Genieß den Tag!"), say("Raus in die Sonne!")), d.sunHours, d.tempText(say))
 		}
 		return headline, body
 	case d.sunHours >= 3:
-		headline = pick("⛅ Heiter bis wolkig", "⛅ Etwas Sonne dabei")
-		body = fmt.Sprintf("%s — etwa %.0fh Sonne bei %s.",
-			pick("Ab und zu zeigt sich die Sonne", "Zwischendurch sonnig"), d.sunHours, d.tempText())
+		headline = pick(say("⛅ Heiter bis wolkig"), say("⛅ Etwas Sonne dabei"))
+		body = say("%s — etwa %.0fh Sonne bei %s.",
+			pick(say("Ab und zu zeigt sich die Sonne"), say("Zwischendurch sonnig")), d.sunHours, d.tempText(say))
 	default:
-		headline = pick("☁️ Meist bewölkt", "☁️ Grauer Tag")
-		body = fmt.Sprintf("%s bei %s.",
-			pick("Die Sonne macht sich heute rar", "Wolken dominieren den Himmel"), d.tempText())
+		headline = pick(say("☁️ Meist bewölkt"), say("☁️ Grauer Tag"))
+		body = say("%s bei %s.",
+			pick(say("Die Sonne macht sich heute rar"), say("Wolken dominieren den Himmel")), d.tempText(say))
 	}
 	if d.fog {
-		headline = "🌫️ Neblig trüb"
-		body += pick(" Zudem Nebel.", " Stellenweise neblig.")
+		headline = say("🌫️ Neblig trüb")
+		body += pick(say(" Zudem Nebel."), say(" Stellenweise neblig."))
 	}
 	return headline, body
 }
 
 // buildTodaySummary is the plain fallback when the hourly request fails.
-func (n *PushNotifier) buildTodaySummary(userID string, fav *models.Favorite) (NotificationPayload, error) {
+func (n *PushNotifier) buildTodaySummary(say i18n.Say, userID string, fav *models.Favorite) (NotificationPayload, error) {
 	apiURL := openMeteoForecastURL(fav,
 		"",
 		"temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max",
@@ -523,7 +524,7 @@ func (n *PushNotifier) buildTodaySummary(userID string, fav *models.Favorite) (N
 		parts = append(parts, fmt.Sprintf("Max %s°C / Min %s°C", degrees(*day.high), degrees(*day.low)))
 	}
 	if day.rainChance != nil {
-		parts = append(parts, fmt.Sprintf("%s: %.0f%%", day.riskWord(), *day.rainChance))
+		parts = append(parts, fmt.Sprintf("%s: %.0f%%", say(day.riskWord()), *day.rainChance))
 	}
 	if uv := widgetValueAt(data.Daily.UVMax, 0); uv != nil {
 		parts = append(parts, fmt.Sprintf("UV: %.0f", *uv))
@@ -532,7 +533,7 @@ func (n *PushNotifier) buildTodaySummary(userID string, fav *models.Favorite) (N
 		return NotificationPayload{}, fmt.Errorf("open-meteo: no values for today")
 	}
 	return NotificationPayload{
-		Title: "Täglicher Wetterbericht",
+		Title: say("Täglicher Wetterbericht"),
 		Body:  fav.GetDisplayName() + ": " + strings.Join(parts, " · "),
 		Icon:  "/icon-192.png",
 		Url:   "/weather",

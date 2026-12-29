@@ -1,3 +1,6 @@
+import { t } from '@lingui/core/macro';
+import { parseDecimal } from '../consumptionFormat';
+import { locale } from '../i18n/language';
 import { crewApi, crewJson as json } from './api';
 import type { Removal, ReportCase } from './reports';
 import type { AgentMode, CrewSkill, ModelFacts, OwnAgent, Persona, SkillText, VoiceChoice } from './types';
@@ -155,19 +158,19 @@ export const adminApi = {
 	spend: (days: number) => json<Spend>(`/admin/spend?days=${days}`)
 };
 
-const dollars = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const finer = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+const dollars = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const finer = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 4 });
 
 /** Small amounts with four digits, otherwise a day of answers reads as 0,00 $. */
-export const formatDollars = (value: number) => `${(value > 0 && value < 1 ? finer : dollars).format(value)} $`;
+export const formatDollars = (value: number) => t`${(value > 0 && value < 1 ? finer : dollars).format(value)} $`;
 
 /** Price per million tokens, the way everybody compares them. */
-export const pricePerMillion = (perToken: number) => `${dollars.format(perToken * 1e6)} $`;
+export const pricePerMillion = (perToken: number) => t`${dollars.format(perToken * 1e6)} $`;
 
-/** Reads what somebody types: comma or point, empty is not a number. */
+/** Reads what somebody types, the way the language writes numbers. Empty is not a number. */
 export function readNumber(text: string): number | null {
-	const value = Number(text.trim().replace(',', '.'));
-	return text.trim() === '' || !Number.isFinite(value) || value < 0 ? null : value;
+	const value = parseDecimal(text);
+	return value === null || value < 0 ? null : value;
 }
 
 /** Catalog entries that fit what was typed, cheap ones first. */

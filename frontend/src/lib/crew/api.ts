@@ -1,4 +1,8 @@
+import { t } from '@lingui/core/macro';
 import { authService } from '../authService';
+import { language } from '../i18n/language';
+import { SOURCE_LANGUAGE } from '../i18n/languages';
+import type { Refusal } from '../i18n/serverText';
 import { config } from '../config';
 import type { CrewFilter } from './filter';
 import type { Lockout, OwnReports, Reason, Subject } from './reports';
@@ -8,7 +12,7 @@ import type { Media } from './media';
 import { readAll, upload } from './transfer';
 import type { AgentMode, ChannelKind, CrewChanges, CrewChannel, CrewFile, CrewHit, CrewImage, CrewJob, CrewMemory, CrewMessage, CrewPage, CrewPerson, CrewRoster, CrewSkill, CrewState, DirectAnswer, InviteInfo, Kept, NotifyLevel, OwnAgent, OwnAgents, Persona, ServerRole, ServerRoster, SkillText, StoredFiles } from './types';
 
-/** An answer of the server that is not the wanted one. `message` is a German sentence for the page. */
+/** An answer of the server that is not the wanted one. `message` is a sentence for the page. */
 export class CrewError extends Error {
 	constructor(
 		readonly status: number,
@@ -23,7 +27,7 @@ export function isTemporary(error: unknown): boolean {
 	return !(error instanceof CrewError) || error.status === 401 || error.status === 408 || error.status === 429 || error.status >= 500;
 }
 
-const OFFLINE = 'Keine Verbindung. Bitte später noch einmal.';
+const OFFLINE = t`Keine Verbindung. Bitte später noch einmal.`;
 
 export function problemOf(error: unknown): string {
 	return error instanceof CrewError && error.message ? error.message : OFFLINE;
@@ -40,9 +44,10 @@ async function request(path: string, init: RequestInit = {}): Promise<Response> 
 }
 
 function refusal(status: number, data: unknown): CrewError {
-	const error = (data as { error?: string } | null)?.error;
-	// The service worker answers 503 "offline" itself, English texts help nobody
-	return new CrewError(status, error && /[ .]/.test(error) && status !== 401 ? error : OFFLINE);
+	const { error, lang = SOURCE_LANGUAGE } = (data ?? {}) as Refusal;
+	// The service worker answers 503 "offline" itself
+	if (!error || !/[ .]/.test(error) || status === 401) return new CrewError(status, OFFLINE);
+	return new CrewError(status, lang === language ? error : t`Das hat gerade nicht geklappt. Bitte noch einmal.`);
 }
 
 async function json<T>(path: string, method = 'GET', body?: unknown): Promise<T> {

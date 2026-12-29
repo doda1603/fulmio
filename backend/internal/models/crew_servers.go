@@ -1,6 +1,10 @@
 package models
 
-import "time"
+import (
+	"time"
+
+	"fulmio/backend/internal/i18n"
+)
 
 // A server is a circle of people with channels of its own. Whoever is in it is
 // in all of its open channels, private ones are for those somebody has added.
@@ -14,9 +18,11 @@ const (
 	CrewMaxServers        = 10
 	CrewMaxServerChannels = 100
 	CrewMaxInvitations    = 50
-	// Every server begins with this open channel. People who come and go are named there.
-	CrewFirstChannel = "allgemein"
 )
+
+// CrewFirstChannel is the open channel every server begins with, in the language of whoever makes it.
+// People who come and go are named there.
+var CrewFirstChannel = i18n.Mark("allgemein")
 
 // CrewLeads: may invite people, make channels and run those it is in.
 func CrewLeads(role string) bool { return role == CrewRoleOwner || role == CrewRoleMod }

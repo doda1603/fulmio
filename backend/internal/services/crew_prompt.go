@@ -23,6 +23,8 @@ type crewScene struct {
 	Messages []models.CrewMessage
 	Run      models.CrewRun
 	AskedBy  string // name
+	// Language of whoever it works for, for a task or when nobody has asked. "" is German.
+	Language string
 	Images   []string
 	Spoken   bool // the answer is read aloud
 	// Fixed: the agent belongs to the channel, only then it knows its memory and skills
@@ -57,6 +59,14 @@ func (s *crewScene) withhold(members []models.CrewMember, agreed map[string]bool
 	}
 	s.Messages = kept
 	s.Memories = slices.DeleteFunc(slices.Clone(s.Memories), func(m models.CrewMemory) bool { return m.ByID != "" && !agreed[m.ByID] })
+}
+
+// crewLanguage is the German name of a language, all of the prompt is German.
+func crewLanguage(language string) string {
+	if language == "en" {
+		return "Englisch"
+	}
+	return "Deutsch"
 }
 
 var crewWeekdays = []string{"Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"}
@@ -103,7 +113,7 @@ func crewPrompt(scene crewScene) []LLMMessage {
 	}
 	b.WriteString("\n## Regeln\n")
 	b.WriteString("- Jede Nachricht der anderen beginnt mit ihrem Namen in eckigen Klammern. Setz selbst keinen Namen davor.\n")
-	b.WriteString("- Schreib in der Sprache, in der du angesprochen wirst, sonst Deutsch. Kurz wie im Chat, ausführlich nur, wenn jemand das will.\n")
+	fmt.Fprintf(&b, "- Schreib in der Sprache, in der du angesprochen wirst, sonst %s. Kurz wie im Chat, ausführlich nur, wenn jemand das will.\n", crewLanguage(scene.Language))
 	if scene.Spoken {
 		b.WriteString("- Ihr redet gerade miteinander: Deine Antwort wird vorgelesen. Sprich in höchstens vier kurzen Sätzen, ohne Listen, Links und Formatierung, Zahlen und Einheiten so, wie man sie sagt. Was dir gesagt wurde, hat eine Spracherkennung mitgeschrieben, darin können Hörfehler sein.\n")
 	} else {

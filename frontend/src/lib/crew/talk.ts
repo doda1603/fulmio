@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { CrewError, problemOf } from './api';
 import { createRecorder, toWav, type Recorder } from './recorder';
 import type { AgentEvent } from './runs';
@@ -194,7 +195,7 @@ export function createTalk({ ask, clip, stop, sound }: TalkDeps) {
 			try {
 				rate = await sound.capture(onSamples);
 			} catch {
-				if (mine === round) end('Dein Browser gibt den Ton nicht zum Aufnehmen heraus.');
+				if (mine === round) end(t`Dein Browser gibt den Ton nicht zum Aufnehmen heraus.`);
 				return;
 			}
 			if (mine !== round) {

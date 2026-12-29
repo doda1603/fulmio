@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { CrewError, problemOf } from './api';
 import { BEST_WISH, type Wish } from './media';
 import { devicePictures, linesOf, pictureProblem, preferVp9, qualityOf, shapeOf, soundRate, voiceRate, type Facing, type PictureKind, type Pictures, type Shot } from './pictures';
@@ -115,7 +116,7 @@ const KEPT = 90;
 /** Readings a loss is counted over */
 const SPAN = 5;
 
-const NO_RELAY = 'Gespräche gehen gerade nicht. Der Weg über Cloudflare fehlt, und ohne ihn könnten andere deine IP-Adresse sehen.';
+const NO_RELAY = t`Gespräche gehen gerade nicht. Der Weg über Cloudflare fehlt, und ohne ihn könnten andere deine IP-Adresse sehen.`;
 
 const NO_HISTORY: readonly Quality[] = [];
 const NO_VIEWS = { camera: null, screen: null };
@@ -123,14 +124,14 @@ const NOT_SENDING: CallView['sending'] = { camera: null, screen: null };
 const IDLE: CallView = { channel: null, state: 'idle', muted: false, micLost: false, camera: 'off', screen: 'off', facing: 'user', sending: NOT_SENDING, people: [], problem: null };
 
 /** Player for what a shared screen plays, next to the voice of the same person */
-const screenPlayer = (id: string) => `${id} screen`;
+const screenPlayer = (id: string) => `${id}:screen`;
 
 function micProblem(error: unknown): string {
 	const name = error instanceof Error ? error.name : '';
-	if (name === 'NotAllowedError' || name === 'SecurityError') return 'Kein Zugriff auf das Mikrofon. Erlaube es für diese Seite in den Einstellungen.';
-	if (name === 'NotFoundError' || name === 'OverconstrainedError') return 'Kein Mikrofon gefunden.';
-	if (name === 'NotReadableError' || name === 'AbortError') return 'Das Mikrofon ist gerade von einer anderen App belegt.';
-	return 'Das Mikrofon ließ sich nicht starten.';
+	if (name === 'NotAllowedError' || name === 'SecurityError') return t`Kein Zugriff auf das Mikrofon. Erlaube es für diese Seite in den Einstellungen.`;
+	if (name === 'NotFoundError' || name === 'OverconstrainedError') return t`Kein Mikrofon gefunden.`;
+	if (name === 'NotReadableError' || name === 'AbortError') return t`Das Mikrofon ist gerade von einer anderen App belegt.`;
+	return t`Das Mikrofon ließ sich nicht starten.`;
 }
 
 /**
@@ -656,11 +657,11 @@ export function createCall(deps: CallDeps) {
 				set({ problem: event.problem });
 				break;
 			case 'replaced':
-				end('Du redest jetzt auf einem anderen Gerät mit.');
+				end(t`Du redest jetzt auf einem anderen Gerät mit.`);
 				break;
 			case 'ended':
 				if (event.hung_up) sound.chime('left');
-				end(event.hung_up ? null : 'Das Gespräch ist für dich zu Ende.');
+				end(event.hung_up ? null : t`Das Gespräch ist für dich zu Ende.`);
 		}
 	}
 
@@ -694,12 +695,12 @@ export function createCall(deps: CallDeps) {
 			try {
 				await ways();
 			} catch (error) {
-				if (mine === round) end(error instanceof CrewError ? problemOf(error) : 'Keine Verbindung. Bitte später noch einmal.');
+				if (mine === round) end(error instanceof CrewError ? problemOf(error) : t`Keine Verbindung. Bitte später noch einmal.`);
 				return;
 			}
 			if (mine !== round) return;
 			ticker = setInterval(tick, TICK_MS);
-			joining = setTimeout(() => end('Keine Verbindung. Bitte später noch einmal.'), JOIN_TIMEOUT_MS);
+			joining = setTimeout(() => end(t`Keine Verbindung. Bitte später noch einmal.`), JOIN_TIMEOUT_MS);
 			frame('join', { muted: false });
 		},
 
@@ -724,7 +725,7 @@ export function createCall(deps: CallDeps) {
 			// Better before the browser asks than after it
 			const others = list.filter((p) => p.id !== me && p[kind]);
 			if (others.length >= (kind === 'camera' ? MAX_CAMERAS : 1)) {
-				set({ problem: kind === 'camera' ? 'Es sind schon vier Kameras an, mehr gehen nicht.' : `${others[0].username} teilt gerade schon den Bildschirm.` });
+				set({ problem: kind === 'camera' ? t`Es sind schon vier Kameras an, mehr gehen nicht.` : t`${others[0].username} teilt gerade schon den Bildschirm.` });
 				return;
 			}
 			// Switched off while the browser still asks, or asked twice: the answer comes too late

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { connectLive, retryDelay } from './live';
+import { connectLive, inOurLanguage, retryDelay } from './live';
 
 class FakeSocket {
 	static all: FakeSocket[] = [];
@@ -86,6 +86,14 @@ describe('Live-Verbindung', () => {
 		window.dispatchEvent(new Event('online'));
 		vi.advanceTimersByTime(120_000);
 		expect(FakeSocket.all).toHaveLength(2);
+	});
+
+	it('nimmt den Hinweis in der eigenen Sprache, sonst den deutschen', () => {
+		const event = { t: 'agent', channel: 'c', run: 'r', agent: 'a', state: 'failed', problem: 'Pause.', problems: { en: 'A break.' } } as const;
+		expect(inOurLanguage(event, 'en')).toMatchObject({ problem: 'A break.' });
+		expect(inOurLanguage(event, 'de')).toBe(event);
+		expect(inOurLanguage({ ...event, problems: undefined }, 'en')).toMatchObject({ problem: 'Pause.' });
+		expect(inOurLanguage({ t: 'ready' }, 'en')).toEqual({ t: 'ready' });
 	});
 
 	it('wartet mit jedem Versuch länger, aber nie ewig', () => {

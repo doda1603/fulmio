@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useActionState, useState } from 'react';
 import { crewApi } from '$lib/crew/api';
 import { agentsAt } from '$lib/crew/notes';
@@ -17,11 +18,11 @@ import { attempt, channelTitle, press, Problem, Switch } from './parts';
 import { PersonaFields } from './PersonaFields';
 
 /** Stands wherever somebody lets an agent into a channel. */
-const READS_NOTE = 'Damit ein Agent antworten kann, gehen die letzten Nachrichten des Kanals an OpenRouter und den Anbieter des Modells.';
+const READS_NOTE = t`Damit ein Agent antworten kann, gehen die letzten Nachrichten des Kanals an OpenRouter und den Anbieter des Modells.`;
 
 const MODES: { value: AgentMode; title: string; note: string }[] = [
-	{ value: 'mention', title: 'Antwortet auf @', note: 'Er schreibt nur, wenn ihn jemand ruft oder ihm antwortet.' },
-	{ value: 'listen', title: 'Hört mit', note: 'Er liest jedes Gespräch mit und meldet sich von selbst, wenn er helfen kann.' }
+	{ value: 'mention', title: t`Antwortet auf @`, note: t`Er schreibt nur, wenn ihn jemand ruft oder ihm antwortet.` },
+	{ value: 'listen', title: t`Hört mit`, note: t`Er liest jedes Gespräch mit und meldet sich von selbst, wenn er helfen kann.` }
 ];
 
 export function AddAgent({ view, channel }: { view: CrewView; channel: CrewChannel }) {
@@ -33,17 +34,17 @@ export function AddAgent({ view, channel }: { view: CrewView; channel: CrewChann
 	const guests = view.serverAi[channel.server_id]?.guests ?? true;
 	return (
 		<>
-			<SheetHeader title="Agent einfügen" description={channelTitle(channel)} />
+			<SheetHeader title={t`Agent einfügen`} description={channelTitle(channel)} />
 			<SheetBody>
-				{rest.length === 0 && <p className="cw-note">{agents.length === 0 ? 'Es gibt noch keine Agenten.' : 'Alle Agenten sind schon hier.'}</p>}
+				{rest.length === 0 && <p className="cw-note">{agents.length === 0 ? t`Es gibt noch keine Agenten.` : t`Alle Agenten sind schon hier.`}</p>}
 				<ul>
 					{rest.map((agent) => (
 						<li key={agent.id}>
 							<button type="button" className="cw-act" onClick={() => open({ kind: 'agent', channel, agentId: agent.id })}>
 								<AgentFace avatar={agent.persona_avatar} />
 								<span className="min-w-0 flex-1 py-2 text-left">
-									<span className="block font-semibold">{agent.owner_id ? `${agent.name} (deiner)` : agent.name}</span>
-									<span className="cw-note block">{agent.internet && !/internet/i.test(agent.description) ? `${agent.description} · mit Internet` : agent.description}</span>
+									<span className="block font-semibold">{agent.owner_id ? t`${agent.name} (deiner)` : agent.name}</span>
+									<span className="cw-note block">{agent.internet && !/internet/i.test(agent.description) ? t`${agent.description} · mit Internet` : agent.description}</span>
 								</span>
 							</button>
 						</li>
@@ -52,10 +53,10 @@ export function AddAgent({ view, channel }: { view: CrewView; channel: CrewChann
 				{guests && view.agentsPerUser > 0 && !view.me?.superadmin && (
 					<button type="button" className="cw-btn mt-3 w-full" data-kind="plain" onClick={() => open({ kind: 'own-agents' })}>
 						<Icon name="robot" className="h-4 w-4" />
-						Eigene Agenten
+						{t`Eigene Agenten`}
 					</button>
 				)}
-				<p className="cw-note mt-3">Mit @ und dem Namen holst du jeden Agenten auch nur für eine Frage dazu. Er liest dann die letzten zwölf Nachrichten.</p>
+				<p className="cw-note mt-3">{t`Mit @ und dem Namen holst du jeden Agenten auch nur für eine Frage dazu. Er liest dann die letzten zwölf Nachrichten.`}</p>
 			</SheetBody>
 		</>
 	);
@@ -65,7 +66,7 @@ export function AgentSetup({ view, channel, agentId, onClose }: { view: CrewView
 	const agent = view.agents.find((a) => a.id === agentId);
 	const own = view.channelAgents.find((a) => a.agent_id === agentId);
 	const { me } = useCrew();
-	if (!agent) return <SheetHeader title="Diesen Agenten gibt es nicht mehr" />;
+	if (!agent) return <SheetHeader title={t`Diesen Agenten gibt es nicht mehr`} />;
 	return channel.manages ? <AgentForm view={view} channel={channel} agent={agent} own={own} onClose={onClose} /> : <AgentInfo agent={agent} own={own} />;
 }
 
@@ -75,9 +76,9 @@ function AgentInfo({ agent, own }: { agent: CrewAgent; own: ChannelAgent | undef
 			<SheetHeader title={agent.name} description={agent.description} />
 			<SheetBody>
 				<div className="space-y-3">
-					<p>{own?.mode === 'listen' ? 'Liest hier mit und meldet sich von selbst.' : 'Antwortet, wenn du @ und seinen Namen schreibst.'}</p>
-					{agent.owner_name && <p>{`Angelegt von ${agent.owner_name}.`}</p>}
-					{agent.internet && <p>Sucht bei Bedarf im Internet. Die Suchbegriffe gehen an einen Suchdienst.</p>}
+					<p>{own?.mode === 'listen' ? t`Liest hier mit und meldet sich von selbst.` : t`Antwortet, wenn du @ und seinen Namen schreibst.`}</p>
+					{agent.owner_name && <p>{t`Angelegt von ${agent.owner_name}.`}</p>}
+					{agent.internet && <p>{t`Sucht bei Bedarf im Internet. Die Suchbegriffe gehen an einen Suchdienst.`}</p>}
 					<p className="cw-note">{READS_NOTE}</p>
 				</div>
 			</SheetBody>
@@ -97,8 +98,8 @@ function AgentForm({ view, channel, agent, own, onClose }: { view: CrewView; cha
 	const given = models.find((m) => m.id === ((voice && agent.voice_model_id) || (agent.owner_id && ofServer ? '' : agent.model_id)));
 	const usual = given ?? ofServer?.usual ?? undefined;
 	const standard = {
-		title: 'Wie eingestellt',
-		note: ofServer ? 'Was der Besitzer des Servers festgelegt hat.' : voice ? 'Was für diesen Agenten festgelegt ist, fürs Reden oft ein schnelleres.' : 'Was für diesen Agenten festgelegt ist.',
+		title: t`Wie eingestellt`,
+		note: ofServer ? t`Was der Besitzer des Servers festgelegt hat.` : voice ? t`Was für diesen Agenten festgelegt ist, fürs Reden oft ein schnelleres.` : t`Was für diesen Agenten festgelegt ist.`,
 		model: usual
 	};
 	const [persona, setPersona] = useState<Persona>({ text: own?.persona_text ?? '', name: own?.persona_name ?? '', avatar: own?.persona_avatar ?? '' });
@@ -111,7 +112,7 @@ function AgentForm({ view, channel, agent, own, onClose }: { view: CrewView; cha
 		null
 	);
 	if (picking) {
-		return <ModelList title={`Modell für ${agent.name}`} models={models} value={model} standard={standard} start={voice ? 'quick' : 'value'} daily={ofServer ? undefined : view.dailyUsd} onChoose={setModel} onBack={() => setPicking(false)} />;
+		return <ModelList title={t`Modell für ${agent.name}`} models={models} value={model} standard={standard} start={voice ? 'quick' : 'value'} daily={ofServer ? undefined : view.dailyUsd} onChoose={setModel} onBack={() => setPicking(false)} />;
 	}
 	return (
 		<form className="flex min-h-0 flex-col" onSubmit={submitTo(save)}>
@@ -119,7 +120,7 @@ function AgentForm({ view, channel, agent, own, onClose }: { view: CrewView; cha
 			<SheetBody>
 				<div className="space-y-5">
 					<fieldset className="space-y-2">
-						<legend className="cw-label mb-2">Wann schreibt er?</legend>
+						<legend className="cw-label mb-2">{t`Wann schreibt er?`}</legend>
 						{MODES.map((option) => (
 							<label key={option.value} className="cw-choice">
 								<input type="radio" name="mode" checked={mode === option.value} onChange={() => setMode(option.value)} />
@@ -131,27 +132,27 @@ function AgentForm({ view, channel, agent, own, onClose }: { view: CrewView; cha
 						))}
 					</fieldset>
 					{own && (
-						<p className="cw-note">{`Von selbst geschrieben heute: ${own.auto_today} von ${own.auto_limit} Nachrichten. Aufträge zählen mit, Antworten auf @ nicht.`}</p>
+						<p className="cw-note">{t`Von selbst geschrieben heute: ${own.auto_today} von ${own.auto_limit} Nachrichten. Aufträge zählen mit, Antworten auf @ nicht.`}</p>
 					)}
-					{models.length > 0 && <ModelField label="Modell" models={models} value={model} standard={standard} onOpen={() => setPicking(true)} />}
+					{models.length > 0 && <ModelField label={t`Modell`} models={models} value={model} standard={standard} onOpen={() => setPicking(true)} />}
 					<section>
-						<h3 className="cw-label mb-2">Persona in diesem Kanal (freiwillig)</h3>
+						<h3 className="cw-label mb-2">{t`Persona in diesem Kanal (freiwillig)`}</h3>
 						{agent.persona_locked ? (
-							<p className="cw-note">Wie dieser Agent auftritt, hat der Betreiber festgelegt.</p>
+							<p className="cw-note">{t`Wie dieser Agent auftritt, hat der Betreiber festgelegt.`}</p>
 						) : (
 							<PersonaFields persona={persona} onChange={(change) => setPersona((last) => ({ ...last, ...change }))} onTry={(wanted) => crewApi.tryPersona(agent.id, wanted, channel.id)} />
 						)}
 					</section>
-					<p className="cw-note">{agent.internet ? `${READS_NOTE} Sucht er im Internet, gehen die Suchbegriffe an einen Suchdienst.` : READS_NOTE}</p>
+					<p className="cw-note">{agent.internet ? t`${READS_NOTE} Sucht er im Internet, gehen die Suchbegriffe an einen Suchdienst.` : READS_NOTE}</p>
 					{own && (
 						<div className="border-t pt-2" style={{ borderColor: 'var(--cw-line)' }}>
 							<button type="button" className="cw-act" onClick={() => open({ kind: 'jobs', channel })}>
 								<Icon name="calendar-check" />
-								Aufträge
+								{t`Aufträge`}
 							</button>
 							<button type="button" className="cw-act" onClick={() => open({ kind: 'remove-agent', channel, agentId: agent.id })}>
 								<Icon name="sign-out" />
-								Aus dem Kanal nehmen
+								{t`Aus dem Kanal nehmen`}
 							</button>
 						</div>
 					)}
@@ -160,7 +161,7 @@ function AgentForm({ view, channel, agent, own, onClose }: { view: CrewView; cha
 			</SheetBody>
 			<SheetFooter>
 				<button type="submit" className="cw-btn" data-kind="main" disabled={busy}>
-					{own ? 'Speichern' : 'Einfügen'}
+					{own ? t`Speichern` : t`Einfügen`}
 				</button>
 			</SheetFooter>
 		</form>
@@ -192,28 +193,28 @@ export function Jobs({ view, channel }: { view: CrewView; channel: CrewChannel }
 	}
 	return (
 		<>
-			<SheetHeader title="Aufträge" description={`${channelTitle(channel)}, Zeiten in deutscher Zeit`} />
+			<SheetHeader title={t`Aufträge`} description={t`${channelTitle(channel)}, Zeiten in deutscher Zeit`} />
 			<SheetBody>
 				<Problem text={error} />
-				{data?.length === 0 && <p className="cw-note">Noch keine. Zum Beispiel: „Fass jeden Sonntag um 18 Uhr zusammen, was offen geblieben ist.“</p>}
+				{data?.length === 0 && <p className="cw-note">{t`Noch keine. Zum Beispiel: „Fass jeden Sonntag um 18 Uhr zusammen, was offen geblieben ist.“`}</p>}
 				<ul>
 					{data?.map((job) => (
 						<li key={job.id} className="cw-line">
 							<button type="button" className="min-w-0 flex-1 text-left" disabled={!mine} onClick={() => setEditing(job)}>
 								<span className="line-clamp-2 font-medium">{job.prompt}</span>
-								<span className="cw-note block">{`${names.get(job.agent_id) ?? 'Agent'} · ${scheduleLabel(job.days, job.time, job.date)}`}</span>
+								<span className="cw-note block">{`${names.get(job.agent_id) ?? t`Agent`} · ${scheduleLabel(job.days, job.time, job.date)}`}</span>
 								{job.last_error ? (
 									<span className="block text-sm" style={{ color: 'var(--cw-hot)' }}>
 										{job.last_error}
 									</span>
 								) : (
-									job.last_run && <span className="cw-label block">{`Zuletzt ${momentLabel(job.last_run)}`}</span>
+									job.last_run && <span className="cw-label block">{t({ message: `Zuletzt ${momentLabel(job.last_run)}`, context: 'task' })}</span>
 								)}
 							</button>
 							{mine && (
 								<Switch
 									on={job.active}
-									label="Auftrag aktiv"
+									label={t`Auftrag aktiv`}
 									onChange={(active) => void crewApi.saveJob(channel.id, { ...job, active }, job.id).then(reload, (e: Error) => complain(e.message))}
 								/>
 							)}
@@ -223,10 +224,10 @@ export function Jobs({ view, channel }: { view: CrewView; channel: CrewChannel }
 				{mine && (
 					<button type="button" className="cw-btn mt-4 w-full" data-kind="plain" disabled={view.channelAgents.length === 0} onClick={() => setEditing('new')}>
 						<Icon name="plus" className="h-4 w-4" />
-						Neuer Auftrag
+						{t`Neuer Auftrag`}
 					</button>
 				)}
-				{mine && view.channelAgents.length === 0 && <p className="cw-note mt-2">Füg zuerst einen Agenten in den Kanal ein.</p>}
+				{mine && view.channelAgents.length === 0 && <p className="cw-note mt-2">{t`Füg zuerst einen Agenten in den Kanal ein.`}</p>}
 			</SheetBody>
 		</>
 	);
@@ -260,40 +261,40 @@ function JobForm({ view, channel, job, onDone }: { view: CrewView; channel: Crew
 	const complete = prompt.trim() && time && (repeat ? days > 0 : date);
 	return (
 		<form className="flex min-h-0 flex-col" onSubmit={submitTo(() => asked(() => press(save)))}>
-			<SheetHeader title={job ? 'Auftrag ändern' : 'Neuer Auftrag'} description={channelTitle(channel)} />
+			<SheetHeader title={job ? t`Auftrag ändern` : t`Neuer Auftrag`} description={channelTitle(channel)} />
 			<SheetBody>
 				<div className="space-y-4">
 					<label className="block">
-						<span className="cw-label mb-1.5 block">Was soll er tun?</span>
+						<span className="cw-label mb-1.5 block">{t`Was soll er tun?`}</span>
 						<textarea
 							className="cw-input"
 							rows={4}
 							maxLength={1000}
 							value={prompt}
-							placeholder="Zum Beispiel: Such drei Ausflugsziele im Umkreis von 50 km für das Wochenende."
+							placeholder={t`Zum Beispiel: Such drei Ausflugsziele im Umkreis von 50 km für das Wochenende.`}
 							onChange={(event) => setPrompt(event.target.value)}
 						/>
 					</label>
 					<label className="block">
-						<span className="cw-label mb-1.5 block">Wer?</span>
+						<span className="cw-label mb-1.5 block">{t`Wer?`}</span>
 						<select className="cw-input" value={agent} onChange={(event) => setAgent(event.target.value)}>
 							{view.channelAgents.map((a) => (
 								<option key={a.agent_id} value={a.agent_id}>
-									{names.get(a.agent_id) ?? 'Agent'}
+									{names.get(a.agent_id) ?? t`Agent`}
 								</option>
 							))}
 						</select>
 					</label>
-					<div className="flex flex-wrap gap-1.5" role="group" aria-label="Wie oft?">
+					<div className="flex flex-wrap gap-1.5" role="group" aria-label={t`Wie oft?`}>
 						<button type="button" className="cw-chip" aria-pressed={repeat} onClick={() => setRepeat(true)}>
-							Regelmäßig
+							{t`Regelmäßig`}
 						</button>
 						<button type="button" className="cw-chip" aria-pressed={!repeat} onClick={() => setRepeat(false)}>
-							Einmal
+							{t`Einmal`}
 						</button>
 					</div>
 					{repeat && (
-						<div className="flex flex-wrap gap-1.5" role="group" aria-label="Wochentage">
+						<div className="flex flex-wrap gap-1.5" role="group" aria-label={t`Wochentage`}>
 							{WEEKDAYS.map((name, i) => (
 								<button key={name} type="button" className="cw-day" aria-pressed={(days & (1 << i)) !== 0} onClick={() => setDays((last) => last ^ (1 << i))}>
 									{name}
@@ -304,27 +305,27 @@ function JobForm({ view, channel, job, onDone }: { view: CrewView; channel: Crew
 					<div className="flex gap-3">
 						{!repeat && (
 							<label className="min-w-0 flex-1">
-								<span className="cw-label mb-1.5 block">Tag</span>
+								<span className="cw-label mb-1.5 block">{t`Tag`}</span>
 								<input className="cw-input appearance-none" type="date" value={date} onChange={(event) => setDate(event.target.value)} />
 							</label>
 						)}
 						<label className="min-w-0 flex-1">
-							<span className="cw-label mb-1.5 block">Uhrzeit</span>
+							<span className="cw-label mb-1.5 block">{t`Uhrzeit`}</span>
 							<input className="cw-input appearance-none" type="time" value={time} onChange={(event) => setTime(event.target.value)} />
 						</label>
 					</div>
-					<p className="cw-note">Jeder Lauf zählt als eine selbstständige Nachricht.</p>
+					<p className="cw-note">{t`Jeder Lauf zählt als eine selbstständige Nachricht.`}</p>
 					<Problem text={problem ?? removeProblem} />
 				</div>
 			</SheetBody>
 			<SheetFooter>
 				{job && (
 					<button type="button" className="cw-btn" data-kind="danger" disabled={removing} onClick={() => press(remove)}>
-						Löschen
+						{t`Löschen`}
 					</button>
 				)}
 				<button type="submit" className="cw-btn" data-kind="main" disabled={busy || !complete}>
-					Speichern
+					{t`Speichern`}
 				</button>
 			</SheetFooter>
 		</form>

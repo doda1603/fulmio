@@ -10,6 +10,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"fulmio/backend/internal/i18n"
 )
 
 const dwdPollenURL = "https://opendata.dwd.de/climate_environment/health/alerts/s31fg.json"
@@ -113,14 +115,14 @@ var regionCentroids = []regionCentroid{
 
 // German pollen type names
 var pollenNameDE = map[string]string{
-	"Hasel":    "Hasel",
-	"Erle":     "Erle",
-	"Birke":    "Birke",
-	"Esche":    "Esche",
-	"Graeser":  "Gräser",
-	"Roggen":   "Roggen",
-	"Beifuss":  "Beifuß",
-	"Ambrosia": "Ambrosia",
+	"Hasel":    i18n.Mark("Hasel"),
+	"Erle":     i18n.Mark("Erle"),
+	"Birke":    i18n.Mark("Birke"),
+	"Esche":    i18n.Mark("Esche"),
+	"Graeser":  i18n.Mark("Gräser"),
+	"Roggen":   i18n.Mark("Roggen"),
+	"Beifuss":  i18n.Mark("Beifuß"),
+	"Ambrosia": i18n.Mark("Ambrosia"),
 }
 
 // GetPollenForCoords returns DWD pollen data for the nearest region to the given coordinates.

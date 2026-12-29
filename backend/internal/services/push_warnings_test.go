@@ -118,7 +118,7 @@ func TestFormatWarningPayload(t *testing.T) {
 	w.Onset = now.Add(4 * time.Hour)
 	w.Expires = now.Add(20 * time.Hour)
 
-	p := formatWarningPayload(w, 2, "Hamburg", now)
+	p := formatWarningPayload(german, w, 2, "Hamburg", now)
 	if !strings.HasPrefix(p.Title, "⚠️ Amtliche WARNUNG") {
 		t.Fatalf("title %q", p.Title)
 	}
@@ -131,13 +131,13 @@ func TestFormatWarningPayload(t *testing.T) {
 	running := w
 	running.Onset = now.Add(-time.Hour)
 	running.Expires = now.Add(2 * time.Hour)
-	if p := formatWarningPayload(running, 0, "", now); !strings.HasPrefix(p.Body, "Bis 16:00 Uhr.") {
+	if p := formatWarningPayload(german, running, 0, "", now); !strings.HasPrefix(p.Body, "Bis 16:00 Uhr.") {
 		t.Fatalf("running warning body %q", p.Body)
 	}
 
 	long := w
 	long.Description = strings.Repeat("ä", warningBodyMaxRunes+50)
-	if body := formatWarningPayload(long, 0, "", now).Body; !strings.HasSuffix(body, "…") || len([]rune(body)) > warningBodyMaxRunes+40 {
+	if body := formatWarningPayload(german, long, 0, "", now).Body; !strings.HasSuffix(body, "…") || len([]rune(body)) > warningBodyMaxRunes+40 {
 		t.Fatalf("description not shortened: %d runes", len([]rune(body)))
 	}
 }

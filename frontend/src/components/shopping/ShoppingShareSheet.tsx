@@ -61,7 +61,7 @@ export function ShoppingShareSheet({ open, list, onPatch, onClose }: Props) {
 				// The server revokes the link as well: whoever was removed knows it
 				onPatch(id, (now) => ({ share_code: null, members: now.members.filter((entry) => entry.user_id !== member.user_id) }));
 			},
-			code ? t`${member.username} wurde entfernt, der alte Einladungslink gilt nicht mehr` : `${member.username} wurde entfernt`,
+			code ? t`${member.username} wurde entfernt, der alte Einladungslink gilt nicht mehr` : t`${member.username} wurde entfernt`,
 			t`Fehler beim Entfernen`
 		);
 

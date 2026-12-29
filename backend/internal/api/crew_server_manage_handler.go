@@ -3,7 +3,6 @@ package api
 import (
 	"errors"
 	"net/http"
-	"strconv"
 
 	"github.com/gin-gonic/gin"
 
@@ -58,7 +57,7 @@ func (h *CrewHandler) ServerSetup(c *gin.Context) {
 		crewFail(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"agents": agents, "models": list, "skills": skills, "voices": models.CrewVoices})
+	c.JSON(http.StatusOK, gin.H{"agents": agents, "models": list, "skills": skills, "voices": crewVoicesIn(sayTo(c))})
 }
 
 // SaveServerAgent: POST /api/crew/servers/:id/ai/agents and PUT /api/crew/servers/:id/ai/agents/:agent
@@ -79,7 +78,7 @@ func (h *CrewHandler) SaveServerAgent(c *gin.Context) {
 	}
 	saved, err := h.repo.SaveServerAgent(id, user.ID, input)
 	if errors.Is(err, repository.ErrCrewTooManyAgents) {
-		c.JSON(http.StatusConflict, gin.H{"error": "Mehr als " + strconv.Itoa(models.CrewMaxServerAgent) + " Agenten gehen auf einem Server nicht"})
+		fail(c, http.StatusConflict, "Mehr als %d Agenten gehen auf einem Server nicht", models.CrewMaxServerAgent)
 		return
 	}
 	if err != nil {
@@ -157,7 +156,7 @@ func (h *CrewHandler) SaveServerModels(c *gin.Context) {
 		return
 	}
 	if len(list) == 0 {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Ein Modell muss bleiben, sonst antwortet hier kein Agent"})
+		fail(c, http.StatusBadRequest, "Ein Modell muss bleiben, sonst antwortet hier kein Agent")
 		return
 	}
 	h.serverDone(c, h.repo.SaveServerModels(id, user.ID, list))

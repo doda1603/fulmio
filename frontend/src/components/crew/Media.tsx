@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useActionState, useId, useState } from 'react';
 import { BEST, isAbove, limitsIn, PARTS, stepLabel, STEPS, tighter, type Media, type MediaPart } from '$lib/crew/media';
 import { CAMERA_TOTAL, canShare, SCREEN_TOTAL } from '$lib/crew/pictures';
@@ -10,7 +11,7 @@ import { SheetBody, SheetFooter, SheetHeader } from '../ui/BottomSheet';
 import { useCall, useCrew } from './context';
 import { attempt, Problem } from './parts';
 
-const TITLES: Record<MediaPart, string> = { voice: 'Stimme', camera: 'Kamera', screen: 'Bildschirm', frames: 'Bilder je Sekunde beim Teilen' };
+const TITLES: Record<MediaPart, string> = { voice: t`Stimme`, camera: t`Kamera`, screen: t`Bildschirm`, frames: t`Bilder je Sekunde beim Teilen` };
 
 interface StepsProps {
 	title: string;
@@ -40,7 +41,7 @@ function Steps({ title, options, value, note, onChange }: StepsProps) {
 
 const stepsOf = (part: MediaPart, limit = 0) => STEPS[part].map((step) => ({ value: step, label: stepLabel(part, step), disabled: isAbove(step, limit) }));
 
-const sentText = ({ width, height, frames }: Sent) => `Geht gerade mit ${width} × ${height} und ${frames} Bildern hinaus.`;
+const sentText = ({ width, height, frames }: Sent) => t`Geht gerade mit ${width} × ${height} und ${frames} Bildern hinaus.`;
 const inMbit = (bits: number) => Math.round(bits / 1_000_000);
 
 /** What this device sends. Counts at once, also while a conversation is going on. */
@@ -54,14 +55,14 @@ export function MediaSheet({ view }: { view: CrewView }) {
 	const shares = canShare();
 
 	function note(part: MediaPart): string | undefined {
-		const held = isAbove(wish[part], limits[part]) && `In ${here!.name} gehen höchstens ${stepLabel(part, limits[part])}.`;
+		const held = isAbove(wish[part], limits[part]) && t`In ${here!.name} gehen höchstens ${stepLabel(part, limits[part])}.`;
 		const sent = (part === 'camera' || part === 'screen') && sending[part];
 		return [held, sent && sentText(sent)].filter(Boolean).join(' ') || undefined;
 	}
 
 	return (
 		<>
-			<SheetHeader title="Ton und Bild" description="Was von diesem Gerät hinausgeht, in allen Gesprächen" />
+			<SheetHeader title={t`Ton und Bild`} description={t`Was von diesem Gerät hinausgeht, in allen Gesprächen`} />
 			<SheetBody>
 				<div className="space-y-6 pt-2">
 					{PARTS.filter((part) => shares || part === 'voice' || part === 'camera').map((part) => (
@@ -69,18 +70,20 @@ export function MediaSheet({ view }: { view: CrewView }) {
 					))}
 					{shares && (
 						<Steps
-							title="Was ist beim Teilen wichtiger?"
+							title={t`Was ist beim Teilen wichtiger?`}
 							options={[
-								{ value: 0, label: 'Scharfe Schrift' },
-								{ value: 1, label: 'Flüssige Bewegung' }
+								{ value: 0, label: t`Scharfe Schrift` },
+								{ value: 1, label: t`Flüssige Bewegung` }
 							]}
 							value={wish.smooth ? 1 : 0}
-							note={wish.smooth ? 'Für Spiele und Filme. Reicht die Leitung nicht, wird das Bild kleiner.' : 'Für Texte und Programme. Reicht die Leitung nicht, kommen weniger Bilder.'}
+							note={wish.smooth ? t`Für Spiele und Filme. Reicht die Leitung nicht, wird das Bild kleiner.` : t`Für Texte und Programme. Reicht die Leitung nicht, kommen weniger Bilder.`}
 							onChange={(smooth) => store.change({ smooth: smooth === 1 })}
 						/>
 					)}
 					<p className="cw-note">
-						{`Dein Gerät schickt sein Bild an jeden einzeln. Je mehr Leute zusehen, desto kleiner wird es deshalb: Zusammen gehen höchstens ${inMbit(CAMERA_TOTAL)} Mbit/s für die Kamera hinaus${shares ? ` und ${inMbit(SCREEN_TOTAL)} für den Bildschirm` : ''}. Ist dein Netz schwächer, passt es sich von selbst an.`}
+						{shares
+							? t`Dein Gerät schickt sein Bild an jeden einzeln. Je mehr Leute zusehen, desto kleiner wird es deshalb: Zusammen gehen höchstens ${inMbit(CAMERA_TOTAL)} Mbit/s für die Kamera hinaus und ${inMbit(SCREEN_TOTAL)} für den Bildschirm. Ist dein Netz schwächer, passt es sich von selbst an.`
+							: t`Dein Gerät schickt sein Bild an jeden einzeln. Je mehr Leute zusehen, desto kleiner wird es deshalb: Zusammen gehen höchstens ${inMbit(CAMERA_TOTAL)} Mbit/s für die Kamera hinaus. Ist dein Netz schwächer, passt es sich von selbst an.`}
 					</p>
 				</div>
 			</SheetBody>
@@ -126,7 +129,7 @@ function Limits({ outer = BEST, media = BEST, onSave, onClose }: LimitsProps) {
 			</SheetBody>
 			<SheetFooter>
 				<button type="submit" className="cw-btn" data-kind="main" disabled={busy}>
-					Speichern
+					{t`Speichern`}
 				</button>
 			</SheetFooter>
 		</form>
@@ -137,7 +140,7 @@ export function ServerMedia({ server, onClose }: { server: CrewServer; onClose: 
 	const { session } = useCrew();
 	return (
 		<>
-			<SheetHeader title="Ton und Bild" description={`Obergrenzen für alle Sprachkanäle auf ${server.name}. Niedriger stellt es jeder für sich ein, höher geht es nicht.`} />
+			<SheetHeader title={t`Ton und Bild`} description={t`Obergrenzen für alle Sprachkanäle auf ${server.name}. Niedriger stellt es jeder für sich ein, höher geht es nicht.`} />
 			<Limits media={server.media} onSave={(media) => session.run((api) => api.setServerMedia(server.id, media))} onClose={onClose} />
 		</>
 	);
@@ -147,7 +150,7 @@ export function ChannelMedia({ channel, server, onClose }: { channel: CrewChanne
 	const { session } = useCrew();
 	return (
 		<>
-			<SheetHeader title="Ton und Bild" description={`Obergrenzen für ${channel.name}. Mehr, als der Server erlaubt, geht hier nicht.`} />
+			<SheetHeader title={t`Ton und Bild`} description={t`Obergrenzen für ${channel.name}. Mehr, als der Server erlaubt, geht hier nicht.`} />
 			<Limits outer={server?.media} media={channel.media} onSave={(media) => session.run((api) => api.setChannelMedia(channel.id, media))} onClose={onClose} />
 		</>
 	);

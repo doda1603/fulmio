@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { Readable } from '../store';
 import { writable } from '../store';
 import type { CrewChannel, CrewServer } from './types';
@@ -61,19 +62,21 @@ export function limitsIn(servers: readonly CrewServer[], channel: Pick<CrewChann
 
 export function stepLabel(part: MediaPart, step: number): string {
 	if (part === 'voice') return `${valueOf(part, step)} kbit/s`;
-	if (part === 'frames') return `${valueOf(part, step)} Bilder`;
-	return part === 'screen' && step === 0 ? 'Original' : `${valueOf(part, step)}p`;
+	if (part === 'frames') return t`${valueOf(part, step)} Bilder`;
+	return part === 'screen' && step === 0 ? t`Original` : `${valueOf(part, step)}p`;
 }
 
 /** What a server or a channel allows, in a line below the button that leads there */
 export function limitsText(media: Media | undefined): string {
-	if (!media || PARTS.every((part) => !media[part])) return 'Keine Obergrenze';
+	if (!media || PARTS.every((part) => !media[part])) return t`Keine Obergrenze`;
 	const parts = [
-		media.voice > 0 && `Stimme ${stepLabel('voice', media.voice)}`,
-		media.camera > 0 && `Kamera ${stepLabel('camera', media.camera)}`,
-		(media.screen > 0 || media.frames > 0) && `Bildschirm${media.screen ? ` ${stepLabel('screen', media.screen)}` : ''}${media.frames ? ` mit ${stepLabel('frames', media.frames)}n` : ''}`
+		media.voice > 0 && t`Stimme ${stepLabel('voice', media.voice)}`,
+		media.camera > 0 && t`Kamera ${stepLabel('camera', media.camera)}`,
+		media.screen > 0 && media.frames > 0 && t`Bildschirm ${stepLabel('screen', media.screen)} mit ${valueOf('frames', media.frames)} Bildern`,
+		media.screen > 0 && !media.frames && t`Bildschirm ${stepLabel('screen', media.screen)}`,
+		media.frames > 0 && !media.screen && t`Bildschirm mit ${valueOf('frames', media.frames)} Bildern`
 	];
-	return `Höchstens ${parts.filter(Boolean).join(', ')}`;
+	return t`Höchstens ${parts.filter(Boolean).join(', ')}`;
 }
 
 // ---- What somebody has chosen, on this device: a phone on the road has another line than the computer at home

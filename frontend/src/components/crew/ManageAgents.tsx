@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useActionState, useState } from 'react';
 import { readNumber, type AdminAgent, type AdminModel, type ManageApi, type ManageSetup } from '$lib/crew/adminApi';
 import { submitTo } from '$lib/react/submitTo';
@@ -38,6 +39,15 @@ export function Agents({ setup, api, usual, substitute, others: people, owners =
 	const names = new Map(setup.models.map((m) => [m.id, m.name]));
 	const own = setup.agents.filter((a) => !a.owner_id);
 	const others = setup.agents.filter((a) => a.owner_id);
+	const factsOf = (agent: AdminAgent) =>
+		[
+			agent.owner_id && (owners[agent.owner_id] ? t`von ${owners[agent.owner_id]}` : t`von gelöschtem Konto`),
+			names.get(agent.model_id) ?? (agent.owner_id ? t`übliches Modell` : usual ? t`folgt der Schnellwahl` : t`ohne Modell`),
+			agent.internet && t`Internet`,
+			(agent.persona_text || agent.persona_name) && t`Persona`
+		]
+			.filter(Boolean)
+			.join(' · ');
 	const list = (agents: readonly AdminAgent[]) => (
 		<ul>
 			{agents.map((agent) => (
@@ -45,9 +55,9 @@ export function Agents({ setup, api, usual, substitute, others: people, owners =
 					<button type="button" className="flex min-w-0 flex-1 items-center gap-3 text-left" onClick={() => setEditing(agent)}>
 						<AgentFace avatar={agent.persona_avatar} />
 						<span className="min-w-0 flex-1">
-							<span className="block font-semibold">{agent.active ? agent.name : `${agent.name} (ausgeschaltet)`}</span>
+							<span className="block font-semibold">{agent.active ? agent.name : t`${agent.name} (ausgeschaltet)`}</span>
 							<span className="cw-note block truncate">{agent.description}</span>
-							<span className="cw-label block truncate">{`${agent.owner_id ? `von ${owners[agent.owner_id] || 'gelöschtem Konto'} · ` : ''}${names.get(agent.model_id) ?? (agent.owner_id ? 'übliches Modell' : usual ? 'folgt der Schnellwahl' : 'ohne Modell')}${agent.internet ? ' · Internet' : ''}${agent.persona_text || agent.persona_name ? ' · Persona' : ''}`}</span>
+							<span className="cw-label block truncate">{factsOf(agent)}</span>
 						</span>
 						<Icon name="caret-right" className="h-4 w-4" />
 					</button>
@@ -60,12 +70,12 @@ export function Agents({ setup, api, usual, substitute, others: people, owners =
 			{list(own)}
 			<button type="button" className="cw-btn w-full" data-kind="main" onClick={() => setEditing(newAgent(setup.models, !!usual))}>
 				<Icon name="plus" className="h-4 w-4" />
-				Agent anlegen
+				{t`Agent anlegen`}
 			</button>
 			{others.length > 0 && (
 				<section>
-					<h3 className="cw-label pb-1">Von Nutzern angelegt</h3>
-					<p className="cw-note">Du kannst sie ändern, ausschalten und löschen. Wie viele jeder haben darf, steht unter Limits.</p>
+					<h3 className="cw-label pb-1">{t`Von Nutzern angelegt`}</h3>
+					<p className="cw-note">{t`Du kannst sie ändern, ausschalten und löschen. Wie viele jeder haben darf, steht unter Limits.`}</p>
 					{list(others)}
 				</section>
 			)}
@@ -90,17 +100,17 @@ export function Agents({ setup, api, usual, substitute, others: people, owners =
 }
 
 const LENGTHS = [
-	{ value: 500, label: 'Kurz (rund 350 Wörter)' },
-	{ value: 1200, label: 'Mittel (rund 850 Wörter)' },
-	{ value: 3000, label: 'Lang (rund 2.100 Wörter)' },
-	{ value: 6000, label: 'Sehr lang (rund 4.200 Wörter)' }
+	{ value: 500, label: t`Kurz (rund 350 Wörter)` },
+	{ value: 1200, label: t`Mittel (rund 850 Wörter)` },
+	{ value: 3000, label: t`Lang (rund 2.100 Wörter)` },
+	{ value: 6000, label: t`Sehr lang (rund 4.200 Wörter)` }
 ];
 
 type ModelPick = 'model_id' | 'fallback_id' | 'voice_model_id';
 
-const LABELS: Record<ModelPick, string> = { model_id: 'Modell', fallback_id: 'Ersatz, wenn es ausfällt', voice_model_id: 'Zum Reden im Sprachkanal' };
-const OF_USERS: ModelDefault = { title: 'Das übliche für eigene Agenten', note: 'Steht unter Limits.' };
-const SAME: ModelDefault = { title: 'Dasselbe', note: 'Er redet mit dem Modell, mit dem er auch schreibt.' };
+const LABELS: Record<ModelPick, string> = { model_id: t`Modell`, fallback_id: t`Ersatz, wenn es ausfällt`, voice_model_id: t`Zum Reden im Sprachkanal` };
+const OF_USERS: ModelDefault = { title: t`Das übliche für eigene Agenten`, note: t`Steht unter Limits.` };
+const SAME: ModelDefault = { title: t`Dasselbe`, note: t`Er redet mit dem Modell, mit dem er auch schreibt.` };
 
 interface EditorProps {
 	start: AdminAgent;
@@ -135,7 +145,7 @@ function AgentEditor({ start, setup: { models, voices }, api, standards, people,
 			}),
 		null
 	);
-	const lengths = LENGTHS.some((l) => l.value === agent.max_tokens) ? LENGTHS : [...LENGTHS, { value: agent.max_tokens, label: `${agent.max_tokens} Token` }];
+	const lengths = LENGTHS.some((l) => l.value === agent.max_tokens) ? LENGTHS : [...LENGTHS, { value: agent.max_tokens, label: t`${agent.max_tokens} Token` }];
 	if (picking) {
 		return (
 			<ModelList
@@ -154,7 +164,7 @@ function AgentEditor({ start, setup: { models, voices }, api, standards, people,
 	);
 	return (
 		<form className="flex min-h-0 flex-col" onSubmit={submitTo(save)}>
-			<SheetHeader title={start.id ? start.name : 'Agent anlegen'} />
+			<SheetHeader title={start.id ? start.name : t`Agent anlegen`} />
 			<SheetBody>
 				<div className="space-y-5">
 					<AgentTexts agent={agent} onChange={change} />
@@ -163,7 +173,7 @@ function AgentEditor({ start, setup: { models, voices }, api, standards, people,
 						{field('fallback_id')}
 						{agent.voice && field('voice_model_id')}
 						<label className="block">
-							<span className="cw-label mb-1.5 block">Längste Antwort</span>
+							<span className="cw-label mb-1.5 block">{t`Längste Antwort`}</span>
 							<select className="cw-input" value={agent.max_tokens} onChange={(event) => change({ max_tokens: Number(event.target.value) })}>
 								{lengths.map((l) => (
 									<option key={l.value} value={l.value}>
@@ -173,22 +183,22 @@ function AgentEditor({ start, setup: { models, voices }, api, standards, people,
 							</select>
 						</label>
 						<label className="block">
-							<span className="cw-label mb-1.5 block">Selbstständige Nachrichten je Kanal und Tag</span>
+							<span className="cw-label mb-1.5 block">{t`Selbstständige Nachrichten je Kanal und Tag`}</span>
 							<input className="cw-input" inputMode="numeric" value={auto} onChange={(event) => setAuto(event.target.value)} />
 						</label>
 					</div>
 					<VoiceField voice={agent.voice} voices={voices} hear={api.hearVoice} onChange={(voice) => change({ voice })} />
-					<Toggle title="Internet" note="Er darf suchen. Eine Suche kostet rund 0,5 Cent, die Suchbegriffe gehen an einen Suchdienst." on={agent.internet} onChange={(internet) => change({ internet })} />
-					<Toggle title="Eingeschaltet" note="Ausgeschaltet antwortet er nirgends, bleibt aber in seinen Kanälen." on={agent.active} onChange={(active) => change({ active })} />
+					<Toggle title={t`Internet`} note={t`Er darf suchen. Eine Suche kostet rund 0,5 Cent, die Suchbegriffe gehen an einen Suchdienst.`} on={agent.internet} onChange={(internet) => change({ internet })} />
+					<Toggle title={t`Eingeschaltet`} note={t`Ausgeschaltet antwortet er nirgends, bleibt aber in seinen Kanälen.`} on={agent.active} onChange={(active) => change({ active })} />
 					<section>
-						<h3 className="cw-label mb-2">Persona (freiwillig)</h3>
+						<h3 className="cw-label mb-2">{t`Persona (freiwillig)`}</h3>
 						<PersonaFields
 							persona={personaOf(agent)}
 							onChange={(part) => change(personaPart(part))}
 							onTry={start.id ? (persona) => api.tryPersona(start.id, persona) : null}
 						/>
 					</section>
-					<Toggle title="Persona sperren" note={`Sonst dürfen ${people} ihm in ihren Kanälen eine andere geben.`} on={agent.persona_locked} onChange={(persona_locked) => change({ persona_locked })} />
+					<Toggle title={t`Persona sperren`} note={t`Sonst dürfen ${people} ihm in ihren Kanälen eine andere geben.`} on={agent.persona_locked} onChange={(persona_locked) => change({ persona_locked })} />
 					<Problem text={problem ?? removeProblem} />
 				</div>
 			</SheetBody>
@@ -196,15 +206,15 @@ function AgentEditor({ start, setup: { models, voices }, api, standards, people,
 				{start.id &&
 					(asking ? (
 						<button type="button" className="cw-btn" data-kind="danger" disabled={removing} onClick={() => press(remove)}>
-							Wirklich löschen, mit seinen Aufträgen
+							{t`Wirklich löschen, mit seinen Aufträgen`}
 						</button>
 					) : (
 						<button type="button" className="cw-btn" data-kind="danger" onClick={() => setAsking(true)}>
-							Löschen
+							{t`Löschen`}
 						</button>
 					))}
 				<button type="submit" className="cw-btn" data-kind="main" disabled={busy || autoDaily === null}>
-					Speichern
+					{t`Speichern`}
 				</button>
 			</SheetFooter>
 		</form>

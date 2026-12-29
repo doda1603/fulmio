@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useActionState, type ReactNode } from 'react';
 import { crewApi } from '$lib/crew/api';
 import type { AgentText, Persona, VoiceChoice } from '$lib/crew/types';
@@ -8,25 +9,25 @@ export function AgentTexts({ agent, onChange }: { agent: AgentText; onChange: (p
 	return (
 		<>
 			<label className="block">
-				<span className="cw-label mb-1.5 block">Name, ein Wort: so ruft man ihn mit @</span>
+				<span className="cw-label mb-1.5 block">{t`Name, ein Wort: so ruft man ihn mit @`}</span>
 				<input className="cw-input" value={agent.name} maxLength={24} required autoComplete="off" onChange={(event) => onChange({ name: event.target.value })} />
 			</label>
 			<label className="block">
-				<span className="cw-label mb-1.5 block">Kurz: Was kann er?</span>
+				<span className="cw-label mb-1.5 block">{t`Kurz: Was kann er?`}</span>
 				<input className="cw-input" value={agent.description} maxLength={140} autoComplete="off" onChange={(event) => onChange({ description: event.target.value })} />
 			</label>
 			<label className="block">
-				<span className="cw-label mb-1.5 block">Aufgabe</span>
+				<span className="cw-label mb-1.5 block">{t`Aufgabe`}</span>
 				<textarea
 					className="cw-input"
 					rows={6}
 					maxLength={6000}
 					required
 					value={agent.role}
-					placeholder="Du … (Was soll er tun, worauf achten, was lassen?)"
+					placeholder={t`Du … (Was soll er tun, worauf achten, was lassen?)`}
 					onChange={(event) => onChange({ role: event.target.value })}
 				/>
-				<span className="cw-note mt-1 block">Andere sehen den Text nicht, im Gespräch kann ein Agent ihn aber verraten. Schreib nichts Geheimes hinein.</span>
+				<span className="cw-note mt-1 block">{t`Andere sehen den Text nicht, im Gespräch kann ein Agent ihn aber verraten. Schreib nichts Geheimes hinein.`}</span>
 			</label>
 		</>
 	);
@@ -59,18 +60,18 @@ export function VoiceField({ voice, voices, hear: sample = crewApi.hearVoice, on
 		<div>
 			<div className="flex items-end gap-2">
 				<label className="block min-w-0 flex-1">
-					<span className="cw-label mb-1.5 block">Stimme in Sprachkanälen</span>
+					<span className="cw-label mb-1.5 block">{t`Stimme in Sprachkanälen`}</span>
 					<select className="cw-input" value={voice} onChange={(event) => onChange(event.target.value)}>
 						{voices.map((v) => (
 							<option key={v.id} value={v.id}>
 								{v.name}
 							</option>
 						))}
-						<option value="">Keine, antwortet nur schriftlich</option>
+						<option value="">{t`Keine, antwortet nur schriftlich`}</option>
 					</select>
 				</label>
 				<button type="button" className="cw-btn" data-kind="plain" disabled={!voice || busy} onClick={() => press(hear)}>
-					Anhören
+					{t`Anhören`}
 				</button>
 			</div>
 			<Problem text={problem} />

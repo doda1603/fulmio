@@ -7,6 +7,8 @@ import (
 	"strings"
 	"time"
 	"unicode/utf8"
+
+	"fulmio/backend/internal/i18n"
 )
 
 // Agents of Crew. What an agent may do is decided here and in the engine, never
@@ -123,10 +125,10 @@ type CrewVoice struct {
 }
 
 var CrewVoices = []CrewVoice{
-	{ID: "mia", Name: "Mia, hell", Provider: "de-DE-Mia:MAI-Voice-2.1-Flash"},
-	{ID: "harper", Name: "Harper, mittel", Provider: "de-DE-Harper:MAI-Voice-2.1-Flash"},
-	{ID: "klaus", Name: "Klaus, tief", Provider: "de-DE-Klaus:MAI-Voice-2.1-Flash"},
-	{ID: "grant", Name: "Grant, sehr tief", Provider: "de-DE-Grant:MAI-Voice-2.1-Flash"},
+	{ID: "mia", Name: i18n.Mark("Mia, hell"), Provider: "de-DE-Mia:MAI-Voice-2.1-Flash"},
+	{ID: "harper", Name: i18n.Mark("Harper, mittel"), Provider: "de-DE-Harper:MAI-Voice-2.1-Flash"},
+	{ID: "klaus", Name: i18n.Mark("Klaus, tief"), Provider: "de-DE-Klaus:MAI-Voice-2.1-Flash"},
+	{ID: "grant", Name: i18n.Mark("Grant, sehr tief"), Provider: "de-DE-Grant:MAI-Voice-2.1-Flash"},
 }
 
 func CrewVoiceNamed(id string) (CrewVoice, bool) {

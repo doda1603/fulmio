@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useActionState, useState } from 'react';
 import { adminApi, type WordLists } from '$lib/crew/adminApi';
 import { linesOf } from '$lib/crew/filter';
@@ -10,10 +11,9 @@ export function AdminWords() {
 	const { data, error } = useLoaded('words', () => adminApi.words());
 	return (
 		<section>
-			<h3 className="font-semibold">Eigene Wörter für den Filter</h3>
+			<h3 className="font-semibold">{t`Eigene Wörter für den Filter`}</h3>
 			<p className="cw-note mb-3 mt-1">
-				Sie gelten zusätzlich zur festen Liste, für alle. Ein Eintrag je Zeile. „wort“ meint genau dieses Wort, „wort*“ alles, was so beginnt, „*wort*“ auch mitten im Wort. Schreibweisen wie w0rt oder
-				w o r t erkennt der Filter selbst. Schon geladene Nachrichten ändern sich erst beim nächsten Öffnen.
+				{t`Sie gelten zusätzlich zur festen Liste, für alle. Ein Eintrag je Zeile. „wort“ meint genau dieses Wort, „wort*“ alles, was so beginnt, „*wort*“ auch mitten im Wort. Schreibweisen wie w0rt oder w o r t erkennt der Filter selbst. Schon geladene Nachrichten ändern sich erst beim nächsten Öffnen.`}
 			</p>
 			<Problem text={error} />
 			{data && <Lists start={data} />}
@@ -32,17 +32,17 @@ function Lists({ start }: { start: WordLists }) {
 		<form className="space-y-3" onSubmit={submitTo(save)}>
 			<div className="grid gap-3 sm:grid-cols-2">
 				<label className="block">
-					<span className="cw-label block pb-1.5">Auch verdecken</span>
+					<span className="cw-label block pb-1.5">{t`Auch verdecken`}</span>
 					<textarea className="cw-input" rows={5} spellCheck={false} autoCapitalize="none" value={add} onChange={(event) => setAdd(event.target.value)} />
 				</label>
 				<label className="block">
-					<span className="cw-label block pb-1.5">Nie verdecken</span>
+					<span className="cw-label block pb-1.5">{t`Nie verdecken`}</span>
 					<textarea className="cw-input" rows={5} spellCheck={false} autoCapitalize="none" value={allow} onChange={(event) => setAllow(event.target.value)} />
 				</label>
 			</div>
 			<Problem text={problem} />
 			<button type="submit" className="cw-btn" data-kind="plain" disabled={busy || same}>
-				{same && saved !== start ? 'Gespeichert' : 'Speichern'}
+				{same && saved !== start ? t`Gespeichert` : t`Speichern`}
 			</button>
 		</form>
 	);

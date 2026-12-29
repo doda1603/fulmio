@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useDeferredValue, useState, type ReactNode } from 'react';
 import { crewApi } from '$lib/crew/api';
 import { imageUrl } from '$lib/crew/images';
@@ -30,12 +31,12 @@ export function Search({ view }: { view: CrewView }) {
 
 	return (
 		<>
-			<SheetHeader title="Suchen" description="Nachrichten und Dateinamen in allen Kanälen, in denen du dabei bist" />
+			<SheetHeader title={t`Suchen`} description={t`Nachrichten und Dateinamen in allen Kanälen, in denen du dabei bist`} />
 			<SheetBody>
-				<input ref={focusWithMouse} className="cw-input" type="search" aria-label="Suchbegriff" placeholder="Wort oder Satzteil" value={text} onChange={(event) => setText(event.target.value)} />
+				<input ref={focusWithMouse} className="cw-input" type="search" aria-label={t`Suchbegriff`} placeholder={t`Wort oder Satzteil`} value={text} onChange={(event) => setText(event.target.value)} />
 				<div className="min-h-[40vh] pt-3" role="status">
 					<Problem text={enough ? error : null} />
-					{enough && !pending && data?.length === 0 && <p className="cw-note">{`Nichts gefunden zu „${wanted}“.`}</p>}
+					{enough && !pending && data?.length === 0 && <p className="cw-note">{t`Nichts gefunden zu „${wanted}“.`}</p>}
 					{enough &&
 						data?.map((hit) => (
 							<button key={hit.id} type="button" className="cw-act !block !py-2 text-left" onClick={() => void goTo(hit.channel_id, hit.id)}>
@@ -47,7 +48,7 @@ export function Search({ view }: { view: CrewView }) {
 										<FileName name={hit.file} />
 									</span>
 								)}
-								{!veil(hit) && (hit.body || !hit.file) && <span className="line-clamp-2 text-[0.9375rem] font-normal">{hit.body || 'Bild'}</span>}
+								{!veil(hit) && (hit.body || !hit.file) && <span className="line-clamp-2 text-[0.9375rem] font-normal">{hit.body || t`Bild`}</span>}
 							</button>
 						))}
 				</div>
@@ -60,7 +61,7 @@ export function LargeImage({ channelId, image, reported, children }: { channelId
 	const { data, error } = useLoaded(image.id, () => imageUrl(channelId, image.id, reported));
 	return (
 		<>
-			<SheetHeader title="Bild" />
+			<SheetHeader title={t`Bild`} />
 			<SheetBody>
 				<Problem text={error} />
 				{data && <img src={data} alt="" className="mx-auto max-h-[min(70vh,calc(100dvh-9rem))] w-auto max-w-full rounded-xl" style={{ touchAction: 'pinch-zoom' }} />}

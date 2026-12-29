@@ -3,6 +3,7 @@ package services
 import (
 	"log"
 
+	"fulmio/backend/internal/i18n"
 	"fulmio/backend/internal/models"
 )
 
@@ -20,10 +21,10 @@ func (n *PushNotifier) SetFinanceReminders(store financeReminderStore) {
 
 // financeReminderPayload names no month and no number: the plan is encrypted,
 // the server knows nothing of it. The page opens the Monatsabschluss itself.
-func financeReminderPayload() NotificationPayload {
+func financeReminderPayload(say i18n.Say) NotificationPayload {
 	return NotificationPayload{
-		Title: "Monatsabschluss im Finanzplan",
-		Body:  "Kontostände eintragen, Ausgaben aus den Töpfen buchen und sehen, wie der Monat gegenüber dem Plan lief.",
+		Title: say("Monatsabschluss im Finanzplan"),
+		Body:  say("Kontostände eintragen, Ausgaben aus den Töpfen buchen und sehen, wie der Monat gegenüber dem Plan lief."),
 		Icon:  "/icon-192.png",
 		Url:   "/finanzplan#monatsabschluss",
 		TTL:   pushKeepReminder,
@@ -59,7 +60,7 @@ func (n *PushNotifier) checkFinanceReminders(subs []models.PushSubscription, use
 		if !n.userHasFinancePlan(userID) {
 			continue
 		}
-		n.sendToDevices(devices, financeReminderPayload(), "finance reminder")
+		n.sendToDevices(devices, financeReminderPayload(sayFor(devices)), "finance reminder")
 	}
 }
 

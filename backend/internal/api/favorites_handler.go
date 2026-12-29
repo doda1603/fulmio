@@ -160,7 +160,7 @@ func (h *FavoritesHandler) CreateFavorite(c *gin.Context) {
 		internalError(c, err, "")
 		return
 	} else if known >= models.MaxFavorites {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Mehr als " + strconv.Itoa(models.MaxFavorites) + " Orte lassen sich nicht merken"})
+		fail(c, http.StatusBadRequest, "Mehr als %d Orte lassen sich nicht merken", models.MaxFavorites)
 		return
 	}
 

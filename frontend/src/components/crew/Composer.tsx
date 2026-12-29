@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro';
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { MAX_FILE_BYTES, MAX_FILES, sizeLabel } from '$lib/crew/files';
 import { mentionAt, mentionsName } from '$lib/crew/format';
@@ -95,10 +96,11 @@ export function Composer({ channelId, channelName, members, agents, channelAgent
 				...agentsInReach(agents, here, me.id)
 					.filter((a) => fits(a.name))
 					.sort((a, b) => Number(here.has(b.id)) - Number(here.has(a.id)))
-					.map((a) => ({ id: a.id, name: a.name, agent: a, note: here.has(a.id) ? a.description : 'kommt kurz dazu, liest die letzten 12 Nachrichten' }))
+					.map((a) => ({ id: a.id, name: a.name, agent: a, note: here.has(a.id) ? a.description : t`kommt kurz dazu, liest die letzten 12 Nachrichten` }))
 			].slice(0, 7)
 		: [];
 	const working = runs.filter((run) => run.state !== 'failed');
+	const busy = working.map((run) => run.label || t`Agent`).join(', ');
 	const ready = !saving && preparing === 0 && text.length <= MAX_LENGTH && (text.trim() !== '' || images.length + others.length > 0);
 
 	useLayoutEffect(() => {
@@ -156,14 +158,14 @@ export function Composer({ channelId, channelName, members, agents, channelAgent
 
 	function attachFiles(list: readonly File[]) {
 		const fitting = list.filter((file) => {
-			if (file.size > MAX_FILE_BYTES) refuse(`„${file.name}“ ist zu groß, höchstens ${sizeLabel(MAX_FILE_BYTES)} gehen.`);
+			if (file.size > MAX_FILE_BYTES) refuse(t`„${file.name}“ ist zu groß, höchstens ${sizeLabel(MAX_FILE_BYTES)} gehen.`);
 			// Also what a folder looks like that somebody drops here
-			else if (file.size === 0) refuse(`„${file.name}“ ist leer.`);
+			else if (file.size === 0) refuse(t`„${file.name}“ ist leer.`);
 			else return true;
 			return false;
 		});
 		const free = MAX_FILES - others.length;
-		if (fitting.length > free) refuse(`Mehr als ${MAX_FILES} Dateien je Nachricht gehen nicht.`);
+		if (fitting.length > free) refuse(t`Mehr als ${MAX_FILES} Dateien je Nachricht gehen nicht.`);
 		setOthers((now) => [...now, ...fitting.slice(0, MAX_FILES - now.length).map((file) => ({ name: file.name, size: file.size, blob: file }))]);
 	}
 
@@ -173,7 +175,7 @@ export function Composer({ channelId, channelName, members, agents, channelAgent
 		const pictures = list.filter((file) => file.type.startsWith('image/'));
 		if (list.length > pictures.length) attachFiles(list.filter((file) => !pictures.includes(file)));
 		const chosen = pictures.slice(0, MAX_IMAGES - images.length - preparing);
-		if (pictures.length > chosen.length) refuse(`Mehr als ${MAX_IMAGES} Bilder je Nachricht gehen nicht.`);
+		if (pictures.length > chosen.length) refuse(t`Mehr als ${MAX_IMAGES} Bilder je Nachricht gehen nicht.`);
 		setPreparing((n) => n + chosen.length);
 		// One after the other, large photos all at once are too much for a phone
 		for (const file of chosen) {
@@ -237,7 +239,7 @@ export function Composer({ channelId, channelName, members, agents, channelAgent
 		}
 		if (text.trim() === editing.body) return onDone();
 		setSaving(true);
-		await session.edit(editing.id, text).then(onDone, (error) => complain(errorText(error, 'Das ließ sich nicht speichern.')));
+		await session.edit(editing.id, text).then(onDone, (error) => complain(errorText(error, t`Das ließ sich nicht speichern.`)));
 		setSaving(false);
 	}
 
@@ -278,7 +280,7 @@ export function Composer({ channelId, channelName, members, agents, channelAgent
 	return (
 		<div className="cw-composer">
 			{found.length > 0 && (
-				<ul ref={names} className="cw-suggest" aria-label="Personen">
+				<ul ref={names} className="cw-suggest" aria-label={t`Personen`}>
 					{found.map((hit, i) => (
 						<li key={hit.id}>
 							<button type="button" className="cw-item" aria-current={i === chosen || undefined} onMouseDown={(event) => event.preventDefault()} onClick={() => insert(hit.name)}>
@@ -295,17 +297,17 @@ export function Composer({ channelId, channelName, members, agents, channelAgent
 				{working.length > 0 && (
 					<div className="cw-above">
 						<Icon name="robot" className="h-4 w-4" />
-						<span className="min-w-0 flex-1 truncate">{`${working.map((run) => run.label || 'Agent').join(', ')} ${working.length === 1 ? 'arbeitet' : 'arbeiten'}…`}</span>
-						<button type="button" className="cw-chip" onClick={() => session.stopAgents().catch(() => complain('Das Anhalten hat nicht geklappt.'))}>
-							Stopp
+						<span className="min-w-0 flex-1 truncate">{plural(working.length, { one: `${busy} arbeitet…`, other: `${busy} arbeiten…` })}</span>
+						<button type="button" className="cw-chip" onClick={() => session.stopAgents().catch(() => complain(t`Das Anhalten hat nicht geklappt.`))}>
+							{t`Stopp`}
 						</button>
 					</div>
 				)}
 				{(reply || editing) && (
 					<div className="cw-above">
 						<Icon name={editing ? 'pencil-simple' : 'arrow-bend-up-left'} className="h-4 w-4" />
-						<span className="min-w-0 flex-1 truncate">{editing ? 'Nachricht bearbeiten' : `Antwort an ${nameOf(reply!.author_name)}: ${veil(reply!) ?? (reply!.body || (reply!.has_files && !reply!.has_images ? 'Datei' : 'Bild'))}`}</span>
-						<button type="button" className="cw-icon" aria-label={editing ? 'Bearbeiten abbrechen' : 'Antwort abbrechen'} onClick={onDone}>
+						<span className="min-w-0 flex-1 truncate">{editing ? t`Nachricht bearbeiten` : t`Antwort an ${nameOf(reply!.author_name)}: ${veil(reply!) ?? (reply!.body || (reply!.has_files && !reply!.has_images ? t`Datei` : t`Bild`))}`}</span>
+						<button type="button" className="cw-icon" aria-label={editing ? t`Bearbeiten abbrechen` : t`Antwort abbrechen`} onClick={onDone}>
 							<Icon name="x" className="h-4 w-4" />
 						</button>
 					</div>
@@ -314,11 +316,11 @@ export function Composer({ channelId, channelName, members, agents, channelAgent
 					<ul className="flex gap-2 overflow-x-auto p-2 pb-0">
 						{images.map((image) => (
 							<li key={image.url} className="relative shrink-0">
-								<img src={image.url} alt="Angehängtes Bild" className="h-20 w-20 rounded-xl object-cover" />
+								<img src={image.url} alt={t`Angehängtes Bild`} className="h-20 w-20 rounded-xl object-cover" />
 								<button
 									type="button"
 									className="absolute right-1 top-1 grid h-7 w-7 place-items-center rounded-full bg-black/65 text-white"
-									aria-label="Bild entfernen"
+									aria-label={t`Bild entfernen`}
 									onClick={() => {
 										URL.revokeObjectURL(image.url);
 										setImages((now) => now.filter((other) => other !== image));
@@ -329,7 +331,7 @@ export function Composer({ channelId, channelName, members, agents, channelAgent
 							</li>
 						))}
 						{Array.from({ length: preparing }, (_, i) => (
-							<li key={`wait-${i}`} className="cw-picture h-20 w-20 shrink-0 animate-pulse" aria-label="Bild wird vorbereitet" />
+							<li key={`wait-${i}`} className="cw-picture h-20 w-20 shrink-0 animate-pulse" aria-label={t`Bild wird vorbereitet`} />
 						))}
 					</ul>
 				)}
@@ -338,7 +340,7 @@ export function Composer({ channelId, channelName, members, agents, channelAgent
 						{others.map((file, i) => (
 							<li key={`${file.name}-${i}`} className="cw-file">
 								<FileLook name={file.name} note={sizeLabel(file.size)}>
-									<button type="button" className="cw-icon -mr-1" aria-label={`${file.name} entfernen`} onClick={() => setOthers((now) => now.filter((other) => other !== file))}>
+									<button type="button" className="cw-icon -mr-1" aria-label={t`${file.name} entfernen`} onClick={() => setOthers((now) => now.filter((other) => other !== file))}>
 										<Icon name="x" className="h-4 w-4" />
 									</button>
 								</FileLook>
@@ -350,7 +352,7 @@ export function Composer({ channelId, channelName, members, agents, channelAgent
 					<div className="cw-above !items-start" role="alert">
 						<Icon name="warning" className="mt-0.5 h-4 w-4 shrink-0" />
 						<span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{refused.join(' ')}</span>
-						<button type="button" className="cw-icon -my-1.5" aria-label="Hinweis schließen" onClick={() => setRefused([])}>
+						<button type="button" className="cw-icon -my-1.5" aria-label={t`Hinweis schließen`} onClick={() => setRefused([])}>
 							<Icon name="x" className="h-4 w-4" />
 						</button>
 					</div>
@@ -368,7 +370,7 @@ export function Composer({ channelId, channelName, members, agents, channelAgent
 									event.target.value = '';
 								}}
 							/>
-							<button type="button" className="cw-icon cw-attach" aria-label="Bilder und Dateien anhängen" data-tip="Bilder und Dateien anhängen" onClick={() => files.current?.click()}>
+							<button type="button" className="cw-icon cw-attach" aria-label={t`Bilder und Dateien anhängen`} data-tip={t`Bilder und Dateien anhängen`} onClick={() => files.current?.click()}>
 								<Icon name="paperclip" className="h-5 w-5" />
 							</button>
 						</>
@@ -377,8 +379,8 @@ export function Composer({ channelId, channelName, members, agents, channelAgent
 						ref={field}
 						rows={1}
 						value={text}
-						aria-label={editing ? 'Nachricht bearbeiten' : `Nachricht an ${channelName}`}
-						placeholder={`Nachricht an ${channelName}`}
+						aria-label={editing ? t`Nachricht bearbeiten` : t`Nachricht an ${channelName}`}
+						placeholder={t`Nachricht an ${channelName}`}
 						enterKeyHint={editing ? 'done' : 'enter'}
 						onChange={(event) => write(event.target.value, event.target.selectionStart)}
 						onSelect={(event) => setMention(mentionAt(text, event.currentTarget.selectionStart))}
@@ -406,14 +408,14 @@ export function Composer({ channelId, channelName, members, agents, channelAgent
 						}}
 					/>
 					{/* Keeps the focus in the field, on a phone the keyboard would close with every message */}
-					<button type="button" className="cw-send" aria-label={editing ? 'Änderung speichern' : 'Senden'} disabled={!ready} onMouseDown={(event) => event.preventDefault()} onClick={() => void submit()}>
+					<button type="button" className="cw-send" aria-label={editing ? t`Änderung speichern` : t`Senden`} disabled={!ready} onMouseDown={(event) => event.preventDefault()} onClick={() => void submit()}>
 						<Icon name={editing ? 'check' : 'paper-plane-tilt'} className="h-5 w-5" />
 					</button>
 				</div>
 			</div>
 			{text.length > MAX_LENGTH - 200 && (
 				<p className="cw-note px-3 pt-1" role="status">
-					{text.length > MAX_LENGTH ? `${text.length - MAX_LENGTH} Zeichen zu viel` : `Noch ${MAX_LENGTH - text.length} Zeichen`}
+					{text.length > MAX_LENGTH ? t`${text.length - MAX_LENGTH} Zeichen zu viel` : t`Noch ${MAX_LENGTH - text.length} Zeichen`}
 				</p>
 			)}
 		</div>

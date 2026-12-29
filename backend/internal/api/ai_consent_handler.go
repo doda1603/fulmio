@@ -22,7 +22,7 @@ func consentUser(c *gin.Context) (*models.User, bool) {
 	value, _ := c.Get("user")
 	user, ok := value.(*models.User)
 	if !ok || user == nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Nicht angemeldet"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return nil, false
 	}
 	return user, true
@@ -56,7 +56,7 @@ func (h *AIConsentHandler) Give(c *gin.Context) {
 	service := c.Param("service")
 	wanted := models.AIConsentVersion(service)
 	if err := c.ShouldBindJSON(&input); err != nil || wanted == 0 {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Die Anfrage ist unvollständig"})
+		fail(c, http.StatusBadRequest, "Die Anfrage ist unvollständig")
 		return
 	}
 	if input.Version != wanted {

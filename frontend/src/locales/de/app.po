@@ -54,6 +54,11 @@ msgstr "{0, plural, one {{told} weiß Bescheid} other {{told} wissen Bescheid}},
 msgid "{0, plural, one {{untold} sieht es nur in der Liste} other {{untold} sehen es nur in der Liste}}"
 msgstr "{0, plural, one {{untold} sieht es nur in der Liste} other {{untold} sehen es nur in der Liste}}"
 
+#. placeholder {0}: others.length + (inside ? 1 : 0)
+#: src/lib/crew/digest.ts
+msgid "{0, plural, one {{who} ist in „{name}“} other {{who} reden in „{name}“}}"
+msgstr "{0, plural, one {{who} ist in „{name}“} other {{who} reden in „{name}“}}"
+
 #. placeholder {0}: Math.floor(d / 365)
 #: src/lib/consumptionFormat.ts
 msgid "{0, plural, one {vor über # Jahr} other {vor über # Jahren}}"
@@ -100,6 +105,22 @@ msgstr "{0} kaufen gerade ein"
 #: src/lib/shoppingTrip.ts
 msgid "{0} kauft gerade ein, seit {1}"
 msgstr "{0} kauft gerade ein, seit {1}"
+
+#. placeholder {0}: nameOf(invitations[0].by_name)
+#. placeholder {1}: invitations[0].name
+#: src/lib/crew/digest.ts
+msgid "{0} lädt dich auf „{1}“ ein"
+msgstr "{0} lädt dich auf „{1}“ ein"
+
+#. placeholder {0}: nameOf(requests[0].from_name)
+#: src/lib/crew/digest.ts
+msgid "{0} möchte dir schreiben"
+msgstr "{0} möchte dir schreiben"
+
+#. placeholder {0}: nameOf(name)
+#: src/lib/crew/digest.ts
+msgid "{0} ruft an"
+msgstr "{0} ruft an"
 
 #. placeholder {0}: names.join(', ')
 #: src/lib/crew/away.ts
@@ -149,6 +170,10 @@ msgstr "{0}: Position {1} von {2}"
 msgid "{active} von {allowed} Modulen aktiv"
 msgstr "{active} von {allowed} Modulen aktiv"
 
+#: src/lib/crew/digest.ts
+msgid "{count, plural, one {# Anfrage wartet auf dich} other {# Anfragen warten auf dich}}"
+msgstr "{count, plural, one {# Anfrage wartet auf dich} other {# Anfragen warten auf dich}}"
+
 #: src/components/dashboard/CrewPreview.tsx
 msgid "{count, plural, one {# Erwähnung} other {# Erwähnungen}}"
 msgstr "{count, plural, one {# Erwähnung} other {# Erwähnungen}}"
@@ -173,6 +198,10 @@ msgstr "{meter_count, plural, one {# Zähler} other {# Zähler}}"
 #: src/components/dashboard/ConsumptionPreview.tsx
 msgid "{meter_count, plural, one {Zähler} other {Zähler}}"
 msgstr "{meter_count, plural, one {Zähler} other {Zähler}}"
+
+#: src/lib/crew/digest.ts
+msgid "{more, plural, one {# weitere} other {# weitere}}"
+msgstr "{more, plural, one {# weitere} other {# weitere}}"
 
 #: src/components/dashboard/ShoppingPreview.tsx
 msgid "{more, plural, one {und eine weitere Liste} other {und # weitere Listen}}"
@@ -464,6 +493,10 @@ msgstr "Auf keiner deiner Listen steht etwas"
 msgid "auf Kurs"
 msgstr "auf Kurs"
 
+#: src/lib/crew/filter.ts
+msgid "Aus"
+msgstr "Aus"
+
 #: src/components/push/NotificationsPage.tsx
 msgid "Ausschalten"
 msgstr "Ausschalten"
@@ -541,6 +574,10 @@ msgstr "Beträge umrechnen"
 #: src/lib/moduleCatalog.ts
 msgid "Beträge zwischen Währungen umrechnen"
 msgstr "Beträge zwischen Währungen umrechnen"
+
+#: src/lib/crew/digest.ts
+msgid "Bild"
+msgstr "Bild"
 
 #: src/lib/aiConsent.ts
 msgid "Bilder, zu denen jemand einen Agenten fragt"
@@ -682,6 +719,10 @@ msgstr "Das bleibt"
 msgid "Das geht hinaus"
 msgstr "Das geht hinaus"
 
+#: src/lib/crew/api.ts
+msgid "Das hat gerade nicht geklappt. Bitte noch einmal."
+msgstr "Das hat gerade nicht geklappt. Bitte noch einmal."
+
 #: src/components/push/NotificationsPage.tsx
 #: src/components/push/PushHere.tsx
 msgid "Das hat nicht geklappt."
@@ -733,6 +774,10 @@ msgstr "Das wird gelöscht"
 msgid "Dashboard-Reihenfolge konnte nicht gespeichert werden"
 msgstr "Dashboard-Reihenfolge konnte nicht gespeichert werden"
 
+#: src/lib/crew/digest.ts
+msgid "Datei"
+msgstr "Datei"
+
 #: src/components/dashboard/DashboardPage.tsx
 msgid "Daten konnten nicht geladen werden"
 msgstr "Daten konnten nicht geladen werden"
@@ -744,10 +789,6 @@ msgstr "Datenschutz"
 #: src/routes/privacy.tsx
 msgid "Datenschutzerklärung | Fulmio"
 msgstr "Datenschutzerklärung | Fulmio"
-
-#: src/routes/crew.tsx
-msgid "Dein Konto hat Crew noch nicht"
-msgstr "Dein Konto hat Crew noch nicht"
 
 #: src/components/account/DeleteAccountPage.tsx
 msgid "Dein Konto ist gelöscht"
@@ -824,10 +865,6 @@ msgstr "Der Artikel steht schon auf der Liste."
 #: src/lib/i18n/serverText.ts
 msgid "Der Benutzername braucht 3 bis 20 Zeichen: Buchstaben, Ziffern, Unterstrich."
 msgstr "Der Benutzername braucht 3 bis 20 Zeichen: Buchstaben, Ziffern, Unterstrich."
-
-#: src/routes/crew.tsx
-msgid "Der Betreiber der App muss es für dich freischalten. Öffne den Einladungslink danach noch einmal."
-msgstr "Der Betreiber der App muss es für dich freischalten. Öffne den Einladungslink danach noch einmal."
 
 #: src/components/push/PushHere.tsx
 msgid "Der Browser blockiert Meldungen"
@@ -1031,6 +1068,10 @@ msgstr "Doch behalten"
 msgid "Dort auf Teilen tippen"
 msgstr "Dort auf Teilen tippen"
 
+#: src/lib/crew/digest.ts
+msgid "du"
+msgstr "du"
+
 #: src/lib/crew/away.ts
 msgid "Du"
 msgstr "Du"
@@ -1051,10 +1092,6 @@ msgstr "Du bist noch auf keinem Server. Leg einen für deine Leute an oder lass 
 msgid "Du bist schon Mitglied dieser Liste."
 msgstr "Du bist schon Mitglied dieser Liste."
 
-#: src/routes/crew.tsx
-msgid "Du hast das Modul ausgeschaltet. Schalte es ein und öffne den Einladungslink danach noch einmal."
-msgstr "Du hast das Modul ausgeschaltet. Schalte es ein und öffne den Einladungslink danach noch einmal."
-
 #: src/components/ModuleGuard.tsx
 msgid "Du hast keine Berechtigung für dieses Modul."
 msgstr "Du hast keine Berechtigung für dieses Modul."
@@ -1067,6 +1104,11 @@ msgstr "Du kannst dich jetzt mit dem neuen Passwort anmelden. Ein Wetter-Widget 
 msgid "Du nutzt Crew gerade nicht. Von dir geht nichts an eine KI."
 msgstr "Du nutzt Crew gerade nicht. Von dir geht nichts an eine KI."
 
+#. placeholder {0}: nameOf(name)
+#: src/lib/crew/digest.ts
+msgid "Du rufst {0} an"
+msgstr "Du rufst {0} an"
+
 #: src/lib/crew/away.ts
 msgid "Du sprichst"
 msgstr "Du sprichst"
@@ -1078,6 +1120,10 @@ msgstr "Du teilst deinen Bildschirm"
 #: src/components/auth/AuthPage.tsx
 msgid "Du wurdest eingeladen. Freigeschaltet: {invitedNames}."
 msgstr "Du wurdest eingeladen. Freigeschaltet: {invitedNames}."
+
+#: src/lib/crew/digest.ts
+msgid "Du: {text}"
+msgstr "Du: {text}"
 
 #: src/components/navbar/themes.ts
 msgid "Dunkel"
@@ -1373,6 +1419,10 @@ msgstr "Gefühlt <0>{felt}°</0>"
 msgid "Geld & Märkte"
 msgstr "Geld & Märkte"
 
+#: src/lib/crew/hue.ts
+msgid "Gelöschtes Konto"
+msgstr "Gelöschtes Konto"
+
 #: src/components/dashboard/ShoppingPreview.tsx
 msgid "Gemeinsame Liste"
 msgstr "Gemeinsame Liste"
@@ -1414,6 +1464,10 @@ msgstr "Gespräch verlassen"
 #: src/lib/consumptionFormat.ts
 msgid "gestern"
 msgstr "gestern"
+
+#: src/lib/crew/time.ts
+msgid "Gestern"
+msgstr "Gestern"
 
 #: src/components/dashboard/ConsumptionPreview.tsx
 msgid "Gestern abgelesen"
@@ -1475,6 +1529,10 @@ msgstr "Hell"
 msgid "heute"
 msgstr "heute"
 
+#: src/lib/crew/time.ts
+msgid "Heute"
+msgstr "Heute"
+
 #: src/components/dashboard/ConsumptionPreview.tsx
 msgid "Heute abgelesen"
 msgstr "Heute abgelesen"
@@ -1518,6 +1576,11 @@ msgstr "Im Browser auf Teilen tippen"
 #: src/components/auth/InstallGuide.tsx
 msgid "Im Dialog bestätigen. Die App öffnet sich dann im eigenen Fenster."
 msgstr "Im Dialog bestätigen. Die App öffnet sich dann im eigenen Fenster."
+
+#. placeholder {0}: nameOf(name)
+#: src/lib/crew/digest.ts
+msgid "Im Gespräch mit {0}"
+msgstr "Im Gespräch mit {0}"
 
 #. placeholder {0}: monthLong(minusAb)
 #: src/components/dashboard/FinancePlanPreview.tsx
@@ -1669,6 +1732,10 @@ msgstr "Keine Verbindung zum Server. Bitte noch einmal."
 #: src/lib/authForm.ts
 msgid "Keine Verbindung zum Server. Prüfe dein Netz und versuch es gleich noch einmal."
 msgstr "Keine Verbindung zum Server. Prüfe dein Netz und versuch es gleich noch einmal."
+
+#: src/lib/crew/api.ts
+msgid "Keine Verbindung. Bitte später noch einmal."
+msgstr "Keine Verbindung. Bitte später noch einmal."
 
 #: src/components/auth/AuthAbout.tsx
 msgid "Keine Werbung"
@@ -1948,6 +2015,10 @@ msgstr "Nach oben"
 msgid "Nach oben scrollen"
 msgstr "Nach oben scrollen"
 
+#: src/lib/crew/digest.ts
+msgid "Nachricht"
+msgstr "Nachricht"
+
 #. placeholder {0}: listOf(names)
 #: src/lib/shoppingTrip.ts
 msgid "Neu auf der Liste: {0}"
@@ -2019,6 +2090,10 @@ msgstr "Nichts gesehen?"
 msgid "Nichts gewählt: Die App zeigt alle Pflanzen."
 msgstr "Nichts gewählt: Die App zeigt alle Pflanzen."
 
+#: src/lib/crew/digest.ts
+msgid "Noch keine Nachricht für dich"
+msgstr "Noch keine Nachricht für dich"
+
 #: src/components/dashboard/ConsumptionPreview.tsx
 msgid "Noch keine Zähler"
 msgstr "Noch keine Zähler"
@@ -2050,6 +2125,10 @@ msgstr "Nur die Agenten in Crew sind Sprachmodelle anderer Firmen. Dorthin geht 
 #: src/lib/crew/away.ts
 msgid "Nur du bist hier"
 msgstr "Nur du bist hier"
+
+#: src/lib/crew/digest.ts
+msgid "Nur du bist in „{name}“"
+msgstr "Nur du bist in „{name}“"
 
 #: src/lib/weather/pushPreferences.ts
 msgid "Nur Stufe 4: extremes Unwetter"
@@ -2493,6 +2572,26 @@ msgstr "Verbrauch"
 msgid "Verbrauchstracker"
 msgstr "Verbrauchstracker"
 
+#: src/lib/crew/filter.ts
+msgid "Verdeckt alle Bilder"
+msgstr "Verdeckt alle Bilder"
+
+#: src/lib/crew/filter.ts
+msgid "Verdeckt anstößige Texte"
+msgstr "Verdeckt anstößige Texte"
+
+#: src/lib/crew/filter.ts
+msgid "Verdeckt anstößige Texte und alle Bilder"
+msgstr "Verdeckt anstößige Texte und alle Bilder"
+
+#: src/lib/crew/filter.ts
+msgid "Verdeckt anstößige Texte und Bilder von Fremden"
+msgstr "Verdeckt anstößige Texte und Bilder von Fremden"
+
+#: src/lib/crew/filter.ts
+msgid "Verdeckt Bilder von Fremden"
+msgstr "Verdeckt Bilder von Fremden"
+
 #: src/components/auth/LoginView.tsx
 msgid "Vergessen?"
 msgstr "Vergessen?"
@@ -2508,6 +2607,10 @@ msgstr "Viel Spaß beim Einkaufen"
 #: src/components/auth/DoneView.tsx
 msgid "Viel Spaß mit Fulmio."
 msgstr "Viel Spaß mit Fulmio."
+
+#: src/lib/crew/filter.ts
+msgid "Vom Filter verdeckt"
+msgstr "Vom Filter verdeckt"
 
 #: src/components/push/NotificationsPage.tsx
 msgid "Von"
@@ -2743,10 +2846,6 @@ msgstr "Zuletzt geändert {geaendert}"
 msgid "Zuletzt geändert {geaendert} von {0}"
 msgstr "Zuletzt geändert {geaendert} von {0}"
 
-#: src/routes/crew.tsx
-msgid "Zum Dashboard"
-msgstr "Zum Dashboard"
-
 #: src/lib/push/way.ts
 msgid "Zum Home-Bildschirm"
 msgstr "Zum Home-Bildschirm"
@@ -2755,10 +2854,6 @@ msgstr "Zum Home-Bildschirm"
 #: src/components/auth/RecoveredView.tsx
 msgid "Zur Anmeldung"
 msgstr "Zur Anmeldung"
-
-#: src/routes/crew.tsx
-msgid "Zur Modulauswahl"
-msgstr "Zur Modulauswahl"
 
 #: src/components/ui/PageCrash.tsx
 #: src/routes/FullPageMessage.tsx

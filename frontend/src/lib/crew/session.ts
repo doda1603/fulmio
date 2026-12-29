@@ -491,7 +491,7 @@ export function createCrewSession(deps: CrewDeps) {
 	}
 
 	/** Messages with files wait in a row of their own: what is written meanwhile must not wait for 25 MB. */
-	const laneOf = (o: Outgoing) => (o.files.length > 0 ? `${o.channel_id} files` : o.channel_id);
+	const laneOf = (o: Outgoing) => (o.files.length > 0 ? `${o.channel_id}:files` : o.channel_id);
 
 	/** Sends the files of a message, those that are up already do not go again. */
 	async function sendFiles(item: Outgoing): Promise<string[]> {

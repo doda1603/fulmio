@@ -63,7 +63,7 @@ func TestPushTopicIsOnePerTag(t *testing.T) {
 }
 
 func TestCrewMessagesWaitForAPhoneThatIsOff(t *testing.T) {
-	payload := crewPushPayload(repository.CrewSent{Channel: models.CrewChannel{ID: "c1", Name: "haus"}, Message: models.CrewMessage{AuthorName: "Anna", Body: "Hallo"}}, "Familie")
+	payload := crewPushPayload(german, repository.CrewSent{Channel: models.CrewChannel{ID: "c1", Name: "haus"}, Message: models.CrewMessage{AuthorName: "Anna", Body: "Hallo"}}, "Familie", false)
 	if time.Duration(payload.keepSeconds())*time.Second < 24*time.Hour {
 		t.Errorf("kept for %d seconds", payload.keepSeconds())
 	}

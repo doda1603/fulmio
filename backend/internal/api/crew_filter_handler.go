@@ -3,19 +3,19 @@ package api
 import (
 	"net/http"
 	"slices"
-	"strconv"
 
 	"github.com/gin-gonic/gin"
 
+	"fulmio/backend/internal/i18n"
 	"fulmio/backend/internal/models"
 )
 
-const crewBadName = "Dieser Name geht nicht, bitte wähle einen anderen"
+var crewBadName = i18n.Mark("Dieser Name geht nicht, bitte wähle einen anderen")
 
 // crewNameFits answers itself if the filter finds something in a name.
 func crewNameFits(c *gin.Context, names ...string) bool {
 	if slices.ContainsFunc(names, models.CrewNameOffends) {
-		c.JSON(http.StatusBadRequest, gin.H{"error": crewBadName})
+		fail(c, http.StatusBadRequest, crewBadName)
 		return false
 	}
 	return true
@@ -32,7 +32,7 @@ func (h *CrewHandler) SetFilter(c *gin.Context) {
 		return
 	}
 	if !input.Valid() {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Die Anfrage ist unvollständig"})
+		fail(c, http.StatusBadRequest, "Die Anfrage ist unvollständig")
 		return
 	}
 	h.safetyDone(c, user, h.repo.SetFilter(user.ID, input))
@@ -95,13 +95,13 @@ func (h *CrewHandler) AdminSetWords(c *gin.Context) {
 	}
 	for _, list := range []*[]string{&input.Add, &input.Allow} {
 		if len(*list) > models.CrewMaxWords {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "Höchstens " + strconv.Itoa(models.CrewMaxWords) + " Einträge je Liste"})
+			fail(c, http.StatusBadRequest, "Höchstens %d Einträge je Liste", models.CrewMaxWords)
 			return
 		}
 		for i, entry := range *list {
 			word, ok := models.CleanCrewWord(entry)
 			if !ok {
-				c.JSON(http.StatusBadRequest, gin.H{"error": "„" + models.CrewPreview(entry, 40) + "“ geht nicht: 3 bis " + strconv.Itoa(models.CrewMaxWord) + " Zeichen, Sterne nur am Anfang und Ende"})
+				fail(c, http.StatusBadRequest, "„%s“ geht nicht: 3 bis %d Zeichen, Sterne nur am Anfang und Ende", models.CrewPreview(entry, 40), models.CrewMaxWord)
 				return
 			}
 			(*list)[i] = word

@@ -1,3 +1,4 @@
+import { locale } from '../i18n/language';
 import type { IconName } from '../icons/glyphs';
 
 /** Attachments that are not shown as pictures. The same limits as on the server (models/crew.go). */
@@ -14,8 +15,8 @@ const endingOf = (name: string) => splitName(name).ending.slice(1).toLowerCase()
 
 export function sizeLabel(bytes: number): string {
 	if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-	if (bytes >= 1024 ** 3) return `${(bytes / 1024 ** 3).toLocaleString('de-DE', { maximumFractionDigits: 2 })} GB`;
-	return `${(bytes / 1024 / 1024).toLocaleString('de-DE', { maximumFractionDigits: 1 })} MB`;
+	if (bytes >= 1024 ** 3) return `${(bytes / 1024 ** 3).toLocaleString(locale, { maximumFractionDigits: 2 })} GB`;
+	return `${(bytes / 1024 / 1024).toLocaleString(locale, { maximumFractionDigits: 1 })} MB`;
 }
 
 /** What the browser can play by itself. The type is needed for the player, it never decides about more than that. */

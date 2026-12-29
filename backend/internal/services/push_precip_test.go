@@ -37,10 +37,10 @@ func TestPrecipKindOfHour(t *testing.T) {
 }
 
 func TestFormatNowcastBody(t *testing.T) {
-	if got := formatNowcastBody(precipRain, 18, "München"); got != "Regen in 18 Minuten an München." {
+	if got := formatNowcastBody(german, precipRain, 18, "München"); got != "Regen in 18 Minuten an München." {
 		t.Fatalf("got %q", got)
 	}
-	if got := formatNowcastBody(precipFreezing, 12, ""); got != "Gefrierender Regen in 12 Minuten an deinem Ort. Vorsicht, es kann glatt werden." {
+	if got := formatNowcastBody(german, precipFreezing, 12, ""); got != "Gefrierender Regen in 12 Minuten an deinem Ort. Vorsicht, es kann glatt werden." {
 		t.Fatalf("got %q", got)
 	}
 }

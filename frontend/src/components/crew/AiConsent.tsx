@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useActionState, useState } from 'react';
 import { AI_NOTICES, giveConsent, withdrawConsent } from '$lib/aiConsent';
 import { submitTo } from '$lib/react/submitTo';
@@ -23,10 +24,10 @@ export function AiConsent({ sheet: { then, anyway }, onClose }: { sheet: Consent
 	);
 	return (
 		<form className="flex min-h-0 flex-col" onSubmit={submitTo(decide)}>
-			<SheetHeader title={had ? 'Agenten lesen deine Nachrichten' : AI_NOTICES.crew.question} description={had ? 'Du hast zugestimmt. Das kannst du jederzeit zurücknehmen.' : undefined} />
+			<SheetHeader title={had ? t`Agenten lesen deine Nachrichten` : AI_NOTICES.crew.question} description={had ? t`Du hast zugestimmt. Das kannst du jederzeit zurücknehmen.` : undefined} />
 			<SheetBody>
 				<AiNotice service="crew" intro={!had} />
-				{had && <p className="cw-note mt-4">Nimmst du es zurück, lassen Agenten ab der nächsten Antwort alles von dir aus. Was schon hinausgegangen ist, lässt sich nicht zurückholen.</p>}
+				{had && <p className="cw-note mt-4">{t`Nimmst du es zurück, lassen Agenten ab der nächsten Antwort alles von dir aus. Was schon hinausgegangen ist, lässt sich nicht zurückholen.`}</p>}
 				<div className="mt-3">
 					<Problem text={problem} />
 				</div>
@@ -41,10 +42,10 @@ export function AiConsent({ sheet: { then, anyway }, onClose }: { sheet: Consent
 						if (!had) anyway?.();
 					}}
 				>
-					{had ? 'Schließen' : anyway ? 'Ohne Agenten' : 'Nicht zustimmen'}
+					{had ? t`Schließen` : anyway ? t`Ohne Agenten` : t`Nicht zustimmen`}
 				</button>
 				<button type="submit" className="cw-btn !flex-auto !px-2.5" data-kind={had ? 'danger' : 'main'} disabled={busy}>
-					{had ? 'Zurücknehmen' : anyway ? 'Zustimmen und senden' : 'Zustimmen'}
+					{had ? t`Zurücknehmen` : anyway ? t`Zustimmen und senden` : t`Zustimmen`}
 				</button>
 			</SheetFooter>
 		</form>
@@ -88,16 +89,16 @@ export function useAiOffer(agents: number): (() => void) | null {
 export function AiOffer({ onGone }: { onGone: () => void }) {
 	const { open } = useCrew();
 	return (
-		<div className="cw-offer" role="region" aria-label="Agenten">
+		<div className="cw-offer" role="region" aria-label={t`Agenten`}>
 			<Icon name="robot" className="h-5 w-5 shrink-0" />
 			<p>
-				<strong>Agenten lesen dich hier nicht mit</strong>
-				<span>Erst, wenn du zustimmst.</span>
+				<strong>{t`Agenten lesen dich hier nicht mit`}</strong>
+				<span>{t`Erst, wenn du zustimmst.`}</span>
 			</p>
 			<button type="button" className="cw-btn" data-kind="plain" onClick={() => open({ kind: 'ai-consent' })}>
-				Ansehen
+				{t`Ansehen`}
 			</button>
-			<button type="button" className="cw-icon" aria-label="Nicht zustimmen" data-tip="Nicht zustimmen" onClick={() => press(onGone)}>
+			<button type="button" className="cw-icon" aria-label={t`Nicht zustimmen`} data-tip={t`Nicht zustimmen`} onClick={() => press(onGone)}>
 				<Icon name="x" />
 			</button>
 		</div>
@@ -110,7 +111,7 @@ export function AiState() {
 	return (
 		<button type="button" className="cw-item !h-auto !px-2 !py-1.5" onClick={() => open({ kind: 'ai-consent' })}>
 			<Icon name={agreed ? 'eye' : 'eye-slash'} className="h-4 w-4" />
-			<span className="min-w-0 flex-1 text-sm">{agreed ? 'Agenten lesen deine Nachrichten' : 'Agenten lesen deine Nachrichten nicht'}</span>
+			<span className="min-w-0 flex-1 text-sm">{agreed ? t`Agenten lesen deine Nachrichten` : t`Agenten lesen deine Nachrichten nicht`}</span>
 		</button>
 	);
 }

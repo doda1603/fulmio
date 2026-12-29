@@ -4,7 +4,6 @@ import (
 	"errors"
 	"log"
 	"net/http"
-	"strconv"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -65,11 +64,11 @@ type crewServerInput struct {
 func (input *crewServerInput) clean(c *gin.Context) bool {
 	var ok bool
 	if input.Name, ok = models.CleanCrewLine(input.Name, models.CrewMaxName); input.Name == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Der Server braucht einen Namen"})
+		fail(c, http.StatusBadRequest, "Der Server braucht einen Namen")
 		return false
 	}
 	if !ok {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Der Name ist zu lang (höchstens " + strconv.Itoa(models.CrewMaxName) + " Zeichen)"})
+		fail(c, http.StatusBadRequest, "Der Name ist zu lang (höchstens %d Zeichen)", models.CrewMaxName)
 		return false
 	}
 	return crewNameFits(c, input.Name)
@@ -207,7 +206,7 @@ func (h *CrewHandler) SetServerRole(c *gin.Context) {
 		return
 	}
 	if input.Role != models.CrewRoleOwner && input.Role != models.CrewRoleMod && input.Role != models.CrewRoleMember {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Unbekannte Rolle"})
+		fail(c, http.StatusBadRequest, "Unbekannte Rolle")
 		return
 	}
 	err := h.repo.SetRole(c.Param("id"), user.ID, c.Param("user"), input.Role)
@@ -298,7 +297,7 @@ func (h *CrewHandler) RevokeInvite(c *gin.Context) {
 
 func crewInviteFail(c *gin.Context, err error) {
 	if errors.Is(err, repository.ErrCrewNotFound) {
-		c.JSON(http.StatusNotFound, gin.H{"error": "Der Einladungslink ist abgelaufen oder wurde ersetzt"})
+		fail(c, http.StatusNotFound, "Der Einladungslink ist abgelaufen oder wurde ersetzt")
 		return
 	}
 	crewFail(c, err)
@@ -412,7 +411,7 @@ func (h *CrewHandler) AnswerInvitation(c *gin.Context) {
 	}
 	arrival, err := h.repo.AnswerInvitation(c.Param("id"), user.ID, input.Accept)
 	if errors.Is(err, repository.ErrCrewNotFound) {
-		c.JSON(http.StatusNotFound, gin.H{"error": "Die Einladung gibt es nicht mehr"})
+		fail(c, http.StatusNotFound, "Die Einladung gibt es nicht mehr")
 		return
 	}
 	if err != nil {

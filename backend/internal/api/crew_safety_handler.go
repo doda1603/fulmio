@@ -3,7 +3,6 @@ package api
 import (
 	"errors"
 	"net/http"
-	"strconv"
 	"strings"
 
 	"github.com/gin-gonic/gin"
@@ -34,7 +33,7 @@ func (h *CrewHandler) crewPeer(c *gin.Context, user *models.User) (crewPeer, boo
 	}
 	name, fits := models.CleanCrewLine(strings.TrimPrefix(strings.TrimSpace(input.Username), "@"), models.CrewMaxPeerName)
 	if name == "" || !fits {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Das ist kein Benutzername"})
+		fail(c, http.StatusBadRequest, "Das ist kein Benutzername")
 		return crewPeer{}, false
 	}
 	peer := crewPeer{name: name}
@@ -52,7 +51,7 @@ func (h *CrewHandler) crewPeer(c *gin.Context, user *models.User) (crewPeer, boo
 	}
 	mine, err := h.repo.HasBlocked(user.ID, account.ID)
 	if err == nil && mine {
-		c.JSON(http.StatusConflict, gin.H{"error": "Du hast " + account.Username + " blockiert. Heb das zuerst auf."})
+		fail(c, http.StatusConflict, "Du hast %s blockiert. Heb das zuerst auf.", account.Username)
 		return peer, false
 	}
 	if err == nil {
@@ -69,7 +68,7 @@ func (h *CrewHandler) crewPeer(c *gin.Context, user *models.User) (crewPeer, boo
 // crewBindAgain leaves the body for a second look.
 func crewBindAgain(c *gin.Context, into any) bool {
 	if err := c.ShouldBindBodyWithJSON(into); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Die Anfrage ist unvollständig"})
+		fail(c, http.StatusBadRequest, "Die Anfrage ist unvollständig")
 		return false
 	}
 	return true
@@ -103,12 +102,12 @@ func (h *CrewHandler) OpenDirect(c *gin.Context) {
 	}
 	body, fits := models.CleanCrewBody(input.Body)
 	if !fits || len([]rune(body)) > models.CrewMaxRequest {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Die Anfrage ist zu lang (höchstens " + strconv.Itoa(models.CrewMaxRequest) + " Zeichen)"})
+		fail(c, http.StatusBadRequest, "Die Anfrage ist zu lang (höchstens %d Zeichen)", models.CrewMaxRequest)
 		return
 	}
 	// Whoever writes to somebody for the first time does it properly. It is the same for every name.
 	if word := models.CrewOffence(body); word != "" {
-		c.JSON(http.StatusUnprocessableEntity, gin.H{"error": "Der Filter lässt „" + models.CrewPreview(word, 40) + "“ in einer Anfrage nicht zu"})
+		fail(c, http.StatusUnprocessableEntity, "Der Filter lässt „%s“ in einer Anfrage nicht zu", models.CrewPreview(word, 40))
 		return
 	}
 	if err := h.repo.Ask(user.ID, peer.id, peer.name, body, peer.quiet); err != nil {
@@ -168,7 +167,7 @@ func (h *CrewHandler) accept(c *gin.Context, user *models.User, requestID string
 
 func crewRequestFail(c *gin.Context, err error) {
 	if errors.Is(err, repository.ErrCrewNotFound) {
-		c.JSON(http.StatusNotFound, gin.H{"error": "Die Anfrage gibt es nicht mehr"})
+		fail(c, http.StatusNotFound, "Die Anfrage gibt es nicht mehr")
 		return
 	}
 	crewFail(c, err)

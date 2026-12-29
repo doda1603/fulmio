@@ -14,6 +14,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"fulmio/backend/internal/i18n"
 	"fulmio/backend/internal/models"
 	"fulmio/backend/internal/repository"
 	"fulmio/backend/internal/safe"
@@ -136,7 +137,8 @@ func (e *CrewEngine) Start(ctx context.Context) {
 	})
 }
 
-// CrewProblem says why an agent does not answer, for the people in the channel.
+// CrewProblem says why an agent does not answer, for the people in the channel. In German, it is
+// translated for whoever reads it (i18n.Say, i18n.All).
 func CrewProblem(err error) string {
 	var llm *LLMError
 	var own *crewOwnError
@@ -144,53 +146,53 @@ func CrewProblem(err error) string {
 		// The same reasons, but somebody else can do something about it
 		switch {
 		case errors.Is(err, repository.ErrCrewPaused):
-			return "Die Agenten auf diesem Server machen gerade Pause."
+			return i18n.Mark("Die Agenten auf diesem Server machen gerade Pause.")
 		case errors.Is(err, repository.ErrCrewBudget):
-			return "Das Tagesbudget dieses Servers für Agenten ist aufgebraucht. Morgen geht es weiter."
+			return i18n.Mark("Das Tagesbudget dieses Servers für Agenten ist aufgebraucht. Morgen geht es weiter.")
 		case errors.Is(err, repository.ErrCrewUserBudget):
-			return "Dein Tagesbudget für Agenten auf diesem Server ist aufgebraucht. Morgen geht es weiter."
+			return i18n.Mark("Dein Tagesbudget für Agenten auf diesem Server ist aufgebraucht. Morgen geht es weiter.")
 		case CrewRefused(err):
-			return "Das OpenRouter-Konto dieses Servers lehnt die Anfrage ab. Der Besitzer muss Guthaben, Limit und Schlüssel prüfen."
+			return i18n.Mark("Das OpenRouter-Konto dieses Servers lehnt die Anfrage ab. Der Besitzer muss Guthaben, Limit und Schlüssel prüfen.")
 		}
 	}
 	switch {
 	case errors.Is(err, ErrCrewOwnKeysOff):
-		return "Eigene OpenRouter-Konten von Servern sind gerade abgeschaltet. Der Besitzer kann die KI des Betreibers einstellen."
+		return i18n.Mark("Eigene OpenRouter-Konten von Servern sind gerade abgeschaltet. Der Besitzer kann die KI des Betreibers einstellen.")
 	case errors.Is(err, ErrCrewKeyBroken):
-		return "Der Schlüssel dieses Servers für OpenRouter lässt sich nicht mehr lesen. Der Besitzer muss ihn neu hinterlegen."
+		return i18n.Mark("Der Schlüssel dieses Servers für OpenRouter lässt sich nicht mehr lesen. Der Besitzer muss ihn neu hinterlegen.")
 	case errors.Is(err, ErrCrewAccountMoved), errors.Is(err, repository.ErrCrewNoAccount):
-		return "Die KI dieses Servers wurde gerade umgestellt. Bitte noch einmal fragen."
+		return i18n.Mark("Die KI dieses Servers wurde gerade umgestellt. Bitte noch einmal fragen.")
 	case errors.Is(err, repository.ErrCrewKeyUnread):
-		return "Agenten laufen hier über das OpenRouter-Konto des Serverbesitzers, der könnte dort mitlesen. Wer diesen Kanal verwaltet, muss dem erst zustimmen, das geht in den Kanaldetails."
+		return i18n.Mark("Agenten laufen hier über das OpenRouter-Konto des Serverbesitzers, der könnte dort mitlesen. Wer diesen Kanal verwaltet, muss dem erst zustimmen, das geht in den Kanaldetails.")
 	case errors.Is(err, repository.ErrCrewPaused):
-		return "Alle Agenten machen gerade Pause."
+		return i18n.Mark("Alle Agenten machen gerade Pause.")
 	case errors.Is(err, repository.ErrCrewBudget):
-		return "Das Tagesbudget für alle Agenten ist aufgebraucht. Morgen geht es weiter."
+		return i18n.Mark("Das Tagesbudget für alle Agenten ist aufgebraucht. Morgen geht es weiter.")
 	case errors.Is(err, repository.ErrCrewUserBudget):
-		return "Dein Tagesbudget für Agenten ist aufgebraucht. Morgen geht es weiter."
+		return i18n.Mark("Dein Tagesbudget für Agenten ist aufgebraucht. Morgen geht es weiter.")
 	case errors.Is(err, repository.ErrCrewAutoLimit):
-		return "Der Agent hat sein Limit für selbstständige Nachrichten heute erreicht."
+		return i18n.Mark("Der Agent hat sein Limit für selbstständige Nachrichten heute erreicht.")
 	case errors.Is(err, repository.ErrCrewChannelLimit):
-		return "Die Agenten haben das Tageslimit für selbstständige Nachrichten in diesem Kanal erreicht."
+		return i18n.Mark("Die Agenten haben das Tageslimit für selbstständige Nachrichten in diesem Kanal erreicht.")
 	case errors.Is(err, repository.ErrCrewBusy):
-		return "Hier sind gerade schon mehrere Agenten am Werk. Bitte kurz warten."
+		return i18n.Mark("Hier sind gerade schon mehrere Agenten am Werk. Bitte kurz warten.")
 	case errors.Is(err, ErrCrewNoConsent):
-		return "Agenten antworten dir erst, wenn du zustimmst, dass sie deine Nachrichten lesen. Das geht im Menü unter „KI und deine Daten“."
+		return i18n.Mark("Agenten antworten dir erst, wenn du zustimmst, dass sie deine Nachrichten lesen. Das geht im Menü unter „KI und deine Daten“.")
 	case errors.Is(err, ErrCrewNothingHeard):
-		return "Das war nicht zu verstehen. Bitte noch einmal."
+		return i18n.Mark("Das war nicht zu verstehen. Bitte noch einmal.")
 	case errors.Is(err, ErrLLMNoKey):
-		return "Auf dem Server fehlt der Schlüssel für OpenRouter."
+		return i18n.Mark("Auf dem Server fehlt der Schlüssel für OpenRouter.")
 	case errors.As(err, &llm):
 		switch {
 		case llm.Status == 401 || llm.Status == 402 || llm.Status == 403:
-			return "OpenRouter lehnt die Anfrage ab. Guthaben, Limit oder Schlüssel prüfen."
+			return i18n.Mark("OpenRouter lehnt die Anfrage ab. Guthaben, Limit oder Schlüssel prüfen.")
 		case llm.Status == 404:
-			return "Dieses Modell gibt es gerade bei keinem Anbieter, der nichts speichert."
+			return i18n.Mark("Dieses Modell gibt es gerade bei keinem Anbieter, der nichts speichert.")
 		case llm.Status == 429:
-			return "Das Modell ist gerade überlastet. Bitte gleich noch einmal."
+			return i18n.Mark("Das Modell ist gerade überlastet. Bitte gleich noch einmal.")
 		}
 	}
-	return "Das Modell hat nicht geantwortet. Bitte noch einmal versuchen."
+	return i18n.Mark("Das Modell hat nicht geantwortet. Bitte noch einmal versuchen.")
 }
 
 type crewAgentEvent struct {
@@ -203,12 +205,15 @@ type crewAgentEvent struct {
 	// waiting, writing, done, failed or stopped
 	State string `json:"state"`
 	// Text continues at this position (UTF-16 units, as the browser counts)
-	At      int    `json:"at,omitempty"`
-	Text    string `json:"text,omitempty"`
-	Problem string `json:"problem,omitempty"`
+	At   int    `json:"at,omitempty"`
+	Text string `json:"text,omitempty"`
+	// Problem in German, for apps from before there were other languages, and in all the others
+	Problem  string            `json:"problem,omitempty"`
+	Problems map[string]string `json:"problems,omitempty"`
 }
 
 func (e *CrewEngine) tell(w *crewWork, event crewAgentEvent) {
+	event.Problems = i18n.All(event.Problem)
 	event.Type, event.Channel, event.Run, event.Agent = "agent", w.run.ChannelID, w.run.ID, w.run.AgentID
 	event.Label, event.Avatar = w.label, w.avatar
 	e.mu.Lock()
@@ -489,7 +494,7 @@ func (e *CrewEngine) runDueJobs() {
 			continue
 		}
 		if now.Sub(job.NextRun.Time) > crewJobLate {
-			e.repo.JobFailed(job.ID, "Verpasst: Der Server war zu dieser Zeit nicht wach.")
+			e.repo.JobFailed(job.ID, i18n.Mark("Verpasst: Der Server war zu dieser Zeit nicht wach."))
 			continue
 		}
 		if err := e.startJob(job); err != nil {
@@ -585,8 +590,9 @@ func (e *CrewEngine) plan(run models.CrewRun) (crewPlan, error) {
 			scene.Others = append(scene.Others, other)
 		}
 	}
-	if run.AskedBy != "" {
-		if user, err := e.users.GetUserByID(run.AskedBy); err == nil && user != nil {
+	if user, err := e.users.GetUserByID(cmp.Or(run.AskedBy, run.Payer)); err == nil && user != nil {
+		scene.Language = user.Language
+		if run.AskedBy != "" {
 			scene.AskedBy = user.Username
 		}
 	}

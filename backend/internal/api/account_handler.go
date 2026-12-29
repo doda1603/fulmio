@@ -53,7 +53,7 @@ func PasswordCheckLimit() gin.HandlerFunc {
 func (h *AccountHandler) DeleteOwn(c *gin.Context) {
 	user, ok := c.MustGet("user").(*models.User)
 	if !ok || user == nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Bitte melde dich erneut an."})
+		fail(c, http.StatusUnauthorized, "Bitte melde dich erneut an.")
 		return
 	}
 	var body struct {

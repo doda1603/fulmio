@@ -28,10 +28,10 @@ const PAGES: Record<string, LoadPage> = {
 	'/courses': () => import('./routes/courses'),
 	'/forex': () => import('./routes/forex'),
 	'/finanzplan': () => import('./routes/finanzplan'),
-	'/crew': () => import('./routes/crew'),
-	'/crew/einladung/:code': () => import('./routes/crew'),
+	'/crew': inArea('crew', () => import('./routes/crew')),
+	'/crew/einladung/:code': inArea('crew', () => import('./routes/crew')),
 	// OpenRouter leads back here, see RETURN_PATH in lib/crew/serverAi.ts
-	'/crew/openrouter': () => import('./routes/crew'),
+	'/crew/openrouter': inArea('crew', () => import('./routes/crew')),
 	'/verbrauch': inArea('consumption', () => import('./routes/verbrauch')),
 	'/shopping-list': inArea('shopping', () => import('./routes/shopping-list')),
 	'/shopping-list/join/:code': inArea('shopping', () => import('./routes/shopping-list-join')),

@@ -6,11 +6,15 @@ import { SOURCE_LANGUAGE } from './languages';
 export interface Refusal {
 	error?: string;
 	code?: string;
+	/** Of fail(): the language `error` is in, German without it */
+	lang?: string;
 	/** Of refuseOver(): how many are allowed */
 	limit?: number;
 }
 
-// The server knows no languages, it sends a code and we have the text. A test compares the codes with the backend.
+// What somebody can read before they have an account, and most of the older modules: the server sends a code
+// and we have the text. A test compares the codes with the backend. Everything else the server says in the
+// language of the account (fail() in errors.go, its texts are in backend/internal/i18n).
 export const SERVER_TEXTS: Record<string, string | ((limit: number) => string)> = {
 	too_many_logins: t`Zu viele Anmeldeversuche. Bitte versuch es später noch einmal.`,
 	too_many_logins_account: t`Zu viele Anmeldeversuche für dieses Konto. Bitte warte eine Stunde oder setz das Passwort mit deinem Recovery-Code zurück.`,
@@ -65,11 +69,11 @@ export const SERVER_TEXTS: Record<string, string | ((limit: number) => string)> 
 };
 
 /**
- * What to tell somebody about a refusal. Not every answer has a code yet, those without one are German:
- * in another language the fallback says less, but it can be read.
+ * What to tell somebody about a refusal. A sentence in another language than the one on screen gives way to
+ * the fallback: it says less, but it can be read.
  */
 export function serverText(refusal: Refusal | null | undefined, fallback: string, into = language): string {
 	const text = refusal?.code ? SERVER_TEXTS[refusal.code] : undefined;
 	const known = typeof text === 'function' ? text(refusal?.limit ?? 0) : text;
-	return known || (into === SOURCE_LANGUAGE && refusal?.error) || fallback;
+	return known || (into === (refusal?.lang ?? SOURCE_LANGUAGE) && refusal?.error) || fallback;
 }

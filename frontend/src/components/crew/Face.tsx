@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { CSSProperties } from 'react';
 import { hueOf, initialsOf, nameOf } from '$lib/crew/hue';
 import { avatarUrl } from '$lib/crew/images';
@@ -28,7 +29,7 @@ export function AgentFace({ avatar, size = 40 }: { avatar: string; size?: number
 }
 
 /** Stands behind every name of an agent, however human it is. */
-export const KiBadge = () => <span className="cw-ki">KI</span>;
+export const KiBadge = () => <span className="cw-ki">{t`KI`}</span>;
 
 /** Name in the color of its account */
 export function Name({ id, name }: { id: string; name: string }) {

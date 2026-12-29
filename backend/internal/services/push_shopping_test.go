@@ -66,7 +66,7 @@ func TestSendShoppingTripReachesWhoWantsIt(t *testing.T) {
 }
 
 func TestShoppingTripPayloadForTheDefaultList(t *testing.T) {
-	p := shoppingTripPayload(ShoppingTrip{Shopper: "Ben", Open: 0})
+	p := shoppingTripPayload(german, ShoppingTrip{Shopper: "Ben", Open: 0})
 	if p.Body != "„Gemeinsame Liste“: noch leer. Fehlt noch etwas?" || p.Url != "/shopping-list?list=default" {
 		t.Fatalf("payload = %+v", p)
 	}

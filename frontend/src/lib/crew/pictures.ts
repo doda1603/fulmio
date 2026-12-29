@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { installPlatform } from '../authForm';
 import { valueOf, type Media, type Wish } from './media';
 
@@ -145,12 +146,12 @@ export function pictureProblem(kind: PictureKind, error: unknown): string | null
 	if (kind === 'screen') {
 		// Closing the choice of the browser counts as a refusal, and nobody needs to be told that
 		if (name === 'NotAllowedError' || name === 'AbortError') return null;
-		return 'Der Bildschirm ließ sich nicht teilen.';
+		return t`Der Bildschirm ließ sich nicht teilen.`;
 	}
-	if (name === 'NotAllowedError' || name === 'SecurityError') return 'Kein Zugriff auf die Kamera. Erlaube sie für diese Seite in den Einstellungen.';
-	if (name === 'NotFoundError' || name === 'OverconstrainedError') return 'Keine Kamera gefunden.';
-	if (name === 'NotReadableError' || name === 'AbortError') return 'Die Kamera ist gerade von einer anderen App belegt.';
-	return 'Die Kamera ließ sich nicht starten.';
+	if (name === 'NotAllowedError' || name === 'SecurityError') return t`Kein Zugriff auf die Kamera. Erlaube sie für diese Seite in den Einstellungen.`;
+	if (name === 'NotFoundError' || name === 'OverconstrainedError') return t`Keine Kamera gefunden.`;
+	if (name === 'NotReadableError' || name === 'AbortError') return t`Die Kamera ist gerade von einer anderen App belegt.`;
+	return t`Die Kamera ließ sich nicht starten.`;
 }
 
 const cameraSize = (wish: Media) => (valueOf('camera', wish.camera) > 720 ? { width: { ideal: 1920 }, height: { ideal: 1080 } } : { width: { ideal: 1280 }, height: { ideal: 720 } });

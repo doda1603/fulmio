@@ -5,6 +5,7 @@ import (
 	"strings"
 	"time"
 
+	"fulmio/backend/internal/i18n"
 	"fulmio/backend/internal/models"
 )
 
@@ -19,14 +20,14 @@ var pollenIndexLabels = map[string]struct {
 	value float64
 	label string
 }{
-	"2":   {2, "mittel"},
-	"2-3": {2.5, "mittel bis hoch"},
-	"3":   {3, "hoch"},
+	"2":   {2, i18n.Mark("mittel")},
+	"2-3": {2.5, i18n.Mark("mittel bis hoch")},
+	"3":   {3, i18n.Mark("hoch")},
 }
 
 // formatPollenPush lists the selected plants with a relevant load today. It
 // returns false when none of them bothers the user.
-func formatPollenPush(types []string, pollen map[string]DWDPollenForecast, place string) (NotificationPayload, bool) {
+func formatPollenPush(say i18n.Say, types []string, pollen map[string]DWDPollenForecast, place string) (NotificationPayload, bool) {
 	entries := make([]string, 0, len(types))
 	for _, key := range types {
 		forecast, ok := pollen[key]
@@ -41,7 +42,7 @@ func formatPollenPush(types []string, pollen map[string]DWDPollenForecast, place
 		if name == "" {
 			name = key
 		}
-		entries = append(entries, name+" "+index.label)
+		entries = append(entries, say(name)+" "+say(index.label))
 	}
 	if len(entries) == 0 {
 		return NotificationPayload{}, false
@@ -51,7 +52,7 @@ func formatPollenPush(types []string, pollen map[string]DWDPollenForecast, place
 		body = place + ": " + body
 	}
 	return NotificationPayload{
-		Title: "🌾 Pollenflug heute",
+		Title: say("🌾 Pollenflug heute"),
 		Body:  body,
 		Icon:  "/icon-192.png",
 		Url:   "/weather",
@@ -103,7 +104,7 @@ func (n *PushNotifier) checkPollenAlerts(subs []models.PushSubscription, favs *t
 		if pollen == nil {
 			continue // outside Germany
 		}
-		payload, ok := formatPollenPush(prefs[userID].PollenTypeList(), pollen.Pollen, fav.GetDisplayName())
+		payload, ok := formatPollenPush(sayFor(userSubs), prefs[userID].PollenTypeList(), pollen.Pollen, fav.GetDisplayName())
 		if !ok {
 			continue
 		}

@@ -4,6 +4,7 @@ import (
 	"log"
 	"os"
 
+	"fulmio/backend/internal/i18n"
 	"fulmio/backend/internal/models"
 )
 
@@ -42,9 +43,10 @@ func (n *PushNotifier) SendDeviceTest(userID, endpoint, mark string) (DeviceTest
 	if !result.Configured {
 		return result, nil
 	}
+	say := i18n.In(device.Language)
 	err = n.sendWebPush(device.Endpoint, device.P256DH, device.Auth, NotificationPayload{
-		Title:  "Meldungen kommen an",
-		Body:   "So meldet sich Fulmio auf diesem Gerät.",
+		Title:  say("Meldungen kommen an"),
+		Body:   say("So meldet sich Fulmio auf diesem Gerät."),
 		Icon:   "/icon-192.png",
 		Url:    "/benachrichtigungen",
 		Tag:    "push-test",

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { createContext, use, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { useReducedMotion } from '$lib/react/reducedMotion';
 import { StillWhenClosed } from '$lib/react/StillWhenClosed';
@@ -74,14 +75,14 @@ export function CrewMenu({ open, at, onClose, children }: { open: boolean; at: M
 			<button
 				type="button"
 				className="cw-menu-behind"
-				aria-label="Menü schließen"
+				aria-label={t`Menü schließen`}
 				tabIndex={-1}
 				inert={!open}
 				onPointerDown={onClose}
 				onWheel={onClose}
 				onContextMenu={(event) => event.preventDefault()}
 			/>
-			<div className="cw-menu-place" ref={box} role="menu" aria-label="Aktionen" tabIndex={-1} onKeyDown={onKeyDown} onContextMenu={(event) => event.preventDefault()}>
+			<div className="cw-menu-place" ref={box} role="menu" aria-label={t`Aktionen`} tabIndex={-1} onKeyDown={onKeyDown} onContextMenu={(event) => event.preventDefault()}>
 				<div className="cw-menu" ref={panel}>
 					<StillWhenClosed open={open}>
 						<InMenu value={true}>{children}</InMenu>

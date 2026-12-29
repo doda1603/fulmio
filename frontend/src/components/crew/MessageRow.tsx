@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro';
 import { useState, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
 import { problemOf } from '$lib/crew/api';
 import { noteLabel } from '$lib/crew/notes';
@@ -28,7 +29,7 @@ function Quote({ reply, onOpen }: { reply?: CrewReply; onOpen?: () => void }) {
 		return (
 			<div className="cw-quote">
 				<Icon name="arrow-bend-up-left" className="h-3.5 w-3.5" />
-				<span className="italic">Nachricht einer blockierten Person</span>
+				<span className="italic">{t`Nachricht einer blockierten Person`}</span>
 			</div>
 		);
 	}
@@ -38,10 +39,10 @@ function Quote({ reply, onOpen }: { reply?: CrewReply; onOpen?: () => void }) {
 			{reply ? (
 				<>
 					<span className="shrink-0 font-semibold">{nameOf(reply.author_name)}</span>
-					<span className="truncate">{veil(reply) ?? (reply.body || (reply.has_images ? 'Bild' : reply.has_files ? 'Datei' : ''))}</span>
+					<span className="truncate">{veil(reply) ?? (reply.body || (reply.has_images ? t`Bild` : reply.has_files ? t`Datei` : ''))}</span>
 				</>
 			) : (
-				<span className="italic">Nachricht nicht verfügbar</span>
+				<span className="italic">{t`Nachricht nicht verfügbar`}</span>
 			)}
 		</>
 	);
@@ -69,7 +70,7 @@ function Reactions({ message, names, readOnly }: { message: CrewMessage; names: 
 		<div className="mt-1 flex flex-wrap gap-1">
 			{keys.map((key) => {
 				const people = message.reactions.filter((r) => r.key === key).map((r) => r.user_id);
-				const who = people.map((id) => (id === me.id ? 'Du' : (names.get(id) ?? 'Jemand'))).join(', ');
+				const who = people.map((id) => (id === me.id ? t`Du` : (names.get(id) ?? t`Jemand`))).join(', ');
 				return (
 					<button
 						key={key}
@@ -98,7 +99,7 @@ function Reactions({ message, names, readOnly }: { message: CrewMessage; names: 
 function Tools({ message }: { message: CrewMessage }) {
 	const { session, me, open, reply, edit, complain } = useCrew();
 	const more = (
-		<button type="button" data-tip="Mehr" aria-label="Weitere Aktionen" onClick={(event) => open({ kind: 'message', message }, menuAt(event))}>
+		<button type="button" data-tip={t`Mehr`} aria-label={t`Weitere Aktionen`} onClick={(event) => open({ kind: 'message', message }, menuAt(event))}>
 			<Icon name="dots-three" className="h-4 w-4" />
 		</button>
 	);
@@ -109,18 +110,18 @@ function Tools({ message }: { message: CrewMessage }) {
 					key={key}
 					type="button"
 					data-tip={REACTIONS[key].name}
-					aria-label={`Mit ${REACTIONS[key].name} reagieren`}
+					aria-label={t`Mit ${REACTIONS[key].name} reagieren`}
 					onClick={() => session.react(message, key).catch((error) => complain(problemOf(error)))}
 				>
 					<span aria-hidden="true">{REACTIONS[key].emoji}</span>
 				</button>
 			))}
 			<i aria-hidden="true" />
-			<button type="button" data-tip="Antworten" aria-label="Antworten" onClick={() => reply(replyTo(message))}>
+			<button type="button" data-tip={t`Antworten`} aria-label={t`Antworten`} onClick={() => reply(replyTo(message))}>
 				<Icon name="arrow-bend-up-left" className="h-4 w-4" />
 			</button>
 			{message.author_id === me.id && (
-				<button type="button" data-tip="Bearbeiten" aria-label="Bearbeiten" onClick={() => edit(message)}>
+				<button type="button" data-tip={t`Bearbeiten`} aria-label={t`Bearbeiten`} onClick={() => edit(message)}>
 					<Icon name="pencil-simple" className="h-4 w-4" />
 				</button>
 			)}
@@ -141,7 +142,7 @@ const hostOf = (url: string) => {
 function Sources({ sources }: { sources: CrewSource[] }) {
 	return (
 		<p className="cw-sources">
-			<Icon name="globe-simple" className="h-3.5 w-3.5" label="Im Internet gelesen" />
+			<Icon name="globe-simple" className="h-3.5 w-3.5" label={t`Im Internet gelesen`} />
 			{sources.map((source) => (
 				<a key={source.url} href={source.url} target="_blank" rel="noopener noreferrer nofollow" data-tip={source.title}>
 					{hostOf(source.url)}
@@ -209,13 +210,13 @@ function Attachments({ message }: { message: CrewMessage }) {
 						});
 					}}
 				>
-					Bilder hier immer zeigen
+					{t`Bilder hier immer zeigen`}
 				</button>
 			)}
 			{(files.length > 0 || missing.length > 0) && (
 				<div className="mt-1 flex flex-wrap gap-1.5">
 					{missing.map(({ why, count }) => (
-						<Gone key={why} what={count === 1 ? 'Bild' : `${count} Bilder`} why={why} picture />
+						<Gone key={why} what={plural(count, { one: 'Bild', other: '# Bilder' })} why={why} picture />
 					))}
 					{files.map((file) =>
 						file.gone ? (
@@ -245,7 +246,7 @@ function Author({ message, still, children, className }: { message: CrewMessage;
 	const { me, open } = useCrew();
 	if (still || message.author_kind !== 'user' || message.author_id === me.id || !message.author_name) return children;
 	return (
-		<button type="button" className={`cw-author ${className ?? ''}`} aria-label={`Mehr zu ${message.author_name}`} onClick={(event) => open({ kind: 'person', person: { id: message.author_id, name: message.author_name } }, menuAt(event))}>
+		<button type="button" className={`cw-author ${className ?? ''}`} aria-label={t`Mehr zu ${message.author_name}`} onClick={(event) => open({ kind: 'person', person: { id: message.author_id, name: message.author_name } }, menuAt(event))}>
 			{children}
 		</button>
 	);
@@ -276,14 +277,14 @@ export function MessageRow({ message, head, names, readOnly, marked }: RowProps)
 	}
 
 	async function jump() {
-		if (message.reply && !(await session.jumpTo(message.reply.id))) complain('Die Nachricht ist nicht mehr da.');
+		if (message.reply && !(await session.jumpTo(message.reply.id))) complain(t`Die Nachricht ist nicht mehr da.`);
 	}
 
 	if (blocked.has(message.author_id) && !revealed) {
 		return (
-			<article className="cw-row" data-row={message.client_id} data-id={message.id} tabIndex={-1} aria-label="Nachricht einer blockierten Person">
+			<article className="cw-row" data-row={message.client_id} data-id={message.id} tabIndex={-1} aria-label={t`Nachricht einer blockierten Person`}>
 				<span />
-				<Hidden text="Nachricht einer blockierten Person" onShow={() => setRevealed(true)} />
+				<Hidden text={t`Nachricht einer blockierten Person`} onShow={() => setRevealed(true)} />
 			</article>
 		);
 	}
@@ -298,7 +299,7 @@ export function MessageRow({ message, head, names, readOnly, marked }: RowProps)
 			data-marked={marked || undefined}
 			data-mine-mentioned={(message.author_id !== me.id && mentionsName(message.body, me.name)) || undefined}
 			tabIndex={-1}
-			aria-label={`${nameOf(message.author_name)}${bot ? ', KI-Agent' : ''}, ${momentLabel(message.created_at)}`}
+			aria-label={[nameOf(message.author_name), bot && t`KI-Agent`, momentLabel(message.created_at)].filter(Boolean).join(', ')}
 			onPointerEnter={approach}
 			onPointerMove={approach}
 			onPointerLeave={() => setNear(false)}
@@ -328,8 +329,8 @@ export function MessageRow({ message, head, names, readOnly, marked }: RowProps)
 							{momentLabel(message.created_at)}
 						</time>
 						{message.spoken && (
-							<span className="self-center" style={{ color: 'var(--cw-faint)' }} data-tip="Gesprochen und automatisch mitgeschrieben">
-								<Icon name="microphone" className="h-3.5 w-3.5" label="Gesprochen" />
+							<span className="self-center" style={{ color: 'var(--cw-faint)' }} data-tip={t`Gesprochen und automatisch mitgeschrieben`}>
+								<Icon name="microphone" className="h-3.5 w-3.5" label={t`Gesprochen`} />
 							</span>
 						)}
 					</header>
@@ -337,7 +338,7 @@ export function MessageRow({ message, head, names, readOnly, marked }: RowProps)
 				{veiled ? <Hidden text={VEILED} onShow={() => setUnveiled(true)} /> : message.body && <MessageBody body={message.body} me={me.name} />}
 				{message.edited_at && (
 					<span className="text-xs" style={{ color: 'var(--cw-faint)' }}>
-						(bearbeitet)
+						{t`(bearbeitet)`}
 					</span>
 				)}
 				{!veiled && <Attachments message={message} />}
@@ -354,16 +355,16 @@ export function MessageRow({ message, head, names, readOnly, marked }: RowProps)
 export function RunRow({ run }: { run: AgentRun }) {
 	const { session, me } = useCrew();
 	return (
-		<article className="cw-row" data-row={run.run} data-head="" aria-label={`${run.label}, KI-Agent`} aria-busy={run.state !== 'failed'}>
+		<article className="cw-row" data-row={run.run} data-head="" aria-label={t`${run.label}, KI-Agent`} aria-busy={run.state !== 'failed'}>
 			<AgentFace avatar={run.avatar} />
 			<div className="min-w-0">
 				<header className="flex items-baseline gap-2">
-					<Name id={run.agent} name={run.label || 'Agent'} />
+					<Name id={run.agent} name={run.label || t`Agent`} />
 					<KiBadge />
 				</header>
 				{run.state === 'waiting' && (
 					<p className="cw-thinking" role="status">
-						denkt nach
+						{t`denkt nach`}
 						<span aria-hidden="true">
 							<i />
 							<i />
@@ -376,7 +377,7 @@ export function RunRow({ run }: { run: AgentRun }) {
 					<p className="cw-note" role="alert">
 						{run.problem}{' '}
 						<button type="button" className="font-semibold underline" onClick={() => session.dismissRun(run.run)}>
-							Ausblenden
+							{t`Ausblenden`}
 						</button>
 					</p>
 				)}
@@ -415,15 +416,15 @@ export function PendingRow({ item, head }: { item: Outgoing; head: boolean }) {
 				)}
 				{item.files.length > 0 && item.state !== 'failed' && (
 					<div className="mt-1.5 flex max-w-[22rem] items-center gap-3 text-sm">
-						<ProgressBar part={item.progress ?? 0} label="Wird hochgeladen" />
+						<ProgressBar part={item.progress ?? 0} label={t`Wird hochgeladen`} />
 						<button type="button" className="shrink-0 whitespace-nowrap font-semibold underline" onClick={() => session.discard(item.client_id)}>
-							Abbrechen
+							{t`Abbrechen`}
 						</button>
 					</div>
 				)}
 				{item.state === 'waiting' && (
 					<p className="text-xs" style={{ color: 'var(--cw-faint)' }}>
-						Wartet auf Verbindung
+						{t`Wartet auf Verbindung`}
 					</p>
 				)}
 				{item.state === 'failed' && (
@@ -439,14 +440,14 @@ export function PendingRow({ item, head }: { item: Outgoing; head: boolean }) {
 									writeInto(item.body);
 								}}
 							>
-								Ändern
+								{t`Ändern`}
 							</button>
 						)}
 						<button type="button" className="font-semibold underline" onClick={() => session.retry(item.client_id)}>
-							Nochmal senden
+							{t`Nochmal senden`}
 						</button>
 						<button type="button" className="font-semibold underline" onClick={() => session.discard(item.client_id)}>
-							Verwerfen
+							{t`Verwerfen`}
 						</button>
 					</div>
 				)}

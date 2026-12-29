@@ -51,7 +51,7 @@ func (h *AdminHandler) UpdateUser(c *gin.Context) {
 	if body.Password != nil {
 		// Same minimum as registration and recovery
 		if len(*body.Password) < 8 {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "Passwort muss mindestens 8 Zeichen lang sein"})
+			fail(c, http.StatusBadRequest, "Passwort muss mindestens 8 Zeichen lang sein")
 			return
 		}
 		// A password set by an admin ends every session of the account: whoever

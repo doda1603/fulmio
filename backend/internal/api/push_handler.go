@@ -134,7 +134,7 @@ func (h *PushHandler) TestDevice(c *gin.Context) {
 		Mark     string `json:"mark" binding:"required,max=64"`
 	}
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Ungültige Anfrage"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	result, err := h.notifier.SendDeviceTest(c.GetString("user_id"), req.Endpoint, req.Mark)
@@ -149,11 +149,11 @@ func (h *PushHandler) TestDevice(c *gin.Context) {
 func (h *PushHandler) PutQuietHours(c *gin.Context) {
 	var quiet models.QuietHours
 	if err := c.ShouldBindJSON(&quiet); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Ungültige Anfrage"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	if err := quiet.Validate(); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		fail(c, http.StatusBadRequest, err.Error())
 		return
 	}
 	if err := h.pushRepo.SaveQuietHours(c.GetString("user_id"), quiet.Enabled, quiet.Start, quiet.End); err != nil {

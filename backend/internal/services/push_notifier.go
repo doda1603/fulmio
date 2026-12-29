@@ -19,6 +19,7 @@ import (
 
 	webpush "github.com/SherClockHolmes/webpush-go"
 
+	"fulmio/backend/internal/i18n"
 	"fulmio/backend/internal/models"
 	"fulmio/backend/internal/repository"
 	"fulmio/backend/internal/safe"
@@ -103,10 +104,10 @@ func NewPushNotifier(
 	return n
 }
 
-func genericWeatherPayload() NotificationPayload {
+func genericWeatherPayload(say i18n.Say) NotificationPayload {
 	return NotificationPayload{
-		Title: "Täglicher Wetterbericht",
-		Body:  "Öffne die App, um deinen heutigen Wetterbericht zu sehen.",
+		Title: say("Täglicher Wetterbericht"),
+		Body:  say("Öffne die App, um deinen heutigen Wetterbericht zu sehen."),
 		Icon:  "/icon-192.png",
 		Url:   "/weather",
 		TTL:   pushKeepDay,
@@ -121,13 +122,13 @@ func (n *PushNotifier) resolveFavoriteForPush(userID string) (*models.Favorite, 
 	return n.favoriteRepo.GetPrimaryFavorite(userID)
 }
 
-func (n *PushNotifier) buildPayloadForUser(userID string, fav *models.Favorite) NotificationPayload {
-	payload := genericWeatherPayload()
+func (n *PushNotifier) buildPayloadForUser(say i18n.Say, userID string, fav *models.Favorite) NotificationPayload {
+	payload := genericWeatherPayload(say)
 	if fav == nil {
 		return payload
 	}
 
-	if p, err := n.buildTodayNarrative(userID, fav); err == nil && strings.TrimSpace(p.Body) != "" {
+	if p, err := n.buildTodayNarrative(say, userID, fav); err == nil && strings.TrimSpace(p.Body) != "" {
 		return p
 	} else if err != nil {
 		log.Printf("push: narrative failed user=%s fav=%s (%s): %v",
@@ -137,14 +138,14 @@ func (n *PushNotifier) buildPayloadForUser(userID string, fav *models.Favorite) 
 			userID, fav.ID, fav.GetDisplayName())
 	}
 
-	if p, err := n.buildTodaySummary(userID, fav); err == nil && strings.TrimSpace(p.Body) != "" {
+	if p, err := n.buildTodaySummary(say, userID, fav); err == nil && strings.TrimSpace(p.Body) != "" {
 		return p
 	} else if err != nil {
 		log.Printf("push: summary failed user=%s fav=%s (%s): %v",
 			userID, fav.ID, fav.GetDisplayName(), err)
 	}
 
-	payload.Body = fmt.Sprintf("Wetter für %s: Heute ansehen.", fav.GetDisplayName())
+	payload.Body = say("Wetter für %s: Heute ansehen.", fav.GetDisplayName())
 	return payload
 }
 
@@ -175,7 +176,8 @@ func (n *PushNotifier) SendNow(userID string) error {
 	}
 
 	fav, _ := n.resolveFavoriteForPush(userID)
-	payload := n.buildPayloadForUser(userID, fav)
+	say := sayFor(subs)
+	payload := n.buildPayloadForUser(say, userID, fav)
 
 	for _, sub := range subs {
 		if !sub.Enabled {
@@ -184,7 +186,7 @@ func (n *PushNotifier) SendNow(userID string) error {
 		p := payload
 		if n.userRepo != nil {
 			if user, err := n.userRepo.GetUserByID(userID); err == nil && user != nil {
-				p.Body = fmt.Sprintf("Hallo %s, %s", user.Username, payload.Body)
+				p.Body = say("Hallo %s, %s", user.Username, payload.Body)
 			}
 		}
 		if err := n.sendWebPush(sub.Endpoint, sub.P256DH, sub.Auth, p); err != nil {
@@ -354,6 +356,14 @@ func subsByUser(subs []models.PushSubscription) [][]models.PushSubscription {
 	return groups
 }
 
+// sayFor speaks the language of the account the devices belong to.
+func sayFor(devices []models.PushSubscription) i18n.Say {
+	if len(devices) == 0 {
+		return i18n.In(models.DefaultLanguage)
+	}
+	return i18n.In(devices[0].Language)
+}
+
 // sendToDevices pushes to all of a user's devices and reports whether at least
 // one got it. Throttles apply per user, so every device has to be served at once.
 func (n *PushNotifier) sendToDevices(subs []models.PushSubscription, payload NotificationPayload, what string) bool {
@@ -451,13 +461,14 @@ func (n *PushNotifier) tryThunderstormCellForUser(subs []models.PushSubscription
 		return
 	}
 
-	title := "⛈️ Gewitter in Kürze"
+	say := sayFor(subs)
+	title := say("⛈️ Gewitter in Kürze")
 	if cell.Overhead {
-		title = "⛈️ Gewitterzelle über dir"
+		title = say("⛈️ Gewitterzelle über dir")
 	}
 	payload := NotificationPayload{
 		Title: title,
-		Body:  formatKonradCellBody(cell, fav.GetDisplayName()),
+		Body:  formatKonradCellBody(say, cell, fav.GetDisplayName()),
 		Icon:  "/icon-192.png",
 		Url:   "/weather",
 		TTL:   pushKeepSoon, Urgent: true,
@@ -489,21 +500,21 @@ func findPushRelevantCell(cells []KonradCellAssessment, quiet bool) (KonradCellA
 	return KonradCellAssessment{}, false
 }
 
-func formatKonradCellBody(cell KonradCellAssessment, place string) string {
+func formatKonradCellBody(say i18n.Say, cell KonradCellAssessment, place string) string {
 	place = strings.TrimSpace(place)
 	if place == "" {
-		place = "deinen Ort"
+		place = say("deinen Ort")
 	}
 	var body string
 	if cell.Overhead {
-		body = fmt.Sprintf("Gewitterzelle direkt über %s.", place)
+		body = say("Gewitterzelle direkt über %s.", place)
 	} else {
-		body = fmt.Sprintf("Gewitterzelle erreicht %s in ca. %d Minuten.", place, cell.EtaMinutes)
+		body = say("Gewitterzelle erreicht %s in ca. %d Minuten.", place, cell.EtaMinutes)
 	}
 	if cell.Hail {
-		body += " Hagel möglich."
+		body += say(" Hagel möglich.")
 	} else if cell.HeavyRain {
-		body += " Starkregen möglich."
+		body += say(" Starkregen möglich.")
 	}
 	return body
 }
@@ -520,10 +531,10 @@ func (n *PushNotifier) tryImminentRainFromNowcast(subs []models.PushSubscription
 	if !ok {
 		return true // radar available but no upcoming start — do not fall back to hourly NWP
 	}
-	kind := n.imminentPrecipKind(fav, event.Start, now)
+	say, kind := sayFor(subs), n.imminentPrecipKind(fav, event.Start, now)
 	payload := NotificationPayload{
-		Title: kind.icon() + " " + capitalized(kind.noun()) + " in Kürze",
-		Body:  formatNowcastBody(kind, event.Minutes, fav.GetDisplayName()),
+		Title: kind.icon() + " " + say("%s in Kürze", capitalized(say(kind.noun()))),
+		Body:  formatNowcastBody(say, kind, event.Minutes, fav.GetDisplayName()),
 		Icon:  "/icon-192.png",
 		Url:   "/weather",
 		TTL:   pushKeepSoon, Urgent: true,
@@ -660,10 +671,10 @@ func (n *PushNotifier) tryImminentRainFromOpenMeteo(subs []models.PushSubscripti
 			continue
 		}
 
-		kind := fc.kindAt(i)
+		say, kind := sayFor(subs), fc.kindAt(i)
 		payload := NotificationPayload{
-			Title: kind.icon() + " " + capitalized(kind.noun()) + " in Kürze",
-			Body:  fmt.Sprintf("Gegen %02d:%02d Uhr an %s — %s.", t.Hour(), t.Minute(), fav.GetDisplayName(), kind.advice()),
+			Title: kind.icon() + " " + say("%s in Kürze", capitalized(say(kind.noun()))),
+			Body:  say("Gegen %02d:%02d Uhr an %s — %s.", t.Hour(), t.Minute(), fav.GetDisplayName(), say(kind.advice())),
 			Icon:  "/icon-192.png",
 			Url:   "/weather",
 			TTL:   pushKeepSoon, Urgent: true,
@@ -692,12 +703,13 @@ func (n *PushNotifier) checkAndSend(subs []models.PushSubscription, favs *tickFa
 			}
 
 			fav, _ := favs.get(sub.UserID)
-			payload := n.buildPayloadForUser(sub.UserID, fav)
+			say := i18n.In(sub.Language)
+			payload := n.buildPayloadForUser(say, sub.UserID, fav)
 
 			p := payload
 			if n.userRepo != nil {
 				if user, err := n.userRepo.GetUserByID(sub.UserID); err == nil && user != nil {
-					p.Body = fmt.Sprintf("Hallo %s, %s", user.Username, payload.Body)
+					p.Body = say("Hallo %s, %s", user.Username, payload.Body)
 				}
 			}
 			if err := n.sendWebPush(sub.Endpoint, sub.P256DH, sub.Auth, p); err != nil {
@@ -755,13 +767,14 @@ func (n *PushNotifier) sendReadingReminder(sub models.PushSubscription) {
 		names = append(names, m.Name)
 	}
 
-	body := fmt.Sprintf("%s wurde seit über einem Monat nicht abgelesen. Jetzt Zählerstand erfassen?", names[0])
+	say := i18n.In(sub.Language)
+	body := say("%s wurde seit über einem Monat nicht abgelesen. Jetzt Zählerstand erfassen?", names[0])
 	if len(due) > 1 {
-		body = fmt.Sprintf("%d Zähler warten auf eine Ablesung: %s.", len(due), strings.Join(names, ", "))
+		body = say("%d Zähler warten auf eine Ablesung: %s.", len(due), strings.Join(names, ", "))
 	}
 
 	payload := NotificationPayload{
-		Title: "📋 Ablese-Erinnerung",
+		Title: say("📋 Ablese-Erinnerung"),
 		Body:  body,
 		Icon:  "/icon-192.png",
 		Url:   "/verbrauch",

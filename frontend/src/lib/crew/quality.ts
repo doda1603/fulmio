@@ -1,3 +1,6 @@
+import { t } from '@lingui/core/macro';
+import { locale } from '../i18n/language';
+
 /** How good a connection between two devices is, from what the browser counts. Without a surface. */
 
 /** Counters at one moment, the browser only ever adds to them. */
@@ -152,17 +155,17 @@ export function worst<T extends { quality: Quality | null }>(people: readonly T[
 	return measured.reduce<T | null>((last, p) => (!last || p.quality!.level < last.quality!.level || (p.quality!.level === last.quality!.level && (p.quality!.ping ?? 0) > (last.quality!.ping ?? 0)) ? p : last), null);
 }
 
-export const pingLabel = (ping: number | null) => (ping === null ? '–' : ping < 1 ? 'unter 1 ms' : `${Math.round(ping)} ms`);
+export const pingLabel = (ping: number | null) => (ping === null ? '–' : ping < 1 ? t`unter 1 ms` : `${Math.round(ping)} ms`);
 
-export const lossLabel = (loss: number | null) => (loss === null ? '–' : `${(loss * 100).toLocaleString('de-DE', { maximumFractionDigits: loss > 0 && loss < 0.1 ? 1 : 0 })} %`);
+export const lossLabel = (loss: number | null) => (loss === null ? '–' : `${(loss * 100).toLocaleString(locale, { maximumFractionDigits: loss > 0 && loss < 0.1 ? 1 : 0 })} %`);
 
 export function routeLabel({ route, relayBy }: Pick<Quality, 'route' | 'relayBy'>): string {
-	if (route === 'local') return 'im selben Netz';
-	if (route === 'direct') return 'direkt';
-	return relayBy && relayBy !== 'UDP' ? `über Cloudflare (${relayBy})` : 'über Cloudflare';
+	if (route === 'local') return t`im selben Netz`;
+	if (route === 'direct') return t`direkt`;
+	return relayBy && relayBy !== 'UDP' ? t`über Cloudflare (${relayBy})` : t`über Cloudflare`;
 }
 
-export const LEVEL_WORDS: Record<Level, string> = { 0: 'wird gemessen', 1: 'schlecht', 2: 'mäßig', 3: 'gut' };
+export const LEVEL_WORDS: Record<Level, string> = { 0: t`wird gemessen`, 1: t`schlecht`, 2: t`mäßig`, 3: t`gut` };
 
 /** Readings in a row that have to be bad before the page says so. One of them is a hiccup. */
 const BAD_FOR = 4;

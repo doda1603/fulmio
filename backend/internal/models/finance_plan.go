@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"errors"
 	"time"
+
+	"fulmio/backend/internal/i18n"
 )
 
 // A finance plan (module Finanzplan) is one encrypted document that one or
@@ -243,10 +245,10 @@ func DefaultFinanceReminder(userID string) FinanceReminder {
 
 func (r FinanceReminder) Validate() error {
 	if r.Day < 1 || r.Day > FinanceReminderMaxDay {
-		return errors.New("Der Tag muss zwischen 1 und 28 liegen")
+		return errors.New(i18n.Mark("Der Tag muss zwischen 1 und 28 liegen"))
 	}
 	if _, ok := ParseClock(r.At); !ok {
-		return errors.New("Die Uhrzeit muss die Form HH:MM haben")
+		return errors.New(i18n.Mark("Die Uhrzeit muss die Form HH:MM haben"))
 	}
 	return nil
 }

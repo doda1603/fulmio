@@ -455,7 +455,7 @@ describe('Gespräch', () => {
 			expect(seen(eva.call, 'screen')).toEqual(['anna']);
 			expect(going(2)).toEqual(['annas Bildschirm', 'annas Bildschirm']);
 			expect(going(3)).toEqual(['annas Tab', 'annas Tab']);
-			expect(ben.sound.play.mock.calls.filter(([id]) => String(id).endsWith(' screen'))).toHaveLength(1);
+			expect(ben.sound.play.mock.calls.filter(([id]) => String(id).endsWith(':screen'))).toHaveLength(1);
 			await ben.call.show('screen');
 			expect(ben.call.getView()).toMatchObject({ screen: 'off', problem: 'anna teilt gerade schon den Bildschirm.' });
 			expect(ben.pictures.shots.screen).toHaveLength(0);
@@ -465,7 +465,7 @@ describe('Gespräch', () => {
 			await settle();
 			expect(anna.call.getView().screen).toBe('off');
 			expect(anna.pictures.shots.sound[0].stop).toHaveBeenCalled();
-			expect(ben.sound.silence.mock.calls.some(([id]) => String(id).endsWith(' screen'))).toBe(true);
+			expect(ben.sound.silence.mock.calls.some(([id]) => String(id).endsWith(':screen'))).toBe(true);
 			await ben.call.show('screen');
 			await settle();
 			expect(seen(anna.call, 'screen')).toEqual(['ben']);

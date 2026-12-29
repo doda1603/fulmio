@@ -11,6 +11,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
 
+	"fulmio/backend/internal/i18n"
 	"fulmio/backend/internal/models"
 )
 
@@ -962,6 +963,12 @@ func (r *CrewRepository) SendAsAgent(answer CrewAnswer) (CrewSent, error) {
 
 // ---- Overview for the superadmin
 
+// CrewSpendWords are labels of CrewSpend that are no name somebody has given.
+var CrewSpendWords = []string{
+	i18n.Mark("Gelöschter Agent"), i18n.Mark("Gelöschtes Konto"), i18n.Mark("Gelöschter Kanal"), i18n.Mark("Direktnachricht"),
+	i18n.Mark("Private Kanäle und Direktnachrichten ohne dich"), i18n.Mark("Private Kanäle ohne dich"), i18n.Mark("Eigene Agenten von Mitgliedern"),
+}
+
 // CrewSpend is a line of the overview of costs.
 type CrewSpend struct {
 	Key      string  `json:"key" db:"k"`
@@ -1031,16 +1038,19 @@ type CrewLimitRow struct {
 	Today       int           `json:"today" db:"today"`
 }
 
+// CrewPrivateChannel stands for the name of a private channel the superadmin is not in.
+var CrewPrivateChannel = i18n.Mark("Privater Kanal")
+
 // LimitRows leaves out the names of private channels the superadmin is not in.
 func (r *CrewRepository) LimitRows(userID string, now time.Time) ([]CrewLimitRow, error) {
 	rows := []CrewLimitRow{}
-	err := r.db.Select(&rows, `SELECT x.channel_id, CONCAT(IF(c.is_public OR EXISTS (SELECT 1 FROM crew_members m WHERE m.channel_id = c.id AND m.user_id = ?), c.name, 'Privater Kanal'),
+	err := r.db.Select(&rows, `SELECT x.channel_id, CONCAT(IF(c.is_public OR EXISTS (SELECT 1 FROM crew_members m WHERE m.channel_id = c.id AND m.user_id = ?), c.name, ?),
 			COALESCE(CONCAT(' · ', s.name), '')) AS channel_name, c.owner_id, COALESCE(u.username, '') AS owner_name, x.agent_id, g.name AS agent_name,
 			x.mode, g.auto_daily AS standard, x.auto_daily AS own,
 			(SELECT COUNT(*) FROM crew_runs WHERE channel_id = x.channel_id AND agent_id = x.agent_id AND day = ? AND `+crewCounts+`) AS today
 		FROM crew_channel_agents x JOIN crew_channels c ON c.id = x.channel_id JOIN crew_agents g ON g.id = x.agent_id LEFT JOIN crew_servers s ON s.id = c.server_id LEFT JOIN users u ON u.id = c.owner_id
 		WHERE c.server_id NOT IN (SELECT server_id FROM crew_server_ai) AND `+crewWorksOn("c.server_id")+`
-		ORDER BY s.name, channel_name, g.name`, userID, models.CrewDay(now))
+		ORDER BY s.name, channel_name, g.name`, userID, CrewPrivateChannel, models.CrewDay(now))
 	if err != nil {
 		return nil, fmt.Errorf("crew limits: %w", err)
 	}

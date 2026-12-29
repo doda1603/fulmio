@@ -6,6 +6,7 @@
 /** Files below src/, as patterns for Lingui */
 export const AREAS = {
 	shopping: ['components/shopping/*', 'lib/shopping{Categories,Gamification,Habits,Session,Templates,View}.ts', 'routes/shopping-list{,-join}.tsx'],
+	crew: ['components/crew/!(CallDock).tsx', 'components/crew/*.ts', 'lib/crew/!(api|away|digest|filter|hue|time).ts', 'routes/crew.tsx'],
 	consumption: ['components/consumption/*', 'lib/solar*.ts', 'routes/verbrauch.tsx']
 } as const;
 
