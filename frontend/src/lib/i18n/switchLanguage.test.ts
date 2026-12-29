@@ -54,6 +54,15 @@ describe('the language of the account', () => {
 		expect(takeAccountLanguage('en')).toBe(true);
 	});
 
+	it('stays on the device after signing out, but never replaces what was chosen here', () => {
+		followAccountLanguage('de');
+		expect(localStorage.getItem('language')).toBe('de');
+		localStorage.setItem('language', 'en');
+		followAccountLanguage('de');
+		expect(takeAccountLanguage('de')).toBe(false);
+		expect(localStorage.getItem('language')).toBe('en');
+	});
+
 	it('follows a change on another device at once only while nobody has touched the page', () => {
 		touched(true);
 		followAccountLanguage('en');

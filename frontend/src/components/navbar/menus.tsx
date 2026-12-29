@@ -1,7 +1,6 @@
 import { t } from '@lingui/core/macro';
 import type { ReactNode } from 'react';
 import type { ThemePreference, User } from '$lib/authService';
-import { mayChooseLanguage } from '$lib/i18n/language';
 import { PageLink } from '../ui/PageLink';
 import { NavIcon } from './NavIcon';
 import { THEMES } from './themes';
@@ -81,12 +80,10 @@ export function UserMenu({ user, onChangePassword, onLogout, onClose, className 
 					<NavIcon name="modules" className="w-4 h-4" />
 					{t`Modulauswahl`}
 				</PageLink>
-				{mayChooseLanguage(user?.is_admin) && (
-					<PageLink href="/einstellungen" onClick={onClose} className={ITEM}>
-						<NavIcon name="settings" className="w-4 h-4" />
-						{t`Einstellungen`}
-					</PageLink>
-				)}
+				<PageLink href="/einstellungen" onClick={onClose} className={ITEM}>
+					<NavIcon name="settings" className="w-4 h-4" />
+					{t`Einstellungen`}
+				</PageLink>
 				<PageLink href="/benachrichtigungen" onClick={onClose} className={ITEM}>
 					<NavIcon name="bell" className="w-4 h-4" />
 					{t`Benachrichtigungen`}

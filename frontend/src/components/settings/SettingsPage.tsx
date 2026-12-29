@@ -1,7 +1,7 @@
 import { t } from '@lingui/core/macro';
 import { startTransition, useActionState, useOptimistic, type ReactNode } from 'react';
-import { authService, type User } from '$lib/authService';
-import { language, locale, mayChooseLanguage } from '$lib/i18n/language';
+import { authService } from '$lib/authService';
+import { language, locale } from '$lib/i18n/language';
 import { LANGUAGES, type Language } from '$lib/i18n/languages';
 import { switchLanguage } from '$lib/i18n/switchLanguage';
 import { failureOf } from '$lib/react/errors';
@@ -11,7 +11,7 @@ import { NavIcon } from '../navbar/NavIcon';
 import { changeTheme, THEMES } from '../navbar/themes';
 import s from './SettingsPage.module.css';
 
-export function SettingsPage({ user }: { user: User | null }) {
+export function SettingsPage() {
 	return (
 		<main className={s.page}>
 			<header className={s.head}>
@@ -19,7 +19,7 @@ export function SettingsPage({ user }: { user: User | null }) {
 				<p>{t`Sie gehören zu deinem Konto und gelten auf allen deinen Geräten.`}</p>
 			</header>
 			<div className={s.sections}>
-				{mayChooseLanguage(user?.is_admin) && <LanguageChoice />}
+				<LanguageChoice />
 				<ThemeChoice />
 			</div>
 		</main>

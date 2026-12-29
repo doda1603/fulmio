@@ -1,5 +1,5 @@
 import { afterHolds } from '../pwa/appUpdate';
-import { language, storeLanguage } from './language';
+import { keepLanguage, language, storeLanguage } from './language';
 import { isLanguage, type Language } from './languages';
 
 const reload = () => window.location.reload();
@@ -16,7 +16,10 @@ export function switchLanguage(next: Language): 'now' | 'waiting' | 'failed' {
 
 /** Signing in: the account brings its language along. True if the page loads anew for it. */
 export function takeAccountLanguage(of: string | undefined): boolean {
-	return isLanguage(of) && of !== language && switchLanguage(of) === 'now';
+	if (!isLanguage(of)) return false;
+	if (of !== language) return switchLanguage(of) === 'now';
+	keepLanguage(of);
+	return false;
 }
 
 /**
@@ -24,6 +27,8 @@ export function takeAccountLanguage(of: string | undefined): boolean {
  * any other one keeps what is being typed and changes with the next start.
  */
 export function followAccountLanguage(of: string | undefined): void {
-	if (!isLanguage(of) || of === language || !storeLanguage(of)) return;
+	if (!isLanguage(of)) return;
+	if (of === language) return keepLanguage(of);
+	if (!storeLanguage(of)) return;
 	if (navigator.userActivation?.hasBeenActive === false) afterHolds(reload);
 }
