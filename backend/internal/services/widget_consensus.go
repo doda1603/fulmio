@@ -349,11 +349,14 @@ func (in consensusInputs) day(day int, terrain string, weights consensusWeights,
 }
 
 // roundedTo rounds like Math.round in the app: halves go up, also below zero.
+// What lies beyond the sixth decimal is noise that depends on the processor:
+// 4.15 came out as 4.1 on arm64 and as 4.2 on amd64.
 func roundedTo(value *float64, factor float64) *float64 {
 	if value == nil {
 		return nil
 	}
-	rounded := math.Floor(*value*factor+0.5) / factor
+	scaled := math.Round(*value*factor*1e6) / 1e6
+	rounded := math.Floor(scaled+0.5) / factor
 	return &rounded
 }
 

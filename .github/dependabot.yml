@@ -3,6 +3,13 @@ updates:
   - package-ecosystem: npm
     directory: /frontend
     schedule: { interval: weekly }
+    ignore:
+      # The React Compiler is made for Babel 7
+      - dependency-name: "@babel/core"
+        update-types: ["version-update:semver-major"]
+      # typescript-eslint needs the interface of TypeScript 6, see @typescript/native for version 7
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
     groups:
       small: { update-types: [minor, patch] }
   # @capacitor/core and @capacitor/app must be the same version here and in frontend/

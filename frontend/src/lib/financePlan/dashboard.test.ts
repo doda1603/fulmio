@@ -34,7 +34,8 @@ describe('planKennzahlen', () => {
 	afterAll(() => vi.useRealTimers());
 
 	const data = normalize(structuredClone(DATASET_FULL));
-	const sim = simulate(data.szenarien[0], data.ist, data.ruecklagen.buchungen, data.rente);
+	// Runs before beforeAll, so the month has to be named
+	const sim = simulate(data.szenarien[0], data.ist, data.ruecklagen.buchungen, data.rente, { heute: ymToIdx('2026-12') });
 	const rows = sim.rows.slice(0, sim.n);
 
 	it('leaves a loan paid out to the savings account out of the monthly surplus', () => {

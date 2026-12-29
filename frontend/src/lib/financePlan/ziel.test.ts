@@ -53,7 +53,7 @@ describe('kleinster', () => {
 
 describe('zielRechnen', () => {
 	const sz = szenario();
-	const ergebnisse = zielOptionen(simulate(sz, {}, [], rg), HEUTE).map((o) => zielRechnen(sz, daten, o.jahre, HEUTE)!);
+	const ergebnisse = zielOptionen(simulate(sz, {}, [], rg), HEUTE).map((o) => zielRechnen(sz, daten, o.jahre, HEUTE, { heute: HEUTE })!);
 
 	it('reicht es schon, braucht es keinen Hebel; früher reicht es irgendwann nicht mehr', () => {
 		const reicht = ergebnisse.filter((e) => e.reicht), fehlt = ergebnisse.filter((e) => !e.reicht);

@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { generateDailySummary, getWeatherDescription } from './descriptions';
 import { STORM_GUST_KMH } from './icons';
-import { makeData as makeShareData, setHours as setShareHours } from './__tests__/shareTestData';
+import { DAY_KEYS, makeData as makeShareData, setHours as setShareHours } from './__tests__/shareTestData';
+import { zonedMidnight } from './utils';
 
 const hour = (rain: number, probability: number) =>
   getWeatherDescription({
@@ -49,6 +50,16 @@ describe('generateDailySummary: Niederschlag nach Art und Verlauf', () => {
   it('nennt Regen mit Tageszeit und Menge in einem eigenen Satz', () => {
     const text = dayWith((d) => setShareHours(d, 1, 14, 18, { rain: 1.5 }), 6);
     expect(text).toMatch(/^Am Dienstag kalt bei nur 8° und stark bewölkt mit wenig Sonne\. Regen am Nachmittag, 6 mm\.$/);
+  });
+
+  it('nennt den Wochentag des Orts, egal in welcher Zeitzone das Gerät ist', () => {
+    for (const timezone of ['Pacific/Kiritimati', 'Asia/Tokyo', 'Pacific/Pago_Pago']) {
+      const text = dayWith((d) => {
+        d.location.timezone = timezone;
+        d.daily.time[1] = zonedMidnight(DAY_KEYS[1], timezone);
+      }, 0, 10);
+      expect(text).toMatch(/^Am Dienstag /);
+    }
   });
 
   it('beschreibt den Wechsel von Schnee zu Regen', () => {

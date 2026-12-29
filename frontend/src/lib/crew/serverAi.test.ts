@@ -30,7 +30,7 @@ describe('Eigenes OpenRouter-Konto', () => {
 
 	it('sagt, wie es um den Schlüssel steht', () => {
 		expect(keyNote(key(), now)).toEqual({ text: 'Noch 7,50 $ von 10,00 $ insgesamt.', warn: false });
-		expect(keyNote(key({ limit_reset: 'monthly', expires_at: '2027-03-01T00:00:00Z' }), now).text).toBe('Noch 7,50 $ von 10,00 $ im Monat. Er gilt bis 1. März.');
+		expect(keyNote(key({ limit_reset: 'monthly', expires_at: new Date(2027, 2, 1, 12).toISOString() }), now).text).toBe('Noch 7,50 $ von 10,00 $ im Monat. Er gilt bis 1. März.');
 		expect(keyNote(key({ limit: null, limit_remaining: null }), now)).toMatchObject({ warn: false, text: expect.stringContaining('keine Obergrenze') });
 	});
 

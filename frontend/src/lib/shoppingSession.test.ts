@@ -203,6 +203,8 @@ describe('Artikel', () => {
 	});
 
 	it('hakt nach dem Häkchen ab, zählt Punkte und nimmt beides zurück', async () => {
+		// Afternoon wherever the test runs: badges for early and late shopping go by the clock of the device
+		vi.setSystemTime(new Date(2026, 11, 23, 16));
 		const session = await openWith(item('a'), item('b'));
 		session.completeItem(session.getView().items[0]);
 		expect(session.getView().completingIds.has('a')).toBe(true);

@@ -160,6 +160,8 @@ func TestRoundingFollowsTheApp(t *testing.T) {
 		{49.25, 1, 49},
 		{49.5, 1, 50},
 		{-0.5, 1, 0},
+		{4.1499999999999995, 10, 4.2}, // 4.15 after a few multiplications
+		{4.149, 10, 4.1},
 	}
 	for _, c := range cases {
 		if got := roundedTo(&c.value, c.factor); *got != c.want {
@@ -371,7 +373,7 @@ func TestWidgetShowsTheConsensusInsteadOfTheModel(t *testing.T) {
 		t.Fatal(err)
 	}
 	// Today the ensemble means are 15 and 5, the model values 12.5, 13.5, 14.5 and 3.5, 4.5, 5.5.
-	if *got.High != 13.2 || *got.Low != 4.1 {
+	if *got.High != 13.2 || *got.Low != 4.2 {
 		t.Fatalf("got high %v, low %v", *got.High, *got.Low)
 	}
 	// Rain 50 % in every ensemble: 45, 50, 55, weighted 48.25.
@@ -395,7 +397,7 @@ func TestWidgetAppliesTheStationCorrectionPerDay(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if *got.High != 13 || *got.Low != 4.4 {
+	if *got.High != 13 || *got.Low != 4.5 {
 		t.Fatalf("today: got %v and %v", *got.High, *got.Low)
 	}
 	if *got.Days[1].High != 7 || *got.Days[1].Low != 1 {

@@ -187,7 +187,7 @@ func TestWidgetServiceGivesTheDayConsensus(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if *got.High != 13.2 || *got.Low != 4.1 || *got.RainChance != 48 {
+	if *got.High != 13.2 || *got.Low != 4.2 || *got.RainChance != 48 {
 		t.Fatalf("got %v, %v, %v", *got.High, *got.Low, *got.RainChance)
 	}
 	if _, err := s.DayConsensus("a", berlin, "2026-12-24"); err == nil {

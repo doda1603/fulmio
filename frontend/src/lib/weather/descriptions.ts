@@ -253,7 +253,10 @@ export function generateDailySummary(weatherData: WeatherData, dayIndex: number 
 
   const parts: string[] = [];
   const isToday = dayIndex === 0;
-  const dayPrefix = isToday ? 'Heute' : 'Am ' + weatherData.daily.time[dayIndex].toLocaleDateString('de-DE', { weekday: 'long' });
+  // The day begins at midnight of the place. In the time zone of the device that can still be the day before.
+  const dayPrefix = isToday
+    ? 'Heute'
+    : 'Am ' + weatherData.daily.time[dayIndex].toLocaleDateString('de-DE', { weekday: 'long', timeZone: weatherData.location.timezone });
 
   if (tempMax !== null && tempMax !== undefined && tempMin !== null && tempMin !== undefined) {
     const maxRounded = Math.round(tempMax);

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { aenderungen } from './aenderungen';
 import { ymToIdx } from './format';
 import { mergePlan } from './merge';
@@ -126,6 +126,13 @@ describe('Steuern aufs Depot', () => {
 });
 
 describe('Steuern: Etappen und Soll-Ist', () => {
+	// "X € mehr pro Monat" counts from the current month
+	beforeEach(() => {
+		vi.useFakeTimers();
+		vi.setSystemTime(Date.UTC(2026, 11, 15, 12));
+	});
+	afterEach(() => vi.useRealTimers());
+
 	it('„X € mehr pro Monat“ schließt die Lücke auch nach Steuern', () => {
 		const sz = szenario({ spar: 150000, zins: 3 });
 		sz.etappen = [{ id: 'e', name: 'Haus', betrag: 200000, monat: '2029-06', entnahme: false, notiz: '' }];
