@@ -119,6 +119,7 @@ export function createPushDevice(deps: PushDeviceDeps) {
 		try {
 			subscription ??= await within(registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }), SUBSCRIBE_MS);
 		} catch {
+			if (deps.environment().app) throw new Error(t`Der Push-Dienst von Google antwortet nicht. Er braucht eine Verbindung und die Google-Play-Dienste auf diesem Handy.`);
 			throw new Error(t`Der Push-Dienst des Browsers antwortet nicht. In Brave muss er in den Einstellungen unter „Datenschutz“ eingeschaltet sein, sonst hilft es später.`);
 		}
 		await deps.signUp(subscription.toJSON());
@@ -191,8 +192,9 @@ export function createPushDevice(deps: PushDeviceDeps) {
 			// be lifted, the connection comes back. Then it goes on by itself (sync).
 			writeRecord({ ...readRecord(user, storage), owner: user, on: true }, storage);
 			if (answer !== 'granted') show(false);
+			if (answer === 'denied' && environment.app) throw new Error(t`Android blockiert Meldungen von Fulmio. Wie du sie erlaubst, steht im Menü von Fulmio unter „Benachrichtigungen“.`);
 			if (answer === 'denied') throw new Error(t`Der Browser blockiert Meldungen für diese Seite. Wie du sie erlaubst, steht im Menü von Fulmio unter „Benachrichtigungen“.`);
-			if (answer !== 'granted') throw new Error(t`Die Abfrage des Browsers wurde ohne Antwort geschlossen. Ohne „Zulassen“ kommt nichts an.`);
+			if (answer !== 'granted') throw new Error(t`Die Abfrage wurde ohne Antwort geschlossen. Ohne „Zulassen“ kommt nichts an.`);
 			await inTurn(async () => {
 				const { endpoint } = await subscribe(user);
 				const devices = await deps.devices();

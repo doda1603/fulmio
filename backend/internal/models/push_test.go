@@ -127,6 +127,7 @@ func TestIsAllowedPushEndpoint(t *testing.T) {
 	allowed := []string{
 		"https://fcm.googleapis.com/fcm/send/abc:def",
 		"https://fcm.googleapis.com/wp/abc",
+		"fcm:cXyZ_0123456789-abcDEF",
 		"https://android.googleapis.com/gcm/send/abc",
 		"https://updates.push.services.mozilla.com/wpush/v2/abc",
 		"https://web.push.apple.com/QK1x",
@@ -142,6 +143,9 @@ func TestIsAllowedPushEndpoint(t *testing.T) {
 		"",
 		"not a url",
 		"http://fcm.googleapis.com/fcm/send/abc", // no TLS
+		"fcm:short",
+		"fcm:cXyZ_0123456789/../../other", // must not lead anywhere
+		"FCM:cXyZ_0123456789-abcDEF",
 		"https://fcm.googleapis.com:8443/fcm/send/abc",    // other port
 		"https://user:pw@fcm.googleapis.com/fcm/send/abc", // credentials
 		"https://fcm.googleapis.com.evil.example/send",    // look-alike

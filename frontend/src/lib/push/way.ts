@@ -7,7 +7,7 @@ import { inApp, runsAsApp } from '$lib/native/shell';
 
 /**
  * `off`: a click is enough. `install`: iPhone and iPad only know push for apps on the home screen.
- * `app`: the apps from the stores need another kind of push, which is not there yet.
+ * `app`: the app for iOS cannot do it yet, the one for Android can if it was built with Firebase (lib/native/push.ts).
  */
 export type PushWay = 'on' | 'off' | 'blocked' | 'install' | 'unsupported' | 'app';
 
@@ -55,7 +55,7 @@ export function readEnvironment(): PushEnvironment {
 
 /** `subscribed`: this browser holds a subscription the server knows. */
 export function wayFor(env: PushEnvironment, subscribed: boolean): PushWay {
-	if (env.app) return 'app';
+	if (env.app && !env.supported) return 'app';
 	if (env.platform === 'ios' && !env.standalone) return 'install';
 	if (!env.supported) return 'unsupported';
 	if (env.permission === 'denied') return 'blocked';
@@ -137,6 +137,8 @@ export function deviceName(userAgent: string | null | undefined): string {
 	// Only the app on the home screen gets push there
 	if (/iPhone/.test(userAgent)) return 'iPhone';
 	if (/iPad/.test(userAgent)) return 'iPad';
+	// The web view of an app says so itself
+	if (/; wv\)/.test(userAgent)) return t`Fulmio unter Android`;
 	const name = names[browserOf(userAgent)];
 	if (/Android/.test(userAgent)) return t`${name} unter Android`;
 	if (/Windows/.test(userAgent)) return t`${name} unter Windows`;

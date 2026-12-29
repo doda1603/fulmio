@@ -2,7 +2,6 @@ package services
 
 import (
 	"log"
-	"os"
 
 	"fulmio/backend/internal/i18n"
 	"fulmio/backend/internal/models"
@@ -10,7 +9,7 @@ import (
 
 // DeviceTestResult says how far a test message for one device got.
 type DeviceTestResult struct {
-	// Configured is false without VAPID keys: then nothing leaves the server.
+	// Configured is false without the keys for this kind of device: then nothing leaves the server.
 	Configured bool `json:"configured"`
 	// Accepted: the push service has taken it for the device.
 	Accepted bool `json:"accepted"`
@@ -23,9 +22,7 @@ type DeviceTestResult struct {
 // hours and settings say. mark comes back with the message, by it the page
 // knows that it has arrived.
 func (n *PushNotifier) SendDeviceTest(userID, endpoint, mark string) (DeviceTestResult, error) {
-	result := DeviceTestResult{
-		Configured: n.sendFn != nil || (os.Getenv("VAPID_PUBLIC_KEY") != "" && os.Getenv("VAPID_PRIVATE_KEY") != ""),
-	}
+	result := DeviceTestResult{Configured: n.canSend(endpoint)}
 	subs, err := n.pushRepo.GetByUser(userID)
 	if err != nil {
 		return result, err
@@ -44,7 +41,7 @@ func (n *PushNotifier) SendDeviceTest(userID, endpoint, mark string) (DeviceTest
 		return result, nil
 	}
 	say := i18n.In(device.Language)
-	err = n.sendWebPush(device.Endpoint, device.P256DH, device.Auth, NotificationPayload{
+	err = n.sendPush(device.Endpoint, device.P256DH, device.Auth, NotificationPayload{
 		Title:  say("Meldungen kommen an"),
 		Body:   say("So meldet sich Fulmio auf diesem Gerät."),
 		Icon:   "/icon-192.png",

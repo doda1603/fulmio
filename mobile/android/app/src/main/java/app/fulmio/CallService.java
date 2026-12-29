@@ -33,7 +33,7 @@ public class CallService extends Service {
         getSystemService(NotificationManager.class).createNotificationChannel(channel);
         Intent back = new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
         Notification notice = new NotificationCompat.Builder(this, CHANNEL)
-            .setSmallIcon(R.drawable.ic_call)
+            .setSmallIcon(R.drawable.ic_bolt)
             .setContentTitle(getString(R.string.call_title))
             .setContentText(getString(R.string.call_text))
             .setContentIntent(PendingIntent.getActivity(this, 0, back, PendingIntent.FLAG_IMMUTABLE))

@@ -26,12 +26,12 @@ const TESTS: Record<TestResult | 'running', string> = {
 	unconfigured: t`Dem Server fehlen die Schlüssel für Push. Das kann nur der Betreiber ändern.`
 };
 
-function wordsFor(way: PushWay, lost: boolean, others: number, { platform }: PushEnvironment): { title: string; text: string } {
+function wordsFor(way: PushWay, lost: boolean, others: number, { platform, app, permission }: PushEnvironment): { title: string; text: string } {
 	switch (way) {
 		case 'on':
 			return { title: t`Auf diesem Gerät an`, text: others > 0 ? t`Meldungen kommen hier an, dazu ${plural(others, { one: 'auf einem anderen Gerät', other: 'auf # anderen Geräten' })}.` : t`Meldungen kommen hier an.` };
 		case 'blocked':
-			return { title: t`Der Browser blockiert Meldungen`, text: t`Fragen darf Fulmio nicht noch einmal. So erlaubst du sie:` };
+			return { title: app ? t`Android blockiert Meldungen` : t`Der Browser blockiert Meldungen`, text: t`Fragen darf Fulmio nicht noch einmal. So erlaubst du sie:` };
 		case 'install':
 			return { title: t`Auf iPhone und iPad geht das in der App`, text: t`Apple erlaubt Meldungen nur für Apps auf dem Home-Bildschirm. So kommt Fulmio dorthin:` };
 		case 'app':
@@ -45,10 +45,10 @@ function wordsFor(way: PushWay, lost: boolean, others: number, { platform }: Pus
 				text: platform === 'ios' ? t`Das iPhone braucht dafür mindestens iOS 16.4.` : t`Chrome, Edge, Firefox und Safari können es, in einem privaten Fenster aber nicht.`
 			};
 		default:
-			if (lost) return { title: t`Meldungen sind hier ausgegangen`, text: t`Der Browser hat sie abgeschaltet. Einmal einschalten, dann kommen sie wieder.` };
+			if (lost) return { title: t`Meldungen sind hier ausgegangen`, text: app ? t`Einmal einschalten, dann kommen sie wieder.` : t`Der Browser hat sie abgeschaltet. Einmal einschalten, dann kommen sie wieder.` };
 			return {
 				title: t`Auf diesem Gerät aus`,
-				text: others > 0 ? t`Bisher gehen sie nur an ${plural(others, { one: 'ein anderes Gerät', other: '# andere Geräte' })}.` : t`Der Browser fragt dich gleich, ob er sie zeigen darf.`
+				text: others > 0 ? t`Bisher gehen sie nur an ${plural(others, { one: 'ein anderes Gerät', other: '# andere Geräte' })}.` : permission === 'granted' ? t`Erlaubt sind sie hier schon, einschalten genügt.` : app ? t`Android fragt dich gleich, ob Fulmio sie zeigen darf.` : t`Der Browser fragt dich gleich, ob er sie zeigen darf.`
 			};
 	}
 }

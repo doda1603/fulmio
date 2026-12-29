@@ -200,7 +200,8 @@ All of it is optional, `backend/cmd/.env.example` explains every setting.
 
 | For | You need |
 |---|---|
-| Push messages | A VAPID key pair, made on your computer |
+| Push messages in browsers | A VAPID key pair, made on your computer |
+| Push messages in the Android app | A Firebase project, free of charge, see [mobile/README.md](mobile/README.md#messages-on-android) |
 | Calls in Crew | Cloudflare Realtime (TURN). Calls only run through it, so that nobody sees the address of the others |
 | Files in Crew | Any storage that speaks S3 |
 | AI agents in Crew | OpenRouter. Owners of a server can also connect an account of their own |

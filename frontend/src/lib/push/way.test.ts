@@ -15,9 +15,15 @@ const UA = {
 const env = (change: Partial<PushEnvironment> = {}): PushEnvironment => ({ supported: true, permission: 'default', standalone: false, app: false, platform: 'desktop', browser: 'chrome', mac: true, ...change });
 
 describe('wayFor', () => {
-	it('promises nothing in the apps', () => {
-		expect(wayFor(env({ platform: 'ios', standalone: true, app: true }), false)).toBe('app');
+	it('promises nothing in an app that cannot have messages', () => {
+		expect(wayFor(env({ platform: 'ios', standalone: true, app: true, supported: false }), false)).toBe('app');
 		expect(hurdleOf('app')).toContain('noch keine Meldungen');
+	});
+	it('goes by the same steps in the app for Android as in a browser', () => {
+		const app = { platform: 'android', standalone: true, app: true } as const;
+		expect(wayFor(env(app), false)).toBe('off');
+		expect(wayFor(env({ ...app, permission: 'denied' }), true)).toBe('blocked');
+		expect(wayFor(env({ ...app, permission: 'granted' }), true)).toBe('on');
 	});
 	it('sends an iPhone in the browser to the home screen, whatever else is true', () => {
 		expect(wayFor(env({ platform: 'ios', supported: false }), false)).toBe('install');
@@ -40,6 +46,7 @@ it('names other devices so that one recognises them', () => {
 	expect(Object.values(UA).map(deviceName)).toEqual(['Chrome auf dem Mac', 'Edge unter Windows', 'Firefox unter Linux', 'Safari auf dem Mac', 'iPhone', 'iPhone', 'iPhone', 'Chrome unter Android', 'Samsung Internet unter Android']);
 	expect(deviceName(null)).toBe('Unbekanntes Gerät');
 	expect(deviceName('curl/8')).toBe('Browser');
+	expect(deviceName('Mozilla/5.0 (Linux; Android 17; Pixel 9 Build/CP1A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/145.0.0.0 Mobile Safari/537.36')).toBe('Fulmio unter Android');
 });
 
 it('has a way out of a block for everybody', () => {

@@ -3,4 +3,8 @@
     <string name="call_channel">Ongoing calls</string>
     <string name="call_title">Call in progress</string>
     <string name="call_text">Tap to return to Fulmio</string>
+    <string name="push_calls">Calls in Crew</string>
+    <string name="push_messages">Messages in Crew</string>
+    <string name="push_urgent">Warnings and urgent</string>
+    <string name="push_reports">Reports, reminders and shopping</string>
 </resources>

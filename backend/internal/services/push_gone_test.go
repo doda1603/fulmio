@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-func TestSendWebPushDeletesGoneSubscriptions(t *testing.T) {
+func TestSendPushDeletesGoneSubscriptions(t *testing.T) {
 	store := &fakePushStore{}
 	answers := map[string]error{
 		"https://fcm.googleapis.com/fcm/send/gone":    &pushStatusError{code: 410},
@@ -20,8 +20,8 @@ func TestSendWebPushDeletesGoneSubscriptions(t *testing.T) {
 		return answers[endpoint]
 	}}
 	for endpoint, want := range answers {
-		if err := n.sendWebPush(endpoint, "", "", NotificationPayload{}); err != want {
-			t.Errorf("sendWebPush(%s) = %v, want the send error %v", endpoint, err, want)
+		if err := n.sendPush(endpoint, "", "", NotificationPayload{}); err != want {
+			t.Errorf("sendPush(%s) = %v, want the send error %v", endpoint, err, want)
 		}
 	}
 	got := map[string]bool{}

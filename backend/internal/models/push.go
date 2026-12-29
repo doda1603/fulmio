@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -83,9 +84,28 @@ var pushServiceSuffixes = []string{
 	".notify.windows.com", // Windows push (WNS)
 }
 
+// appEndpoint begins the endpoint of the app for Android. It has no address of its
+// own, only an ID at Firebase Cloud Messaging, and goes to a fixed address there.
+const appEndpoint = "fcm:"
+
+var appInstallation = regexp.MustCompile(`^[A-Za-z0-9_-]{16,64}$`)
+
+// AppInstallation returns the ID of an installation of the app for Android, empty
+// for a browser.
+func AppInstallation(endpoint string) string {
+	if id, ok := strings.CutPrefix(endpoint, appEndpoint); ok && appInstallation.MatchString(id) {
+		return id
+	}
+	return ""
+}
+
 // IsAllowedPushEndpoint reports whether endpoint is an https URL of a known
-// browser push service, on the default port and without credentials.
+// browser push service, on the default port and without credentials, or an
+// installation of the app.
 func IsAllowedPushEndpoint(endpoint string) bool {
+	if AppInstallation(endpoint) != "" {
+		return true
+	}
 	u, err := url.Parse(strings.TrimSpace(endpoint))
 	if err != nil || u.Scheme != "https" || u.User != nil || u.Opaque != "" {
 		return false

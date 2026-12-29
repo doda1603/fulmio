@@ -465,8 +465,8 @@ export function createCrewSession(deps: CrewDeps) {
 			unread: c.unread + (counts ? 1 : 0),
 			mentions: c.mentions + (counts && mentionsName(message.body, view.me?.username ?? '') ? 1 : 0)
 		}));
-		// Came in while nobody was looking: shows where to go on reading
-		if (counts && id === view.openId && !document.hasFocus()) {
+		// Came in while nobody was looking: shows where to go on reading. The app for Android keeps the focus in the background.
+		if (counts && id === view.openId && (document.visibilityState === 'hidden' || !document.hasFocus())) {
 			lineOpen = true;
 			if (channel.unread === 0 && !view.marks[id]) set({ unreadAfter: channel.last_read_id });
 		}

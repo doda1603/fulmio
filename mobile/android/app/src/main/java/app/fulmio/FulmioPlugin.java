@@ -1,6 +1,8 @@
 package app.fulmio;
 
+import android.Manifest;
 import android.app.Activity;
+import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.ClipData;
@@ -14,14 +16,18 @@ import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
+import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.security.GeneralSecurityException;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.UUID;
@@ -29,8 +35,13 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.json.JSONException;
 
 /** What the page cannot do by itself on Android. The other side is frontend/src/lib/native/bridge.ts. */
-@CapacitorPlugin(name = "Fulmio")
+@CapacitorPlugin(name = "Fulmio", permissions = @Permission(alias = FulmioPlugin.NOTICES, strings = { Manifest.permission.POST_NOTIFICATIONS }))
 public class FulmioPlugin extends Plugin {
+
+    static final String NOTICES = "notices";
+
+    /** The page, as long as there is one: messages also arrive without it */
+    private static volatile FulmioPlugin page;
 
     /** The menu does not say whether somebody has chosen something, only this does */
     private static volatile boolean chosen;
@@ -49,6 +60,29 @@ public class FulmioPlugin extends Plugin {
     public void load() {
         // Whatever was shared last time has long been read
         delete(folder());
+        page = this;
+    }
+
+    @Override
+    protected void handleOnDestroy() {
+        if (page == this) page = null;
+    }
+
+    static void tell(String event, JSObject data) {
+        FulmioPlugin to = page;
+        if (to != null) to.notifyListeners(event, data);
+    }
+
+    /** Also called with what the app was started by. */
+    @Override
+    protected void handleOnNewIntent(Intent intent) {
+        if (!PushNotices.OPEN.equals(intent.getAction())) return;
+        String url = intent.getStringExtra(PushNotices.URL);
+        // Android starts the app with the same once more when somebody comes back to it days later
+        boolean again = (intent.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
+        intent.setAction(Intent.ACTION_MAIN).removeExtra(PushNotices.URL);
+        // Kept until the page listens, after a cold start that takes a moment
+        if (url != null && !again) notifyListeners("pushOpened", new JSObject().put("url", url), true);
     }
 
     private File folder() {
@@ -157,5 +191,78 @@ public class FulmioPlugin extends Plugin {
         } catch (IllegalStateException | SecurityException problem) {
             call.reject("Das Gespräch läuft nur weiter, solange Fulmio zu sehen ist", problem);
         }
+    }
+
+    private JSObject pushNow() {
+        String permission;
+        if (getContext().getSystemService(NotificationManager.class).areNotificationsEnabled()) permission = "granted";
+        // Before Android 13 nobody has to ask, only somebody who has forbidden it in the settings can allow it there
+        else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || getPermissionState(NOTICES) == PermissionState.DENIED) permission = "denied";
+        // Allowed as such, but switched off in the settings
+        else permission = getPermissionState(NOTICES) == PermissionState.GRANTED ? "denied" : "default";
+        return new JSObject().put("available", PushDevice.available(getContext())).put("permission", permission);
+    }
+
+    @PluginMethod
+    public void pushState(PluginCall call) {
+        call.resolve(pushNow());
+    }
+
+    @PluginMethod
+    public void askForPush(PluginCall call) {
+        if ("default".equals(pushNow().getString("permission"))) requestPermissionForAlias(NOTICES, call, "answered");
+        else call.resolve(pushNow());
+    }
+
+    @PermissionCallback
+    private void answered(PluginCall call) {
+        call.resolve(pushNow());
+    }
+
+    private void resolveSubscription(PluginCall call) {
+        JSObject answer = new JSObject();
+        JSObject subscription = PushDevice.subscription(getContext());
+        if (subscription != null) answer.put("subscription", subscription);
+        call.resolve(answer);
+    }
+
+    @PluginMethod
+    public void pushSubscription(PluginCall call) {
+        resolveSubscription(call);
+    }
+
+    @PluginMethod
+    public void subscribePush(PluginCall call) {
+        if (!PushDevice.available(getContext())) {
+            call.reject("Diese App ist ohne Push gebaut");
+            return;
+        }
+        PushDevice.subscribe()
+            .addOnSuccessListener((id) -> {
+                try {
+                    PushDevice.keep(getContext(), id);
+                    resolveSubscription(call);
+                } catch (GeneralSecurityException problem) {
+                    call.reject("Die Schlüssel ließen sich nicht anlegen", problem);
+                }
+            })
+            .addOnFailureListener((problem) -> call.reject("Google antwortet nicht", problem));
+    }
+
+    @PluginMethod
+    public void unsubscribePush(PluginCall call) {
+        if (!PushDevice.available(getContext())) call.resolve();
+        else PushDevice.unsubscribe(getContext()).addOnCompleteListener((done) -> call.resolve());
+    }
+
+    @PluginMethod
+    public void shownNotices(PluginCall call) {
+        call.resolve(new JSObject().put("notices", PushNotices.list(getContext())));
+    }
+
+    @PluginMethod
+    public void closeNotice(PluginCall call) {
+        PushNotices.close(getContext(), call.getString("tag", ""), call.getLong("at", 0L));
+        call.resolve();
     }
 }

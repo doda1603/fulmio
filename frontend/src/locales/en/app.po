@@ -649,6 +649,18 @@ msgstr "Change detected"
 msgid "Änderungen dieses Geräts noch nicht gespeichert"
 msgstr "Changes on this device not saved yet"
 
+#: src/components/push/PushHere.tsx
+msgid "Android blockiert Meldungen"
+msgstr "Android is blocking notifications"
+
+#: src/lib/push/device.ts
+msgid "Android blockiert Meldungen von Fulmio. Wie du sie erlaubst, steht im Menü von Fulmio unter „Benachrichtigungen“."
+msgstr "Android is blocking notifications from Fulmio. How to allow them is explained in the Fulmio menu under “Notifications”."
+
+#: src/components/push/PushHere.tsx
+msgid "Android fragt dich gleich, ob Fulmio sie zeigen darf."
+msgstr "Android is about to ask you whether Fulmio may show them."
+
 #. placeholder {0}: user.username
 #: src/components/account/DeleteAccountPage.tsx
 msgid "Angemeldet als <0>{0}</0>"
@@ -1287,6 +1299,10 @@ msgstr "The push service has accepted the test notification, but it has not arri
 msgid "Der Push-Dienst nimmt gerade nichts an. Versuch es später noch einmal."
 msgstr "The push service is not accepting anything right now. Please try again later."
 
+#: src/lib/push/device.ts
+msgid "Der Push-Dienst von Google antwortet nicht. Er braucht eine Verbindung und die Google-Play-Dienste auf diesem Handy."
+msgstr "Google’s push service is not responding. It needs a connection and Google Play services on this phone."
+
 #. placeholder {0}: res.status
 #: src/lib/consumptionService.ts
 msgid "Der Server antwortet gerade nicht richtig (HTTP {0})."
@@ -1329,8 +1345,8 @@ msgid "Dichter Nebel"
 msgstr "Dense fog"
 
 #: src/lib/push/device.ts
-msgid "Die Abfrage des Browsers wurde ohne Antwort geschlossen. Ohne „Zulassen“ kommt nichts an."
-msgstr "The browser’s question was closed without an answer. Nothing arrives without “Allow”."
+msgid "Die Abfrage wurde ohne Antwort geschlossen. Ohne „Zulassen“ kommt nichts an."
+msgstr "The prompt was closed without an answer. Nothing arrives unless you choose “Allow”."
 
 #: src/lib/push/device.ts
 msgid "Die App ist noch nicht ganz geladen. Bitte die Seite neu laden und es noch einmal versuchen."
@@ -1624,6 +1640,10 @@ msgstr "Checking the invitation…"
 msgid "Einmal am Tag zur Uhrzeit des Berichts, nur in Deutschland"
 msgstr "Once a day at the time of the report, only in Germany"
 
+#: src/components/push/PushHere.tsx
+msgid "Einmal einschalten, dann kommen sie wieder."
+msgstr "Turn them on once and they will come back."
+
 #: src/components/dashboard/FinancePlanPreview.tsx
 msgid "Einmal hier entsperren, dann stehen die Zahlen auch auf dem Dashboard."
 msgstr "Unlock it here once and the figures will show on the dashboard too."
@@ -1729,6 +1749,10 @@ msgstr "Reminder to read the meter if no reading has been added for 35 days"
 #: src/components/push/NotificationsPage.tsx
 msgid "erlaubt"
 msgstr "allowed"
+
+#: src/components/push/PushHere.tsx
+msgid "Erlaubt sind sie hier schon, einschalten genügt."
+msgstr "They are already allowed here, just turn them on."
 
 #: src/lib/weather/astronomy.ts
 #: src/lib/weather/pushPreferences.ts
@@ -1989,6 +2013,10 @@ msgstr "Fulmio – weather, finance plan, shopping lists, crypto prices, currenc
 #: src/components/settings/SettingsPage.tsx
 msgid "Fulmio lädt danach einmal neu."
 msgstr "Fulmio reloads once afterwards."
+
+#: src/lib/push/way.ts
+msgid "Fulmio unter Android"
+msgstr "Fulmio on Android"
 
 #: src/lib/push/way.ts
 msgid "Fulmio vom Home-Bildschirm öffnen und dort einmal anmelden"

@@ -2,4 +2,6 @@
 <resources>
     <!-- The same ground as on the loading screen of the web app -->
     <color name="ground">#070a1c</color>
+    <!-- Behind the bolt on a message, the blue of the app icon -->
+    <color name="notice">#0c1033</color>
 </resources>

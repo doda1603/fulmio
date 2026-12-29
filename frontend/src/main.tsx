@@ -12,6 +12,6 @@ if (language !== SOURCE_LANGUAGE) document.querySelector('link[rel=manifest]')?.
 await loadTexts('app');
 
 // Before the first page is drawn, it may already want to share or keep the screen on
-if (import.meta.env.MODE === 'app') (await import('./lib/native/start')).startNative();
+if (import.meta.env.MODE === 'app') await (await import('./lib/native/start')).startNative();
 
 (await import('./app')).openApp();

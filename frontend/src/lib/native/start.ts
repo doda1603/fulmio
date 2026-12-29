@@ -9,6 +9,7 @@ import { config } from '../config';
 import { goBack } from './back';
 import { fulmio } from './bridge';
 import { withOfflineCopies } from './offlineCopies';
+import { pushNames } from './push';
 import { createShare } from './sharing';
 import { WEB_ORIGIN } from './shell';
 import { followGround } from './statusBar';
@@ -62,7 +63,7 @@ function openOutside(event: MouseEvent): void {
 	window.open(`${WEB_ORIGIN}${link.pathname}${link.search}${link.hash}`, '_blank');
 }
 
-export function startNative(): void {
+export async function startNative(): Promise<void> {
 	globalThis.fetch = withOfflineCopies(globalThis.fetch.bind(globalThis), config.apiBaseUrl);
 	put('share', createShare(fulmio));
 	put('canShare', () => true);
@@ -88,4 +89,10 @@ export function startNative(): void {
 		);
 	}
 	followGround();
+
+	const push = await pushNames(fulmio, (returned) => document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && returned()));
+	if (push) {
+		Object.assign(globalThis, { Notification: push.Notification, PushManager: push.PushManager });
+		put('serviceWorker', push.serviceWorker);
+	}
 }

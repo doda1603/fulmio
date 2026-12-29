@@ -66,6 +66,7 @@ type PushNotifier struct {
 	precipMu        sync.Mutex
 	precipCache     map[string]*precipForecast // location -> throttled Open-Meteo fallback data
 	httpClient      *http.Client               // Open-Meteo; nil = default client
+	fcm             *fcmSender                 // nil = no messages to the app for Android
 	sendFn          func(endpoint, p256dh, auth string, payload NotificationPayload) error
 }
 
@@ -100,6 +101,10 @@ func NewPushNotifier(
 	// Avoid a typed nil inside the interface: resolveFavoriteForPush checks for nil.
 	if favoriteRepo != nil {
 		n.favoriteRepo = favoriteRepo
+	}
+	var err error
+	if n.fcm, err = newFCMSender(os.Getenv("FCM_SERVICE_ACCOUNT")); err != nil {
+		log.Printf("push: no messages to the app for Android: %v", err)
 	}
 	return n
 }
@@ -189,7 +194,7 @@ func (n *PushNotifier) SendNow(userID string) error {
 				p.Body = say("Hallo %s, %s", user.Username, payload.Body)
 			}
 		}
-		if err := n.sendWebPush(sub.Endpoint, sub.P256DH, sub.Auth, p); err != nil {
+		if err := n.sendPush(sub.Endpoint, sub.P256DH, sub.Auth, p); err != nil {
 			log.Printf("sendNow: failed for user %s endpoint %s: %v", userID, sub.Endpoint, err)
 			continue
 		}
@@ -369,7 +374,7 @@ func sayFor(devices []models.PushSubscription) i18n.Say {
 func (n *PushNotifier) sendToDevices(subs []models.PushSubscription, payload NotificationPayload, what string) bool {
 	delivered := false
 	for _, sub := range subs {
-		if err := n.sendWebPush(sub.Endpoint, sub.P256DH, sub.Auth, payload); err != nil {
+		if err := n.sendPush(sub.Endpoint, sub.P256DH, sub.Auth, payload); err != nil {
 			log.Printf("%s push failed user=%s: %v", what, sub.UserID, err)
 			continue
 		}
@@ -712,7 +717,7 @@ func (n *PushNotifier) checkAndSend(subs []models.PushSubscription, favs *tickFa
 					p.Body = say("Hallo %s, %s", user.Username, payload.Body)
 				}
 			}
-			if err := n.sendWebPush(sub.Endpoint, sub.P256DH, sub.Auth, p); err != nil {
+			if err := n.sendPush(sub.Endpoint, sub.P256DH, sub.Auth, p); err != nil {
 				log.Printf("send web push failed for user %s: %v", sub.UserID, err)
 				continue
 			}
@@ -780,7 +785,7 @@ func (n *PushNotifier) sendReadingReminder(sub models.PushSubscription) {
 		Url:   "/verbrauch",
 		TTL:   pushKeepReminder,
 	}
-	if err := n.sendWebPush(sub.Endpoint, sub.P256DH, sub.Auth, payload); err != nil {
+	if err := n.sendPush(sub.Endpoint, sub.P256DH, sub.Auth, payload); err != nil {
 		log.Printf("reading reminder push failed user=%s: %v", sub.UserID, err)
 		return
 	}
@@ -798,7 +803,7 @@ func (n *PushNotifier) SendNotificationToUser(userID string, payload Notificatio
 		if !sub.Enabled {
 			continue
 		}
-		if err := n.sendWebPush(sub.Endpoint, sub.P256DH, sub.Auth, payload); err != nil {
+		if err := n.sendPush(sub.Endpoint, sub.P256DH, sub.Auth, payload); err != nil {
 			log.Printf("Failed to send push to subscription %s: %v", sub.ID, err)
 		}
 	}
@@ -812,7 +817,7 @@ type pushStatusError struct {
 }
 
 func (e *pushStatusError) Error() string {
-	return fmt.Sprintf("web push http %d: %s", e.code, e.body)
+	return fmt.Sprintf("push http %d: %s", e.code, e.body)
 }
 
 // pushGone reports whether the push service says the subscription no longer
@@ -822,14 +827,18 @@ func pushGone(err error) bool {
 	return errors.As(err, &se) && (se.code == http.StatusGone || se.code == http.StatusNotFound)
 }
 
-// sendWebPush delivers one notification. A subscription the push service
+// sendPush delivers one notification. A subscription the push service
 // reports as gone is deleted, before it was tried again at every tick.
-func (n *PushNotifier) sendWebPush(endpoint, p256dh, auth string, payload NotificationPayload) error {
+func (n *PushNotifier) sendPush(endpoint, p256dh, auth string, payload NotificationPayload) error {
 	var err error
-	if n.sendFn != nil {
+	installation := models.AppInstallation(endpoint)
+	switch {
+	case n.sendFn != nil:
 		err = n.sendFn(endpoint, p256dh, auth, payload)
-	} else {
+	case installation == "":
 		err = n.postWebPush(endpoint, p256dh, auth, payload)
+	case n.fcm != nil:
+		err = n.fcm.send(installation, p256dh, auth, payload)
 	}
 	if pushGone(err) && n.pushRepo != nil {
 		if delErr := n.pushRepo.DeleteGone(endpoint); delErr != nil {
@@ -844,6 +853,17 @@ func (n *PushNotifier) sendWebPush(endpoint, p256dh, auth string, payload Notifi
 // defaultPushSubject tells the push services whom to ask about our messages.
 // VAPID_SUBJECT replaces it. Never empty: Apple refuses messages without one.
 const defaultPushSubject = "https://superapp-io32.onrender.com"
+
+// canSend reports whether the server has the keys for this kind of device.
+func (n *PushNotifier) canSend(endpoint string) bool {
+	if n.sendFn != nil {
+		return true
+	}
+	if models.AppInstallation(endpoint) != "" {
+		return n.fcm != nil
+	}
+	return os.Getenv("VAPID_PUBLIC_KEY") != "" && os.Getenv("VAPID_PRIVATE_KEY") != ""
+}
 
 func (n *PushNotifier) postWebPush(endpoint, p256dh, auth string, payload NotificationPayload) error {
 	pub := os.Getenv("VAPID_PUBLIC_KEY")

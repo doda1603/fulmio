@@ -14,7 +14,7 @@ const RECEIVERS: readonly (readonly [string, string, string])[] = [
 	[t`Backblaze (USA, Speicherort EU)`, t`Bilder und Dateien aus Crew, verschlüsselt abgelegt`, t`Dateispeicher`],
 	['Cloudflare (USA)', t`IP-Adresse, Ton und Bild verschlüsselt`, t`Vermittelt Gespräche in Crew, damit sich Teilnehmer nicht gegenseitig die IP-Adresse zeigen`],
 	[t`OpenRouter (USA) und Anbieter der KI-Modelle`, t`Nachrichten für Agenten in Crew`, t`Nur mit deiner Einwilligung`],
-	['Apple, Google, Mozilla, Microsoft', t`Verschlüsselte Push-Meldungen und die Kennung deines Geräts beim Push-Dienst`, t`Je nach Browser, nur wenn du Meldungen einschaltest`],
+	['Apple, Google, Mozilla, Microsoft', t`Verschlüsselte Push-Meldungen und die Kennung deines Geräts beim Push-Dienst`, t`Je nach Browser, in der App für Android Google (Firebase), nur wenn du Meldungen einschaltest`],
 	['Open-Meteo', t`IP-Adresse und Koordinaten des Orts`, t`Wettervorhersage, direkt von deinem Gerät`],
 	['OpenStreetMap (Nominatim)', t`IP-Adresse und Koordinaten`, t`Findet den Ortsnamen zu deinem Standort`],
 	['CARTO', t`IP-Adresse und Kartenausschnitt`, t`Karte unter dem Regenradar`],
@@ -98,7 +98,7 @@ export function Privacy() {
 			<h2>{t`Push-Meldungen`}</h2>
 			<p>
 				<Trans>
-					Schaltest du sie ein, speichert der Server die Kennung deines Geräts beim Push-Dienst deines Browsers und schickt Meldungen darüber, verschlüsselt. Ausschalten kannst du sie jederzeit unter{' '}
+					Schaltest du sie ein, speichert der Server die Kennung deines Geräts beim Push-Dienst deines Browsers und schickt Meldungen darüber, verschlüsselt. In der App für Android ist dieser Dienst Firebase von Google, lesen kann Google sie nicht. Er erfährt erst von deinem Gerät, wenn du sie einschaltest. Ausschalten kannst du sie jederzeit unter{' '}
 					<PageLink href="/benachrichtigungen">Benachrichtigungen</PageLink>. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 Buchst. a DSGVO).
 				</Trans>
 			</p>

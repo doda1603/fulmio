@@ -383,8 +383,8 @@ msgid "IP-Adresse, Ton und Bild verschlüsselt"
 msgstr "IP address, sound and pictures encrypted"
 
 #: src/components/legal/Privacy.tsx
-msgid "Je nach Browser, nur wenn du Meldungen einschaltest"
-msgstr "Depending on the browser, only if you turn on notifications"
+msgid "Je nach Browser, in der App für Android Google (Firebase), nur wenn du Meldungen einschaltest"
+msgstr "Depending on the browser, in the app for Android Google (Firebase), only if you turn on notifications"
 
 #: src/components/legal/Licenses.tsx
 #: src/components/legal/Privacy.tsx
@@ -460,8 +460,8 @@ msgid "Satellitenbilder der Wolken"
 msgstr "Satellite pictures of the clouds"
 
 #: src/components/legal/Privacy.tsx
-msgid "Schaltest du sie ein, speichert der Server die Kennung deines Geräts beim Push-Dienst deines Browsers und schickt Meldungen darüber, verschlüsselt. Ausschalten kannst du sie jederzeit unter <0>Benachrichtigungen</0>. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 Buchst. a DSGVO)."
-msgstr "If you turn them on, the server stores the identifier of your device at your browser’s push service and sends notifications through it, encrypted. You can turn them off at any time under <0>Notifications</0>. The legal basis is your consent (Art. 6(1)(a) GDPR)."
+msgid "Schaltest du sie ein, speichert der Server die Kennung deines Geräts beim Push-Dienst deines Browsers und schickt Meldungen darüber, verschlüsselt. In der App für Android ist dieser Dienst Firebase von Google, lesen kann Google sie nicht. Er erfährt erst von deinem Gerät, wenn du sie einschaltest. Ausschalten kannst du sie jederzeit unter <0>Benachrichtigungen</0>. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 Buchst. a DSGVO)."
+msgstr "If you turn them on, the server stores the identifier of your device at your browser’s push service and sends notifications through it, encrypted. In the app for Android this service is Firebase by Google, and Google cannot read them. It only learns about your device once you turn them on. You can turn them off at any time under <0>Notifications</0>. The legal basis is your consent (Art. 6(1)(a) GDPR)."
 
 #: src/components/legal/Licenses.tsx
 msgid "Schriften"
