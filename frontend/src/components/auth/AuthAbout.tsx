@@ -31,7 +31,7 @@ export function AuthAbout({ tone }: { tone: 'sky' | 'page' }) {
 					<Icon name="envelope-simple" className="h-4 w-4" />
 					doda1603@fulmio.de
 				</a>
-				<a href="https://github.com/doda1603" target="_blank" rel="noopener noreferrer" className={link}>
+				<a href="https://github.com/doda1603/fulmio" target="_blank" rel="noopener noreferrer" className={link}>
 					<Icon name="github-logo" className="h-4 w-4" />
 					GitHub
 				</a>

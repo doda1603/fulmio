@@ -45,6 +45,12 @@ func refuse(c *gin.Context, status int, code, msg string) {
 	c.JSON(status, gin.H{"error": msg, "code": code})
 }
 
+// TurnAway is refuse for a middleware, nothing behind it runs. Whoever asks may not be known yet.
+func TurnAway(c *gin.Context, status int, code, msg string) {
+	refuse(c, status, code, msg)
+	c.Abort()
+}
+
 // refuseOver is refuse for a limit, the app puts the number into its text.
 func refuseOver(c *gin.Context, code string, limit int, msg string) {
 	c.JSON(http.StatusBadRequest, gin.H{"error": msg, "code": code, "limit": limit})

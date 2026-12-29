@@ -1,6 +1,9 @@
-/** Message of an exception for the page, the fallback if it has none. */
+/**
+ * Message of an exception for the page, the fallback if it has none. A TypeError is a request that never got
+ * through or a mistake in the code, its English text (“Failed to fetch”) helps nobody.
+ */
 export function errorText(error: unknown, fallback: string): string {
-	return (error instanceof Error && error.message) || fallback;
+	return (error instanceof Error && !(error instanceof TypeError) && error.message) || fallback;
 }
 
 /**

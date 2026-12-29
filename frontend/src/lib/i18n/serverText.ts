@@ -16,6 +16,9 @@ export interface Refusal {
 // and we have the text. A test compares the codes with the backend. Everything else the server says in the
 // language of the account (fail() in errors.go, its texts are in backend/internal/i18n).
 export const SERVER_TEXTS: Record<string, string | ((limit: number) => string)> = {
+	session_over: t`Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.`,
+	server_trouble: t`Der Server hat gerade ein Problem. Bitte später noch einmal.`,
+	too_often: t`Das war gerade sehr oft. Bitte später noch einmal.`,
 	too_many_logins: t`Zu viele Anmeldeversuche. Bitte versuch es später noch einmal.`,
 	too_many_logins_account: t`Zu viele Anmeldeversuche für dieses Konto. Bitte warte eine Stunde oder setz das Passwort mit deinem Recovery-Code zurück.`,
 	wrong_login: t`Benutzername oder Passwort stimmt nicht.`,

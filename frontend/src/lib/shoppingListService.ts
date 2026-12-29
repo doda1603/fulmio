@@ -1,5 +1,5 @@
 import { t } from '@lingui/core/macro';
-import { serverText, type Refusal } from './i18n/serverText';
+import { whyNot } from './net/whyNot';
 import { authService } from './authService';
 import { config } from './config';
 import { confirmOp, isServerId, opItemId, opListId, type ItemChanges, type ShoppingQueueOp } from './shoppingOps';
@@ -261,16 +261,14 @@ export function readCachedShoppingLists(): ShoppingList[] | null {
 
 async function handleResponse<T>(response: Response): Promise<T> {
 	if (!response.ok) {
-		const refusal = (await response.json().catch(() => null)) as Refusal | null;
-		throw new ShoppingApiError(serverText(refusal, t`Unbekannter Fehler`), response.status);
+		throw new ShoppingApiError(await whyNot(response, t`Unbekannter Fehler`), response.status);
 	}
 	return response.json() as Promise<T>;
 }
 
 async function ensureOk(response: Response, fallback: string): Promise<void> {
 	if (!response.ok) {
-		const refusal = (await response.json().catch(() => null)) as Refusal | null;
-		throw new ShoppingApiError(serverText(refusal, fallback), response.status);
+		throw new ShoppingApiError(await whyNot(response, fallback), response.status);
 	}
 }
 
@@ -409,10 +407,7 @@ export async function deleteShoppingList(listId: string): Promise<void> {
 		method: 'DELETE',
 		headers: authService.getAuthHeaders(),
 	});
-	if (!response.ok) {
-		const refusal = (await response.json().catch(() => null)) as Refusal | null;
-		throw new Error(serverText(refusal, t`Löschen fehlgeschlagen`));
-	}
+	await ensureOk(response, t`Löschen fehlgeschlagen`);
 }
 
 export async function generateShareCode(listId: string): Promise<ShareListResponse> {
@@ -428,10 +423,7 @@ export async function revokeShareCode(listId: string): Promise<void> {
 		method: 'DELETE',
 		headers: authService.getAuthHeaders(),
 	});
-	if (!response.ok) {
-		const refusal = (await response.json().catch(() => null)) as Refusal | null;
-		throw new Error(serverText(refusal, t`Fehler beim Deaktivieren`));
-	}
+	await ensureOk(response, t`Fehler beim Deaktivieren`);
 }
 
 /** Where an invitation link leads */
@@ -467,10 +459,7 @@ export async function removeListMember(listId: string, userId: string): Promise<
 		method: 'DELETE',
 		headers: authService.getAuthHeaders(),
 	});
-	if (!response.ok) {
-		const refusal = (await response.json().catch(() => null)) as Refusal | null;
-		throw new Error(serverText(refusal, t`Fehler beim Entfernen`));
-	}
+	await ensureOk(response, t`Fehler beim Entfernen`);
 }
 
 export async function leaveShoppingList(listId: string): Promise<void> {
@@ -478,10 +467,7 @@ export async function leaveShoppingList(listId: string): Promise<void> {
 		method: 'POST',
 		headers: authService.getAuthHeaders(),
 	});
-	if (!response.ok) {
-		const refusal = (await response.json().catch(() => null)) as Refusal | null;
-		throw new Error(serverText(refusal, t`Fehler beim Verlassen`));
-	}
+	await ensureOk(response, t`Fehler beim Verlassen`);
 }
 
 // ---------- Together ----------

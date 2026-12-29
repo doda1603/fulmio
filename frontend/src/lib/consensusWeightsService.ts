@@ -131,8 +131,7 @@ async function apiPut(
     }),
   });
   if (!response.ok) {
-    const body = await response.json().catch(() => ({}));
-    throw new Error(body.error || t`Konsens-Gewichtung konnte nicht gespeichert werden`);
+    throw new Error(t`Konsens-Gewichtung konnte nicht gespeichert werden`);
   }
   return response.json();
 }

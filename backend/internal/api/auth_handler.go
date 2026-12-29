@@ -32,13 +32,13 @@ type AuthHandler struct {
 func (h *AuthHandler) UpdateWeatherModel(c *gin.Context) {
 	userInterface, exists := c.Get("user")
 	if !exists {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "User not authenticated"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 
 	user, ok := userInterface.(*models.User)
 	if !ok || user == nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Invalid user data"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 
@@ -46,7 +46,7 @@ func (h *AuthHandler) UpdateWeatherModel(c *gin.Context) {
 		Model string `json:"model"`
 	}
 	if err := c.ShouldBindJSON(&body); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request body"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	model := strings.TrimSpace(body.Model)
@@ -70,18 +70,18 @@ func (h *AuthHandler) UpdateWeatherModel(c *gin.Context) {
 		"best_match":           true,
 	}
 	if !allowed[model] {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid weather model"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 
 	if err := h.userRepo.SetWeatherModel(user.ID, model); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to update weather model"})
+		internalError(c, err, "Das Wettermodell ließ sich nicht speichern. Bitte später noch einmal.")
 		return
 	}
 
 	updatedUser, err := h.userRepo.GetUserByID(user.ID)
 	if err != nil || updatedUser == nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to load updated user"})
+		internalError(c, err, "Gespeichert, aber dein Konto ließ sich nicht neu laden. Lade die Seite neu.")
 		return
 	}
 
@@ -113,13 +113,13 @@ func (h *AuthHandler) UpdateWeatherModel(c *gin.Context) {
 func (h *AuthHandler) UpdateWeatherViewMode(c *gin.Context) {
 	userInterface, exists := c.Get("user")
 	if !exists {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "User not authenticated"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 
 	user, ok := userInterface.(*models.User)
 	if !ok || user == nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Invalid user data"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 
@@ -127,7 +127,7 @@ func (h *AuthHandler) UpdateWeatherViewMode(c *gin.Context) {
 		ViewMode string `json:"view_mode"`
 	}
 	if err := c.ShouldBindJSON(&body); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request body"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	mode := strings.TrimSpace(body.ViewMode)
@@ -138,18 +138,18 @@ func (h *AuthHandler) UpdateWeatherViewMode(c *gin.Context) {
 	switch mode {
 	case "compact", "standard", "detail":
 	default:
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid weather view mode value"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 
 	if err := h.userRepo.SetWeatherViewMode(user.ID, mode); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to update weather view mode"})
+		internalError(c, err, "")
 		return
 	}
 
 	updatedUser, err := h.userRepo.GetUserByID(user.ID)
 	if err != nil || updatedUser == nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to load updated user"})
+		internalError(c, err, "Gespeichert, aber dein Konto ließ sich nicht neu laden. Lade die Seite neu.")
 		return
 	}
 
@@ -222,19 +222,14 @@ func (h *AuthHandler) Login(c *gin.Context) {
 
 	var loginReq models.LoginRequest
 	if err := c.ShouldBindJSON(&loginReq); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"error":   "Invalid request format",
-			"details": err.Error(),
-		})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 
 	// Get user by username
 	user, err := h.userRepo.GetUserByUsername(loginReq.Username)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"error": "Database error",
-		})
+		internalError(c, err, "Die Anmeldung geht gerade nicht. Bitte später noch einmal.")
 		return
 	}
 
@@ -258,9 +253,7 @@ func (h *AuthHandler) Login(c *gin.Context) {
 	// Generate JWT token
 	token, err := h.generateToken(user)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"error": "Failed to generate token",
-		})
+		internalError(c, err, "Die Anmeldung geht gerade nicht. Bitte später noch einmal.")
 		return
 	}
 
@@ -276,17 +269,13 @@ func (h *AuthHandler) GetCurrentUser(c *gin.Context) {
 	// Get user from context (set by auth middleware)
 	userInterface, exists := c.Get("user")
 	if !exists {
-		c.JSON(http.StatusUnauthorized, gin.H{
-			"error": "User not authenticated",
-		})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 
 	user, ok := userInterface.(*models.User)
 	if !ok {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"error": "Invalid user data",
-		})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 
@@ -335,13 +324,13 @@ func (h *AuthHandler) UpdateLanguage(c *gin.Context) {
 func (h *AuthHandler) UpdateThemePreference(c *gin.Context) {
 	userInterface, exists := c.Get("user")
 	if !exists {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "User not authenticated"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 
 	user, ok := userInterface.(*models.User)
 	if !ok || user == nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Invalid user data"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 
@@ -350,13 +339,13 @@ func (h *AuthHandler) UpdateThemePreference(c *gin.Context) {
 	}
 
 	if err := c.ShouldBindJSON(&body); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request body"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 
 	theme := strings.ToLower(strings.TrimSpace(body.Theme))
 	if theme == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Theme is required"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 
@@ -364,18 +353,18 @@ func (h *AuthHandler) UpdateThemePreference(c *gin.Context) {
 	case "light", "dark", "system":
 		// valid
 	default:
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid theme value"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 
 	if err := h.userRepo.SetThemePreference(user.ID, theme); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to update theme preference"})
+		internalError(c, err, "Das Theme ließ sich nicht speichern. Bitte später noch einmal.")
 		return
 	}
 
 	updatedUser, err := h.userRepo.GetUserByID(user.ID)
 	if err != nil || updatedUser == nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to load updated user"})
+		internalError(c, err, "Gespeichert, aber dein Konto ließ sich nicht neu laden. Lade die Seite neu.")
 		return
 	}
 
@@ -408,18 +397,18 @@ func (h *AuthHandler) Logout(c *gin.Context) {
 	// Increment user's token_version to revoke all existing tokens
 	userInterface, exists := c.Get("user")
 	if !exists {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "User not authenticated"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 
 	user, ok := userInterface.(*models.User)
 	if !ok || user == nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Invalid user data"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 
 	if err := h.userRepo.IncrementTokenVersion(user.ID); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to revoke tokens"})
+		internalError(c, err, "")
 		return
 	}
 
@@ -461,13 +450,13 @@ func (h *AuthHandler) generateToken(user *models.User) (string, error) {
 func (h *AuthHandler) UpdateUseGpsDefault(c *gin.Context) {
 	userInterface, exists := c.Get("user")
 	if !exists {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "User not authenticated"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 
 	user, ok := userInterface.(*models.User)
 	if !ok || user == nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Invalid user data"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 
@@ -475,18 +464,18 @@ func (h *AuthHandler) UpdateUseGpsDefault(c *gin.Context) {
 		UseGpsDefault bool `json:"use_gps_default"`
 	}
 	if err := c.ShouldBindJSON(&body); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request body"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 
 	if err := h.userRepo.SetUseGpsDefault(user.ID, body.UseGpsDefault); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to update GPS default preference"})
+		internalError(c, err, "Die GPS-Einstellung ließ sich nicht speichern. Bitte später noch einmal.")
 		return
 	}
 
 	updatedUser, err := h.userRepo.GetUserByID(user.ID)
 	if err != nil || updatedUser == nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to load updated user"})
+		internalError(c, err, "Gespeichert, aber dein Konto ließ sich nicht neu laden. Lade die Seite neu.")
 		return
 	}
 
@@ -514,13 +503,13 @@ func (h *AuthHandler) UpdateUseGpsDefault(c *gin.Context) {
 func (h *AuthHandler) UpdateDashboardWidgetOrder(c *gin.Context) {
 	userInterface, exists := c.Get("user")
 	if !exists {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "User not authenticated"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 
 	user, ok := userInterface.(*models.User)
 	if !ok || user == nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Invalid user data"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 
@@ -528,18 +517,18 @@ func (h *AuthHandler) UpdateDashboardWidgetOrder(c *gin.Context) {
 		Order string `json:"order"`
 	}
 	if err := c.ShouldBindJSON(&body); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request body"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 
 	if err := h.userRepo.SetDashboardWidgetOrder(user.ID, body.Order); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to update widget order"})
+		internalError(c, err, "Die Reihenfolge ließ sich nicht speichern. Bitte später noch einmal.")
 		return
 	}
 
 	updatedUser2, err := h.userRepo.GetUserByID(user.ID)
 	if err != nil || updatedUser2 == nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to load updated user"})
+		internalError(c, err, "Gespeichert, aber dein Konto ließ sich nicht neu laden. Lade die Seite neu.")
 		return
 	}
 
@@ -567,19 +556,19 @@ func (h *AuthHandler) UpdateDashboardWidgetOrder(c *gin.Context) {
 func (h *AuthHandler) UpdateEnabledModules(c *gin.Context) {
 	userInterface, exists := c.Get("user")
 	if !exists {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "User not authenticated"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 
 	user, ok := userInterface.(*models.User)
 	if !ok || user == nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Invalid user data"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 
 	var body models.ModulePermissions
 	if err := c.ShouldBindJSON(&body); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request body"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 
@@ -588,13 +577,13 @@ func (h *AuthHandler) UpdateEnabledModules(c *gin.Context) {
 	validated := models.EnabledWithin(user.ModulePermissions, body)
 
 	if err := h.userRepo.SetEnabledModules(user.ID, validated); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to update enabled modules"})
+		internalError(c, err, "Die Module ließen sich nicht speichern. Bitte später noch einmal.")
 		return
 	}
 
 	updatedUser, err := h.userRepo.GetUserByID(user.ID)
 	if err != nil || updatedUser == nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to load updated user"})
+		internalError(c, err, "Gespeichert, aber dein Konto ließ sich nicht neu laden. Lade die Seite neu.")
 		return
 	}
 
@@ -626,13 +615,13 @@ func (h *AuthHandler) UpdateEnabledModules(c *gin.Context) {
 func (h *AuthHandler) ChangePassword(c *gin.Context) {
 	userInterface, exists := c.Get("user")
 	if !exists {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "User not authenticated"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 
 	user, ok := userInterface.(*models.User)
 	if !ok || user == nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Invalid user data"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 
@@ -641,7 +630,7 @@ func (h *AuthHandler) ChangePassword(c *gin.Context) {
 		NewPassword string `json:"new_password"`
 	}
 	if err := c.ShouldBindJSON(&body); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request body"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 
@@ -694,13 +683,13 @@ func (h *AuthHandler) ChangePassword(c *gin.Context) {
 func (h *AuthHandler) GenerateRecoveryCode(c *gin.Context) {
 	userInterface, exists := c.Get("user")
 	if !exists {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "User not authenticated"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 
 	user, ok := userInterface.(*models.User)
 	if !ok || user == nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Invalid user data"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 

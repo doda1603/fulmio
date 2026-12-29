@@ -1118,6 +1118,10 @@ msgstr "The password could not be changed, your code is still valid."
 msgid "Das Passwort stimmt nicht."
 msgstr "The password is wrong."
 
+#: src/lib/i18n/serverText.ts
+msgid "Das war gerade sehr oft. Bitte später noch einmal."
+msgstr "That was very often just now. Please try again later."
+
 #: src/components/weather/WeatherPush.tsx
 msgid "Das Wetter meldet sich für deinen Standardort. Merk dir dafür im Wetter zuerst einen Ort."
 msgstr "The weather notifies you about your default place. Save a place in the weather module first."
@@ -1195,6 +1199,7 @@ msgid "Deine Sitzung ist abgelaufen. Bitte lade die Seite neu und melde dich an.
 msgstr "Your session has expired. Please reload the page and sign in."
 
 #: src/lib/authService.ts
+#: src/lib/i18n/serverText.ts
 msgid "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an."
 msgstr "Your session has expired. Please sign in again."
 
@@ -1290,6 +1295,10 @@ msgstr "The server is not answering properly right now (HTTP {0})."
 #: src/lib/push/pushHere.ts
 msgid "Der Server antwortet gerade nicht. Bitte gleich noch einmal versuchen."
 msgstr "The server is not answering right now. Please try again in a moment."
+
+#: src/lib/i18n/serverText.ts
+msgid "Der Server hat gerade ein Problem. Bitte später noch einmal."
+msgstr "The server is having a problem right now. Please try again later."
 
 #: src/lib/i18n/serverText.ts
 msgid "Der Sicherheitscheck hat nicht geklappt. Bitte versuch es noch einmal."

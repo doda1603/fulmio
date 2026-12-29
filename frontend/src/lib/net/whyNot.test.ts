@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FavoritesService } from '../favoritesService';
 import { forexService } from '../forexService';
 import type { Location } from '../geocodingService';
+import { errorText } from '../react/errors';
+import { deleteShoppingList, generateShareCode, leaveShoppingList } from '../shoppingListService';
 
 vi.mock('../authService', () => ({ authService: { getAuthHeaders: () => ({}) } }));
 
@@ -45,6 +47,23 @@ describe('Meine Orte sagen, was nicht ging', () => {
 	});
 });
 
+describe('Einkaufsliste sagt, was nicht ging', () => {
+	it('in den Worten des Servers, mit dem Status für die Warteschlange', async () => {
+		says({ error: 'Das kann nur, wem die Liste gehört', lang: 'de' }, 403);
+		await expect(deleteShoppingList('l1')).rejects.toMatchObject({ message: 'Das kann nur, wem die Liste gehört', status: 403 });
+		says({ error: 'Token revoked', code: 'session_over' }, 401);
+		await expect(generateShareCode('l1')).rejects.toMatchObject({ message: 'Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.', status: 401 });
+		says({ error: 'offline' }, 503);
+		await expect(leaveShoppingList('l1')).rejects.toMatchObject({ message: OFFLINE, status: 503 });
+	});
+
+	it('nie mit dem englischen Satz des Browsers', () => {
+		expect(errorText(new TypeError('Failed to fetch'), 'Fehler beim Erstellen')).toBe('Fehler beim Erstellen');
+		expect(errorText(new Error('Liste ist voll'), 'Fehler')).toBe('Liste ist voll');
+		expect(errorText('kaputt', 'Fehler')).toBe('Fehler');
+	});
+});
+
 describe('Währungsrechner sagt, was nicht ging', () => {
 	const ask = () => forexService.getRateWithMeta('EUR', 'USD', true);
 
@@ -57,8 +76,10 @@ describe('Währungsrechner sagt, was nicht ging', () => {
 		await expect(ask()).rejects.toThrow('Für dieses Währungspaar gibt es keinen Kurs.');
 		says({ code: 200, rates: {} }, 200);
 		await expect(ask()).rejects.toThrow('Für dieses Währungspaar gibt es keinen Kurs.');
-		says({ error: 'too many requests' , lang: 'en' }, 429);
+		says({ error: 'whatever', lang: 'en' }, 502);
 		await expect(ask()).rejects.toThrow('Die Wechselkurse sind gerade nicht zu bekommen. Bitte später noch einmal.');
+		says({ error: 'whatever', code: 'too_often' }, 429);
+		await expect(ask()).rejects.toThrow('Das war gerade sehr oft. Bitte später noch einmal.');
 	});
 
 	it('liefert sonst den Kurs', async () => {

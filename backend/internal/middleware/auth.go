@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"log"
 	"net/http"
 	"strings"
 	"sync"
@@ -43,19 +44,13 @@ func AuthMiddleware(authHandler *api.AuthHandler, userRepo *repository.UserRepos
 		// Get the Authorization header
 		authHeader := c.GetHeader("Authorization")
 		if authHeader == "" {
-			c.JSON(http.StatusUnauthorized, gin.H{
-				"error": "Authorization header required",
-			})
-			c.Abort()
+			api.TurnAway(c, http.StatusUnauthorized, "session_over", "Authorization header required")
 			return
 		}
 
 		// Check if it starts with "Bearer "
 		if !strings.HasPrefix(authHeader, "Bearer ") {
-			c.JSON(http.StatusUnauthorized, gin.H{
-				"error": "Invalid authorization header format",
-			})
-			c.Abort()
+			api.TurnAway(c, http.StatusUnauthorized, "session_over", "Invalid authorization header format")
 			return
 		}
 
@@ -65,37 +60,26 @@ func AuthMiddleware(authHandler *api.AuthHandler, userRepo *repository.UserRepos
 		// Validate the token
 		claims, err := authHandler.ValidateToken(tokenString)
 		if err != nil {
-			c.JSON(http.StatusUnauthorized, gin.H{
-				"error": "Invalid or expired token",
-			})
-			c.Abort()
+			api.TurnAway(c, http.StatusUnauthorized, "session_over", "Invalid or expired token")
 			return
 		}
 
 		// Get the user from database to ensure they still exist
 		user, err := userRepo.GetUserByID(claims.UserID)
 		if err != nil {
-			c.JSON(http.StatusInternalServerError, gin.H{
-				"error": "Database error",
-			})
-			c.Abort()
+			log.Printf("[Auth] %s %s: %v", c.Request.Method, c.FullPath(), err)
+			api.TurnAway(c, http.StatusInternalServerError, "server_trouble", "Database error")
 			return
 		}
 
 		if user == nil {
-			c.JSON(http.StatusUnauthorized, gin.H{
-				"error": "User not found",
-			})
-			c.Abort()
+			api.TurnAway(c, http.StatusUnauthorized, "session_over", "User not found")
 			return
 		}
 
-		// Check token_version to enforce revocation
+		// Check token_version to enforce revocation. Apps from before the codes look for "revoked"
 		if claims.TokenVersion != user.TokenVersion {
-			c.JSON(http.StatusUnauthorized, gin.H{
-				"error": "Token revoked",
-			})
-			c.Abort()
+			api.TurnAway(c, http.StatusUnauthorized, "session_over", "Token revoked")
 			return
 		}
 

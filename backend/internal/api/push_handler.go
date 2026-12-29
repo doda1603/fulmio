@@ -30,7 +30,7 @@ func NewPushHandler(pushRepo *repository.PushRepository, notifier *services.Push
 func (h *PushHandler) GetPublicKey(c *gin.Context) {
 	publicKey := os.Getenv("VAPID_PUBLIC_KEY")
 	if publicKey == "" {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "VAPID public key not configured"})
+		fail(c, http.StatusInternalServerError, "Push ist auf diesem Server nicht eingerichtet")
 		return
 	}
 	c.JSON(http.StatusOK, models.PublicKeyResponse{PublicKey: publicKey})
@@ -40,18 +40,18 @@ func (h *PushHandler) GetPublicKey(c *gin.Context) {
 func (h *PushHandler) Subscribe(c *gin.Context) {
 	userIDVal, exists := c.Get("user_id")
 	if !exists {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 	userID := userIDVal.(string)
 
 	var req models.SubscribeRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid payload"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	if !req.Fits() {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid payload"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	if !models.IsAllowedPushEndpoint(req.Endpoint) {
@@ -90,7 +90,7 @@ func (h *PushHandler) Subscribe(c *gin.Context) {
 func (h *PushHandler) Unsubscribe(c *gin.Context) {
 	userIDVal, exists := c.Get("user_id")
 	if !exists {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 	userID := userIDVal.(string)
@@ -99,13 +99,13 @@ func (h *PushHandler) Unsubscribe(c *gin.Context) {
 		Endpoint string `json:"endpoint" binding:"required"`
 	}
 	if err := c.ShouldBindJSON(&payload); err != nil || payload.Endpoint == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Endpoint required"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	if err := h.pushRepo.DeleteByEndpoint(userID, payload.Endpoint); err != nil {
 		// Return 404 only if subscription does not exist; otherwise 500
 		if err == sql.ErrNoRows {
-			c.JSON(http.StatusNotFound, gin.H{"error": "Subscription not found"})
+			refuse(c, http.StatusNotFound, "device_gone", "Dieses Gerät ist nicht mehr angemeldet")
 			return
 		}
 		internalError(c, err, "")
@@ -167,7 +167,7 @@ func (h *PushHandler) PutQuietHours(c *gin.Context) {
 func (h *PushHandler) Status(c *gin.Context) {
 	userIDVal, exists := c.Get("user_id")
 	if !exists {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 	userID := userIDVal.(string)
@@ -183,7 +183,7 @@ func (h *PushHandler) Status(c *gin.Context) {
 func (h *PushHandler) GetPreferences(c *gin.Context) {
 	userIDVal, exists := c.Get("user_id")
 	if !exists {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 	prefs, err := h.pushRepo.GetPreferences(userIDVal.(string))
@@ -199,7 +199,7 @@ func (h *PushHandler) GetPreferences(c *gin.Context) {
 func (h *PushHandler) PutPreferences(c *gin.Context) {
 	userIDVal, exists := c.Get("user_id")
 	if !exists {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 	prefs, err := h.pushRepo.GetPreferences(userIDVal.(string))
@@ -208,11 +208,11 @@ func (h *PushHandler) PutPreferences(c *gin.Context) {
 		return
 	}
 	if err := c.ShouldBindJSON(&prefs); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid payload"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	if err := prefs.Validate(); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		fail(c, http.StatusBadRequest, err.Error())
 		return
 	}
 	prefs.UserID = userIDVal.(string)
@@ -228,7 +228,7 @@ func (h *PushHandler) PutPreferences(c *gin.Context) {
 func (h *PushHandler) GetWidgetToken(c *gin.Context) {
 	userIDVal, exists := c.Get("user_id")
 	if !exists {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 	has, err := h.pushRepo.HasWidgetToken(userIDVal.(string))
@@ -243,12 +243,12 @@ func (h *PushHandler) GetWidgetToken(c *gin.Context) {
 func (h *PushHandler) CreateWidgetToken(c *gin.Context) {
 	userIDVal, exists := c.Get("user_id")
 	if !exists {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 	raw := make([]byte, 32)
 	if _, err := rand.Read(raw); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Could not create token"})
+		internalError(c, err, "")
 		return
 	}
 	token := hex.EncodeToString(raw)
@@ -263,7 +263,7 @@ func (h *PushHandler) CreateWidgetToken(c *gin.Context) {
 func (h *PushHandler) DeleteWidgetToken(c *gin.Context) {
 	userIDVal, exists := c.Get("user_id")
 	if !exists {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 	if err := h.pushRepo.DeleteWidgetToken(userIDVal.(string)); err != nil {
@@ -282,12 +282,12 @@ func hashWidgetToken(token string) string {
 func (h *PushHandler) SendNow(c *gin.Context) {
 	userIDVal, exists := c.Get("user_id")
 	if !exists {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 	userID := userIDVal.(string)
 	if h.notifier == nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Notifier not configured"})
+		fail(c, http.StatusInternalServerError, "Push ist auf diesem Server nicht eingerichtet")
 		return
 	}
 	if err := h.notifier.SendNow(userID); err != nil {

@@ -3,6 +3,7 @@ import { writable } from './store';
 import { config } from './config';
 import type { Language } from './i18n/languages';
 import { serverText } from './i18n/serverText';
+import { whyNot } from './net/whyNot';
 import { followAccountLanguage, takeAccountLanguage } from './i18n/switchLanguage';
 import { shareInFlight } from './inFlight';
 import { trackBackendContact } from './net/backendWake';
@@ -437,34 +438,31 @@ class AuthService {
         }
     }
 
-    async updateThemePreference(theme: ThemePreference): Promise<User> {
+    /** Stores a setting of the account and takes over what the server made of it. */
+    private async saveSetting(path: string, setting: object, fallback: string): Promise<User> {
         if (!this.token) {
             throw new Error(t`Nicht authentifiziert`);
         }
 
-        const payload = { theme };
-
-        const response = await fetch(`${config.apiBaseUrl}/auth/theme`, {
+        const response = await fetch(`${config.apiBaseUrl}/auth/${path}`, {
             method: 'PUT',
             headers: {
                 ...this.getAuthHeaders(),
                 'Authorization': `Bearer ${this.token}`,
             },
-            body: JSON.stringify(payload),
-        });
-
-        if (!response.ok) {
-            const errorBody = await response.json().catch(() => ({}));
-            throw new Error(serverText(errorBody, t`Theme konnte nicht gespeichert werden`));
-        }
+            body: JSON.stringify(setting),
+        }).catch(() => null);
+        if (!response?.ok) throw new Error(await whyNot(response, fallback));
 
         const data = await response.json();
         const updatedUser = data.user as User;
-
-        // keep existing token but refresh stores and theme
+        // Keep the token, but refresh the stores and the theme
         this.setAuthState(this.token, updatedUser);
-
         return updatedUser;
+    }
+
+    updateThemePreference(theme: ThemePreference): Promise<User> {
+        return this.saveSetting('theme', { theme }, t`Theme konnte nicht gespeichert werden`);
     }
 
     /** Only stores it, switching is up to switchLanguage() */
@@ -478,107 +476,20 @@ class AuthService {
         if (!response?.ok) throw new Error(t`Die Sprache ließ sich nicht speichern. Bitte versuch es noch einmal.`);
     }
 
-    async updateWeatherModel(model: string): Promise<User> {
-        if (!this.token) {
-            throw new Error(t`Nicht authentifiziert`);
-        }
-
-        const payload = { model };
-        const response = await fetch(`${config.apiBaseUrl}/auth/weather-model`, {
-            method: 'PUT',
-            headers: {
-                ...this.getAuthHeaders(),
-                'Authorization': `Bearer ${this.token}`,
-            },
-            body: JSON.stringify(payload),
-        });
-
-        if (!response.ok) {
-            const errorBody = await response.json().catch(() => ({}));
-            throw new Error(serverText(errorBody, t`Wettermodell konnte nicht gespeichert werden`));
-        }
-
-        const data = await response.json();
-        const updatedUser = data.user as User;
-        this.setAuthState(this.token, updatedUser);
-        return updatedUser;
+    updateWeatherModel(model: string): Promise<User> {
+        return this.saveSetting('weather-model', { model }, t`Wettermodell konnte nicht gespeichert werden`);
     }
 
-    async updateUseGpsDefault(useGpsDefault: boolean): Promise<User> {
-        if (!this.token) {
-            throw new Error(t`Nicht authentifiziert`);
-        }
-
-        const payload = { use_gps_default: useGpsDefault };
-        const response = await fetch(`${config.apiBaseUrl}/auth/gps-default`, {
-            method: 'PUT',
-            headers: {
-                ...this.getAuthHeaders(),
-                'Authorization': `Bearer ${this.token}`,
-            },
-            body: JSON.stringify(payload),
-        });
-
-        if (!response.ok) {
-            const errorBody = await response.json().catch(() => ({}));
-            throw new Error(serverText(errorBody, t`GPS-Einstellung konnte nicht gespeichert werden`));
-        }
-
-        const data = await response.json();
-        const updatedUser = data.user as User;
-        this.setAuthState(this.token, updatedUser);
-        return updatedUser;
+    updateUseGpsDefault(useGpsDefault: boolean): Promise<User> {
+        return this.saveSetting('gps-default', { use_gps_default: useGpsDefault }, t`GPS-Einstellung konnte nicht gespeichert werden`);
     }
 
-    async updateDashboardOrder(order: string): Promise<User> {
-        if (!this.token) {
-            throw new Error(t`Nicht authentifiziert`);
-        }
-
-        const payload = { order };
-        const response = await fetch(`${config.apiBaseUrl}/auth/dashboard-order`, {
-            method: 'PUT',
-            headers: {
-                ...this.getAuthHeaders(),
-                'Authorization': `Bearer ${this.token}`,
-            },
-            body: JSON.stringify(payload),
-        });
-
-        if (!response.ok) {
-            const errorBody = await response.json().catch(() => ({}));
-            throw new Error(serverText(errorBody, t`Dashboard-Reihenfolge konnte nicht gespeichert werden`));
-        }
-
-        const data = await response.json();
-        const updatedUser = data.user as User;
-        this.setAuthState(this.token, updatedUser);
-        return updatedUser;
+    updateDashboardOrder(order: string): Promise<User> {
+        return this.saveSetting('dashboard-order', { order }, t`Dashboard-Reihenfolge konnte nicht gespeichert werden`);
     }
 
-    async updateEnabledModules(modules: ModulePermissions): Promise<User> {
-        if (!this.token) {
-            throw new Error(t`Nicht authentifiziert`);
-        }
-
-        const response = await fetch(`${config.apiBaseUrl}/auth/enabled-modules`, {
-            method: 'PUT',
-            headers: {
-                ...this.getAuthHeaders(),
-                'Authorization': `Bearer ${this.token}`,
-            },
-            body: JSON.stringify(modules),
-        });
-
-        if (!response.ok) {
-            const errorBody = await response.json().catch(() => ({}));
-            throw new Error(serverText(errorBody, t`Module konnten nicht gespeichert werden`));
-        }
-
-        const data = await response.json();
-        const updatedUser = data.user as User;
-        this.setAuthState(this.token, updatedUser);
-        return updatedUser;
+    updateEnabledModules(modules: ModulePermissions): Promise<User> {
+        return this.saveSetting('enabled-modules', modules, t`Module konnten nicht gespeichert werden`);
     }
 
     async changePassword(oldPassword: string, newPassword: string): Promise<void> {

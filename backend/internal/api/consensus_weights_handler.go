@@ -143,18 +143,18 @@ func customResponse(segs []models.ConsensusWeightSegment, locationName string) m
 func (h *ConsensusWeightsHandler) Get(c *gin.Context) {
 	userID, err := h.getUserID(c)
 	if err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": err.Error()})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 	lat, lon, err := parseLatLonQuery(c)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	latKey, lonKey := repository.CoordKeys(lat, lon)
 	row, err := h.repo.Get(userID, latKey, lonKey)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to load consensus weights"})
+		internalError(c, err, "Die Gewichtung ist gerade nicht zu bekommen. Bitte später noch einmal.")
 		return
 	}
 	c.JSON(http.StatusOK, rowToResponse(row))
@@ -165,32 +165,32 @@ func (h *ConsensusWeightsHandler) Get(c *gin.Context) {
 func (h *ConsensusWeightsHandler) Put(c *gin.Context) {
 	userID, err := h.getUserID(c)
 	if err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": err.Error()})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 	var req models.UpsertConsensusWeightsRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request body"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	if req.Lat < -90 || req.Lat > 90 || req.Lon < -180 || req.Lon > 180 {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "lat/lon out of range"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	segs, err := resolveRequestSegments(req)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		fail(c, http.StatusBadRequest, "Diese Gewichtung geht nicht")
 		return
 	}
 	segmentsJSON, err := models.MarshalSegments(segs)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to encode segments"})
+		internalError(c, err, "Die Gewichtung ließ sich nicht speichern. Bitte später noch einmal.")
 		return
 	}
 	first := segs[0].Weights
 	latKey, lonKey := repository.CoordKeys(req.Lat, req.Lon)
 	if err := h.repo.Upsert(userID, latKey, lonKey, req.LocationName, first.Auto, first.Ecmwf, first.Gfs, segmentsJSON); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to save consensus weights"})
+		internalError(c, err, "Die Gewichtung ließ sich nicht speichern. Bitte später noch einmal.")
 		return
 	}
 	c.JSON(http.StatusOK, customResponse(segs, req.LocationName))
@@ -201,17 +201,17 @@ func (h *ConsensusWeightsHandler) Put(c *gin.Context) {
 func (h *ConsensusWeightsHandler) Delete(c *gin.Context) {
 	userID, err := h.getUserID(c)
 	if err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": err.Error()})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 	lat, lon, err := parseLatLonQuery(c)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	latKey, lonKey := repository.CoordKeys(lat, lon)
 	if err := h.repo.Delete(userID, latKey, lonKey); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to reset consensus weights"})
+		internalError(c, err, "Die Gewichtung ließ sich nicht zurücksetzen. Bitte später noch einmal.")
 		return
 	}
 	c.JSON(http.StatusOK, models.ConsensusWeightsResponse{Mode: "standard"})

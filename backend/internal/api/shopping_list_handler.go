@@ -27,15 +27,19 @@ func NewShoppingListHandler(repo *repository.ShoppingListRepository) *ShoppingLi
 func (h *ShoppingListHandler) requireShoppingListUser(c *gin.Context) (*models.User, bool) {
 	u, ok := c.Get("user")
 	if !ok {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "not authenticated"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return nil, false
 	}
 	user, ok := u.(*models.User)
 	if !ok || user == nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "invalid user context"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return nil, false
 	}
 	return user, true
+}
+
+func listGone(c *gin.Context) {
+	refuse(c, http.StatusNotFound, "list_gone", "Diese Liste gibt es nicht mehr oder du bist kein Mitglied.")
 }
 
 // GET /api/shopping-list
@@ -47,7 +51,7 @@ func (h *ShoppingListHandler) ListItems(c *gin.Context) {
 
 	items, err := h.repo.ListItemsForUser(user)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to fetch shopping list"})
+		internalError(c, err, "Die Einkaufsliste ist gerade nicht zu bekommen. Bitte später noch einmal.")
 		return
 	}
 
@@ -74,13 +78,13 @@ func (h *ShoppingListHandler) CreateItem(c *gin.Context) {
 
 	var req models.CreateShoppingListItemRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid request body"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 
 	trimmedName := strings.TrimSpace(req.Name)
 	if trimmedName == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "name cannot be empty"})
+		fail(c, http.StatusBadRequest, "Der Artikel braucht einen Namen")
 		return
 	}
 	req.Name = trimmedName
@@ -88,7 +92,7 @@ func (h *ShoppingListHandler) CreateItem(c *gin.Context) {
 	if req.ID != "" {
 		id, err := uuid.Parse(req.ID)
 		if err != nil {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "invalid id"})
+			fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 			return
 		}
 		req.ID = id.String()
@@ -107,7 +111,7 @@ func (h *ShoppingListHandler) CreateItem(c *gin.Context) {
 	if err != nil {
 		switch {
 		case errors.Is(err, repository.ErrListNotFound):
-			c.JSON(http.StatusNotFound, gin.H{"error": "list not found"})
+			listGone(c)
 			return
 		case errors.Is(err, repository.ErrDuplicateActive):
 			refuse(c, http.StatusConflict, "item_open", "Artikel existiert bereits in der aktuellen Einkaufsliste.")
@@ -119,7 +123,7 @@ func (h *ShoppingListHandler) CreateItem(c *gin.Context) {
 			refuseOver(c, "too_many_items", models.MaxShoppingItems, fmt.Sprintf("Mehr als %d Artikel passen nicht auf eine Liste. Lösch erst die erledigten.", models.MaxShoppingItems))
 			return
 		default:
-			c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to create item"})
+			internalError(c, err, "")
 			return
 		}
 	}
@@ -135,18 +139,18 @@ func (h *ShoppingListHandler) UpdateItem(c *gin.Context) {
 	}
 	id := c.Param("id")
 	if id == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "id is required"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	var req models.UpdateShoppingListItemRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid request body"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	if req.Name != nil {
 		trimmed := strings.TrimSpace(*req.Name)
 		if trimmed == "" {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "name cannot be empty"})
+			fail(c, http.StatusBadRequest, "Der Artikel braucht einen Namen")
 			return
 		}
 		req.Name = &trimmed
@@ -159,7 +163,7 @@ func (h *ShoppingListHandler) UpdateItem(c *gin.Context) {
 	item, err := h.repo.UpdateItemForUser(user, id, &req)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			c.JSON(http.StatusNotFound, gin.H{"error": "item not found"})
+			fail(c, http.StatusNotFound, "Diesen Artikel gibt es nicht mehr")
 			return
 		}
 		switch {
@@ -170,7 +174,7 @@ func (h *ShoppingListHandler) UpdateItem(c *gin.Context) {
 			refuse(c, http.StatusConflict, "item_name_done", "Ein anderer Eintrag mit diesem Namen existiert bereits unter den erledigten. Bitte den vorhandenen Eintrag wieder aktivieren.")
 			return
 		default:
-			c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to update item"})
+			internalError(c, err, "")
 			return
 		}
 	}
@@ -185,21 +189,21 @@ func (h *ShoppingListHandler) SetPurchased(c *gin.Context) {
 	}
 	id := c.Param("id")
 	if id == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "id is required"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	var req models.SetPurchasedRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid request body"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	item, err := h.repo.SetPurchasedForUser(user, id, req.IsPurchased, req.PurchaseAge())
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			c.JSON(http.StatusNotFound, gin.H{"error": "item not found"})
+			fail(c, http.StatusNotFound, "Diesen Artikel gibt es nicht mehr")
 			return
 		}
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to update item"})
+		internalError(c, err, "")
 		return
 	}
 	c.JSON(http.StatusOK, item)
@@ -214,10 +218,10 @@ func (h *ShoppingListHandler) PurchaseStats(c *gin.Context) {
 	events, err := h.repo.PurchaseEvents(user, c.Query("list_id"))
 	if err != nil {
 		if errors.Is(err, repository.ErrListNotFound) {
-			c.JSON(http.StatusNotFound, gin.H{"error": "list not found"})
+			listGone(c)
 			return
 		}
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to fetch statistics"})
+		internalError(c, err, "Die Statistik ist gerade nicht zu bekommen. Bitte später noch einmal.")
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"events": events})
@@ -231,15 +235,15 @@ func (h *ShoppingListHandler) DeleteItem(c *gin.Context) {
 	}
 	id := c.Param("id")
 	if id == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "id is required"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	if err := h.repo.DeleteItemForUser(user, id); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			c.JSON(http.StatusNotFound, gin.H{"error": "item not found"})
+			fail(c, http.StatusNotFound, "Diesen Artikel gibt es nicht mehr")
 			return
 		}
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to delete item"})
+		internalError(c, err, "Der Artikel ließ sich nicht löschen. Bitte später noch einmal.")
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"ok": true})
@@ -253,20 +257,20 @@ func (h *ShoppingListHandler) ReorderItems(c *gin.Context) {
 	}
 	var req models.ReorderItemsRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid request body"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	if len(req.ItemIDs) > repository.ShoppingMaxReorder {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "too many items"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	listID := c.Query("list_id")
 	if err := h.repo.ReorderItems(c.Request.Context(), user, listID, req.ItemIDs); err != nil {
 		if errors.Is(err, repository.ErrListNotFound) {
-			c.JSON(http.StatusNotFound, gin.H{"error": "list not found"})
+			listGone(c)
 			return
 		}
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to reorder items"})
+		internalError(c, err, "")
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"ok": true})
@@ -282,7 +286,7 @@ func (h *ShoppingListHandler) GetLists(c *gin.Context) {
 	}
 	lists, err := h.repo.GetListsForUser(user)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to fetch lists"})
+		internalError(c, err, "Die Einkaufsliste ist gerade nicht zu bekommen. Bitte später noch einmal.")
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"lists": lists})
@@ -300,12 +304,12 @@ func (h *ShoppingListHandler) CreateList(c *gin.Context) {
 	}
 	var req models.CreateShoppingListRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid request body"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	trimmedName := strings.TrimSpace(req.Name)
 	if trimmedName == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "name cannot be empty"})
+		fail(c, http.StatusBadRequest, "Die Liste braucht einen Namen")
 		return
 	}
 	req.Name = trimmedName
@@ -315,7 +319,7 @@ func (h *ShoppingListHandler) CreateList(c *gin.Context) {
 			tooManyLists(c)
 			return
 		}
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to create list"})
+		internalError(c, err, "Die Liste ließ sich nicht anlegen. Bitte später noch einmal.")
 		return
 	}
 	c.JSON(http.StatusCreated, list)
@@ -329,16 +333,16 @@ func (h *ShoppingListHandler) GetList(c *gin.Context) {
 	}
 	listID := c.Param("listId")
 	if listID == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "listId is required"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	list, err := h.repo.GetListWithMembers(user, listID)
 	if err != nil {
 		if errors.Is(err, repository.ErrListNotFound) {
-			c.JSON(http.StatusNotFound, gin.H{"error": "list not found"})
+			listGone(c)
 			return
 		}
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to fetch list"})
+		internalError(c, err, "Die Einkaufsliste ist gerade nicht zu bekommen. Bitte später noch einmal.")
 		return
 	}
 	c.JSON(http.StatusOK, list)
@@ -352,25 +356,25 @@ func (h *ShoppingListHandler) UpdateList(c *gin.Context) {
 	}
 	listID := c.Param("listId")
 	if listID == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "listId is required"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	var req models.UpdateShoppingListRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid request body"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	list, err := h.repo.UpdateList(user, listID, &req)
 	if err != nil {
 		if errors.Is(err, repository.ErrListNotFound) {
-			c.JSON(http.StatusNotFound, gin.H{"error": "list not found"})
+			listGone(c)
 			return
 		}
 		if errors.Is(err, repository.ErrNotListOwner) {
-			c.JSON(http.StatusForbidden, gin.H{"error": "only owner can update list"})
+			fail(c, http.StatusForbidden, "Das kann nur, wem die Liste gehört")
 			return
 		}
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to update list"})
+		internalError(c, err, "Die Liste ließ sich nicht ändern. Bitte später noch einmal.")
 		return
 	}
 	c.JSON(http.StatusOK, list)
@@ -384,19 +388,19 @@ func (h *ShoppingListHandler) DeleteList(c *gin.Context) {
 	}
 	listID := c.Param("listId")
 	if listID == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "listId is required"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	if err := h.repo.DeleteList(user, listID); err != nil {
 		if errors.Is(err, repository.ErrListNotFound) {
-			c.JSON(http.StatusNotFound, gin.H{"error": "list not found"})
+			listGone(c)
 			return
 		}
 		if errors.Is(err, repository.ErrNotListOwner) {
-			c.JSON(http.StatusForbidden, gin.H{"error": "only owner can delete list"})
+			fail(c, http.StatusForbidden, "Das kann nur, wem die Liste gehört")
 			return
 		}
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to delete list"})
+		internalError(c, err, "Die Liste ließ sich nicht löschen. Bitte später noch einmal.")
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"ok": true})
@@ -410,16 +414,16 @@ func (h *ShoppingListHandler) GetListItems(c *gin.Context) {
 	}
 	listID := c.Param("listId")
 	if listID == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "listId is required"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	items, err := h.repo.ListItemsForList(user, listID)
 	if err != nil {
 		if errors.Is(err, repository.ErrListNotFound) {
-			c.JSON(http.StatusNotFound, gin.H{"error": "list not found"})
+			listGone(c)
 			return
 		}
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to fetch items"})
+		internalError(c, err, "Die Einkaufsliste ist gerade nicht zu bekommen. Bitte später noch einmal.")
 		return
 	}
 	c.JSON(http.StatusOK, h.listState(user, listID, items))
@@ -435,20 +439,20 @@ func (h *ShoppingListHandler) GenerateShareCode(c *gin.Context) {
 	}
 	listID := c.Param("listId")
 	if listID == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "listId is required"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	resp, err := h.repo.GenerateShareCode(user, listID)
 	if err != nil {
 		if errors.Is(err, repository.ErrListNotFound) {
-			c.JSON(http.StatusNotFound, gin.H{"error": "list not found"})
+			listGone(c)
 			return
 		}
 		if errors.Is(err, repository.ErrNotListOwner) {
-			c.JSON(http.StatusForbidden, gin.H{"error": "only owner can share list"})
+			fail(c, http.StatusForbidden, "Das kann nur, wem die Liste gehört")
 			return
 		}
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to generate share code"})
+		internalError(c, err, "Der Einladungslink ließ sich nicht erstellen. Bitte später noch einmal.")
 		return
 	}
 	c.JSON(http.StatusOK, resp)
@@ -462,19 +466,19 @@ func (h *ShoppingListHandler) RevokeShareCode(c *gin.Context) {
 	}
 	listID := c.Param("listId")
 	if listID == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "listId is required"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	if err := h.repo.RevokeShareCode(user, listID); err != nil {
 		if errors.Is(err, repository.ErrListNotFound) {
-			c.JSON(http.StatusNotFound, gin.H{"error": "list not found"})
+			listGone(c)
 			return
 		}
 		if errors.Is(err, repository.ErrNotListOwner) {
-			c.JSON(http.StatusForbidden, gin.H{"error": "only owner can revoke share"})
+			fail(c, http.StatusForbidden, "Das kann nur, wem die Liste gehört")
 			return
 		}
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to revoke share code"})
+		internalError(c, err, "Der Einladungslink ließ sich nicht deaktivieren. Bitte später noch einmal.")
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"ok": true})
@@ -484,11 +488,11 @@ func (h *ShoppingListHandler) RevokeShareCode(c *gin.Context) {
 func shareCodeInput(c *gin.Context) (code string, ok bool) {
 	var req models.JoinListRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid request body"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return "", false
 	}
 	if code = strings.TrimSpace(req.ShareCode); code == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "share_code is required"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return "", false
 	}
 	return code, true
@@ -542,7 +546,7 @@ func (h *ShoppingListHandler) JoinList(c *gin.Context) {
 			refuse(c, http.StatusConflict, "list_member_already", "Du bist bereits Mitglied dieser Liste")
 			return
 		}
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to join list"})
+		internalError(c, err, "Der Beitritt hat nicht geklappt. Bitte später noch einmal.")
 		return
 	}
 	c.JSON(http.StatusOK, list)
@@ -557,19 +561,19 @@ func (h *ShoppingListHandler) RemoveMember(c *gin.Context) {
 	listID := c.Param("listId")
 	memberUserID := c.Param("userId")
 	if listID == "" || memberUserID == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "listId and userId are required"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	if err := h.repo.RemoveMember(user, listID, memberUserID); err != nil {
 		if errors.Is(err, repository.ErrListNotFound) {
-			c.JSON(http.StatusNotFound, gin.H{"error": "list not found"})
+			listGone(c)
 			return
 		}
 		if errors.Is(err, repository.ErrNotListOwner) {
-			c.JSON(http.StatusForbidden, gin.H{"error": "only owner can remove members"})
+			fail(c, http.StatusForbidden, "Das kann nur, wem die Liste gehört")
 			return
 		}
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to remove member"})
+		internalError(c, err, "Die Person ließ sich nicht entfernen. Bitte später noch einmal.")
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"ok": true})
@@ -583,19 +587,19 @@ func (h *ShoppingListHandler) LeaveList(c *gin.Context) {
 	}
 	listID := c.Param("listId")
 	if listID == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "listId is required"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	if err := h.repo.LeaveList(user, listID); err != nil {
 		if errors.Is(err, repository.ErrListNotFound) {
-			c.JSON(http.StatusNotFound, gin.H{"error": "list not found"})
+			listGone(c)
 			return
 		}
 		if errors.Is(err, repository.ErrOwnerCannotLeave) {
-			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			fail(c, http.StatusBadRequest, "Eine eigene Liste lässt sich nur löschen, nicht verlassen")
 			return
 		}
-		internalError(c, err, "")
+		internalError(c, err, "Die Liste ließ sich nicht verlassen. Bitte später noch einmal.")
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"ok": true})

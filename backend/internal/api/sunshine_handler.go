@@ -32,7 +32,7 @@ func (h *SunshineHandler) GetSunshine(c *gin.Context) {
 		return
 	}
 	if !h.svc.Known(lat, lon) && !h.fresh.allow(clientNetwork(c.ClientIP()), time.Now()) {
-		c.JSON(http.StatusTooManyRequests, gin.H{"error": "too many requests"})
+		TurnAway(c, http.StatusTooManyRequests, "too_often", "Das war gerade sehr oft. Bitte später noch einmal.")
 		return
 	}
 	result := h.svc.GetSunshine(lat, lon)

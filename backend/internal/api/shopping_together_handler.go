@@ -25,7 +25,7 @@ func (h *ShoppingListHandler) SetTripNotifier(tell shoppingTripNotifier) {
 func togetherError(c *gin.Context, err error) {
 	switch {
 	case errors.Is(err, repository.ErrListNotFound):
-		refuse(c, http.StatusNotFound, "list_gone", "Diese Liste gibt es nicht mehr oder du bist kein Mitglied.")
+		listGone(c)
 	case errors.Is(err, repository.ErrTemplateNotFound):
 		refuse(c, http.StatusNotFound, "template_gone", "Diese Vorlage gibt es nicht mehr.")
 	case errors.Is(err, repository.ErrTooManyTemplates):
@@ -43,7 +43,7 @@ func (h *ShoppingListHandler) SetTrip(c *gin.Context) {
 	}
 	var req models.SetShoppingTripRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid request body"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 
@@ -102,12 +102,12 @@ func (h *ShoppingListHandler) SetUnavailable(c *gin.Context) {
 	}
 	var req models.SetUnavailableRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid request body"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	item, err := h.repo.SetUnavailableForUser(user, c.Param("id"), req.Unavailable, req.Age())
 	if errors.Is(err, sql.ErrNoRows) {
-		c.JSON(http.StatusNotFound, gin.H{"error": "item not found"})
+		fail(c, http.StatusNotFound, "Diesen Artikel gibt es nicht mehr")
 		return
 	}
 	if err != nil {
@@ -139,12 +139,12 @@ func (h *ShoppingListHandler) SaveTemplate(c *gin.Context) {
 	}
 	id, err := uuid.Parse(c.Param("id"))
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid id"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	var req models.SaveShoppingTemplateRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid request body"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	var wrong *models.TemplateError
@@ -195,7 +195,7 @@ func (h *ShoppingListHandler) PutNotifications(c *gin.Context) {
 	}
 	var settings models.ShoppingNotifications
 	if err := c.ShouldBindJSON(&settings); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid request body"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	if err := h.repo.SaveNotifications(user.ID, settings); err != nil {

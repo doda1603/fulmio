@@ -76,7 +76,7 @@ func ipRateLimit(limit int, window time.Duration) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		if !l.allow(clientNetwork(c.ClientIP()), time.Now()) {
 			c.Header("Retry-After", strconv.Itoa(int(window.Seconds())))
-			c.AbortWithStatusJSON(http.StatusTooManyRequests, gin.H{"error": "too many requests"})
+			TurnAway(c, http.StatusTooManyRequests, "too_often", "Das war gerade sehr oft. Bitte später noch einmal.")
 			return
 		}
 		c.Next()
@@ -86,7 +86,7 @@ func ipRateLimit(limit int, window time.Duration) gin.HandlerFunc {
 // UserRateLimitPerMinute allows at most limit requests per minute and logged-in
 // user, else 429. Goes behind AuthMiddleware, which sets user_id.
 func UserRateLimitPerMinute(limit int) gin.HandlerFunc {
-	return UserRateLimit(limit, time.Minute, "too many requests")
+	return UserRateLimit(limit, time.Minute, "Das war gerade sehr oft. Bitte später noch einmal.")
 }
 
 // UserRateLimit allows at most limit requests per window and logged-in user,

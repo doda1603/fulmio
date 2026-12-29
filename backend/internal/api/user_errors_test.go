@@ -29,6 +29,9 @@ func TestOlderModulesSpeakTheLanguageOfTheAccount(t *testing.T) {
 	plans := NewFinancePlanHandler(repository.NewFinancePlanRepository(db))
 	places := NewFavoritesHandler(repository.NewFavoriteRepository(db))
 	rates := NewForexUserHandler(repository.NewForexRepository(db))
+	shopping := NewShoppingListHandler(repository.NewShoppingListRepository(db))
+	account := &AuthHandler{userRepo: repository.NewUserRepository(db)}
+	weights := NewConsensusWeightsHandler(repository.NewConsensusWeightsRepository(db))
 
 	cases := []struct {
 		name, body      string
@@ -47,6 +50,14 @@ func TestOlderModulesSpeakTheLanguageOfTheAccount(t *testing.T) {
 		{"another default place", "", 500, "Der Standard-Ort ließ sich nicht ändern. Bitte später noch einmal.", "The default place could not be changed. Please try again later.", places.SetDefaultFavorite},
 		{"load the pair", "", 500, "Konnte nicht geladen werden. Bitte später noch einmal.", "Could not be loaded. Please try again later.", rates.GetSelection},
 		{"save no pair", `{}`, 400, "Ungültige Anfrage", "Invalid request", rates.UpsertSelection},
+		{"load the shopping list", "", 500, "Die Einkaufsliste ist gerade nicht zu bekommen. Bitte später noch einmal.", "The shopping list is not available right now. Please try again later.", shopping.GetLists},
+		{"an item without a name", `{"name":" "}`, 400, "Der Artikel braucht einen Namen", "The item needs a name", shopping.CreateItem},
+		{"a list without a name", `{"name":" "}`, 400, "Die Liste braucht einen Namen", "The list needs a name", shopping.CreateList},
+		{"share a list", "", 500, "Der Einladungslink ließ sich nicht erstellen. Bitte später noch einmal.", "The invitation link could not be created. Please try again later.", shopping.GenerateShareCode},
+		{"save the weather model", `{"model":"icon_d2"}`, 500, "Das Wettermodell ließ sich nicht speichern. Bitte später noch einmal.", "The weather model could not be saved. Please try again later.", account.UpdateWeatherModel},
+		{"save an unknown model", `{"model":"tea leaves"}`, 400, "Ungültige Anfrage", "Invalid request", account.UpdateWeatherModel},
+		{"save the modules", `{}`, 500, "Die Module ließen sich nicht speichern. Bitte später noch einmal.", "The modules could not be saved. Please try again later.", account.UpdateEnabledModules},
+		{"save weights of 90 percent", `{"lat":50,"lon":10,"segments":[{"from":1,"to":14,"weights":{"auto":90,"ecmwf":0,"gfs":0}}]}`, 400, "Diese Gewichtung geht nicht", "This weighting is not possible", weights.Put},
 		{"save no plan", `no json`, 400, "Ungültige Anfrage", "Invalid request", plans.Save},
 	}
 	for _, tc := range cases {
@@ -58,7 +69,7 @@ func TestOlderModulesSpeakTheLanguageOfTheAccount(t *testing.T) {
 			w := httptest.NewRecorder()
 			c, _ := gin.CreateTestContext(w)
 			c.Request = httptest.NewRequest(method, "/api/x", strings.NewReader(tc.body))
-			c.Params = gin.Params{{Key: "coinID", Value: "90"}, {Key: "id", Value: "f1"}}
+			c.Params = gin.Params{{Key: "coinID", Value: "90"}, {Key: "id", Value: "f1"}, {Key: "listId", Value: "l1"}}
 			c.Set("user_id", "u")
 			user := &models.User{ID: "u", Language: language}
 			user.ModulePermissions.FinancePlan, user.EnabledModules.FinancePlan = true, true
