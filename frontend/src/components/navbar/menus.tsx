@@ -1,15 +1,10 @@
+import { t } from '@lingui/core/macro';
 import type { ReactNode } from 'react';
 import type { ThemePreference, User } from '$lib/authService';
+import { mayChooseLanguage } from '$lib/i18n/language';
 import { PageLink } from '../ui/PageLink';
 import { NavIcon } from './NavIcon';
-
-const THEMES: { value: ThemePreference; label: string; icon: string }[] = [
-	{ value: 'light', label: 'Hell', icon: 'sun' },
-	{ value: 'dark', label: 'Dunkel', icon: 'moon' },
-	{ value: 'system', label: 'System', icon: 'system' }
-];
-
-export const themeOption = (theme: ThemePreference) => THEMES.find((option) => option.value === theme) ?? THEMES[2];
+import { THEMES } from './themes';
 
 const ITEM = 'chrome-menu-item w-full flex items-center gap-2.5 px-3 py-2 text-sm font-medium';
 
@@ -17,7 +12,7 @@ const ITEM = 'chrome-menu-item w-full flex items-center gap-2.5 px-3 py-2 text-s
 function Menu({ className, onClose, children }: { className: string; onClose: () => void; children: ReactNode }) {
 	return (
 		<>
-			<button type="button" className="fixed inset-0 z-40" onClick={onClose} aria-label="Menü schließen" />
+			<button type="button" className="fixed inset-0 z-40" onClick={onClose} aria-label={t`Menü schließen`} />
 			<div className={`chrome-menu absolute right-0 z-50 overflow-hidden ${className}`}>{children}</div>
 		</>
 	);
@@ -73,26 +68,32 @@ export function UserMenu({ user, onChangePassword, onLogout, onClose, className 
 		<Menu className={className} onClose={onClose}>
 			<div className="chrome-divider px-4 py-3 border-b">
 				<p className="text-sm font-semibold text-(--chrome-ink)">{user?.username ?? ''}</p>
-				<p className="text-xs text-(--chrome-dim) mt-0.5">{user?.is_admin ? 'Administrator' : 'Benutzer'}</p>
+				<p className="text-xs text-(--chrome-dim) mt-0.5">{user?.is_admin ? t`Administrator` : t`Benutzer`}</p>
 			</div>
 			<div className="p-1.5">
 				{user?.is_admin && (
 					<PageLink href="/admin" onClick={onClose} className={ITEM}>
 						<NavIcon name="admin" className="w-4 h-4" />
-						Admin-Bereich
+						{t`Admin-Bereich`}
 					</PageLink>
 				)}
 				<PageLink href="/modules" onClick={onClose} className={ITEM}>
 					<NavIcon name="modules" className="w-4 h-4" />
-					Modulauswahl
+					{t`Modulauswahl`}
 				</PageLink>
+				{mayChooseLanguage(user?.is_admin) && (
+					<PageLink href="/einstellungen" onClick={onClose} className={ITEM}>
+						<NavIcon name="settings" className="w-4 h-4" />
+						{t`Einstellungen`}
+					</PageLink>
+				)}
 				<PageLink href="/benachrichtigungen" onClick={onClose} className={ITEM}>
 					<NavIcon name="bell" className="w-4 h-4" />
-					Benachrichtigungen
+					{t`Benachrichtigungen`}
 				</PageLink>
 				<PageLink href="/ki" onClick={onClose} className={ITEM}>
 					<NavIcon name="ai" className="w-4 h-4" />
-					KI und deine Daten
+					{t`KI und deine Daten`}
 				</PageLink>
 				<button
 					type="button"
@@ -103,11 +104,11 @@ export function UserMenu({ user, onChangePassword, onLogout, onClose, className 
 					className={ITEM}
 				>
 					<NavIcon name="lock" className="w-4 h-4" />
-					Passwort ändern
+					{t`Passwort ändern`}
 				</button>
 				<PageLink href="/konto-loeschen" onClick={onClose} className={ITEM}>
 					<NavIcon name="trash" className="w-4 h-4" />
-					Konto löschen
+					{t`Konto löschen`}
 				</PageLink>
 			</div>
 			<div className="chrome-divider border-t p-1.5">
@@ -120,7 +121,7 @@ export function UserMenu({ user, onChangePassword, onLogout, onClose, className 
 					className={`chrome-menu-item chrome-menu-item-danger ${ITEM.replace('chrome-menu-item ', '')}`}
 				>
 					<NavIcon name="logout" className="w-4 h-4" />
-					Abmelden
+					{t`Abmelden`}
 				</button>
 			</div>
 		</Menu>

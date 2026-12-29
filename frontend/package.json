@@ -1,7 +1,7 @@
 {
   "name": "superapp-frontend",
   "type": "module",
-  "version": "10.29.0",
+  "version": "10.30.0",
   "license": "AGPL-3.0-or-later",
   "scripts": {
     "dev": "vite",
@@ -9,11 +9,14 @@
     "preview": "vite preview",
     "check": "tsc && tsc -p tsconfig.sw.json",
     "lint": "eslint src --max-warnings 0",
-    "test": "vitest run"
+    "test": "vitest run",
+    "texts": "lingui extract --clean"
   },
   "dependencies": {
     "@capacitor/app": "^9.0.3",
     "@capacitor/core": "^9.2.1",
+    "@lingui/core": "^6.13.0",
+    "@lingui/react": "^6.13.0",
     "d3": "^7.9.2",
     "maplibre-gl": "^6.23.1",
     "openmeteo": "^1.2.3",
@@ -24,6 +27,8 @@
   },
   "devDependencies": {
     "@babel/core": "^7.29.21",
+    "@lingui/cli": "^6.13.0",
+    "@lingui/vite-plugin": "^6.13.0",
     "@phosphor-icons/core": "^2.1.1",
     "@rolldown/plugin-babel": "^0.3.2",
     "@tailwindcss/vite": "^4.3.5",
@@ -36,6 +41,7 @@
     "babel-plugin-react-compiler": "^1.0.0",
     "eslint": "^10.17.0",
     "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-lingui": "^0.17.1",
     "eslint-plugin-react-hooks": "^7.1.1",
     "jsdom": "^31.3.0",
     "sharp": "^0.35.6",

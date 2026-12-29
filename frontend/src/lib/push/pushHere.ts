@@ -2,8 +2,10 @@
  * Push on this very device, connected to the browser and the server. One for all modules: a
  * subscription belongs to the browser, not to a module. The logic is in device.ts.
  */
+import { t } from '@lingui/core/macro';
 import { authService, authToken, currentUser } from '$lib/authService';
 import { config } from '$lib/config';
+import { serverText, type Refusal } from '$lib/i18n/serverText';
 import { afterBackendWake } from '$lib/net/backendWake';
 import type { ArrivedMessage, WorkerMessage } from '$lib/pwa/pushWorker';
 import { pushService } from '$lib/pushService';
@@ -22,11 +24,11 @@ async function api(method: 'GET' | 'POST' | 'DELETE' | 'PUT', path: string, body
 		headers: { ...authService.getAuthHeaders(), 'Content-Type': 'application/json' },
 		body: body && JSON.stringify(body)
 	}).catch(() => {
-		throw new Error('Keine Verbindung zum Server. Bitte gleich noch einmal versuchen.');
+		throw new Error(t`Keine Verbindung zum Server. Bitte gleich noch einmal versuchen.`);
 	});
 	if (response.ok) return response;
-	const { error } = (await response.json().catch(() => ({}))) as { error?: string };
-	throw new Error(error && response.status < 500 ? error : 'Der Server antwortet gerade nicht. Bitte gleich noch einmal versuchen.');
+	const refusal = (await response.json().catch(() => ({}))) as Refusal;
+	throw new Error(serverText(response.status < 500 ? refusal : null, t`Der Server antwortet gerade nicht. Bitte gleich noch einmal versuchen.`));
 }
 
 function keyBytes(base64url: string): Uint8Array<ArrayBuffer> {

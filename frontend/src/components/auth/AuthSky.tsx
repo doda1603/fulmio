@@ -1,14 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { greetingFor, timeOfDayCelestial, timeOfDayScene } from '$lib/dashboardInsights';
+import { clockTime } from '$lib/i18n/format';
+import { locale } from '$lib/i18n/language';
 import { getMoonPhase } from '$lib/weather/astronomy';
 import { SkyStage } from '../weather/SkyStage';
 import { AuthAbout } from './AuthAbout';
 
 /**
  * Same sky as the dashboard hero without weather: it follows the clock.
- * `pitch` is one or two sentences about the app, only on wide screens.
+ * `pitch` is one or two sentences about the app, only on wide screens. `children` stand at the top right.
  */
-export function AuthSky({ pitch }: { pitch: string }) {
+export function AuthSky({ pitch, children }: { pitch: string; children?: ReactNode }) {
 	const [now, setNow] = useState(() => new Date());
 	useEffect(() => {
 		const timer = setInterval(() => setNow(new Date()), 30_000);
@@ -26,12 +28,13 @@ export function AuthSky({ pitch }: { pitch: string }) {
 				<div className="flex items-center gap-2.5">
 					<img src="/icon-192.png" alt="" width="36" height="36" className="h-9 w-9 rounded-[10px] ring-1 ring-white/25" />
 					<span className="au-display text-[19px] leading-none">Fulmio</span>
+					{children && <div className="ml-auto">{children}</div>}
 				</div>
 
 				<div className="mt-auto pt-8">
 					<p className="m-0 text-sm font-medium text-white/85">
-						<span>{now.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</span> <span aria-hidden="true">·</span>{' '}
-						<span className="tabular-nums">{now.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr</span>
+						<span>{now.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })}</span> <span aria-hidden="true">·</span>{' '}
+						<span className="tabular-nums">{clockTime(now)}</span>
 					</p>
 					<p className="au-display au-greeting m-0 mt-1">{greetingFor(now.getHours())}.</p>
 

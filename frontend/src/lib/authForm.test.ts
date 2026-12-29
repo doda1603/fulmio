@@ -6,7 +6,6 @@ import {
 	enabledModulesFrom,
 	initialSelection,
 	installPlatform,
-	joinGerman,
 	newPasswordError,
 	newUsernameAutoComplete,
 	normalizeRecoveryCode,
@@ -89,15 +88,6 @@ describe('authErrorMessage', () => {
 		expect(authErrorMessage(new TypeError('Failed to fetch'), 'x')).toMatch(/Keine Verbindung/);
 		expect(authErrorMessage(new Error('Benutzername oder Passwort falsch'), 'x')).toBe('Benutzername oder Passwort falsch');
 		expect(authErrorMessage('kaputt', 'Anmeldung fehlgeschlagen')).toBe('Anmeldung fehlgeschlagen');
-	});
-});
-
-describe('joinGerman', () => {
-	it('joins like a sentence', () => {
-		expect(joinGerman([])).toBe('');
-		expect(joinGerman(['Wetter'])).toBe('Wetter');
-		expect(joinGerman(['Wetter', 'Einkaufsliste'])).toBe('Wetter und Einkaufsliste');
-		expect(joinGerman(['Wetter', 'Einkaufsliste', 'Crew'])).toBe('Wetter, Einkaufsliste und Crew');
 	});
 });
 

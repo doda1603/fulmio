@@ -30,10 +30,11 @@ Things to know before changing something:
 
 ## Page
 
-`src/main.tsx` starts, `src/router.tsx` lists every page, which is loaded when somebody opens it. Files in `routes/` are thin and set the title and who may come in. The page of a module lies in `components/<module>/`.
+`src/main.tsx` loads the texts of the chosen language and then opens the app (`src/app.tsx`), `src/router.tsx` lists every page, which is loaded when somebody opens it. Files in `routes/` are thin and set the title and who may come in. The page of a module lies in `components/<module>/`.
 
 - **Logic without an interface lives in `lib/`**, with its test next to it. Longer processes (weather, shopping list, Crew, finance plan) are plain objects with `getView` and `subscribe`, read with `useSyncExternalStore`.
 - **Offline:** the service worker keeps the app itself and some answers. Caches with data of an account have their names in `lib/pwa/accountData.ts` and are cleared when somebody signs out. The shopping list has its own queue (`lib/shoppingQueue.ts`), so ticking something off works in a store without reception.
+- **Languages:** German texts stand in the code, marked with Lingui (`t`, `<Trans>`). `npm run texts` collects them into `src/locales`, where the translations are. Switching loads the page anew, because many texts are made when their file is imported. Not every module is translated yet, so only admins can choose (`OPEN_TO_ALL` in `lib/i18n/languages.ts`). The server sends codes for refusals (`refuse` in `api/errors.go`) and the page has the words.
 - **Updates:** the page compares its build with that of the service worker and reloads when nobody is in the middle of something (`lib/pwa/appUpdate.ts`).
 - **Outside services** the page may talk to stand in `lib/security/csp.ts`. The build puts them into a Content-Security-Policy. Scripts only run from files of their own.
 

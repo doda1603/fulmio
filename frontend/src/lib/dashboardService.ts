@@ -55,7 +55,7 @@ export async function getDashboardData(): Promise<DashboardData> {
 	});
 
 	if (!response.ok) {
-		throw new Error('Failed to fetch dashboard data');
+		throw new Error('no answer for the dashboard');
 	}
 
 	return response.json();

@@ -368,6 +368,7 @@ func main() {
 		authGroup.POST("/logout", middleware.AuthMiddleware(authHandler, userRepo), authHandler.Logout)
 		authGroup.GET("/me", middleware.AuthMiddleware(authHandler, userRepo), authHandler.GetCurrentUser)
 		authGroup.PUT("/theme", middleware.AuthMiddleware(authHandler, userRepo), authHandler.UpdateThemePreference)
+		authGroup.PUT("/language", middleware.AuthMiddleware(authHandler, userRepo), authHandler.UpdateLanguage)
 		authGroup.PUT("/weather-model", middleware.AuthMiddleware(authHandler, userRepo), authHandler.UpdateWeatherModel)
 		authGroup.PUT("/weather-view-mode", middleware.AuthMiddleware(authHandler, userRepo), authHandler.UpdateWeatherViewMode)
 		authGroup.PUT("/gps-default", middleware.AuthMiddleware(authHandler, userRepo), authHandler.UpdateUseGpsDefault)

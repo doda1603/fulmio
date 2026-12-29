@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { config } from './config';
 import { authService, isAuthenticated } from './authService';
 import { get } from './store';
@@ -56,7 +57,7 @@ export const pushService = {
       body: JSON.stringify(quiet),
     });
     forgetInFlight(PREFERENCES_REQUEST);
-    if (!res.ok) throw new Error('Die Ruhezeit ließ sich nicht speichern.');
+    if (!res.ok) throw new Error(t`Die Ruhezeit ließ sich nicht speichern.`);
   },
 
   async hasWidgetToken(): Promise<boolean> {

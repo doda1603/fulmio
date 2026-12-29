@@ -1,9 +1,11 @@
+import { t } from '@lingui/core/macro';
 import { useState } from 'react';
 import type { ThemePreference, User } from '$lib/authService';
 import type { NavItem } from '$lib/navItems';
 import { PageLink } from '../ui/PageLink';
-import { ThemeMenu, themeOption, UserMenu } from './menus';
+import { ThemeMenu, UserMenu } from './menus';
 import { NavIcon } from './NavIcon';
+import { themeOption } from './themes';
 
 export interface NavProps {
 	user: User | null;
@@ -52,7 +54,7 @@ export function DesktopNav({ user, items, isActive, theme, onThemeChange, canIns
 						{canInstall && (
 							<button type="button" onClick={onInstall} className="chrome-action flex items-center gap-1.5 px-3 py-1.5 text-xs">
 								<NavIcon name="install" className="w-3.5 h-3.5" />
-								<span>Installieren</span>
+								<span>{t`Installieren`}</span>
 							</button>
 						)}
 
@@ -61,7 +63,7 @@ export function DesktopNav({ user, items, isActive, theme, onThemeChange, canIns
 								type="button"
 								onClick={() => setOpen(open === 'theme' ? null : 'theme')}
 								className="chrome-icon-btn flex items-center gap-1.5 px-2.5 py-1.5"
-								aria-label="Theme wechseln"
+								aria-label={t`Theme wechseln`}
 							>
 								<NavIcon name={icon} className="w-4 h-4" />
 								<span className="chrome-label hidden lg:inline">{label}</span>

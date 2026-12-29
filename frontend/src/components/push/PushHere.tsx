@@ -1,9 +1,9 @@
+import { plural, t } from '@lingui/core/macro';
 import { useState, useTransition } from 'react';
 import type { TestResult } from '$lib/push/device';
 import { enablePush, pushHere } from '$lib/push/pushHere';
 import { usePushDevice } from '$lib/push/usePushDevice';
 import { homeScreenSteps, readEnvironment, silentHints, unblockSteps, type PushEnvironment, type PushWay, type Step } from '$lib/push/way';
-import { onOtherDevices, otherDevicesLabel } from '$lib/pushDevices';
 import { failureOf } from '$lib/react/errors';
 import { Icon } from '../ui/Icon';
 import s from './PushHere.module.css';
@@ -19,36 +19,36 @@ interface Props {
 }
 
 const TESTS: Record<TestResult | 'running', string> = {
-	running: 'Eine Test-Meldung ist unterwegs …',
-	arrived: 'Die Test-Meldung ist angekommen.',
-	sent: 'Der Push-Dienst hat die Test-Meldung angenommen, hier angekommen ist sie noch nicht.',
-	failed: 'Der Push-Dienst nimmt gerade nichts an. Versuch es später noch einmal.',
-	unconfigured: 'Dem Server fehlen die Schlüssel für Push. Das kann nur der Betreiber ändern.'
+	running: t`Eine Test-Meldung ist unterwegs …`,
+	arrived: t`Die Test-Meldung ist angekommen.`,
+	sent: t`Der Push-Dienst hat die Test-Meldung angenommen, hier angekommen ist sie noch nicht.`,
+	failed: t`Der Push-Dienst nimmt gerade nichts an. Versuch es später noch einmal.`,
+	unconfigured: t`Dem Server fehlen die Schlüssel für Push. Das kann nur der Betreiber ändern.`
 };
 
 function wordsFor(way: PushWay, lost: boolean, others: number, { platform }: PushEnvironment): { title: string; text: string } {
 	switch (way) {
 		case 'on':
-			return { title: 'Auf diesem Gerät an', text: others > 0 ? `Meldungen kommen hier an, dazu ${onOtherDevices(others)}.` : 'Meldungen kommen hier an.' };
+			return { title: t`Auf diesem Gerät an`, text: others > 0 ? t`Meldungen kommen hier an, dazu ${plural(others, { one: 'auf einem anderen Gerät', other: 'auf # anderen Geräten' })}.` : t`Meldungen kommen hier an.` };
 		case 'blocked':
-			return { title: 'Der Browser blockiert Meldungen', text: 'Fragen darf Fulmio nicht noch einmal. So erlaubst du sie:' };
+			return { title: t`Der Browser blockiert Meldungen`, text: t`Fragen darf Fulmio nicht noch einmal. So erlaubst du sie:` };
 		case 'install':
-			return { title: 'Auf iPhone und iPad geht das in der App', text: 'Apple erlaubt Meldungen nur für Apps auf dem Home-Bildschirm. So kommt Fulmio dorthin:' };
+			return { title: t`Auf iPhone und iPad geht das in der App`, text: t`Apple erlaubt Meldungen nur für Apps auf dem Home-Bildschirm. So kommt Fulmio dorthin:` };
 		case 'app':
 			return {
-				title: 'In der App gibt es noch keine Meldungen',
-				text: 'Bis sie eingebaut sind, melden sich deine anderen Geräte und der Browser, wenn du sie dort einschaltest.'
+				title: t`In der App gibt es noch keine Meldungen`,
+				text: t`Bis sie eingebaut sind, melden sich deine anderen Geräte und der Browser, wenn du sie dort einschaltest.`
 			};
 		case 'unsupported':
 			return {
-				title: 'Dieser Browser kann keine Meldungen empfangen',
-				text: platform === 'ios' ? 'Das iPhone braucht dafür mindestens iOS 16.4.' : 'Chrome, Edge, Firefox und Safari können es, in einem privaten Fenster aber nicht.'
+				title: t`Dieser Browser kann keine Meldungen empfangen`,
+				text: platform === 'ios' ? t`Das iPhone braucht dafür mindestens iOS 16.4.` : t`Chrome, Edge, Firefox und Safari können es, in einem privaten Fenster aber nicht.`
 			};
 		default:
-			if (lost) return { title: 'Meldungen sind hier ausgegangen', text: 'Der Browser hat sie abgeschaltet. Einmal einschalten, dann kommen sie wieder.' };
+			if (lost) return { title: t`Meldungen sind hier ausgegangen`, text: t`Der Browser hat sie abgeschaltet. Einmal einschalten, dann kommen sie wieder.` };
 			return {
-				title: 'Auf diesem Gerät aus',
-				text: others > 0 ? `Bisher gehen sie nur an ${otherDevicesLabel(others)}.` : 'Der Browser fragt dich gleich, ob er sie zeigen darf.'
+				title: t`Auf diesem Gerät aus`,
+				text: others > 0 ? t`Bisher gehen sie nur an ${plural(others, { one: 'ein anderes Gerät', other: '# andere Geräte' })}.` : t`Der Browser fragt dich gleich, ob er sie zeigen darf.`
 			};
 	}
 }
@@ -88,7 +88,7 @@ export function PushHere({ weather = false, full = false, className = '', onEnab
 		setProblem(null);
 		setTest(null);
 		start(async () => {
-			const failed = await failureOf(action, 'Das hat nicht geklappt.');
+			const failed = await failureOf(action, t`Das hat nicht geklappt.`);
 			setProblem(failed);
 			if (failed) setTest(null);
 		});
@@ -123,15 +123,15 @@ export function PushHere({ weather = false, full = false, className = '', onEnab
 				<div className={s.actions}>
 					{way === 'off' ? (
 						<button type="button" className={s.main} disabled={busy} onClick={enable}>
-							{busy ? 'Wird eingeschaltet …' : lost ? 'Wieder einschalten' : 'Auf diesem Gerät einschalten'}
+							{busy ? t`Wird eingeschaltet …` : lost ? t`Wieder einschalten` : t`Auf diesem Gerät einschalten`}
 						</button>
 					) : (
 						<>
 							<button type="button" className={s.plain} disabled={busy} onClick={() => run(tryOut)}>
-								Test-Meldung
+								{t`Test-Meldung`}
 							</button>
 							<button type="button" className={s.plain} disabled={busy} onClick={() => run(pushHere.disable)}>
-								Hier ausschalten
+								{t`Hier ausschalten`}
 							</button>
 						</>
 					)}
@@ -145,7 +145,7 @@ export function PushHere({ weather = false, full = false, className = '', onEnab
 					</p>
 					{(test === 'arrived' || test === 'sent') && (
 						<details open={test === 'sent'}>
-							<summary>Nichts gesehen?</summary>
+							<summary>{t`Nichts gesehen?`}</summary>
 							<ul>
 								{silentHints(env).map((hint) => (
 									<li key={hint}>{hint}</li>

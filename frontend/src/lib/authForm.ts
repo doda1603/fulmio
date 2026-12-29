@@ -1,5 +1,6 @@
 // Rules and helpers for sign-in, registration and password recovery, without UI.
 // The username rule mirrors usernameRegex in backend/internal/api/auth_handler.go.
+import { t } from '@lingui/core/macro';
 import type { ModulePermissions } from './authService';
 import { SELECTABLE_MODULES, type SelectableModuleKey } from './moduleCatalog';
 
@@ -19,9 +20,9 @@ export function usernameIssue(raw: string): UsernameIssue | null {
 }
 
 export const USERNAME_MESSAGES: Record<UsernameIssue, string> = {
-	empty: 'Wähle einen Benutzernamen.',
-	chars: 'Nur Buchstaben ohne Umlaute, Ziffern und Unterstrich.',
-	length: `${USERNAME_MIN} bis ${USERNAME_MAX} Zeichen.`
+	empty: t`Wähle einen Benutzernamen.`,
+	chars: t`Nur Buchstaben ohne Umlaute, Ziffern und Unterstrich.`,
+	length: t`${USERNAME_MIN} bis ${USERNAME_MAX} Zeichen.`
 };
 
 export interface PasswordState {
@@ -44,8 +45,8 @@ export function passwordState(password: string, repeat: string): PasswordState {
 
 /** Message for the first invalid field of a new password, or null. */
 export function newPasswordError(password: string, repeat: string): string | null {
-	if (password.length < PASSWORD_MIN) return `Das Passwort braucht mindestens ${PASSWORD_MIN} Zeichen.`;
-	if (password !== repeat) return 'Die Passwörter stimmen nicht überein.';
+	if (password.length < PASSWORD_MIN) return t`Das Passwort braucht mindestens ${PASSWORD_MIN} Zeichen.`;
+	if (password !== repeat) return t`Die Passwörter stimmen nicht überein.`;
 	return null;
 }
 
@@ -59,19 +60,19 @@ export interface FieldHint {
 export function usernameHint(raw: string, asked: boolean): FieldHint {
 	const issue = usernameIssue(raw);
 	if (issue && (issue === 'chars' || asked)) return { text: USERNAME_MESSAGES[issue], tone: 'error' };
-	return { text: `${USERNAME_MIN} bis ${USERNAME_MAX} Zeichen: Buchstaben, Ziffern, Unterstrich`, tone: issue ? 'muted' : 'ok' };
+	return { text: t`${USERNAME_MIN} bis ${USERNAME_MAX} Zeichen: Buchstaben, Ziffern, Unterstrich`, tone: issue ? 'muted' : 'ok' };
 }
 
 export function passwordHint(password: string, asked: boolean): FieldHint {
 	const tone = password.length >= PASSWORD_MIN ? 'ok' : asked ? 'error' : 'muted';
-	return { text: `Mindestens ${PASSWORD_MIN} Zeichen`, tone };
+	return { text: t`Mindestens ${PASSWORD_MIN} Zeichen`, tone };
 }
 
 /** Nothing to say while the repeated password may still become the same. */
 export function repeatHint(password: string, repeat: string, asked: boolean): FieldHint | undefined {
 	const { matches, mismatch } = passwordState(password, repeat);
-	if (matches) return { text: 'Stimmt überein', tone: 'ok' };
-	if (mismatch || (asked && repeat !== password)) return { text: repeat ? 'Stimmt nicht überein' : 'Bitte noch einmal eingeben', tone: 'error' };
+	if (matches) return { text: t`Stimmt überein`, tone: 'ok' };
+	if (mismatch || (asked && repeat !== password)) return { text: repeat ? t`Stimmt nicht überein` : t`Bitte noch einmal eingeben`, tone: 'error' };
 	return undefined;
 }
 
@@ -105,7 +106,7 @@ export function normalizeRecoveryCode(raw: string): string {
  * "Load failed") when the server is unreachable; the backend's own messages are German.
  */
 export function authErrorMessage(error: unknown, fallback: string): string {
-	if (error instanceof TypeError) return 'Keine Verbindung zum Server. Prüfe dein Netz und versuch es gleich noch einmal.';
+	if (error instanceof TypeError) return t`Keine Verbindung zum Server. Prüfe dein Netz und versuch es gleich noch einmal.`;
 	if (error instanceof Error && error.message) return error.message;
 	return fallback;
 }
@@ -118,12 +119,6 @@ export async function authProblem(request: () => Promise<void>, fallback: string
 	} catch (error) {
 		return authErrorMessage(error, fallback);
 	}
-}
-
-/** "A", "A und B", "A, B und C" */
-export function joinGerman(items: string[]): string {
-	if (items.length <= 1) return items[0] ?? '';
-	return `${items.slice(0, -1).join(', ')} und ${items[items.length - 1]}`;
 }
 
 export type InstallPlatform = 'ios' | 'android' | 'desktop';

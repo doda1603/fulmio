@@ -92,6 +92,7 @@ func (h *AuthHandler) UpdateWeatherModel(c *gin.Context) {
 
 		SharesDefaultList:    updatedUser.SharesDefaultList,
 		ThemePreference:      updatedUser.ThemePreference,
+		Language:             updatedUser.Language,
 		WeatherModel:         updatedUser.WeatherModel,
 		WeatherViewMode:      updatedUser.WeatherViewMode,
 		UseGpsDefault:        updatedUser.UseGpsDefault,
@@ -158,6 +159,7 @@ func (h *AuthHandler) UpdateWeatherViewMode(c *gin.Context) {
 		IsAdmin:              updatedUser.IsAdmin,
 		SharesDefaultList:    updatedUser.SharesDefaultList,
 		ThemePreference:      updatedUser.ThemePreference,
+		Language:             updatedUser.Language,
 		WeatherModel:         updatedUser.WeatherModel,
 		WeatherViewMode:      updatedUser.WeatherViewMode,
 		UseGpsDefault:        updatedUser.UseGpsDefault,
@@ -214,7 +216,7 @@ type Claims struct {
 // Login handles user login
 func (h *AuthHandler) Login(c *gin.Context) {
 	if !checkLoginRateLimit(c.ClientIP()) {
-		c.JSON(http.StatusTooManyRequests, gin.H{"error": "Zu viele Anmeldeversuche. Bitte später erneut versuchen."})
+		refuse(c, http.StatusTooManyRequests, "too_many_logins", "Zu viele Anmeldeversuche. Bitte später erneut versuchen.")
 		return
 	}
 
@@ -238,21 +240,17 @@ func (h *AuthHandler) Login(c *gin.Context) {
 
 	if user == nil {
 		_ = bcrypt.CompareHashAndPassword(nobodysHash(), []byte(loginReq.Password))
-		c.JSON(http.StatusUnauthorized, gin.H{
-			"error": "Invalid username or password",
-		})
+		refuse(c, http.StatusUnauthorized, "wrong_login", "Benutzername oder Passwort stimmt nicht.")
 		return
 	}
 	if !checkAccountRateLimit(user.ID) {
-		c.JSON(http.StatusTooManyRequests, gin.H{"error": "Zu viele Anmeldeversuche für dieses Konto. Bitte warte eine Stunde oder setz das Passwort mit deinem Wiederherstellungscode zurück."})
+		refuse(c, http.StatusTooManyRequests, "too_many_logins_account", "Zu viele Anmeldeversuche für dieses Konto. Bitte warte eine Stunde oder setz das Passwort mit deinem Wiederherstellungscode zurück.")
 		return
 	}
 
 	// Validate password
 	if !h.userRepo.ValidatePassword(user, loginReq.Password) {
-		c.JSON(http.StatusUnauthorized, gin.H{
-			"error": "Invalid username or password",
-		})
+		refuse(c, http.StatusUnauthorized, "wrong_login", "Benutzername oder Passwort stimmt nicht.")
 		return
 	}
 	accountRateStore.forget(user.ID)
@@ -300,6 +298,7 @@ func (h *AuthHandler) GetCurrentUser(c *gin.Context) {
 
 		SharesDefaultList:    user.SharesDefaultList,
 		ThemePreference:      user.ThemePreference,
+		Language:             user.Language,
 		WeatherModel:         user.WeatherModel,
 		WeatherViewMode:      user.WeatherViewMode,
 		UseGpsDefault:        user.UseGpsDefault,
@@ -314,6 +313,22 @@ func (h *AuthHandler) GetCurrentUser(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, authUser)
+}
+
+// UpdateLanguage stores the language somebody has chosen in the settings. PUT /api/auth/language
+func (h *AuthHandler) UpdateLanguage(c *gin.Context) {
+	var body struct {
+		Language string `json:"language"`
+	}
+	if err := c.ShouldBindJSON(&body); err != nil || !models.IsLanguage(body.Language) {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Unbekannte Sprache"})
+		return
+	}
+	if err := h.userRepo.SetLanguage(c.GetString("user_id"), body.Language); err != nil {
+		internalError(c, err, "")
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"language": body.Language})
 }
 
 // UpdateThemePreference updates the authenticated user's theme preference
@@ -371,6 +386,7 @@ func (h *AuthHandler) UpdateThemePreference(c *gin.Context) {
 
 		SharesDefaultList:    updatedUser.SharesDefaultList,
 		ThemePreference:      updatedUser.ThemePreference,
+		Language:             updatedUser.Language,
 		WeatherModel:         updatedUser.WeatherModel,
 		WeatherViewMode:      updatedUser.WeatherViewMode,
 		UseGpsDefault:        updatedUser.UseGpsDefault,
@@ -481,6 +497,7 @@ func (h *AuthHandler) UpdateUseGpsDefault(c *gin.Context) {
 
 		SharesDefaultList:    updatedUser.SharesDefaultList,
 		ThemePreference:      updatedUser.ThemePreference,
+		Language:             updatedUser.Language,
 		WeatherModel:         updatedUser.WeatherModel,
 		WeatherViewMode:      updatedUser.WeatherViewMode,
 		UseGpsDefault:        updatedUser.UseGpsDefault,
@@ -533,6 +550,7 @@ func (h *AuthHandler) UpdateDashboardWidgetOrder(c *gin.Context) {
 
 		SharesDefaultList:    updatedUser2.SharesDefaultList,
 		ThemePreference:      updatedUser2.ThemePreference,
+		Language:             updatedUser2.Language,
 		WeatherModel:         updatedUser2.WeatherModel,
 		WeatherViewMode:      updatedUser2.WeatherViewMode,
 		UseGpsDefault:        updatedUser2.UseGpsDefault,
@@ -587,6 +605,7 @@ func (h *AuthHandler) UpdateEnabledModules(c *gin.Context) {
 
 		SharesDefaultList:    updatedUser.SharesDefaultList,
 		ThemePreference:      updatedUser.ThemePreference,
+		Language:             updatedUser.Language,
 		WeatherModel:         updatedUser.WeatherModel,
 		WeatherViewMode:      updatedUser.WeatherViewMode,
 		UseGpsDefault:        updatedUser.UseGpsDefault,
@@ -630,17 +649,17 @@ func (h *AuthHandler) ChangePassword(c *gin.Context) {
 	newPw := strings.TrimSpace(body.NewPassword)
 
 	if oldPw == "" || newPw == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Altes und neues Passwort erforderlich"})
+		refuse(c, http.StatusBadRequest, "passwords_missing", "Altes und neues Passwort erforderlich")
 		return
 	}
 
 	if len(newPw) < 8 {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Neues Passwort muss mindestens 8 Zeichen lang sein"})
+		refuse(c, http.StatusBadRequest, "password_short", "Neues Passwort muss mindestens 8 Zeichen lang sein")
 		return
 	}
 
 	if !h.userRepo.ValidatePassword(user, oldPw) {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Altes Passwort ist falsch"})
+		refuse(c, http.StatusUnauthorized, "old_password_wrong", "Altes Passwort ist falsch")
 		return
 	}
 
@@ -694,12 +713,12 @@ func (h *AuthHandler) GenerateRecoveryCode(c *gin.Context) {
 	}
 
 	if strings.TrimSpace(body.Password) == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Passwort ist erforderlich"})
+		refuse(c, http.StatusBadRequest, "password_missing", "Passwort ist erforderlich")
 		return
 	}
 
 	if !h.userRepo.ValidatePassword(user, body.Password) {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Passwort ist falsch"})
+		refuse(c, http.StatusUnauthorized, "password_wrong", "Passwort ist falsch")
 		return
 	}
 
@@ -916,7 +935,7 @@ func (h *AuthHandler) GetPowChallenge(c *gin.Context) {
 	}
 	if len(powStore.entries) >= powMaxChallenges {
 		powStore.Unlock()
-		c.JSON(http.StatusServiceUnavailable, gin.H{"error": "Gerade sind zu viele Registrierungen offen. Bitte in ein paar Minuten noch einmal."})
+		refuse(c, http.StatusServiceUnavailable, "registrations_full", "Gerade sind zu viele Registrierungen offen. Bitte in ein paar Minuten noch einmal.")
 		return
 	}
 	powStore.entries[challenge] = powEntry{Challenge: challenge, CreatedAt: now}
@@ -933,7 +952,7 @@ func (h *AuthHandler) Register(c *gin.Context) {
 	// Rate limit by IP
 	clientIP := c.ClientIP()
 	if !checkRegisterRateLimit(clientIP) {
-		c.JSON(http.StatusTooManyRequests, gin.H{"error": "Zu viele Registrierungen. Bitte später erneut versuchen."})
+		refuse(c, http.StatusTooManyRequests, "too_many_registrations", "Zu viele Registrierungen. Bitte später erneut versuchen.")
 		return
 	}
 
@@ -946,25 +965,25 @@ func (h *AuthHandler) Register(c *gin.Context) {
 	// Validate username
 	username := strings.TrimSpace(req.Username)
 	if !usernameRegex.MatchString(username) {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Benutzername muss 3–20 Zeichen lang sein (Buchstaben, Zahlen, Unterstriche)"})
+		refuse(c, http.StatusBadRequest, "username_invalid", "Benutzername muss 3–20 Zeichen lang sein (Buchstaben, Zahlen, Unterstriche)")
 		return
 	}
 	if models.CrewNameOffends(username) {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Dieser Benutzername geht nicht, bitte wähle einen anderen"})
+		refuse(c, http.StatusBadRequest, "username_refused", "Dieser Benutzername geht nicht, bitte wähle einen anderen")
 		return
 	}
 
 	// Validate password
 	password := req.Password
 	if len(password) < 8 {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Passwort muss mindestens 8 Zeichen lang sein"})
+		refuse(c, http.StatusBadRequest, "password_short", "Passwort muss mindestens 8 Zeichen lang sein")
 		return
 	}
 
 	// Verify Proof-of-Work challenge
 	challenge := strings.TrimSpace(req.Challenge)
 	if challenge == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Sicherheits-Challenge fehlt"})
+		refuse(c, http.StatusBadRequest, "challenge_failed", "Sicherheits-Challenge fehlt")
 		return
 	}
 
@@ -976,12 +995,12 @@ func (h *AuthHandler) Register(c *gin.Context) {
 	powStore.Unlock()
 
 	if !exists || time.Since(entry.CreatedAt) > powExpiry {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Challenge ungültig oder abgelaufen"})
+		refuse(c, http.StatusBadRequest, "challenge_failed", "Challenge ungültig oder abgelaufen")
 		return
 	}
 
 	if !verifyPoW(challenge, req.Nonce) {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Sicherheits-Challenge nicht bestanden"})
+		refuse(c, http.StatusBadRequest, "challenge_failed", "Sicherheits-Challenge nicht bestanden")
 		return
 	}
 
@@ -992,7 +1011,7 @@ func (h *AuthHandler) Register(c *gin.Context) {
 		return
 	}
 	if existing != nil {
-		c.JSON(http.StatusConflict, gin.H{"error": "Benutzername ist bereits vergeben"})
+		refuse(c, http.StatusConflict, "username_taken", "Benutzername ist bereits vergeben")
 		return
 	}
 
@@ -1020,7 +1039,7 @@ func (h *AuthHandler) Register(c *gin.Context) {
 	var invite *models.Invite
 	if inviteToken := strings.TrimSpace(req.InviteToken); inviteToken != "" {
 		if h.inviteRepo == nil {
-			c.JSON(http.StatusBadRequest, gin.H{"error": inviteInvalidMessage})
+			refuse(c, http.StatusBadRequest, "invite_invalid", inviteInvalidMessage)
 			return
 		}
 		invite, err = h.inviteRepo.Consume(hashInviteToken(inviteToken))
@@ -1030,7 +1049,7 @@ func (h *AuthHandler) Register(c *gin.Context) {
 			return
 		}
 		if invite == nil {
-			c.JSON(http.StatusBadRequest, gin.H{"error": inviteInvalidMessage})
+			refuse(c, http.StatusBadRequest, "invite_invalid", inviteInvalidMessage)
 			return
 		}
 		modulePerms = invite.ModulePermissions
@@ -1038,7 +1057,7 @@ func (h *AuthHandler) Register(c *gin.Context) {
 	}
 
 	// Create the user
-	user, err := h.userRepo.CreateUserSelfRegister(username, password, modulePerms, enabled)
+	user, err := h.userRepo.CreateUserSelfRegister(username, password, req.Language, modulePerms, enabled)
 	if err != nil {
 		log.Printf("[Register] failed to create user %q: %v", username, err)
 		if invite != nil {
@@ -1047,7 +1066,7 @@ func (h *AuthHandler) Register(c *gin.Context) {
 			}
 		}
 		if errors.Is(err, repository.ErrUsernameTaken) {
-			c.JSON(http.StatusConflict, gin.H{"error": "Benutzername ist bereits vergeben"})
+			refuse(c, http.StatusConflict, "username_taken", "Benutzername ist bereits vergeben")
 			return
 		}
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Benutzer konnte nicht erstellt werden"})
@@ -1088,7 +1107,7 @@ func (h *AuthHandler) Register(c *gin.Context) {
 // RecoverPassword allows a user to reset their password using their recovery code
 func (h *AuthHandler) RecoverPassword(c *gin.Context) {
 	if !checkRecoverRateLimit(c.ClientIP()) {
-		c.JSON(http.StatusTooManyRequests, gin.H{"error": "Zu viele Versuche. Bitte später erneut versuchen."})
+		refuse(c, http.StatusTooManyRequests, "too_many_attempts", "Zu viele Versuche. Bitte später erneut versuchen.")
 		return
 	}
 
@@ -1100,19 +1119,19 @@ func (h *AuthHandler) RecoverPassword(c *gin.Context) {
 
 	username := strings.TrimSpace(req.Username)
 	if username == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Benutzername ist erforderlich"})
+		refuse(c, http.StatusBadRequest, "username_missing", "Benutzername ist erforderlich")
 		return
 	}
 
 	newPassword := req.NewPassword
 	if len(newPassword) < 8 {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Neues Passwort muss mindestens 8 Zeichen lang sein"})
+		refuse(c, http.StatusBadRequest, "password_short", "Neues Passwort muss mindestens 8 Zeichen lang sein")
 		return
 	}
 
 	recoveryCode := strings.TrimSpace(strings.ToUpper(req.RecoveryCode))
 	if recoveryCode == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Recovery-Code ist erforderlich"})
+		refuse(c, http.StatusBadRequest, "recovery_code_missing", "Recovery-Code ist erforderlich")
 		return
 	}
 
@@ -1124,18 +1143,18 @@ func (h *AuthHandler) RecoverPassword(c *gin.Context) {
 	}
 	if user == nil {
 		// Generic error to prevent username enumeration
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Benutzername oder Recovery-Code ist ungültig"})
+		refuse(c, http.StatusBadRequest, "recovery_wrong", "Benutzername oder Recovery-Code ist ungültig")
 		return
 	}
 
 	// Check recovery code hash
 	if user.RecoveryCodeHash == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Kein Recovery-Code für dieses Konto hinterlegt"})
+		refuse(c, http.StatusBadRequest, "recovery_none", "Kein Recovery-Code für dieses Konto hinterlegt")
 		return
 	}
 
 	if err := bcrypt.CompareHashAndPassword([]byte(user.RecoveryCodeHash), []byte(recoveryCode)); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Benutzername oder Recovery-Code ist ungültig"})
+		refuse(c, http.StatusBadRequest, "recovery_wrong", "Benutzername oder Recovery-Code ist ungültig")
 		return
 	}
 
@@ -1145,24 +1164,24 @@ func (h *AuthHandler) RecoverPassword(c *gin.Context) {
 	newRecoveryCode, err := generateRecoveryCode()
 	if err != nil {
 		log.Printf("[Recover] generate code for user %s: %v", user.ID, err)
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Passwort konnte nicht geändert werden, dein Code gilt weiter"})
+		refuse(c, http.StatusInternalServerError, "recovery_failed", "Passwort konnte nicht geändert werden, dein Code gilt weiter")
 		return
 	}
 	newHash, err := bcrypt.GenerateFromPassword([]byte(newRecoveryCode), bcrypt.DefaultCost)
 	if err != nil {
 		log.Printf("[Recover] hash code for user %s: %v", user.ID, err)
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Passwort konnte nicht geändert werden, dein Code gilt weiter"})
+		refuse(c, http.StatusInternalServerError, "recovery_failed", "Passwort konnte nicht geändert werden, dein Code gilt weiter")
 		return
 	}
 	ok, err := h.userRepo.ResetPasswordWithCode(user.ID, newPassword, user.RecoveryCodeHash, string(newHash))
 	if err != nil {
 		log.Printf("[Recover] reset for user %s: %v", user.ID, err)
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Passwort konnte nicht geändert werden, dein Code gilt weiter"})
+		refuse(c, http.StatusInternalServerError, "recovery_failed", "Passwort konnte nicht geändert werden, dein Code gilt weiter")
 		return
 	}
 	if !ok {
 		// The code was used in between, by a second request with the same code
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Benutzername oder Recovery-Code ist ungültig"})
+		refuse(c, http.StatusBadRequest, "recovery_wrong", "Benutzername oder Recovery-Code ist ungültig")
 		return
 	}
 

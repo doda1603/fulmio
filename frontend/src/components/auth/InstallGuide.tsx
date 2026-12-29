@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useState } from 'react';
 import type { InstallPlatform, InstallPromptEvent } from '$lib/authForm';
 import { browserOf, installSteps, type Step } from '$lib/push/way';
@@ -6,13 +7,13 @@ import { secondaryButton } from './ui';
 
 const STEPS: Record<Exclude<InstallPlatform, 'ios'>, Step[]> = {
 	android: [
-		{ text: 'Oben rechts das Chrome-Menü öffnen', cap: { icon: 'dots-three-vertical', label: 'Menü' } },
-		{ text: 'Eintrag wählen', cap: { icon: 'download-simple', label: 'App installieren' } },
-		{ text: 'Mit „Installieren“ bestätigen' }
+		{ text: t`Oben rechts das Chrome-Menü öffnen`, cap: { icon: 'dots-three-vertical', label: t`Menü` } },
+		{ text: t`Eintrag wählen`, cap: { icon: 'download-simple', label: t`App installieren` } },
+		{ text: t`Mit „Installieren“ bestätigen` }
 	],
 	desktop: [
-		{ text: 'In Chrome oder Edge rechts in der Adressleiste', cap: { icon: 'download-simple', label: 'Installieren' } },
-		{ text: 'Im Dialog bestätigen. Die App öffnet sich dann im eigenen Fenster.' }
+		{ text: t`In Chrome oder Edge rechts in der Adressleiste`, cap: { icon: 'download-simple', label: t`Installieren` } },
+		{ text: t`Im Dialog bestätigen. Die App öffnet sich dann im eigenen Fenster.` }
 	]
 };
 
@@ -44,20 +45,20 @@ export function InstallGuide({ platform, prompt, onPromptUsed }: Props) {
 				</span>
 				<div className="min-w-0">
 					<h2 id="install-title" className="m-0 text-[15px] font-semibold text-(--au-ink)">
-						Als App installieren
+						{t`Als App installieren`}
 					</h2>
-					<p className="m-0 text-[13px] text-(--au-ink-3)">Startet vom Home-Bildschirm, ohne Adressleiste</p>
+					<p className="m-0 text-[13px] text-(--au-ink-3)">{t`Startet vom Home-Bildschirm, ohne Adressleiste`}</p>
 				</div>
 			</div>
 
 			{installed ? (
 				<p className="m-0 mt-4 flex items-center gap-2 text-sm font-semibold text-(--au-ok)">
-					<Icon name="check-circle" duotone className="h-5 w-5" /> Installiert
+					<Icon name="check-circle" duotone className="h-5 w-5" />{' '}{t`Installiert`}
 				</p>
 			) : prompt ? (
 				<button type="button" className={`${secondaryButton} mt-4`} onClick={() => install(prompt)}>
 					<Icon name="download-simple" className="h-5 w-5" />
-					Jetzt installieren
+					{t`Jetzt installieren`}
 				</button>
 			) : (
 				<ol className="m-0 mt-4 flex list-none flex-col gap-3 p-0">

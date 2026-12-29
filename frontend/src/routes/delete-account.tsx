@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useState } from 'react';
 import { currentUser, isAuthenticated } from '$lib/authService';
 import { useStore } from '$lib/react/useStore';
@@ -16,7 +17,7 @@ export function Component() {
 	const page = <DeleteAccountPage user={user} onSignIn={() => setSigningIn(true)} onDeleted={() => setDeleted(true)} />;
 	return (
 		<>
-			<title>Konto löschen | Fulmio</title>
+			<title>{t`Konto löschen | Fulmio`}</title>
 			{deleted ? (
 				<AccountDeleted />
 			) : signedIn || signingIn ? (

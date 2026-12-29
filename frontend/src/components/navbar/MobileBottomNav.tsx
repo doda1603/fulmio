@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useState, type MouseEvent } from 'react';
 import { useLocation } from 'react-router';
 import { useBackClose } from '$lib/react/useBackClose';
@@ -52,7 +53,7 @@ export function MobileBottomNav({ items, isActive, onLogout }: Pick<NavProps, 'i
 					{overflow.length > 0 && (
 						<button type="button" onClick={() => setShowMore(!showMore)} data-active={showMore} className={TAB}>
 							<NavIcon name={showMore ? 'close' : 'more'} className="w-6 h-6" />
-							<span className="chrome-caption">Mehr</span>
+							<span className="chrome-caption">{t`Mehr`}</span>
 						</button>
 					)}
 				</div>
@@ -60,7 +61,7 @@ export function MobileBottomNav({ items, isActive, onLogout }: Pick<NavProps, 'i
 
 			{showMore && (
 				<>
-					<button type="button" className="md:hidden fixed inset-0 z-40 bg-black/30 backdrop-blur-sm" onClick={close} aria-label="Menü schließen" />
+					<button type="button" className="md:hidden fixed inset-0 z-40 bg-black/30 backdrop-blur-sm" onClick={close} aria-label={t`Menü schließen`} />
 					<div className="md:hidden fixed bottom-16 inset-x-0 z-40 pb-[env(safe-area-inset-bottom)] animate-slide-up">
 						<div className="chrome-menu mx-3 mb-2 shadow-2xl overflow-hidden">
 							<div className="grid grid-cols-3 gap-1 p-3">
@@ -87,7 +88,7 @@ export function MobileBottomNav({ items, isActive, onLogout }: Pick<NavProps, 'i
 									className="chrome-menu-item chrome-menu-item-danger w-full flex items-center justify-center gap-2 py-2.5 text-sm font-medium"
 								>
 									<NavIcon name="logout" className="w-5 h-5" />
-									Abmelden
+									{t`Abmelden`}
 								</button>
 							</div>
 						</div>

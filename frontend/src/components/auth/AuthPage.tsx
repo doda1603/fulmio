@@ -1,12 +1,19 @@
+import { t } from '@lingui/core/macro';
 import { useEffect, useEffectEvent, useRef, useState, useTransition } from 'react';
-import { authProblem, enabledModulesFrom, initialSelection, installPlatform, joinGerman, newPasswordError, normalizeRecoveryCode, solveProofOfWork, type InstallPromptEvent } from '$lib/authForm';
+import { forgetDraft, isDraftView, keepDraft, readDraft, type DraftView } from '$lib/authDraft';
+import { authProblem, enabledModulesFrom, initialSelection, installPlatform, newPasswordError, normalizeRecoveryCode, solveProofOfWork, type InstallPromptEvent } from '$lib/authForm';
 import { authService, type InviteInfo, type RegisterRequest } from '$lib/authService';
+import { listOf } from '$lib/i18n/format';
+import { language } from '$lib/i18n/language';
+import type { Language } from '$lib/i18n/languages';
+import { switchLanguage } from '$lib/i18n/switchLanguage';
 import { clearInviteToken, endInviteMode, hideInviteToken, inviteActive } from '$lib/inviteSession';
 import { SELECTABLE_MODULES } from '$lib/moduleCatalog';
 import { runsAsApp } from '$lib/native/shell';
 import { AuthAbout } from './AuthAbout';
 import { AuthSky } from './AuthSky';
 import { DoneView } from './DoneView';
+import { LanguageSelect } from './LanguageSelect';
 import { LoginView } from './LoginView';
 import { ModulesView } from './ModulesView';
 import { Callout, Spinner } from './parts';
@@ -36,15 +43,18 @@ export function AuthPage({ notice, inviteToken, onLoginSuccess, onShowInstallGui
 	const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
 
 	const [invite, setInvite] = useState<Invite>({ state: inviteToken ? 'loading' : 'none' });
+	/** From before the language was switched */
+	const [draft] = useState(readDraft);
+	useEffect(forgetDraft, []);
 	// Touch devices get no automatic focus: the keyboard would cover the screen at once.
-	const [screen, setScreen] = useState<{ view: View; moveFocus: boolean }>({ view: 'login', moveFocus: !inviteToken && device.finePointer });
+	const [screen, setScreen] = useState<{ view: View; moveFocus: boolean }>({ view: draft.view, moveFocus: !inviteToken && device.finePointer });
 	const { view } = screen;
 
 	// What was typed stays while somebody looks at another view
-	const [signIn, setSignIn] = useState({ username: '', password: '' });
-	const [signUp, setSignUp] = useState(EMPTY_SIGN_UP);
+	const [signIn, setSignIn] = useState({ username: draft.username, password: '' });
+	const [signUp, setSignUp] = useState({ ...EMPTY_SIGN_UP, username: draft.username });
 	const [selected, setSelected] = useState<Record<string, boolean>>(initialSelection);
-	const [recovery, setRecovery] = useState(EMPTY_RECOVERY);
+	const [recovery, setRecovery] = useState({ ...EMPTY_RECOVERY, username: draft.username });
 	const [recoveryCode, setRecoveryCode] = useState('');
 
 	const [busy, startRequest] = useTransition();
@@ -53,7 +63,7 @@ export function AuthPage({ notice, inviteToken, onLoginSuccess, onShowInstallGui
 
 	const inviteMode = invite.state !== 'none';
 	const modules = inviteMode ? SELECTABLE_MODULES.filter((mod) => invite.state === 'valid' && invite.modules.includes(mod.key)) : SELECTABLE_MODULES;
-	const invitedNames = joinGerman(modules.map((mod) => mod.name));
+	const invitedNames = listOf(modules.map((mod) => mod.name));
 
 	function go(next: View, moveFocus = true) {
 		setScreen({ view: next, moveFocus });
@@ -109,7 +119,7 @@ export function AuthPage({ notice, inviteToken, onLoginSuccess, onShowInstallGui
 	// gated by inviteActive; meta tags are not rendered at all (routes/Root.tsx).
 	useEffect(() => {
 		if (!inviteMode) return;
-		const neutral = 'Fulmio – Einladung';
+		const neutral = t`Fulmio – Einladung`;
 		const before = document.title;
 		document.title = neutral;
 		return () => {
@@ -137,14 +147,14 @@ export function AuthPage({ notice, inviteToken, onLoginSuccess, onShowInstallGui
 	function login() {
 		const username = signIn.username.trim();
 		const { password } = signIn;
-		if (!username || !password) return setProblem('Bitte Benutzername und Passwort eingeben.');
+		if (!username || !password) return setProblem(t`Bitte Benutzername und Passwort eingeben.`);
 		send(async () => {
 			await authService.login({ username, password });
 			setSignIn({ username: '', password: '' });
 			// Login with an existing account ends the invite mode
 			endInviteMode();
 			onLoginSuccess();
-		}, 'Anmeldung fehlgeschlagen');
+		}, t`Anmeldung fehlgeschlagen`);
 	}
 
 	function register() {
@@ -160,6 +170,7 @@ export function AuthPage({ notice, inviteToken, onLoginSuccess, onShowInstallGui
 				enabled_modules: enabledModulesFrom(selected),
 				challenge,
 				nonce,
+				language,
 				...(invite.state === 'valid' && { invite_token: inviteToken })
 			};
 			// Before register() signs in: that is what the guard reacts to
@@ -169,12 +180,12 @@ export function AuthPage({ notice, inviteToken, onLoginSuccess, onShowInstallGui
 			setRecoveryCode(result.recovery_code || '');
 			setSignUp(EMPTY_SIGN_UP);
 			go('done');
-		}, 'Registrierung fehlgeschlagen');
+		}, t`Registrierung fehlgeschlagen`);
 	}
 
 	function recover() {
 		const username = recovery.username.trim();
-		if (!username || !recovery.code.trim()) return setProblem('Bitte Benutzername und Recovery-Code eingeben.');
+		if (!username || !recovery.code.trim()) return setProblem(t`Bitte Benutzername und Recovery-Code eingeben.`);
 		const invalid = newPasswordError(recovery.password, recovery.repeat);
 		if (invalid) return setProblem(invalid);
 		send(async () => {
@@ -183,8 +194,16 @@ export function AuthPage({ notice, inviteToken, onLoginSuccess, onShowInstallGui
 			setSignIn((last) => ({ ...last, username }));
 			setRecovery(EMPTY_RECOVERY);
 			go('recovered');
-		}, 'Wiederherstellung fehlgeschlagen');
+		}, t`Wiederherstellung fehlgeschlagen`);
 	}
+
+	/** Everything else is typed again, a password is never stored */
+	function changeLanguage(from: DraftView, next: Language) {
+		keepDraft({ view: from, username: { login: signIn, register: signUp, recover: recovery }[from].username });
+		switchLanguage(next);
+	}
+	// Later on there is more to lose: the password that was chosen, or the code
+	const languageOf = (tone: 'sky' | 'page') => isDraftView(view) && invite.state !== 'loading' && <LanguageSelect tone={tone} onChoose={(next) => changeLanguage(view, next)} />;
 
 	function finish() {
 		inviteActive.set(false);
@@ -194,16 +213,19 @@ export function AuthPage({ notice, inviteToken, onLoginSuccess, onShowInstallGui
 	return (
 		<div ref={root} className="au-root min-h-dvh md:grid md:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] md:gap-3 md:p-3 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
 			<div className="md:sticky md:top-3 md:flex md:h-[calc(100dvh-1.5rem)] md:flex-col">
-				<AuthSky pitch={pitchFor(invite, invitedNames)} />
+				<AuthSky pitch={pitchFor(invite, invitedNames)}>
+					<div className="md:hidden">{languageOf('sky')}</div>
+				</AuthSky>
 			</div>
 
 			<main className="au-sheet relative -mt-7 rounded-t-[1.75rem] md:mt-0 md:flex md:min-h-[calc(100dvh-1.5rem)] md:flex-col md:rounded-none">
+				<div className="absolute top-3 right-3 z-10 hidden md:block">{languageOf('page')}</div>
 				<div className="mx-auto flex w-full max-w-[26rem] flex-1 flex-col justify-center px-5 pt-8 pb-10 sm:px-6 md:py-14">
 					{invite.state === 'loading' ? (
 						<div key="invite" className="au-enter">
 							<div className="flex items-center justify-center gap-2.5 py-16 text-sm font-medium text-(--au-ink-3)" role="status">
 								<Spinner />
-								Einladung wird geprüft…
+								{t`Einladung wird geprüft…`}
 							</div>
 						</div>
 					) : (
@@ -220,7 +242,7 @@ export function AuthPage({ notice, inviteToken, onLoginSuccess, onShowInstallGui
 								>
 									{invite.state === 'invalid' && (
 										<Callout tone="warn" icon="link-simple">
-											Der Einladungslink ist ungültig oder abgelaufen. Bitte frag nach einem neuen.
+											{t`Der Einladungslink ist ungültig oder abgelaufen. Bitte frag nach einem neuen.`}
 										</Callout>
 									)}
 									{notice && (
@@ -240,7 +262,7 @@ export function AuthPage({ notice, inviteToken, onLoginSuccess, onShowInstallGui
 								>
 									{invite.state === 'valid' && (
 										<Callout tone="info" icon="sparkle">
-											{`Du wurdest eingeladen. Freigeschaltet: ${invitedNames}.`}
+											{t`Du wurdest eingeladen. Freigeschaltet: ${invitedNames}.`}
 										</Callout>
 									)}
 								</RegisterView>
@@ -294,7 +316,7 @@ function readDevice() {
 }
 
 function pitchFor(invite: Invite, invitedNames: string): string {
-	if (invite.state === 'none') return 'Wetter, Einkaufsliste, Finanzplan und mehr unter einem Login. Du nimmst nur, was du brauchst.';
-	if (invite.state === 'valid' && invitedNames) return `Du bist eingeladen. Für dich freigeschaltet: ${invitedNames}.`;
-	return 'Deine Werkzeuge für den Alltag unter einem Login.';
+	if (invite.state === 'none') return t`Wetter, Einkaufsliste, Finanzplan und mehr unter einem Login. Du nimmst nur, was du brauchst.`;
+	if (invite.state === 'valid' && invitedNames) return t`Du bist eingeladen. Für dich freigeschaltet: ${invitedNames}.`;
+	return t`Deine Werkzeuge für den Alltag unter einem Login.`;
 }

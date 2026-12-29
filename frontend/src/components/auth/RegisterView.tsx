@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import type { ReactNode } from 'react';
 import { newPasswordError, newUsernameAutoComplete, passwordHint, passwordState, repeatHint, usernameHint, usernameIssue } from '$lib/authForm';
 import { legalReady, MIN_AGE } from '$lib/legal/operator';
@@ -51,7 +53,7 @@ export function RegisterView({ value, onChange, problem, children, onNext, onLog
 	return (
 		<>
 			<Steps current={1} />
-			<Heading text="Konto erstellen">Benutzername und Passwort genügen, eine E-Mail-Adresse brauchst du nicht.</Heading>
+			<Heading text={t`Konto erstellen`}>{t`Benutzername und Passwort genügen, eine E-Mail-Adresse brauchst du nicht.`}</Heading>
 
 			<form
 				data-au-form
@@ -67,7 +69,7 @@ export function RegisterView({ value, onChange, problem, children, onNext, onLog
 
 				<AuthField
 					id="reg-username"
-					label="Benutzername"
+					label={t`Benutzername`}
 					value={username}
 					onChange={(username) => onChange({ username })}
 					autoComplete={newUsernameAutoComplete()}
@@ -76,7 +78,7 @@ export function RegisterView({ value, onChange, problem, children, onNext, onLog
 				/>
 				<AuthField
 					id="reg-password"
-					label="Passwort"
+					label={t`Passwort`}
 					type="password"
 					value={password}
 					onChange={(password) => onChange({ password })}
@@ -86,7 +88,7 @@ export function RegisterView({ value, onChange, problem, children, onNext, onLog
 				/>
 				<AuthField
 					id="reg-password-confirm"
-					label="Passwort wiederholen"
+					label={t`Passwort wiederholen`}
 					type="password"
 					value={repeat}
 					onChange={(repeat) => onChange({ repeat })}
@@ -108,34 +110,36 @@ export function RegisterView({ value, onChange, problem, children, onNext, onLog
 								onChange={(event) => onChange({ terms: event.target.checked })}
 							/>
 							<span>
-								{`Ich bin mindestens ${MIN_AGE} Jahre alt und stimme den `}
-								<a href="/nutzungsbedingungen" target="_blank" className={textLink}>
-									Nutzungsbedingungen
-								</a>{' '}
-								zu. Was mit meinen Daten passiert, steht in der{' '}
-								<a href="/datenschutz" target="_blank" className={textLink}>
-									Datenschutzerklärung
-								</a>
-								.
+								<Trans>
+									Ich bin mindestens {MIN_AGE} Jahre alt und stimme den{' '}
+									<a href="/nutzungsbedingungen" target="_blank" className={textLink}>
+										Nutzungsbedingungen
+									</a>{' '}
+									zu. Was mit meinen Daten passiert, steht in der{' '}
+									<a href="/datenschutz" target="_blank" className={textLink}>
+										Datenschutzerklärung
+									</a>
+									.
+								</Trans>
 							</span>
 						</label>
 						{open && asked.repeat && (
 							<p id="reg-terms-hint" className="m-0 mt-1.5 text-sm font-medium text-(--au-err)">
-								Ohne Haken lässt sich kein Konto anlegen.
+								{t`Ohne Haken lässt sich kein Konto anlegen.`}
 							</p>
 						)}
 					</div>
 				)}
 
 				<button type="submit" className={`${primaryButton} mt-1`}>
-					Weiter <Icon name="arrow-right" className="h-[18px] w-[18px]" />
+					{t`Weiter`}{' '}<Icon name="arrow-right" className="h-[18px] w-[18px]" />
 				</button>
 			</form>
 
 			<p className="m-0 mt-7 text-center text-sm text-(--au-ink-3)">
-				Schon ein Konto?{' '}
+				{t`Schon ein Konto?`}{' '}
 				<button type="button" className={`${textLink} ml-1`} onClick={onLogin}>
-					Anmelden
+					{t`Anmelden`}
 				</button>
 			</p>
 		</>

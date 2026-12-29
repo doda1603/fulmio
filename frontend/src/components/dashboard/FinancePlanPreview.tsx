@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useState, type ReactNode } from 'react';
 import { authService } from '$lib/authService';
 import type { FinancePlanPreview as ServerPlan } from '$lib/dashboardService';
@@ -43,7 +44,7 @@ export function FinancePlanPreview({ data }: CardProps) {
 	return (
 		<WidgetCard
 			href="/finanzplan"
-			title="Finanzplan"
+			title={t`Finanzplan`}
 			module="finance_plan"
 			accent="brass"
 			badge={partner ? <Partner names={partner} /> : server && !zahlen && <Locked />}
@@ -51,11 +52,11 @@ export function FinancePlanPreview({ data }: CardProps) {
 			{zahlen ? (
 				<Figures zahlen={zahlen}>
 					{stand === 'veraltet' ? (
-						<span className={`font-semibold ${accent.text}`}>{server?.updated_by ? `${server.updated_by} hat seitdem gespeichert` : 'Seitdem neu gespeichert'} · öffnen zum Aktualisieren</span>
+						<span className={`font-semibold ${accent.text}`}>{server?.updated_by ? t`${server.updated_by} hat seitdem gespeichert · öffnen zum Aktualisieren` : t`Seitdem neu gespeichert · öffnen zum Aktualisieren`}</span>
 					) : stand === 'ungesichert' ? (
-						<span className={`font-semibold ${accent.text}`}>Änderungen dieses Geräts noch nicht gespeichert</span>
+						<span className={`font-semibold ${accent.text}`}>{t`Änderungen dieses Geräts noch nicht gespeichert`}</span>
 					) : (
-						[zahlen.etappenAlle ? `${zahlen.etappenOk} von ${zahlen.etappenAlle} Zieletappen auf Kurs` : 'Noch keine Zieletappen', geaendert && `Stand ${geaendert}`].filter(Boolean).join(' · ')
+						[zahlen.etappenAlle ? t`${zahlen.etappenOk} von ${zahlen.etappenAlle} Zieletappen auf Kurs` : t`Noch keine Zieletappen`, geaendert && t`Stand ${geaendert}`].filter(Boolean).join(' · ')
 					)}
 				</Figures>
 			) : !data ? (
@@ -67,8 +68,8 @@ export function FinancePlanPreview({ data }: CardProps) {
 				<Encrypted server={server} geaendert={geaendert} />
 			) : (
 				<EmptyHint
-					text={server ? 'Der Plan ist angelegt, aber noch leer.' : 'Wohin entwickelt sich dein Geld? Rechne es Monat für Monat durch.'}
-					action={server ? 'Jetzt einrichten' : 'Plan anlegen'}
+					text={server ? t`Der Plan ist angelegt, aber noch leer.` : t`Wohin entwickelt sich dein Geld? Rechne es Monat für Monat durch.`}
+					action={server ? t`Jetzt einrichten` : t`Plan anlegen`}
 					accent="brass"
 				/>
 			)}
@@ -87,9 +88,9 @@ function Partner({ names }: { names: string }) {
 
 function Locked() {
 	return (
-		<span className={`${pill} ${accent.tint}`} title="Ende-zu-Ende verschlüsselt">
+		<span className={`${pill} ${accent.tint}`} title={t`Ende-zu-Ende verschlüsselt`}>
 			<Icon name="lock-key" className="h-3.5 w-3.5" />
-			<span className="sr-only">Ende-zu-Ende verschlüsselt</span>
+			<span className="sr-only">{t`Ende-zu-Ende verschlüsselt`}</span>
 		</span>
 	);
 }
@@ -102,14 +103,13 @@ function Encrypted({ server, geaendert }: { server: ServerPlan; geaendert: strin
 					<Icon name="lock-key" className="h-5 w-5" duotone />
 				</span>
 				<div className="min-w-0">
-					<p className="m-0 text-sm font-semibold text-gray-900 dark:text-white">Verschlüsselt</p>
+					<p className="m-0 text-sm font-semibold text-gray-900 dark:text-white">{t`Verschlüsselt`}</p>
 					<p className={`${caption} m-0 truncate`}>
-						{geaendert ? `Zuletzt geändert ${geaendert}` : 'Noch nie gespeichert'}
-						{server.updated_by ? ` von ${server.updated_by}` : ''}
+						{!geaendert ? t`Noch nie gespeichert` : server.updated_by ? t`Zuletzt geändert ${geaendert} von ${server.updated_by}` : t`Zuletzt geändert ${geaendert}`}
 					</p>
 				</div>
 			</div>
-			<EmptyHint text="Einmal hier entsperren, dann stehen die Zahlen auch auf dem Dashboard." action="Entsperren" accent="brass" />
+			<EmptyHint text={t`Einmal hier entsperren, dann stehen die Zahlen auch auf dem Dashboard.`} action={t`Entsperren`} accent="brass" />
 		</>
 	);
 }
@@ -120,22 +120,22 @@ function Figures({ zahlen, children }: { zahlen: PlanKennzahlen; children: React
 	return (
 		<>
 			<p className={`${caption} m-0 flex flex-wrap items-baseline justify-between gap-x-2`}>
-				<span>{vorStart ? `Startkapital, Plan beginnt im ${monthLong(zahlen.startMi)}` : `Kapital Ende ${monthLong(zahlen.jetztMi)}`}</span>
-				{zahlen.szenarien > 1 && <span className="truncate font-semibold">Szenario „{zahlen.szenario}“</span>}
+				<span>{vorStart ? t`Startkapital, Plan beginnt im ${monthLong(zahlen.startMi)}` : t`Kapital Ende ${monthLong(zahlen.jetztMi)}`}</span>
+				{zahlen.szenarien > 1 && <span className="truncate font-semibold">{t`Szenario „${zahlen.szenario}“`}</span>}
 			</p>
 			<p className="m-0 mt-1 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
 				<span className={`${css.figure} ${kapital < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-gray-900 dark:text-white'}`}>
 					<CountUp value={kapital} format={eur} />
 				</span>
 				{!vorStart && Math.round(ueberschuss) !== 0 && (
-					<span className={`${pill} ${ueberschuss > 0 ? accent.tint : bad}`} title="Schnitt der nächsten zwölf Monate">
-						{eur(ueberschuss, { sign: true })} im Monat
+					<span className={`${pill} ${ueberschuss > 0 ? accent.tint : bad}`} title={t`Schnitt der nächsten zwölf Monate`}>
+						{t`${eur(ueberschuss, { sign: true })} im Monat`}
 					</span>
 				)}
 			</p>
 			{gesamt !== null && (
-				<p className={`${caption} m-0 mt-1`} title="Kapital plus Vermögenswerte wie eine Immobilie, minus Schulden">
-					Gesamtvermögen <span className="font-semibold text-gray-800 dark:text-gray-200">{eur(gesamt)}</span>
+				<p className={`${caption} m-0 mt-1`} title={t`Kapital plus Vermögenswerte wie eine Immobilie, minus Schulden`}>
+					{t`Gesamtvermögen`} <span className="font-semibold text-gray-800 dark:text-gray-200">{eur(gesamt)}</span>
 				</p>
 			)}
 
@@ -144,15 +144,15 @@ function Figures({ zahlen, children }: { zahlen: PlanKennzahlen; children: React
 					<Icon name={naechste.ruhestand ? 'sun-horizon' : 'flag'} className={`h-4 w-4 ${accent.text}`} />
 					<span className="min-w-0 truncate">
 						<span className="font-semibold">{naechste.name}</span>
-						{!naechste.ruhestand && <span className="text-gray-600 dark:text-gray-400"> bis {monthShort(naechste.mi)}</span>}
+						{!naechste.ruhestand && <span className="text-gray-600 dark:text-gray-400"> {t`bis ${monthShort(naechste.mi)}`}</span>}
 					</span>
-					{naechste.ok ? <span className={`${pill} ${good}`}>auf Kurs</span> : <span className={`${pill} ${bad}`}>es fehlen {eur(naechste.betrag)}</span>}
+					{naechste.ok ? <span className={`${pill} ${good}`}>{t`auf Kurs`}</span> : <span className={`${pill} ${bad}`}>{t`es fehlen ${eur(naechste.betrag)}`}</span>}
 				</p>
 			) : (
 				minusAb !== null && (
 					<p className="m-0 mt-2.5 flex items-center gap-2 text-sm font-semibold text-rose-700 dark:text-rose-300">
 						<Icon name="warning" className="h-4 w-4" />
-						im Minus ab {monthLong(minusAb)}
+						{t`im Minus ab ${monthLong(minusAb)}`}
 					</p>
 				)
 			)}
@@ -160,7 +160,7 @@ function Figures({ zahlen, children }: { zahlen: PlanKennzahlen; children: React
 			<div className={`${caption} m-0 mt-auto flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 pt-2`}>
 				<p className="m-0 min-w-0">{children}</p>
 				<p className="m-0 shrink-0 tabular-nums">
-					Ende {monthShort(zahlen.endeMi)}: <b className="font-semibold text-gray-900 dark:text-white">{eur(zahlen.ende)}</b>
+					{t`Ende ${monthShort(zahlen.endeMi)}`}: <b className="font-semibold text-gray-900 dark:text-white">{eur(zahlen.ende)}</b>
 				</p>
 			</div>
 

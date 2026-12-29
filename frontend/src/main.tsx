@@ -1,24 +1,13 @@
-import { startApp } from './start';
+import { loadTexts } from './lib/i18n/loadTexts';
 // Before the components, so that their own styles win over the general ones
 import './styles/global.css';
-import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
-import { RouterProvider } from 'react-router/dom';
-import { router } from './router';
+
+// Nothing with a text in it may be imported up there: texts are made when their file is imported,
+// and until loadTexts() is done there is no language to make them in. The rest of the app waits
+// behind import(), the build tells the browser to fetch it meanwhile (preloadApp in vite.config.ts).
+await loadTexts();
 
 // Before the first page is drawn, it may already want to share or keep the screen on
 if (import.meta.env.MODE === 'app') (await import('./lib/native/start')).startNative();
 
-const { pageChanged } = startApp((url) => void router.navigate(url));
-let path = router.state.location.pathname;
-router.subscribe(({ location }) => {
-	if (location.pathname === path) return;
-	path = location.pathname;
-	pageChanged();
-});
-
-createRoot(document.getElementById('root')!).render(
-	<StrictMode>
-		<RouterProvider router={router} />
-	</StrictMode>
-);
+(await import('./app')).openApp();

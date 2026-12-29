@@ -91,13 +91,17 @@ func UserRateLimitPerMinute(limit int) gin.HandlerFunc {
 
 // UserRateLimit allows at most limit requests per window and logged-in user,
 // else 429 with message. One returned handler is one budget: use the same
-// handler on several routes to share it.
-func UserRateLimit(limit int, window time.Duration, message string) gin.HandlerFunc {
+// handler on several routes to share it. code as in refuse, where the app has a text for it.
+func UserRateLimit(limit int, window time.Duration, message string, code ...string) gin.HandlerFunc {
 	l := newIPRateLimiter(limit, window)
+	answer := gin.H{"error": message}
+	if len(code) > 0 {
+		answer["code"] = code[0]
+	}
 	return func(c *gin.Context) {
 		if !l.allow(c.GetString("user_id"), time.Now()) {
 			c.Header("Retry-After", strconv.Itoa(int(window.Seconds())))
-			c.AbortWithStatusJSON(http.StatusTooManyRequests, gin.H{"error": message})
+			c.AbortWithStatusJSON(http.StatusTooManyRequests, answer)
 			return
 		}
 		c.Next()

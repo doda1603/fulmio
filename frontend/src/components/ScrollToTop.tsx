@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useSyncExternalStore } from 'react';
 import { useLocation } from 'react-router';
 import { useStore } from '$lib/react/useStore';
@@ -28,8 +29,8 @@ export function ScrollToTop() {
 	return (
 		<button
 			type="button"
-			aria-label="Nach oben scrollen"
-			title="Nach oben"
+			aria-label={t`Nach oben scrollen`}
+			title={t`Nach oben`}
 			onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
 			className={`md:hidden fixed bottom-24 right-4 z-50 rounded-full bg-blue-600 text-white shadow-lg p-3 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-900 hover:bg-blue-700 ${
 				scrolled ? '' : 'opacity-0 pointer-events-none scale-95'

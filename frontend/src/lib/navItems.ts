@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { ModulePermissions } from "./authService";
 
 export interface NavItem {
@@ -46,18 +47,20 @@ export const NAV_ICONS: Record<string, string> = {
     mail: "M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z",
     household: "M3 12l9-8 9 8M5 10v10h14V10M10 20v-5a2 2 0 014 0v5",
     activity: "M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z",
+    settings:
+        "M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75",
     menu: "M4 6h16M4 12h16M4 18h16",
 };
 
 export const NAV_ITEMS: NavItem[] = [
     { href: "/", label: "Dashboard", icon: "dashboard", priority: 1 },
-    { href: "/weather", label: "Wetter", icon: "weather", module: "weather", priority: 2, widgetId: "weather" },
-    { href: "/courses", label: "Cryptokurse", icon: "courses", module: "courses", requiresAuth: true, priority: 8, widgetId: "courses" },
-    { href: "/finanzplan", label: "Finanzplan", icon: "finance_plan", module: "finance_plan", requiresAuth: true, priority: 9, widgetId: "finance_plan" },
+    { href: "/weather", label: t`Wetter`, icon: "weather", module: "weather", priority: 2, widgetId: "weather" },
+    { href: "/courses", label: t`Cryptokurse`, icon: "courses", module: "courses", requiresAuth: true, priority: 8, widgetId: "courses" },
+    { href: "/finanzplan", label: t`Finanzplan`, icon: "finance_plan", module: "finance_plan", requiresAuth: true, priority: 9, widgetId: "finance_plan" },
     { href: "/crew", label: "Crew", icon: "crew", module: "crew", requiresAuth: true, priority: 6, widgetId: "crew" },
-    { href: "/shopping-list", label: "Einkaufsliste", icon: "shopping", module: "shopping_list", requiresAuth: true, priority: 9, widgetId: "shopping" },
-    { href: "/forex", label: "Währungsrechner", icon: "forex", module: "forex", requiresAuth: true, priority: 10, widgetId: "forex" },
-    { href: "/verbrauch", label: "Verbrauchstracker", icon: "consumption", module: "consumption_tracker", requiresAuth: true, priority: 7, widgetId: "consumption" },
+    { href: "/shopping-list", label: t`Einkaufsliste`, icon: "shopping", module: "shopping_list", requiresAuth: true, priority: 9, widgetId: "shopping" },
+    { href: "/forex", label: t`Währungsrechner`, icon: "forex", module: "forex", requiresAuth: true, priority: 10, widgetId: "forex" },
+    { href: "/verbrauch", label: t`Verbrauchstracker`, icon: "consumption", module: "consumption_tracker", requiresAuth: true, priority: 7, widgetId: "consumption" },
 ];
 
 export function sortNavItemsByWidgetOrder(items: NavItem[], dashboardWidgetOrder: string | undefined): NavItem[] {

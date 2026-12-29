@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { CSSProperties } from 'react';
 import type { ModulePermissions } from '$lib/authService';
 import type { SectorGroup } from '$lib/moduleSelection';
@@ -15,12 +16,12 @@ const pad = (n: number) => String(n).padStart(2, '0');
 /** Counter with one segment per allowed module, in the color of its sector */
 export function PowerCore({ groups, selection, active, allowed }: Props) {
 	return (
-		<div className={css.core} role="img" aria-label={`${active} von ${allowed} Modulen aktiv`}>
+		<div className={css.core} role="img" aria-label={t`${active} von ${allowed} Modulen aktiv`}>
 			<div className={css.coreReadout} aria-hidden="true">
 				<span className={css.coreNum}>{pad(active)}</span>
 				<span className={css.coreOf}>/{pad(allowed)}</span>
 				<span className={css.coreLabel}>
-					Module
+					{t`Module`}
 					<br />
 					online
 				</span>

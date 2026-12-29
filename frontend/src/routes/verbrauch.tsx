@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useLocation, useNavigate } from 'react-router';
 import { AuthGuard } from '../components/AuthGuard';
 import { AuthNavbar } from '../components/AuthNavbar';
@@ -21,7 +22,7 @@ export function Component() {
 
 	return (
 		<>
-			<title>Verbrauchstracker | Fulmio</title>
+			<title>{t`Verbrauchstracker | Fulmio`}</title>
 			<AuthGuard>
 				<ModuleGuard module="consumption_tracker">
 					<AuthNavbar />

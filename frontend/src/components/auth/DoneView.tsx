@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useState } from 'react';
 import type { InstallPlatform, InstallPromptEvent } from '$lib/authForm';
 import { Icon } from '../ui/Icon';
@@ -24,18 +25,18 @@ export function DoneView({ code, platform, prompt, onPromptUsed, onFinish }: Pro
 		<>
 			<Steps current={3} />
 			<DoneMark icon="check" />
-			<Heading text="Dein Konto steht">{code ? 'Eine Sache noch: Sichere deinen Recovery-Code.' : 'Viel Spaß mit Fulmio.'}</Heading>
+			<Heading text={t`Dein Konto steht`}>{code ? t`Eine Sache noch: Sichere deinen Recovery-Code.` : t`Viel Spaß mit Fulmio.`}</Heading>
 
 			<div className="mt-7 flex flex-col gap-4">
 				{code && <RecoveryCodeCard code={code} confirmed={saved} onConfirm={setSaved} />}
 				{platform && <InstallGuide platform={platform} prompt={prompt} onPromptUsed={onPromptUsed} />}
 
 				<button type="button" className={`${primaryButton} mt-2`} onClick={onFinish} disabled={waiting} aria-describedby={waiting ? 'done-hint' : undefined}>
-					Los geht's <Icon name="arrow-right" className="h-[18px] w-[18px]" />
+					{t`Los geht's`}{' '}<Icon name="arrow-right" className="h-[18px] w-[18px]" />
 				</button>
 				{waiting && (
 					<p id="done-hint" className="m-0 -mt-1 text-center text-xs text-(--au-ink-3)">
-						Hake erst ab, dass du den Code notiert hast.
+						{t`Hake erst ab, dass du den Code notiert hast.`}
 					</p>
 				)}
 			</div>

@@ -44,6 +44,7 @@ const ready = writable(false);
 export const updateReady: Readable<boolean> = ready;
 
 let holds = 0;
+let waiting: (() => void) | null = null;
 
 /**
  * Keeps the page from reloading by itself while it holds something only in memory (an
@@ -53,9 +54,24 @@ export function holdUpdate(): () => void {
   holds++;
   let released = false;
   return () => {
-    if (!released) holds--;
+    if (released) return;
     released = true;
+    if (--holds > 0 || !waiting) return;
+    const run = waiting;
+    waiting = null;
+    run();
   };
+}
+
+/** Runs `reload` at once (true), or when the last hold is released (false). Only the latest one waits, null calls it off. */
+export function afterHolds(reload: (() => void) | null): boolean {
+  if (reload && holds > 0) {
+    waiting = reload;
+    return false;
+  }
+  waiting = null;
+  reload?.();
+  return true;
 }
 
 /** Tells which build the active service worker belongs to, null without a worker or an answer. */

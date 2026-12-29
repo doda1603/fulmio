@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useState, type ReactNode } from 'react';
 import type { FieldHint } from '$lib/authForm';
 import { Icon } from '../ui/Icon';
@@ -56,7 +57,7 @@ export function AuthField({ id, label, value, onChange, type = 'text', autoCompl
 					<button
 						type="button"
 						className="au-icon-btn absolute right-1.5 flex h-9 w-9 items-center justify-center rounded-xl text-(--au-ink-3)"
-						aria-label={revealed ? 'Passwort verbergen' : 'Passwort anzeigen'}
+						aria-label={revealed ? t`Passwort verbergen` : t`Passwort anzeigen`}
 						aria-pressed={revealed}
 						aria-controls={id}
 						onClick={() => setRevealed(!revealed)}

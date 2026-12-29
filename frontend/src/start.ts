@@ -1,4 +1,4 @@
-// What runs once per visit, outside of the components. Imported first in main.tsx: every
+// What runs once per visit, outside of the components. Imported first in app.tsx: every
 // request to our own API gets its time limit before anything asks for something.
 import { config } from '$lib/config';
 import { installApiTimeout } from '$lib/net/apiTimeout';

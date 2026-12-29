@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { Fragment, use, useEffect, useEffectEvent, useRef, type ReactNode } from 'react';
 import { StillWhenClosed } from '$lib/react/StillWhenClosed';
 import { useReducedMotion } from '$lib/react/reducedMotion';
@@ -45,7 +46,7 @@ export function BottomSheet({ open, size = 'md', panelClass = '', pull = false, 
 
 	return (
 		<div className={`${styles['sheet-frame']} fixed inset-0 z-[60] flex items-end justify-center sm:items-center`} ref={keyboardInset}>
-			<button type="button" className={`absolute inset-0 cursor-default ${pull ? 'bg-black/60' : 'bg-black/50 backdrop-blur-sm'}`} aria-label="Schließen" tabIndex={-1} onClick={onClose} ref={backdrop} />
+			<button type="button" className={`absolute inset-0 cursor-default ${pull ? 'bg-black/60' : 'bg-black/50 backdrop-blur-sm'}`} aria-label={t`Schließen`} tabIndex={-1} onClick={onClose} ref={backdrop} />
 			<div
 				role="dialog"
 				aria-modal="true"
@@ -78,7 +79,7 @@ export function SheetHeader({ title, description }: { title: string; description
 				type="button"
 				className="-mb-1 -mr-3 -mt-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-800 dark:hover:text-gray-300"
 				onClick={onClose}
-				aria-label="Schließen"
+				aria-label={t`Schließen`}
 			>
 				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5">
 					<path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />

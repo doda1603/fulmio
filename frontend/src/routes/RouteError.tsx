@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useLocation, useNavigate, useRouteError } from 'react-router';
 import { isOffline } from '$lib/offlineService';
 import { useStore } from '$lib/react/useStore';
@@ -22,13 +23,13 @@ export function RouteError() {
 			<FullPageMessage
 				tone="offline"
 				title="Offline"
-				text="Keine Internetverbindung. Die App benötigt eine Verbindung für diese Aktion."
+				text={t`Keine Internetverbindung. Die App benötigt eine Verbindung für diese Aktion.`}
 				back
 			/>
 		);
 	}
 	if (error instanceof Error && NOT_LOADED.test(error.message)) {
-		return <FullPageMessage tone="error" title="Seite nicht geladen" text="Die Seite konnte nicht geladen werden. Prüfe dein Netz und versuch es noch einmal." />;
+		return <FullPageMessage tone="error" title={t`Seite nicht geladen`} text={t`Die Seite konnte nicht geladen werden. Prüfe dein Netz und versuch es noch einmal.`} />;
 	}
 	// Going to the same address again clears the error and renders the page anew
 	return <PageCrash error={error} onRetry={() => navigate(location, { replace: true, preventScrollReset: true })} />;

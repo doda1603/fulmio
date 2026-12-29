@@ -1,8 +1,10 @@
+import { t } from '@lingui/core/macro';
 import { useState } from 'react';
 import { PageLink } from '../ui/PageLink';
 import { initial, type NavProps } from './DesktopNav';
-import { ThemeMenu, themeOption, UserMenu } from './menus';
+import { ThemeMenu, UserMenu } from './menus';
 import { NavIcon } from './NavIcon';
+import { themeOption } from './themes';
 
 type Props = Omit<NavProps, 'items' | 'isActive'>;
 
@@ -21,7 +23,7 @@ export function MobileTopBar({ user, theme, onThemeChange, canInstall, onInstall
 
 				<div className="flex items-center gap-2">
 					{canInstall && (
-						<button type="button" onClick={onInstall} className="chrome-action p-1.5" aria-label="App installieren">
+						<button type="button" onClick={onInstall} className="chrome-action p-1.5" aria-label={t`App installieren`}>
 							<NavIcon name="install" className="w-4 h-4" />
 						</button>
 					)}
@@ -31,7 +33,7 @@ export function MobileTopBar({ user, theme, onThemeChange, canInstall, onInstall
 							type="button"
 							onClick={() => setOpen(open === 'theme' ? null : 'theme')}
 							className="chrome-icon-btn flex items-center gap-1 p-2"
-							aria-label="Theme wechseln"
+							aria-label={t`Theme wechseln`}
 						>
 							<NavIcon name={themeOption(theme).icon} className="w-4 h-4" />
 							<svg className="w-2.5 h-2.5 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -48,7 +50,7 @@ export function MobileTopBar({ user, theme, onThemeChange, canInstall, onInstall
 							type="button"
 							onClick={() => setOpen(open === 'user' ? null : 'user')}
 							className="chrome-avatar w-8 h-8 flex items-center justify-center text-xs font-bold shadow-sm active:scale-95 transition-transform"
-							aria-label="Profil öffnen"
+							aria-label={t`Profil öffnen`}
 						>
 							{initial(user)}
 						</button>

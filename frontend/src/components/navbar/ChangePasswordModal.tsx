@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useEffect, useEffectEvent, useState, useTransition, type ReactNode } from 'react';
 import { PASSWORD_MIN } from '$lib/authForm';
 import { authService } from '$lib/authService';
@@ -24,7 +25,7 @@ function useCopy(onFail: (message: string) => void): [copied: boolean, copy: (te
 	function copy(text: string) {
 		void failureOf(() => navigator.clipboard.writeText(text), '').then((failed) => {
 			if (failed === null) setCopied({});
-			else onFail('Kopieren fehlgeschlagen');
+			else onFail(t`Kopieren fehlgeschlagen`);
 		});
 	}
 	return [copied !== null, copy];
@@ -51,13 +52,13 @@ export function ChangePasswordModal({ onClose }: { onClose: () => void }) {
 			>
 				<div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 dark:border-gray-700">
 					<h2 id="change-password-title" className="text-base font-semibold text-gray-900 dark:text-gray-100">
-						Konto & Sicherheit
+						{t`Konto & Sicherheit`}
 					</h2>
 					<button
 						type="button"
 						onClick={onClose}
 						className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-						aria-label="Schließen"
+						aria-label={t`Schließen`}
 					>
 						<NavIcon name="close" className="w-4 h-4" />
 					</button>
@@ -84,10 +85,10 @@ function Changed({ onClose }: { onClose: () => void }) {
 					<path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
 				</svg>
 			</div>
-			<p className="text-sm font-medium text-gray-900 dark:text-gray-100">Passwort erfolgreich geändert</p>
-			<p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Hier bleibst du angemeldet, alle anderen Geräte nicht. Ein Wetter-Widget braucht einen neuen Token.</p>
+			<p className="text-sm font-medium text-gray-900 dark:text-gray-100">{t`Passwort erfolgreich geändert`}</p>
+			<p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{t`Hier bleibst du angemeldet, alle anderen Geräte nicht. Ein Wetter-Widget braucht einen neuen Token.`}</p>
 			<button type="button" onClick={onClose} className="mt-4 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition-colors">
-				Schließen
+				{t`Schließen`}
 			</button>
 		</div>
 	);
@@ -108,7 +109,7 @@ function PasswordForm({ onChanged, onClose }: { onChanged: () => void; onClose: 
 	function submit() {
 		setError(null);
 		startSaving(async () => {
-			const failed = await failureOf(() => authService.changePassword(current, next), 'Fehler beim Ändern des Passworts');
+			const failed = await failureOf(() => authService.changePassword(current, next), t`Fehler beim Ändern des Passworts`);
 			if (failed) setError(failed);
 			else onChanged();
 		});
@@ -122,23 +123,23 @@ function PasswordForm({ onChanged, onClose }: { onChanged: () => void; onClose: 
 			}}
 			className="px-5 py-4 space-y-3"
 		>
-			<PasswordField id="old-pw" label="Aktuelles Passwort" value={current} onChange={setCurrent} autoComplete="current-password" placeholder="Aktuelles Passwort" />
+			<PasswordField id="old-pw" label={t`Aktuelles Passwort`} value={current} onChange={setCurrent} autoComplete="current-password" placeholder={t`Aktuelles Passwort`} />
 
 			<PasswordField
 				id="new-pw"
-				label="Neues Passwort"
+				label={t`Neues Passwort`}
 				value={next}
 				onChange={setNext}
 				autoComplete="new-password"
-				placeholder={`Mindestens ${PASSWORD_MIN} Zeichen`}
+				placeholder={t`Mindestens ${PASSWORD_MIN} Zeichen`}
 				extra={
 					next.length > 0 && (
 						<button
 							type="button"
 							onClick={() => copy(next)}
 							className="p-1 rounded text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-							aria-label="Neues Passwort kopieren"
-							title="Kopieren"
+							aria-label={t`Neues Passwort kopieren`}
+							title={t`Kopieren`}
 						>
 							<svg className={`w-4 h-4 ${copied ? 'text-green-500' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
 								<path
@@ -152,19 +153,19 @@ function PasswordForm({ onChanged, onClose }: { onChanged: () => void; onClose: 
 					)
 				}
 			>
-				{next.length > 0 && !longEnough && <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">Mindestens {PASSWORD_MIN} Zeichen</p>}
+				{next.length > 0 && !longEnough && <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">{t`Mindestens ${PASSWORD_MIN} Zeichen`}</p>}
 			</PasswordField>
 
 			<PasswordField
 				id="confirm-pw"
-				label="Neues Passwort bestätigen"
+				label={t`Neues Passwort bestätigen`}
 				value={repeat}
 				onChange={setRepeat}
 				autoComplete="new-password"
-				placeholder="Passwort wiederholen"
+				placeholder={t`Passwort wiederholen`}
 				invalid={repeat.length > 0 && !matches}
 			>
-				{repeat.length > 0 && !matches && <p className="text-xs text-red-500 dark:text-red-400 mt-1">Passwörter stimmen nicht überein</p>}
+				{repeat.length > 0 && !matches && <p className="text-xs text-red-500 dark:text-red-400 mt-1">{t`Passwörter stimmen nicht überein`}</p>}
 			</PasswordField>
 
 			{error && <Problem text={error} />}
@@ -175,7 +176,7 @@ function PasswordForm({ onChanged, onClose }: { onChanged: () => void; onClose: 
 					onClick={onClose}
 					className="flex-1 px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-600 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
 				>
-					Abbrechen
+					{t`Abbrechen`}
 				</button>
 				<button
 					type="submit"
@@ -187,10 +188,10 @@ function PasswordForm({ onChanged, onClose }: { onChanged: () => void; onClose: 
 					{saving ? (
 						<span className="flex items-center justify-center gap-1.5">
 							<Spinner />
-							Speichern...
+							{t`Speichern...`}
 						</span>
 					) : (
-						'Speichern'
+						t`Speichern`
 					)}
 				</button>
 			</div>
@@ -232,7 +233,7 @@ function PasswordField({ id, label, value, onChange, autoComplete, placeholder, 
 				/>
 				<div className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-0.5">
 					{extra}
-					<button type="button" onClick={() => setShown(!shown)} className={ICON_BUTTON} aria-label={shown ? 'Passwort verbergen' : 'Passwort anzeigen'}>
+					<button type="button" onClick={() => setShown(!shown)} className={ICON_BUTTON} aria-label={shown ? t`Passwort verbergen` : t`Passwort anzeigen`}>
 						<svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 							{(shown ? EYE_OFF : EYE).map((d) => (
 								<path key={d} strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d={d} />
@@ -269,7 +270,7 @@ function RecoveryCode() {
 				const { recovery_code } = await authService.generateRecoveryCode(password);
 				setCode(recovery_code);
 				setPassword('');
-			}, 'Fehler beim Erstellen des Recovery-Codes');
+			}, t`Fehler beim Erstellen des Recovery-Codes`);
 			if (failed) setError(failed);
 		});
 	}
@@ -284,10 +285,10 @@ function RecoveryCode() {
 						d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z"
 					/>
 				</svg>
-				<h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Recovery-Code</h3>
+				<h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">{t`Recovery-Code`}</h3>
 			</div>
 			<p className="text-xs text-gray-500 dark:text-gray-400 mb-3 leading-relaxed">
-				Mit einem Recovery-Code kannst du dein Passwort zurücksetzen, falls du es vergisst. Bewahre ihn sicher auf.
+				{t`Mit einem Recovery-Code kannst du dein Passwort zurücksetzen, falls du es vergisst. Bewahre ihn sicher auf.`}
 			</p>
 
 			{code ? (
@@ -305,11 +306,11 @@ function RecoveryCode() {
 									: 'bg-amber-100 dark:bg-amber-800/30 text-amber-700 dark:text-amber-300 hover:bg-amber-200 dark:hover:bg-amber-800/50'
 							}`}
 						>
-							{copied ? 'Kopiert!' : 'Code kopieren'}
+							{copied ? t`Kopiert!` : t`Code kopieren`}
 						</button>
 					</div>
 					<p className="text-[11px] text-amber-600 dark:text-amber-400 mt-2 text-center leading-relaxed">
-						Schreibe diesen Code auf oder mache einen Screenshot. Er wird nach Schließen nicht erneut angezeigt.
+						{t`Schreibe diesen Code auf oder mache einen Screenshot. Er wird nach Schließen nicht erneut angezeigt.`}
 					</p>
 				</div>
 			) : (
@@ -324,8 +325,8 @@ function RecoveryCode() {
 						type="password"
 						value={password}
 						onChange={(event) => setPassword(event.target.value)}
-						placeholder="Passwort bestätigen"
-						aria-label="Passwort bestätigen"
+						placeholder={t`Passwort bestätigen`}
+						aria-label={t`Passwort bestätigen`}
 						autoComplete="current-password"
 						className={`flex-1 px-3 py-2 ${FIELD} ${FIELD_BORDER} focus:ring-amber-500`}
 					/>
@@ -336,7 +337,7 @@ function RecoveryCode() {
 							canCreate ? 'bg-amber-500 hover:bg-amber-600' : 'bg-gray-300 dark:bg-gray-600 cursor-not-allowed'
 						}`}
 					>
-						{creating ? <Spinner /> : 'Erstellen'}
+						{creating ? <Spinner /> : t`Erstellen`}
 					</button>
 				</form>
 			)}

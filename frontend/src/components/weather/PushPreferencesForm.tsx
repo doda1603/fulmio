@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useEffect, useState } from 'react';
 import type { IconName } from '$lib/icons/glyphs';
 import { pushService } from '$lib/pushService';
@@ -64,7 +65,7 @@ export function PushPreferencesForm({ prefs, onChange }: Props) {
   const [saver] = useState(() =>
     createPushPreferencesSaver(
       (next) => pushService.savePreferences(next),
-      () => toast.error('Einstellungen konnten nicht gespeichert werden'),
+      () => toast.error(t`Einstellungen konnten nicht gespeichert werden`),
     ),
   );
   useEffect(() => () => saver.leave(), [saver]);
@@ -85,18 +86,18 @@ export function PushPreferencesForm({ prefs, onChange }: Props) {
 
   return (
     <div className="mt-4 space-y-1">
-      <h4 className="px-3 text-sm font-semibold text-gray-700 dark:text-gray-300">Was soll gemeldet werden?</h4>
+      <h4 className="px-3 text-sm font-semibold text-gray-700 dark:text-gray-300">{t`Was soll gemeldet werden?`}</h4>
 
       <SwitchRow
         icon="sun"
         tone="text-amber-500 dark:text-amber-400"
-        title="Täglicher Wetterbericht"
+        title={t`Täglicher Wetterbericht`}
         checked={prefs.report_enabled}
         onChange={(report_enabled) => update({ report_enabled })}
       />
       {prefs.report_enabled && (
         <label className="flex items-center justify-between gap-3 px-3 py-1 text-sm text-gray-700 dark:text-gray-300">
-          <span>Uhrzeit</span>
+          <span>{t`Uhrzeit`}</span>
           {/* Not controlled: with half a time in it, the field would jump back to the old one */}
           <input type="time" className={inputClass} defaultValue={prefs.report_time} onChange={(e) => updateTime(e.currentTarget.value)} />
         </label>
@@ -105,14 +106,14 @@ export function PushPreferencesForm({ prefs, onChange }: Props) {
       <SwitchRow
         icon="warning"
         tone="text-orange-500 dark:text-orange-400"
-        title="Amtliche Warnungen"
-        hint="Sofort, sobald eine neue Warnung für deinen Standardort gilt"
+        title={t`Amtliche Warnungen`}
+        hint={t`Sofort, sobald eine neue Warnung für deinen Standardort gilt`}
         checked={prefs.warnings_enabled}
         onChange={(warnings_enabled) => update({ warnings_enabled })}
       />
       {prefs.warnings_enabled && (
         <label className="flex flex-wrap items-center justify-between gap-2 px-3 py-1 text-sm text-gray-700 dark:text-gray-300">
-          <span>Melden</span>
+          <span>{t`Melden`}</span>
           <select
             className={inputClass}
             value={prefs.warning_min_severity}
@@ -130,31 +131,31 @@ export function PushPreferencesForm({ prefs, onChange }: Props) {
       <SwitchRow
         icon="cloud-rain"
         tone="text-sky-600 dark:text-sky-400"
-        title="Regen in Kürze"
+        title={t`Regen in Kürze`}
         checked={prefs.rain_enabled}
         onChange={(rain_enabled) => update({ rain_enabled })}
       />
       <SwitchRow
         icon="cloud-lightning"
         tone="text-violet-600 dark:text-violet-400"
-        title="Gewitterzellen"
+        title={t`Gewitterzellen`}
         checked={prefs.storm_enabled}
         onChange={(storm_enabled) => update({ storm_enabled })}
       />
       <SwitchRow
         icon="grains"
         tone="text-lime-600 dark:text-lime-400"
-        title="Pollenflug"
-        hint="Einmal am Tag zur Uhrzeit des Berichts, nur in Deutschland"
+        title={t`Pollenflug`}
+        hint={t`Einmal am Tag zur Uhrzeit des Berichts, nur in Deutschland`}
         checked={prefs.pollen_enabled}
         onChange={(pollen_enabled) => update({ pollen_enabled })}
       />
 
       <div className="px-3 pb-1 pt-2">
-        <p className="text-sm font-medium text-gray-700 dark:text-gray-300">Meine Pollen</p>
+        <p className="text-sm font-medium text-gray-700 dark:text-gray-300">{t`Meine Pollen`}</p>
         <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">
-          {selectedPollen.length ? 'Die App zeigt nur diese Pflanzen.' : 'Nichts gewählt: Die App zeigt alle Pflanzen.'}
-          {prefs.pollen_enabled && !selectedPollen.length && ' Für die Meldung bitte mindestens eine wählen.'}
+          {selectedPollen.length ? t`Die App zeigt nur diese Pflanzen.` : t`Nichts gewählt: Die App zeigt alle Pflanzen.`}
+          {prefs.pollen_enabled && !selectedPollen.length && <> {t`Für die Meldung bitte mindestens eine wählen.`}</>}
         </p>
         <div className="flex flex-wrap gap-2">
           {POLLEN_OPTIONS.map((option) => {

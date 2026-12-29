@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+
 /**
  * Who runs the app, for the legal pages. Name and address come from the environment of the build,
  * see frontend/.env.example: they do not belong into the code, which others may read one day.
@@ -60,7 +62,7 @@ export const LEGAL_DATE = '29. Dezember 2026';
 export const MIN_AGE = 16;
 
 export const LEGAL_PAGES = [
-	{ href: '/impressum', label: 'Impressum' },
-	{ href: '/datenschutz', label: 'Datenschutz' },
-	{ href: '/nutzungsbedingungen', label: 'Nutzungsbedingungen' }
+	{ href: '/impressum', label: t`Impressum` },
+	{ href: '/datenschutz', label: t`Datenschutz` },
+	{ href: '/nutzungsbedingungen', label: t`Nutzungsbedingungen` }
 ] as const;

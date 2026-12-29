@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { SelectableModule } from '$lib/moduleCatalog';
 import { Icon } from '../ui/Icon';
 import { ModulePicker } from './ModulePicker';
@@ -20,9 +21,9 @@ interface Props {
 export function ModulesView({ modules, selected, onChange, busy, solving, problem, onBack, onSubmit }: Props) {
 	return (
 		<>
-			<BackButton label="Zurück" disabled={busy} onClick={onBack} />
+			<BackButton label={t`Zurück`} disabled={busy} onClick={onBack} />
 			<Steps current={2} />
-			<Heading text="Was brauchst du?">Gewählte Module erscheinen auf deiner Startseite. Ändern kannst du das jederzeit.</Heading>
+			<Heading text={t`Was brauchst du?`}>{t`Gewählte Module erscheinen auf deiner Startseite. Ändern kannst du das jederzeit.`}</Heading>
 
 			<div className="mt-6">
 				<ModulePicker modules={modules} selected={selected} onChange={onChange} disabled={busy} />
@@ -33,15 +34,15 @@ export function ModulesView({ modules, selected, onChange, busy, solving, proble
 				<button type="button" className={primaryButton} onClick={onSubmit} disabled={busy} aria-busy={busy}>
 					{busy ? (
 						<>
-							<Spinner /> {solving ? 'Sicherheitscheck läuft…' : 'Konto wird angelegt…'}
+							<Spinner /> {solving ? t`Sicherheitscheck läuft…` : t`Konto wird angelegt…`}
 						</>
 					) : (
-						'Konto erstellen'
+						t`Konto erstellen`
 					)}
 				</button>
 				<p className="m-0 flex items-center justify-center gap-1.5 text-center text-xs text-(--au-ink-3)">
 					<Icon name="shield-check" className="h-4 w-4" />
-					Statt eines Captchas rechnet dein Gerät kurz eine Aufgabe.
+					{t`Statt eines Captchas rechnet dein Gerät kurz eine Aufgabe.`}
 				</p>
 			</div>
 		</>

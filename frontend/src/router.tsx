@@ -26,6 +26,7 @@ const PAGES: Record<string, LoadPage> = {
 	'/shopping-list': () => import('./routes/shopping-list'),
 	'/shopping-list/join/:code': () => import('./routes/shopping-list-join'),
 	'/modules': () => import('./routes/modules'),
+	'/einstellungen': () => import('./routes/settings'),
 	'/benachrichtigungen': () => import('./routes/notifications'),
 	'/ki': () => import('./routes/ai-consent'),
 	// The stores link to these as well

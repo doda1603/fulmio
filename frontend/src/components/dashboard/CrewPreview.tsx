@@ -1,9 +1,11 @@
+import { plural, t } from '@lingui/core/macro';
 import type { CSSProperties } from 'react';
 import { currentUser } from '$lib/authService';
 import { crewApi } from '$lib/crew/api';
 import { lastLine, sortTalks, talkLine, waitingLine, type CrewDigest, type DigestChat } from '$lib/crew/digest';
 import { hueOf, initialsOf, nameOf } from '$lib/crew/hue';
 import { shortMoment } from '$lib/crew/time';
+import { locale } from '$lib/i18n/language';
 import { useBeat } from '$lib/react/useBeat';
 import { useLoaded } from '$lib/react/useLoaded';
 import { useStore } from '$lib/react/useStore';
@@ -33,7 +35,7 @@ export function CrewPreview() {
 				data.member > 0 || waitingLine(data) ? (
 					<Digest digest={data} myId={user?.id ?? ''} myName={user?.username ?? ''} />
 				) : (
-					<EmptyHint text="Du bist noch auf keinem Server. Leg einen für deine Leute an oder lass dich einladen." action="Crew öffnen" accent="ember" />
+					<EmptyHint text={t`Du bist noch auf keinem Server. Leg einen für deine Leute an oder lass dich einladen.`} action={t`Crew öffnen`} accent="ember" />
 				)
 			) : pending ? (
 				<>
@@ -42,7 +44,7 @@ export function CrewPreview() {
 					<div className={`${placeholder} mt-2 h-9 w-full`} />
 				</>
 			) : (
-				<p className={`${caption} m-0`}>Crew ist gerade nicht erreichbar.</p>
+				<p className={`${caption} m-0`}>{t`Crew ist gerade nicht erreichbar.`}</p>
 			)}
 		</WidgetCard>
 	);
@@ -52,7 +54,7 @@ function Mentions({ count }: { count: number }) {
 	return (
 		<span className={`${pill} ${ACCENTS.ember.tint}`}>
 			<Icon name="at" className="h-3.5 w-3.5" />
-			{count === 1 ? '1 Erwähnung' : `${count} Erwähnungen`}
+			{plural(count, { one: '# Erwähnung', other: '# Erwähnungen' })}
 		</span>
 	);
 }
@@ -65,16 +67,16 @@ function Digest({ digest, myId, myName }: { digest: CrewDigest; myId: string; my
 			{unread > 0 ? (
 				<p className="m-0 flex items-baseline gap-1.5">
 					<span className={figure}>
-						<CountUp value={unread} format={(n) => Math.round(n).toLocaleString('de-DE')} />
+						<CountUp value={unread} format={(n) => Math.round(n).toLocaleString(locale)} />
 					</span>
-					<span className={`${unit} min-w-0 truncate`}>ungelesen{busy > 1 && ` in ${busy} Chats`}</span>
+					<span className={`${unit} min-w-0 truncate`}>{busy > 1 ? t`ungelesen in ${busy} Chats` : t`ungelesen`}</span>
 				</p>
 			) : (
 				<p className={css.done}>
 					<span className={css.tick} aria-hidden="true">
 						<Icon name="check" className="h-3.5 w-3.5" />
 					</span>
-					Alles gelesen
+					{t`Alles gelesen`}
 				</p>
 			)}
 
@@ -101,7 +103,7 @@ function Digest({ digest, myId, myName }: { digest: CrewDigest; myId: string; my
 					))}
 				</ul>
 			) : (
-				<p className={`${caption} m-0 mt-2`}>In deinen Kanälen hat noch niemand etwas geschrieben.</p>
+				<p className={`${caption} m-0 mt-2`}>{t`In deinen Kanälen hat noch niemand etwas geschrieben.`}</p>
 			)}
 		</>
 	);
@@ -119,7 +121,7 @@ function Chat({ chat, myName }: { chat: DigestChat; myName: string }) {
 					</span>
 				) : (
 					<span className={css.mark}>
-						<Icon name={kind === 'voice' ? 'speaker-high' : is_public ? 'hash' : 'lock-simple'} className="h-4 w-4" label={is_public ? 'Offen' : 'Privat'} />
+						<Icon name={kind === 'voice' ? 'speaker-high' : is_public ? 'hash' : 'lock-simple'} className="h-4 w-4" label={is_public ? t`Offen` : t`Privat`} />
 					</span>
 				)}
 				<span className="min-w-0 flex-1">
@@ -132,10 +134,10 @@ function Chat({ chat, myName }: { chat: DigestChat; myName: string }) {
 				<span className={css.side}>
 					{last_message_at && <time dateTime={last_message_at}>{shortMoment(last_message_at)}</time>}
 					{muted ? (
-						<Icon name="bell-slash" className="h-3.5 w-3.5" label="Stumm" />
+						<Icon name="bell-slash" className="h-3.5 w-3.5" label={t`Stumm`} />
 					) : (
 						fresh && (
-							<span className={css.count} aria-label={mentions > 0 ? `${unread} ungelesen, du wirst erwähnt` : `${unread} ungelesen`}>
+							<span className={css.count} aria-label={mentions > 0 ? t`${unread} ungelesen, du wirst erwähnt` : `${unread} ungelesen`}>
 								{mentions > 0 && '@ '}
 								{unread > 99 ? '99+' : unread}
 							</span>

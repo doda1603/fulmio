@@ -1,25 +1,21 @@
 import { useState } from 'react';
 import { useLocation } from 'react-router';
-import { authService, currentUser, type ThemePreference, type User } from '$lib/authService';
+import { authService, currentUser, type User } from '$lib/authService';
 import { mayUse } from '$lib/moduleAccess';
 import { NAV_ITEMS, sortNavItemsByWidgetOrder, type NavItem } from '$lib/navItems';
 import { useStore } from '$lib/react/useStore';
-import { theme as themeStore, themeManager } from '$lib/stores/theme';
+import { theme as themeStore } from '$lib/stores/theme';
 import { ChangePasswordModal } from './navbar/ChangePasswordModal';
 import { DesktopNav } from './navbar/DesktopNav';
 import { MobileBottomNav } from './navbar/MobileBottomNav';
 import { MobileTopBar } from './navbar/MobileTopBar';
+import { changeTheme } from './navbar/themes';
 import { useAppInstall } from './navbar/useAppInstall';
 
 function isVisible(item: NavItem, user: User | null): boolean {
 	if (item.adminOnly && !user?.is_admin) return false;
 	if (item.requiresAuth && !user) return false;
 	return !item.module || mayUse(user, item.module);
-}
-
-function changeTheme(theme: ThemePreference) {
-	themeManager.setTheme(theme);
-	authService.updateThemePreference(theme).catch((error: unknown) => console.error('Theme update error:', error));
 }
 
 function logout() {

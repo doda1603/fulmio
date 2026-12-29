@@ -1,13 +1,14 @@
+import { t } from '@lingui/core/macro';
 import { useEffect, useRef, useState } from 'react';
 import type { InstallPromptEvent } from '$lib/authForm';
 import { runsAsApp } from '$lib/native/shell';
 
 const INSTALLED_KEY = 'pwa-installed';
 const HOW_TO =
-	'App installieren:\n\n' +
-	'Chrome/Edge: Menü oben rechts → „App installieren“\n' +
-	'Safari (iOS): Teilen-Knopf → „Zum Home-Bildschirm“\n\n' +
-	'Nach der Installation verschwindet dieser Knopf von selbst.';
+	`${t`App installieren:`}\n\n` +
+	`${t`Chrome/Edge: Menü oben rechts → „App installieren“`}\n` +
+	`${t`Safari (iOS): Teilen-Knopf → „Zum Home-Bildschirm“`}\n\n` +
+	t`Nach der Installation verschwindet dieser Knopf von selbst.`;
 
 function runsInstalled(): boolean {
 	return runsAsApp() || localStorage.getItem(INSTALLED_KEY) === 'true';

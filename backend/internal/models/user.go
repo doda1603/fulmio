@@ -79,6 +79,7 @@ type User struct {
 	IsAdmin              bool              `json:"is_admin" db:"is_admin"`
 	SharesDefaultList    bool              `json:"shares_default_list" db:"shares_default_list"`
 	ThemePreference      string            `json:"theme_preference" db:"theme_preference"`
+	Language             string            `json:"language" db:"language"`
 	WeatherModel         string            `json:"weather_model" db:"weather_model"`
 	WeatherViewMode      string            `json:"weather_view_mode" db:"weather_view_mode"`
 	UseGpsDefault        bool              `json:"use_gps_default" db:"use_gps_default"`
@@ -162,6 +163,8 @@ type RegisterRequest struct {
 	Challenge      string            `json:"challenge"`
 	Nonce          int64             `json:"nonce"`
 	InviteToken    string            `json:"invite_token"`
+	// Language the app was in when the account was made
+	Language string `json:"language"`
 }
 
 // RecoverRequest represents the password recovery request payload
@@ -190,6 +193,7 @@ type AuthUser struct {
 	IsAdmin              bool              `json:"is_admin"`
 	SharesDefaultList    bool              `json:"shares_default_list"`
 	ThemePreference      string            `json:"theme_preference"`
+	Language             string            `json:"language"`
 	WeatherModel         string            `json:"weather_model"`
 	WeatherViewMode      string            `json:"weather_view_mode"`
 	UseGpsDefault        bool              `json:"use_gps_default"`

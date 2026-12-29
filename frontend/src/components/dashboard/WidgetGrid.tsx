@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useEffect, useEffectEvent, useRef, useState, type ComponentType, type CSSProperties, type KeyboardEvent, type PointerEvent, type RefObject } from 'react';
 import { gridSpanStyles, type WidgetId } from '$lib/dashboardLayout';
 import type { DashboardData } from '$lib/dashboardService';
@@ -22,12 +23,12 @@ type LoadCard = () => Promise<ComponentType<CardProps>>;
 
 // Each preview is its own chunk and only loads when it scrolls into view
 const CARDS: Record<Exclude<WidgetId, 'weather'>, { title: string; load: LoadCard }> = {
-	shopping: { title: 'Einkaufsliste', load: async () => (await import('./ShoppingPreview')).ShoppingPreview },
-	courses: { title: 'Cryptokurse', load: async () => (await import('./CoursesPreview')).CoursesPreview },
-	consumption: { title: 'Verbrauch', load: async () => (await import('./ConsumptionPreview')).ConsumptionPreview },
+	shopping: { title: t`Einkaufsliste`, load: async () => (await import('./ShoppingPreview')).ShoppingPreview },
+	courses: { title: t`Cryptokurse`, load: async () => (await import('./CoursesPreview')).CoursesPreview },
+	consumption: { title: t`Verbrauch`, load: async () => (await import('./ConsumptionPreview')).ConsumptionPreview },
 	crew: { title: 'Crew', load: async () => (await import('./CrewPreview')).CrewPreview },
-	finance_plan: { title: 'Finanzplan', load: async () => (await import('./FinancePlanPreview')).FinancePlanPreview },
-	forex: { title: 'Währungsrechner', load: async () => (await import('./ForexPreview')).ForexPreview }
+	finance_plan: { title: t`Finanzplan`, load: async () => (await import('./FinancePlanPreview')).FinancePlanPreview },
+	forex: { title: t`Währungsrechner`, load: async () => (await import('./ForexPreview')).ForexPreview }
 };
 
 const STEPS: Record<string, 1 | -1> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
@@ -88,7 +89,7 @@ export function WidgetGrid({ widgets, editing, data, onMove, onStep, onCommit, r
 				})}
 			</div>
 			<p className="sr-only" aria-live="polite">
-				{moved && moved !== 'weather' ? `${CARDS[moved].title}: Position ${widgets.indexOf(moved) + 1} von ${widgets.length}` : ''}
+				{moved && moved !== 'weather' ? t`${CARDS[moved].title}: Position ${widgets.indexOf(moved) + 1} von ${widgets.length}` : ''}
 			</p>
 		</>
 	);

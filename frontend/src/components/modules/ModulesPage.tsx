@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro';
 import { useEffect, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { authService, type User } from '$lib/authService';
 import { createModuleSaver, type ModuleSaver, type SelectionState } from '$lib/moduleSaver';
@@ -12,11 +13,11 @@ import { PowerCore } from './PowerCore';
 type Status = SelectionState['sync'] | 'saved';
 
 const STATUS_TEXT: Record<Status, string> = {
-	idle: 'Synchron',
-	pending: 'Änderung erkannt',
-	saving: 'Überträgt …',
-	error: 'Nicht gespeichert',
-	saved: 'Gespeichert'
+	idle: t`Synchron`,
+	pending: t`Änderung erkannt`,
+	saving: t`Überträgt …`,
+	error: t`Nicht gespeichert`,
+	saved: t`Gespeichert`
 };
 
 const flyToast = fly({ y: 16, duration: 180 });
@@ -56,16 +57,18 @@ export function ModulesPage({ user }: { user: User | null }) {
 						<span className={css.caret} aria-hidden="true" />
 					</p>
 					<h1 className={css.title}>
-						<span className={css.titleText}>Module</span>
+						<span className={css.titleText}>{t`Module`}</span>
 						<span className={`${css.titleGhost} ${css.titleA}`} aria-hidden="true">
-							Module
+							{t`Module`}
 						</span>
 						<span className={`${css.titleGhost} ${css.titleB}`} aria-hidden="true">
-							Module
+							{t`Module`}
 						</span>
 					</h1>
 					<p className={css.lead}>
-						Schalte ein, was in deinem Fulmio laufen soll{user?.username ? `, ${user.username}` : ''}. Navigation und Dashboard folgen sofort, gespeichert wird von selbst.
+						{user
+							? t`Schalte ein, was in deinem Fulmio laufen soll, ${user.username}. Navigation und Dashboard folgen sofort, gespeichert wird von selbst.`
+							: t`Schalte ein, was in deinem Fulmio laufen soll. Navigation und Dashboard folgen sofort, gespeichert wird von selbst.`}
 					</p>
 
 					<div className={css.console}>
@@ -73,11 +76,11 @@ export function ModulesPage({ user }: { user: User | null }) {
 						<div className={css.actions}>
 							<button type="button" className={css.btn} onClick={() => saver.setAll(true)} disabled={count.active === count.allowed}>
 								<Icon name="power" className="h-4 w-4" />
-								Alle an
+								{t`Alle an`}
 							</button>
 							<button type="button" className={`${css.btn} ${css.btnGhost}`} onClick={() => saver.setAll(false)} disabled={count.active === 0}>
 								<Icon name="plugs-connected" className="h-4 w-4" />
-								Alle aus
+								{t`Alle aus`}
 							</button>
 							<span className={css.sync} data-state={status}>
 								<span className={css.syncLed} aria-hidden="true" />
@@ -96,7 +99,7 @@ export function ModulesPage({ user }: { user: User | null }) {
 			</div>
 
 			<p className="sr-only" aria-live="polite">
-				{status === 'error' ? `Nicht gespeichert: ${error}` : justSaved ? 'Gespeichert' : ''}
+				{status === 'error' ? t`Nicht gespeichert: ${error ?? ''}` : justSaved ? t`Gespeichert` : ''}
 			</p>
 
 			<Toast status={status} state={state} onRetry={saver.flush} onRestore={saver.restore} />
@@ -117,7 +120,7 @@ function Sector({ group: { sector, modules }, draft, unsaved, onToggle }: Sector
 		<section className={css.sector} style={{ '--hue': sector.hue } as CSSProperties} aria-labelledby={titleId}>
 			<div className={css.sectorHead}>
 				<span className={css.sectorNr} aria-hidden="true">
-					{`// Sektor ${sector.nr}`}
+					{t`// Sektor ${sector.nr}`}
 				</span>
 				<h2 id={titleId} className={css.sectorTitle}>
 					{sector.label}
@@ -125,7 +128,7 @@ function Sector({ group: { sector, modules }, draft, unsaved, onToggle }: Sector
 				<span className={css.sectorLine} aria-hidden="true" />
 				<span className={css.sectorCount}>
 					{modules.filter((m) => draft[m.key]).length}/{modules.length}
-					<span className="sr-only"> aktiv</span>
+					<span className="sr-only">{' '}{t`aktiv`}</span>
 				</span>
 			</div>
 			<div className={css.grid}>
@@ -151,11 +154,11 @@ function Locked({ modules }: { modules: ModuleEntry[] }) {
 			<summary>
 				<Icon name="lock-key" className="h-4 w-4" />
 				<span>
-					Gesperrt · {modules.length} {modules.length === 1 ? 'Modul' : 'Module'}
+					{t`Gesperrt · ${plural(modules.length, { one: '# Modul', other: '# Module' })}`}
 				</span>
 				<Icon name="caret-down" className={`${css.lockedCaret} h-4 w-4`} />
 			</summary>
-			<p className={css.lockedNote}>Diese Module schaltet ein Admin frei. Frag einfach nach, wenn du eins davon brauchst.</p>
+			<p className={css.lockedNote}>{t`Diese Module schaltet ein Admin frei. Frag einfach nach, wenn du eins davon brauchst.`}</p>
 			<ul>
 				{modules.map((module) => (
 					<li key={module.key}>
@@ -193,13 +196,13 @@ function Toast({ status, state: { error, justSaved, undo }, onRetry, onRestore }
 					</span>
 					{status === 'error' && (
 						<button type="button" className={css.toastBtn} onClick={onRetry}>
-							Erneut
+							{t`Erneut`}
 						</button>
 					)}
 					{undo && (
 						<button type="button" className={css.toastBtn} onClick={onRestore}>
 							<Icon name="arrow-counter-clockwise" className="h-4 w-4" />
-							{undo.label} zurück
+							{t`${undo.label} zurück`}
 						</button>
 					)}
 				</div>

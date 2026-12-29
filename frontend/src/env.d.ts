@@ -1,5 +1,11 @@
 /// <reference types="vite/client" />
 
+/** Texts of a language, compiled by @lingui/vite-plugin */
+declare module '*.po' {
+	import type { Messages } from '@lingui/core';
+	export const messages: Messages;
+}
+
 /** Stamp of this build, see vite.config.ts */
 declare const __BUILD__: string;
 

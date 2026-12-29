@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { ReactNode } from 'react';
 import type { IconName } from '$lib/icons/glyphs';
 import { Icon } from '../ui/Icon';
@@ -46,8 +47,8 @@ export function Problem({ text }: { text: string | null }) {
 
 export function Steps({ current }: { current: 1 | 2 | 3 }) {
 	return (
-		<ol className="m-0 mb-7 flex list-none gap-2 p-0" aria-label={`Registrierung, Schritt ${current} von 3`}>
-			{['Konto', 'Module', 'Fertig'].map((label, i) => (
+		<ol className="m-0 mb-7 flex list-none gap-2 p-0" aria-label={t`Registrierung, Schritt ${current} von 3`}>
+			{[t`Konto`, t`Module`, t`Fertig`].map((label, i) => (
 				<li key={label} className="flex-1" aria-current={i + 1 === current ? 'step' : undefined}>
 					<span className={`au-step-bar block h-1 rounded-full ${i < current ? 'au-step-on' : ''}`} />
 					<span className={`mt-2 block text-xs font-semibold ${i + 1 === current ? 'text-(--au-ink)' : 'text-(--au-ink-3)'}`}>{label}</span>

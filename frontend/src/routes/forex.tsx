@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { AuthGuard } from '../components/AuthGuard';
 import { AuthNavbar } from '../components/AuthNavbar';
 import { ForexPage } from '../components/forex/ForexPage';
@@ -7,7 +8,7 @@ import { ModuleGuard } from '../components/ModuleGuard';
 export function Component() {
 	return (
 		<>
-			<title>Fulmio - Währungsrechner</title>
+			<title>{t`Fulmio - Währungsrechner`}</title>
 			<AuthGuard>
 				<ModuleGuard module="forex">
 					<AuthNavbar />

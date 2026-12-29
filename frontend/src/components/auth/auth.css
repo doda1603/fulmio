@@ -142,6 +142,37 @@
 	background: var(--au-fill-2);
 }
 
+.au-root .au-language {
+	background: var(--au-fill);
+	border: 1px solid var(--au-line);
+	color: var(--au-ink);
+}
+
+.au-root .au-language[data-tone='sky'] {
+	background: rgb(12 16 51 / 0.35);
+	border-color: rgb(255 255 255 / 0.25);
+	color: #ffffff;
+}
+
+.au-root .au-language:focus-within {
+	outline: 2px solid var(--au-focus);
+	outline-offset: 2px;
+}
+
+.au-root .au-language[data-tone='sky']:focus-within {
+	outline-color: #ffffff;
+}
+
+.au-root .au-language select {
+	outline: none;
+}
+
+/* The list opens in the colours of the system, white on white otherwise */
+.au-root .au-language option {
+	background: var(--au-surface);
+	color: var(--au-ink);
+}
+
 .au-root .au-link {
 	color: var(--au-ink);
 }

@@ -1,5 +1,6 @@
 // What push takes on the device in hand: one click, installing the app first, or lifting a
 // block. The page only shows the way that leads there, never a button that cannot work.
+import { t } from '@lingui/core/macro';
 import { installPlatform, type InstallPlatform } from '$lib/authForm';
 import type { IconName } from '$lib/icons/glyphs';
 import { inApp, runsAsApp } from '$lib/native/shell';
@@ -63,9 +64,9 @@ export function wayFor(env: PushEnvironment, subscribed: boolean): PushWay {
 
 /** Why it cannot be switched on here, null if it can. */
 export function hurdleOf(way: PushWay): string | null {
-	if (way === 'install') return 'Auf iPhone und iPad kommen Meldungen nur in der App auf dem Home-Bildschirm an. Wie das geht, steht im Menü von Fulmio unter „Benachrichtigungen“.';
-	if (way === 'app') return 'In der App gibt es noch keine Meldungen.';
-	if (way === 'unsupported') return 'Dieser Browser kann keine Meldungen empfangen.';
+	if (way === 'install') return t`Auf iPhone und iPad kommen Meldungen nur in der App auf dem Home-Bildschirm an. Wie das geht, steht im Menü von Fulmio unter „Benachrichtigungen“.`;
+	if (way === 'app') return t`In der App gibt es noch keine Meldungen.`;
+	if (way === 'unsupported') return t`Dieser Browser kann keine Meldungen empfangen.`;
 	return null;
 }
 
@@ -74,15 +75,15 @@ export function installSteps(browser: Browser): Step[] {
 	const share: Step[] =
 		browser === 'safari'
 			? [
-					{ text: 'In Safari links in der Adressleiste das Seitenmenü öffnen', cap: { icon: 'list', label: 'Seitenmenü' } },
-					{ text: 'Dort auf Teilen tippen', cap: { icon: 'export', label: 'Teilen' } }
+					{ text: t`In Safari links in der Adressleiste das Seitenmenü öffnen`, cap: { icon: 'list', label: t`Seitenmenü` } },
+					{ text: t`Dort auf Teilen tippen`, cap: { icon: 'export', label: t`Teilen` } }
 				]
-			: [{ text: 'Im Browser auf Teilen tippen', cap: { icon: 'export', label: 'Teilen' } }];
+			: [{ text: t`Im Browser auf Teilen tippen`, cap: { icon: 'export', label: t`Teilen` } }];
 	return [
 		...share,
-		{ text: 'Liste aufklappen', cap: { icon: 'caret-down', label: 'Mehr anzeigen' } },
-		{ text: 'Eintrag wählen', cap: { icon: 'plus', label: 'Zum Home-Bildschirm' } },
-		{ text: 'Oben rechts auf „Hinzufügen“ tippen' }
+		{ text: t`Liste aufklappen`, cap: { icon: 'caret-down', label: t`Mehr anzeigen` } },
+		{ text: t`Eintrag wählen`, cap: { icon: 'plus', label: t`Zum Home-Bildschirm` } },
+		{ text: t`Oben rechts auf „Hinzufügen“ tippen` }
 	];
 }
 
@@ -90,52 +91,56 @@ export function installSteps(browser: Browser): Step[] {
 export function homeScreenSteps(browser: Browser): Step[] {
 	return [
 		...installSteps(browser),
-		{ text: 'Fulmio vom Home-Bildschirm öffnen und dort einmal anmelden' },
-		{ text: 'Meldungen dort einschalten, an derselben Stelle wie hier' }
+		{ text: t`Fulmio vom Home-Bildschirm öffnen und dort einmal anmelden` },
+		{ text: t`Meldungen dort einschalten, an derselben Stelle wie hier` }
 	];
 }
 
 /** Where a block is lifted. The browser does not ask a second time, only its settings help. */
 export function unblockSteps({ platform, browser, standalone, mac }: PushEnvironment): Step[] {
-	const back = { text: 'Danach hierher zurückkommen' };
+	const back = { text: t`Danach hierher zurückkommen` };
 	if (platform === 'ios') {
-		return [{ text: 'Die Einstellungen des iPhones öffnen' }, { text: '„Mitteilungen“ und dann „Fulmio“ wählen' }, { text: '„Mitteilungen erlauben“ einschalten' }, back];
+		return [{ text: t`Die Einstellungen des iPhones öffnen` }, { text: t`„Mitteilungen“ und dann „Fulmio“ wählen` }, { text: t`„Mitteilungen erlauben“ einschalten` }, back];
 	}
 	if (platform === 'android') {
 		return standalone
-			? [{ text: 'Das App-Symbol von Fulmio lange drücken und „App-Info“ wählen' }, { text: '„Benachrichtigungen“ erlauben' }, back]
-			: [{ text: 'Links neben der Adresse auf das Symbol tippen', cap: { icon: 'sliders-horizontal', label: 'Website' } }, { text: '„Berechtigungen“ und dann „Benachrichtigungen“ erlauben' }, back];
+			? [{ text: t`Das App-Symbol von Fulmio lange drücken und „App-Info“ wählen` }, { text: t`„Benachrichtigungen“ erlauben` }, back]
+			: [{ text: t`Links neben der Adresse auf das Symbol tippen`, cap: { icon: 'sliders-horizontal', label: t`Website` } }, { text: t`„Berechtigungen“ und dann „Benachrichtigungen“ erlauben` }, back];
 	}
 	if (browser === 'safari') {
-		return [{ text: 'Oben im Menü „Safari“ die „Einstellungen“ öffnen' }, { text: '„Websites“ und links „Mitteilungen“ wählen' }, { text: 'Bei dieser Seite „Erlauben“ einstellen' }, back];
+		return [{ text: t`Oben im Menü „Safari“ die „Einstellungen“ öffnen` }, { text: t`„Websites“ und links „Mitteilungen“ wählen` }, { text: t`Bei dieser Seite „Erlauben“ einstellen` }, back];
 	}
 	if (browser === 'firefox') {
-		return [{ text: 'Links neben der Adresse auf das Schloss klicken', cap: { icon: 'lock-simple', label: 'Schloss' } }, { text: 'Bei „Benachrichtigungen senden“ die Blockierung aufheben' }, back];
+		return [{ text: t`Links neben der Adresse auf das Schloss klicken`, cap: { icon: 'lock-simple', label: t`Schloss` } }, { text: t`Bei „Benachrichtigungen senden“ die Blockierung aufheben` }, back];
 	}
 	return [
-		{ text: standalone ? `Oben im Fenster das Menü öffnen` : 'Links neben der Adresse auf das Symbol klicken', cap: standalone ? { icon: 'dots-three-vertical', label: 'Menü' } : { icon: 'sliders-horizontal', label: 'Website' } },
-		{ text: '„Benachrichtigungen“ auf „Zulassen“ stellen' },
-		...(mac ? [{ text: 'Fehlt der Eintrag: Systemeinstellungen, „Mitteilungen“, dort den Browser erlauben' }] : []),
+		{ text: standalone ? t`Oben im Fenster das Menü öffnen` : t`Links neben der Adresse auf das Symbol klicken`, cap: standalone ? { icon: 'dots-three-vertical', label: t`Menü` } : { icon: 'sliders-horizontal', label: t`Website` } },
+		{ text: t`„Benachrichtigungen“ auf „Zulassen“ stellen` },
+		...(mac ? [{ text: t`Fehlt der Eintrag: Systemeinstellungen, „Mitteilungen“, dort den Browser erlauben` }] : []),
 		back
 	];
 }
 
 /** The push service has taken the message, but nothing shows: then the system holds it back. */
 export function silentHints({ platform, mac, standalone, browser }: PushEnvironment): string[] {
-	const name = standalone ? 'Fulmio' : { chrome: 'Google Chrome', edge: 'Microsoft Edge', firefox: 'Firefox', safari: 'Safari', samsung: 'Samsung Internet', other: 'deinen Browser' }[browser];
-	if (platform === 'ios') return ['Ist ein Fokus wie „Nicht stören“ an? Dann warten Meldungen in der Mitteilungszentrale.', 'Einstellungen, „Mitteilungen“, „Fulmio“: Sind Töne und Banner an?'];
-	if (platform === 'android') return ['Ist „Bitte nicht stören“ an?', `Einstellungen, „Apps“, „${name}“: Sind Benachrichtigungen erlaubt und der Akku nicht eingeschränkt?`];
-	if (mac) return ['Ist ein Fokus wie „Nicht stören“ an?', `Systemeinstellungen, „Mitteilungen“, „${name}“: Sind sie dort erlaubt?`];
-	return ['Ist „Nicht stören“ an?', `Einstellungen, „System“, „Benachrichtigungen“: Sind sie für ${name} an?`];
+	const name = standalone ? 'Fulmio' : { chrome: 'Google Chrome', edge: 'Microsoft Edge', firefox: 'Firefox', safari: 'Safari', samsung: 'Samsung Internet', other: t`deinen Browser` }[browser];
+	if (platform === 'ios') return [t`Ist ein Fokus wie „Nicht stören“ an? Dann warten Meldungen in der Mitteilungszentrale.`, t`Einstellungen, „Mitteilungen“, „Fulmio“: Sind Töne und Banner an?`];
+	if (platform === 'android') return [t`Ist „Bitte nicht stören“ an?`, t`Einstellungen, „Apps“, „${name}“: Sind Benachrichtigungen erlaubt und der Akku nicht eingeschränkt?`];
+	if (mac) return [t`Ist ein Fokus wie „Nicht stören“ an?`, t`Systemeinstellungen, „Mitteilungen“, „${name}“: Sind sie dort erlaubt?`];
+	return [t`Ist „Nicht stören“ an?`, t`Einstellungen, „System“, „Benachrichtigungen“: Sind sie für ${name} an?`];
 }
 
 /** Name of another device for the list: "iPhone, App" or "Chrome auf dem Mac" */
 export function deviceName(userAgent: string | null | undefined): string {
-	if (!userAgent) return 'Unbekanntes Gerät';
+	if (!userAgent) return t`Unbekanntes Gerät`;
 	const names = { chrome: 'Chrome', edge: 'Edge', firefox: 'Firefox', safari: 'Safari', samsung: 'Samsung Internet', other: 'Browser' };
 	// Only the app on the home screen gets push there
 	if (/iPhone/.test(userAgent)) return 'iPhone';
 	if (/iPad/.test(userAgent)) return 'iPad';
-	const where = /Android/.test(userAgent) ? 'unter Android' : /Windows/.test(userAgent) ? 'unter Windows' : /Macintosh/.test(userAgent) ? 'auf dem Mac' : /CrOS/.test(userAgent) ? 'auf dem Chromebook' : /Linux/.test(userAgent) ? 'unter Linux' : '';
-	return [names[browserOf(userAgent)], where].filter(Boolean).join(' ');
+	const name = names[browserOf(userAgent)];
+	if (/Android/.test(userAgent)) return t`${name} unter Android`;
+	if (/Windows/.test(userAgent)) return t`${name} unter Windows`;
+	if (/Macintosh/.test(userAgent)) return t`${name} auf dem Mac`;
+	if (/CrOS/.test(userAgent)) return t`${name} auf dem Chromebook`;
+	return /Linux/.test(userAgent) ? t`${name} unter Linux` : name;
 }

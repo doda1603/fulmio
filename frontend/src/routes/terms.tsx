@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { isAuthenticated } from '$lib/authService';
 import { useStore } from '$lib/react/useStore';
 import { AuthNavbar } from '../components/AuthNavbar';
@@ -9,7 +10,7 @@ export function Component() {
 	const signedIn = useStore(isAuthenticated);
 	return (
 		<>
-			<title>Nutzungsbedingungen | Fulmio</title>
+			<title>{t`Nutzungsbedingungen | Fulmio`}</title>
 			{signedIn && <AuthNavbar />}
 			<Terms />
 			<Footer />

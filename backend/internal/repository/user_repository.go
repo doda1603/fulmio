@@ -33,7 +33,7 @@ func (r *UserRepository) SetSharesDefaultList(userID string, shares bool) error 
 // ListAuthUsers returns users without password (id, username, is_admin, flags, created_at, updated_at)
 func (r *UserRepository) ListAuthUsers() ([]models.User, error) {
 	query := `
-        SELECT id, username, is_admin, shares_default_list, theme_preference, weather_model, weather_view_mode, use_gps_default, dashboard_widget_order, module_permissions, enabled_modules, last_activity, created_at, updated_at
+        SELECT id, username, is_admin, shares_default_list, theme_preference, language, weather_model, weather_view_mode, use_gps_default, dashboard_widget_order, module_permissions, enabled_modules, last_activity, created_at, updated_at
         FROM users
         ORDER BY created_at DESC
     `
@@ -217,6 +217,10 @@ func (r *UserRepository) EnsureSchema() error {
 		}
 	}
 	_, _ = r.db.Exec(`UPDATE users SET theme_preference = 'system' WHERE theme_preference IS NULL OR theme_preference = ''`)
+	// Accounts from before there was a choice stay German
+	if _, err := r.db.Exec(`ALTER TABLE users ADD COLUMN IF NOT EXISTS language VARCHAR(10) NOT NULL DEFAULT 'de'`); err != nil {
+		return fmt.Errorf("failed to add language column: %w", err)
+	}
 	// Ensure weather_model column
 	if _, err := r.db.Exec(`ALTER TABLE users ADD COLUMN IF NOT EXISTS weather_model VARCHAR(64) NOT NULL DEFAULT 'best_match'`); err != nil {
 		var cnt int
@@ -314,6 +318,14 @@ func (r *UserRepository) SetThemePreference(userID, theme string) error {
 	return nil
 }
 
+// SetLanguage stores the language of the app and of what the server writes to a user
+func (r *UserRepository) SetLanguage(userID, language string) error {
+	if _, err := r.db.Exec(`UPDATE users SET language = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`, language, userID); err != nil {
+		return fmt.Errorf("failed to set language: %w", err)
+	}
+	return nil
+}
+
 // SetWeatherViewMode updates the weather detail view mode for a user (compact/standard/detail)
 func (r *UserRepository) SetWeatherViewMode(userID, mode string) error {
 	_, err := r.db.Exec(`UPDATE users SET weather_view_mode = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`, mode, userID)
@@ -330,7 +342,7 @@ func NewUserRepository(db *sqlx.DB) *UserRepository {
 // GetUserByUsername retrieves a user by username
 func (r *UserRepository) GetUserByUsername(username string) (*models.User, error) {
 	query := `
-		SELECT id, username, password, is_admin, shares_default_list, theme_preference, weather_model, weather_view_mode, use_gps_default, dashboard_widget_order, module_permissions, enabled_modules, recovery_code_hash, last_activity, token_version, created_at, updated_at
+		SELECT id, username, password, is_admin, shares_default_list, theme_preference, language, weather_model, weather_view_mode, use_gps_default, dashboard_widget_order, module_permissions, enabled_modules, recovery_code_hash, last_activity, token_version, created_at, updated_at
 		FROM users 
 		WHERE username = ?
 	`
@@ -351,7 +363,7 @@ func (r *UserRepository) GetUserByUsername(username string) (*models.User, error
 // GetUserByID retrieves a user by ID
 func (r *UserRepository) GetUserByID(id string) (*models.User, error) {
 	query := `
-		SELECT id, username, password, is_admin, shares_default_list, theme_preference, weather_model, weather_view_mode, use_gps_default, dashboard_widget_order, module_permissions, enabled_modules, recovery_code_hash, last_activity, token_version, created_at, updated_at
+		SELECT id, username, password, is_admin, shares_default_list, theme_preference, language, weather_model, weather_view_mode, use_gps_default, dashboard_widget_order, module_permissions, enabled_modules, recovery_code_hash, last_activity, token_version, created_at, updated_at
 		FROM users 
 		WHERE id = ?
 	`
@@ -384,6 +396,7 @@ func (r *UserRepository) CreateUser(username, password string) (*models.User, er
 		IsAdmin:           false,
 		SharesDefaultList: false,
 		ThemePreference:   "system",
+		Language:          models.DefaultLanguage,
 		WeatherModel:      "best_match",
 		UseGpsDefault:     false,
 		ModulePermissions: models.DefaultModulePermissions(),
@@ -393,11 +406,11 @@ func (r *UserRepository) CreateUser(username, password string) (*models.User, er
 	}
 
 	query := `
-		INSERT INTO users (id, username, password, is_admin, shares_default_list, theme_preference, weather_model, use_gps_default, module_permissions, token_version, created_at, updated_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		INSERT INTO users (id, username, password, is_admin, shares_default_list, theme_preference, language, weather_model, use_gps_default, module_permissions, token_version, created_at, updated_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 	`
 
-	_, err = r.db.Exec(query, user.ID, user.Username, user.Password, user.IsAdmin, user.SharesDefaultList, user.ThemePreference, user.WeatherModel, user.UseGpsDefault, user.ModulePermissionsJSON(), user.TokenVersion, user.CreatedAt, user.UpdatedAt)
+	_, err = r.db.Exec(query, user.ID, user.Username, user.Password, user.IsAdmin, user.SharesDefaultList, user.ThemePreference, user.Language, user.WeatherModel, user.UseGpsDefault, user.ModulePermissionsJSON(), user.TokenVersion, user.CreatedAt, user.UpdatedAt)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create user: %w", usernameTaken(err))
 	}
@@ -406,7 +419,7 @@ func (r *UserRepository) CreateUser(username, password string) (*models.User, er
 }
 
 // CreateUserSelfRegister creates a new user via self-registration with custom permissions and enabled modules
-func (r *UserRepository) CreateUserSelfRegister(username, password string, modulePerms, enabledModules models.ModulePermissions) (*models.User, error) {
+func (r *UserRepository) CreateUserSelfRegister(username, password, language string, modulePerms, enabledModules models.ModulePermissions) (*models.User, error) {
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 	if err != nil {
 		return nil, fmt.Errorf("failed to hash password: %w", err)
@@ -419,6 +432,7 @@ func (r *UserRepository) CreateUserSelfRegister(username, password string, modul
 		IsAdmin:           false,
 		SharesDefaultList: false,
 		ThemePreference:   "system",
+		Language:          models.LanguageOr(language),
 		WeatherModel:      "best_match",
 		UseGpsDefault:     false,
 		ModulePermissions: modulePerms,
@@ -429,11 +443,11 @@ func (r *UserRepository) CreateUserSelfRegister(username, password string, modul
 	}
 
 	query := `
-		INSERT INTO users (id, username, password, is_admin, shares_default_list, theme_preference, weather_model, use_gps_default, module_permissions, enabled_modules, recovery_code_hash, token_version, created_at, updated_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		INSERT INTO users (id, username, password, is_admin, shares_default_list, theme_preference, language, weather_model, use_gps_default, module_permissions, enabled_modules, recovery_code_hash, token_version, created_at, updated_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 	`
 
-	_, err = r.db.Exec(query, user.ID, user.Username, user.Password, user.IsAdmin, user.SharesDefaultList, user.ThemePreference, user.WeatherModel, user.UseGpsDefault, user.ModulePermissionsJSON(), user.EnabledModulesJSON(), user.RecoveryCodeHash, user.TokenVersion, user.CreatedAt, user.UpdatedAt)
+	_, err = r.db.Exec(query, user.ID, user.Username, user.Password, user.IsAdmin, user.SharesDefaultList, user.ThemePreference, user.Language, user.WeatherModel, user.UseGpsDefault, user.ModulePermissionsJSON(), user.EnabledModulesJSON(), user.RecoveryCodeHash, user.TokenVersion, user.CreatedAt, user.UpdatedAt)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create user: %w", usernameTaken(err))
 	}

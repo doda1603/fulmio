@@ -60,7 +60,7 @@ func (h *AIConsentHandler) Give(c *gin.Context) {
 		return
 	}
 	if input.Version != wanted {
-		c.JSON(http.StatusConflict, gin.H{"error": "Der Text hat sich geändert. Lade die App neu und lies ihn noch einmal."})
+		refuse(c, http.StatusConflict, "consent_changed", "Der Text hat sich geändert. Lade die App neu und lies ihn noch einmal.")
 		return
 	}
 	h.done(c, user, service, true, h.repo.Give(user.ID, service, input.Version))

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { PageLink } from '../components/ui/PageLink';
 
 interface Props {
@@ -37,15 +38,15 @@ export function FullPageMessage({ tone, title, text, back = false }: Props) {
 						onClick={() => window.location.reload()}
 						className="w-full px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors"
 					>
-						Erneut versuchen
+						{t`Erneut versuchen`}
 					</button>
 					{back ? (
 						<button type="button" onClick={() => window.history.back()} className={`w-full ${SECONDARY}`}>
-							Zurück
+							{t`Zurück`}
 						</button>
 					) : (
 						<PageLink href="/" className={`block w-full ${SECONDARY}`}>
-							Zur Startseite
+							{t`Zur Startseite`}
 						</PageLink>
 					)}
 				</div>

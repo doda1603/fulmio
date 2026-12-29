@@ -1,6 +1,8 @@
+import { t } from '@lingui/core/macro';
 import { useActionState } from 'react';
 import { AI_NOTICES, giveConsent, loadConsents, withdrawConsent, type AiService, type Consent } from '$lib/aiConsent';
 import type { User } from '$lib/authService';
+import { locale } from '$lib/i18n/language';
 import type { IconName } from '$lib/icons/glyphs';
 import { mayUse } from '$lib/moduleAccess';
 import { failureOf } from '$lib/react/errors';
@@ -12,7 +14,7 @@ import s from './AiConsentPage.module.css';
 
 const SERVICES: { service: AiService; icon: IconName }[] = [{ service: 'crew', icon: 'robot' }];
 
-const DAY = new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
+const DAY = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' });
 
 /** What goes to an AI of another company, and the place to say yes or no to each. */
 export function AiConsentPage({ user }: { user: User | null }) {
@@ -22,8 +24,8 @@ export function AiConsentPage({ user }: { user: User | null }) {
 	return (
 		<main className={s.page}>
 			<header className={s.head}>
-				<h1>KI und deine Daten</h1>
-				<p>Nur die Agenten in Crew sind Sprachmodelle anderer Firmen. Dorthin geht von dir nur etwas, wenn du hier oder beim ersten Mal zustimmst. Du kannst es jederzeit zurücknehmen.</p>
+				<h1>{t`KI und deine Daten`}</h1>
+				<p>{t`Nur die Agenten in Crew sind Sprachmodelle anderer Firmen. Dorthin geht von dir nur etwas, wenn du hier oder beim ersten Mal zustimmst. Du kannst es jederzeit zurücknehmen.`}</p>
 			</header>
 			{error && (
 				<p className={s.problem} role="alert">
@@ -32,12 +34,12 @@ export function AiConsentPage({ user }: { user: User | null }) {
 			)}
 			{!data && !error && (
 				<p className={s.head} role="status">
-					Wird geladen…
+					{t`Wird geladen…`}
 				</p>
 			)}
 			<div className={s.list}>
 				{data && shown.map(({ service, icon }) => <Service key={service} service={service} icon={icon} start={data.find((c) => c.service === service) ?? null} />)}
-				{data && shown.length === 0 && <p>Du nutzt Crew gerade nicht. Von dir geht nichts an eine KI.</p>}
+				{data && shown.length === 0 && <p>{t`Du nutzt Crew gerade nicht. Von dir geht nichts an eine KI.`}</p>}
 			</div>
 		</main>
 	);
@@ -54,7 +56,7 @@ function Service({ service, icon, start }: { service: AiService; icon: IconName;
 			let next: Consent[] = [];
 			const failed = await failureOf(async () => {
 				next = await (last.given ? withdrawConsent(service) : giveConsent(service));
-			}, 'Das hat nicht geklappt. Bitte noch einmal.');
+			}, t`Das hat nicht geklappt. Bitte noch einmal.`);
 			return failed ? { ...last, problem: failed } : { given: next.find((c) => c.service === service) ?? null, problem: null };
 		},
 		{ given: start, problem: null }
@@ -68,11 +70,11 @@ function Service({ service, icon, start }: { service: AiService; icon: IconName;
 				</span>
 				<div className="min-w-0 flex-1">
 					<h2>{title}</h2>
-					<p role="status">{given ? `Zugestimmt am ${DAY.format(new Date(given.given_at))}` : 'Nicht zugestimmt, es geht nichts von dir hinaus'}</p>
+					<p role="status">{given ? t`Zugestimmt am ${DAY.format(new Date(given.given_at))}` : t`Nicht zugestimmt, es geht nichts von dir hinaus`}</p>
 				</div>
 			</header>
 			<AiNotice service={service} />
-			{given && <p className={s.note}>Nach dem Zurücknehmen geht nichts Neues mehr hinaus. Was schon dort war, lässt sich nicht zurückholen.</p>}
+			{given && <p className={s.note}>{t`Nach dem Zurücknehmen geht nichts Neues mehr hinaus. Was schon dort war, lässt sich nicht zurückholen.`}</p>}
 			{problem && (
 				<p className={s.problem} role="alert">
 					{problem}
@@ -80,7 +82,7 @@ function Service({ service, icon, start }: { service: AiService; icon: IconName;
 			)}
 			<form onSubmit={submitTo(decide)}>
 				<button type="submit" className={s.button} data-calm={!!given || undefined} disabled={busy}>
-					{given ? 'Zustimmung zurücknehmen' : 'Zustimmen'}
+					{given ? t`Zustimmung zurücknehmen` : t`Zustimmen`}
 				</button>
 			</form>
 		</section>

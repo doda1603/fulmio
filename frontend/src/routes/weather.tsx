@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { DarkSurface } from '$lib/weather/surface';
 import { AuthGuard } from '../components/AuthGuard';
 import { AuthNavbar } from '../components/AuthNavbar';
@@ -9,7 +10,7 @@ import { WeatherApp } from '../components/WeatherApp';
 export function Component() {
 	return (
 		<>
-			<title>Fulmio - Wetter</title>
+			<title>{t`Fulmio - Wetter`}</title>
 			<AuthGuard>
 				<ModuleGuard module="weather">
 					<AuthNavbar />

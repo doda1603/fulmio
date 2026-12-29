@@ -1,5 +1,9 @@
+import { t } from '@lingui/core/macro';
 import { writable } from './store';
 import { config } from './config';
+import type { Language } from './i18n/languages';
+import { serverText } from './i18n/serverText';
+import { followAccountLanguage, takeAccountLanguage } from './i18n/switchLanguage';
 import { shareInFlight } from './inFlight';
 import { trackBackendContact } from './net/backendWake';
 import { themeManager } from './stores/theme';
@@ -25,6 +29,7 @@ export interface User {
     is_admin?: boolean;
     shares_default_list?: boolean;
     theme_preference?: ThemePreference;
+    language?: string;
     weather_model?: string;
     use_gps_default?: boolean;
     dashboard_widget_order?: string;
@@ -45,6 +50,7 @@ export interface RegisterRequest {
     enabled_modules: ModulePermissions;
     challenge: string;
     nonce: number;
+    language: Language;
     invite_token?: string;
 }
 
@@ -123,13 +129,16 @@ class AuthService {
         currentUser.set(user);
         isAuthenticated.set(true);
 
-        // Store in localStorage
+        this.store(token, user);
+
+        this.applyThemePreference(user.theme_preference);
+    }
+
+    private store(token: string, user: User) {
         if (typeof window !== 'undefined') {
             localStorage.setItem('auth_token', token);
             localStorage.setItem('current_user', JSON.stringify(user));
         }
-
-        this.applyThemePreference(user.theme_preference);
     }
 
     private async clearAuthState() {
@@ -160,18 +169,21 @@ class AuthService {
 
             if (!response.ok) {
                 const errorData = await response.json();
-                throw new Error(errorData.error || 'Login failed');
+                throw new Error(serverText(errorData, t`Anmeldung fehlgeschlagen`));
             }
 
             const data: LoginResponse = await response.json();
 
             // Caches of another account must be gone before the first request of this one
             await claimDeviceFor(data.user.id);
-            // Set auth state
-            this.setAuthState(data.token, data.user);
+            this.store(data.token, data.user);
             if (typeof window !== 'undefined') {
                 localStorage.removeItem('auth_info');
             }
+            // The page is about to load anew in the language of the account, signed in. Until then
+            // the form stays as it is.
+            if (takeAccountLanguage(data.user.language)) await new Promise(() => {});
+            this.setAuthState(data.token, data.user);
 
             return data;
         } catch (error) {
@@ -190,7 +202,7 @@ class AuthService {
 
             if (!response.ok) {
                 const errorData = await response.json();
-                throw new Error(errorData.error || 'Registrierung fehlgeschlagen');
+                throw new Error(serverText(errorData, t`Registrierung fehlgeschlagen`));
             }
 
             const result: RegisterResponse = await response.json();
@@ -217,7 +229,7 @@ class AuthService {
 
         if (!response.ok) {
             const errorData = await response.json();
-            throw new Error(errorData.error || 'Passwort-Wiederherstellung fehlgeschlagen');
+            throw new Error(serverText(errorData, t`Passwort-Wiederherstellung fehlgeschlagen`));
         }
 
         return response.json();
@@ -235,7 +247,7 @@ class AuthService {
 
         if (!response.ok) {
             const errorData = await response.json();
-            throw new Error(errorData.error || 'Recovery-Code konnte nicht erstellt werden');
+            throw new Error(serverText(errorData, t`Recovery-Code konnte nicht erstellt werden`));
         }
 
         return response.json();
@@ -249,7 +261,7 @@ class AuthService {
         }
         if (!response.ok) {
             const errorData = await response.json().catch(() => ({}));
-            throw new Error(errorData.error || 'Einladung konnte nicht geprüft werden');
+            throw new Error(serverText(errorData, t`Einladung konnte nicht geprüft werden`));
         }
         const data: InviteInfo = await response.json();
         return data.valid ? data : null;
@@ -258,7 +270,7 @@ class AuthService {
     async fetchPowChallenge(): Promise<{ challenge: string; difficulty: number }> {
         const response = await fetch(`${config.apiBaseUrl}/auth/pow-challenge`);
         if (!response.ok) {
-            throw new Error('Challenge konnte nicht geladen werden');
+            throw new Error(t`Challenge konnte nicht geladen werden`);
         }
         return response.json();
     }
@@ -321,13 +333,13 @@ class AuthService {
                 body: JSON.stringify({ password }),
             });
         } catch {
-            throw new Error('Keine Antwort vom Server. Lade die Seite neu: Bist du dann noch angemeldet, ist dein Konto noch da.');
+            throw new Error(t`Keine Antwort vom Server. Lade die Seite neu: Bist du dann noch angemeldet, ist dein Konto noch da.`);
         }
         if (response.ok) return;
-        if (response.status === 401) throw new Error('Deine Sitzung ist abgelaufen. Bitte lade die Seite neu und melde dich an.');
+        if (response.status === 401) throw new Error(t`Deine Sitzung ist abgelaufen. Bitte lade die Seite neu und melde dich an.`);
         const body = await response.json().catch(() => ({}));
-        if (body.error === 'offline') throw new Error('Keine Internetverbindung. Dein Konto ist noch da.');
-        throw new Error(body.error || 'Das hat nicht geklappt. Dein Konto ist noch da.');
+        if (body.error === 'offline') throw new Error(t`Keine Internetverbindung. Dein Konto ist noch da.`);
+        throw new Error(serverText(body, t`Das hat nicht geklappt. Dein Konto ist noch da.`));
     }
 
     /** After deleteAccount(): signs out here and leaves nothing behind, not even what outlives signing out. */
@@ -382,12 +394,12 @@ class AuthService {
                     const err = await response.json();
                     const msg = (err && (err.error || err.message)) || '';
                     if (msg.toLowerCase().includes('revoked')) {
-                        info = 'Deine Sitzung wurde beendet. Bitte melde dich erneut an.';
+                        info = t`Deine Sitzung wurde beendet. Bitte melde dich erneut an.`;
                         shouldClear = true;
                     }
                 } catch { }
                 if (response.status === 401) {
-                    info = info || 'Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.';
+                    info = info || t`Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.`;
                     shouldClear = true;
                 }
                 if (typeof window !== 'undefined' && info) {
@@ -411,6 +423,7 @@ class AuthService {
                 localStorage.setItem('current_user', JSON.stringify(user));
             }
             this.applyThemePreference(user.theme_preference);
+            followAccountLanguage(user.language);
             return user;
         } catch (error) {
             // Network failure or CORS/transient issues: do not clear auth; use stored user if any
@@ -426,7 +439,7 @@ class AuthService {
 
     async updateThemePreference(theme: ThemePreference): Promise<User> {
         if (!this.token) {
-            throw new Error('Nicht authentifiziert');
+            throw new Error(t`Nicht authentifiziert`);
         }
 
         const payload = { theme };
@@ -442,7 +455,7 @@ class AuthService {
 
         if (!response.ok) {
             const errorBody = await response.json().catch(() => ({}));
-            throw new Error(errorBody.error || 'Theme konnte nicht gespeichert werden');
+            throw new Error(serverText(errorBody, t`Theme konnte nicht gespeichert werden`));
         }
 
         const data = await response.json();
@@ -454,9 +467,20 @@ class AuthService {
         return updatedUser;
     }
 
+    /** Only stores it, switching is up to switchLanguage() */
+    async updateLanguage(next: Language): Promise<void> {
+        // Without a connection fetch throws in the words of the browser
+        const response = await fetch(`${config.apiBaseUrl}/auth/language`, {
+            method: 'PUT',
+            headers: this.getAuthHeaders(),
+            body: JSON.stringify({ language: next }),
+        }).catch(() => null);
+        if (!response?.ok) throw new Error(t`Die Sprache ließ sich nicht speichern. Bitte versuch es noch einmal.`);
+    }
+
     async updateWeatherModel(model: string): Promise<User> {
         if (!this.token) {
-            throw new Error('Nicht authentifiziert');
+            throw new Error(t`Nicht authentifiziert`);
         }
 
         const payload = { model };
@@ -471,7 +495,7 @@ class AuthService {
 
         if (!response.ok) {
             const errorBody = await response.json().catch(() => ({}));
-            throw new Error(errorBody.error || 'Wettermodell konnte nicht gespeichert werden');
+            throw new Error(serverText(errorBody, t`Wettermodell konnte nicht gespeichert werden`));
         }
 
         const data = await response.json();
@@ -482,7 +506,7 @@ class AuthService {
 
     async updateUseGpsDefault(useGpsDefault: boolean): Promise<User> {
         if (!this.token) {
-            throw new Error('Nicht authentifiziert');
+            throw new Error(t`Nicht authentifiziert`);
         }
 
         const payload = { use_gps_default: useGpsDefault };
@@ -497,7 +521,7 @@ class AuthService {
 
         if (!response.ok) {
             const errorBody = await response.json().catch(() => ({}));
-            throw new Error(errorBody.error || 'GPS-Einstellung konnte nicht gespeichert werden');
+            throw new Error(serverText(errorBody, t`GPS-Einstellung konnte nicht gespeichert werden`));
         }
 
         const data = await response.json();
@@ -508,7 +532,7 @@ class AuthService {
 
     async updateDashboardOrder(order: string): Promise<User> {
         if (!this.token) {
-            throw new Error('Nicht authentifiziert');
+            throw new Error(t`Nicht authentifiziert`);
         }
 
         const payload = { order };
@@ -523,7 +547,7 @@ class AuthService {
 
         if (!response.ok) {
             const errorBody = await response.json().catch(() => ({}));
-            throw new Error(errorBody.error || 'Dashboard-Reihenfolge konnte nicht gespeichert werden');
+            throw new Error(serverText(errorBody, t`Dashboard-Reihenfolge konnte nicht gespeichert werden`));
         }
 
         const data = await response.json();
@@ -534,7 +558,7 @@ class AuthService {
 
     async updateEnabledModules(modules: ModulePermissions): Promise<User> {
         if (!this.token) {
-            throw new Error('Nicht authentifiziert');
+            throw new Error(t`Nicht authentifiziert`);
         }
 
         const response = await fetch(`${config.apiBaseUrl}/auth/enabled-modules`, {
@@ -548,7 +572,7 @@ class AuthService {
 
         if (!response.ok) {
             const errorBody = await response.json().catch(() => ({}));
-            throw new Error(errorBody.error || 'Module konnten nicht gespeichert werden');
+            throw new Error(serverText(errorBody, t`Module konnten nicht gespeichert werden`));
         }
 
         const data = await response.json();
@@ -559,7 +583,7 @@ class AuthService {
 
     async changePassword(oldPassword: string, newPassword: string): Promise<void> {
         if (!this.token) {
-            throw new Error('Nicht authentifiziert');
+            throw new Error(t`Nicht authentifiziert`);
         }
 
         const response = await fetch(`${config.apiBaseUrl}/auth/change-password`, {
@@ -573,7 +597,7 @@ class AuthService {
 
         if (!response.ok) {
             const errorBody = await response.json().catch(() => ({}));
-            throw new Error(errorBody.error || 'Passwort konnte nicht geändert werden');
+            throw new Error(serverText(errorBody, t`Passwort konnte nicht geändert werden`));
         }
 
         const data = await response.json();

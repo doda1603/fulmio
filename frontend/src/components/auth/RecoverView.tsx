@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { newUsernameAutoComplete, passwordHint, repeatHint } from '$lib/authForm';
 import { AuthField } from './AuthField';
 import { BackButton, Heading, Problem, Spinner } from './parts';
@@ -24,8 +25,8 @@ interface Props {
 export function RecoverView({ value, onChange, busy, problem, onSubmit, onBack }: Props) {
 	return (
 		<>
-			<BackButton label="Anmelden" disabled={busy} onClick={onBack} />
-			<Heading text="Passwort zurücksetzen">Mit dem Recovery-Code, den du bei der Registrierung bekommen hast.</Heading>
+			<BackButton label={t`Anmelden`} disabled={busy} onClick={onBack} />
+			<Heading text={t`Passwort zurücksetzen`}>{t`Mit dem Recovery-Code, den du bei der Registrierung bekommen hast.`}</Heading>
 
 			<form
 				data-au-form
@@ -38,7 +39,7 @@ export function RecoverView({ value, onChange, busy, problem, onSubmit, onBack }
 				<Problem text={problem} />
 				<AuthField
 					id="recover-username"
-					label="Benutzername"
+					label={t`Benutzername`}
 					value={value.username}
 					onChange={(username) => onChange({ username })}
 					autoComplete={newUsernameAutoComplete()}
@@ -46,7 +47,7 @@ export function RecoverView({ value, onChange, busy, problem, onSubmit, onBack }
 				/>
 				<AuthField
 					id="recover-code"
-					label="Recovery-Code"
+					label={t`Recovery-Code`}
 					value={value.code}
 					onChange={(code) => onChange({ code })}
 					autoComplete="off"
@@ -56,7 +57,7 @@ export function RecoverView({ value, onChange, busy, problem, onSubmit, onBack }
 				/>
 				<AuthField
 					id="recover-new-password"
-					label="Neues Passwort"
+					label={t`Neues Passwort`}
 					type="password"
 					value={value.password}
 					onChange={(password) => onChange({ password })}
@@ -66,7 +67,7 @@ export function RecoverView({ value, onChange, busy, problem, onSubmit, onBack }
 				/>
 				<AuthField
 					id="recover-new-password-confirm"
-					label="Neues Passwort wiederholen"
+					label={t`Neues Passwort wiederholen`}
 					type="password"
 					value={value.repeat}
 					onChange={(repeat) => onChange({ repeat })}
@@ -78,10 +79,10 @@ export function RecoverView({ value, onChange, busy, problem, onSubmit, onBack }
 				<button type="submit" className={`${primaryButton} mt-1`} disabled={busy} aria-busy={busy}>
 					{busy ? (
 						<>
-							<Spinner /> Wird zurückgesetzt…
+							<Spinner />{' '}{t`Wird zurückgesetzt…`}
 						</>
 					) : (
-						'Passwort zurücksetzen'
+						t`Passwort zurücksetzen`
 					)}
 				</button>
 			</form>

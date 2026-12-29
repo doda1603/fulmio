@@ -33,6 +33,8 @@ jobs:
       - run: npm run check
       - run: npm run lint
       - run: npm test
+      - name: Texts are collected and translated
+        run: npm run texts && git diff --exit-code src/locales
       - run: npm run build
       - name: Known weaknesses in what reaches the browser
         run: npm audit --omit=dev

@@ -1,14 +1,15 @@
 // Small derived values for the dashboard: greeting, the sky without weather
 // data and hints for today.
+import { t } from '@lingui/core/macro';
 import type { DashboardData } from './dashboardService';
 import type { IconName } from './icons/glyphs';
 import { buildSkyScene, celestialPosition, type CelestialPosition, type SkyScene } from './weather/skyScene';
 
 export function greetingFor(hour: number): string {
-	if (hour < 5) return 'Gute Nacht';
-	if (hour < 11) return 'Guten Morgen';
-	if (hour < 18) return 'Guten Tag';
-	return 'Guten Abend';
+	if (hour < 5) return t`Gute Nacht`;
+	if (hour < 11) return t`Guten Morgen`;
+	if (hour < 18) return t`Guten Tag`;
+	return t`Guten Abend`;
 }
 
 /** Without weather the hero's sky follows the clock: sunrise at 7, sunset at 19. */
@@ -66,8 +67,8 @@ export function buildTodayHints(data: DashboardData | null, _now: Date = new Dat
 		hints.push({
 			id: 'consumption',
 			glyph: 'gauge',
-			title: 'Zähler ablesen',
-			detail: `Letzte Ablesung vor ${sinceReading} Tagen`,
+			title: t`Zähler ablesen`,
+			detail: t`Letzte Ablesung vor ${sinceReading} Tagen`,
 			href: '/verbrauch'
 		});
 	}

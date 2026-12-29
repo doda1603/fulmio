@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useNavigate, useSearchParams } from 'react-router';
 import { currentUser } from '$lib/authService';
 import { useStore } from '$lib/react/useStore';
@@ -12,7 +13,7 @@ import '../components/shopping/shopping.css';
 export function Component() {
 	return (
 		<>
-			<title>Fulmio - Einkaufsliste</title>
+			<title>{t`Fulmio - Einkaufsliste`}</title>
 			<AuthGuard>
 				<ModuleGuard module="shopping_list">
 					<ShoppingList />

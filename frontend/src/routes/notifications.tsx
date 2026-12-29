@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { currentUser } from '$lib/authService';
 import { useStore } from '$lib/react/useStore';
 import { AuthGuard } from '../components/AuthGuard';
@@ -8,7 +9,7 @@ import { NotificationsPage } from '../components/push/NotificationsPage';
 export function Component() {
 	return (
 		<>
-			<title>Benachrichtigungen | Fulmio</title>
+			<title>{t`Benachrichtigungen | Fulmio`}</title>
 			<AuthGuard>
 				<AuthNavbar />
 				<NotificationsPage user={useStore(currentUser)} />

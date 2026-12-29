@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useEffect, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import { currentUser, type ModulePermissions } from '$lib/authService';
@@ -25,10 +26,10 @@ export function ModuleGuard({ module, children }: Props) {
 		<div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900">
 			<div className="text-center p-8">
 				<div className="text-6xl mb-4">🚫</div>
-				<h1 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">Zugriff verweigert</h1>
-				<p className="text-gray-600 dark:text-gray-400 mb-4">Du hast keine Berechtigung für dieses Modul.</p>
+				<h1 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">{t`Zugriff verweigert`}</h1>
+				<p className="text-gray-600 dark:text-gray-400 mb-4">{t`Du hast keine Berechtigung für dieses Modul.`}</p>
 				<PageLink href="/" className="text-blue-600 dark:text-blue-400 hover:underline">
-					Zurück zum Dashboard
+					{t`Zurück zum Dashboard`}
 				</PageLink>
 			</div>
 		</div>

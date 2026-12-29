@@ -1,7 +1,9 @@
+import { t } from '@lingui/core/macro';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { chromeOverride, resolveChromeTheme } from '$lib/chromeTheme';
+import { language } from '$lib/i18n/language';
 import { inviteActive } from '$lib/inviteSession';
 import { useStore } from '$lib/react/useStore';
 import { CallDock } from '../components/crew/CallDock';
@@ -44,27 +46,27 @@ const STRUCTURED_DATA = JSON.stringify({
 	'@type': 'WebApplication',
 	name: 'Fulmio',
 	description:
-		'Wetter, Finanzplan, Einkaufslisten, Kryptokurse, Währungsrechner, Crew, Verbrauchstracker und mehr. Alles in einer privaten App. Kein Tracking, keine Werbung, kostenlos.',
+		t`Wetter, Finanzplan, Einkaufslisten, Kryptokurse, Währungsrechner, Crew, Verbrauchstracker und mehr. Alles in einer privaten App. Kein Tracking, keine Werbung, kostenlos.`,
 	applicationCategory: 'UtilitiesApplication',
 	operatingSystem: 'Web',
 	offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
-	inLanguage: 'de'
+	inLanguage: language
 });
 
 /** Texts that list all modules are not there for invite links, invitees only see the invited ones. */
 function Description() {
-	if (useStore(inviteActive)) return <meta name="description" content="Fulmio – deine private App. Kein Tracking, keine Werbung, kostenlos." />;
+	if (useStore(inviteActive)) return <meta name="description" content={t`Fulmio – deine private App. Kein Tracking, keine Werbung, kostenlos.`} />;
 	return (
 		<>
 			<meta
 				name="description"
-				content="Fulmio – Wetter, Finanzplan, Einkaufslisten, Kryptokurse, Währungsrechner, Crew, Verbrauchstracker und mehr. Alles in einer privaten App. Kein Tracking, keine Werbung, kostenlos."
+				content={t`Fulmio – Wetter, Finanzplan, Einkaufslisten, Kryptokurse, Währungsrechner, Crew, Verbrauchstracker und mehr. Alles in einer privaten App. Kein Tracking, keine Werbung, kostenlos.`}
 			/>
 			<meta
 				name="keywords"
-				content="Fulmio, Wetter, Finanzplan, Einkaufsliste, Kryptokurse, Währungsrechner, Crew, Verbrauchstracker, PWA, Progressive Web App, privat, kein Tracking"
+				content={t`Fulmio, Wetter, Finanzplan, Einkaufsliste, Kryptokurse, Währungsrechner, Crew, Verbrauchstracker, PWA, Progressive Web App, privat, kein Tracking`}
 			/>
-			<meta property="og:description" content="Wetter, Finanzplan, Einkaufslisten, Krypto, Forex, Crew & mehr. 100 % privat, ohne Tracking, kostenlos." />
+			<meta property="og:description" content={t`Wetter, Finanzplan, Einkaufslisten, Krypto, Forex, Crew & mehr. 100 % privat, ohne Tracking, kostenlos.`} />
 			{createPortal(<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: STRUCTURED_DATA }} />, document.head)}
 		</>
 	);

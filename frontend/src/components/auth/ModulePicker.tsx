@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { SelectableModule } from '$lib/moduleCatalog';
 import { Icon } from '../ui/Icon';
 
@@ -15,20 +16,20 @@ export function ModulePicker({ modules, selected, onChange, disabled }: Props) {
 
 	return (
 		<fieldset className="m-0 min-w-0 border-0 p-0" disabled={disabled}>
-			<legend className="sr-only">Module</legend>
+			<legend className="sr-only">{t`Module`}</legend>
 
 			{modules.length > 1 && (
 				<div className="mb-3 flex items-center justify-between gap-3 text-sm">
 					<span className="font-medium text-(--au-ink-3) tabular-nums" aria-live="polite">
 						{/* One piece of text: React would split it, and a screen reader then announces only the number */}
-						{`${count} von ${modules.length} gewählt`}
+						{t`${count} von ${modules.length} gewählt`}
 					</span>
 					<button
 						type="button"
 						className="au-link rounded-md font-semibold"
 						onClick={() => onChange({ ...selected, ...Object.fromEntries(modules.map((mod) => [mod.key, !allOn])) })}
 					>
-						{allOn ? 'Alle abwählen' : 'Alle wählen'}
+						{allOn ? t`Alle abwählen` : t`Alle wählen`}
 					</button>
 				</div>
 			)}

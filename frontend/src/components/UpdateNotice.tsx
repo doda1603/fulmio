@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useState } from 'react';
 import { updateReady } from '$lib/pwa/appUpdate';
 import { fly, usePresence } from '$lib/react/transitions';
@@ -19,7 +20,7 @@ export function UpdateNotice() {
 				ref={notice}
 				className="pointer-events-auto flex items-center gap-1 rounded-full border border-white/15 bg-[#0c1033] py-1.5 pl-4 pr-1.5 text-sm text-white shadow-xl shadow-black/30"
 			>
-				<span className="mr-2 font-medium">Neue Version ist da</span>
+				<span className="mr-2 font-medium">{t`Neue Version ist da`}</span>
 				<button
 					type="button"
 					onClick={() => {
@@ -30,9 +31,9 @@ export function UpdateNotice() {
 					className="flex min-h-10 items-center gap-1.5 rounded-full bg-[#ffd43b] px-4 font-semibold text-[#0c1033] transition-opacity hover:opacity-90 disabled:opacity-70"
 				>
 					<Icon name="arrows-clockwise" className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-					Neu laden
+					{t`Neu laden`}
 				</button>
-				<button type="button" onClick={() => setDismissed(true)} aria-label="Später" className="grid h-10 w-10 place-items-center rounded-full text-white/70 hover:text-white">
+				<button type="button" onClick={() => setDismissed(true)} aria-label={t`Später`} className="grid h-10 w-10 place-items-center rounded-full text-white/70 hover:text-white">
 					<Icon name="x" className="h-4 w-4" />
 				</button>
 			</div>

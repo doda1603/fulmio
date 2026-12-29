@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { CSSProperties } from 'react';
 import type { ModuleEntry } from '$lib/moduleSelection';
 import { Icon } from '../ui/Icon';
@@ -44,7 +45,7 @@ export function ModuleCard({ module, hue, on, pending, index, onToggle }: Props)
 				</span>
 				<span className={css.cardFoot} aria-hidden="true">
 					<span className={css.led} />
-					<span className={css.state}>{pending ? 'Überträgt' : on ? 'Online' : 'Offline'}</span>
+					<span className={css.state}>{pending ? t`Überträgt` : on ? 'Online' : 'Offline'}</span>
 					<span className={css.switch}>
 						<span className={css.knob} />
 					</span>

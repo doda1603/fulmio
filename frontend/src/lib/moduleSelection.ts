@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { ModulePermissions } from './authService';
 import type { IconName } from './icons/glyphs';
 import { SELECTABLE_MODULES } from './moduleCatalog';
@@ -20,8 +21,8 @@ export interface Sector {
 }
 
 export const SECTORS: readonly Sector[] = [
-	{ key: 'alltag', nr: '01', label: 'Alltag', hue: '0 229 255' },
-	{ key: 'geld', nr: '02', label: 'Geld & Märkte', hue: '255 214 10' }
+	{ key: 'alltag', nr: '01', label: t`Alltag`, hue: '0 229 255' },
+	{ key: 'geld', nr: '02', label: t`Geld & Märkte`, hue: '255 214 10' }
 ];
 
 // Record: a new module is a type error until it has a sector here

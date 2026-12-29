@@ -1,7 +1,8 @@
+import { t } from '@lingui/core/macro';
 import { LegalLinks } from '../legal/LegalLinks';
 import { Icon } from '../ui/Icon';
 
-const PROMISES = ['Keine Werbung', 'Kein Tracking', 'Keine E-Mail nötig', 'Kostenlos'];
+const PROMISES = [t`Keine Werbung`, t`Kein Tracking`, t`Keine E-Mail nötig`, t`Kostenlos`];
 
 /** `tone` sky: white on the sky panel (desktop), page: ink below the form (phone) */
 export function AuthAbout({ tone }: { tone: 'sky' | 'page' }) {
@@ -21,8 +22,7 @@ export function AuthAbout({ tone }: { tone: 'sky' | 'page' }) {
 
 			<figure className={`m-0 border-l-2 pl-4 ${onSky ? 'border-(--au-volt)' : 'border-(--au-line-2)'}`}>
 				<blockquote className={`m-0 text-[15px] leading-relaxed ${onSky ? 'text-white/85' : 'text-(--au-ink-2)'}`}>
-					Ich habe diese App gebaut, weil ich keine Lust mehr hatte auf zig Abos und unzählige Apps, die meine
-					Daten sammeln und verkaufen. Gern stelle ich sie für alle zur Verfügung.
+					{t`Ich habe diese App gebaut, weil ich keine Lust mehr hatte auf zig Abos und unzählige Apps, die meine Daten sammeln und verkaufen. Gern stelle ich sie für alle zur Verfügung.`}
 				</blockquote>
 			</figure>
 

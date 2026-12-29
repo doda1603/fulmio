@@ -44,7 +44,7 @@ func (h *AccountHandler) erase(userID string) error {
 // PasswordCheckLimit keeps somebody with a stolen session from guessing the
 // password. Use one returned handler for every route that asks for it.
 func PasswordCheckLimit() gin.HandlerFunc {
-	return UserRateLimit(8, 15*time.Minute, "Zu viele Versuche. Bitte warte eine Viertelstunde.")
+	return UserRateLimit(8, 15*time.Minute, "Zu viele Versuche. Bitte warte eine Viertelstunde.", "too_many_passwords")
 }
 
 // DeleteOwn deletes the account of whoever is signed in, after asking for the
@@ -60,12 +60,12 @@ func (h *AccountHandler) DeleteOwn(c *gin.Context) {
 		Password string `json:"password"`
 	}
 	if err := c.ShouldBindJSON(&body); err != nil || body.Password == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Bitte gib dein Passwort ein."})
+		refuse(c, http.StatusBadRequest, "password_missing", "Bitte gib dein Passwort ein.")
 		return
 	}
 	// Changing the password cuts off spaces around it, signing in does not
 	if !h.users.ValidatePassword(user, body.Password) && !h.users.ValidatePassword(user, strings.TrimSpace(body.Password)) {
-		c.JSON(http.StatusForbidden, gin.H{"error": "Das Passwort stimmt nicht."})
+		refuse(c, http.StatusForbidden, "password_wrong", "Das Passwort stimmt nicht.")
 		return
 	}
 	if user.IsAdmin {
@@ -75,12 +75,12 @@ func (h *AccountHandler) DeleteOwn(c *gin.Context) {
 			return
 		}
 		if only {
-			c.JSON(http.StatusConflict, gin.H{"error": "Du bist der einzige Admin. Mach zuerst jemand anderen zum Admin, sonst kann niemand die App verwalten."})
+			refuse(c, http.StatusConflict, "only_admin", "Du bist der einzige Admin. Mach zuerst jemand anderen zum Admin, sonst kann niemand die App verwalten.")
 			return
 		}
 	}
 	if err := h.erase(user.ID); err != nil {
-		internalError(c, err, "Dein Konto ließ sich nicht ganz löschen. Bitte versuche es noch einmal.")
+		internalErrorAs(c, err, "account_half_deleted", "Dein Konto ließ sich nicht ganz löschen. Bitte versuche es noch einmal.")
 		return
 	}
 	log.Printf("[Account] an account was deleted by its owner")

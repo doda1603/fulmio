@@ -1,4 +1,8 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import type { WeatherNow } from '$lib/dashboardWeather';
+import { clockTime } from '$lib/i18n/format';
+import { locale } from '$lib/i18n/language';
 import { getMoonPhase } from '$lib/weather/astronomy';
 import type { OfficialWeatherWarning } from '$lib/weather/officialWarnings';
 import type { CelestialPosition, SkyScene } from '$lib/weather/skyScene';
@@ -64,9 +68,9 @@ export function DashboardHero({ greeting, username, now, scene, celestial, weath
 							</span>
 						</h1>
 						<p className={css.statusline}>
-							<span>{now.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
+							<span>{now.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })}</span>
 							<span aria-hidden="true">·</span>
-							<span className="tabular-nums">{now.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })} Uhr</span>
+							<span className="tabular-nums">{clockTime(now)}</span>
 						</p>
 
 						{weather?.outlook && (
@@ -101,9 +105,11 @@ export function DashboardHero({ greeting, username, now, scene, celestial, weath
 }
 
 function Now({ weather: { place, conditions, temperature, feelsLike, sunHours } }: { weather: PlaceWeather }) {
+	const felt = Math.round(feelsLike);
+	const sun = sunHours?.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 	return (
 		<div className="flex min-w-0 flex-col gap-2 lg:items-end">
-			<PageLink href="/weather" className={`${css.weather} group`} aria-label={`Wetter in ${place} öffnen`}>
+			<PageLink href="/weather" className={`${css.weather} group`} aria-label={t`Wetter in ${place} öffnen`}>
 				<WeatherIcon
 					surface="sky"
 					icon={conditions.icon}
@@ -123,11 +129,15 @@ function Now({ weather: { place, conditions, temperature, feelsLike, sunHours } 
 			<p className={css.metrics}>
 				<span className={`${css.metricStrong} first-letter:uppercase`}>{conditions.description}</span>
 				<span>
-					Gefühlt <b>{Math.round(feelsLike)}°</b>
+					<Trans>
+						Gefühlt <b>{felt}°</b>
+					</Trans>
 				</span>
-				{sunHours !== null && (
+				{sun !== undefined && (
 					<span>
-						Sonne heute <b>{sunHours.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} h</b>
+						<Trans>
+							Sonne heute <b>{sun} h</b>
+						</Trans>
 					</span>
 				)}
 			</p>
@@ -144,16 +154,16 @@ function Gap({ gap, onRetry }: { gap: WeatherGap; onRetry: () => void }) {
 		case 'failed':
 			return (
 				<div className={css.weatherError} role="status">
-					<span>Wetter konnte nicht geladen werden.</span>
+					<span>{t`Wetter konnte nicht geladen werden.`}</span>
 					<button type="button" className="cy-btn cy-btn-sm" onClick={onRetry}>
-						Erneut versuchen
+						{t`Erneut versuchen`}
 					</button>
 				</div>
 			);
 		case 'no-place':
 			return (
 				<PageLink href="/weather" className="cy-btn w-fit">
-					Ort fürs Wetter festlegen
+					{t`Ort fürs Wetter festlegen`}
 					<Icon name="arrow-right" className="h-4 w-4" />
 				</PageLink>
 			);

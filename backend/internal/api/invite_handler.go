@@ -166,7 +166,7 @@ func (h *InviteHandler) GetInvite(c *gin.Context) {
 	}
 	token := strings.TrimSpace(c.Param("token"))
 	if token == "" {
-		c.JSON(http.StatusNotFound, gin.H{"error": inviteInvalidMessage})
+		refuse(c, http.StatusNotFound, "invite_invalid", inviteInvalidMessage)
 		return
 	}
 	invite, err := h.inviteRepo.GetValidByTokenHash(hashInviteToken(token))
@@ -175,7 +175,7 @@ func (h *InviteHandler) GetInvite(c *gin.Context) {
 		return
 	}
 	if invite == nil {
-		c.JSON(http.StatusNotFound, gin.H{"error": inviteInvalidMessage})
+		refuse(c, http.StatusNotFound, "invite_invalid", inviteInvalidMessage)
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"valid": true, "modules": invite.ModulePermissions.ModuleKeys()})

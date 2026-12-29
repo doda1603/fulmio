@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { ModulePermissions, User } from './authService';
 import type { IconName } from './icons/glyphs';
 
@@ -14,13 +15,13 @@ const LOSSES: [keyof ModulePermissions | null, Loss][] = [
 		{
 			icon: 'chats-circle',
 			title: 'Crew',
-			text: 'Deine Nachrichten, Bilder, Dateien und Reaktionen verschwinden bei allen, auch in Direktnachrichten. Deine eigenen KI-Agenten gehen mit. Server, die dir gehören, übernimmt jemand anderes, Moderatoren zuerst. Bist du dort allein, werden sie gelöscht.'
+			text: t`Deine Nachrichten, Bilder, Dateien und Reaktionen verschwinden bei allen, auch in Direktnachrichten. Deine eigenen KI-Agenten gehen mit. Server, die dir gehören, übernimmt jemand anderes, Moderatoren zuerst. Bist du dort allein, werden sie gelöscht.`
 		}
 	],
-	['shopping_list', { icon: 'shopping-cart-simple', title: 'Einkaufsliste', text: 'Deine Listen und was du gekauft hast. Eine geteilte Liste gehört danach jemand anderem darauf.' }],
-	['finance_plan', { icon: 'compass', title: 'Finanzplan', text: 'Ein Plan nur für dich, samt aller früheren Stände. Einen gemeinsamen Plan behalten die anderen.' }],
-	['consumption_tracker', { icon: 'gauge', title: 'Verbrauchstracker', text: 'Alle Zähler, Zählerstände und Preise.' }],
-	[null, { icon: 'gear-six', title: 'Alles Übrige', text: 'Orte, Favoriten, Einstellungen, Meldungen auf allen Geräten, Widgets und was von früheren Modulen noch da ist.' }]
+	['shopping_list', { icon: 'shopping-cart-simple', title: t`Einkaufsliste`, text: t`Deine Listen und was du gekauft hast. Eine geteilte Liste gehört danach jemand anderem darauf.` }],
+	['finance_plan', { icon: 'compass', title: t`Finanzplan`, text: t`Ein Plan nur für dich, samt aller früheren Stände. Einen gemeinsamen Plan behalten die anderen.` }],
+	['consumption_tracker', { icon: 'gauge', title: t`Verbrauchstracker`, text: t`Alle Zähler, Zählerstände und Preise.` }],
+	[null, { icon: 'gear-six', title: t`Alles Übrige`, text: t`Orte, Favoriten, Einstellungen, Meldungen auf allen Geräten, Widgets und was von früheren Modulen noch da ist.` }]
 ];
 
 /**

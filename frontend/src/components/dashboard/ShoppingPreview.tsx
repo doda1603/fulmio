@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro';
 import { currentUser } from '$lib/authService';
 import { useLoaded } from '$lib/react/useLoaded';
 import { useStore } from '$lib/react/useStore';
@@ -12,16 +13,18 @@ import { WidgetCard } from './WidgetCard';
 const SHOWN_ITEMS = 6;
 const SHOWN_LISTS = 3;
 
+const openOn = (total: number, list: string) => t`${plural(total, { one: 'Artikel offen', other: 'Artikel offen' })} auf „${list}“`;
+
 export function ShoppingPreview() {
 	const user = useStore(currentUser);
-	const defaultName = user?.is_admin || user?.shares_default_list ? 'Gemeinsame Liste' : 'Meine Liste';
+	const defaultName = user?.is_admin || user?.shares_default_list ? t`Gemeinsame Liste` : t`Meine Liste`;
 	const { data, pending } = useLoaded('lists', () => loadShoppingOverview(defaultName));
 	const lists = data ?? [];
 	const { total, busy, shoppers, href } = summarizeLists(lists, user?.id);
 	const only = busy.length === 1 ? busy[0] : null;
 
 	return (
-		<WidgetCard href={href} title="Einkaufsliste" module="shopping_list" accent="lime">
+		<WidgetCard href={href} title={t`Einkaufsliste`} module="shopping_list" accent="lime">
 			{pending ? (
 				<>
 					<div className={`${placeholder} h-8 w-24`} />
@@ -34,14 +37,14 @@ export function ShoppingPreview() {
 							<span className={figure}>
 								<CountUp value={total} />
 							</span>
-							<span className={`${unit} min-w-0 truncate`}>Artikel offen{only?.id ? ` auf „${only.name}“` : ''}</span>
+							<span className={`${unit} min-w-0 truncate`}>{only?.id ? openOn(total, only.name) : plural(total, { one: 'Artikel offen', other: 'Artikel offen' })}</span>
 						</p>
 					) : (
 						<p className="m-0 flex items-center gap-2 text-base font-semibold text-gray-900 dark:text-gray-100">
 							<span className="flex h-6 w-6 items-center justify-center rounded-full bg-lime-500 text-white" aria-hidden="true">
 								<Icon name="check" className="h-3.5 w-3.5" />
 							</span>
-							Alles erledigt
+							{t`Alles erledigt`}
 						</p>
 					)}
 
@@ -57,7 +60,7 @@ export function ShoppingPreview() {
 					) : total > 0 ? (
 						<BusyLists lists={busy} />
 					) : (
-						<p className={`${caption} m-0 mt-1`}>{lists.length > 1 ? 'Auf keiner deiner Listen steht etwas' : 'Die Liste ist leer'}</p>
+						<p className={`${caption} m-0 mt-1`}>{lists.length > 1 ? t`Auf keiner deiner Listen steht etwas` : t`Die Liste ist leer`}</p>
 					)}
 				</>
 			)}
@@ -98,7 +101,7 @@ function BusyLists({ lists }: { lists: ListOverview[] }) {
 					</li>
 				))}
 			</ul>
-			{more > 0 && <p className={`${caption} m-0 mt-1.5`}>und {more === 1 ? 'eine weitere Liste' : `${more} weitere Listen`}</p>}
+			{more > 0 && <p className={`${caption} m-0 mt-1.5`}>{plural(more, { one: 'und eine weitere Liste', other: 'und # weitere Listen' })}</p>}
 		</>
 	);
 }

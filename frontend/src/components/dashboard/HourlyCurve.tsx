@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useWidth } from '$lib/react/useWidth';
 import type { HourlyMiniTimelinePoint } from '$lib/weather/hourlyMiniTimeline';
 import { formatPrecipAmount, spokenPrecip } from '$lib/weather/precipKind';
@@ -17,9 +18,9 @@ const CURVE_TOP = 24;
 const RAIN_LABEL_FROM = 20;
 
 function labelOf(point: HourlyMiniTimelinePoint, timeZone: string): string {
-	if (point.isNow) return 'Jetzt';
+	if (point.isNow) return t`Jetzt`;
 	const hour = getHourInTimezone(point.time, timeZone);
-	return hour === 0 ? formatWeekdayShort(point.time, timeZone) : `${hour} Uhr`;
+	return hour === 0 ? formatWeekdayShort(point.time, timeZone) : t`${hour} Uhr`;
 }
 
 function curveOf(points: HourlyMiniTimelinePoint[], width: number, height: number): Point[] {
@@ -57,7 +58,7 @@ function Curve({ points, timeZone, width }: Props & { width: number }) {
 			<ul className="sr-only">
 				{points.map((point) => (
 					<li key={point.index}>
-						{`${labelOf(point, timeZone)}: ${Math.round(point.temperature)} Grad${spokenPrecip(point.precipitationProbability, point.precipitation, RAIN_LABEL_FROM)}`}
+						{`${t`${labelOf(point, timeZone)}: ${Math.round(point.temperature)} Grad`}${spokenPrecip(point.precipitationProbability, point.precipitation, RAIN_LABEL_FROM)}`}
 					</li>
 				))}
 			</ul>

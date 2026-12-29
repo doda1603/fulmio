@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { AI_NOTICES, type AiService } from '$lib/aiConsent';
 import s from './AiNotice.module.css';
 
@@ -8,7 +9,7 @@ export function AiNotice({ service, intro = true }: { service: AiService; intro?
 		<div className={s.notice}>
 			{intro && <p>{notice.intro}</p>}
 			<section>
-				<h3>Das geht hinaus</h3>
+				<h3>{t`Das geht hinaus`}</h3>
 				<ul>
 					{notice.sends.map((line) => (
 						<li key={line}>{line}</li>
@@ -16,15 +17,15 @@ export function AiNotice({ service, intro = true }: { service: AiService; intro?
 				</ul>
 			</section>
 			<section>
-				<h3>An wen</h3>
+				<h3>{t`An wen`}</h3>
 				<p>{notice.to}</p>
 			</section>
 			<section>
-				<h3>Was damit passiert</h3>
+				<h3>{t`Was damit passiert`}</h3>
 				<p>{notice.then}</p>
 			</section>
 			<section>
-				<h3>Ohne deine Zustimmung</h3>
+				<h3>{t`Ohne deine Zustimmung`}</h3>
 				<p>{notice.without}</p>
 			</section>
 		</div>

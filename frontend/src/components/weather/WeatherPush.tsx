@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useState } from 'react';
 import { FavoritesService } from '$lib/favoritesService';
 import { pushService } from '$lib/pushService';
@@ -19,7 +20,7 @@ const hasPlace = () =>
 
 async function load() {
   const [prefs, place] = await Promise.all([pushService.getPreferences(), hasPlace()]);
-  if (!prefs) throw new Error('Die Einstellungen sind gerade nicht erreichbar.');
+  if (!prefs) throw new Error(t`Die Einstellungen sind gerade nicht erreichbar.`);
   return { prefs, place };
 }
 
@@ -28,12 +29,12 @@ export function WeatherPushForm({ onChange }: { onChange?: (prefs: PushPreferenc
   const { data, error } = useLoaded('weather-push', load);
   const [own, setOwn] = useState<PushPreferences | null>(null);
   // Only once the saved values are there, or the form would overwrite them with the defaults
-  if (!data) return <p className="px-3 py-2 text-sm text-gray-500 dark:text-gray-400">{error ?? 'Wird geladen…'}</p>;
+  if (!data) return <p className="px-3 py-2 text-sm text-gray-500 dark:text-gray-400">{error ?? t`Wird geladen…`}</p>;
   return (
     <>
       {!data.place && (
         <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-900 dark:border-amber-800/50 dark:bg-amber-900/30 dark:text-amber-100">
-          Das Wetter meldet sich für deinen Standardort. Merk dir dafür im Wetter zuerst einen Ort.
+          {t`Das Wetter meldet sich für deinen Standardort. Merk dir dafür im Wetter zuerst einen Ort.`}
         </p>
       )}
       <PushPreferencesForm
@@ -54,8 +55,8 @@ export function WeatherPush() {
       <div className="mb-3 flex items-center gap-3">
         <IconBadge name="bell" className="bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400" />
         <div className="min-w-0">
-          <h3 className="text-lg font-semibold tracking-tight text-gray-800 dark:text-gray-100">Benachrichtigungen</h3>
-          <p className="text-sm text-gray-500 dark:text-gray-400">Bericht, Warnungen, Regen und Pollen</p>
+          <h3 className="text-lg font-semibold tracking-tight text-gray-800 dark:text-gray-100">{t`Benachrichtigungen`}</h3>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{t`Bericht, Warnungen, Regen und Pollen`}</p>
         </div>
       </div>
       <PushHere weather className="text-gray-800 dark:text-gray-100" />
@@ -68,7 +69,7 @@ export function WeatherPush() {
         <span className="flex w-6 shrink-0 justify-center" aria-hidden="true">
           <Icon name="moon" className="h-5 w-5 text-indigo-500 dark:text-indigo-300" />
         </span>
-        <span className="flex-1">Ruhezeit und andere Geräte</span>
+        <span className="flex-1">{t`Ruhezeit und andere Geräte`}</span>
         <Icon name="caret-right" className="h-4 w-4 text-gray-500 dark:text-gray-400" />
       </PageLink>
     </div>

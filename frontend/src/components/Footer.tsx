@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { LegalLinks } from './legal/LegalLinks';
 import { PageLink } from './ui/PageLink';
 
@@ -13,11 +14,11 @@ export function Footer() {
 							Made with <span className="text-(--chrome-danger)">❤</span> by doda1603
 						</p>
 						<p className="text-xs text-(--chrome-faint)">
-							Symbole:{' '}
+							{t`Symbole:`}{' '}
 							<a href="https://phosphoricons.com" className="underline-offset-2 hover:underline">
 								Phosphor
 							</a>{' '}
-							· Schrift:{' '}
+							{t`· Schrift:`}{' '}
 							<a href="https://github.com/github/mona-sans" className="underline-offset-2 hover:underline">
 								Mona Sans
 							</a>{' '}

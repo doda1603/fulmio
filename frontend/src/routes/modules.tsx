@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { currentUser } from '$lib/authService';
 import { useStore } from '$lib/react/useStore';
 import { AuthGuard } from '../components/AuthGuard';
@@ -8,7 +9,7 @@ import { ModulesPage } from '../components/modules/ModulesPage';
 export function Component() {
 	return (
 		<>
-			<title>Modulauswahl | Fulmio</title>
+			<title>{t`Modulauswahl | Fulmio`}</title>
 			<AuthGuard>
 				<AuthNavbar />
 				<ModulesPage user={useStore(currentUser)} />

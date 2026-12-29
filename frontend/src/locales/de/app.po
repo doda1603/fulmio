@@ -1,0 +1,2599 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-29 14:37+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: de\n"
+
+#: src/components/OfflineBanner.tsx
+msgid "— Änderungen werden später synchronisiert"
+msgstr "— Änderungen werden später synchronisiert"
+
+#: src/components/Footer.tsx
+msgid "· Schrift:"
+msgstr "· Schrift:"
+
+#: src/lib/push/way.ts
+msgid "„Benachrichtigungen“ auf „Zulassen“ stellen"
+msgstr "„Benachrichtigungen“ auf „Zulassen“ stellen"
+
+#: src/lib/push/way.ts
+msgid "„Benachrichtigungen“ erlauben"
+msgstr "„Benachrichtigungen“ erlauben"
+
+#: src/lib/push/way.ts
+msgid "„Berechtigungen“ und dann „Benachrichtigungen“ erlauben"
+msgstr "„Berechtigungen“ und dann „Benachrichtigungen“ erlauben"
+
+#: src/lib/push/way.ts
+msgid "„Mitteilungen erlauben“ einschalten"
+msgstr "„Mitteilungen erlauben“ einschalten"
+
+#: src/lib/push/way.ts
+msgid "„Mitteilungen“ und dann „Fulmio“ wählen"
+msgstr "„Mitteilungen“ und dann „Fulmio“ wählen"
+
+#: src/lib/push/way.ts
+msgid "„Websites“ und links „Mitteilungen“ wählen"
+msgstr "„Websites“ und links „Mitteilungen“ wählen"
+
+#. placeholder {0}: server.updated_by
+#: src/components/dashboard/FinancePlanPreview.tsx
+msgid "{0} hat seitdem gespeichert · öffnen zum Aktualisieren"
+msgstr "{0} hat seitdem gespeichert · öffnen zum Aktualisieren"
+
+#. placeholder {0}: people.length
+#: src/lib/crew/away.ts
+msgid "{0} im Gespräch"
+msgstr "{0} im Gespräch"
+
+#. placeholder {0}: eur(ueberschuss, { sign: true })
+#: src/components/dashboard/FinancePlanPreview.tsx
+msgid "{0} im Monat"
+msgstr "{0} im Monat"
+
+#. placeholder {0}: data.owner_name || t`Jemand`
+#: src/routes/shopping-list-join.tsx
+msgid "{0} lädt dich ein"
+msgstr "{0} lädt dich ein"
+
+#. placeholder {0}: names.join(', ')
+#: src/lib/crew/away.ts
+msgid "{0} sprechen"
+msgstr "{0} sprechen"
+
+#. placeholder {0}: names[0]
+#: src/lib/crew/away.ts
+msgid "{0} spricht"
+msgstr "{0} spricht"
+
+#. placeholder {0}: zahlen.etappenOk
+#. placeholder {1}: zahlen.etappenAlle
+#: src/components/dashboard/FinancePlanPreview.tsx
+msgid "{0} von {1} Zieletappen auf Kurs"
+msgstr "{0} von {1} Zieletappen auf Kurs"
+
+#. placeholder {0}: undo.label
+#: src/components/modules/ModulesPage.tsx
+msgid "{0} zurück"
+msgstr "{0} zurück"
+
+#. placeholder {0}: labelOf(point, timeZone)
+#. placeholder {1}: Math.round(point.temperature)
+#: src/components/dashboard/HourlyCurve.tsx
+msgid "{0}: {1} Grad"
+msgstr "{0}: {1} Grad"
+
+#. placeholder {0}: CARDS[moved].title
+#. placeholder {1}: widgets.indexOf(moved) + 1
+#. placeholder {2}: widgets.length
+#: src/components/dashboard/WidgetGrid.tsx
+msgid "{0}: Position {1} von {2}"
+msgstr "{0}: Position {1} von {2}"
+
+#: src/components/modules/PowerCore.tsx
+msgid "{active} von {allowed} Modulen aktiv"
+msgstr "{active} von {allowed} Modulen aktiv"
+
+#: src/components/dashboard/CrewPreview.tsx
+msgid "{count, plural, one {# Erwähnung} other {# Erwähnungen}}"
+msgstr "{count, plural, one {# Erwähnung} other {# Erwähnungen}}"
+
+#. placeholder {0}: modules.length
+#: src/components/auth/ModulePicker.tsx
+msgid "{count} von {0} gewählt"
+msgstr "{count} von {0} gewählt"
+
+#: src/components/dashboard/HourlyCurve.tsx
+msgid "{hour} Uhr"
+msgstr "{hour} Uhr"
+
+#: src/components/dashboard/ConsumptionPreview.tsx
+msgid "{location_count, plural, one {# Standort} other {# Standorte}}"
+msgstr "{location_count, plural, one {# Standort} other {# Standorte}}"
+
+#: src/components/dashboard/ConsumptionPreview.tsx
+msgid "{meter_count, plural, one {# Zähler} other {# Zähler}}"
+msgstr "{meter_count, plural, one {# Zähler} other {# Zähler}}"
+
+#: src/components/dashboard/ConsumptionPreview.tsx
+msgid "{meter_count, plural, one {Zähler} other {Zähler}}"
+msgstr "{meter_count, plural, one {Zähler} other {Zähler}}"
+
+#: src/components/dashboard/ShoppingPreview.tsx
+msgid "{more, plural, one {und eine weitere Liste} other {und # weitere Listen}}"
+msgstr "{more, plural, one {und eine weitere Liste} other {und # weitere Listen}}"
+
+#: src/lib/push/way.ts
+msgid "{name} auf dem Chromebook"
+msgstr "{name} auf dem Chromebook"
+
+#: src/lib/push/way.ts
+msgid "{name} auf dem Mac"
+msgstr "{name} auf dem Mac"
+
+#: src/lib/push/way.ts
+msgid "{name} unter Android"
+msgstr "{name} unter Android"
+
+#: src/lib/push/way.ts
+msgid "{name} unter Linux"
+msgstr "{name} unter Linux"
+
+#: src/lib/push/way.ts
+msgid "{name} unter Windows"
+msgstr "{name} unter Windows"
+
+#: src/routes/shopping-list-join.tsx
+msgid "{others, plural, =0 {Bisher ist sonst niemand auf der Liste.} one {Außerdem ist eine weitere Person dabei.} other {Außerdem sind # weitere Personen dabei.}} Wenn du beitrittst, sehen die anderen deinen Benutzernamen, und ihr könnt die Liste gemeinsam ändern."
+msgstr "{others, plural, =0 {Bisher ist sonst niemand auf der Liste.} one {Außerdem ist eine weitere Person dabei.} other {Außerdem sind # weitere Personen dabei.}} Wenn du beitrittst, sehen die anderen deinen Benutzernamen, und ihr könnt die Liste gemeinsam ändern."
+
+#: src/lib/i18n/format.ts
+msgid "{time} Uhr"
+msgstr "{time} Uhr"
+
+#: src/components/dashboard/WidgetCard.tsx
+msgid "{title} öffnen"
+msgstr "{title} öffnen"
+
+#: src/components/dashboard/ShoppingPreview.tsx
+msgid "{total, plural, one {Artikel offen} other {Artikel offen}}"
+msgstr "{total, plural, one {Artikel offen} other {Artikel offen}}"
+
+#: src/components/dashboard/ShoppingPreview.tsx
+msgid "{total, plural, one {Artikel offen} other {Artikel offen}} auf „{list}“"
+msgstr "{total, plural, one {Artikel offen} other {Artikel offen}} auf „{list}“"
+
+#: src/components/dashboard/CrewPreview.tsx
+msgid "{unread} ungelesen, du wirst erwähnt"
+msgstr "{unread} ungelesen, du wirst erwähnt"
+
+#: src/lib/authForm.ts
+msgid "{USERNAME_MIN} bis {USERNAME_MAX} Zeichen: Buchstaben, Ziffern, Unterstrich"
+msgstr "{USERNAME_MIN} bis {USERNAME_MAX} Zeichen: Buchstaben, Ziffern, Unterstrich"
+
+#: src/lib/authForm.ts
+msgid "{USERNAME_MIN} bis {USERNAME_MAX} Zeichen."
+msgstr "{USERNAME_MIN} bis {USERNAME_MAX} Zeichen."
+
+#. placeholder {0}: sector.nr
+#: src/components/modules/ModulesPage.tsx
+msgid "// Sektor {0}"
+msgstr "// Sektor {0}"
+
+#: src/components/dashboard/CoursesPreview.tsx
+msgid "24 h Änderung"
+msgstr "24 h Änderung"
+
+#: src/lib/weather/pushPreferences.ts
+msgid "Ab Stufe 1: alle Warnungen"
+msgstr "Ab Stufe 1: alle Warnungen"
+
+#: src/lib/weather/pushPreferences.ts
+msgid "Ab Stufe 2: markantes Wetter"
+msgstr "Ab Stufe 2: markantes Wetter"
+
+#: src/lib/weather/pushPreferences.ts
+msgid "Ab Stufe 3: Unwetter"
+msgstr "Ab Stufe 3: Unwetter"
+
+#: src/components/navbar/ChangePasswordModal.tsx
+msgid "Abbrechen"
+msgstr "Abbrechen"
+
+#: src/components/navbar/menus.tsx
+#: src/components/navbar/MobileBottomNav.tsx
+msgid "Abmelden"
+msgstr "Abmelden"
+
+#: src/components/navbar/menus.tsx
+msgid "Admin-Bereich"
+msgstr "Admin-Bereich"
+
+#: src/components/navbar/menus.tsx
+msgid "Administrator"
+msgstr "Administrator"
+
+#: src/lib/aiConsent.ts
+msgid "Agenten in Crew"
+msgstr "Agenten in Crew"
+
+#: src/lib/aiConsent.ts
+msgid "Agenten lassen deine Nachrichten aus und antworten dir nicht. Alles andere in Crew geht wie immer."
+msgstr "Agenten lassen deine Nachrichten aus und antworten dir nicht. Alles andere in Crew geht wie immer."
+
+#: src/lib/aiConsent.ts
+msgid "Agenten sind Sprachmodelle anderer Firmen. Damit sie antworten können, schickt Crew ihnen die letzten Nachrichten aus dem Kanal. Deine sind nur dabei, wenn du zustimmst."
+msgstr "Agenten sind Sprachmodelle anderer Firmen. Damit sie antworten können, schickt Crew ihnen die letzten Nachrichten aus dem Kanal. Deine sind nur dabei, wenn du zustimmst."
+
+#: src/components/modules/ModulesPage.tsx
+msgid "aktiv"
+msgstr "aktiv"
+
+#: src/lib/moduleCatalog.ts
+msgid "Aktuelle Live-Kurse von Kryptowährungen wie Bitcoin, Ethereum und vielen weiteren auf einen Blick."
+msgstr "Aktuelle Live-Kurse von Kryptowährungen wie Bitcoin, Ethereum und vielen weiteren auf einen Blick."
+
+#: src/components/navbar/ChangePasswordModal.tsx
+msgid "Aktuelles Passwort"
+msgstr "Aktuelles Passwort"
+
+#: src/components/auth/ModulePicker.tsx
+msgid "Alle abwählen"
+msgstr "Alle abwählen"
+
+#: src/components/modules/ModulesPage.tsx
+#: src/lib/moduleSaver.ts
+msgid "Alle an"
+msgstr "Alle an"
+
+#: src/components/modules/ModulesPage.tsx
+#: src/lib/moduleSaver.ts
+msgid "Alle aus"
+msgstr "Alle aus"
+
+#: src/components/auth/ModulePicker.tsx
+msgid "Alle wählen"
+msgstr "Alle wählen"
+
+#: src/lib/accountDeletion.ts
+msgid "Alle Zähler, Zählerstände und Preise."
+msgstr "Alle Zähler, Zählerstände und Preise."
+
+#: src/components/dashboard/ShoppingPreview.tsx
+msgid "Alles erledigt"
+msgstr "Alles erledigt"
+
+#: src/components/dashboard/CrewPreview.tsx
+msgid "Alles gelesen"
+msgstr "Alles gelesen"
+
+#: src/lib/accountDeletion.ts
+msgid "Alles Übrige"
+msgstr "Alles Übrige"
+
+#: src/lib/moduleSelection.ts
+msgid "Alltag"
+msgstr "Alltag"
+
+#: src/components/auth/InstallGuide.tsx
+msgid "Als App installieren"
+msgstr "Als App installieren"
+
+#: src/lib/weather/pushPreferences.ts
+msgid "Ambrosia"
+msgstr "Ambrosia"
+
+#: src/components/weather/PushPreferencesForm.tsx
+msgid "Amtliche Warnungen"
+msgstr "Amtliche Warnungen"
+
+#: src/components/consent/AiNotice.tsx
+msgid "An wen"
+msgstr "An wen"
+
+#: src/components/push/NotificationsPage.tsx
+msgid "Andere Geräte"
+msgstr "Andere Geräte"
+
+#: src/components/modules/ModulesPage.tsx
+msgid "Änderung erkannt"
+msgstr "Änderung erkannt"
+
+#: src/components/dashboard/FinancePlanPreview.tsx
+msgid "Änderungen dieses Geräts noch nicht gespeichert"
+msgstr "Änderungen dieses Geräts noch nicht gespeichert"
+
+#. placeholder {0}: user.username
+#: src/components/account/DeleteAccountPage.tsx
+msgid "Angemeldet als <0>{0}</0>"
+msgstr "Angemeldet als <0>{0}</0>"
+
+#. placeholder {0}: DAY.format(new Date(device.updated_at))
+#: src/components/push/NotificationsPage.tsx
+msgid "Angemeldet am {0}"
+msgstr "Angemeldet am {0}"
+
+#: src/components/auth/LoginView.tsx
+#: src/components/auth/RecoverView.tsx
+#: src/components/auth/RegisterView.tsx
+msgid "Anmelden"
+msgstr "Anmelden"
+
+#: src/components/account/DeleteAccountPage.tsx
+msgid "Anmelden und löschen"
+msgstr "Anmelden und löschen"
+
+#: src/components/auth/LoginView.tsx
+msgid "Anmelden…"
+msgstr "Anmelden…"
+
+#: src/components/auth/AuthPage.tsx
+#: src/lib/authService.ts
+msgid "Anmeldung fehlgeschlagen"
+msgstr "Anmeldung fehlgeschlagen"
+
+#: src/components/push/NotificationsPage.tsx
+msgid "Anna geht einkaufen"
+msgstr "Anna geht einkaufen"
+
+#: src/components/push/NotificationsPage.tsx
+msgid "Anna in #allgemein"
+msgstr "Anna in #allgemein"
+
+#: src/components/dashboard/DashboardPage.tsx
+msgid "Anordnen"
+msgstr "Anordnen"
+
+#: src/components/push/NotificationsPage.tsx
+msgid "App im Paket"
+msgstr "App im Paket"
+
+#: src/components/auth/InstallGuide.tsx
+#: src/components/navbar/MobileTopBar.tsx
+msgid "App installieren"
+msgstr "App installieren"
+
+#: src/components/navbar/useAppInstall.ts
+msgid "App installieren:"
+msgstr "App installieren:"
+
+#: src/components/LoadingScreen.tsx
+msgid "App wird geladen…"
+msgstr "App wird geladen…"
+
+#: src/components/push/PushHere.tsx
+msgid "Apple erlaubt Meldungen nur für Apps auf dem Home-Bildschirm. So kommt Fulmio dorthin:"
+msgstr "Apple erlaubt Meldungen nur für Apps auf dem Home-Bildschirm. So kommt Fulmio dorthin:"
+
+#: src/components/account/DeleteAccountPage.tsx
+msgid "Auch auf diesem Gerät ist nichts mehr davon. Danke, dass du dabei warst."
+msgstr "Auch auf diesem Gerät ist nichts mehr davon. Danke, dass du dabei warst."
+
+#: src/components/push/PushHere.tsx
+msgid "Auf diesem Gerät an"
+msgstr "Auf diesem Gerät an"
+
+#: src/components/push/PushHere.tsx
+msgid "Auf diesem Gerät aus"
+msgstr "Auf diesem Gerät aus"
+
+#: src/components/push/PushHere.tsx
+msgid "Auf diesem Gerät einschalten"
+msgstr "Auf diesem Gerät einschalten"
+
+#: src/components/push/NotificationsPage.tsx
+msgid "Auf diesem Gerät kommt nichts mehr an."
+msgstr "Auf diesem Gerät kommt nichts mehr an."
+
+#: src/components/push/PushHere.tsx
+msgid "Auf iPhone und iPad geht das in der App"
+msgstr "Auf iPhone und iPad geht das in der App"
+
+#: src/lib/push/way.ts
+msgid "Auf iPhone und iPad kommen Meldungen nur in der App auf dem Home-Bildschirm an. Wie das geht, steht im Menü von Fulmio unter „Benachrichtigungen“."
+msgstr "Auf iPhone und iPad kommen Meldungen nur in der App auf dem Home-Bildschirm an. Wie das geht, steht im Menü von Fulmio unter „Benachrichtigungen“."
+
+#: src/components/dashboard/ShoppingPreview.tsx
+msgid "Auf keiner deiner Listen steht etwas"
+msgstr "Auf keiner deiner Listen steht etwas"
+
+#: src/components/dashboard/FinancePlanPreview.tsx
+msgid "auf Kurs"
+msgstr "auf Kurs"
+
+#: src/components/push/NotificationsPage.tsx
+msgid "Ausschalten"
+msgstr "Ausschalten"
+
+#: src/components/push/NotificationsPage.tsx
+msgid "Auswählen"
+msgstr "Auswählen"
+
+#: src/lib/push/way.ts
+msgid "Bei „Benachrichtigungen senden“ die Blockierung aufheben"
+msgstr "Bei „Benachrichtigungen senden“ die Blockierung aufheben"
+
+#: src/lib/push/way.ts
+msgid "Bei dieser Seite „Erlauben“ einstellen"
+msgstr "Bei dieser Seite „Erlauben“ einstellen"
+
+#: src/components/push/NotificationsPage.tsx
+msgid "Bei dir zu Hause, etwa eine Stunde lang"
+msgstr "Bei dir zu Hause, etwa eine Stunde lang"
+
+#: src/lib/weather/pushPreferences.ts
+msgid "Beifuß"
+msgstr "Beifuß"
+
+#: src/routes/shopping-list-join.tsx
+msgid "Beitreten"
+msgstr "Beitreten"
+
+#: src/components/navbar/menus.tsx
+#: src/components/push/NotificationsPage.tsx
+#: src/components/weather/WeatherPush.tsx
+msgid "Benachrichtigungen"
+msgstr "Benachrichtigungen"
+
+#: src/routes/notifications.tsx
+msgid "Benachrichtigungen | Fulmio"
+msgstr "Benachrichtigungen | Fulmio"
+
+#: src/components/navbar/menus.tsx
+msgid "Benutzer"
+msgstr "Benutzer"
+
+#: src/components/auth/LoginView.tsx
+#: src/components/auth/RecoverView.tsx
+#: src/components/auth/RegisterView.tsx
+msgid "Benutzername"
+msgstr "Benutzername"
+
+#: src/lib/i18n/serverText.ts
+msgid "Benutzername oder Passwort stimmt nicht."
+msgstr "Benutzername oder Passwort stimmt nicht."
+
+#: src/lib/i18n/serverText.ts
+msgid "Benutzername oder Recovery-Code stimmt nicht."
+msgstr "Benutzername oder Recovery-Code stimmt nicht."
+
+#: src/components/auth/RegisterView.tsx
+msgid "Benutzername und Passwort genügen, eine E-Mail-Adresse brauchst du nicht."
+msgstr "Benutzername und Passwort genügen, eine E-Mail-Adresse brauchst du nicht."
+
+#: src/components/push/NotificationsPage.tsx
+msgid "Berechtigung"
+msgstr "Berechtigung"
+
+#. placeholder {0}: prefs.report_time
+#: src/lib/weather/pushPreferences.ts
+msgid "Bericht um {0} Uhr"
+msgstr "Bericht um {0} Uhr"
+
+#: src/components/push/NotificationsPage.tsx
+#: src/components/weather/WeatherPush.tsx
+msgid "Bericht, Warnungen, Regen und Pollen"
+msgstr "Bericht, Warnungen, Regen und Pollen"
+
+#: src/components/dashboard/ForexPreview.tsx
+msgid "Beträge umrechnen"
+msgstr "Beträge umrechnen"
+
+#: src/lib/moduleCatalog.ts
+msgid "Beträge zwischen Währungen umrechnen"
+msgstr "Beträge zwischen Währungen umrechnen"
+
+#: src/lib/aiConsent.ts
+msgid "Bilder, zu denen jemand einen Agenten fragt"
+msgstr "Bilder, zu denen jemand einen Agenten fragt"
+
+#: src/lib/weather/pushPreferences.ts
+msgid "Birke"
+msgstr "Birke"
+
+#: src/components/push/NotificationsPage.tsx
+msgid "bis"
+msgstr "bis"
+
+#. placeholder {0}: monthShort(naechste.mi)
+#: src/components/dashboard/FinancePlanPreview.tsx
+msgid "bis {0}"
+msgstr "bis {0}"
+
+#: src/components/push/PushHere.tsx
+msgid "Bis sie eingebaut sind, melden sich deine anderen Geräte und der Browser, wenn du sie dort einschaltest."
+msgstr "Bis sie eingebaut sind, melden sich deine anderen Geräte und der Browser, wenn du sie dort einschaltest."
+
+#: src/components/push/PushHere.tsx
+msgid "Bisher gehen sie nur an {others, plural, one {ein anderes Gerät} other {# andere Geräte}}."
+msgstr "Bisher gehen sie nur an {others, plural, one {ein anderes Gerät} other {# andere Geräte}}."
+
+#: src/components/auth/AuthPage.tsx
+msgid "Bitte Benutzername und Passwort eingeben."
+msgstr "Bitte Benutzername und Passwort eingeben."
+
+#: src/components/auth/AuthPage.tsx
+msgid "Bitte Benutzername und Recovery-Code eingeben."
+msgstr "Bitte Benutzername und Recovery-Code eingeben."
+
+#: src/lib/i18n/serverText.ts
+msgid "Bitte gib dein altes und dein neues Passwort ein."
+msgstr "Bitte gib dein altes und dein neues Passwort ein."
+
+#: src/lib/i18n/serverText.ts
+msgid "Bitte gib dein Passwort ein."
+msgstr "Bitte gib dein Passwort ein."
+
+#: src/lib/i18n/serverText.ts
+msgid "Bitte gib deinen Benutzernamen ein."
+msgstr "Bitte gib deinen Benutzernamen ein."
+
+#: src/lib/i18n/serverText.ts
+msgid "Bitte gib deinen Recovery-Code ein."
+msgstr "Bitte gib deinen Recovery-Code ein."
+
+#: src/lib/authForm.ts
+msgid "Bitte noch einmal eingeben"
+msgstr "Bitte noch einmal eingeben"
+
+#: src/lib/push/device.ts
+msgid "Bitte zuerst anmelden."
+msgstr "Bitte zuerst anmelden."
+
+#: src/components/push/NotificationsPage.tsx
+msgid "blockiert"
+msgstr "blockiert"
+
+#: src/lib/authService.ts
+msgid "Challenge konnte nicht geladen werden"
+msgstr "Challenge konnte nicht geladen werden"
+
+#: src/lib/moduleCatalog.ts
+msgid "Chats, Videoanrufe und Dateien für deine Leute, dazu KI-Agenten."
+msgstr "Chats, Videoanrufe und Dateien für deine Leute, dazu KI-Agenten."
+
+#: src/components/push/PushHere.tsx
+msgid "Chrome, Edge, Firefox und Safari können es, in einem privaten Fenster aber nicht."
+msgstr "Chrome, Edge, Firefox und Safari können es, in einem privaten Fenster aber nicht."
+
+#: src/components/navbar/useAppInstall.ts
+msgid "Chrome/Edge: Menü oben rechts → „App installieren“"
+msgstr "Chrome/Edge: Menü oben rechts → „App installieren“"
+
+#: src/components/navbar/ChangePasswordModal.tsx
+msgid "Code kopieren"
+msgstr "Code kopieren"
+
+#: src/components/auth/RecoveryCodeCard.tsx
+msgid "Code kopiert"
+msgstr "Code kopiert"
+
+#: src/components/dashboard/CoursesPreview.tsx
+msgid "Coins wählen"
+msgstr "Coins wählen"
+
+#: src/components/dashboard/CrewPreview.tsx
+msgid "Crew ist gerade nicht erreichbar."
+msgstr "Crew ist gerade nicht erreichbar."
+
+#: src/components/dashboard/CrewPreview.tsx
+msgid "Crew öffnen"
+msgstr "Crew öffnen"
+
+#: src/lib/aiConsent.ts
+msgid "Crew wählt nur Anbieter, die nicht damit trainieren, und normalerweise nur solche, die nichts speichern. Der Betreiber und Serverbesitzer können das zweite ausschalten. Läuft ein Server über ein eigenes OpenRouter-Konto, kann sein Besitzer dort mitlesen. Für die Suchmaschine gelten ihre eigenen Regeln."
+msgstr "Crew wählt nur Anbieter, die nicht damit trainieren, und normalerweise nur solche, die nichts speichern. Der Betreiber und Serverbesitzer können das zweite ausschalten. Läuft ein Server über ein eigenes OpenRouter-Konto, kann sein Besitzer dort mitlesen. Für die Suchmaschine gelten ihre eigenen Regeln."
+
+#: src/components/dashboard/CoursesPreview.tsx
+#: src/components/dashboard/WidgetGrid.tsx
+#: src/lib/moduleCatalog.ts
+#: src/lib/navItems.ts
+msgid "Cryptokurse"
+msgstr "Cryptokurse"
+
+#: src/components/auth/RecoveryCodeCard.tsx
+msgid "Damit setzt du dein Passwort zurück, falls du es vergisst. Es gibt keine E-Mail, über die das sonst ginge."
+msgstr "Damit setzt du dein Passwort zurück, falls du es vergisst. Es gibt keine E-Mail, über die das sonst ginge."
+
+#: src/lib/push/way.ts
+msgid "Danach hierher zurückkommen"
+msgstr "Danach hierher zurückkommen"
+
+#: src/components/push/NotificationsPage.tsx
+msgid "Dann bleibt es still, in allen Modulen. Durch kommen nur Unwetterwarnungen ab Stufe 3, Gewitter mit Hagel und was du auf eine Uhrzeit gelegt hast."
+msgstr "Dann bleibt es still, in allen Modulen. Durch kommen nur Unwetterwarnungen ab Stufe 3, Gewitter mit Hagel und was du auf eine Uhrzeit gelegt hast."
+
+#: src/lib/i18n/serverText.ts
+msgid "Das alte Passwort stimmt nicht."
+msgstr "Das alte Passwort stimmt nicht."
+
+#: src/lib/push/way.ts
+msgid "Das App-Symbol von Fulmio lange drücken und „App-Info“ wählen"
+msgstr "Das App-Symbol von Fulmio lange drücken und „App-Info“ wählen"
+
+#: src/lib/moduleCatalog.ts
+msgid "Das beste Wettermodul der Welt. Detaillierte Vorhersagen mit stündlichen und täglichen Prognosen und aktuellen Wetterdaten für jeden Standort."
+msgstr "Das beste Wettermodul der Welt. Detaillierte Vorhersagen mit stündlichen und täglichen Prognosen und aktuellen Wetterdaten für jeden Standort."
+
+#: src/components/account/DeleteAccountPage.tsx
+msgid "Das bleibt"
+msgstr "Das bleibt"
+
+#: src/components/consent/AiNotice.tsx
+msgid "Das geht hinaus"
+msgstr "Das geht hinaus"
+
+#: src/routes/shopping-list-join.tsx
+msgid "Das hat nicht geklappt"
+msgstr "Das hat nicht geklappt"
+
+#: src/components/push/NotificationsPage.tsx
+#: src/components/push/PushHere.tsx
+msgid "Das hat nicht geklappt."
+msgstr "Das hat nicht geklappt."
+
+#: src/components/account/AiConsentPage.tsx
+msgid "Das hat nicht geklappt. Bitte noch einmal."
+msgstr "Das hat nicht geklappt. Bitte noch einmal."
+
+#: src/components/account/DeleteAccountPage.tsx
+#: src/lib/authService.ts
+msgid "Das hat nicht geklappt. Dein Konto ist noch da."
+msgstr "Das hat nicht geklappt. Dein Konto ist noch da."
+
+#: src/components/push/PushHere.tsx
+msgid "Das iPhone braucht dafür mindestens iOS 16.4."
+msgstr "Das iPhone braucht dafür mindestens iOS 16.4."
+
+#: src/components/push/NotificationsPage.tsx
+#: src/components/push/useSetting.ts
+msgid "Das ließ sich nicht speichern."
+msgstr "Das ließ sich nicht speichern."
+
+#: src/lib/authForm.ts
+msgid "Das Passwort braucht mindestens {PASSWORD_MIN} Zeichen."
+msgstr "Das Passwort braucht mindestens {PASSWORD_MIN} Zeichen."
+
+#: src/lib/i18n/serverText.ts
+msgid "Das Passwort braucht mindestens 8 Zeichen."
+msgstr "Das Passwort braucht mindestens 8 Zeichen."
+
+#: src/lib/i18n/serverText.ts
+msgid "Das Passwort konnte nicht geändert werden, dein Code gilt weiter."
+msgstr "Das Passwort konnte nicht geändert werden, dein Code gilt weiter."
+
+#: src/lib/i18n/serverText.ts
+msgid "Das Passwort stimmt nicht."
+msgstr "Das Passwort stimmt nicht."
+
+#: src/components/weather/WeatherPush.tsx
+msgid "Das Wetter meldet sich für deinen Standardort. Merk dir dafür im Wetter zuerst einen Ort."
+msgstr "Das Wetter meldet sich für deinen Standardort. Merk dir dafür im Wetter zuerst einen Ort."
+
+#: src/components/account/DeleteAccountPage.tsx
+msgid "Das wird gelöscht"
+msgstr "Das wird gelöscht"
+
+#: src/lib/authService.ts
+msgid "Dashboard-Reihenfolge konnte nicht gespeichert werden"
+msgstr "Dashboard-Reihenfolge konnte nicht gespeichert werden"
+
+#: src/components/dashboard/DashboardPage.tsx
+msgid "Daten konnten nicht geladen werden"
+msgstr "Daten konnten nicht geladen werden"
+
+#: src/lib/legal/operator.ts
+msgid "Datenschutz"
+msgstr "Datenschutz"
+
+#: src/routes/privacy.tsx
+msgid "Datenschutzerklärung | Fulmio"
+msgstr "Datenschutzerklärung | Fulmio"
+
+#: src/routes/crew.tsx
+msgid "Dein Konto hat Crew noch nicht"
+msgstr "Dein Konto hat Crew noch nicht"
+
+#: src/components/account/DeleteAccountPage.tsx
+msgid "Dein Konto ist gelöscht"
+msgstr "Dein Konto ist gelöscht"
+
+#: src/lib/i18n/serverText.ts
+msgid "Dein Konto ließ sich nicht ganz löschen. Bitte versuch es noch einmal."
+msgstr "Dein Konto ließ sich nicht ganz löschen. Bitte versuch es noch einmal."
+
+#: src/components/auth/DoneView.tsx
+msgid "Dein Konto steht"
+msgstr "Dein Konto steht"
+
+#: src/components/account/DeleteAccountPage.tsx
+msgid "Dein Passwort"
+msgstr "Dein Passwort"
+
+#: src/components/auth/RecoveryCodeCard.tsx
+msgid "Dein Recovery-Code"
+msgstr "Dein Recovery-Code"
+
+#: src/lib/accountDeletion.ts
+msgid "Deine Listen und was du gekauft hast. Eine geteilte Liste gehört danach jemand anderem darauf."
+msgstr "Deine Listen und was du gekauft hast. Eine geteilte Liste gehört danach jemand anderem darauf."
+
+#: src/components/dashboard/DashboardPage.tsx
+msgid "Deine Module"
+msgstr "Deine Module"
+
+#: src/lib/aiConsent.ts
+msgid "Deine Nachrichten in Kanälen, in denen ein Agent dabei ist oder gerufen wird, mit deinem Benutzernamen und den Namen deiner Dateien"
+msgstr "Deine Nachrichten in Kanälen, in denen ein Agent dabei ist oder gerufen wird, mit deinem Benutzernamen und den Namen deiner Dateien"
+
+#: src/lib/accountDeletion.ts
+msgid "Deine Nachrichten, Bilder, Dateien und Reaktionen verschwinden bei allen, auch in Direktnachrichten. Deine eigenen KI-Agenten gehen mit. Server, die dir gehören, übernimmt jemand anderes, Moderatoren zuerst. Bist du dort allein, werden sie gelöscht."
+msgstr "Deine Nachrichten, Bilder, Dateien und Reaktionen verschwinden bei allen, auch in Direktnachrichten. Deine eigenen KI-Agenten gehen mit. Server, die dir gehören, übernimmt jemand anderes, Moderatoren zuerst. Bist du dort allein, werden sie gelöscht."
+
+#: src/lib/authService.ts
+msgid "Deine Sitzung ist abgelaufen. Bitte lade die Seite neu und melde dich an."
+msgstr "Deine Sitzung ist abgelaufen. Bitte lade die Seite neu und melde dich an."
+
+#: src/lib/authService.ts
+msgid "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an."
+msgstr "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an."
+
+#: src/lib/authService.ts
+msgid "Deine Sitzung wurde beendet. Bitte melde dich erneut an."
+msgstr "Deine Sitzung wurde beendet. Bitte melde dich erneut an."
+
+#: src/components/auth/AuthPage.tsx
+msgid "Deine Werkzeuge für den Alltag unter einem Login."
+msgstr "Deine Werkzeuge für den Alltag unter einem Login."
+
+#: src/lib/push/way.ts
+msgid "deinen Browser"
+msgstr "deinen Browser"
+
+#: src/components/push/PushHere.tsx
+msgid "Dem Server fehlen die Schlüssel für Push. Das kann nur der Betreiber ändern."
+msgstr "Dem Server fehlen die Schlüssel für Push. Das kann nur der Betreiber ändern."
+
+#: src/components/auth/RecoveredView.tsx
+msgid "Der alte Code gilt nicht mehr."
+msgstr "Der alte Code gilt nicht mehr."
+
+#: src/lib/i18n/serverText.ts
+msgid "Der Benutzername braucht 3 bis 20 Zeichen: Buchstaben, Ziffern, Unterstrich."
+msgstr "Der Benutzername braucht 3 bis 20 Zeichen: Buchstaben, Ziffern, Unterstrich."
+
+#: src/routes/crew.tsx
+msgid "Der Betreiber der App muss es für dich freischalten. Öffne den Einladungslink danach noch einmal."
+msgstr "Der Betreiber der App muss es für dich freischalten. Öffne den Einladungslink danach noch einmal."
+
+#: src/components/push/PushHere.tsx
+msgid "Der Browser blockiert Meldungen"
+msgstr "Der Browser blockiert Meldungen"
+
+#: src/lib/push/device.ts
+msgid "Der Browser blockiert Meldungen für diese Seite. Wie du sie erlaubst, steht im Menü von Fulmio unter „Benachrichtigungen“."
+msgstr "Der Browser blockiert Meldungen für diese Seite. Wie du sie erlaubst, steht im Menü von Fulmio unter „Benachrichtigungen“."
+
+#: src/components/push/PushHere.tsx
+msgid "Der Browser fragt dich gleich, ob er sie zeigen darf."
+msgstr "Der Browser fragt dich gleich, ob er sie zeigen darf."
+
+#: src/components/push/PushHere.tsx
+msgid "Der Browser hat sie abgeschaltet. Einmal einschalten, dann kommen sie wieder."
+msgstr "Der Browser hat sie abgeschaltet. Einmal einschalten, dann kommen sie wieder."
+
+#: src/lib/i18n/serverText.ts
+msgid "Der Einladungslink ist ungültig oder abgelaufen."
+msgstr "Der Einladungslink ist ungültig oder abgelaufen."
+
+#: src/components/auth/AuthPage.tsx
+msgid "Der Einladungslink ist ungültig oder abgelaufen. Bitte frag nach einem neuen."
+msgstr "Der Einladungslink ist ungültig oder abgelaufen. Bitte frag nach einem neuen."
+
+#: src/routes/shopping-list-join.tsx
+msgid "Der Link ließ sich nicht prüfen"
+msgstr "Der Link ließ sich nicht prüfen"
+
+#: src/components/dashboard/FinancePlanPreview.tsx
+msgid "Der Plan ist angelegt, aber noch leer."
+msgstr "Der Plan ist angelegt, aber noch leer."
+
+#: src/lib/push/device.ts
+msgid "Der Push-Dienst des Browsers antwortet nicht. In Brave muss er in den Einstellungen unter „Datenschutz“ eingeschaltet sein, sonst hilft es später."
+msgstr "Der Push-Dienst des Browsers antwortet nicht. In Brave muss er in den Einstellungen unter „Datenschutz“ eingeschaltet sein, sonst hilft es später."
+
+#: src/lib/push/device.ts
+msgid "Der Push-Dienst dieses Geräts antwortet nicht. Die App schließen, wieder öffnen und noch einmal versuchen."
+msgstr "Der Push-Dienst dieses Geräts antwortet nicht. Die App schließen, wieder öffnen und noch einmal versuchen."
+
+#: src/components/push/PushHere.tsx
+msgid "Der Push-Dienst hat die Test-Meldung angenommen, hier angekommen ist sie noch nicht."
+msgstr "Der Push-Dienst hat die Test-Meldung angenommen, hier angekommen ist sie noch nicht."
+
+#: src/components/push/PushHere.tsx
+msgid "Der Push-Dienst nimmt gerade nichts an. Versuch es später noch einmal."
+msgstr "Der Push-Dienst nimmt gerade nichts an. Versuch es später noch einmal."
+
+#: src/lib/push/pushHere.ts
+msgid "Der Server antwortet gerade nicht. Bitte gleich noch einmal versuchen."
+msgstr "Der Server antwortet gerade nicht. Bitte gleich noch einmal versuchen."
+
+#: src/lib/i18n/serverText.ts
+msgid "Der Sicherheitscheck hat nicht geklappt. Bitte versuch es noch einmal."
+msgstr "Der Sicherheitscheck hat nicht geklappt. Bitte versuch es noch einmal."
+
+#: src/lib/i18n/serverText.ts
+msgid "Der Text hat sich geändert. Lade die App neu und lies ihn noch einmal."
+msgstr "Der Text hat sich geändert. Lade die App neu und lies ihn noch einmal."
+
+#: src/components/settings/SettingsPage.tsx
+msgid "Design"
+msgstr "Design"
+
+#: src/components/push/NotificationsPage.tsx
+msgid "Diagnose für dieses Gerät"
+msgstr "Diagnose für dieses Gerät"
+
+#: src/lib/push/device.ts
+msgid "Die Abfrage des Browsers wurde ohne Antwort geschlossen. Ohne „Zulassen“ kommt nichts an."
+msgstr "Die Abfrage des Browsers wurde ohne Antwort geschlossen. Ohne „Zulassen“ kommt nichts an."
+
+#: src/lib/push/device.ts
+msgid "Die App ist noch nicht ganz geladen. Bitte die Seite neu laden und es noch einmal versuchen."
+msgstr "Die App ist noch nicht ganz geladen. Bitte die Seite neu laden und es noch einmal versuchen."
+
+#: src/components/weather/PushPreferencesForm.tsx
+msgid "Die App zeigt nur diese Pflanzen."
+msgstr "Die App zeigt nur diese Pflanzen."
+
+#: src/lib/push/way.ts
+msgid "Die Einstellungen des iPhones öffnen"
+msgstr "Die Einstellungen des iPhones öffnen"
+
+#: src/components/weather/WeatherPush.tsx
+msgid "Die Einstellungen sind gerade nicht erreichbar."
+msgstr "Die Einstellungen sind gerade nicht erreichbar."
+
+#: src/components/dashboard/ShoppingPreview.tsx
+msgid "Die Liste ist leer"
+msgstr "Die Liste ist leer"
+
+#: src/lib/authForm.ts
+msgid "Die Passwörter stimmen nicht überein."
+msgstr "Die Passwörter stimmen nicht überein."
+
+#: src/lib/pushService.ts
+msgid "Die Ruhezeit ließ sich nicht speichern."
+msgstr "Die Ruhezeit ließ sich nicht speichern."
+
+#: src/routes/RouteError.tsx
+msgid "Die Seite konnte nicht geladen werden. Prüfe dein Netz und versuch es noch einmal."
+msgstr "Die Seite konnte nicht geladen werden. Prüfe dein Netz und versuch es noch einmal."
+
+#: src/components/settings/SettingsPage.tsx
+#: src/lib/authService.ts
+msgid "Die Sprache ließ sich nicht speichern. Bitte versuch es noch einmal."
+msgstr "Die Sprache ließ sich nicht speichern. Bitte versuch es noch einmal."
+
+#: src/components/push/PushHere.tsx
+msgid "Die Test-Meldung ist angekommen."
+msgstr "Die Test-Meldung ist angekommen."
+
+#: src/components/modules/ModulesPage.tsx
+msgid "Diese Module schaltet ein Admin frei. Frag einfach nach, wenn du eins davon brauchst."
+msgstr "Diese Module schaltet ein Admin frei. Frag einfach nach, wenn du eins davon brauchst."
+
+#: src/routes/NotFound.tsx
+msgid "Diese Seite gibt es nicht."
+msgstr "Diese Seite gibt es nicht."
+
+#: src/components/ui/PageCrash.tsx
+msgid "Diese Seite konnte wegen eines Fehlers nicht angezeigt werden. Oft hilft es, sie neu zu laden."
+msgstr "Diese Seite konnte wegen eines Fehlers nicht angezeigt werden. Oft hilft es, sie neu zu laden."
+
+#: src/lib/i18n/serverText.ts
+msgid "Dieser Benutzername geht nicht, bitte wähle einen anderen."
+msgstr "Dieser Benutzername geht nicht, bitte wähle einen anderen."
+
+#: src/lib/i18n/serverText.ts
+msgid "Dieser Benutzername ist schon vergeben."
+msgstr "Dieser Benutzername ist schon vergeben."
+
+#: src/components/push/PushHere.tsx
+msgid "Dieser Browser kann keine Meldungen empfangen"
+msgstr "Dieser Browser kann keine Meldungen empfangen"
+
+#: src/lib/push/way.ts
+msgid "Dieser Browser kann keine Meldungen empfangen."
+msgstr "Dieser Browser kann keine Meldungen empfangen."
+
+#: src/lib/i18n/serverText.ts
+msgid "Dieser Push-Dienst ist unbekannt."
+msgstr "Dieser Push-Dienst ist unbekannt."
+
+#: src/components/push/NotificationsPage.tsx
+msgid "Dieses Gerät"
+msgstr "Dieses Gerät"
+
+#: src/lib/i18n/serverText.ts
+msgid "Dieses Gerät ist nicht mehr angemeldet."
+msgstr "Dieses Gerät ist nicht mehr angemeldet."
+
+#: src/components/push/NotificationsPage.tsx
+msgid "Direktnachrichten, Erwähnungen, Anrufe und neue Nachrichten. Wie viel, wählst du <0>in jedem Kanal</0> über die Glocke. Die Zahl am App-Symbol zählt, was dir persönlich gilt."
+msgstr "Direktnachrichten, Erwähnungen, Anrufe und neue Nachrichten. Wie viel, wählst du <0>in jedem Kanal</0> über die Glocke. Die Zahl am App-Symbol zählt, was dir persönlich gilt."
+
+#: src/components/account/DeleteAccountPage.tsx
+msgid "Doch behalten"
+msgstr "Doch behalten"
+
+#: src/lib/push/way.ts
+msgid "Dort auf Teilen tippen"
+msgstr "Dort auf Teilen tippen"
+
+#: src/lib/crew/away.ts
+msgid "Du"
+msgstr "Du"
+
+#: src/lib/i18n/serverText.ts
+msgid "Du bist der einzige Admin. Mach zuerst jemand anderen zum Admin, sonst kann niemand die App verwalten."
+msgstr "Du bist der einzige Admin. Mach zuerst jemand anderen zum Admin, sonst kann niemand die App verwalten."
+
+#. placeholder {0}: list.name
+#: src/routes/shopping-list-join.tsx
+msgid "Du bist der Liste „{0}“ beigetreten"
+msgstr "Du bist der Liste „{0}“ beigetreten"
+
+#: src/components/auth/AuthPage.tsx
+msgid "Du bist eingeladen. Für dich freigeschaltet: {invitedNames}."
+msgstr "Du bist eingeladen. Für dich freigeschaltet: {invitedNames}."
+
+#: src/components/dashboard/CrewPreview.tsx
+msgid "Du bist noch auf keinem Server. Leg einen für deine Leute an oder lass dich einladen."
+msgstr "Du bist noch auf keinem Server. Leg einen für deine Leute an oder lass dich einladen."
+
+#: src/routes/shopping-list-join.tsx
+msgid "Du bist schon dabei"
+msgstr "Du bist schon dabei"
+
+#: src/routes/crew.tsx
+msgid "Du hast das Modul ausgeschaltet. Schalte es ein und öffne den Einladungslink danach noch einmal."
+msgstr "Du hast das Modul ausgeschaltet. Schalte es ein und öffne den Einladungslink danach noch einmal."
+
+#: src/components/ModuleGuard.tsx
+msgid "Du hast keine Berechtigung für dieses Modul."
+msgstr "Du hast keine Berechtigung für dieses Modul."
+
+#: src/components/auth/RecoveredView.tsx
+msgid "Du kannst dich jetzt mit dem neuen Passwort anmelden. Ein Wetter-Widget braucht danach einen neuen Token."
+msgstr "Du kannst dich jetzt mit dem neuen Passwort anmelden. Ein Wetter-Widget braucht danach einen neuen Token."
+
+#: src/components/account/AiConsentPage.tsx
+msgid "Du nutzt Crew gerade nicht. Von dir geht nichts an eine KI."
+msgstr "Du nutzt Crew gerade nicht. Von dir geht nichts an eine KI."
+
+#: src/lib/crew/away.ts
+msgid "Du sprichst"
+msgstr "Du sprichst"
+
+#: src/components/crew/CallDock.tsx
+msgid "Du teilst deinen Bildschirm"
+msgstr "Du teilst deinen Bildschirm"
+
+#: src/components/auth/AuthPage.tsx
+msgid "Du wurdest eingeladen. Freigeschaltet: {invitedNames}."
+msgstr "Du wurdest eingeladen. Freigeschaltet: {invitedNames}."
+
+#: src/components/navbar/themes.ts
+msgid "Dunkel"
+msgstr "Dunkel"
+
+#: src/lib/aiConsent.ts
+msgid "Dürfen Agenten deine Nachrichten lesen?"
+msgstr "Dürfen Agenten deine Nachrichten lesen?"
+
+#: src/lib/accountDeletion.ts
+msgid "Ein Plan nur für dich, samt aller früheren Stände. Einen gemeinsamen Plan behalten die anderen."
+msgstr "Ein Plan nur für dich, samt aller früheren Stände. Einen gemeinsamen Plan behalten die anderen."
+
+#: src/components/auth/DoneView.tsx
+msgid "Eine Sache noch: Sichere deinen Recovery-Code."
+msgstr "Eine Sache noch: Sichere deinen Recovery-Code."
+
+#: src/components/push/PushHere.tsx
+msgid "Eine Test-Meldung ist unterwegs …"
+msgstr "Eine Test-Meldung ist unterwegs …"
+
+#: src/routes/shopping-list-join.tsx
+msgid "Einen Moment…"
+msgstr "Einen Moment…"
+
+#: src/components/dashboard/ShoppingPreview.tsx
+#: src/components/dashboard/WidgetGrid.tsx
+#: src/components/push/NotificationsPage.tsx
+#: src/lib/accountDeletion.ts
+#: src/lib/moduleCatalog.ts
+#: src/lib/navItems.ts
+msgid "Einkaufsliste"
+msgstr "Einkaufsliste"
+
+#: src/lib/authService.ts
+msgid "Einladung konnte nicht geprüft werden"
+msgstr "Einladung konnte nicht geprüft werden"
+
+#: src/components/auth/AuthPage.tsx
+#: src/routes/shopping-list-join.tsx
+msgid "Einladung wird geprüft…"
+msgstr "Einladung wird geprüft…"
+
+#: src/components/weather/PushPreferencesForm.tsx
+msgid "Einmal am Tag zur Uhrzeit des Berichts, nur in Deutschland"
+msgstr "Einmal am Tag zur Uhrzeit des Berichts, nur in Deutschland"
+
+#: src/components/dashboard/FinancePlanPreview.tsx
+msgid "Einmal hier entsperren, dann stehen die Zahlen auch auf dem Dashboard."
+msgstr "Einmal hier entsperren, dann stehen die Zahlen auch auf dem Dashboard."
+
+#: src/components/navbar/menus.tsx
+#: src/components/settings/SettingsPage.tsx
+msgid "Einstellungen"
+msgstr "Einstellungen"
+
+#: src/routes/settings.tsx
+msgid "Einstellungen | Fulmio"
+msgstr "Einstellungen | Fulmio"
+
+#: src/components/weather/PushPreferencesForm.tsx
+msgid "Einstellungen konnten nicht gespeichert werden"
+msgstr "Einstellungen konnten nicht gespeichert werden"
+
+#: src/lib/push/way.ts
+msgid "Einstellungen, „Apps“, „{name}“: Sind Benachrichtigungen erlaubt und der Akku nicht eingeschränkt?"
+msgstr "Einstellungen, „Apps“, „{name}“: Sind Benachrichtigungen erlaubt und der Akku nicht eingeschränkt?"
+
+#: src/lib/push/way.ts
+msgid "Einstellungen, „Mitteilungen“, „Fulmio“: Sind Töne und Banner an?"
+msgstr "Einstellungen, „Mitteilungen“, „Fulmio“: Sind Töne und Banner an?"
+
+#: src/lib/push/way.ts
+msgid "Einstellungen, „System“, „Benachrichtigungen“: Sind sie für {name} an?"
+msgstr "Einstellungen, „System“, „Benachrichtigungen“: Sind sie für {name} an?"
+
+#: src/components/auth/InstallGuide.tsx
+#: src/lib/push/way.ts
+msgid "Eintrag wählen"
+msgstr "Eintrag wählen"
+
+#. placeholder {0}: monthShort(zahlen.endeMi)
+#: src/components/dashboard/FinancePlanPreview.tsx
+msgid "Ende {0}"
+msgstr "Ende {0}"
+
+#: src/components/dashboard/FinancePlanPreview.tsx
+msgid "Ende-zu-Ende verschlüsselt"
+msgstr "Ende-zu-Ende verschlüsselt"
+
+#: src/components/dashboard/FinancePlanPreview.tsx
+msgid "Entsperren"
+msgstr "Entsperren"
+
+#: src/lib/moduleCatalog.ts
+msgid "Erfasse Zählerstände für Strom, Wasser, Gas und mehr. Mehrere Zähler zu einem Zuhause zusammenfassen, Statistiken und Verbrauchsvorhersagen inklusive."
+msgstr "Erfasse Zählerstände für Strom, Wasser, Gas und mehr. Mehrere Zähler zu einem Zuhause zusammenfassen, Statistiken und Verbrauchsvorhersagen inklusive."
+
+#: src/components/push/NotificationsPage.tsx
+msgid "Erinnerung an den Monatsabschluss, am {day}. um {at} Uhr. Den Zeitpunkt änderst du <0>im Monatsabschluss</0>."
+msgstr "Erinnerung an den Monatsabschluss, am {day}. um {at} Uhr. Den Zeitpunkt änderst du <0>im Monatsabschluss</0>."
+
+#: src/components/push/NotificationsPage.tsx
+msgid "Erinnerung an den Monatsabschluss. Den Zeitpunkt änderst du <0>im Monatsabschluss</0>."
+msgstr "Erinnerung an den Monatsabschluss. Den Zeitpunkt änderst du <0>im Monatsabschluss</0>."
+
+#: src/components/push/NotificationsPage.tsx
+msgid "Erinnerung ans Ablesen, wenn 35 Tage lang kein Zählerstand dazukam"
+msgstr "Erinnerung ans Ablesen, wenn 35 Tage lang kein Zählerstand dazukam"
+
+#: src/components/push/NotificationsPage.tsx
+msgid "erlaubt"
+msgstr "erlaubt"
+
+#: src/lib/weather/pushPreferences.ts
+msgid "Erle"
+msgstr "Erle"
+
+#: src/components/modules/ModulesPage.tsx
+msgid "Erneut"
+msgstr "Erneut"
+
+#: src/components/dashboard/DashboardHero.tsx
+#: src/components/dashboard/DashboardPage.tsx
+#: src/routes/FullPageMessage.tsx
+msgid "Erneut versuchen"
+msgstr "Erneut versuchen"
+
+#: src/lib/moduleCatalog.ts
+msgid "Erstelle Einkaufslisten für dich alleine oder teile sie in Echtzeit mit anderen – praktisch für den Haushalt, die WG oder nur für dich persönlich."
+msgstr "Erstelle Einkaufslisten für dich alleine oder teile sie in Echtzeit mit anderen – praktisch für den Haushalt, die WG oder nur für dich persönlich."
+
+#: src/components/navbar/ChangePasswordModal.tsx
+msgid "Erstellen"
+msgstr "Erstellen"
+
+#. placeholder {0}: eur(naechste.betrag)
+#: src/components/dashboard/FinancePlanPreview.tsx
+msgid "es fehlen {0}"
+msgstr "es fehlen {0}"
+
+#: src/lib/weather/pushPreferences.ts
+msgid "Esche"
+msgstr "Esche"
+
+#: src/routes/NotFound.tsx
+msgid "Fehler 404"
+msgstr "Fehler 404"
+
+#: src/components/navbar/ChangePasswordModal.tsx
+msgid "Fehler beim Ändern des Passworts"
+msgstr "Fehler beim Ändern des Passworts"
+
+#: src/routes/shopping-list-join.tsx
+msgid "Fehler beim Beitreten"
+msgstr "Fehler beim Beitreten"
+
+#: src/components/navbar/ChangePasswordModal.tsx
+msgid "Fehler beim Erstellen des Recovery-Codes"
+msgstr "Fehler beim Erstellen des Recovery-Codes"
+
+#: src/lib/react/useLoaded.ts
+msgid "Fehler beim Laden"
+msgstr "Fehler beim Laden"
+
+#: src/components/push/NotificationsPage.tsx
+msgid "fehlt"
+msgstr "fehlt"
+
+#: src/lib/push/way.ts
+msgid "Fehlt der Eintrag: Systemeinstellungen, „Mitteilungen“, dort den Browser erlauben"
+msgstr "Fehlt der Eintrag: Systemeinstellungen, „Mitteilungen“, dort den Browser erlauben"
+
+#: src/components/push/NotificationsPage.tsx
+msgid "Fehlt noch etwas auf der Liste?"
+msgstr "Fehlt noch etwas auf der Liste?"
+
+#: src/components/auth/parts.tsx
+#: src/components/dashboard/DashboardPage.tsx
+msgid "Fertig"
+msgstr "Fertig"
+
+#: src/components/dashboard/FinancePlanPreview.tsx
+#: src/components/dashboard/WidgetGrid.tsx
+#: src/components/push/NotificationsPage.tsx
+#: src/lib/accountDeletion.ts
+#: src/lib/moduleCatalog.ts
+#: src/lib/navItems.ts
+msgid "Finanzplan"
+msgstr "Finanzplan"
+
+#: src/routes/finanzplan.tsx
+msgid "Finanzplan | Fulmio"
+msgstr "Finanzplan | Fulmio"
+
+#: src/components/push/PushHere.tsx
+msgid "Fragen darf Fulmio nicht noch einmal. So erlaubst du sie:"
+msgstr "Fragen darf Fulmio nicht noch einmal. So erlaubst du sie:"
+
+#: src/components/crew/CallDock.tsx
+msgid "Freigabe beenden"
+msgstr "Freigabe beenden"
+
+#: src/routes/shopping-list.tsx
+msgid "Fulmio - Einkaufsliste"
+msgstr "Fulmio - Einkaufsliste"
+
+#: src/routes/shopping-list-join.tsx
+msgid "Fulmio - Einkaufsliste beitreten"
+msgstr "Fulmio - Einkaufsliste beitreten"
+
+#: src/routes/courses.tsx
+msgid "Fulmio - Kurse"
+msgstr "Fulmio - Kurse"
+
+#: src/routes/forex.tsx
+msgid "Fulmio - Währungsrechner"
+msgstr "Fulmio - Währungsrechner"
+
+#: src/routes/weather.tsx
+msgid "Fulmio - Wetter"
+msgstr "Fulmio - Wetter"
+
+#: src/routes/Root.tsx
+msgid "Fulmio – deine private App. Kein Tracking, keine Werbung, kostenlos."
+msgstr "Fulmio – deine private App. Kein Tracking, keine Werbung, kostenlos."
+
+#: src/components/auth/AuthPage.tsx
+#: src/routes/home.tsx
+msgid "Fulmio – Einladung"
+msgstr "Fulmio – Einladung"
+
+#: src/routes/home.tsx
+msgid "Fulmio – Wetter, Finanzplan, Einkaufsliste & mehr in einer App"
+msgstr "Fulmio – Wetter, Finanzplan, Einkaufsliste & mehr in einer App"
+
+#: src/routes/Root.tsx
+msgid "Fulmio – Wetter, Finanzplan, Einkaufslisten, Kryptokurse, Währungsrechner, Crew, Verbrauchstracker und mehr. Alles in einer privaten App. Kein Tracking, keine Werbung, kostenlos."
+msgstr "Fulmio – Wetter, Finanzplan, Einkaufslisten, Kryptokurse, Währungsrechner, Crew, Verbrauchstracker und mehr. Alles in einer privaten App. Kein Tracking, keine Werbung, kostenlos."
+
+#: src/components/settings/SettingsPage.tsx
+msgid "Fulmio lädt danach einmal neu."
+msgstr "Fulmio lädt danach einmal neu."
+
+#: src/lib/push/way.ts
+msgid "Fulmio vom Home-Bildschirm öffnen und dort einmal anmelden"
+msgstr "Fulmio vom Home-Bildschirm öffnen und dort einmal anmelden"
+
+#: src/components/settings/SettingsPage.tsx
+msgid "Fulmio wechselt die Sprache, sobald dein Gespräch zu Ende ist."
+msgstr "Fulmio wechselt die Sprache, sobald dein Gespräch zu Ende ist."
+
+#: src/components/account/DeleteAccountPage.tsx
+msgid "Fulmio-Konto löschen"
+msgstr "Fulmio-Konto löschen"
+
+#: src/routes/Root.tsx
+msgid "Fulmio, Wetter, Finanzplan, Einkaufsliste, Kryptokurse, Währungsrechner, Crew, Verbrauchstracker, PWA, Progressive Web App, privat, kein Tracking"
+msgstr "Fulmio, Wetter, Finanzplan, Einkaufsliste, Kryptokurse, Währungsrechner, Crew, Verbrauchstracker, PWA, Progressive Web App, privat, kein Tracking"
+
+#: src/components/weather/PushPreferencesForm.tsx
+msgid "Für die Meldung bitte mindestens eine wählen."
+msgstr "Für die Meldung bitte mindestens eine wählen."
+
+#: src/lib/i18n/serverText.ts
+msgid "Für dieses Konto gibt es keinen Recovery-Code."
+msgstr "Für dieses Konto gibt es keinen Recovery-Code."
+
+#: src/components/dashboard/DashboardHero.tsx
+msgid "Gefühlt <0>{felt}°</0>"
+msgstr "Gefühlt <0>{felt}°</0>"
+
+#: src/lib/moduleSelection.ts
+msgid "Geld & Märkte"
+msgstr "Geld & Märkte"
+
+#: src/components/dashboard/ShoppingPreview.tsx
+msgid "Gemeinsame Liste"
+msgstr "Gemeinsame Liste"
+
+#: src/components/push/NotificationsPage.tsx
+#: src/components/push/useSetting.ts
+msgid "Gerade nicht erreichbar."
+msgstr "Gerade nicht erreichbar."
+
+#: src/lib/i18n/serverText.ts
+msgid "Gerade sind zu viele Registrierungen offen. Bitte in ein paar Minuten noch einmal."
+msgstr "Gerade sind zu viele Registrierungen offen. Bitte in ein paar Minuten noch einmal."
+
+#: src/components/dashboard/FinancePlanPreview.tsx
+msgid "Gesamtvermögen"
+msgstr "Gesamtvermögen"
+
+#: src/components/modules/ModulesPage.tsx
+msgid "Gespeichert"
+msgstr "Gespeichert"
+
+#: src/components/settings/SettingsPage.tsx
+msgid "Gespeichert. Dieser Browser merkt sich aber nichts, deshalb bleibt es hier bei der alten Sprache."
+msgstr "Gespeichert. Dieser Browser merkt sich aber nichts, deshalb bleibt es hier bei der alten Sprache."
+
+#. placeholder {0}: modules.length
+#: src/components/modules/ModulesPage.tsx
+msgid "Gesperrt · {0, plural, one {# Modul} other {# Module}}"
+msgstr "Gesperrt · {0, plural, one {# Modul} other {# Module}}"
+
+#: src/components/crew/CallDock.tsx
+msgid "Gespräch"
+msgstr "Gespräch"
+
+#: src/components/crew/CallDock.tsx
+msgid "Gespräch verlassen"
+msgstr "Gespräch verlassen"
+
+#: src/components/dashboard/ConsumptionPreview.tsx
+msgid "Gestern abgelesen"
+msgstr "Gestern abgelesen"
+
+#: src/components/auth/ModulesView.tsx
+msgid "Gewählte Module erscheinen auf deiner Startseite. Ändern kannst du das jederzeit."
+msgstr "Gewählte Module erscheinen auf deiner Startseite. Ändern kannst du das jederzeit."
+
+#: src/lib/weather/pushPreferences.ts
+msgid "Gewitter"
+msgstr "Gewitter"
+
+#: src/components/weather/PushPreferencesForm.tsx
+msgid "Gewitterzellen"
+msgstr "Gewitterzellen"
+
+#: src/components/push/NotificationsPage.tsx
+msgid "Gilt für alle deine Geräte."
+msgstr "Gilt für alle deine Geräte."
+
+#: src/lib/authService.ts
+msgid "GPS-Einstellung konnte nicht gespeichert werden"
+msgstr "GPS-Einstellung konnte nicht gespeichert werden"
+
+#: src/lib/weather/pushPreferences.ts
+msgid "Gräser"
+msgstr "Gräser"
+
+#: src/lib/dashboardInsights.ts
+msgid "Gute Nacht"
+msgstr "Gute Nacht"
+
+#: src/lib/dashboardInsights.ts
+msgid "Guten Abend"
+msgstr "Guten Abend"
+
+#: src/lib/dashboardInsights.ts
+msgid "Guten Morgen"
+msgstr "Guten Morgen"
+
+#: src/lib/dashboardInsights.ts
+msgid "Guten Tag"
+msgstr "Guten Tag"
+
+#: src/components/auth/DoneView.tsx
+msgid "Hake erst ab, dass du den Code notiert hast."
+msgstr "Hake erst ab, dass du den Code notiert hast."
+
+#: src/lib/weather/pushPreferences.ts
+msgid "Hasel"
+msgstr "Hasel"
+
+#: src/components/navbar/themes.ts
+msgid "Hell"
+msgstr "Hell"
+
+#: src/components/dashboard/ConsumptionPreview.tsx
+msgid "Heute abgelesen"
+msgstr "Heute abgelesen"
+
+#: src/components/dashboard/TodayRail.tsx
+msgid "Heute wichtig"
+msgstr "Heute wichtig"
+
+#: src/components/push/PushHere.tsx
+msgid "Hier ausschalten"
+msgstr "Hier ausschalten"
+
+#: src/components/navbar/ChangePasswordModal.tsx
+msgid "Hier bleibst du angemeldet, alle anderen Geräte nicht. Ein Wetter-Widget braucht einen neuen Token."
+msgstr "Hier bleibst du angemeldet, alle anderen Geräte nicht. Ein Wetter-Widget braucht einen neuen Token."
+
+#: src/components/ui/PageCrash.tsx
+msgid "Hier ist etwas schiefgelaufen"
+msgstr "Hier ist etwas schiefgelaufen"
+
+#: src/components/crew/CallDock.tsx
+msgid "Hinweis schließen"
+msgstr "Hinweis schließen"
+
+#: src/components/auth/RegisterView.tsx
+msgid "Ich bin mindestens {MIN_AGE} Jahre alt und stimme den <0>Nutzungsbedingungen</0> zu. Was mit meinen Daten passiert, steht in der <1>Datenschutzerklärung</1>."
+msgstr "Ich bin mindestens {MIN_AGE} Jahre alt und stimme den <0>Nutzungsbedingungen</0> zu. Was mit meinen Daten passiert, steht in der <1>Datenschutzerklärung</1>."
+
+#: src/components/auth/RecoveryCodeCard.tsx
+msgid "Ich habe den Code sicher notiert"
+msgstr "Ich habe den Code sicher notiert"
+
+#: src/components/auth/AuthAbout.tsx
+msgid "Ich habe diese App gebaut, weil ich keine Lust mehr hatte auf zig Abos und unzählige Apps, die meine Daten sammeln und verkaufen. Gern stelle ich sie für alle zur Verfügung."
+msgstr "Ich habe diese App gebaut, weil ich keine Lust mehr hatte auf zig Abos und unzählige Apps, die meine Daten sammeln und verkaufen. Gern stelle ich sie für alle zur Verfügung."
+
+#: src/lib/push/way.ts
+msgid "Im Browser auf Teilen tippen"
+msgstr "Im Browser auf Teilen tippen"
+
+#: src/components/auth/InstallGuide.tsx
+msgid "Im Dialog bestätigen. Die App öffnet sich dann im eigenen Fenster."
+msgstr "Im Dialog bestätigen. Die App öffnet sich dann im eigenen Fenster."
+
+#. placeholder {0}: monthLong(minusAb)
+#: src/components/dashboard/FinancePlanPreview.tsx
+msgid "im Minus ab {0}"
+msgstr "im Minus ab {0}"
+
+#: src/components/dashboard/ConsumptionPreview.tsx
+msgid "im Monat"
+msgstr "im Monat"
+
+#: src/lib/legal/operator.ts
+msgid "Impressum"
+msgstr "Impressum"
+
+#: src/routes/imprint.tsx
+msgid "Impressum | Fulmio"
+msgstr "Impressum | Fulmio"
+
+#: src/components/auth/InstallGuide.tsx
+msgid "In Chrome oder Edge rechts in der Adressleiste"
+msgstr "In Chrome oder Edge rechts in der Adressleiste"
+
+#: src/components/dashboard/CrewPreview.tsx
+msgid "In deinen Kanälen hat noch niemand etwas geschrieben."
+msgstr "In deinen Kanälen hat noch niemand etwas geschrieben."
+
+#: src/components/account/DeleteAccountPage.tsx
+msgid "In der App findest du es im Menü unter deinem Namen. Kommst du nicht mehr in dein Konto, schreib mit deinem Benutzernamen an <0>{CONTACT}</0>."
+msgstr "In der App findest du es im Menü unter deinem Namen. Kommst du nicht mehr in dein Konto, schreib mit deinem Benutzernamen an <0>{CONTACT}</0>."
+
+#: src/components/push/PushHere.tsx
+msgid "In der App gibt es noch keine Meldungen"
+msgstr "In der App gibt es noch keine Meldungen"
+
+#: src/lib/push/way.ts
+msgid "In der App gibt es noch keine Meldungen."
+msgstr "In der App gibt es noch keine Meldungen."
+
+#: src/lib/push/way.ts
+msgid "In Safari links in der Adressleiste das Seitenmenü öffnen"
+msgstr "In Safari links in der Adressleiste das Seitenmenü öffnen"
+
+#: src/components/auth/InstallGuide.tsx
+#: src/components/navbar/DesktopNav.tsx
+msgid "Installieren"
+msgstr "Installieren"
+
+#: src/components/auth/InstallGuide.tsx
+msgid "Installiert"
+msgstr "Installiert"
+
+#: src/components/push/NotificationsPage.tsx
+msgid "installierte App"
+msgstr "installierte App"
+
+#: src/lib/push/way.ts
+msgid "Ist „Bitte nicht stören“ an?"
+msgstr "Ist „Bitte nicht stören“ an?"
+
+#: src/lib/push/way.ts
+msgid "Ist „Nicht stören“ an?"
+msgstr "Ist „Nicht stören“ an?"
+
+#: src/lib/push/way.ts
+msgid "Ist ein Fokus wie „Nicht stören“ an?"
+msgstr "Ist ein Fokus wie „Nicht stören“ an?"
+
+#: src/lib/push/way.ts
+msgid "Ist ein Fokus wie „Nicht stören“ an? Dann warten Meldungen in der Mitteilungszentrale."
+msgstr "Ist ein Fokus wie „Nicht stören“ an? Dann warten Meldungen in der Mitteilungszentrale."
+
+#: src/routes/shopping-list-join.tsx
+msgid "Jemand"
+msgstr "Jemand"
+
+#: src/components/push/NotificationsPage.tsx
+msgid "jetzt"
+msgstr "jetzt"
+
+#: src/components/dashboard/HourlyCurve.tsx
+msgid "Jetzt"
+msgstr "Jetzt"
+
+#: src/components/dashboard/FinancePlanPreview.tsx
+msgid "Jetzt einrichten"
+msgstr "Jetzt einrichten"
+
+#: src/components/auth/InstallGuide.tsx
+msgid "Jetzt installieren"
+msgstr "Jetzt installieren"
+
+#: src/lib/moduleCatalog.ts
+msgid "Kanäle für dich und deine Leute"
+msgstr "Kanäle für dich und deine Leute"
+
+#. placeholder {0}: monthLong(zahlen.jetztMi)
+#: src/components/dashboard/FinancePlanPreview.tsx
+msgid "Kapital Ende {0}"
+msgstr "Kapital Ende {0}"
+
+#: src/components/dashboard/FinancePlanPreview.tsx
+msgid "Kapital plus Vermögenswerte wie eine Immobilie, minus Schulden"
+msgstr "Kapital plus Vermögenswerte wie eine Immobilie, minus Schulden"
+
+#: src/lib/moduleCatalog.ts
+msgid "Kapital, Ziele und Rente über die Jahre, verschlüsselt"
+msgstr "Kapital, Ziele und Rente über die Jahre, verschlüsselt"
+
+#: src/components/dashboard/DashboardPage.tsx
+msgid "Karten ziehen oder Griff mit Pfeiltasten bewegen"
+msgstr "Karten ziehen oder Griff mit Pfeiltasten bewegen"
+
+#: src/components/push/NotificationsPage.tsx
+msgid "kein Abo"
+msgstr "kein Abo"
+
+#: src/components/auth/AuthAbout.tsx
+msgid "Kein Tracking"
+msgstr "Kein Tracking"
+
+#: src/lib/authService.ts
+msgid "Keine Antwort vom Server. Lade die Seite neu: Bist du dann noch angemeldet, ist dein Konto noch da."
+msgstr "Keine Antwort vom Server. Lade die Seite neu: Bist du dann noch angemeldet, ist dein Konto noch da."
+
+#: src/components/dashboard/CoursesPreview.tsx
+msgid "Keine Coins ausgewählt"
+msgstr "Keine Coins ausgewählt"
+
+#: src/components/auth/AuthAbout.tsx
+msgid "Keine E-Mail nötig"
+msgstr "Keine E-Mail nötig"
+
+#: src/lib/authService.ts
+msgid "Keine Internetverbindung. Dein Konto ist noch da."
+msgstr "Keine Internetverbindung. Dein Konto ist noch da."
+
+#: src/routes/RouteError.tsx
+msgid "Keine Internetverbindung. Die App benötigt eine Verbindung für diese Aktion."
+msgstr "Keine Internetverbindung. Die App benötigt eine Verbindung für diese Aktion."
+
+#: src/lib/weather/pushPreferences.ts
+msgid "Keine Meldungen"
+msgstr "Keine Meldungen"
+
+#: src/lib/push/pushHere.ts
+msgid "Keine Verbindung zum Server. Bitte gleich noch einmal versuchen."
+msgstr "Keine Verbindung zum Server. Bitte gleich noch einmal versuchen."
+
+#: src/lib/aiConsent.ts
+msgid "Keine Verbindung zum Server. Bitte noch einmal."
+msgstr "Keine Verbindung zum Server. Bitte noch einmal."
+
+#: src/lib/authForm.ts
+msgid "Keine Verbindung zum Server. Prüfe dein Netz und versuch es gleich noch einmal."
+msgstr "Keine Verbindung zum Server. Prüfe dein Netz und versuch es gleich noch einmal."
+
+#: src/components/auth/AuthAbout.tsx
+msgid "Keine Werbung"
+msgstr "Keine Werbung"
+
+#: src/components/account/AiConsentPage.tsx
+#: src/components/navbar/menus.tsx
+msgid "KI und deine Daten"
+msgstr "KI und deine Daten"
+
+#: src/routes/ai-consent.tsx
+msgid "KI und deine Daten | Fulmio"
+msgstr "KI und deine Daten | Fulmio"
+
+#: src/components/push/NotificationsPage.tsx
+msgid "Kommst du heute Abend?"
+msgstr "Kommst du heute Abend?"
+
+#: src/components/auth/parts.tsx
+msgid "Konto"
+msgstr "Konto"
+
+#: src/components/navbar/ChangePasswordModal.tsx
+msgid "Konto & Sicherheit"
+msgstr "Konto & Sicherheit"
+
+#: src/components/account/DeleteAccountPage.tsx
+msgid "Konto endgültig löschen"
+msgstr "Konto endgültig löschen"
+
+#: src/components/auth/LoginView.tsx
+#: src/components/auth/ModulesView.tsx
+#: src/components/auth/RegisterView.tsx
+msgid "Konto erstellen"
+msgstr "Konto erstellen"
+
+#: src/components/account/DeleteAccountPage.tsx
+#: src/components/navbar/menus.tsx
+msgid "Konto löschen"
+msgstr "Konto löschen"
+
+#: src/routes/delete-account.tsx
+msgid "Konto löschen | Fulmio"
+msgstr "Konto löschen | Fulmio"
+
+#: src/components/auth/ModulesView.tsx
+msgid "Konto wird angelegt…"
+msgstr "Konto wird angelegt…"
+
+#: src/components/auth/RecoveryCodeCard.tsx
+#: src/components/navbar/ChangePasswordModal.tsx
+msgid "Kopieren"
+msgstr "Kopieren"
+
+#: src/components/navbar/ChangePasswordModal.tsx
+msgid "Kopieren fehlgeschlagen"
+msgstr "Kopieren fehlgeschlagen"
+
+#: src/components/auth/RecoveryCodeCard.tsx
+msgid "Kopieren ging nicht, markiere den Code von Hand."
+msgstr "Kopieren ging nicht, markiere den Code von Hand."
+
+#: src/components/auth/RecoveryCodeCard.tsx
+msgid "Kopiert"
+msgstr "Kopiert"
+
+#: src/components/navbar/ChangePasswordModal.tsx
+msgid "Kopiert!"
+msgstr "Kopiert!"
+
+#: src/components/auth/AuthAbout.tsx
+msgid "Kostenlos"
+msgstr "Kostenlos"
+
+#: src/components/crew/CallDock.tsx
+msgid "Laufendes Gespräch"
+msgstr "Laufendes Gespräch"
+
+#: src/components/push/NotificationsPage.tsx
+msgid "läuft"
+msgstr "läuft"
+
+#: src/components/push/NotificationsPage.tsx
+msgid "Läuft als"
+msgstr "Läuft als"
+
+#: src/lib/dashboardInsights.ts
+msgid "Letzte Ablesung vor {sinceReading} Tagen"
+msgstr "Letzte Ablesung vor {sinceReading} Tagen"
+
+#. placeholder {0}: lastSync.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
+#: src/components/OfflineBanner.tsx
+msgid "Letzte Sync: {0}"
+msgstr "Letzte Sync: {0}"
+
+#: src/lib/push/way.ts
+msgid "Links neben der Adresse auf das Schloss klicken"
+msgstr "Links neben der Adresse auf das Schloss klicken"
+
+#: src/lib/push/way.ts
+msgid "Links neben der Adresse auf das Symbol klicken"
+msgstr "Links neben der Adresse auf das Symbol klicken"
+
+#: src/lib/push/way.ts
+msgid "Links neben der Adresse auf das Symbol tippen"
+msgstr "Links neben der Adresse auf das Symbol tippen"
+
+#: src/lib/push/way.ts
+msgid "Liste aufklappen"
+msgstr "Liste aufklappen"
+
+#: src/routes/shopping-list-join.tsx
+msgid "Liste öffnen"
+msgstr "Liste öffnen"
+
+#: src/lib/moduleCatalog.ts
+msgid "Listen für dich oder in Echtzeit geteilt"
+msgstr "Listen für dich oder in Echtzeit geteilt"
+
+#: src/lib/moduleCatalog.ts
+msgid "Live-Kurse von Bitcoin, Ethereum und mehr"
+msgstr "Live-Kurse von Bitcoin, Ethereum und mehr"
+
+#: src/components/auth/DoneView.tsx
+msgid "Los geht's"
+msgstr "Los geht's"
+
+#: src/components/account/DeleteAccountPage.tsx
+msgid "Löschen bestätigen"
+msgstr "Löschen bestätigen"
+
+#: src/components/navbar/MobileBottomNav.tsx
+msgid "Mehr"
+msgstr "Mehr"
+
+#: src/lib/push/way.ts
+msgid "Mehr anzeigen"
+msgstr "Mehr anzeigen"
+
+#: src/components/dashboard/ShoppingPreview.tsx
+msgid "Meine Liste"
+msgstr "Meine Liste"
+
+#: src/components/weather/PushPreferencesForm.tsx
+msgid "Meine Pollen"
+msgstr "Meine Pollen"
+
+#: src/components/account/DeleteAccountPage.tsx
+msgid "Melde dich an und bestätige mit deinem Passwort. Das geht hier im Browser, die App brauchst du dafür nicht."
+msgstr "Melde dich an und bestätige mit deinem Passwort. Das geht hier im Browser, die App brauchst du dafür nicht."
+
+#: src/components/weather/PushPreferencesForm.tsx
+msgid "Melden"
+msgstr "Melden"
+
+#: src/lib/push/way.ts
+msgid "Meldungen dort einschalten, an derselben Stelle wie hier"
+msgstr "Meldungen dort einschalten, an derselben Stelle wie hier"
+
+#: src/components/push/PushHere.tsx
+msgid "Meldungen kommen hier an, dazu {others, plural, one {auf einem anderen Gerät} other {auf # anderen Geräten}}."
+msgstr "Meldungen kommen hier an, dazu {others, plural, one {auf einem anderen Gerät} other {auf # anderen Geräten}}."
+
+#: src/components/push/PushHere.tsx
+msgid "Meldungen kommen hier an."
+msgstr "Meldungen kommen hier an."
+
+#: src/components/push/PushHere.tsx
+msgid "Meldungen sind hier ausgegangen"
+msgstr "Meldungen sind hier ausgegangen"
+
+#: src/components/auth/InstallGuide.tsx
+#: src/lib/push/way.ts
+msgid "Menü"
+msgstr "Menü"
+
+#: src/components/navbar/menus.tsx
+#: src/components/navbar/MobileBottomNav.tsx
+msgid "Menü schließen"
+msgstr "Menü schließen"
+
+#: src/components/crew/CallDock.tsx
+msgid "Mikrofon einschalten"
+msgstr "Mikrofon einschalten"
+
+#: src/components/crew/CallDock.tsx
+msgid "Mikrofon unterbrochen"
+msgstr "Mikrofon unterbrochen"
+
+#: src/components/navbar/ChangePasswordModal.tsx
+#: src/lib/authForm.ts
+msgid "Mindestens {PASSWORD_MIN} Zeichen"
+msgstr "Mindestens {PASSWORD_MIN} Zeichen"
+
+#: src/components/auth/InstallGuide.tsx
+msgid "Mit „Installieren“ bestätigen"
+msgstr "Mit „Installieren“ bestätigen"
+
+#: src/components/auth/RecoverView.tsx
+msgid "Mit dem Recovery-Code, den du bei der Registrierung bekommen hast."
+msgstr "Mit dem Recovery-Code, den du bei der Registrierung bekommen hast."
+
+#: src/components/navbar/ChangePasswordModal.tsx
+msgid "Mit einem Recovery-Code kannst du dein Passwort zurücksetzen, falls du es vergisst. Bewahre ihn sicher auf."
+msgstr "Mit einem Recovery-Code kannst du dein Passwort zurücksetzen, falls du es vergisst. Bewahre ihn sicher auf."
+
+#: src/components/navbar/menus.tsx
+msgid "Modulauswahl"
+msgstr "Modulauswahl"
+
+#: src/routes/modules.tsx
+msgid "Modulauswahl | Fulmio"
+msgstr "Modulauswahl | Fulmio"
+
+#: src/components/auth/ModulePicker.tsx
+#: src/components/auth/parts.tsx
+#: src/components/dashboard/DashboardPage.tsx
+#: src/components/modules/ModulesPage.tsx
+#: src/components/modules/PowerCore.tsx
+msgid "Module"
+msgstr "Module"
+
+#: src/components/dashboard/DashboardPage.tsx
+msgid "Module auswählen"
+msgstr "Module auswählen"
+
+#: src/lib/authService.ts
+msgid "Module konnten nicht gespeichert werden"
+msgstr "Module konnten nicht gespeichert werden"
+
+#: src/components/account/AiConsentPage.tsx
+msgid "Nach dem Zurücknehmen geht nichts Neues mehr hinaus. Was schon dort war, lässt sich nicht zurückholen."
+msgstr "Nach dem Zurücknehmen geht nichts Neues mehr hinaus. Was schon dort war, lässt sich nicht zurückholen."
+
+#: src/components/navbar/useAppInstall.ts
+msgid "Nach der Installation verschwindet dieser Knopf von selbst."
+msgstr "Nach der Installation verschwindet dieser Knopf von selbst."
+
+#: src/components/ScrollToTop.tsx
+msgid "Nach oben"
+msgstr "Nach oben"
+
+#: src/components/ScrollToTop.tsx
+msgid "Nach oben scrollen"
+msgstr "Nach oben scrollen"
+
+#: src/components/auth/LoginView.tsx
+msgid "Neu bei Fulmio?"
+msgstr "Neu bei Fulmio?"
+
+#: src/components/ui/PageCrash.tsx
+#: src/components/UpdateNotice.tsx
+msgid "Neu laden"
+msgstr "Neu laden"
+
+#: src/components/UpdateNotice.tsx
+msgid "Neue Version ist da"
+msgstr "Neue Version ist da"
+
+#: src/components/auth/RecoverView.tsx
+#: src/components/navbar/ChangePasswordModal.tsx
+msgid "Neues Passwort"
+msgstr "Neues Passwort"
+
+#: src/components/navbar/ChangePasswordModal.tsx
+msgid "Neues Passwort bestätigen"
+msgstr "Neues Passwort bestätigen"
+
+#: src/components/navbar/ChangePasswordModal.tsx
+msgid "Neues Passwort kopieren"
+msgstr "Neues Passwort kopieren"
+
+#: src/components/auth/RecoverView.tsx
+msgid "Neues Passwort wiederholen"
+msgstr "Neues Passwort wiederholen"
+
+#: src/lib/authService.ts
+msgid "Nicht authentifiziert"
+msgstr "Nicht authentifiziert"
+
+#: src/routes/shopping-list-join.tsx
+msgid "Nicht beitreten"
+msgstr "Nicht beitreten"
+
+#: src/components/dashboard/DashboardPage.tsx
+msgid "nicht gespeichert"
+msgstr "nicht gespeichert"
+
+#: src/components/dashboard/DashboardPage.tsx
+#: src/components/modules/ModulesPage.tsx
+msgid "Nicht gespeichert"
+msgstr "Nicht gespeichert"
+
+#. placeholder {0}: error ?? ''
+#: src/components/modules/ModulesPage.tsx
+msgid "Nicht gespeichert: {0}"
+msgstr "Nicht gespeichert: {0}"
+
+#: src/components/account/AiConsentPage.tsx
+msgid "Nicht zugestimmt, es geht nichts von dir hinaus"
+msgstr "Nicht zugestimmt, es geht nichts von dir hinaus"
+
+#: src/components/push/PushHere.tsx
+msgid "Nichts gesehen?"
+msgstr "Nichts gesehen?"
+
+#: src/components/weather/PushPreferencesForm.tsx
+msgid "Nichts gewählt: Die App zeigt alle Pflanzen."
+msgstr "Nichts gewählt: Die App zeigt alle Pflanzen."
+
+#: src/components/dashboard/ConsumptionPreview.tsx
+msgid "Noch keine Zähler"
+msgstr "Noch keine Zähler"
+
+#: src/components/dashboard/FinancePlanPreview.tsx
+msgid "Noch keine Zieletappen"
+msgstr "Noch keine Zieletappen"
+
+#: src/components/push/NotificationsPage.tsx
+msgid "noch nicht gefragt"
+msgstr "noch nicht gefragt"
+
+#: src/components/dashboard/FinancePlanPreview.tsx
+msgid "Noch nie gespeichert"
+msgstr "Noch nie gespeichert"
+
+#: src/components/ui/PageCrash.tsx
+msgid "Nochmal versuchen"
+msgstr "Nochmal versuchen"
+
+#: src/lib/authForm.ts
+msgid "Nur Buchstaben ohne Umlaute, Ziffern und Unterstrich."
+msgstr "Nur Buchstaben ohne Umlaute, Ziffern und Unterstrich."
+
+#: src/components/account/AiConsentPage.tsx
+msgid "Nur die Agenten in Crew sind Sprachmodelle anderer Firmen. Dorthin geht von dir nur etwas, wenn du hier oder beim ersten Mal zustimmst. Du kannst es jederzeit zurücknehmen."
+msgstr "Nur die Agenten in Crew sind Sprachmodelle anderer Firmen. Dorthin geht von dir nur etwas, wenn du hier oder beim ersten Mal zustimmst. Du kannst es jederzeit zurücknehmen."
+
+#: src/lib/crew/away.ts
+msgid "Nur du bist hier"
+msgstr "Nur du bist hier"
+
+#: src/lib/weather/pushPreferences.ts
+msgid "Nur Stufe 4: extremes Unwetter"
+msgstr "Nur Stufe 4: extremes Unwetter"
+
+#: src/lib/legal/operator.ts
+msgid "Nutzungsbedingungen"
+msgstr "Nutzungsbedingungen"
+
+#: src/routes/terms.tsx
+msgid "Nutzungsbedingungen | Fulmio"
+msgstr "Nutzungsbedingungen | Fulmio"
+
+#: src/lib/push/way.ts
+msgid "Oben im Fenster das Menü öffnen"
+msgstr "Oben im Fenster das Menü öffnen"
+
+#: src/lib/push/way.ts
+msgid "Oben im Menü „Safari“ die „Einstellungen“ öffnen"
+msgstr "Oben im Menü „Safari“ die „Einstellungen“ öffnen"
+
+#: src/lib/push/way.ts
+msgid "Oben rechts auf „Hinzufügen“ tippen"
+msgstr "Oben rechts auf „Hinzufügen“ tippen"
+
+#: src/components/auth/InstallGuide.tsx
+msgid "Oben rechts das Chrome-Menü öffnen"
+msgstr "Oben rechts das Chrome-Menü öffnen"
+
+#: src/components/dashboard/CrewPreview.tsx
+msgid "Offen"
+msgstr "Offen"
+
+#: src/components/consent/AiNotice.tsx
+msgid "Ohne deine Zustimmung"
+msgstr "Ohne deine Zustimmung"
+
+#: src/components/auth/RegisterView.tsx
+msgid "Ohne Haken lässt sich kein Konto anlegen."
+msgstr "Ohne Haken lässt sich kein Konto anlegen."
+
+#: src/components/push/useSetting.ts
+msgid "Ohne Verbindung lässt sich das nicht ändern."
+msgstr "Ohne Verbindung lässt sich das nicht ändern."
+
+#: src/lib/aiConsent.ts
+msgid "OpenRouter in den USA und von dort der Anbieter des Modells, je nach Agent ein anderer. Sucht ein Agent im Internet, bekommt eine Suchmaschine die Suchwörter."
+msgstr "OpenRouter in den USA und von dort der Anbieter des Modells, je nach Agent ein anderer. Sucht ein Agent im Internet, bekommt eine Suchmaschine die Suchwörter."
+
+#: src/components/dashboard/DashboardHero.tsx
+msgid "Ort fürs Wetter festlegen"
+msgstr "Ort fürs Wetter festlegen"
+
+#: src/lib/accountDeletion.ts
+msgid "Orte, Favoriten, Einstellungen, Meldungen auf allen Geräten, Widgets und was von früheren Modulen noch da ist."
+msgstr "Orte, Favoriten, Einstellungen, Meldungen auf allen Geräten, Widgets und was von früheren Modulen noch da ist."
+
+#: src/components/auth/LoginView.tsx
+#: src/components/auth/RegisterView.tsx
+msgid "Passwort"
+msgstr "Passwort"
+
+#: src/components/navbar/menus.tsx
+msgid "Passwort ändern"
+msgstr "Passwort ändern"
+
+#: src/components/account/DeleteAccountPage.tsx
+#: src/components/auth/AuthField.tsx
+#: src/components/navbar/ChangePasswordModal.tsx
+msgid "Passwort anzeigen"
+msgstr "Passwort anzeigen"
+
+#: src/components/navbar/ChangePasswordModal.tsx
+msgid "Passwort bestätigen"
+msgstr "Passwort bestätigen"
+
+#: src/components/navbar/ChangePasswordModal.tsx
+msgid "Passwort erfolgreich geändert"
+msgstr "Passwort erfolgreich geändert"
+
+#: src/components/auth/RecoveredView.tsx
+msgid "Passwort geändert"
+msgstr "Passwort geändert"
+
+#: src/lib/authService.ts
+msgid "Passwort konnte nicht geändert werden"
+msgstr "Passwort konnte nicht geändert werden"
+
+#: src/components/account/DeleteAccountPage.tsx
+#: src/components/auth/AuthField.tsx
+#: src/components/navbar/ChangePasswordModal.tsx
+msgid "Passwort verbergen"
+msgstr "Passwort verbergen"
+
+#: src/components/account/DeleteAccountPage.tsx
+msgid "Passwort vergessen? Melde dich ab und setz es mit deinem Wiederherstellungscode zurück. Ohne Code hilft dir <0>{CONTACT}</0>."
+msgstr "Passwort vergessen? Melde dich ab und setz es mit deinem Wiederherstellungscode zurück. Ohne Code hilft dir <0>{CONTACT}</0>."
+
+#: src/components/auth/RegisterView.tsx
+#: src/components/navbar/ChangePasswordModal.tsx
+msgid "Passwort wiederholen"
+msgstr "Passwort wiederholen"
+
+#: src/components/auth/RecoverView.tsx
+msgid "Passwort zurücksetzen"
+msgstr "Passwort zurücksetzen"
+
+#: src/lib/authService.ts
+msgid "Passwort-Wiederherstellung fehlgeschlagen"
+msgstr "Passwort-Wiederherstellung fehlgeschlagen"
+
+#: src/components/navbar/ChangePasswordModal.tsx
+msgid "Passwörter stimmen nicht überein"
+msgstr "Passwörter stimmen nicht überein"
+
+#: src/components/dashboard/FinancePlanPreview.tsx
+msgid "Plan anlegen"
+msgstr "Plan anlegen"
+
+#: src/lib/weather/pushPreferences.ts
+msgid "Pollen"
+msgstr "Pollen"
+
+#: src/components/weather/PushPreferencesForm.tsx
+msgid "Pollenflug"
+msgstr "Pollenflug"
+
+#: src/components/dashboard/CrewPreview.tsx
+msgid "Privat"
+msgstr "Privat"
+
+#: src/components/navbar/MobileTopBar.tsx
+msgid "Profil öffnen"
+msgstr "Profil öffnen"
+
+#: src/components/push/NotificationsPage.tsx
+msgid "Push-Dienst"
+msgstr "Push-Dienst"
+
+#: src/lib/moduleCatalog.ts
+msgid "Rechne Beträge zwischen verschiedenen Währungen um – mit aktuellen Wechselkursen und Favoritenliste."
+msgstr "Rechne Beträge zwischen verschiedenen Währungen um – mit aktuellen Wechselkursen und Favoritenliste."
+
+#: src/components/legal/LegalLinks.tsx
+msgid "Rechtliches"
+msgstr "Rechtliches"
+
+#: src/components/auth/RecoverView.tsx
+#: src/components/navbar/ChangePasswordModal.tsx
+msgid "Recovery-Code"
+msgstr "Recovery-Code"
+
+#. placeholder {0}: code.split('').join(' ')
+#: src/components/auth/RecoveryCodeCard.tsx
+msgid "Recovery-Code {0}"
+msgstr "Recovery-Code {0}"
+
+#: src/lib/authService.ts
+msgid "Recovery-Code konnte nicht erstellt werden"
+msgstr "Recovery-Code konnte nicht erstellt werden"
+
+#: src/lib/weather/pushPreferences.ts
+msgid "Regen"
+msgstr "Regen"
+
+#: src/components/push/NotificationsPage.tsx
+msgid "Regen in 15 Minuten"
+msgstr "Regen in 15 Minuten"
+
+#: src/components/weather/PushPreferencesForm.tsx
+msgid "Regen in Kürze"
+msgstr "Regen in Kürze"
+
+#: src/components/auth/AuthPage.tsx
+#: src/lib/authService.ts
+msgid "Registrierung fehlgeschlagen"
+msgstr "Registrierung fehlgeschlagen"
+
+#: src/components/auth/parts.tsx
+msgid "Registrierung, Schritt {current} von 3"
+msgstr "Registrierung, Schritt {current} von 3"
+
+#: src/lib/weather/pushPreferences.ts
+msgid "Roggen"
+msgstr "Roggen"
+
+#: src/components/push/NotificationsPage.tsx
+msgid "Ruhezeit"
+msgstr "Ruhezeit"
+
+#: src/components/weather/WeatherPush.tsx
+msgid "Ruhezeit und andere Geräte"
+msgstr "Ruhezeit und andere Geräte"
+
+#: src/components/navbar/useAppInstall.ts
+msgid "Safari (iOS): Teilen-Knopf → „Zum Home-Bildschirm“"
+msgstr "Safari (iOS): Teilen-Knopf → „Zum Home-Bildschirm“"
+
+#. placeholder {0}: user.username
+#: src/components/modules/ModulesPage.tsx
+msgid "Schalte ein, was in deinem Fulmio laufen soll, {0}. Navigation und Dashboard folgen sofort, gespeichert wird von selbst."
+msgstr "Schalte ein, was in deinem Fulmio laufen soll, {0}. Navigation und Dashboard folgen sofort, gespeichert wird von selbst."
+
+#: src/components/modules/ModulesPage.tsx
+msgid "Schalte ein, was in deinem Fulmio laufen soll. Navigation und Dashboard folgen sofort, gespeichert wird von selbst."
+msgstr "Schalte ein, was in deinem Fulmio laufen soll. Navigation und Dashboard folgen sofort, gespeichert wird von selbst."
+
+#: src/components/crew/CallDock.tsx
+#: src/components/navbar/ChangePasswordModal.tsx
+#: src/components/ui/BottomSheet.tsx
+msgid "Schließen"
+msgstr "Schließen"
+
+#: src/lib/push/way.ts
+msgid "Schloss"
+msgstr "Schloss"
+
+#: src/components/dashboard/FinancePlanPreview.tsx
+msgid "Schnitt der nächsten zwölf Monate"
+msgstr "Schnitt der nächsten zwölf Monate"
+
+#: src/components/auth/RegisterView.tsx
+msgid "Schon ein Konto?"
+msgstr "Schon ein Konto?"
+
+#: src/components/auth/LoginView.tsx
+msgid "Schön, dass du wieder da bist."
+msgstr "Schön, dass du wieder da bist."
+
+#: src/components/navbar/ChangePasswordModal.tsx
+msgid "Schreibe diesen Code auf oder mache einen Screenshot. Er wird nach Schließen nicht erneut angezeigt."
+msgstr "Schreibe diesen Code auf oder mache einen Screenshot. Er wird nach Schließen nicht erneut angezeigt."
+
+#: src/components/dashboard/FinancePlanPreview.tsx
+msgid "Seitdem neu gespeichert · öffnen zum Aktualisieren"
+msgstr "Seitdem neu gespeichert · öffnen zum Aktualisieren"
+
+#: src/components/push/NotificationsPage.tsx
+msgid "Seite im Browser"
+msgstr "Seite im Browser"
+
+#: src/routes/NotFound.tsx
+msgid "Seite nicht gefunden | Fulmio"
+msgstr "Seite nicht gefunden | Fulmio"
+
+#: src/routes/RouteError.tsx
+msgid "Seite nicht geladen"
+msgstr "Seite nicht geladen"
+
+#: src/lib/push/way.ts
+msgid "Seitenmenü"
+msgstr "Seitenmenü"
+
+#: src/components/auth/ModulesView.tsx
+msgid "Sicherheitscheck läuft…"
+msgstr "Sicherheitscheck läuft…"
+
+#: src/components/settings/SettingsPage.tsx
+msgid "Sie gehören zu deinem Konto und gelten auf allen deinen Geräten."
+msgstr "Sie gehören zu deinem Konto und gelten auf allen deinen Geräten."
+
+#: src/components/account/DeleteAccountPage.tsx
+msgid "So geht es"
+msgstr "So geht es"
+
+#: src/components/account/DeleteAccountPage.tsx
+msgid "Sofort und endgültig, das lässt sich nicht rückgängig machen."
+msgstr "Sofort und endgültig, das lässt sich nicht rückgängig machen."
+
+#: src/components/weather/PushPreferencesForm.tsx
+msgid "Sofort, sobald eine neue Warnung für deinen Standardort gilt"
+msgstr "Sofort, sobald eine neue Warnung für deinen Standardort gilt"
+
+#: src/components/dashboard/DashboardHero.tsx
+msgid "Sonne heute <0>{sun} h</0>"
+msgstr "Sonne heute <0>{sun} h</0>"
+
+#: src/components/UpdateNotice.tsx
+msgid "Später"
+msgstr "Später"
+
+#: src/components/navbar/ChangePasswordModal.tsx
+msgid "Speichern"
+msgstr "Speichern"
+
+#: src/lib/moduleSaver.ts
+msgid "Speichern fehlgeschlagen"
+msgstr "Speichern fehlgeschlagen"
+
+#: src/components/navbar/ChangePasswordModal.tsx
+msgid "Speichern..."
+msgstr "Speichern..."
+
+#: src/components/dashboard/DashboardPage.tsx
+msgid "Speichert …"
+msgstr "Speichert …"
+
+#: src/components/auth/LanguageSelect.tsx
+#: src/components/settings/SettingsPage.tsx
+msgid "Sprache"
+msgstr "Sprache"
+
+#: src/components/dashboard/FinancePlanPreview.tsx
+msgid "Stand {geaendert}"
+msgstr "Stand {geaendert}"
+
+#: src/components/auth/InstallGuide.tsx
+msgid "Startet vom Home-Bildschirm, ohne Adressleiste"
+msgstr "Startet vom Home-Bildschirm, ohne Adressleiste"
+
+#. placeholder {0}: monthLong(zahlen.startMi)
+#: src/components/dashboard/FinancePlanPreview.tsx
+msgid "Startkapital, Plan beginnt im {0}"
+msgstr "Startkapital, Plan beginnt im {0}"
+
+#: src/components/auth/ModulesView.tsx
+msgid "Statt eines Captchas rechnet dein Gerät kurz eine Aufgabe."
+msgstr "Statt eines Captchas rechnet dein Gerät kurz eine Aufgabe."
+
+#: src/lib/authForm.ts
+msgid "Stimmt nicht überein"
+msgstr "Stimmt nicht überein"
+
+#: src/lib/authForm.ts
+msgid "Stimmt überein"
+msgstr "Stimmt überein"
+
+#: src/components/dashboard/CrewPreview.tsx
+msgid "Stumm"
+msgstr "Stumm"
+
+#: src/components/crew/CallDock.tsx
+msgid "Stumm schalten"
+msgstr "Stumm schalten"
+
+#: src/components/Footer.tsx
+msgid "Symbole:"
+msgstr "Symbole:"
+
+#: src/components/modules/ModulesPage.tsx
+msgid "Synchron"
+msgstr "Synchron"
+
+#: src/components/OfflineBanner.tsx
+msgid "Synchronisiere..."
+msgstr "Synchronisiere..."
+
+#: src/lib/push/way.ts
+msgid "Systemeinstellungen, „Mitteilungen“, „{name}“: Sind sie dort erlaubt?"
+msgstr "Systemeinstellungen, „Mitteilungen“, „{name}“: Sind sie dort erlaubt?"
+
+#. placeholder {0}: zahlen.szenario
+#: src/components/dashboard/FinancePlanPreview.tsx
+msgid "Szenario „{0}“"
+msgstr "Szenario „{0}“"
+
+#: src/components/weather/PushPreferencesForm.tsx
+msgid "Täglicher Wetterbericht"
+msgstr "Täglicher Wetterbericht"
+
+#: src/components/ui/PageCrash.tsx
+msgid "Technische Details"
+msgstr "Technische Details"
+
+#: src/lib/push/way.ts
+msgid "Teilen"
+msgstr "Teilen"
+
+#: src/components/push/PushHere.tsx
+msgid "Test-Meldung"
+msgstr "Test-Meldung"
+
+#: src/lib/authService.ts
+msgid "Theme konnte nicht gespeichert werden"
+msgstr "Theme konnte nicht gespeichert werden"
+
+#: src/components/navbar/DesktopNav.tsx
+#: src/components/navbar/MobileTopBar.tsx
+msgid "Theme wechseln"
+msgstr "Theme wechseln"
+
+#: src/components/modules/ModuleCard.tsx
+msgid "Überträgt"
+msgstr "Überträgt"
+
+#: src/components/modules/ModulesPage.tsx
+msgid "Überträgt …"
+msgstr "Überträgt …"
+
+#: src/components/weather/PushPreferencesForm.tsx
+msgid "Uhrzeit"
+msgstr "Uhrzeit"
+
+#: src/lib/push/way.ts
+msgid "Unbekanntes Gerät"
+msgstr "Unbekanntes Gerät"
+
+#: src/components/dashboard/CrewPreview.tsx
+msgid "ungelesen"
+msgstr "ungelesen"
+
+#: src/components/dashboard/CrewPreview.tsx
+msgid "ungelesen in {busy} Chats"
+msgstr "ungelesen in {busy} Chats"
+
+#: src/components/crew/CallDock.tsx
+msgid "Verbindung wird aufgebaut…"
+msgstr "Verbindung wird aufgebaut…"
+
+#: src/components/dashboard/ConsumptionPreview.tsx
+#: src/components/dashboard/WidgetGrid.tsx
+msgid "Verbrauch"
+msgstr "Verbrauch"
+
+#: src/components/push/NotificationsPage.tsx
+#: src/lib/accountDeletion.ts
+#: src/lib/moduleCatalog.ts
+#: src/lib/navItems.ts
+msgid "Verbrauchstracker"
+msgstr "Verbrauchstracker"
+
+#: src/routes/verbrauch.tsx
+msgid "Verbrauchstracker | Fulmio"
+msgstr "Verbrauchstracker | Fulmio"
+
+#: src/components/auth/LoginView.tsx
+msgid "Vergessen?"
+msgstr "Vergessen?"
+
+#: src/components/dashboard/FinancePlanPreview.tsx
+msgid "Verschlüsselt"
+msgstr "Verschlüsselt"
+
+#: src/components/auth/DoneView.tsx
+msgid "Viel Spaß mit Fulmio."
+msgstr "Viel Spaß mit Fulmio."
+
+#: src/components/push/NotificationsPage.tsx
+msgid "Von"
+msgstr "Von"
+
+#: src/components/push/NotificationsPage.tsx
+msgid "Von deinen Modulen meldet sich keins von selbst."
+msgstr "Von deinen Modulen meldet sich keins von selbst."
+
+#: src/components/dashboard/ConsumptionPreview.tsx
+msgid "Vor {days} Tagen abgelesen"
+msgstr "Vor {days} Tagen abgelesen"
+
+#: src/lib/moduleCatalog.ts
+msgid "Vorhersage, Radar, Warnungen und Push für jeden Ort"
+msgstr "Vorhersage, Radar, Warnungen und Push für jeden Ort"
+
+#: src/lib/authForm.ts
+msgid "Wähle einen Benutzernamen."
+msgstr "Wähle einen Benutzernamen."
+
+#: src/components/dashboard/ForexPreview.tsx
+msgid "Währungen"
+msgstr "Währungen"
+
+#: src/components/dashboard/WidgetGrid.tsx
+#: src/lib/moduleCatalog.ts
+#: src/lib/navItems.ts
+msgid "Währungsrechner"
+msgstr "Währungsrechner"
+
+#: src/components/push/NotificationsPage.tsx
+msgid "Wann Ruhe ist"
+msgstr "Wann Ruhe ist"
+
+#: src/lib/weather/pushPreferences.ts
+msgid "Warnungen"
+msgstr "Warnungen"
+
+#: src/components/account/DeleteAccountPage.tsx
+msgid "Was andere geschrieben haben, auch wenn sie dich darin nennen. Wo in Crew steht, dass jemand gekommen oder gegangen ist, heißt du „Gelöschtes Konto“. Was KI-Antworten gekostet haben, zählt ohne Verbindung zu dir weiter."
+msgstr "Was andere geschrieben haben, auch wenn sie dich darin nennen. Wo in Crew steht, dass jemand gekommen oder gegangen ist, heißt du „Gelöschtes Konto“. Was KI-Antworten gekostet haben, zählt ohne Verbindung zu dir weiter."
+
+#: src/components/auth/ModulesView.tsx
+msgid "Was brauchst du?"
+msgstr "Was brauchst du?"
+
+#: src/components/consent/AiNotice.tsx
+msgid "Was damit passiert"
+msgstr "Was damit passiert"
+
+#: src/lib/aiConsent.ts
+msgid "Was du im Gespräch zu einem Agenten sagst, als Aufnahme, erst nachdem du ihn angetippt hast"
+msgstr "Was du im Gespräch zu einem Agenten sagst, als Aufnahme, erst nachdem du ihn angetippt hast"
+
+#: src/lib/aiConsent.ts
+msgid "Was sich Agenten auf deinen Wunsch gemerkt haben, und deine Aufträge an sie"
+msgstr "Was sich Agenten auf deinen Wunsch gemerkt haben, und deine Aufträge an sie"
+
+#: src/components/weather/PushPreferencesForm.tsx
+msgid "Was soll gemeldet werden?"
+msgstr "Was soll gemeldet werden?"
+
+#: src/lib/push/way.ts
+msgid "Website"
+msgstr "Website"
+
+#: src/components/auth/RegisterView.tsx
+msgid "Weiter"
+msgstr "Weiter"
+
+#: src/components/push/NotificationsPage.tsx
+msgid "Welche Geräte sich melden, worüber, und wann Ruhe ist."
+msgstr "Welche Geräte sich melden, worüber, und wann Ruhe ist."
+
+#: src/components/push/NotificationsPage.tsx
+msgid "Wenn jemand einkaufen geht, für alle geteilten Listen"
+msgstr "Wenn jemand einkaufen geht, für alle geteilten Listen"
+
+#: src/components/push/NotificationsPage.tsx
+#: src/lib/moduleCatalog.ts
+#: src/lib/navItems.ts
+msgid "Wetter"
+msgstr "Wetter"
+
+#: src/components/dashboard/DashboardHero.tsx
+msgid "Wetter in {place} öffnen"
+msgstr "Wetter in {place} öffnen"
+
+#: src/components/dashboard/DashboardHero.tsx
+msgid "Wetter konnte nicht geladen werden."
+msgstr "Wetter konnte nicht geladen werden."
+
+#: src/components/settings/SettingsPage.tsx
+msgid "Wetter, Dashboard und Modulauswahl bleiben immer dunkel."
+msgstr "Wetter, Dashboard und Modulauswahl bleiben immer dunkel."
+
+#: src/components/auth/AuthPage.tsx
+msgid "Wetter, Einkaufsliste, Finanzplan und mehr unter einem Login. Du nimmst nur, was du brauchst."
+msgstr "Wetter, Einkaufsliste, Finanzplan und mehr unter einem Login. Du nimmst nur, was du brauchst."
+
+#: src/routes/Root.tsx
+msgid "Wetter, Finanzplan, Einkaufslisten, Krypto, Forex, Crew & mehr. 100 % privat, ohne Tracking, kostenlos."
+msgstr "Wetter, Finanzplan, Einkaufslisten, Krypto, Forex, Crew & mehr. 100 % privat, ohne Tracking, kostenlos."
+
+#: src/routes/Root.tsx
+msgid "Wetter, Finanzplan, Einkaufslisten, Kryptokurse, Währungsrechner, Crew, Verbrauchstracker und mehr. Alles in einer privaten App. Kein Tracking, keine Werbung, kostenlos."
+msgstr "Wetter, Finanzplan, Einkaufslisten, Kryptokurse, Währungsrechner, Crew, Verbrauchstracker und mehr. Alles in einer privaten App. Kein Tracking, keine Werbung, kostenlos."
+
+#: src/lib/authService.ts
+msgid "Wettermodell konnte nicht gespeichert werden"
+msgstr "Wettermodell konnte nicht gespeichert werden"
+
+#: src/components/settings/SettingsPage.tsx
+msgid "Wie dein Gerät"
+msgstr "Wie dein Gerät"
+
+#: src/components/push/PushHere.tsx
+msgid "Wieder einschalten"
+msgstr "Wieder einschalten"
+
+#: src/components/auth/AuthPage.tsx
+msgid "Wiederherstellung fehlgeschlagen"
+msgstr "Wiederherstellung fehlgeschlagen"
+
+#: src/components/push/PushHere.tsx
+msgid "Wird eingeschaltet …"
+msgstr "Wird eingeschaltet …"
+
+#: src/components/account/AiConsentPage.tsx
+#: src/components/weather/WeatherPush.tsx
+msgid "Wird geladen…"
+msgstr "Wird geladen…"
+
+#: src/components/account/DeleteAccountPage.tsx
+msgid "Wird gelöscht…"
+msgstr "Wird gelöscht…"
+
+#: src/components/auth/RecoveryCodeCard.tsx
+msgid "Wird nur dieses eine Mal angezeigt"
+msgstr "Wird nur dieses eine Mal angezeigt"
+
+#: src/components/auth/RecoverView.tsx
+msgid "Wird zurückgesetzt…"
+msgstr "Wird zurückgesetzt…"
+
+#: src/components/dashboard/FinancePlanPreview.tsx
+msgid "Wohin entwickelt sich dein Geld? Rechne es Monat für Monat durch."
+msgstr "Wohin entwickelt sich dein Geld? Rechne es Monat für Monat durch."
+
+#: src/lib/moduleCatalog.ts
+msgid "Wohin entwickelt sich euer Geld? Einnahmen, Ausgaben, Rücklagen, Zieletappen und Rente in Szenarien Monat für Monat durchgerechnet. Ende-zu-Ende verschlüsselt mit einem eigenen Passwort, auf Wunsch gemeinsam mit Partner."
+msgstr "Wohin entwickelt sich euer Geld? Einnahmen, Ausgaben, Rücklagen, Zieletappen und Rente in Szenarien Monat für Monat durchgerechnet. Ende-zu-Ende verschlüsselt mit einem eigenen Passwort, auf Wunsch gemeinsam mit Partner."
+
+#: src/components/push/NotificationsPage.tsx
+msgid "Worüber"
+msgstr "Worüber"
+
+#: src/lib/dashboardInsights.ts
+msgid "Zähler ablesen"
+msgstr "Zähler ablesen"
+
+#: src/components/dashboard/ConsumptionPreview.tsx
+msgid "Zähler anlegen"
+msgstr "Zähler anlegen"
+
+#: src/lib/moduleCatalog.ts
+msgid "Zählerstände, Verbrauch und Kosten im Blick"
+msgstr "Zählerstände, Verbrauch und Kosten im Blick"
+
+#: src/components/push/NotificationsPage.tsx
+msgid "Zeitzone"
+msgstr "Zeitzone"
+
+#: src/lib/i18n/serverText.ts
+msgid "Zu viele Anmeldeversuche für dieses Konto. Bitte warte eine Stunde oder setz das Passwort mit deinem Recovery-Code zurück."
+msgstr "Zu viele Anmeldeversuche für dieses Konto. Bitte warte eine Stunde oder setz das Passwort mit deinem Recovery-Code zurück."
+
+#: src/lib/i18n/serverText.ts
+msgid "Zu viele Anmeldeversuche. Bitte versuch es später noch einmal."
+msgstr "Zu viele Anmeldeversuche. Bitte versuch es später noch einmal."
+
+#: src/lib/i18n/serverText.ts
+msgid "Zu viele Registrierungen. Bitte versuch es später noch einmal."
+msgstr "Zu viele Registrierungen. Bitte versuch es später noch einmal."
+
+#: src/lib/i18n/serverText.ts
+msgid "Zu viele Versuche. Bitte versuch es später noch einmal."
+msgstr "Zu viele Versuche. Bitte versuch es später noch einmal."
+
+#: src/lib/i18n/serverText.ts
+msgid "Zu viele Versuche. Bitte warte eine Viertelstunde."
+msgstr "Zu viele Versuche. Bitte warte eine Viertelstunde."
+
+#. placeholder {0}: DAY.format(new Date(given.given_at))
+#: src/components/account/AiConsentPage.tsx
+msgid "Zugestimmt am {0}"
+msgstr "Zugestimmt am {0}"
+
+#: src/components/ModuleGuard.tsx
+msgid "Zugriff verweigert"
+msgstr "Zugriff verweigert"
+
+#: src/components/dashboard/FinancePlanPreview.tsx
+msgid "Zuletzt geändert {geaendert}"
+msgstr "Zuletzt geändert {geaendert}"
+
+#. placeholder {0}: server.updated_by
+#: src/components/dashboard/FinancePlanPreview.tsx
+msgid "Zuletzt geändert {geaendert} von {0}"
+msgstr "Zuletzt geändert {geaendert} von {0}"
+
+#: src/routes/crew.tsx
+msgid "Zum Dashboard"
+msgstr "Zum Dashboard"
+
+#: src/lib/push/way.ts
+msgid "Zum Home-Bildschirm"
+msgstr "Zum Home-Bildschirm"
+
+#: src/components/account/DeleteAccountPage.tsx
+#: src/components/auth/RecoveredView.tsx
+msgid "Zur Anmeldung"
+msgstr "Zur Anmeldung"
+
+#: src/routes/shopping-list-join.tsx
+msgid "Zur Einkaufsliste"
+msgstr "Zur Einkaufsliste"
+
+#: src/routes/crew.tsx
+msgid "Zur Modulauswahl"
+msgstr "Zur Modulauswahl"
+
+#: src/components/ui/PageCrash.tsx
+#: src/routes/FullPageMessage.tsx
+msgid "Zur Startseite"
+msgstr "Zur Startseite"
+
+#: src/components/auth/ModulesView.tsx
+#: src/routes/FullPageMessage.tsx
+msgid "Zurück"
+msgstr "Zurück"
+
+#: src/components/ModuleGuard.tsx
+msgid "Zurück zum Dashboard"
+msgstr "Zurück zum Dashboard"
+
+#: src/components/crew/CallDock.tsx
+msgid "Zurück zum Gespräch"
+msgstr "Zurück zum Gespräch"
+
+#: src/components/crew/CallDock.tsx
+msgid "Zurück zum Gespräch in {name}"
+msgstr "Zurück zum Gespräch in {name}"
+
+#: src/components/dashboard/DashboardPage.tsx
+msgid "Zurücksetzen"
+msgstr "Zurücksetzen"
+
+#: src/components/account/AiConsentPage.tsx
+msgid "Zustimmen"
+msgstr "Zustimmen"
+
+#: src/components/account/AiConsentPage.tsx
+msgid "Zustimmung zurücknehmen"
+msgstr "Zustimmung zurücknehmen"

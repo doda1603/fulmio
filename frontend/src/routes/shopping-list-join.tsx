@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro';
 import { useActionState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { failureOf } from '$lib/react/errors';
@@ -15,7 +16,7 @@ export function Component() {
 	const { code = '' } = useParams();
 	return (
 		<>
-			<title>Fulmio - Einkaufsliste beitreten</title>
+			<title>{t`Fulmio - Einkaufsliste beitreten`}</title>
 			<AuthGuard>
 				<AuthNavbar />
 				<div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-100 dark:from-gray-900 dark:via-gray-900 dark:to-slate-900 transition-colors duration-200">
@@ -40,14 +41,14 @@ const note = 'm-0 text-gray-600 dark:text-gray-400';
 /** Asks first. A link anybody can send must not be enough to join: the others then see one's name. */
 function Join({ code }: { code: string }) {
 	const navigate = useNavigate();
-	const { data, error } = useLoaded(code, () => shoppingInvitation(code), 'Der Link ließ sich nicht prüfen');
+	const { data, error } = useLoaded(code, () => shoppingInvitation(code), t`Der Link ließ sich nicht prüfen`);
 	const [problem, join, joining] = useActionState(
 		() =>
 			failureOf(async () => {
 				const list = await joinShoppingList(code);
-				toast.success(`Du bist der Liste „${list.name}“ beigetreten`);
+				toast.success(t`Du bist der Liste „${list.name}“ beigetreten`);
 				await navigate(`/shopping-list?list=${list.id}`, { replace: true });
-			}, 'Fehler beim Beitreten'),
+			}, t`Fehler beim Beitreten`),
 		null
 	);
 
@@ -57,10 +58,10 @@ function Join({ code }: { code: string }) {
 				<span className="rounded-full bg-red-100 p-4 text-red-600 dark:bg-red-500/20 dark:text-red-400">
 					<Icon name="x" className="h-8 w-8" />
 				</span>
-				<h1 className={heading}>Das hat nicht geklappt</h1>
+				<h1 className={heading}>{t`Das hat nicht geklappt`}</h1>
 				<p className={note}>{error}</p>
 				<PageLink href="/shopping-list" className={`${mainButton} mt-2`}>
-					Zur Einkaufsliste
+					{t`Zur Einkaufsliste`}
 				</PageLink>
 			</div>
 		);
@@ -69,7 +70,7 @@ function Join({ code }: { code: string }) {
 		return (
 			<div className="flex flex-col items-center gap-4" role="status">
 				<div className="h-12 w-12 animate-spin rounded-full border-4 border-blue-200 border-t-blue-500" />
-				<p className={note}>Einladung wird geprüft…</p>
+				<p className={note}>{t`Einladung wird geprüft…`}</p>
 			</div>
 		);
 	}
@@ -80,17 +81,17 @@ function Join({ code }: { code: string }) {
 				<Icon name="shopping-cart-simple" className="h-8 w-8" duotone />
 			</span>
 			<div>
-				<p className={note}>{data.list_id ? 'Du bist schon dabei' : `${data.owner_name || 'Jemand'} lädt dich ein`}</p>
+				<p className={note}>{data.list_id ? t`Du bist schon dabei` : t`${data.owner_name || t`Jemand`} lädt dich ein`}</p>
 				<h1 className={`${heading} mt-1 break-words`}>{data.name}</h1>
 			</div>
 			{data.list_id ? (
 				<PageLink href={`/shopping-list?list=${data.list_id}`} className={`${mainButton} mt-2`}>
-					Liste öffnen
+					{t`Liste öffnen`}
 				</PageLink>
 			) : (
 				<>
 					<p className={note}>
-						{`${others === 0 ? 'Bisher ist sonst niemand auf der Liste.' : others === 1 ? 'Außerdem ist eine weitere Person dabei.' : `Außerdem sind ${others} weitere Personen dabei.`} Wenn du beitrittst, sehen die anderen deinen Benutzernamen, und ihr könnt die Liste gemeinsam ändern.`}
+						{t`${plural(others, { 0: 'Bisher ist sonst niemand auf der Liste.', one: 'Außerdem ist eine weitere Person dabei.', other: 'Außerdem sind # weitere Personen dabei.' })} Wenn du beitrittst, sehen die anderen deinen Benutzernamen, und ihr könnt die Liste gemeinsam ändern.`}
 					</p>
 					{problem && (
 						<p className="m-0 font-medium text-red-600 dark:text-red-400" role="alert">
@@ -99,10 +100,10 @@ function Join({ code }: { code: string }) {
 					)}
 					<div className="mt-2 flex flex-col gap-2 self-stretch sm:flex-row-reverse sm:justify-center">
 						<button type="submit" className={mainButton} disabled={joining}>
-							{joining ? 'Einen Moment…' : 'Beitreten'}
+							{joining ? t`Einen Moment…` : t`Beitreten`}
 						</button>
 						<PageLink href="/shopping-list" className={quietButton}>
-							Nicht beitreten
+							{t`Nicht beitreten`}
 						</PageLink>
 					</div>
 				</>

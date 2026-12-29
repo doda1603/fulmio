@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { AuthGuard } from '../components/AuthGuard';
 import { AuthNavbar } from '../components/AuthNavbar';
 import { CoursesPage } from '../components/courses/CoursesPage';
@@ -7,7 +8,7 @@ import { ModuleGuard } from '../components/ModuleGuard';
 export function Component() {
 	return (
 		<>
-			<title>Fulmio - Kurse</title>
+			<title>{t`Fulmio - Kurse`}</title>
 			<AuthGuard>
 				<ModuleGuard module="courses">
 					<AuthNavbar />

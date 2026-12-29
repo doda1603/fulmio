@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { currentUser } from '$lib/authService';
 import { inviteActive } from '$lib/inviteSession';
 import { useStore } from '$lib/react/useStore';
@@ -11,7 +12,7 @@ import '../components/dashboard/dashboard.css';
 export function Component() {
 	return (
 		<>
-			<title>{useStore(inviteActive) ? 'Fulmio – Einladung' : 'Fulmio – Wetter, Finanzplan, Einkaufsliste & mehr in einer App'}</title>
+			<title>{useStore(inviteActive) ? t`Fulmio – Einladung` : t`Fulmio – Wetter, Finanzplan, Einkaufsliste & mehr in einer App`}</title>
 			<AuthGuard>
 				<Dashboard />
 			</AuthGuard>

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { CSSProperties, PointerEvent, ReactNode } from 'react';
 import { SELECTABLE_MODULES, type SelectableModuleKey } from '$lib/moduleCatalog';
 import { Icon } from '../ui/Icon';
@@ -35,7 +36,7 @@ export function WidgetCard({ href, title, module, accent, badge, linksInside, ch
 			<span className={css.cardEdge} aria-hidden="true" />
 			<div className={`${css.cardBody} ${linksInside ? css.through : ''}`}>
 				<span className={css.cardSpot} aria-hidden="true" />
-				{linksInside && <PageLink href={href} className={css.cover} aria-label={`${title} öffnen`} />}
+				{linksInside && <PageLink href={href} className={css.cover} aria-label={t`${title} öffnen`} />}
 				<div className="relative flex items-center gap-2.5">
 					<div className={css.icon} aria-hidden="true">
 						<Icon name={glyph} className="h-6 w-6" duotone />

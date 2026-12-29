@@ -1,6 +1,7 @@
 import { rm } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { lingui } from '@lingui/vite-plugin';
 import babel from '@rolldown/plugin-babel';
 import tailwindcss from '@tailwindcss/vite';
 import react, { reactCompilerPreset } from '@vitejs/plugin-react';
@@ -46,6 +47,35 @@ function withPolicy(api?: string): Plugin {
 	};
 }
 
+/**
+ * main.tsx loads the texts first and only then the app (src/app.tsx), one after the other. With this the
+ * browser fetches the app's files meanwhile, it only does not run them yet.
+ */
+function preloadApp(): Plugin {
+	return {
+		name: 'preload-app',
+		apply: 'build',
+		transformIndexHtml: {
+			order: 'post',
+			handler(_, { bundle = {} }) {
+				const chunks = Object.values(bundle).filter((file) => file.type === 'chunk');
+				const app = chunks.find((chunk) => chunk.facadeModuleId?.endsWith('/src/app.tsx'));
+				if (!app) throw new Error('index.html: src/app.tsx is not a chunk of its own');
+				const needed = new Set<string>();
+				const add = (name: string) => {
+					if (needed.has(name)) return;
+					needed.add(name);
+					chunks.find((chunk) => chunk.fileName === name)?.imports.forEach(add);
+				};
+				add(app.fileName);
+				// What main.tsx itself imports is in the page already
+				chunks.find((chunk) => chunk.isEntry && chunk.facadeModuleId?.endsWith('/index.html'))?.imports.forEach((name) => needed.delete(name));
+				return [...needed].map((name) => ({ tag: 'link', attrs: { rel: 'modulepreload', crossorigin: true, href: `/${name}` }, injectTo: 'head' }));
+			}
+		}
+	};
+}
+
 /** Which server the page is built for, from the environment or frontend/.env. Without one it is ours, see lib/config.ts. */
 function apiOf(mode: string): string | undefined {
 	const env = loadEnv(mode, folder('.'), 'VITE_');
@@ -73,7 +103,11 @@ export default defineConfig(({ mode }) => ({
 	plugins: [
 		{ name: 'build-stamp', transformIndexHtml: () => [{ tag: 'meta', attrs: { name: 'build', content: build }, injectTo: 'head' }] },
 		withPolicy(apiOf(mode)),
+		preloadApp(),
 		tailwindcss(),
+		// Texts: turns t`…` and <Trans> into calls and .po files into code, see lingui.config.ts. Before
+		// the React Compiler, which would take the macros for ordinary functions.
+		lingui({ macroTransform: true, failOnCompileError: true }),
 		react(),
 		// React Compiler: memoizes by itself, so no useMemo, useCallback or memo by hand.
 		babel({ include: reactFiles, presets: [reactCompilerPreset()] }),
@@ -120,6 +154,7 @@ export default defineConfig(({ mode }) => ({
 	],
 	test: {
 		globals: true,
-		environment: 'jsdom'
+		environment: 'jsdom',
+		setupFiles: './src/lib/i18n/testTexts.ts'
 	}
 }));

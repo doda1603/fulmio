@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useEffect, useState } from 'react';
 import { Icon } from '../ui/Icon';
 
@@ -39,15 +40,15 @@ export function RecoveryCodeCard({ code, confirmed, onConfirm, note }: Props) {
 				</span>
 				<div className="min-w-0">
 					<h2 id="recovery-code-title" className="m-0 text-[15px] font-semibold text-(--au-ink)">
-						Dein Recovery-Code
+						{t`Dein Recovery-Code`}
 					</h2>
-					<p className="m-0 text-[13px] text-(--au-ink-3)">Wird nur dieses eine Mal angezeigt</p>
+					<p className="m-0 text-[13px] text-(--au-ink-3)">{t`Wird nur dieses eine Mal angezeigt`}</p>
 				</div>
 			</div>
 
 			<output
 				className="au-code mt-4 flex min-h-14 items-center justify-center rounded-2xl px-3 font-mono text-[17px] font-semibold tracking-[0.1em] whitespace-nowrap text-(--au-ink) select-all sm:text-lg"
-				aria-label={`Recovery-Code ${code.split('').join(' ')}`}
+				aria-label={t`Recovery-Code ${code.split('').join(' ')}`}
 			>
 				{code}
 			</output>
@@ -55,16 +56,16 @@ export function RecoveryCodeCard({ code, confirmed, onConfirm, note }: Props) {
 			<div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
 				<button type="button" className="au-secondary inline-flex min-h-10 items-center gap-2 rounded-xl px-3.5 text-sm font-semibold" onClick={copyCode}>
 					<Icon name={copied ? 'check' : 'copy'} className={`h-[18px] w-[18px] ${copied ? 'text-(--au-ok)' : ''}`} />
-					{copied ? 'Kopiert' : 'Kopieren'}
+					{copied ? t`Kopiert` : t`Kopieren`}
 				</button>
-				{copy?.ok === false && <span className="text-[13px] text-(--au-err)">Kopieren ging nicht, markiere den Code von Hand.</span>}
+				{copy?.ok === false && <span className="text-[13px] text-(--au-err)">{t`Kopieren ging nicht, markiere den Code von Hand.`}</span>}
 			</div>
 			<p className="sr-only" aria-live="polite">
-				{copied ? 'Code kopiert' : ''}
+				{copied ? t`Code kopiert` : ''}
 			</p>
 
 			<p className="m-0 mt-4 text-[13px] leading-relaxed text-(--au-ink-2)">
-				Damit setzt du dein Passwort zurück, falls du es vergisst. Es gibt keine E-Mail, über die das sonst ginge. {note}
+				{t`Damit setzt du dein Passwort zurück, falls du es vergisst. Es gibt keine E-Mail, über die das sonst ginge.`}{' '}{note}
 			</p>
 
 			<label className="au-check-row mt-4 flex cursor-pointer items-center gap-3 rounded-2xl px-3.5 py-3 text-sm font-semibold text-(--au-ink)">
@@ -72,7 +73,7 @@ export function RecoveryCodeCard({ code, confirmed, onConfirm, note }: Props) {
 				<span className="au-check flex h-6 w-6 shrink-0 items-center justify-center rounded-lg" aria-hidden="true">
 					<Icon name="check" className="h-4 w-4" />
 				</span>
-				Ich habe den Code sicher notiert
+				{t`Ich habe den Code sicher notiert`}
 			</label>
 		</section>
 	);

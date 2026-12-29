@@ -1,4 +1,6 @@
+import { t } from '@lingui/core/macro';
 import { useEffect, useEffectEvent, useState } from 'react';
+import { locale } from '$lib/i18n/language';
 import { getPendingMutationCount, isOffline, lastSyncTime, syncPendingMutations } from '$lib/offlineService';
 import { useStore } from '$lib/react/useStore';
 
@@ -48,7 +50,7 @@ export function OfflineBanner() {
 							/>
 						</svg>
 						<span className="text-sm font-medium">Offline</span>
-						<span className="text-xs opacity-90 hidden sm:inline">— Änderungen werden später synchronisiert</span>
+						<span className="text-xs opacity-90 hidden sm:inline">{t`— Änderungen werden später synchronisiert`}</span>
 					</div>
 				</div>
 			)}
@@ -66,14 +68,14 @@ export function OfflineBanner() {
 								<path key={d} strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d={d} />
 							))}
 						</svg>
-						<span className="text-sm">{syncing ? 'Synchronisiere...' : result ? `${result.synced} synchronisiert` : `${pendingCount} ausstehend`}</span>
+						<span className="text-sm">{syncing ? t`Synchronisiere...` : result ? `${result.synced} synchronisiert` : `${pendingCount} ausstehend`}</span>
 					</button>
 				</div>
 			)}
 
 			{lastSync && !offline && (
 				<div className="fixed bottom-4 left-4 z-40 text-xs text-gray-500 dark:text-gray-400">
-					Letzte Sync: {lastSync.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}
+					{t`Letzte Sync: ${lastSync.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}`}
 				</div>
 			)}
 		</>

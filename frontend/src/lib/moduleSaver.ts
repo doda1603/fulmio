@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { ModulePermissions } from './authService';
 import { changedKeys, selectionFrom, withAll, type ModuleKey } from './moduleSelection';
 
@@ -83,7 +84,7 @@ export function createModuleSaver(enabled: Permissions, permissions: Permissions
 			clearTimeout(noteTimer);
 			noteTimer = setTimeout(() => set({ justSaved: false }), SAVED_NOTE_MS);
 		} catch (e) {
-			set({ sync: 'error', error: e instanceof Error ? e.message : 'Speichern fehlgeschlagen' });
+			set({ sync: 'error', error: e instanceof Error ? e.message : t`Speichern fehlgeschlagen` });
 		} finally {
 			sending = false;
 		}
@@ -109,7 +110,7 @@ export function createModuleSaver(enabled: Permissions, permissions: Permissions
 			if (!changedKeys(before, next, state.permissions).length) return;
 			clearTimeout(undoTimer);
 			undoTimer = setTimeout(() => set({ undo: null }), UNDO_MS);
-			change(next, { label: on ? 'Alle an' : 'Alle aus', selection: before });
+			change(next, { label: on ? t`Alle an` : t`Alle aus`, selection: before });
 		},
 		restore() {
 			if (!state.undo) return;

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { writable } from '../store';
 import type { Call, CallPerson } from './call';
 import type { WishStore } from './media';
@@ -23,8 +24,8 @@ export type Away = { crew: Crew } | { problem: string };
 export const away = writable<Away | null>(null);
 
 export function whoSpeaks(people: readonly CallPerson[]): string {
-	const names = people.filter((p) => p.speaking).map((p) => (p.me ? 'Du' : p.username));
-	if (names.length === 0) return people.length === 1 ? 'Nur du bist hier' : `${people.length} im Gespräch`;
-	if (names.length > 1) return `${names.join(', ')} sprechen`;
-	return names[0] === 'Du' ? 'Du sprichst' : `${names[0]} spricht`;
+	const names = people.filter((p) => p.speaking).map((p) => (p.me ? t`Du` : p.username));
+	if (names.length === 0) return people.length === 1 ? t`Nur du bist hier` : t`${people.length} im Gespräch`;
+	if (names.length > 1) return t`${names.join(', ')} sprechen`;
+	return people.some((p) => p.me && p.speaking) ? t`Du sprichst` : t`${names[0]} spricht`;
 }

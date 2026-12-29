@@ -55,7 +55,7 @@ func (h *PushHandler) Subscribe(c *gin.Context) {
 		return
 	}
 	if !models.IsAllowedPushEndpoint(req.Endpoint) {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Unbekannter Push-Dienst"})
+		refuse(c, http.StatusBadRequest, "push_service_unknown", "Unbekannter Push-Dienst")
 		return
 	}
 
@@ -118,7 +118,7 @@ func (h *PushHandler) Unsubscribe(c *gin.Context) {
 func (h *PushHandler) SwitchOffDevice(c *gin.Context) {
 	if err := h.pushRepo.SwitchOff(c.GetString("user_id"), c.Param("id")); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			c.JSON(http.StatusNotFound, gin.H{"error": "Dieses Gerät ist nicht mehr angemeldet"})
+			refuse(c, http.StatusNotFound, "device_gone", "Dieses Gerät ist nicht mehr angemeldet")
 			return
 		}
 		internalError(c, err, "")

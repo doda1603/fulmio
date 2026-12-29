@@ -2,6 +2,7 @@
  * Push on the device in hand, for all modules: what it takes, switching it on and off, and getting
  * a lost subscription back. No surface, the components read `getView` (usePushDevice.ts).
  */
+import { t } from '@lingui/core/macro';
 import { readRecord, writeRecord } from './record';
 import { hurdleOf, wayFor, type PushEnvironment, type PushWay } from './way';
 
@@ -73,7 +74,7 @@ const SUBSCRIBE_MS = 60_000;
 function within<T>(promise: Promise<T>, ms: number): Promise<T> {
 	let timer: ReturnType<typeof setTimeout>;
 	const limit = new Promise<never>((_, reject) => {
-		timer = setTimeout(() => reject(new Error('Der Push-Dienst dieses Geräts antwortet nicht. Die App schließen, wieder öffnen und noch einmal versuchen.')), ms);
+		timer = setTimeout(() => reject(new Error(t`Der Push-Dienst dieses Geräts antwortet nicht. Die App schließen, wieder öffnen und noch einmal versuchen.`)), ms);
 	});
 	return Promise.race([promise, limit]).finally(() => clearTimeout(timer));
 }
@@ -107,7 +108,7 @@ export function createPushDevice(deps: PushDeviceDeps) {
 	/** A subscription that fits the key of the server, and signed up there. */
 	async function subscribe(user: string): Promise<PushSubscription> {
 		const registration = await deps.registration(true);
-		if (!registration) throw new Error('Die App ist noch nicht ganz geladen. Bitte die Seite neu laden und es noch einmal versuchen.');
+		if (!registration) throw new Error(t`Die App ist noch nicht ganz geladen. Bitte die Seite neu laden und es noch einmal versuchen.`);
 		const key = await deps.publicKey();
 		let subscription = await current();
 		// The server has got another key: messages to this one do not get through any more
@@ -118,7 +119,7 @@ export function createPushDevice(deps: PushDeviceDeps) {
 		try {
 			subscription ??= await within(registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }), SUBSCRIBE_MS);
 		} catch {
-			throw new Error('Der Push-Dienst des Browsers antwortet nicht. In Brave muss er in den Einstellungen unter „Datenschutz“ eingeschaltet sein, sonst hilft es später.');
+			throw new Error(t`Der Push-Dienst des Browsers antwortet nicht. In Brave muss er in den Einstellungen unter „Datenschutz“ eingeschaltet sein, sonst hilft es später.`);
 		}
 		await deps.signUp(subscription.toJSON());
 		writeRecord({ owner: user, on: true, had: true }, storage);
@@ -180,7 +181,7 @@ export function createPushDevice(deps: PushDeviceDeps) {
 		/** Has to be called in the click itself: Safari only lets the question come from there, nothing may be awaited before it. */
 		async enable(): Promise<void> {
 			const user = deps.user();
-			if (!user) throw new Error('Bitte zuerst anmelden.');
+			if (!user) throw new Error(t`Bitte zuerst anmelden.`);
 			const environment = deps.environment();
 			const hurdle = hurdleOf(wayFor(environment, false));
 			if (hurdle) throw new Error(hurdle);
@@ -190,8 +191,8 @@ export function createPushDevice(deps: PushDeviceDeps) {
 			// be lifted, the connection comes back. Then it goes on by itself (sync).
 			writeRecord({ ...readRecord(user, storage), owner: user, on: true }, storage);
 			if (answer !== 'granted') show(false);
-			if (answer === 'denied') throw new Error('Der Browser blockiert Meldungen für diese Seite. Wie du sie erlaubst, steht im Menü von Fulmio unter „Benachrichtigungen“.');
-			if (answer !== 'granted') throw new Error('Die Abfrage des Browsers wurde ohne Antwort geschlossen. Ohne „Zulassen“ kommt nichts an.');
+			if (answer === 'denied') throw new Error(t`Der Browser blockiert Meldungen für diese Seite. Wie du sie erlaubst, steht im Menü von Fulmio unter „Benachrichtigungen“.`);
+			if (answer !== 'granted') throw new Error(t`Die Abfrage des Browsers wurde ohne Antwort geschlossen. Ohne „Zulassen“ kommt nichts an.`);
 			await inTurn(async () => {
 				const { endpoint } = await subscribe(user);
 				const devices = await deps.devices();

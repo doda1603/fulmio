@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { startTransition, useActionState, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { authService, type User } from '$lib/authService';
 import { buildTodayHints, greetingFor, timeOfDayCelestial, timeOfDayScene } from '$lib/dashboardInsights';
@@ -66,9 +67,9 @@ export function DashboardPage({ user, now }: Props) {
 				<section className={css.section} aria-labelledby="dashboard-modules">
 					<div className={css.sectionHead}>
 						<div className={css.sectionId}>
-							<span className={css.kicker}>{'// Module'}</span>
+							<span className={css.kicker}>{`// ${t`Module`}`}</span>
 							<h2 id="dashboard-modules" className={css.sectionTitle}>
-								Deine Module
+								{t`Deine Module`}
 							</h2>
 						</div>
 						<span className={css.sectionLine} aria-hidden="true" />
@@ -77,15 +78,15 @@ export function DashboardPage({ user, now }: Props) {
 						</span>
 						<button type="button" onClick={() => setEditing(!editing)} aria-pressed={editing} className={`cy-btn cy-btn-sm ${editing ? '' : 'cy-btn-ghost'}`}>
 							<Icon name={editing ? 'check' : 'squares-four'} className="h-4 w-4" />
-							{editing ? 'Fertig' : 'Anordnen'}
+							{editing ? t`Fertig` : t`Anordnen`}
 						</button>
 					</div>
 
 					{state.failed && (
 						<div className={css.alert} role="status">
-							<span>Daten konnten nicht geladen werden</span>
+							<span>{t`Daten konnten nicht geladen werden`}</span>
 							<button type="button" onClick={load} className={css.alertBtn}>
-								Erneut versuchen
+								{t`Erneut versuchen`}
 							</button>
 						</div>
 					)}
@@ -102,7 +103,7 @@ export function DashboardPage({ user, now }: Props) {
 						/>
 					) : (
 						<PageLink href="/modules" className={css.empty}>
-							<span>Module auswählen</span>
+							<span>{t`Module auswählen`}</span>
 							<Icon name="arrow-right" className="h-4 w-4" />
 						</PageLink>
 					)}
@@ -137,7 +138,7 @@ function useOrder(user: User | null, beforeChange: () => void) {
 	const [draft, setDraft] = useState(stored);
 	const [editing, setEditing] = useState(false);
 	const [failed, send, saving] = useActionState(
-		async (_: boolean, next: readonly WidgetId[]) => (await failureOf(() => authService.updateDashboardOrder(next.join(',')), 'nicht gespeichert')) !== null,
+		async (_: boolean, next: readonly WidgetId[]) => (await failureOf(() => authService.updateDashboardOrder(next.join(',')), t`nicht gespeichert`)) !== null,
 		false
 	);
 	const order = editing || saving ? draft : stored;
@@ -176,18 +177,18 @@ function EditBar({ open, saving, failed, onReset, onDone }: EditBarProps) {
 			<StillWhenClosed open={open}>
 				<div className={css.editbar}>
 					<p className={css.editbarStatus} aria-live="polite">
-						{saving ? 'Speichert …' : failed ? <span className={css.editbarError}>Nicht gespeichert</span> : 'Karten ziehen oder Griff mit Pfeiltasten bewegen'}
+						{saving ? t`Speichert …` : failed ? <span className={css.editbarError}>{t`Nicht gespeichert`}</span> : t`Karten ziehen oder Griff mit Pfeiltasten bewegen`}
 					</p>
-					{failed && !saving && <span className={`${css.editbarError} ${css.editbarErrorSm}`}>Nicht gespeichert</span>}
+					{failed && !saving && <span className={`${css.editbarError} ${css.editbarErrorSm}`}>{t`Nicht gespeichert`}</span>}
 					<PageLink href="/modules" className={css.editbtn}>
-						Module
+						{t`Module`}
 					</PageLink>
 					<button type="button" onClick={onReset} disabled={saving} className={css.editbtn}>
 						<Icon name="arrow-counter-clockwise" className="h-4 w-4" />
-						Zurücksetzen
+						{t`Zurücksetzen`}
 					</button>
 					<button type="button" onClick={onDone} className={`${css.editbtn} ${css.editbtnPrimary}`}>
-						Fertig
+						{t`Fertig`}
 					</button>
 				</div>
 			</StillWhenClosed>

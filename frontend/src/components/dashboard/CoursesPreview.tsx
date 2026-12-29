@@ -1,4 +1,6 @@
+import { t } from '@lingui/core/macro';
 import { fetchSelections } from '$lib/coursesService';
+import { locale } from '$lib/i18n/language';
 import { useLoaded } from '$lib/react/useLoaded';
 import { EmptyHint } from './EmptyHint';
 import { caption, pill, placeholder } from './ui';
@@ -12,7 +14,7 @@ function formatPrice(price: number): string {
 }
 
 function formatChange(change: number): string {
-	const value = Math.abs(change).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+	const value = Math.abs(change).toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 	return `${change >= 0 ? '+' : '−'}${value} %`;
 }
 
@@ -21,7 +23,7 @@ export function CoursesPreview() {
 	const coins = (data ?? []).flatMap(({ coin_symbol, course }) => (course ? [{ symbol: coin_symbol, price: course.price_usd, change: course.percent_change_24h }] : [])).slice(0, SHOWN_COINS);
 
 	return (
-		<WidgetCard href="/courses" title="Cryptokurse" module="courses" accent="cyan">
+		<WidgetCard href="/courses" title={t`Cryptokurse`} module="courses" accent="cyan">
 			{pending ? (
 				<div className="space-y-2">
 					{Array.from({ length: SHOWN_COINS }, (_, i) => (
@@ -49,10 +51,10 @@ export function CoursesPreview() {
 							</li>
 						))}
 					</ul>
-					<p className={`${caption} m-0 mt-auto pt-2`}>24 h Änderung</p>
+					<p className={`${caption} m-0 mt-auto pt-2`}>{t`24 h Änderung`}</p>
 				</>
 			) : (
-				<EmptyHint text="Keine Coins ausgewählt" action="Coins wählen" accent="cyan" />
+				<EmptyHint text={t`Keine Coins ausgewählt`} action={t`Coins wählen`} accent="cyan" />
 			)}
 		</WidgetCard>
 	);
