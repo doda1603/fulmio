@@ -6,7 +6,7 @@
 
 [![The weather page: a lake in front of the real mountains around Banff at sunrise, minus five degrees](docs/screenshots/weather.webp)](https://fulmio.de)
 
-It runs in the browser, as an installed web app, and as an app for iOS and Android. The interface starts in English, German is one tap away on the first page. All people, messages and amounts in the pictures are invented.
+It runs in the browser and as an installed web app. Apps for iOS and Android are coming soon, see [what comes next](#what-comes-next). The interface starts in English, German is one tap away on the first page. All people, messages and amounts in the pictures are invented.
 
 ## Why I built it
 
@@ -119,9 +119,9 @@ A list sounds simple, until you stand in a store without reception while somebod
 - Owners of a server can connect their own OpenRouter account, choose the models and set limits
 - Blocking, reporting, and a filter that runs on our own server
 
-**What I care about.** Nothing you write goes to an AI unless you have agreed to it, even if somebody else calls the agent. The operator cannot look into channels in the app, only at a message somebody has reported. But Crew is not end-to-end encrypted, and the app says so.
+**What I care about.** Nothing you write goes to an AI unless you have agreed to it, even if somebody else calls the agent. The operator cannot look into channels in the app, only at a message somebody has reported. But Crew is not end-to-end encrypted, and the app says so. For direct messages I [want to change that](#what-comes-next).
 
-**What is missing.** Notifications and ringing in the apps for iOS and Android, and time on real phones and networks: so far, calls have mostly been tested in browsers and simulators. Expect rough edges.
+**What is missing.** Ringing in the apps for iOS and Android, and time on real phones and networks: so far, calls have mostly been tested in browsers and simulators. Expect rough edges.
 
 ## What I am not happy with yet
 
@@ -137,6 +137,16 @@ A list sounds simple, until you stand in a store without reception while somebod
 </table>
 
 Both work, but neither is where I want it to be. They will change.
+
+## What comes next
+
+| When | What |
+|---|---|
+| Soon | **Apps for iOS and Android.** They already run, the code is in [`mobile/`](mobile/README.md). They still need time on real phones, and then their way into the stores |
+| Early 2027 | **Apps for Linux, macOS and Windows.** That is when I start working on them |
+| Planned | **End-to-end encryption for direct messages in Crew.** So that nobody but the two of you can read them, not even with access to the database. Whether that is possible for group channels as well, I do not know yet |
+
+These are plans, not promises.
 
 ## How it is made
 
