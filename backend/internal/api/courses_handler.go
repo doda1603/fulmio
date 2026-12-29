@@ -33,7 +33,7 @@ func (h *CoursesHandler) ListCourses(c *gin.Context) {
 
 	courses, err := h.service.ListCourses(limit)
 	if err != nil {
-		c.JSON(http.StatusBadGateway, gin.H{"error": "failed to fetch courses"})
+		upstreamError(c, err, "Die Kurse sind gerade nicht zu bekommen. Bitte später noch einmal.")
 		return
 	}
 
@@ -43,13 +43,13 @@ func (h *CoursesHandler) ListCourses(c *gin.Context) {
 func (h *CoursesHandler) ListSelections(c *gin.Context) {
 	userID := c.GetString("user_id")
 	if userID == "" {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "not authenticated"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 
 	selections, err := h.repo.ListSelections(userID)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to load selections"})
+		internalError(c, err, "Deine Favoriten sind gerade nicht zu bekommen. Bitte später noch einmal.")
 		return
 	}
 
@@ -63,7 +63,7 @@ func (h *CoursesHandler) ListSelections(c *gin.Context) {
 	for _, sel := range selections {
 		course, err := h.service.GetCourseByID(sel.CoinID)
 		if err != nil {
-			c.JSON(http.StatusBadGateway, gin.H{"error": "failed to fetch course details"})
+			upstreamError(c, err, "Die Kurse sind gerade nicht zu bekommen. Bitte später noch einmal.")
 			return
 		}
 		response = append(response, selectionResponse{
@@ -78,35 +78,35 @@ func (h *CoursesHandler) ListSelections(c *gin.Context) {
 func (h *CoursesHandler) AddSelection(c *gin.Context) {
 	userID := c.GetString("user_id")
 	if userID == "" {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "not authenticated"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 
 	var req models.AddCourseRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid request body"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 
 	req.CoinID = strings.TrimSpace(req.CoinID)
 	if req.CoinID == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "coin_id is required"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 
 	course, err := h.service.GetCourseByID(req.CoinID)
 	if err != nil {
-		c.JSON(http.StatusBadGateway, gin.H{"error": "failed to fetch course"})
+		upstreamError(c, err, "Die Kurse sind gerade nicht zu bekommen. Bitte später noch einmal.")
 		return
 	}
 	if course == nil {
-		c.JSON(http.StatusNotFound, gin.H{"error": "course not found"})
+		fail(c, http.StatusNotFound, "Diesen Coin gibt es nicht mehr")
 		return
 	}
 
 	selection, err := h.repo.CreateSelection(userID, course)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to save selection"})
+		internalError(c, err, "Der Coin ließ sich nicht speichern. Bitte später noch einmal.")
 		return
 	}
 
@@ -119,22 +119,22 @@ func (h *CoursesHandler) AddSelection(c *gin.Context) {
 func (h *CoursesHandler) DeleteSelection(c *gin.Context) {
 	userID := c.GetString("user_id")
 	if userID == "" {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "not authenticated"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 
 	coinID := c.Param("coinID")
 	if coinID == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "coinID is required"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 
 	if err := h.repo.DeleteSelection(userID, coinID); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			c.JSON(http.StatusNotFound, gin.H{"error": "course selection not found"})
+			fail(c, http.StatusNotFound, "Dieser Coin ist nicht mehr gespeichert")
 			return
 		}
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to delete selection"})
+		internalError(c, err, "Der Coin ließ sich nicht entfernen. Bitte später noch einmal.")
 		return
 	}
 

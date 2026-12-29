@@ -31,12 +31,12 @@ func NewFinancePlanHandler(repo *repository.FinancePlanRepository) *FinancePlanH
 func (h *FinancePlanHandler) requireUser(c *gin.Context) (*models.User, bool) {
 	u, ok := c.Get("user")
 	if !ok {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "not authenticated"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return nil, false
 	}
 	user, ok := u.(*models.User)
 	if !ok || user == nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "invalid user context"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return nil, false
 	}
 	if !user.EffectiveModules().FinancePlan {
@@ -44,6 +44,11 @@ func (h *FinancePlanHandler) requireUser(c *gin.Context) (*models.User, bool) {
 		return nil, false
 	}
 	return user, true
+}
+
+// failed answers when the server itself is the reason. The page puts what it was doing in front of the sentence.
+func (h *FinancePlanHandler) failed(c *gin.Context, err error) {
+	internalError(c, err, "Der Server hat gerade ein Problem.")
 }
 
 // GET /api/finance-plan → {plan} with the envelope, plan is null before the first save.
@@ -54,7 +59,7 @@ func (h *FinancePlanHandler) Get(c *gin.Context) {
 	}
 	plan, err := h.repo.ForUser(user.ID)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to load plan"})
+		h.failed(c, err)
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"plan": plan, "user_id": user.ID})
@@ -68,7 +73,7 @@ func (h *FinancePlanHandler) Version(c *gin.Context) {
 	}
 	id, version, err := h.repo.VersionForUser(user.ID)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to load plan version"})
+		h.failed(c, err)
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"id": id, "version": version})
@@ -83,7 +88,7 @@ func (h *FinancePlanHandler) Save(c *gin.Context) {
 	}
 	var req models.SaveFinancePlanRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		badRequest(c, "invalid request body")
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	id, version, err := h.repo.Save(user.ID, strings.TrimSpace(req.PlanID), req.Data, req.BaseVersion, req.Checkpoint, h.now())
@@ -99,7 +104,7 @@ func (h *FinancePlanHandler) Save(c *gin.Context) {
 	case errors.Is(err, sql.ErrNoRows):
 		fail(c, http.StatusNotFound, "Dein Finanzplan wurde nicht gefunden. Lade die Seite neu.")
 	default:
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to save plan"})
+		h.failed(c, err)
 	}
 }
 
@@ -111,7 +116,7 @@ func (h *FinancePlanHandler) Versions(c *gin.Context) {
 	}
 	versions, err := h.repo.Versions(user.ID)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to list versions"})
+		h.failed(c, err)
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"versions": versions})
@@ -125,7 +130,7 @@ func (h *FinancePlanHandler) VersionData(c *gin.Context) {
 	}
 	version, err := strconv.Atoi(c.Param("version"))
 	if err != nil || version < 1 {
-		badRequest(c, "invalid version")
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	data, err := h.repo.VersionData(user.ID, version)
@@ -134,7 +139,7 @@ func (h *FinancePlanHandler) VersionData(c *gin.Context) {
 		return
 	}
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to load version"})
+		h.failed(c, err)
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"version": version, "data": data})
@@ -162,7 +167,7 @@ func (h *FinancePlanHandler) SaveReminder(c *gin.Context) {
 	}
 	var req models.FinanceReminder
 	if err := c.ShouldBindJSON(&req); err != nil {
-		badRequest(c, "invalid request body")
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	req.UserID = user.ID

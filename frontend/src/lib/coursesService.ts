@@ -1,7 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { authService } from './authService';
 import { config } from './config';
-import { language } from './i18n/language';
 import { serverText } from './i18n/serverText';
 
 export interface CoinCourse {
@@ -47,8 +46,7 @@ async function handleResponse<T>(response: Response): Promise<T> {
 		let message = t`Unbekannter Fehler`;
 		try {
 			const data = await response.json();
-			// Without `lang` this route answers in English, whatever the language of the account
-			message = serverText({ lang: language, ...data }, message);
+			message = serverText(data, message);
 			console.error('coursesService error response', data);
 		} catch (error) {
 			console.error('coursesService failed to parse error payload', error);
@@ -91,6 +89,6 @@ export async function removeSelection(coinId: string): Promise<void> {
 	});
 	if (!response.ok) {
 		const data = await response.json().catch(() => null);
-		throw new Error(serverText({ lang: language, ...data }, t`Entfernen fehlgeschlagen`));
+		throw new Error(serverText(data, t`Entfernen fehlgeschlagen`));
 	}
 }
