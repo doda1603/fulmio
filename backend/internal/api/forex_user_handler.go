@@ -1,6 +1,8 @@
 package api
 
 import (
+	"database/sql"
+	"errors"
 	"net/http"
 	"strconv"
 
@@ -30,7 +32,7 @@ func getUserID(c *gin.Context) (string, bool) {
 func (h *ForexUserHandler) ListFavorites(c *gin.Context) {
 	userID, ok := getUserID(c)
 	if !ok {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 	rows, err := h.repo.ListFavorites(userID)
@@ -45,7 +47,7 @@ func (h *ForexUserHandler) ListFavorites(c *gin.Context) {
 func (h *ForexUserHandler) AddFavorite(c *gin.Context) {
 	userID, ok := getUserID(c)
 	if !ok {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 	var body struct {
@@ -53,7 +55,7 @@ func (h *ForexUserHandler) AddFavorite(c *gin.Context) {
 		Quote string `json:"quote"`
 	}
 	if err := c.ShouldBindJSON(&body); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid body"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	id, err := h.repo.AddFavorite(userID, body.Base, body.Quote)
@@ -68,13 +70,13 @@ func (h *ForexUserHandler) AddFavorite(c *gin.Context) {
 func (h *ForexUserHandler) DeleteFavorite(c *gin.Context) {
 	userID, ok := getUserID(c)
 	if !ok {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 	idStr := c.Param("id")
 	id, err := strconv.ParseInt(idStr, 10, 64)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid id"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	if err := h.repo.DeleteFavorite(id, userID); err != nil {
@@ -88,12 +90,16 @@ func (h *ForexUserHandler) DeleteFavorite(c *gin.Context) {
 func (h *ForexUserHandler) GetSelection(c *gin.Context) {
 	userID, ok := getUserID(c)
 	if !ok {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 	row, err := h.repo.GetSelection(userID)
+	if errors.Is(err, sql.ErrNoRows) {
+		fail(c, http.StatusNotFound, "Noch kein Währungspaar gewählt")
+		return
+	}
 	if err != nil {
-		c.JSON(http.StatusNotFound, gin.H{"error": "not found"})
+		internalError(c, err, "")
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"selection": row})
@@ -103,7 +109,7 @@ func (h *ForexUserHandler) GetSelection(c *gin.Context) {
 func (h *ForexUserHandler) UpsertSelection(c *gin.Context) {
 	userID, ok := getUserID(c)
 	if !ok {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 	var body struct {
@@ -111,11 +117,11 @@ func (h *ForexUserHandler) UpsertSelection(c *gin.Context) {
 		Quote string `json:"quote"`
 	}
 	if err := c.ShouldBindJSON(&body); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid body"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	if body.Base == "" || body.Quote == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "base and quote required"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	if err := h.repo.UpsertSelection(userID, body.Base, body.Quote); err != nil {
@@ -129,7 +135,7 @@ func (h *ForexUserHandler) UpsertSelection(c *gin.Context) {
 func (h *ForexUserHandler) GetSortMode(c *gin.Context) {
 	userID, ok := getUserID(c)
 	if !ok {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 	mode, err := h.repo.GetSortMode(userID)
@@ -144,14 +150,14 @@ func (h *ForexUserHandler) GetSortMode(c *gin.Context) {
 func (h *ForexUserHandler) SetSortMode(c *gin.Context) {
 	userID, ok := getUserID(c)
 	if !ok {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 	var body struct {
 		Mode string `json:"mode"`
 	}
 	if err := c.ShouldBindJSON(&body); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid body"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	if err := h.repo.SetSortMode(userID, body.Mode); err != nil {

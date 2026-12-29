@@ -2604,6 +2604,7 @@ msgid "Keine Verbindung zum Server. Prüfe dein Netz und versuch es gleich noch 
 msgstr "Keine Verbindung zum Server. Prüfe dein Netz und versuch es gleich noch einmal."
 
 #: src/lib/crew/api.ts
+#: src/lib/net/whyNot.ts
 msgid "Keine Verbindung. Bitte später noch einmal."
 msgstr "Keine Verbindung. Bitte später noch einmal."
 

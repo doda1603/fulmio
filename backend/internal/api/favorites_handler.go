@@ -21,12 +21,12 @@ type FavoritesHandler struct {
 func (h *FavoritesHandler) GetSortSettings(c *gin.Context) {
 	userID, err := h.getUserID(c)
 	if err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": err.Error()})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 	settings, err := h.favoriteRepo.GetSortSettings(userID)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to retrieve settings"})
+		internalError(c, err, "")
 		return
 	}
 	// Default to manual if none stored
@@ -50,12 +50,12 @@ func (h *FavoritesHandler) GetSortSettings(c *gin.Context) {
 func (h *FavoritesHandler) UpdateSortSettings(c *gin.Context) {
 	userID, err := h.getUserID(c)
 	if err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": err.Error()})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 	var req models.UpdateFavoriteSortSettingsRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request body"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	sortOption := strings.TrimSpace(strings.ToLower(req.SortOption))
@@ -70,7 +70,7 @@ func (h *FavoritesHandler) UpdateSortSettings(c *gin.Context) {
 		}
 	}
 	if err := h.favoriteRepo.UpsertSortSettings(userID, sortOption, manualJSON); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to save settings"})
+		internalError(c, err, "")
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"message": "Settings updated"})
@@ -102,9 +102,7 @@ func (h *FavoritesHandler) getUserID(c *gin.Context) (string, error) {
 func (h *FavoritesHandler) GetFavorites(c *gin.Context) {
 	userID, err := h.getUserID(c)
 	if err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{
-			"error": err.Error(),
-		})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 
@@ -127,37 +125,30 @@ func (h *FavoritesHandler) GetFavorites(c *gin.Context) {
 func (h *FavoritesHandler) CreateFavorite(c *gin.Context) {
 	userID, err := h.getUserID(c)
 	if err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{
-			"error": err.Error(),
-		})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 
 	var req models.CreateFavoriteRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"error":   "Invalid request body",
-			"details": err.Error(),
-		})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 
 	// Check for duplicate
 	isDuplicate, err := h.favoriteRepo.CheckDuplicateFavorite(userID, req.Location.Latitude, req.Location.Longitude)
 	if err != nil {
-		internalError(c, err, "")
+		internalError(c, err, "Der Ort ließ sich nicht merken. Bitte später noch einmal.")
 		return
 	}
 
 	if isDuplicate {
-		c.JSON(http.StatusConflict, gin.H{
-			"error": "This location is already in your favorites",
-		})
+		fail(c, http.StatusConflict, "Diesen Ort hast du schon gemerkt")
 		return
 	}
 
 	if known, err := h.favoriteRepo.CountFavorites(userID); err != nil {
-		internalError(c, err, "")
+		internalError(c, err, "Der Ort ließ sich nicht merken. Bitte später noch einmal.")
 		return
 	} else if known >= models.MaxFavorites {
 		fail(c, http.StatusBadRequest, "Mehr als %d Orte lassen sich nicht merken", models.MaxFavorites)
@@ -170,7 +161,7 @@ func (h *FavoritesHandler) CreateFavorite(c *gin.Context) {
 	// Create favorite
 	err = h.favoriteRepo.CreateFavorite(favorite)
 	if err != nil {
-		internalError(c, err, "")
+		internalError(c, err, "Der Ort ließ sich nicht merken. Bitte später noch einmal.")
 		return
 	}
 
@@ -182,17 +173,13 @@ func (h *FavoritesHandler) CreateFavorite(c *gin.Context) {
 func (h *FavoritesHandler) GetFavorite(c *gin.Context) {
 	userID, err := h.getUserID(c)
 	if err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{
-			"error": err.Error(),
-		})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 
 	favoriteID := c.Param("id")
 	if favoriteID == "" {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"error": "Favorite ID is required",
-		})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 
@@ -203,9 +190,7 @@ func (h *FavoritesHandler) GetFavorite(c *gin.Context) {
 	}
 
 	if favorite == nil {
-		c.JSON(http.StatusNotFound, gin.H{
-			"error": "Favorite not found",
-		})
+		fail(c, http.StatusNotFound, "Dieser Ort ist nicht mehr gemerkt")
 		return
 	}
 
@@ -217,35 +202,26 @@ func (h *FavoritesHandler) GetFavorite(c *gin.Context) {
 func (h *FavoritesHandler) UpdateFavorite(c *gin.Context) {
 	userID, err := h.getUserID(c)
 	if err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{
-			"error": err.Error(),
-		})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 
 	favoriteID := c.Param("id")
 	if favoriteID == "" {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"error": "Favorite ID is required",
-		})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 
 	var updates models.UpdateFavoriteRequest
 	if err := c.ShouldBindJSON(&updates); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"error":   "Invalid request body",
-			"details": err.Error(),
-		})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 
 	err = h.favoriteRepo.UpdateFavorite(favoriteID, userID, &updates)
 	if err != nil {
 		if strings.Contains(err.Error(), "not found") {
-			c.JSON(http.StatusNotFound, gin.H{
-				"error": "Favorite not found",
-			})
+			fail(c, http.StatusNotFound, "Dieser Ort ist nicht mehr gemerkt")
 		} else {
 			internalError(c, err, "")
 		}
@@ -262,28 +238,22 @@ func (h *FavoritesHandler) UpdateFavorite(c *gin.Context) {
 func (h *FavoritesHandler) DeleteFavorite(c *gin.Context) {
 	userID, err := h.getUserID(c)
 	if err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{
-			"error": err.Error(),
-		})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 
 	favoriteID := c.Param("id")
 	if favoriteID == "" {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"error": "Favorite ID is required",
-		})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 
 	err = h.favoriteRepo.DeleteFavorite(favoriteID, userID)
 	if err != nil {
 		if strings.Contains(err.Error(), "not found") {
-			c.JSON(http.StatusNotFound, gin.H{
-				"error": "Favorite not found",
-			})
+			fail(c, http.StatusNotFound, "Dieser Ort ist nicht mehr gemerkt")
 		} else {
-			internalError(c, err, "")
+			internalError(c, err, "Der Ort ließ sich nicht entfernen. Bitte später noch einmal.")
 		}
 		return
 	}
@@ -298,9 +268,7 @@ func (h *FavoritesHandler) DeleteFavorite(c *gin.Context) {
 func (h *FavoritesHandler) SearchFavorites(c *gin.Context) {
 	userID, err := h.getUserID(c)
 	if err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{
-			"error": err.Error(),
-		})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 
@@ -310,25 +278,19 @@ func (h *FavoritesHandler) SearchFavorites(c *gin.Context) {
 	radiusStr := c.Query("radius")
 
 	if latStr == "" || lonStr == "" {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"error": "lat and lon query parameters are required",
-		})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 
 	lat, err := strconv.ParseFloat(latStr, 64)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"error": "Invalid latitude value",
-		})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 
 	lon, err := strconv.ParseFloat(lonStr, 64)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"error": "Invalid longitude value",
-		})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 
@@ -336,9 +298,7 @@ func (h *FavoritesHandler) SearchFavorites(c *gin.Context) {
 	if radiusStr != "" {
 		radius, err = strconv.ParseFloat(radiusStr, 64)
 		if err != nil {
-			c.JSON(http.StatusBadRequest, gin.H{
-				"error": "Invalid radius value",
-			})
+			fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 			return
 		}
 	}
@@ -362,28 +322,22 @@ func (h *FavoritesHandler) SearchFavorites(c *gin.Context) {
 func (h *FavoritesHandler) SetDefaultFavorite(c *gin.Context) {
 	userID, err := h.getUserID(c)
 	if err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{
-			"error": err.Error(),
-		})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 
 	favoriteID := c.Param("id")
 	if favoriteID == "" {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"error": "Favorite ID is required",
-		})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 
 	err = h.favoriteRepo.SetDefaultFavorite(favoriteID, userID)
 	if err != nil {
 		if strings.Contains(err.Error(), "not found") {
-			c.JSON(http.StatusNotFound, gin.H{
-				"error": "Favorite not found",
-			})
+			fail(c, http.StatusNotFound, "Dieser Ort ist nicht mehr gemerkt")
 		} else {
-			internalError(c, err, "")
+			internalError(c, err, "Der Standard-Ort ließ sich nicht ändern. Bitte später noch einmal.")
 		}
 		return
 	}
@@ -398,9 +352,7 @@ func (h *FavoritesHandler) SetDefaultFavorite(c *gin.Context) {
 func (h *FavoritesHandler) GetDefaultFavorite(c *gin.Context) {
 	userID, err := h.getUserID(c)
 	if err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{
-			"error": err.Error(),
-		})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return
 	}
 
@@ -411,9 +363,7 @@ func (h *FavoritesHandler) GetDefaultFavorite(c *gin.Context) {
 	}
 
 	if favorite == nil {
-		c.JSON(http.StatusNotFound, gin.H{
-			"error": "No default favorite found",
-		})
+		fail(c, http.StatusNotFound, "Kein Standardort")
 		return
 	}
 

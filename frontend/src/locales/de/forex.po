@@ -32,6 +32,10 @@ msgstr "Britisches Pfund"
 msgid "Dänische Krone"
 msgstr "Dänische Krone"
 
+#: src/lib/forexService.ts
+msgid "Die Wechselkurse sind gerade nicht zu bekommen. Bitte später noch einmal."
+msgstr "Die Wechselkurse sind gerade nicht zu bekommen. Bitte später noch einmal."
+
 #: src/components/forex/ForexPage.tsx
 msgid "Echtzeit-Wechselkurse"
 msgstr "Echtzeit-Wechselkurse"
@@ -52,18 +56,13 @@ msgstr "Favoriten"
 msgid "Fehler beim Laden"
 msgstr "Fehler beim Laden"
 
-#. placeholder {0}: resp.status
-#: src/lib/forexService.ts
-msgid "Forex API error: {0}"
-msgstr "Forex API error: {0}"
-
-#: src/lib/forexService.ts
-msgid "Forex upstream error"
-msgstr "Forex upstream error"
-
 #: src/routes/forex.tsx
 msgid "Fulmio - Währungsrechner"
 msgstr "Fulmio - Währungsrechner"
+
+#: src/lib/forexService.ts
+msgid "Für dieses Währungspaar gibt es keinen Kurs."
+msgstr "Für dieses Währungspaar gibt es keinen Kurs."
 
 #: src/components/forex/Favorites.tsx
 msgid "Gespeichert"
@@ -104,10 +103,6 @@ msgstr "Norwegische Krone"
 #: src/lib/currencies.ts
 msgid "Polnischer Złoty"
 msgstr "Polnischer Złoty"
-
-#: src/lib/forexService.ts
-msgid "Rate not available"
-msgstr "Rate not available"
 
 #: src/components/forex/Favorites.tsx
 msgid "Reihenfolge"

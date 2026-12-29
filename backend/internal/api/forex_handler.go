@@ -2,6 +2,7 @@ package api
 
 import (
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"net/url"
@@ -57,11 +58,17 @@ func NewForexHandler() *ForexHandler {
 	}
 }
 
+// noRate says that nobody has a rate for the pair. The route knows no account, the app has the
+// sentence in other languages and goes by the 404.
+func noRate(c *gin.Context) {
+	fail(c, http.StatusNotFound, "Für dieses Währungspaar gibt es keinen Kurs.")
+}
+
 // GET /api/forex/live?pairs=EURUSD,USDJPY
 func (h *ForexHandler) GetLive(c *gin.Context) {
 	pairs := c.Query("pairs")
 	if pairs == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "pairs is required (e.g., EURUSD,USDJPY)"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 
@@ -69,7 +76,7 @@ func (h *ForexHandler) GetLive(c *gin.Context) {
 	// raw query, otherwise every spelling stayed in memory for a day.
 	validPairs := normalizeForexPairs(pairs)
 	if len(validPairs) == 0 {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "pairs is required (e.g., EURUSD,USDJPY)"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	pairs = strings.Join(validPairs, ",")
@@ -139,25 +146,30 @@ func (h *ForexHandler) GetLive(c *gin.Context) {
 		resp, err := h.client.Do(req)
 		if err != nil {
 			c.Header("X-Forex-From-Cache", "false")
-			upstreamError(c, err, "Wechselkurse gerade nicht verfügbar")
+			upstreamError(c, err, "Die Wechselkurse sind gerade nicht zu bekommen. Bitte später noch einmal.")
 			return
 		}
 		b, err := io.ReadAll(resp.Body)
 		resp.Body.Close()
 		if err != nil {
 			c.Header("X-Forex-From-Cache", "false")
-			upstreamError(c, err, "Wechselkurse gerade nicht verfügbar")
+			upstreamError(c, err, "Die Wechselkurse sind gerade nicht zu bekommen. Bitte später noch einmal.")
 			return
 		}
 		if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 			c.Header("X-Forex-From-Cache", "false")
-			c.Data(resp.StatusCode, "application/json; charset=utf-8", b)
+			// What Frankfurter says is English and for programs. It does not know every currency
+			if resp.StatusCode == http.StatusNotFound || resp.StatusCode == http.StatusUnprocessableEntity {
+				noRate(c)
+				return
+			}
+			upstreamError(c, fmt.Errorf("frankfurter answered %d", resp.StatusCode), "Die Wechselkurse sind gerade nicht zu bekommen. Bitte später noch einmal.")
 			return
 		}
 		var parsed frResp
 		if err := json.Unmarshal(b, &parsed); err != nil {
 			c.Header("X-Forex-From-Cache", "false")
-			upstreamError(c, err, "Wechselkurse gerade nicht verfügbar")
+			upstreamError(c, err, "Die Wechselkurse sind gerade nicht zu bekommen. Bitte später noch einmal.")
 			return
 		}
 		// Use current time as timestamp
@@ -170,7 +182,7 @@ func (h *ForexHandler) GetLive(c *gin.Context) {
 
 	if len(out.Rates) == 0 {
 		c.Header("X-Forex-From-Cache", "false")
-		c.JSON(http.StatusBadGateway, gin.H{"error": "no rates for requested pairs"})
+		noRate(c)
 		return
 	}
 

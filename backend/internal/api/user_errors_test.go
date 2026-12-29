@@ -2,6 +2,7 @@ package api
 
 import (
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -17,7 +18,7 @@ import (
 
 // Without a database everything fails that asks it. Somebody then reads a sentence in their own
 // language, and nothing about the database.
-func TestCoursesAndFinancePlanSpeakTheLanguageOfTheAccount(t *testing.T) {
+func TestOlderModulesSpeakTheLanguageOfTheAccount(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	db, err := sqlx.Open("mysql", "nobody@tcp(127.0.0.1:1)/nothing")
 	if err != nil {
@@ -26,6 +27,8 @@ func TestCoursesAndFinancePlanSpeakTheLanguageOfTheAccount(t *testing.T) {
 	defer db.Close()
 	courses := NewCoursesHandler(repository.NewCoursesRepository(db), nil)
 	plans := NewFinancePlanHandler(repository.NewFinancePlanRepository(db))
+	places := NewFavoritesHandler(repository.NewFavoriteRepository(db))
+	rates := NewForexUserHandler(repository.NewForexRepository(db))
 
 	cases := []struct {
 		name, body      string
@@ -38,6 +41,12 @@ func TestCoursesAndFinancePlanSpeakTheLanguageOfTheAccount(t *testing.T) {
 		{"save no coin", `{}`, 400, "Ungültige Anfrage", "Invalid request", courses.AddSelection},
 		{"load the plan", "", 500, "Der Server hat gerade ein Problem.", "The server is having a problem right now.", plans.Get},
 		{"load earlier versions", "", 500, "Der Server hat gerade ein Problem.", "The server is having a problem right now.", plans.Versions},
+		{"save a place", `{"location":{"name":"Berlin","latitude":52.5,"longitude":13.4}}`, 500, "Der Ort ließ sich nicht merken. Bitte später noch einmal.", "The place could not be saved. Please try again later.", places.CreateFavorite},
+		{"save no place", `no json`, 400, "Ungültige Anfrage", "Invalid request", places.CreateFavorite},
+		{"remove a place", "", 500, "Der Ort ließ sich nicht entfernen. Bitte später noch einmal.", "The place could not be removed. Please try again later.", places.DeleteFavorite},
+		{"another default place", "", 500, "Der Standard-Ort ließ sich nicht ändern. Bitte später noch einmal.", "The default place could not be changed. Please try again later.", places.SetDefaultFavorite},
+		{"load the pair", "", 500, "Konnte nicht geladen werden. Bitte später noch einmal.", "Could not be loaded. Please try again later.", rates.GetSelection},
+		{"save no pair", `{}`, 400, "Ungültige Anfrage", "Invalid request", rates.UpsertSelection},
 		{"save no plan", `no json`, 400, "Ungültige Anfrage", "Invalid request", plans.Save},
 	}
 	for _, tc := range cases {
@@ -49,7 +58,7 @@ func TestCoursesAndFinancePlanSpeakTheLanguageOfTheAccount(t *testing.T) {
 			w := httptest.NewRecorder()
 			c, _ := gin.CreateTestContext(w)
 			c.Request = httptest.NewRequest(method, "/api/x", strings.NewReader(tc.body))
-			c.Params = gin.Params{{Key: "coinID", Value: "90"}}
+			c.Params = gin.Params{{Key: "coinID", Value: "90"}, {Key: "id", Value: "f1"}}
 			c.Set("user_id", "u")
 			user := &models.User{ID: "u", Language: language}
 			user.ModulePermissions.FinancePlan, user.EnabledModules.FinancePlan = true, true
@@ -66,6 +75,41 @@ func TestCoursesAndFinancePlanSpeakTheLanguageOfTheAccount(t *testing.T) {
 			if strings.Contains(w.Body.String(), "127.0.0.1") {
 				t.Errorf("%s: says something about the database: %s", tc.name, w.Body.String())
 			}
+		}
+	}
+}
+
+type answers func(*http.Request) (*http.Response, error)
+
+func (f answers) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+
+// What the source of the exchange rates says about an error is English and for programs.
+func TestForexKeepsTheWordsOfTheSourceToItself(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	for _, tc := range []struct {
+		status, want int
+		body, said   string
+	}{
+		{404, 404, `{"message":"not found"}`, "Für dieses Währungspaar gibt es keinen Kurs."},
+		{422, 404, `{"message":"bad currency pair"}`, "Für dieses Währungspaar gibt es keinen Kurs."},
+		{200, 404, `{"base":"EUR","rates":{}}`, "Für dieses Währungspaar gibt es keinen Kurs."},
+		{429, 502, `{"message":"slow down"}`, "Die Wechselkurse sind gerade nicht zu bekommen. Bitte später noch einmal."},
+		{500, 502, `<html>oops</html>`, "Die Wechselkurse sind gerade nicht zu bekommen. Bitte später noch einmal."},
+	} {
+		h := NewForexHandler()
+		h.client.Transport = answers(func(*http.Request) (*http.Response, error) {
+			return &http.Response{StatusCode: tc.status, Header: http.Header{}, Body: io.NopCloser(strings.NewReader(tc.body))}, nil
+		})
+		w := httptest.NewRecorder()
+		c, _ := gin.CreateTestContext(w)
+		c.Request = httptest.NewRequest(http.MethodGet, "/api/forex/live?pairs=EURUSD", nil)
+		h.GetLive(c)
+		var got struct{ Error string }
+		if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil {
+			t.Fatalf("%d: %v in %s", tc.status, err, w.Body.String())
+		}
+		if w.Code != tc.want || got.Error != tc.said {
+			t.Errorf("%d from the source: got %d %+v", tc.status, w.Code, got)
 		}
 	}
 }

@@ -1,6 +1,7 @@
 import { t } from '@lingui/core/macro';
 import { config } from './config';
 import { authService } from './authService';
+import { whyNot } from './net/whyNot';
 
 export type ForexRate = {
   pair: string;
@@ -39,6 +40,10 @@ function setCachedRate(pair: string, rate: number, timestamp?: number): void {
   }
 }
 
+// The route is public and always speaks German, everybody else gets these
+const NO_RATE = t`Für dieses Währungspaar gibt es keinen Kurs.`;
+const NO_RATES = t`Die Wechselkurse sind gerade nicht zu bekommen. Bitte später noch einmal.`;
+
 export const forexService = {
   async getLive(pairs: string[], forceRefresh = false): Promise<ForexRate[]> {
     // Check cache first (unless force refresh)
@@ -76,15 +81,11 @@ export const forexService = {
         'Accept': 'application/json',
         ...authService.getAuthHeaders()
       }
-    });
-    if (!resp.ok) {
-      throw new Error(t`Forex API error: ${resp.status}`);
+    }).catch(() => null);
+    if (!resp?.ok) {
+      throw new Error(await whyNot(resp, resp?.status === 404 ? NO_RATE : NO_RATES));
     }
     const data = await resp.json() as any;
-    if (typeof data?.code === 'number' && data.code !== 200) {
-      const msg = data?.message || t`Forex upstream error`;
-      throw new Error(msg);
-    }
     const ratesObj = data?.rates || {};
     const results: ForexRate[] = [];
     for (const k of Object.keys(ratesObj)) {
@@ -96,7 +97,7 @@ export const forexService = {
       }
     }
     if (results.length === 0) {
-      throw new Error(t`Rate not available`);
+      throw new Error(NO_RATE);
     }
     return results;
   },
@@ -106,7 +107,7 @@ export const forexService = {
     const res = await this.getLive([direct], forceRefresh);
     const d = res.find(r => r.pair === direct);
     if (d) return { rate: d.rate, timestamp: d.timestamp, pair: direct };
-    throw new Error(t`Rate not available`);
+    throw new Error(NO_RATE);
   },
 
   async getRate(base: string, quote: string, forceRefresh = false): Promise<number> {
@@ -114,7 +115,7 @@ export const forexService = {
     const res = await this.getLive([direct], forceRefresh);
     const d = res.find(r => r.pair === direct);
     if (d) return d.rate;
-    throw new Error(t`Rate not available`);
+    throw new Error(NO_RATE);
   }
 };
 

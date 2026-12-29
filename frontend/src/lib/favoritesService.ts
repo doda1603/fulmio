@@ -3,6 +3,7 @@ import type { Location } from './geocodingService';
 import { config } from './config';
 import { authService } from './authService';
 import { forgetInFlight, shareInFlight } from './inFlight';
+import { whyNot } from './net/whyNot';
 
 const FAVORITES_REQUEST = 'favorites';
 /**
@@ -118,63 +119,60 @@ export class FavoritesService {
     }
   }
 
+  /** Sends a change. If it does not work, the error says why in a sentence for the person. */
+  private static async change(path: string, init: RequestInit, fallback: string): Promise<Response> {
+    const response = await fetch(`${this.API_BASE_URL}/favorites${path}`, { headers: authService.getAuthHeaders(), ...init }).catch(() => null);
+    // The next request for the list should see the change
+    forgetFavorites();
+    if (response?.ok) return response;
+    throw new Error(await whyNot(response, fallback));
+  }
+
   /**
    * Adds a place to the favorites
    */
   static async addFavorite(location: Location, nickname?: string): Promise<FavoriteLocation> {
     try {
-      const response = await fetch(`${this.API_BASE_URL}/favorites`, {
-        method: 'POST',
-        headers: authService.getAuthHeaders(),
-        body: JSON.stringify({ location, nickname }),
-      });
-      // The next request for the list should see the change
-      forgetFavorites();
-
-      if (response.ok) {
-        const backendFav = await response.json();
-        const created: FavoriteLocation = {
-          id: backendFav.id,
-          location: {
-            id: 0,
-            name: backendFav.name,
-            latitude: backendFav.latitude,
-            longitude: backendFav.longitude,
-            elevation: backendFav.elevation,
-            feature_code: backendFav.feature_code || '',
-            country_code: backendFav.country_code || '',
-            admin1: backendFav.admin1,
-            admin2: backendFav.admin2,
-            admin3: backendFav.admin3,
-            admin4: backendFav.admin4,
-            timezone: backendFav.timezone,
-            population: backendFav.population,
-            postcodes: backendFav.postcodes,
-            country: backendFav.country || '',
-            admin1_name: backendFav.admin1_name,
-            admin2_name: backendFav.admin2_name,
-            admin3_name: backendFav.admin3_name,
-            admin4_name: backendFav.admin4_name
-          },
-          addedAt: new Date(backendFav.created_at),
-          nickname: backendFav.nickname,
-          isDefault: backendFav.is_default
-        };
-        // Auto-set as default if no default exists yet
-        try {
-          const currentDefault = await this.getDefaultFavorite();
-          if (!currentDefault) {
-            await this.setDefaultFavorite(created.id);
-            created.isDefault = true;
-          }
-        } catch (e) {
-          console.warn('Konnte Standard-Favorit nicht automatisch setzen:', e);
+      const response = await this.change('', { method: 'POST', body: JSON.stringify({ location, nickname }) }, t`Fehler beim Hinzufügen`);
+      const backendFav = await response.json();
+      const created: FavoriteLocation = {
+        id: backendFav.id,
+        location: {
+          id: 0,
+          name: backendFav.name,
+          latitude: backendFav.latitude,
+          longitude: backendFav.longitude,
+          elevation: backendFav.elevation,
+          feature_code: backendFav.feature_code || '',
+          country_code: backendFav.country_code || '',
+          admin1: backendFav.admin1,
+          admin2: backendFav.admin2,
+          admin3: backendFav.admin3,
+          admin4: backendFav.admin4,
+          timezone: backendFav.timezone,
+          population: backendFav.population,
+          postcodes: backendFav.postcodes,
+          country: backendFav.country || '',
+          admin1_name: backendFav.admin1_name,
+          admin2_name: backendFav.admin2_name,
+          admin3_name: backendFav.admin3_name,
+          admin4_name: backendFav.admin4_name
+        },
+        addedAt: new Date(backendFav.created_at),
+        nickname: backendFav.nickname,
+        isDefault: backendFav.is_default
+      };
+      // Auto-set as default if no default exists yet
+      try {
+        const currentDefault = await this.getDefaultFavorite();
+        if (!currentDefault) {
+          await this.setDefaultFavorite(created.id);
+          created.isDefault = true;
         }
-        return created;
-      } else {
-        const errorData = await response.json();
-        throw new Error(errorData.error || t`Fehler beim Hinzufügen`);
+      } catch (e) {
+        console.warn('Konnte Standard-Favorit nicht automatisch setzen:', e);
       }
+      return created;
     } catch (error) {
       console.error('Fehler beim Hinzufügen:', error);
       throw error;
@@ -186,17 +184,7 @@ export class FavoritesService {
    */
   static async removeFavorite(favoriteId: string): Promise<void> {
     try {
-      const response = await fetch(`${this.API_BASE_URL}/favorites/${favoriteId}`, {
-        method: 'DELETE',
-        headers: authService.getAuthHeaders()
-      });
-      // The next request for the list should see the change
-      forgetFavorites();
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || t`Fehler beim Löschen`);
-      }
+      await this.change(`/${favoriteId}`, { method: 'DELETE' }, t`Fehler beim Löschen`);
     } catch (error) {
       console.error('Fehler beim Löschen:', error);
       throw error;
@@ -208,24 +196,7 @@ export class FavoritesService {
    */
   static async setDefaultFavorite(favoriteId: string): Promise<void> {
     try {
-      const response = await fetch(`${this.API_BASE_URL}/favorites/${favoriteId}/default`, {
-        method: 'PUT',
-        headers: authService.getAuthHeaders()
-      });
-      // The next request for the list should see the change
-      forgetFavorites();
-
-      if (!response.ok) {
-        let errorMessage = t`Fehler beim Setzen des Standard-Favoriten`;
-        try {
-          const errorData = await response.json();
-          errorMessage = errorData.error || errorMessage;
-        } catch (jsonError) {
-          // If the response is not JSON, use the HTTP status
-          errorMessage = `HTTP ${response.status}: ${response.statusText}`;
-        }
-        throw new Error(errorMessage);
-      }
+      await this.change(`/${favoriteId}/default`, { method: 'PUT' }, t`Fehler beim Setzen des Standard-Favoriten`);
     } catch (error) {
       console.error('Fehler beim Setzen des Standard-Favoriten:', error);
       throw error;
@@ -297,18 +268,7 @@ export class FavoritesService {
    */
   static async updateFavorite(favoriteId: string, updates: { nickname?: string }): Promise<void> {
     try {
-      const response = await fetch(`${this.API_BASE_URL}/favorites/${favoriteId}`, {
-        method: 'PUT',
-        headers: authService.getAuthHeaders(),
-        body: JSON.stringify(updates),
-      });
-      // The next request for the list should see the change
-      forgetFavorites();
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || t`Fehler beim Aktualisieren`);
-      }
+      await this.change(`/${favoriteId}`, { method: 'PUT', body: JSON.stringify(updates) }, t`Fehler beim Aktualisieren`);
     } catch (error) {
       console.error('Fehler beim Aktualisieren:', error);
       throw error;
