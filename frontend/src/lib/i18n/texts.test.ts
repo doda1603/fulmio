@@ -91,17 +91,14 @@ describe('order of loading', () => {
 });
 
 describe('startLanguage', () => {
-	it('is the one that is known, whatever the browser says', () => {
-		expect(startLanguage('de', ['en-US'])).toBe('de');
-		expect(startLanguage('en', ['de'])).toBe('en');
+	it('is the one that is known', () => {
+		expect(startLanguage('de')).toBe('de');
+		expect(startLanguage('en')).toBe('en');
 	});
 
-	it('goes by the browser, and is English for everybody else', () => {
-		expect(startLanguage(null, ['de-AT', 'en'])).toBe('de');
-		expect(startLanguage(null, ['fr', 'de'])).toBe('de');
-		expect(startLanguage(null, ['fr-FR'])).toBe('en');
-		expect(startLanguage(null, [])).toBe('en');
-		expect(startLanguage('xx', ['en'])).toBe('en');
+	it('is English for everybody else', () => {
+		expect(startLanguage(null)).toBe('en');
+		expect(startLanguage('xx')).toBe('en');
 	});
 });
 

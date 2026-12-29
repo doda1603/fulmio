@@ -1,19 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-/** The language a page starts in, on a device whose browser is set to English */
+/** The language a page starts in, on a device whose browser is set to German */
 async function startsIn(): Promise<string> {
 	vi.resetModules();
 	return (await import('./language')).language;
 }
 
-describe('the language at the start, in an English browser', () => {
+describe('the language at the start, in a German browser', () => {
 	beforeEach(() => {
 		localStorage.clear();
-		vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['en-US', 'en']);
+		vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['de-DE', 'de']);
 	});
 	afterEach(() => vi.restoreAllMocks());
 
-	it('is that of the browser as long as nobody is known', async () => {
+	it('is English as long as nobody is known', async () => {
 		expect(await startsIn()).toBe('en');
 	});
 

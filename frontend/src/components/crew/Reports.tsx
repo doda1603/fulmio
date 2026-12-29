@@ -12,7 +12,7 @@ import { useCrew } from './context';
 import { nameOf } from './Face';
 import { attempt, Problem } from './parts';
 
-const CONTACT = 'superapp93@protonmail.com';
+const CONTACT = 'doda1603@fulmio.de';
 
 const TITLES = { message: t`Nachricht melden`, request: t`Anfrage melden` };
 

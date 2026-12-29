@@ -9,7 +9,7 @@ import { Icon } from '../ui/Icon';
 import { PageLink } from '../ui/PageLink';
 import s from './DeleteAccountPage.module.css';
 
-const CONTACT = 'superapp93@protonmail.com';
+const CONTACT = 'doda1603@fulmio.de';
 
 interface Props {
 	/** Null for somebody who only looks, then the page says how to go on */

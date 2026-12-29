@@ -15,10 +15,10 @@ export const SOURCE_LANGUAGE: Language = 'de';
 export const isLanguage = (value: unknown): value is Language => typeof value === 'string' && Object.hasOwn(LANGUAGES, value);
 
 /**
- * @param known What was chosen on this device or came with an account
- * @param preferred Languages of the browser, the favourite first ("de-AT", "en")
+ * For everybody nobody knows yet, whatever their browser says: the first page is the same for all, and
+ * the other languages stand next to the form (LanguageSelect).
  */
-export function startLanguage(known: string | null, preferred: readonly string[]): Language {
-	if (isLanguage(known)) return known;
-	return preferred.map((tag) => tag.split('-')[0].toLowerCase()).find(isLanguage) ?? 'en';
-}
+export const FIRST_LANGUAGE: Language = 'en';
+
+/** @param known What was chosen on this device or came with an account */
+export const startLanguage = (known: string | null): Language => (isLanguage(known) ? known : FIRST_LANGUAGE);

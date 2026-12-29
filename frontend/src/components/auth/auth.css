@@ -145,32 +145,42 @@
 .au-root .au-language {
 	background: var(--au-fill);
 	border: 1px solid var(--au-line);
+}
+
+.au-root .au-language button {
+	color: var(--au-ink-3);
+}
+
+.au-root .au-language button:hover {
 	color: var(--au-ink);
+}
+
+.au-root .au-language button[aria-pressed='true'] {
+	background: var(--au-surface);
+	box-shadow: 0 1px 2px rgb(12 16 51 / 0.12);
+	color: var(--au-ink);
+}
+
+.dark .au-root .au-language button[aria-pressed='true'] {
+	background: var(--au-fill-2);
 }
 
 .au-root .au-language[data-tone='sky'] {
-	background: rgb(12 16 51 / 0.35);
+	background: rgb(12 16 51 / 0.45);
 	border-color: rgb(255 255 255 / 0.25);
-	color: #ffffff;
 }
 
-.au-root .au-language:focus-within {
-	outline: 2px solid var(--au-focus);
-	outline-offset: 2px;
+.au-root .au-language[data-tone='sky'] button {
+	color: rgb(255 255 255 / 0.85);
 }
 
-.au-root .au-language[data-tone='sky']:focus-within {
+.au-root .au-language[data-tone='sky'] button[aria-pressed='true'] {
+	background: #ffffff;
+	color: #0c1033;
+}
+
+.au-root .au-language[data-tone='sky'] button:focus-visible {
 	outline-color: #ffffff;
-}
-
-.au-root .au-language select {
-	outline: none;
-}
-
-/* The list opens in the colours of the system, white on white otherwise */
-.au-root .au-language option {
-	background: var(--au-surface);
-	color: var(--au-ink);
 }
 
 .au-root .au-link {

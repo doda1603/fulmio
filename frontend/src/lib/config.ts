@@ -5,6 +5,9 @@ import { inApp, WEB_ORIGIN } from './native/shell';
 
 const PRODUCTION_API = 'https://superapp-backend-2zm5.onrender.com/api';
 
+/** Where the page itself is served. The API has to allow each of them as well (CORS_ORIGINS in the backend). */
+const PRODUCTION_HOSTS = [new URL(WEB_ORIGIN).hostname, 'www.fulmio.de', 'fulmio.de'];
+
 export interface AppConfig {
   apiBaseUrl: string;
   environment: 'development' | 'production';
@@ -41,7 +44,7 @@ export function getConfig(): AppConfig {
   }
 
   // Production on Render.com
-  if (hostname === new URL(WEB_ORIGIN).hostname) {
+  if (PRODUCTION_HOSTS.includes(hostname)) {
     return {
       apiBaseUrl: PRODUCTION_API,
       environment: 'production',

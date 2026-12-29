@@ -21,8 +21,8 @@ export function LockedOut({ children }: { children: ReactNode }) {
 				{data.quote && <blockquote className="mt-2 max-h-48 overflow-y-auto whitespace-pre-wrap border-l-2 border-gray-300 pl-3 text-left text-sm [overflow-wrap:anywhere] dark:border-gray-600">{data.quote}</blockquote>}
 				<p className="mt-4 text-sm">
 					<Trans>
-						Hältst du das für falsch? Schreib an <a className="underline underline-offset-2" href="mailto:superapp93@protonmail.com">
-							superapp93@protonmail.com
+						Hältst du das für falsch? Schreib an <a className="underline underline-offset-2" href="mailto:doda1603@fulmio.de">
+							doda1603@fulmio.de
 						</a>.
 					</Trans>
 				</p>

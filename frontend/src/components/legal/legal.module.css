@@ -65,11 +65,14 @@
 .text strong {
 	color: var(--ink);
 }
-.text a {
+.text :is(a, .original) {
 	color: var(--ink);
 	text-decoration: underline;
 	text-underline-offset: 0.2em;
 	overflow-wrap: anywhere;
+}
+.original {
+	font-weight: 600;
 }
 .date {
 	font-size: 0.875rem;

@@ -56,7 +56,7 @@ export const operator = operatorFrom(import.meta.env);
 /** Until everything is there, the pages are drafts and nothing links to them. */
 export const legalReady = missingIn(operator).length === 0;
 
-export const CONTACT = 'superapp93@protonmail.com';
+export const CONTACT = 'doda1603@fulmio.de';
 
 /** Goes up with every change of the texts */
 export const LEGAL_DATE = new Date(2026, 11, 29).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' });

@@ -191,7 +191,7 @@ func main() {
 
 	corsOrigins := os.Getenv("CORS_ORIGINS")
 	if corsOrigins == "" {
-		corsOrigins = "http://localhost:5173,http://localhost:3000,https://superapp-io32.onrender.com"
+		corsOrigins = "http://localhost:5173,http://localhost:3000,https://superapp-io32.onrender.com,https://www.fulmio.de,https://fulmio.de"
 	}
 	allowedOrigins := api.AllowedOrigins(corsOrigins)
 

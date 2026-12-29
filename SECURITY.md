@@ -2,7 +2,7 @@
 
 ## Reporting a hole
 
-Please do not open a public issue. Use **Security → Report a vulnerability** in this repository, or write to superapp93@protonmail.com, in English or German.
+Please do not open a public issue. Use **Security → Report a vulnerability** in this repository, or write to doda1603@fulmio.de, in English or German.
 
 What helps: which part, what somebody could do with it, and the steps to see it for yourself. A finished exploit is not needed.
 

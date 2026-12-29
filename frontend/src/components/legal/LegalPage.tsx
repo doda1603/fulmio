@@ -1,5 +1,7 @@
-import { SOURCE_LANGUAGE } from '$lib/i18n/languages';
+import { authService } from '$lib/authService';
+import { LANGUAGES, SOURCE_LANGUAGE } from '$lib/i18n/languages';
 import { language } from '$lib/i18n/language';
+import { switchLanguage } from '$lib/i18n/switchLanguage';
 import { t } from '@lingui/core/macro';
 import type { ReactNode } from 'react';
 import { FIELD_NAMES, LEGAL_DATE, LEGAL_PAGES, missingIn, operator, type OperatorField } from '$lib/legal/operator';
@@ -20,7 +22,17 @@ export function LegalPage({ href, title, children }: { href: string; title: stri
 					</div>
 				)}
 				<h1>{title}</h1>
-				{language !== SOURCE_LANGUAGE && <p>{t`Das ist eine Übersetzung. Weicht sie von der deutschen Fassung ab, gilt die deutsche.`}</p>}
+				{language !== SOURCE_LANGUAGE && (
+					<p>
+						{t`Das ist eine Übersetzung. Weicht sie von der deutschen Fassung ab, gilt die deutsche.`}{' '}
+						{/* The stores link here, and without an account every page starts in English. With one, the settings are the place. */}
+						{!authService.getToken() && (
+							<button type="button" lang={SOURCE_LANGUAGE} className={s.original} onClick={() => switchLanguage(SOURCE_LANGUAGE)}>
+								{LANGUAGES[SOURCE_LANGUAGE].name}
+							</button>
+						)}
+					</p>
+				)}
 				{children}
 				<p className={s.date}>{t`Stand: ${LEGAL_DATE}`}</p>
 				<nav className={s.others} aria-label={t`Rechtliches`}>

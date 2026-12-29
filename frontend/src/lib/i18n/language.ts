@@ -16,8 +16,8 @@ function stored(): string | null {
 
 /**
  * The language of the account that is signed in here. A device that never switched has nothing stored of
- * its own, and must not start in the language of its browser first. Accounts without one are from before
- * there was a choice, when everything was German.
+ * its own, and must not start in English first. Accounts without one are from before there was a choice,
+ * when everything was German.
  */
 function ofAccount(): string | null {
 	try {
@@ -28,7 +28,7 @@ function ofAccount(): string | null {
 	}
 }
 
-export const language: Language = startLanguage(stored() ?? ofAccount(), typeof navigator === 'undefined' ? [] : navigator.languages);
+export const language: Language = startLanguage(stored() ?? ofAccount());
 
 /** For Intl and toLocaleString, never a fixed 'de-DE' */
 export const locale = LANGUAGES[language].locale;

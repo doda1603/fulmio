@@ -2274,8 +2274,8 @@ msgid "Hältst du das für falsch? Schreib an <0>{CONTACT}</0>."
 msgstr "Hältst du das für falsch? Schreib an <0>{CONTACT}</0>."
 
 #: src/components/crew/LockedOut.tsx
-msgid "Hältst du das für falsch? Schreib an <0>superapp93@protonmail.com</0>."
-msgstr "Hältst du das für falsch? Schreib an <0>superapp93@protonmail.com</0>."
+msgid "Hältst du das für falsch? Schreib an <0>doda1603@fulmio.de</0>."
+msgstr "Hältst du das für falsch? Schreib an <0>doda1603@fulmio.de</0>."
 
 #: src/components/crew/Filter.tsx
 msgid "Hass, harte Beleidigungen, Sexuelles und Aufrufe zu Gewalt. Ein Tipp zeigt sie trotzdem."

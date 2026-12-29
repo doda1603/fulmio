@@ -27,9 +27,9 @@ export function AuthAbout({ tone }: { tone: 'sky' | 'page' }) {
 			</figure>
 
 			<p className={`m-0 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm ${onSky ? 'text-white/80' : 'text-(--au-ink-3)'}`}>
-				<a href="mailto:superapp93@protonmail.com" className={link}>
+				<a href="mailto:doda1603@fulmio.de" className={link}>
 					<Icon name="envelope-simple" className="h-4 w-4" />
-					superapp93@protonmail.com
+					doda1603@fulmio.de
 				</a>
 				<a href="https://github.com/doda1603" target="_blank" rel="noopener noreferrer" className={link}>
 					<Icon name="github-logo" className="h-4 w-4" />
