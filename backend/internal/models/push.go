@@ -99,11 +99,31 @@ func AppInstallation(endpoint string) string {
 	return ""
 }
 
+// AppleDevice is an iPhone or iPad with the app. Apple has two push services, the
+// sandbox is for apps that come straight from Xcode.
+type AppleDevice struct {
+	Sandbox bool
+	// Identifier of the app, there is also one for testing
+	Topic string
+	Token string
+}
+
+var appleEndpoint = regexp.MustCompile(`^apns:(sandbox|production):([A-Za-z0-9.-]{3,80}):([0-9a-f]{64,200})$`)
+
+// ParseAppleDevice reads the endpoint of the app on an iPhone or iPad.
+func ParseAppleDevice(endpoint string) (AppleDevice, bool) {
+	part := appleEndpoint.FindStringSubmatch(endpoint)
+	if part == nil {
+		return AppleDevice{}, false
+	}
+	return AppleDevice{Sandbox: part[1] == "sandbox", Topic: part[2], Token: part[3]}, true
+}
+
 // IsAllowedPushEndpoint reports whether endpoint is an https URL of a known
 // browser push service, on the default port and without credentials, or an
-// installation of the app.
+// installation of one of the apps.
 func IsAllowedPushEndpoint(endpoint string) bool {
-	if AppInstallation(endpoint) != "" {
+	if _, apple := ParseAppleDevice(endpoint); apple || AppInstallation(endpoint) != "" {
 		return true
 	}
 	u, err := url.Parse(strings.TrimSpace(endpoint))

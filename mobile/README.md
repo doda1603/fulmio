@@ -14,6 +14,7 @@ If you build a version of your own, choose your own identifiers.
 
 ```bash
 ./install.sh          # on the iPhone connected to the Mac by cable
+./install.sh --push   # the same with messages, only with a paid developer account
 ./install-android.sh  # on an Android device or in the running emulator
 node scripts/build.mjs --api http://localhost:8089/api  # for another server, only to test
 ```
@@ -28,6 +29,7 @@ The server has to know the apps (`backend/internal/api/origins.go`).
 
 - `capacitor.config.json`: identifier and name. `dist/` appears with the build and is not in Git.
 - `PushService.java`, `PushDevice.java`, `PushNotices.java`, `PushSeal.java`: messages on Android, see below.
+- `ios/App/Push/`, `ios/App/Notify/` and `ios/App/App/PushCenter.swift`: messages on iOS, see below.
 - `ios/App/App/FulmioPlugin.swift` and `android/app/src/main/java/app/fulmio/FulmioPlugin.java`: what the page cannot do by itself. Their counterpart is `frontend/src/lib/native/`.
 - `CallService.java`: tells Android that a call is running, otherwise the microphone goes silent in the background. On iOS, `UIBackgroundModes` with `audio` is enough.
 - `PrivacyInfo.xcprivacy`: what the app collects. Has to match the privacy policy and the App Store entry.
@@ -51,14 +53,36 @@ Then switch messages on in the app under "Benachrichtigungen" and send a test me
 
 In the settings of Android, people can silence calls, messages, warnings and reports separately (`channelOf` in `PushNotices.java`). Never change the names of these channels: Android would take them for new ones, and what somebody has silenced would ring again.
 
+## Messages on iOS
+
+They come straight from Apple's push service, without Firebase in the app. The server encrypts them for the iPhone. A small extension of the app (`Notify`) opens them before iOS shows them, until then or if that fails it says "New notification". iOS only lets apps with a paid developer account receive messages, so the build has a switch for it:
+
+| `FULMIO_PUSH` | |
+|---|---|
+| `NO`, the default for the test app | Runs with any Apple ID. Without the extension, the app says that it has no messages |
+| `YES`, the default for the App Store, and with `./install.sh --push` | Needs the paid account |
+
+1. Join the Apple Developer Program. In Xcode under Settings > Apple Accounts the team then appears without "Personal Team".
+2. At [developer.apple.com](https://developer.apple.com/account/resources/authkeys/list) under Keys, create a key for "Apple Push Notifications service (APNs)", for sandbox and production. The `.p8` file can only be downloaded once.
+3. Give it to the server as `APNS_KEY`, in one line, with the ID of the key as `APNS_KEY_ID` and that of the team as `APNS_TEAM_ID`:
+
+```bash
+base64 -i AuthKey.p8 | tr -d '\n' | pbcopy
+```
+
+4. Install the app with `./install.sh --push`, switch messages on under "Benachrichtigungen" and send a test message. It has to read "Meldungen kommen an". If it says "Neue Meldung", the extension did not run.
+
+Things to know: Apple keeps only one message per app for an iPhone that is off, so the others are missing afterwards. And `simctl push` never starts the extension, in the simulator every message stays "New notification".
+
 ## Not there yet
 
-- **Messages on iOS.** Needs a paid developer account (APNs). The app says so under "Benachrichtigungen".
-- **Ringing.** A call arrives as a message, on Android too. For more iOS needs PushKit and CallKit.
+- **Ringing.** A call arrives as a message. For more iOS needs PushKit and CallKit.
 - **Links that open the app.** Invitations lead to the website.
 - **Sharing the screen** from the app.
 
 ## Testing
+
+`ios/test.sh` checks on the Mac how the iOS app reads messages, `./gradlew testDebugUnitTest` in `android/` does the same for Android.
 
 Simulator and emulator are enough for the interface, keyboard, sharing, location and being offline. Not for calls: the simulator keeps them running even without `UIBackgroundModes`, and both only send an artificial tone. The simulator would hand out the microphone of the Mac without asking, that is why the replacement in `TestViewController.swift` stays. Start the emulator with `-no-audio`.
 

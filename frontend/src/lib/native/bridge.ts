@@ -8,7 +8,7 @@ export interface NativeSubscription {
 }
 
 interface PushState {
-	/** False in an app built without Firebase */
+	/** False in an app built without push, see mobile/README.md */
 	available: boolean;
 	permission: NotificationPermission;
 }
@@ -28,7 +28,7 @@ export interface FulmioPlugin {
 	/** Only iOS: there the page would ask a second time, in the name of "localhost" */
 	locate(options: { precise: boolean; timeout: number; maximumAge: number }): Promise<{ latitude: number; longitude: number; accuracy: number; timestamp: number }>;
 
-	// Messages, only Android so far. What the page makes of them is in push.ts.
+	// Messages. What the page makes of them is in push.ts.
 	pushState(): Promise<PushState>;
 	askForPush(): Promise<PushState>;
 	pushSubscription(): Promise<{ subscription?: NativeSubscription }>;
@@ -36,6 +36,8 @@ export interface FulmioPlugin {
 	unsubscribePush(): Promise<void>;
 	shownNotices(): Promise<{ notices: { tag: string; at: number }[] }>;
 	closeNotice(options: { tag: string; at: number }): Promise<void>;
+	/** Only iOS: Android puts a dot of its own on the icon */
+	setBadge(options: { count: number }): Promise<void>;
 	/** Somebody has tapped on a message. Kept until the page listens. */
 	addListener(event: 'pushOpened', then: (tapped: { url: string }) => void): Promise<PluginListenerHandle>;
 	/** The test message with this mark is there */

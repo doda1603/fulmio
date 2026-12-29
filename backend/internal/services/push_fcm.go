@@ -14,7 +14,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-	"unicode/utf8"
 
 	"github.com/golang-jwt/jwt/v5"
 )
@@ -23,9 +22,6 @@ const (
 	fcmTokenURL = "https://oauth2.googleapis.com/token"
 	fcmAPI      = "https://fcm.googleapis.com"
 	fcmScope    = "https://www.googleapis.com/auth/firebase.messaging"
-	// fcmMaxText is what may stand in a message before it is sealed. FCM takes
-	// 4096 bytes, sealing adds sealOverhead and base64 a third.
-	fcmMaxText = 2800
 )
 
 // fcmSender hands messages for the app on Android to Firebase Cloud Messaging.
@@ -133,7 +129,7 @@ type fcmAndroid struct {
 
 // send delivers one message to the installation of the app with this ID.
 func (f *fcmSender) send(installation, p256dh, auth string, payload NotificationPayload) error {
-	sealed, err := sealPush(p256dh, auth, fcmText(payload))
+	sealed, err := sealPush(p256dh, auth, pushText(payload))
 	if err != nil {
 		return err
 	}
@@ -211,28 +207,4 @@ func fcmProblem(code int, body []byte) error {
 		return fmt.Errorf("fcm http %d: %s", code, text)
 	}
 	return &pushStatusError{code: code, body: text}
-}
-
-// fcmText writes the message in the space FCM leaves. The list of what still
-// waits goes first, an incomplete one would close what is unread. Then the end of the text.
-func fcmText(payload NotificationPayload) []byte {
-	text, _ := json.Marshal(payload)
-	if len(text) > fcmMaxText {
-		payload.Waiting = nil
-		text, _ = json.Marshal(payload)
-	}
-	for len(text) > fcmMaxText && payload.Body != "" {
-		// What JSON escapes takes more room than it has letters, so in steps
-		keep := max(0, len(payload.Body)-max(8, (len(text)-fcmMaxText)/6))
-		for keep > 0 && !utf8.RuneStart(payload.Body[keep]) {
-			keep--
-		}
-		payload.Body = payload.Body[:keep]
-		cut := payload
-		if keep > 0 {
-			cut.Body += "…"
-		}
-		text, _ = json.Marshal(cut)
-	}
-	return text
 }

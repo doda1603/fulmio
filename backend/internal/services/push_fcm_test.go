@@ -239,15 +239,15 @@ func TestFCMOnlyForgetsDevicesThatAreGone(t *testing.T) {
 	}
 }
 
-func TestFCMTextFits(t *testing.T) {
+func TestPushTextFits(t *testing.T) {
 	waiting := make([]string, 100)
 	for i := range waiting {
 		waiting[i] = "crew-invitation-12345678"
 	}
 	read := func(payload NotificationPayload) NotificationPayload {
 		t.Helper()
-		text := fcmText(payload)
-		if len(text) > fcmMaxText {
+		text := pushText(payload)
+		if len(text) > pushMaxText {
 			t.Fatalf("%d bytes", len(text))
 		}
 		var back NotificationPayload
@@ -269,7 +269,7 @@ func TestFCMTextFits(t *testing.T) {
 		}
 	}
 	// What FCM counts: keys and values
-	if size := len("m") + base64.RawURLEncoding.EncodedLen(fcmMaxText+sealOverhead); size > 4096 {
+	if size := len("m") + base64.RawURLEncoding.EncodedLen(pushMaxText+sealOverhead); size > 4096 {
 		t.Errorf("sealed it has %d bytes, FCM takes 4096", size)
 	}
 }

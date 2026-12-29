@@ -649,18 +649,6 @@ msgstr "Change detected"
 msgid "Änderungen dieses Geräts noch nicht gespeichert"
 msgstr "Changes on this device not saved yet"
 
-#: src/components/push/PushHere.tsx
-msgid "Android blockiert Meldungen"
-msgstr "Android is blocking notifications"
-
-#: src/lib/push/device.ts
-msgid "Android blockiert Meldungen von Fulmio. Wie du sie erlaubst, steht im Menü von Fulmio unter „Benachrichtigungen“."
-msgstr "Android is blocking notifications from Fulmio. How to allow them is explained in the Fulmio menu under “Notifications”."
-
-#: src/components/push/PushHere.tsx
-msgid "Android fragt dich gleich, ob Fulmio sie zeigen darf."
-msgstr "Android is about to ask you whether Fulmio may show them."
-
 #. placeholder {0}: user.username
 #: src/components/account/DeleteAccountPage.tsx
 msgid "Angemeldet als <0>{0}</0>"
@@ -939,10 +927,6 @@ msgstr "into mid-morning"
 msgid "bis in die Nacht"
 msgstr "into the night"
 
-#: src/components/push/PushHere.tsx
-msgid "Bis sie eingebaut sind, melden sich deine anderen Geräte und der Browser, wenn du sie dort einschaltest."
-msgstr "Until they are built in, your other devices and the browser will notify you if you turn it on there."
-
 #: src/lib/weather/precipKind.ts
 msgid "bis zum Mittag"
 msgstr "until midday"
@@ -1087,6 +1071,14 @@ msgstr "What stays"
 msgid "Das geht hinaus"
 msgstr "What is sent"
 
+#: src/components/push/PushHere.tsx
+msgid "Das Gerät blockiert Meldungen"
+msgstr "The device is blocking notifications"
+
+#: src/lib/push/device.ts
+msgid "Das Gerät blockiert Meldungen von Fulmio. Wie du sie erlaubst, steht im Menü von Fulmio unter „Benachrichtigungen“."
+msgstr "The device is blocking notifications from Fulmio. How to allow them is explained in the Fulmio menu under “Notifications”."
+
 #: src/lib/crew/api.ts
 msgid "Das hat gerade nicht geklappt. Bitte noch einmal."
 msgstr "That did not work just now. Please try again."
@@ -1189,6 +1181,10 @@ msgstr "Your password"
 #: src/components/auth/RecoveryCodeCard.tsx
 msgid "Dein Recovery-Code"
 msgstr "Your recovery code"
+
+#: src/components/push/PushHere.tsx
+msgid "Deine anderen Geräte und der Browser melden sich trotzdem, wenn du sie dort einschaltest."
+msgstr "Your other devices and the browser still notify you if you turn them on there."
 
 #: src/lib/accountDeletion.ts
 msgid "Deine Listen und was du gekauft hast. Eine geteilte Liste gehört danach jemand anderem darauf."
@@ -1298,6 +1294,10 @@ msgstr "The push service has accepted the test notification, but it has not arri
 #: src/components/push/PushHere.tsx
 msgid "Der Push-Dienst nimmt gerade nichts an. Versuch es später noch einmal."
 msgstr "The push service is not accepting anything right now. Please try again later."
+
+#: src/lib/push/device.ts
+msgid "Der Push-Dienst von Apple antwortet nicht. Er braucht eine Verbindung. Versuch es gleich noch einmal."
+msgstr "Apple’s push service is not responding. It needs a connection. Try again in a moment."
 
 #: src/lib/push/device.ts
 msgid "Der Push-Dienst von Google antwortet nicht. Er braucht eine Verbindung und die Google-Play-Dienste auf diesem Handy."
@@ -1420,6 +1420,14 @@ msgstr "The template needs a name."
 #: src/lib/i18n/serverText.ts
 msgid "Die Vorlage braucht mindestens eine Zutat."
 msgstr "The template needs at least one ingredient."
+
+#: src/components/push/PushHere.tsx
+msgid "Diese Fassung der App kann keine Meldungen empfangen"
+msgstr "This version of the app cannot receive notifications"
+
+#: src/lib/push/way.ts
+msgid "Diese Fassung der App kann keine Meldungen empfangen."
+msgstr "This version of the app cannot receive notifications."
 
 #: src/lib/i18n/serverText.ts
 msgid "Diese Liste gibt es nicht mehr oder du bist kein Mitglied."
@@ -2245,6 +2253,10 @@ msgstr "Black ice"
 msgid "Glatteisgefahr aktuell"
 msgstr "Risk of black ice now"
 
+#: src/components/push/PushHere.tsx
+msgid "Gleich fragt dich das Gerät, ob Fulmio sie zeigen darf."
+msgstr "The device will ask you in a moment whether Fulmio may show them."
+
 #: src/lib/weather/models.ts
 msgid "Globales ECMWF-Modell. Stärke: weltweit, besonders Europa. Zeithorizont: mittel–lang (bis ~15 Tage)."
 msgstr "Global ECMWF model. Strength: worldwide, Europe in particular. Range: medium to long (up to ~15 days)."
@@ -2475,14 +2487,6 @@ msgstr "There has been precipitation at around 0°C in the last few hours. Wet r
 #: src/components/account/DeleteAccountPage.tsx
 msgid "In der App findest du es im Menü unter deinem Namen. Kommst du nicht mehr in dein Konto, schreib mit deinem Benutzernamen an <0>{CONTACT}</0>."
 msgstr "In the app you will find it in the menu under your name. If you can no longer get into your account, write to <0>{CONTACT}</0> and include your username."
-
-#: src/components/push/PushHere.tsx
-msgid "In der App gibt es noch keine Meldungen"
-msgstr "There are no notifications in the app yet"
-
-#: src/lib/push/way.ts
-msgid "In der App gibt es noch keine Meldungen."
-msgstr "There are no notifications in the app yet."
 
 #: src/lib/weather/precipKind.ts
 msgid "in der Nacht"

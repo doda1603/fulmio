@@ -15,12 +15,12 @@ const UA = {
 const env = (change: Partial<PushEnvironment> = {}): PushEnvironment => ({ supported: true, permission: 'default', standalone: false, app: false, platform: 'desktop', browser: 'chrome', mac: true, ...change });
 
 describe('wayFor', () => {
-	it('promises nothing in an app that cannot have messages', () => {
+	it('promises nothing in an app built without push', () => {
 		expect(wayFor(env({ platform: 'ios', standalone: true, app: true, supported: false }), false)).toBe('app');
-		expect(hurdleOf('app')).toContain('noch keine Meldungen');
+		expect(hurdleOf('app')).toContain('keine Meldungen');
 	});
-	it('goes by the same steps in the app for Android as in a browser', () => {
-		const app = { platform: 'android', standalone: true, app: true } as const;
+	it.each(['android', 'ios'] as const)('goes by the same steps in the app for %s as in a browser', (platform) => {
+		const app = { platform, standalone: true, app: true } as const;
 		expect(wayFor(env(app), false)).toBe('off');
 		expect(wayFor(env({ ...app, permission: 'denied' }), true)).toBe('blocked');
 		expect(wayFor(env({ ...app, permission: 'granted' }), true)).toBe('on');

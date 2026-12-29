@@ -1,0 +1,2 @@
+/* Until the message is readable, or if it stays unreadable (NotificationService.swift) */
+"push_unread" = "New notification";

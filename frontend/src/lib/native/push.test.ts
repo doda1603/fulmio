@@ -24,8 +24,8 @@ function setup(change: { pushState?: () => Promise<never> | Promise<{ available:
 }
 
 describe('pushNames', () => {
-	it('gives the page nothing on iOS and in an app without Firebase', async () => {
-		expect(await setup({ pushState: async () => Promise.reject(new Error('not implemented on ios')) }).names).toBeNull();
+	it('gives the page nothing in an app built without push', async () => {
+		expect(await setup({ pushState: async () => Promise.reject(new Error('not implemented')) }).names).toBeNull();
 		expect(await setup({ pushState: async () => ({ available: false, permission: 'default' }) }).names).toBeNull();
 	});
 

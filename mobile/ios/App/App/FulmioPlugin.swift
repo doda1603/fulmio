@@ -1,6 +1,7 @@
 import Capacitor
 import CoreLocation
 import UIKit
+import UserNotifications
 
 /// What the page cannot do by itself on iOS. The other side is `frontend/src/lib/native/bridge.ts`.
 @objc(FulmioPlugin)
@@ -12,7 +13,15 @@ final class FulmioPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "addToFile", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "share", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "keepAwake", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "locate", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "locate", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "pushState", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "askForPush", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "pushSubscription", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "subscribePush", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "unsubscribePush", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "shownNotices", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "closeNotice", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setBadge", returnType: CAPPluginReturnPromise)
     ]
 
     private let outgoing = OutgoingFiles()
@@ -21,6 +30,7 @@ final class FulmioPlugin: CAPPlugin, CAPBridgedPlugin {
     override func load() {
         // Whatever was shared last time has long been read
         outgoing.clear()
+        DispatchQueue.main.async { PushCenter.shared.page = self }
     }
 
     @objc func openFile(_ call: CAPPluginCall) {
@@ -89,6 +99,85 @@ final class FulmioPlugin: CAPPlugin, CAPBridgedPlugin {
                     call.reject(problem.localizedDescription, problem.code)
                 }
             }
+        }
+    }
+}
+
+/// Messages. The page finds them under the names of the browser, see `frontend/src/lib/native/push.ts`.
+extension FulmioPlugin {
+    /// Kept until the page listens, after a cold start that takes a moment.
+    func opened(_ url: String) {
+        notifyListeners("pushOpened", data: ["url": url], retainUntilConsumed: true)
+    }
+
+    func arrived(_ mark: String) {
+        notifyListeners("pushArrived", data: ["mark": mark])
+    }
+
+    func pushChanged() {
+        notifyListeners("pushChanged", data: [:])
+    }
+
+    private func answerState(_ call: CAPPluginCall) {
+        UNUserNotificationCenter.current().getNotificationSettings { settings in
+            let permission = switch settings.authorizationStatus {
+            case .notDetermined: "default"
+            case .denied: "denied"
+            default: "granted"
+            }
+            call.resolve(["available": PushCenter.available, "permission": permission])
+        }
+    }
+
+    @objc func pushState(_ call: CAPPluginCall) {
+        answerState(call)
+    }
+
+    @objc func askForPush(_ call: CAPPluginCall) {
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { [weak self] _, _ in self?.answerState(call) }
+    }
+
+    @objc func pushSubscription(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            // Without anything the page would get undefined instead of an empty answer
+            call.resolve(PushCenter.shared.subscription.map { ["subscription": $0] } ?? [:])
+        }
+    }
+
+    @objc func subscribePush(_ call: CAPPluginCall) {
+        guard PushCenter.available else { return call.reject("Diese App ist ohne Push gebaut") }
+        DispatchQueue.main.async {
+            PushCenter.shared.subscribe { result in
+                switch result {
+                case .success(let subscription): call.resolve(["subscription": subscription])
+                case .failure(let error): call.reject("Apple antwortet nicht", nil, error)
+                }
+            }
+        }
+    }
+
+    @objc func unsubscribePush(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            PushCenter.shared.unsubscribe()
+            call.resolve()
+        }
+    }
+
+    @objc func shownNotices(_ call: CAPPluginCall) {
+        Task { call.resolve(["notices": await PushCenter.shared.shown().map { ["tag": $0.tag, "at": $0.at] }]) }
+    }
+
+    @objc func closeNotice(_ call: CAPPluginCall) {
+        let tag = call.getString("tag") ?? "", at = call.getInt("at") ?? 0
+        Task {
+            await PushCenter.shared.close(tag: tag, at: at)
+            call.resolve()
+        }
+    }
+
+    @objc func setBadge(_ call: CAPPluginCall) {
+        UNUserNotificationCenter.current().setBadgeCount(call.getInt("count") ?? 0) { error in
+            if let error { call.reject("Die Zahl am Symbol ließ sich nicht setzen", nil, error) } else { call.resolve() }
         }
     }
 }

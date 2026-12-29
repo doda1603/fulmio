@@ -67,6 +67,7 @@ type PushNotifier struct {
 	precipCache     map[string]*precipForecast // location -> throttled Open-Meteo fallback data
 	httpClient      *http.Client               // Open-Meteo; nil = default client
 	fcm             *fcmSender                 // nil = no messages to the app for Android
+	apns            *apnsSender                // nil = no messages to the app for iOS
 	sendFn          func(endpoint, p256dh, auth string, payload NotificationPayload) error
 }
 
@@ -105,6 +106,9 @@ func NewPushNotifier(
 	var err error
 	if n.fcm, err = newFCMSender(os.Getenv("FCM_SERVICE_ACCOUNT")); err != nil {
 		log.Printf("push: no messages to the app for Android: %v", err)
+	}
+	if n.apns, err = newAPNsSender(os.Getenv("APNS_KEY"), os.Getenv("APNS_KEY_ID"), os.Getenv("APNS_TEAM_ID"), os.Getenv("APNS_TOPIC")); err != nil {
+		log.Printf("push: no messages to the app for iOS: %v", err)
 	}
 	return n
 }
@@ -832,13 +836,18 @@ func pushGone(err error) bool {
 func (n *PushNotifier) sendPush(endpoint, p256dh, auth string, payload NotificationPayload) error {
 	var err error
 	installation := models.AppInstallation(endpoint)
+	device, apple := models.ParseAppleDevice(endpoint)
 	switch {
+	case !n.canSend(endpoint):
+		// Without the keys nothing leaves the server
 	case n.sendFn != nil:
 		err = n.sendFn(endpoint, p256dh, auth, payload)
-	case installation == "":
-		err = n.postWebPush(endpoint, p256dh, auth, payload)
-	case n.fcm != nil:
+	case installation != "":
 		err = n.fcm.send(installation, p256dh, auth, payload)
+	case apple:
+		err = n.apns.send(device, p256dh, auth, payload)
+	default:
+		err = n.postWebPush(endpoint, p256dh, auth, payload)
 	}
 	if pushGone(err) && n.pushRepo != nil {
 		if delErr := n.pushRepo.DeleteGone(endpoint); delErr != nil {
@@ -862,6 +871,9 @@ func (n *PushNotifier) canSend(endpoint string) bool {
 	if models.AppInstallation(endpoint) != "" {
 		return n.fcm != nil
 	}
+	if _, apple := models.ParseAppleDevice(endpoint); apple {
+		return n.apns != nil
+	}
 	return os.Getenv("VAPID_PUBLIC_KEY") != "" && os.Getenv("VAPID_PRIVATE_KEY") != ""
 }
 
@@ -871,9 +883,6 @@ func (n *PushNotifier) postWebPush(endpoint, p256dh, auth string, payload Notifi
 	subject := os.Getenv("VAPID_SUBJECT")
 	if subject == "" {
 		subject = defaultPushSubject
-	}
-	if pub == "" || priv == "" {
-		return nil
 	}
 	// Subscribe rejects other addresses; this also covers rows stored before.
 	if !models.IsAllowedPushEndpoint(endpoint) {

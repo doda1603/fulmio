@@ -31,13 +31,13 @@ function wordsFor(way: PushWay, lost: boolean, others: number, { platform, app, 
 		case 'on':
 			return { title: t`Auf diesem Gerät an`, text: others > 0 ? t`Meldungen kommen hier an, dazu ${plural(others, { one: 'auf einem anderen Gerät', other: 'auf # anderen Geräten' })}.` : t`Meldungen kommen hier an.` };
 		case 'blocked':
-			return { title: app ? t`Android blockiert Meldungen` : t`Der Browser blockiert Meldungen`, text: t`Fragen darf Fulmio nicht noch einmal. So erlaubst du sie:` };
+			return { title: app ? t`Das Gerät blockiert Meldungen` : t`Der Browser blockiert Meldungen`, text: t`Fragen darf Fulmio nicht noch einmal. So erlaubst du sie:` };
 		case 'install':
 			return { title: t`Auf iPhone und iPad geht das in der App`, text: t`Apple erlaubt Meldungen nur für Apps auf dem Home-Bildschirm. So kommt Fulmio dorthin:` };
 		case 'app':
 			return {
-				title: t`In der App gibt es noch keine Meldungen`,
-				text: t`Bis sie eingebaut sind, melden sich deine anderen Geräte und der Browser, wenn du sie dort einschaltest.`
+				title: t`Diese Fassung der App kann keine Meldungen empfangen`,
+				text: t`Deine anderen Geräte und der Browser melden sich trotzdem, wenn du sie dort einschaltest.`
 			};
 		case 'unsupported':
 			return {
@@ -48,7 +48,7 @@ function wordsFor(way: PushWay, lost: boolean, others: number, { platform, app, 
 			if (lost) return { title: t`Meldungen sind hier ausgegangen`, text: app ? t`Einmal einschalten, dann kommen sie wieder.` : t`Der Browser hat sie abgeschaltet. Einmal einschalten, dann kommen sie wieder.` };
 			return {
 				title: t`Auf diesem Gerät aus`,
-				text: others > 0 ? t`Bisher gehen sie nur an ${plural(others, { one: 'ein anderes Gerät', other: '# andere Geräte' })}.` : permission === 'granted' ? t`Erlaubt sind sie hier schon, einschalten genügt.` : app ? t`Android fragt dich gleich, ob Fulmio sie zeigen darf.` : t`Der Browser fragt dich gleich, ob er sie zeigen darf.`
+				text: others > 0 ? t`Bisher gehen sie nur an ${plural(others, { one: 'ein anderes Gerät', other: '# andere Geräte' })}.` : permission === 'granted' ? t`Erlaubt sind sie hier schon, einschalten genügt.` : app ? t`Gleich fragt dich das Gerät, ob Fulmio sie zeigen darf.` : t`Der Browser fragt dich gleich, ob er sie zeigen darf.`
 			};
 	}
 }

@@ -238,9 +238,10 @@ function OtherDevices() {
 
 const PERMISSIONS: Record<NotificationPermission, string> = { granted: t`erlaubt`, denied: t`blockiert`, default: t`noch nicht gefragt` };
 
-// The app has no address at a push service, only an ID there
-// eslint-disable-next-line lingui/no-unlocalized-strings -- a name, the same in every language
-const FIREBASE = 'Firebase';
+// The apps have no address at a push service, only an ID there
+/* eslint-disable lingui/no-unlocalized-strings -- names, the same in every language */
+const serviceOf = (endpoint: string) => (endpoint.startsWith('fcm:') ? 'Firebase' : endpoint.startsWith('apns:') ? ['Apple', endpoint.split(':')[1]].join(', ') : new URL(endpoint).host);
+/* eslint-enable lingui/no-unlocalized-strings */
 
 async function readDiagnosis(): Promise<[string, string][]> {
 	const env = readEnvironment();
@@ -249,7 +250,7 @@ async function readDiagnosis(): Promise<[string, string][]> {
 	return [
 		[t`Berechtigung`, PERMISSIONS[env.permission]],
 		...(env.app ? [] : [['Service Worker', registration?.active ? t`läuft` : t`fehlt`] as [string, string]]),
-		[t`Push-Dienst`, !subscription ? t`kein Abo` : env.app ? FIREBASE : new URL(subscription.endpoint).host],
+		[t`Push-Dienst`, subscription ? serviceOf(subscription.endpoint) : t`kein Abo`],
 		[t`Läuft als`, env.app ? t`App im Paket` : env.standalone ? t`installierte App` : t`Seite im Browser`],
 		[t`Zeitzone`, Intl.DateTimeFormat().resolvedOptions().timeZone]
 	];

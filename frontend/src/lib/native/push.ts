@@ -1,9 +1,9 @@
 /**
- * Messages in the app for Android. They arrive in PushService.java, not in a service worker, but the
- * page finds them under the names of the browser: `Notification`, `PushManager` and
+ * Messages in the apps. They arrive in PushService.java and NotificationService.swift, not in a service
+ * worker, but the page finds them under the names of the browser: `Notification`, `PushManager` and
  * `navigator.serviceWorker`. So lib/push/ does not know the difference.
  *
- * On iOS, and in an app built without Firebase, nothing of that appears. Then the way is `app` (way.ts).
+ * In an app built without push (mobile/README.md) nothing of that appears. Then the way is `app` (way.ts).
  */
 import type { PushRegistration } from '../push/device';
 import type { WorkerMessage } from '../pwa/pushWorker';
@@ -73,7 +73,7 @@ export async function pushNames(system: PushSystem, onReturn: (returned: () => v
 		}
 	});
 
-	// Forbidden or allowed in the settings of Android meanwhile
+	// Forbidden or allowed in the settings of the device meanwhile
 	onReturn(async () => {
 		const now = await system.pushState().catch(() => null);
 		if (!now || now.permission === permission) return;

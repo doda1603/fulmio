@@ -128,6 +128,8 @@ func TestIsAllowedPushEndpoint(t *testing.T) {
 		"https://fcm.googleapis.com/fcm/send/abc:def",
 		"https://fcm.googleapis.com/wp/abc",
 		"fcm:cXyZ_0123456789-abcDEF",
+		"apns:sandbox:app.fulmio.test:" + strings.Repeat("0a", 32),
+		"apns:production:app.fulmio:" + strings.Repeat("0a", 80),
 		"https://android.googleapis.com/gcm/send/abc",
 		"https://updates.push.services.mozilla.com/wpush/v2/abc",
 		"https://web.push.apple.com/QK1x",
@@ -144,6 +146,10 @@ func TestIsAllowedPushEndpoint(t *testing.T) {
 		"not a url",
 		"http://fcm.googleapis.com/fcm/send/abc", // no TLS
 		"fcm:short",
+		"apns:sandbox:app.fulmio:0a0a",
+		"apns:elsewhere:app.fulmio:" + strings.Repeat("0a", 32),
+		"apns:production:app.fulmio:" + strings.Repeat("/.", 32), // must not lead anywhere
+		"apns:production:app/../x:" + strings.Repeat("0a", 32),
 		"fcm:cXyZ_0123456789/../../other", // must not lead anywhere
 		"FCM:cXyZ_0123456789-abcDEF",
 		"https://fcm.googleapis.com:8443/fcm/send/abc",    // other port

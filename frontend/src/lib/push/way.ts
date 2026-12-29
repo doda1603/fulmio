@@ -7,7 +7,7 @@ import { inApp, runsAsApp } from '$lib/native/shell';
 
 /**
  * `off`: a click is enough. `install`: iPhone and iPad only know push for apps on the home screen.
- * `app`: the app for iOS cannot do it yet, the one for Android can if it was built with Firebase (lib/native/push.ts).
+ * `app`: one of the apps in mobile/ that was built without push (lib/native/push.ts).
  */
 export type PushWay = 'on' | 'off' | 'blocked' | 'install' | 'unsupported' | 'app';
 
@@ -65,7 +65,7 @@ export function wayFor(env: PushEnvironment, subscribed: boolean): PushWay {
 /** Why it cannot be switched on here, null if it can. */
 export function hurdleOf(way: PushWay): string | null {
 	if (way === 'install') return t`Auf iPhone und iPad kommen Meldungen nur in der App auf dem Home-Bildschirm an. Wie das geht, steht im Menü von Fulmio unter „Benachrichtigungen“.`;
-	if (way === 'app') return t`In der App gibt es noch keine Meldungen.`;
+	if (way === 'app') return t`Diese Fassung der App kann keine Meldungen empfangen.`;
 	if (way === 'unsupported') return t`Dieser Browser kann keine Meldungen empfangen.`;
 	return null;
 }

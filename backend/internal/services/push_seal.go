@@ -9,8 +9,10 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/binary"
+	"encoding/json"
 	"fmt"
 	"strings"
+	"unicode/utf8"
 )
 
 const (
@@ -19,12 +21,16 @@ const (
 	// sealOverhead is what sealing adds: salt, record size, length and key of
 	// the sender in front, the end mark and the tag of the cipher behind.
 	sealOverhead = sealSaltSize + 4 + 1 + sealKeySize + 1 + 16
+	// pushMaxText is what may stand in a message to the apps before it is sealed. FCM
+	// and APNs both take 4096 bytes, sealing adds sealOverhead, base64 a third, and
+	// the message to Apple a few words around it.
+	pushMaxText = 2800
 )
 
 // sealPush encrypts a message so that only the device with these keys can read
 // it, not the service that carries it there. It is the encryption of web push
 // (RFC 8291). For browsers the library does it, always filled up to 4 KB, which
-// is more than FCM takes. The other side is PushSeal.java.
+// is more than FCM and APNs take. The other side is PushSeal.java and PushSeal.swift.
 func sealPush(p256dh, auth string, message []byte) ([]byte, error) {
 	sender, err := ecdh.P256().GenerateKey(rand.Reader)
 	if err != nil {
@@ -88,4 +94,28 @@ func sealPushWith(sender *ecdh.PrivateKey, salt []byte, p256dh, auth string, mes
 // the padding, in the alphabet for addresses or the usual one.
 func pushKey(text string) ([]byte, error) {
 	return base64.RawURLEncoding.DecodeString(strings.NewReplacer("+", "-", "/", "_", "=", "").Replace(text))
+}
+
+// pushText writes a message to the apps in the space there is. The list of what still
+// waits goes first, an incomplete one would close what is unread. Then the end of the text.
+func pushText(payload NotificationPayload) []byte {
+	text, _ := json.Marshal(payload)
+	if len(text) > pushMaxText {
+		payload.Waiting = nil
+		text, _ = json.Marshal(payload)
+	}
+	for len(text) > pushMaxText && payload.Body != "" {
+		// What JSON escapes takes more room than it has letters, so in steps
+		keep := max(0, len(payload.Body)-max(8, (len(text)-pushMaxText)/6))
+		for keep > 0 && !utf8.RuneStart(payload.Body[keep]) {
+			keep--
+		}
+		payload.Body = payload.Body[:keep]
+		cut := payload
+		if keep > 0 {
+			cut.Body += "…"
+		}
+		text, _ = json.Marshal(cut)
+	}
+	return text
 }

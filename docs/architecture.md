@@ -26,7 +26,7 @@ Things to know before changing something:
 - **Module rights** are what the admin allows and the user has switched on. Crew and the finance plan check them on the server, the other modules only check that somebody is signed in.
 - **Every row belongs to somebody.** Queries name the user or the membership, an id alone is never enough. An empty id never means "for everybody". `RejectEmptyParams` turns away paths with empty parts.
 - **One instance.** The hub for live connections, limits and caches live in memory.
-- **Push messages** all leave through `sendPush` in `services/push_notifier.go`. Browsers get web push, the app for Android the same message through Firebase (`push_fcm.go`). Both are encrypted for the device (RFC 8291), so the services that carry them cannot read them.
+- **Push messages** all leave through `sendPush` in `services/push_notifier.go`. Browsers get web push, the apps the same message through Firebase (`push_fcm.go`) and Apple (`push_apns.go`). All of them are encrypted for the device (RFC 8291), so the services that carry them cannot read them.
 - **Little memory.** It is made for 512 MB. The loops for weather data start at different times, and whatever a client may choose has a limit before it costs memory.
 
 ## Page

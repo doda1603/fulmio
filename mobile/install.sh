@@ -1,13 +1,20 @@
 #!/bin/bash
 # Builds Fulmio as a test app and installs it on the iPhone connected to the Mac by cable.
+#
+#   ./install.sh                         with any Apple ID, without messages
+#   ./install.sh --push                  with messages, Apple only allows that with a paid developer account
+#   TEAM=ABCDE12345 ./install.sh --push  if there are certificates of several teams
 set -euo pipefail
 cd "$(dirname "$0")"
+
+push=NO
+[ "${1:-}" = --push ] && push=YES
 
 export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
 
 # The team ID is in the certificate
 subject=$(security find-certificate -c "Apple Development" -p 2>/dev/null | openssl x509 -noout -subject 2>/dev/null || true)
-team=$(printf '%s' "$subject" | sed -nE 's/.*OU ?= ?([A-Z0-9]{10}).*/\1/p')
+team="${TEAM:-$(printf '%s' "$subject" | sed -nE 's/.*OU ?= ?([A-Z0-9]{10}).*/\1/p')}"
 if [ -z "$team" ]; then
   echo "Kein Apple-Development-Zertifikat gefunden. In Xcode unter Einstellungen > Apple Accounts anlegen." >&2
   exit 1
@@ -39,7 +46,7 @@ fi
 node scripts/build.mjs
 
 xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -destination "id=$iphone" -derivedDataPath build \
-  -allowProvisioningUpdates -allowProvisioningDeviceRegistration DEVELOPMENT_TEAM="$team" -quiet build
+  -allowProvisioningUpdates -allowProvisioningDeviceRegistration DEVELOPMENT_TEAM="$team" FULMIO_PUSH="$push" -quiet build
 xcrun devicectl device install app --device "$iphone" build/Build/Products/Debug-iphoneos/App.app
 
 cat <<'TEXT'

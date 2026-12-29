@@ -383,8 +383,8 @@ msgid "IP-Adresse, Ton und Bild verschlüsselt"
 msgstr "IP-Adresse, Ton und Bild verschlüsselt"
 
 #: src/components/legal/Privacy.tsx
-msgid "Je nach Browser, in der App für Android Google (Firebase), nur wenn du Meldungen einschaltest"
-msgstr "Je nach Browser, in der App für Android Google (Firebase), nur wenn du Meldungen einschaltest"
+msgid "Je nach Browser, in den Apps Google (Firebase) oder Apple, nur wenn du Meldungen einschaltest"
+msgstr "Je nach Browser, in den Apps Google (Firebase) oder Apple, nur wenn du Meldungen einschaltest"
 
 #: src/components/legal/Licenses.tsx
 #: src/components/legal/Privacy.tsx
@@ -460,8 +460,8 @@ msgid "Satellitenbilder der Wolken"
 msgstr "Satellitenbilder der Wolken"
 
 #: src/components/legal/Privacy.tsx
-msgid "Schaltest du sie ein, speichert der Server die Kennung deines Geräts beim Push-Dienst deines Browsers und schickt Meldungen darüber, verschlüsselt. In der App für Android ist dieser Dienst Firebase von Google, lesen kann Google sie nicht. Er erfährt erst von deinem Gerät, wenn du sie einschaltest. Ausschalten kannst du sie jederzeit unter <0>Benachrichtigungen</0>. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 Buchst. a DSGVO)."
-msgstr "Schaltest du sie ein, speichert der Server die Kennung deines Geräts beim Push-Dienst deines Browsers und schickt Meldungen darüber, verschlüsselt. In der App für Android ist dieser Dienst Firebase von Google, lesen kann Google sie nicht. Er erfährt erst von deinem Gerät, wenn du sie einschaltest. Ausschalten kannst du sie jederzeit unter <0>Benachrichtigungen</0>. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 Buchst. a DSGVO)."
+msgid "Schaltest du sie ein, speichert der Server die Kennung deines Geräts beim Push-Dienst deines Browsers und schickt Meldungen darüber, verschlüsselt. In der App für Android ist dieser Dienst Firebase von Google, in der für iPhone und iPad der von Apple. Lesen können beide sie nicht, und sie erfahren erst von deinem Gerät, wenn du sie einschaltest. Ausschalten kannst du sie jederzeit unter <0>Benachrichtigungen</0>. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 Buchst. a DSGVO)."
+msgstr "Schaltest du sie ein, speichert der Server die Kennung deines Geräts beim Push-Dienst deines Browsers und schickt Meldungen darüber, verschlüsselt. In der App für Android ist dieser Dienst Firebase von Google, in der für iPhone und iPad der von Apple. Lesen können beide sie nicht, und sie erfahren erst von deinem Gerät, wenn du sie einschaltest. Ausschalten kannst du sie jederzeit unter <0>Benachrichtigungen</0>. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 Buchst. a DSGVO)."
 
 #: src/components/legal/Licenses.tsx
 msgid "Schriften"

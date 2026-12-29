@@ -75,6 +75,8 @@ export async function startNative(): Promise<void> {
 		window.addEventListener('touchstart', () => {}, { passive: true });
 		put('geolocation', { getCurrentPosition: locate });
 		put('wakeLock', createWakeLock());
+		put('setAppBadge', (count: number) => fulmio.setBadge({ count }));
+		put('clearAppBadge', () => fulmio.setBadge({ count: 0 }));
 	} else {
 		void App.addListener('backButton', ({ canGoBack }) =>
 			goBack({
