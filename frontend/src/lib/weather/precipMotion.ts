@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { PrecipInsight, ThunderstormCell, WeatherData } from './types';
 import { finiteOrNull } from './utils';
 
@@ -14,7 +15,7 @@ export interface PrecipMotion {
 const MIN_STEERING_KMH = 5;
 const CELL_RELEVANT_KM = 50;
 
-const WORDS = ['Norden', 'Nordosten', 'Osten', 'Südosten', 'Süden', 'Südwesten', 'Westen', 'Nordwesten'];
+const WORDS = [t`Norden`, t`Nordosten`, t`Osten`, t`Südosten`, t`Süden`, t`Südwesten`, t`Westen`, t`Nordwesten`];
 
 function compassIndex(deg: number): number {
   return Math.round((((deg % 360) + 360) % 360) / 45) % 8;
@@ -52,7 +53,7 @@ export function precipMotionAt(weatherData: WeatherData, hourIndex: number): Pre
 
 /** „Zieht von Westen nach Osten“. */
 export function motionSentence(motion: PrecipMotion): string {
-  return `Zieht von ${compassWord(motion.headingDeg + 180)} nach ${compassWord(motion.headingDeg)}`;
+  return t`Zieht von ${compassWord(motion.headingDeg + 180)} nach ${compassWord(motion.headingDeg)}`;
 }
 
 /** Only show if precipitation is nearby (radar reports rain or it is forecast). */

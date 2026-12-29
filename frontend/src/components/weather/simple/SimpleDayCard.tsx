@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useId, useState } from 'react';
 import { StillWhenClosed } from '$lib/react/StillWhenClosed';
 import { slide, usePresence } from '$lib/react/transitions';
@@ -45,8 +46,8 @@ const slideLight = slide(240);
 
 function centerValue(arc: SunArc, tz: string): string {
   if (arc.phase === 'day') return formatDuration(arc.remainingMinutes ?? 0);
-  if (arc.phase === 'before') return `in ${formatDuration(arc.untilSunriseMinutes ?? 0)}`;
-  return `Morgen ${formatTime(arc.sunrise, tz)}`;
+  if (arc.phase === 'before') return t`in ${formatDuration(arc.untilSunriseMinutes ?? 0)}`;
+  return t`Morgen ${formatTime(arc.sunrise, tz)}`;
 }
 
 /** Only sun and daylight: the course of the weather is shown by header and hour strip */
@@ -61,37 +62,38 @@ export function SimpleDayCard({ weatherData }: Props) {
   const moon = getMoonPhase(now);
 
   if (!arc) return null;
+  const daylight = formatDuration(arc.daylightMinutes);
   return (
     <section aria-labelledby={`${uid}-title`}>
       <h2 id={`${uid}-title`} className="wx-h">
-        Dein Tag
+        {t`Dein Tag`}
       </h2>
       <div className={`${css.sd} mt-3`}>
         <SunPicture arc={arc} />
 
         <div className={css['sd-foot']}>
           <dl className={css['sd-edge']}>
-            <dt>Aufgang</dt>
+            <dt>{t`Aufgang`}</dt>
             <dd>{formatTime(arc.sunrise, tz)}</dd>
           </dl>
           <p className="min-w-0 text-center">
             <strong className="block text-xl font-bold leading-tight tracking-tight tabular-nums">{centerValue(arc, tz)}</strong>{' '}
             <span className="block text-sm text-gray-200">
-              {arc.phase === 'day' ? 'Tageslicht übrig' : 'geht die Sonne auf'}
+              {arc.phase === 'day' ? t`Tageslicht übrig` : t`geht die Sonne auf`}
             </span>
           </p>
           <dl className={`${css['sd-edge']} text-right`}>
-            <dt>Untergang</dt>
+            <dt>{t`Untergang`}</dt>
             <dd>{formatTime(arc.sunset, tz)}</dd>
           </dl>
         </div>
         <p className="px-5 text-center text-xs text-gray-300">
-          {arc.phase === 'tomorrow' ? 'Morgen' : 'Heute'} {formatDuration(arc.daylightMinutes)} Tageslicht
-          {arc.rainSegments.length > 0 && ', gepunktet unter dem Bogen: Regen'}
+          {arc.phase === 'tomorrow' ? t`Morgen ${daylight} Tageslicht` : t`Heute ${daylight} Tageslicht`}
+          {arc.rainSegments.length > 0 && `, ${t`gepunktet unter dem Bogen: Regen`}`}
         </p>
         <button type="button" className={css['sd-more']} aria-expanded={showMore} onClick={() => setShowMore(!showMore)}>
           <MoonPhaseIcon illumination={moon.illumination} waxing={moon.isWaxing} className="h-6 w-6" />
-          Mond und schönes Licht
+          {t`Mond und schönes Licht`}
           <Icon name="caret-down" className={`h-4 w-4 transition-transform ${showMore ? 'rotate-180' : ''}`} />
         </button>
         <SpecialLight open={showMore} arc={arc} moon={moon} tz={tz} />
@@ -212,14 +214,14 @@ function SpecialLight({ open, arc, moon, tz }: LightProps) {
       <StillWhenClosed open={open}>
         <div>
           <dt>{moon.name}</dt>
-          <dd>zu {moon.illumination} % beleuchtet</dd>
+          <dd>{t`zu ${moon.illumination} % beleuchtet`}</dd>
         </div>
         <div>
-          <dt>Goldene Stunde</dt>
+          <dt>{t`Goldene Stunde`}</dt>
           {spans(light.golden)}
         </div>
         <div>
-          <dt>Blaue Stunde</dt>
+          <dt>{t`Blaue Stunde`}</dt>
           {spans(light.blue)}
         </div>
       </StillWhenClosed>

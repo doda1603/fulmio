@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useRef, useState, type ComponentType } from 'react';
 import { eur, nowIdx } from '$lib/financePlan/format';
 import { aktivesSzenario, MAX_SZENARIEN } from '$lib/financePlan/model';
@@ -5,7 +6,7 @@ import { istFehler, vorlageWirkung, VORLAGEN, wirkungSatz, type Teil, type Vorla
 import { useGiltAuchFuer } from '../GiltAuchFuer';
 import { Feld } from '../Panel';
 import { useUi } from '../ui';
-import { auchIn } from './meldung';
+import { mitZielen } from './meldung';
 import { Kopf, Rahmen, Schliessen } from './Rahmen';
 import { AUTO, IMMOBILIE, JOB, KIND, mitAngabe, mitWiedereinstieg, vorlageAnfang, type Vorlagenart } from './vorlageAngaben';
 import { AutoFelder, Gruppe, ImmobilieFelder, JobFelder, KindFelder, type VorlageFormular } from './VorlageFelder';
@@ -37,18 +38,18 @@ function Auswahl({ onWahl }: { onWahl: (art: VorlageArt) => void }) {
 		<Rahmen
 			kopf={
 				<>
-					<Kopf titel="Lebensereignis eintragen">Vorlage wählen</Kopf>
+					<Kopf titel={t`Lebensereignis eintragen`}>{t`Vorlage wählen`}</Kopf>
 					<Schliessen />
 				</>
 			}
 			fuss={
 				<button type="button" className="btn quiet" onClick={tun.panelZu}>
-					Abbrechen
+					{t`Abbrechen`}
 				</button>
 			}
 		>
 			<p className="hint" style={{ fontSize: 13.5 }}>
-				Eine Vorlage fragt nur das Wichtigste ab, schlägt Beträge vor und legt dann gewöhnliche Posten, Kredite, Zieletappen und Vermögenswerte an. Danach lässt sich alles wie gewohnt ändern.
+				{t`Eine Vorlage fragt nur das Wichtigste ab, schlägt Beträge vor und legt dann gewöhnliche Posten, Kredite, Zieletappen und Vermögenswerte an. Danach lässt sich alles wie gewohnt ändern.`}
 			</p>
 			<div className="sa-vl-wahl">
 				{VORLAGEN.map((x) => (
@@ -71,6 +72,7 @@ function Formular<A extends object>({ art, titel, Felder, andere }: { art: Vorla
 	const ui = useUi(), { tun, personName } = ui, sz = ui.S(), neuGeht = ui.App.data!.szenarien.length < MAX_SZENARIEN;
 	const [muster] = useState(() => art.vorschlag(sz, nowIdx()));
 	const [{ roh, ergebnis: v, gueltig }, setStand] = useState(() => vorlageAnfang(art, sz, muster, personName));
+	// eslint-disable-next-line lingui/no-unlocalized-strings -- a key, not a text
 	const [ziel, setZiel] = useState<'neu' | 'hier'>(neuGeht ? 'neu' : 'hier');
 	/** own name for the new scenario, null: the suggestion */
 	const [name, setName] = useState<string | null>(null);
@@ -85,7 +87,7 @@ function Formular<A extends object>({ art, titel, Felder, andere }: { art: Vorla
 		}
 		tun.panelZu();
 		if (ziel === 'hier') {
-			tun.imSzenario(v.anwenden, { ziele: gilt.ziele, toast: `${titel} eingetragen${auchIn(gilt.ziele, ui.szName)}.`, undoable: true });
+			tun.imSzenario(v.anwenden, { ziele: gilt.ziele, toast: mitZielen(t`${titel} eingetragen`, gilt.ziele, ui.szName), undoable: true });
 			return;
 		}
 		const neu = (name?.trim() || v.name).slice(0, 40);
@@ -97,7 +99,7 @@ function Formular<A extends object>({ art, titel, Felder, andere }: { art: Vorla
 				v.anwenden(kopie);
 				return kopie;
 			},
-			{ ziele: [], toast: `Szenario „${neu}“ angelegt, im Vergleich mit „${sz.name}“.`, undoable: true }
+			{ ziele: [], toast: t`Szenario „${neu}“ angelegt, im Vergleich mit „${sz.name}“.`, undoable: true }
 		);
 		window.scrollTo(0, 0);
 	}
@@ -109,7 +111,7 @@ function Formular<A extends object>({ art, titel, Felder, andere }: { art: Vorla
 				<>
 					<Kopf titel={titel}>
 						<button type="button" className="sa-link" onClick={andere}>
-							Andere Vorlage
+							{t`Andere Vorlage`}
 						</button>
 					</Kopf>
 					<Schliessen />
@@ -118,20 +120,20 @@ function Formular<A extends object>({ art, titel, Felder, andere }: { art: Vorla
 			fuss={
 				<>
 					<button type="button" className="btn quiet" onClick={tun.panelZu}>
-						Abbrechen
+						{t`Abbrechen`}
 					</button>
 					<button type="submit" className="btn primary">
-						Anlegen
+						{t`Anlegen`}
 					</button>
 				</>
 			}
 		>
 			<Felder f={f} />
-			<Gruppe>Das wird angelegt</Gruppe>
-			<ul className="sa-vl-teile">{!falsch && v.teile.map((t, i) => <TeilZeile key={i} t={t} />)}</ul>
+			<Gruppe>{t`Das wird angelegt`}</Gruppe>
+			<ul className="sa-vl-teile">{!falsch && v.teile.map((teil, i) => <TeilZeile key={i} teil={teil} />)}</ul>
 			{gueltig && mitWiedereinstieg(gueltig.v) && (
 				<p className="hint" style={{ margin: 0 }}>
-					Läuft ein Gehalt nach einer Pause oder Teilzeit weiter, steigt es danach jährlich ab dem Wiedereinstieg.
+					{t`Läuft ein Gehalt nach einer Pause oder Teilzeit weiter, steigt es danach jährlich ab dem Wiedereinstieg.`}
 				</p>
 			)}
 			<p className="sa-abs-satz" aria-live="polite">
@@ -140,40 +142,40 @@ function Formular<A extends object>({ art, titel, Felder, andere }: { art: Vorla
 			<p className="hint" aria-live="polite" ref={fehlerZeile}>
 				{falsch && <span className="status-gap">{v.fehler}</span>}
 			</p>
-			<Gruppe>Wohin</Gruppe>
-			<div className="segmented seg-full" role="group" aria-label="Wohin">
+			<Gruppe>{t`Wohin`}</Gruppe>
+			<div className="segmented seg-full" role="group" aria-label={t`Wohin`}>
 				<button type="button" aria-pressed={ziel === 'neu'} disabled={!neuGeht} onClick={() => setZiel('neu')}>
-					Neues Szenario
+					{t`Neues Szenario`}
 				</button>
 				<button type="button" aria-pressed={ziel === 'hier'} onClick={() => setZiel('hier')}>
-					In „{sz.name}“
+					{t`In „${sz.name}“`}
 				</button>
 			</div>
 			{ziel === 'neu' ? (
 				<div data-wenn>
-					<Feld label="Name des Szenarios">
+					<Feld label={t`Name des Szenarios`}>
 						<input className="input" name="szName" value={name ?? gueltig?.v.name ?? ''} maxLength={40} autoComplete="off" onChange={(ev) => setName(ev.target.value)} />
 					</Feld>
-					<span className="hint">Eine Kopie von „{sz.name}“ mit dem Ereignis. Im Überblick lassen sich beide vergleichen.</span>
+					<span className="hint">{t`Eine Kopie von „${sz.name}“ mit dem Ereignis. Im Überblick lassen sich beide vergleichen.`}</span>
 				</div>
 			) : (
 				gilt.feld && <div data-wenn>{gilt.feld}</div>
 			)}
-			{!neuGeht && <span className="hint">Es gibt schon {MAX_SZENARIEN} Szenarien, mehr gehen nicht.</span>}
+			{!neuGeht && <span className="hint">{t`Es gibt schon ${MAX_SZENARIEN} Szenarien, mehr gehen nicht.`}</span>}
 		</Rahmen>
 	);
 }
 
-const WAS = { neu: 'neu', endet: 'endet', aendert: 'ändert' };
-function TeilZeile({ t }: { t: Teil }) {
+const WAS = { neu: t`neu`, endet: t`endet`, aendert: t`ändert` };
+function TeilZeile({ teil }: { teil: Teil }) {
 	return (
-		<li className={t.was}>
+		<li className={teil.was}>
 			<span>
-				<i>{WAS[t.was]}</i>
-				{t.text}
-				<small>{t.wann}</small>
+				<i>{WAS[teil.was]}</i>
+				{teil.text}
+				<small>{teil.wann}</small>
 			</span>
-			{t.betrag !== undefined && <b>{eur(t.betrag)}</b>}
+			{teil.betrag !== undefined && <b>{eur(teil.betrag)}</b>}
 		</li>
 	);
 }

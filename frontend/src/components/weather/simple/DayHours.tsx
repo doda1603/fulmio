@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { hourTime, percent } from '$lib/i18n/format';
 import { useEffectEvent, useId, useLayoutEffect, useRef, useState } from 'react';
 import { StillWhenClosed } from '$lib/react/StillWhenClosed';
 import { slide, usePresence } from '$lib/react/transitions';
@@ -68,10 +70,10 @@ export function DayHours({ data, hours, dayLabel }: Props) {
   if (!curve) return null;
   return (
     <div className="mt-4">
-      <h3 className="text-sm font-semibold text-white">Stunde für Stunde</h3>
+      <h3 className="text-sm font-semibold text-white">{t`Stunde für Stunde`}</h3>
 
       <div className={css['dh-scroller']} ref={measure}>
-        <ul ref={track} className={css['dh-track']} style={{ width: rem(curve.width) }} aria-label={`Stunden, ${dayLabel}`}>
+        <ul ref={track} className={css['dh-track']} style={{ width: rem(curve.width) }} aria-label={t`Stunden, ${dayLabel}`}>
           {hours.map((hour, i) => {
             const time = hour.time.getTime();
             const on = hour === active;
@@ -109,7 +111,7 @@ function HourColumn({ hour, on, y, wet, windy, onChoose }: ColumnProps) {
       type="button"
       className={on ? `${css['dh-hour']} ${css['dh-on']}` : css['dh-hour']}
       aria-pressed={on}
-      aria-label={`${hour.hour} Uhr, ${Math.round(hour.temperature)} Grad${spokenPrecip(prob, hour.precipitation)}`}
+      aria-label={`${hourTime(hour.hour)}, ${t`${Math.round(hour.temperature)} Grad`}${spokenPrecip(prob, hour.precipitation)}`}
       onClick={onChoose}
     >
       <span className="text-xs font-medium leading-4 tabular-nums text-gray-200">{hour.hour}</span>
@@ -123,7 +125,7 @@ function HourColumn({ hour, on, y, wet, windy, onChoose }: ColumnProps) {
         </span>
       </span>
       <span className="mt-1 h-4 text-xs font-semibold leading-4 tabular-nums text-sky-300">
-        {prob !== null && prob >= 10 ? `${prob} %` : ''}
+        {prob !== null && prob >= 10 ? percent(prob) : ''}
       </span>
       {wet && (
         <span className="h-4 whitespace-nowrap text-xs leading-4 tabular-nums text-sky-200">
@@ -205,6 +207,8 @@ interface ValuesProps {
 /** All values of the tapped hour, otherwise a sentence on what the rows above mean */
 function HourValues({ data, active, wet, windy }: ValuesProps) {
   const [mounted, box] = usePresence(active !== null, slideFacts);
+  const rain = wet ? t`Regenrisiko und Menge` : t`Regenrisiko in %`;
+  const rows = windy ? t`${rain}, Wind in km/h` : rain;
   return (
     <div aria-live="polite">
       {mounted && (
@@ -213,7 +217,7 @@ function HourValues({ data, active, wet, windy }: ValuesProps) {
             {active && (
               <>
                 <p className="text-sm font-semibold text-white">
-                  {`${active.hour} Uhr · ${Math.round(active.temperature)}°, ${describeHour(data, active.index).description}`}
+                  {`${hourTime(active.hour)} · ${Math.round(active.temperature)}°, ${describeHour(data, active.index).description}`}
                 </p>
                 <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3 lg:grid-cols-5">
                   {hourFacts(data, active.index).map((fact) => (
@@ -233,7 +237,7 @@ function HourValues({ data, active, wet, windy }: ValuesProps) {
       )}
       {!active && (
         <p className="text-xs text-gray-300">
-          {`${wet ? 'Regenrisiko und Menge' : 'Regenrisiko in %'}${windy ? ', Wind in km/h' : ''}. Stunde antippen für alle Werte.`}
+          {`${rows}. ${t`Stunde antippen für alle Werte.`}`}
         </p>
       )}
     </div>

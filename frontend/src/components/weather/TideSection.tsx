@@ -1,3 +1,6 @@
+import { t } from '@lingui/core/macro';
+import { locale } from '$lib/i18n/language';
+import { percent } from '$lib/i18n/format';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import type { IconName } from '$lib/icons/glyphs';
 import {
@@ -86,7 +89,7 @@ function buildChart(data: MarineTideData, now: number, timeZone: string | undefi
     minH,
     range,
     nowMarker: { x: 0, y: yOf(heightNow, minH, range), heightM: heightNow },
-    axisEnd: new Date(t1).toLocaleString('de-DE', { weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone }),
+    axisEnd: new Date(t1).toLocaleString(locale, { weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone }),
   };
 }
 
@@ -149,7 +152,7 @@ export function TideSection({ weatherData }: Props) {
     >
       <StillWhenClosed open={showModule}>
         <p className="mb-4 text-xs text-gray-500 dark:text-gray-400">
-          Aus einem Modell berechnet, nur zur Orientierung und nicht für die Navigation.
+          {t`Aus einem Modell berechnet, nur zur Orientierung und nicht für die Navigation.`}
         </p>
         {loading && (
           <p className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400 py-4" role="status">
@@ -157,7 +160,7 @@ export function TideSection({ weatherData }: Props) {
               className="h-4 w-4 rounded-full border-2 border-gray-300 border-t-transparent animate-spin dark:border-zinc-600 dark:border-t-transparent"
               aria-hidden="true"
             />
-            Gezeitendaten werden geladen…
+            {t`Gezeitendaten werden geladen…`}
           </p>
         )}
         {tides && <Tides key={placeKey} data={tides.data} at={tides.at} timeZone={timeZone} />}
@@ -179,15 +182,13 @@ function Tides({ data, at, timeZone }: TidesProps) {
     <>
       {data.proxy && (
         <p className="text-xs text-amber-800 dark:text-amber-200 bg-amber-50 dark:bg-amber-900/20 rounded-xl px-3 py-2 mb-4 leading-relaxed">
-          Im Fjord keine eigenen Modellzellen – Kurve vom nächsten Meerespunkt ca. {formatDecimal(data.proxy.distanceKm, 0)} km
-          entfernt (Näherung).
+          {t`Im Fjord keine eigenen Modellzellen – Kurve vom nächsten Meerespunkt ca. ${formatDecimal(data.proxy.distanceKm, 0)} km entfernt (Näherung).`}
         </p>
       )}
       {model && <TideChart model={model} data={data} at={at} timeZone={timeZone} />}
       <TideList data={data} at={at} timeZone={timeZone} />
       <p className="text-xs text-gray-400 dark:text-gray-500 mt-4 leading-relaxed">
-        Daten: Open-Meteo Marine (MeteoFrance SMOC, ~8 km). In Buchten und Fjorden können Abweichungen groß sein. Kein Ersatz
-        für amtliche Gezeitentafeln.
+        {t`Daten: Open-Meteo Marine (MeteoFrance SMOC, ~8 km). In Buchten und Fjorden können Abweichungen groß sein. Kein Ersatz für amtliche Gezeitentafeln.`}
       </p>
     </>
   );
@@ -265,7 +266,7 @@ function TideChart({ model, data, at, timeZone }: TidesProps & { model: ChartMod
 
   /** One marker (orange) – sits at "Jetzt" or glides along with the interaction. */
   const marker = scrub ?? { ...model.nowMarker, time: new Date(model.t0), isNow: true };
-  const label = marker.isNow ? 'Jetzt' : formatTideTime(marker.time, timeZone);
+  const label = marker.isNow ? t`Jetzt` : formatTideTime(marker.time, timeZone);
   const phase = getCurrentTidePhase(data.times, data.heightsM, data.extrema, new Date(at));
   const active = scrub != null;
   const sliderPosX = scrub?.x ?? 0;
@@ -280,11 +281,11 @@ function TideChart({ model, data, at, timeZone }: TidesProps & { model: ChartMod
       onPointerLeave={onPointerLeave}
       onKeyDown={onKeyDown}
       role="slider"
-      aria-label="Gezeitenprognose – ziehen oder tippen für Stundenwerte"
+      aria-label={t`Gezeitenprognose – ziehen oder tippen für Stundenwerte`}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(sliderPosX)}
-      aria-valuetext={`${label}, ${formatDecimal(marker.heightM, 2)} Meter MSL`}
+      aria-valuetext={t`${label}, ${formatDecimal(marker.heightM, 2)} Meter MSL`}
       tabIndex={0}
     >
       <div className={styles['tide-chart-wrap']}>
@@ -343,7 +344,7 @@ function TideChart({ model, data, at, timeZone }: TidesProps & { model: ChartMod
       >
         <p className={styles['tide-now-callout-label']}>{label}</p>
         <p className={`${styles['tide-now-callout-value']} tabular-nums`}>
-          {signed(marker.heightM)} m <span className={styles['tide-now-callout-unit']}>(MSL)</span>
+          {signed(marker.heightM)} m <span className={styles['tide-now-callout-unit']}>{t`(MSL)`}</span>
         </p>
         {marker.isNow && phase && <p className={styles['tide-now-callout-phase']}>{tidePhaseLabel(phase)}</p>}
       </div>
@@ -367,10 +368,10 @@ function TideChart({ model, data, at, timeZone }: TidesProps & { model: ChartMod
       </div>
 
       <div className={styles['tide-axis-labels']}>
-        <span className={styles['tide-axis-now']}>Jetzt</span>
+        <span className={styles['tide-axis-now']}>{t`Jetzt`}</span>
         <span className={styles['tide-axis-end']}>{model.axisEnd}</span>
       </div>
-      <p className={styles['tide-chart-hint']}>Im Diagramm ziehen oder tippen: Uhrzeit &amp; Pegel ablesen</p>
+      <p className={styles['tide-chart-hint']}>{t`Im Diagramm ziehen oder tippen: Uhrzeit & Pegel ablesen`}</p>
     </div>
   );
 }
@@ -386,9 +387,9 @@ function TideList({ data, at, timeZone }: TidesProps) {
   return (
     <section
       className="mt-1"
-      aria-label={showAllDays ? 'Hoch- und Niedrigwasser der nächsten 7 Tage' : 'Hoch- und Niedrigwasser heute'}
+      aria-label={showAllDays ? t`Hoch- und Niedrigwasser der nächsten 7 Tage` : t`Hoch- und Niedrigwasser heute`}
     >
-      <h4 className="text-sm font-semibold text-gray-800 dark:text-gray-100 mb-3">Hoch- &amp; Niedrigwasser</h4>
+      <h4 className="text-sm font-semibold text-gray-800 dark:text-gray-100 mb-3">{t`Hoch- & Niedrigwasser`}</h4>
       <div className="space-y-4">
         {(showAllDays ? days : days.slice(0, 1)).map((day) => (
           <div key={day.dayStart.getTime()}>
@@ -412,7 +413,7 @@ function TideList({ data, at, timeZone }: TidesProps) {
           aria-expanded={showAllDays}
           onClick={() => setShowAllDays(!showAllDays)}
         >
-          {showAllDays ? 'Nur heute anzeigen' : `Weitere Tage anzeigen (+${days.length - 1})`}
+          {showAllDays ? t`Nur heute anzeigen` : t`Weitere Tage anzeigen (+${days.length - 1})`}
         </button>
       )}
     </section>
@@ -451,14 +452,14 @@ function TideEventRow({ event, isPast, isNext, timeZone }: TideEventRowProps) {
           <p className="text-sm font-semibold text-gray-800 dark:text-gray-100 truncate">{tideTypeLabel(event.type)}</p>
           {isNext && (
             <p className={`text-xs font-medium ${isHigh ? 'text-blue-700 dark:text-blue-300' : 'text-amber-800 dark:text-amber-300'}`}>
-              Als Nächstes
+              {t`Als Nächstes`}
             </p>
           )}
         </div>
       </div>
       <div className="text-right shrink-0 tabular-nums">
         <p className="text-base font-semibold text-gray-800 dark:text-gray-100">{formatTideClockTime(event.time, timeZone)}</p>
-        <p className="text-xs text-gray-500 dark:text-gray-400">{signed(event.heightM)} m (MSL)</p>
+        <p className="text-xs text-gray-500 dark:text-gray-400">{signed(event.heightM)} m {t`(MSL)`}</p>
       </div>
     </div>
   );

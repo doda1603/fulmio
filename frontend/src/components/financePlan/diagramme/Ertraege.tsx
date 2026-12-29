@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useRef } from 'react';
 import { clamp, eur, NF0, yearOf } from '$lib/financePlan/format';
 import type { ErtragsJahr } from '$lib/financePlan/meilensteine';
@@ -5,6 +6,7 @@ import { Diagramm, roundedBar, useAblesen } from '../diagramm';
 import { TippZeile } from '../tipp';
 import type { FpUi } from '../ui';
 import { hoehen, Jahreszahlen, linienzug, Raster, useGeometrie } from './achsen';
+import { jahrTitel } from './KapitalTexte';
 
 const M = { t: 28, r: 10, b: 30, l: 66 };
 
@@ -25,7 +27,7 @@ function geometrie(ui: FpUi, W: number) {
 
 /** From here on the line overtakes the bars. The label moves to the left if there is no room on the right */
 function Kreuzung({ g }: { g: Geometrie }) {
-	const x = M.l + g.kreuzung * g.platz, text = `Ab ${g.jahre[g.kreuzung].y}: Erträge > Gespartes`;
+	const x = M.l + g.kreuzung * g.platz, text = t`Ab ${g.jahre[g.kreuzung].y}: Erträge > Gespartes`;
 	const nachLinks = x + text.length * 6.4 + 6 > M.l + g.iw;
 	return (
 		<>
@@ -54,18 +56,15 @@ function Verlauf({ g }: { g: Geometrie }) {
 function Hinweis({ j }: { j: ErtragsJahr }) {
 	return (
 		<>
-			<h4>
-				Jahr {j.y}
-				{j.n < 12 && ` (${j.n} ${j.n === 1 ? 'Monat' : 'Monate'})`}
-			</h4>
-			<TippZeile label={j.gespart >= 0 ? 'Gespart' : 'Dem Ersparten entnommen'} wert={eur(Math.abs(j.gespart))} />
-			<TippZeile label="Erträge nach Steuern" wert={eur(j.ertrag)} klasse="main" />
-			<TippZeile label="Ausgaben" wert={eur(j.ausgaben)} />
+			<h4>{jahrTitel(j.y, j.n)}</h4>
+			<TippZeile label={j.gespart >= 0 ? t`Gespart` : t`Dem Ersparten entnommen`} wert={eur(Math.abs(j.gespart))} />
+			<TippZeile label={t`Erträge nach Steuern`} wert={eur(j.ertrag)} klasse="main" />
+			<TippZeile label={t`Ausgaben`} wert={eur(j.ausgaben)} />
 			{j.gespart > 0.5 && (
 				<>
 					<div className="tt-sep" />
 					<div className="tt-ev">
-						{j.ertrag >= j.gespart ? `Das Ersparte bringt ${eur(j.ertrag - j.gespart)} mehr ein, als ihr spart.` : `Die Erträge sind ${NF0.format((j.ertrag / j.gespart) * 100)} % des Gesparten.`}
+						{j.ertrag >= j.gespart ? t`Das Ersparte bringt ${eur(j.ertrag - j.gespart)} mehr ein, als ihr spart.` : t`Die Erträge sind ${NF0.format((j.ertrag / j.gespart) * 100)} % des Gesparten.`}
 					</div>
 				</>
 			)}

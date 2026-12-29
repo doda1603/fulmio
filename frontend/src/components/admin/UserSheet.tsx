@@ -1,7 +1,9 @@
+import { t } from '@lingui/core/macro';
 import { startTransition, useActionState, useState } from 'react';
 import { formatLastActivity } from '$lib/adminInsights';
 import { adminService, type AdminUser, type ModulePermissions } from '$lib/adminService';
 import { SELECTABLE_MODULES } from '$lib/moduleCatalog';
+import { locale } from '$lib/i18n/language';
 import { failureOf } from '$lib/react/errors';
 import { BottomSheet, SheetBody, SheetFooter, SheetHeader } from '../ui/BottomSheet';
 import { AllOrNone, Segmented, SheetError, SwitchRow } from './parts';
@@ -24,8 +26,8 @@ type Tab = 'account' | 'modules';
 const MIN_USERNAME = 3;
 const MIN_PASSWORD = 6;
 const TABS: { value: Tab; label: string }[] = [
-	{ value: 'account', label: 'Konto' },
-	{ value: 'modules', label: 'Module' }
+	{ value: 'account', label: t`Konto` },
+	{ value: 'modules', label: t`Module` }
 ];
 
 interface Fields {
@@ -53,9 +55,9 @@ function fieldsOf(user: AdminUser | null): Fields {
 }
 
 function mistakeIn({ username, password }: Fields, creating: boolean): string | null {
-	if (username.trim().length < MIN_USERNAME) return `Der Benutzername braucht mindestens ${MIN_USERNAME} Zeichen.`;
-	if (creating && !password) return 'Bitte ein Passwort vergeben.';
-	if (password && password.length < MIN_PASSWORD) return `Das Passwort braucht mindestens ${MIN_PASSWORD} Zeichen.`;
+	if (username.trim().length < MIN_USERNAME) return t`Der Benutzername braucht mindestens ${MIN_USERNAME} Zeichen.`;
+	if (creating && !password) return t`Bitte ein Passwort vergeben.`;
+	if (password && password.length < MIN_PASSWORD) return t`Das Passwort braucht mindestens ${MIN_PASSWORD} Zeichen.`;
 	return null;
 }
 
@@ -88,10 +90,10 @@ function UserForm({ user, isSelf, onClose, onSaved, onFailed, onDelete }: Omit<P
 	async function send(): Promise<void> {
 		if (user) {
 			const changed = await saveChanges(user, fields);
-			await onSaved(changed ? 'Änderungen gespeichert' : 'Keine Änderungen');
+			await onSaved(changed ? t`Änderungen gespeichert` : t`Keine Änderungen`);
 		} else {
 			await adminService.createUser(fields.username.trim(), fields.password, fields.isAdmin, { shares_default_list: fields.isShared });
-			await onSaved('Benutzer angelegt');
+			await onSaved(t`Benutzer angelegt`);
 		}
 	}
 
@@ -101,7 +103,7 @@ function UserForm({ user, isSelf, onClose, onSaved, onFailed, onDelete }: Omit<P
 			setTab('account');
 			return mistake;
 		}
-		const problem = await failureOf(send, 'Speichern fehlgeschlagen');
+		const problem = await failureOf(send, t`Speichern fehlgeschlagen`);
 		if (problem) onFailed();
 		return problem;
 	}, null);
@@ -109,13 +111,13 @@ function UserForm({ user, isSelf, onClose, onSaved, onFailed, onDelete }: Omit<P
 	return (
 		<>
 			<SheetHeader
-				title={user ? user.username : 'Neuer Benutzer'}
-				description={user ? `Dabei seit ${new Date(user.created_at).toLocaleDateString('de-DE')} · ${formatLastActivity(user.last_activity)}` : undefined}
+				title={user ? user.username : t`Neuer Benutzer`}
+				description={user ? `${t`Dabei seit ${new Date(user.created_at).toLocaleDateString(locale)}`} · ${formatLastActivity(user.last_activity)}` : undefined}
 			/>
 			<SheetBody>
 				{user && (
 					<div className="mb-3">
-						<Segmented label="Bereich" options={TABS} value={tab} onChange={setTab} />
+						<Segmented label={t`Bereich`} options={TABS} value={tab} onChange={setTab} />
 					</div>
 				)}
 
@@ -125,36 +127,36 @@ function UserForm({ user, isSelf, onClose, onSaved, onFailed, onDelete }: Omit<P
 					<div className="space-y-3">
 						<div>
 							<label htmlFor="user-name" className={label}>
-								Benutzername
+								{t`Benutzername`}
 							</label>
 							<input id="user-name" className={input} value={fields.username} onChange={(e) => set({ username: e.target.value })} autoComplete="off" autoCapitalize="none" spellCheck={false} />
 						</div>
 						<div>
 							<label htmlFor="user-password" className={label}>
-								{user ? 'Neues Passwort (leer = unverändert)' : 'Passwort'}
+								{user ? t`Neues Passwort (leer = unverändert)` : t`Passwort`}
 							</label>
 							<input id="user-password" className={input} type="password" value={fields.password} onChange={(e) => set({ password: e.target.value })} autoComplete="new-password" />
 						</div>
 						<div className="-mx-3">
 							<SwitchRow
-								title="Administrator"
-								hint={isSelf ? 'Du kannst dir die Rechte nicht selbst nehmen' : 'Voller Zugriff auf diesen Bereich'}
+								title={t`Administrator`}
+								hint={isSelf ? t`Du kannst dir die Rechte nicht selbst nehmen` : t`Voller Zugriff auf diesen Bereich`}
 								checked={fields.isAdmin}
 								disabled={isSelf}
 								onChange={(isAdmin) => set({ isAdmin })}
 							/>
-							<SwitchRow title="Gemeinsame Einkaufsliste" hint="Sieht die geteilte Hauptliste wie ein Admin" checked={fields.isShared} onChange={(isShared) => set({ isShared })} />
+							<SwitchRow title={t`Gemeinsame Einkaufsliste`} hint={t`Sieht die geteilte Hauptliste wie ein Admin`} checked={fields.isShared} onChange={(isShared) => set({ isShared })} />
 						</div>
 						{user && !isSelf && (
 							<button type="button" className={`${btnDanger} -ml-3.5`} onClick={() => onDelete(user)}>
-								Benutzer löschen
+								{t`Benutzer löschen`}
 							</button>
 						)}
 					</div>
 				) : (
 					<>
 						<div className="flex items-center justify-between gap-3 pb-1">
-							<p className="m-0 text-sm text-gray-600 dark:text-gray-400">Vom Admin erlaubte Module</p>
+							<p className="m-0 text-sm text-gray-600 dark:text-gray-400">{t`Vom Admin erlaubte Module`}</p>
 							<div className="flex shrink-0 gap-1">
 								<AllOrNone onPick={(all) => set({ permissions: withAllModules(fields.permissions, all) })} />
 							</div>
@@ -175,10 +177,10 @@ function UserForm({ user, isSelf, onClose, onSaved, onFailed, onDelete }: Omit<P
 			</SheetBody>
 			<SheetFooter>
 				<button type="button" className={btnSecondary} onClick={onClose}>
-					Abbrechen
+					{t`Abbrechen`}
 				</button>
 				<button type="button" className={btnPrimary} onClick={() => startTransition(save)} disabled={saving}>
-					{saving ? 'Speichert …' : user ? 'Speichern' : 'Anlegen'}
+					{saving ? t`Speichert …` : user ? t`Speichern` : t`Anlegen`}
 				</button>
 			</SheetFooter>
 		</>

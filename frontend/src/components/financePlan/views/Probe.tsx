@@ -1,60 +1,70 @@
+import { plural, t } from '@lingui/core/macro';
 import { eur, monthShort, pctSatz } from '$lib/financePlan/format';
 import { MAX_SZENARIEN } from '$lib/financePlan/model';
 import { PROBE_REGLER, lang45Wert, mitGesetzlich, probeTeile } from '$lib/financePlan/probe';
 import type { RenteFrueh } from '$lib/financePlan/simulate';
 import { istLeer } from '$lib/financePlan/sitzung';
+import { percent } from '$lib/i18n/format';
+import { locale } from '$lib/i18n/language';
 import type { FpUi, RenteStand } from '../ui';
 import { useStand } from '../useStand';
 import { Zeichen } from '../Zeichen';
 import { HeutigTag } from './HeutigTag';
+import { mitAlter } from './renteText';
 
-const zahl = (x: number) => (Number.isInteger(x) ? String(x) : String(x).replace('.', ','));
-const vz = (x: number) => (x > 0 ? '+' : '−') + zahl(Math.abs(x));
-const jahre = (n: number) => `${n} ${n === 1 ? 'Jahr' : 'Jahre'}`;
+const vz = (x: number) => (x > 0 ? '+' : '−') + Math.abs(x).toLocaleString(locale);
+function punkte(x: number): string {
+	const wert = vz(x);
+	return plural(Math.abs(x), { one: `${wert} Punkt`, other: `${wert} Punkte` });
+}
 
 /** "reicht" with "12.000 € Puffer" below, or "reicht nicht" with "es fehlen 8.000 €" */
 function urteil(R: RenteStand): { text: string; zusatz: string; ok: boolean } | null {
 	if (!R || istLeer(R)) return null;
-	return R.ok ? { text: 'reicht', zusatz: `${eur(R.puffer)} Puffer`, ok: true } : { text: 'reicht nicht', zusatz: `es fehlen ${eur(-R.puffer)}`, ok: false };
+	return R.ok ? { text: t`reicht`, zusatz: t`${eur(R.puffer)} Puffer`, ok: true } : { text: t`reicht nicht`, zusatz: t`es fehlen ${eur(-R.puffer)}`, ok: false };
 }
-const frueh = (f: RenteFrueh | null | undefined) => (!f ? '–' : 'nie' in f ? 'nicht vor dem Lebensende' : monthShort(f.mi));
+const frueh = (f: RenteFrueh | null | undefined) => (!f ? '–' : 'nie' in f ? t`nicht vor dem Lebensende` : monthShort(f.mi));
 
 function rechnen(ui: FpUi, { werte: w, ergebnis: E }: FpUi['probe']['state']) {
 	const { App } = ui, sim = App.sim!, sz = ui.S(), g = sz.grund;
 	const rp = sim.rp;
 	const teile = probeTeile(sz, w, ui.personName, rp);
 	const infl = +g.inflation || 0;
+	const wiePlan = t`wie geplant`;
+	const renditen = [t`Sparkonto ${pctSatz((+g.rendite || 0) + w.rendite)}`];
+	if (sz.depot) renditen.push(t`Depot ${pctSatz((+sz.depot.rendite || 0) + w.rendite)}`);
+	if (sz.rente?.rendite !== null && sz.rente?.rendite !== undefined && rp) renditen.push(t`im Ruhestand ${pctSatz(sz.rente.rendite + w.rendite)}`);
 	const regler = [
 		{
 			key: 'rendite' as const,
-			titel: 'Rendite',
-			wert: w.rendite ? `${vz(w.rendite)} ${Math.abs(w.rendite) === 1 ? 'Punkt' : 'Punkte'}` : 'wie geplant',
-			hinweis: `Sparkonto ${pctSatz((+g.rendite || 0) + w.rendite)}${sz.depot ? `, Depot ${pctSatz((+sz.depot.rendite || 0) + w.rendite)}` : ''}${sz.rente?.rendite !== null && sz.rente?.rendite !== undefined && rp ? `, im Ruhestand ${pctSatz(sz.rente.rendite + w.rendite)}` : ''}`,
+			titel: t`Rendite`,
+			wert: w.rendite ? punkte(w.rendite) : wiePlan,
+			hinweis: renditen.join(', '),
 		},
 		{
 			key: 'inflation' as const,
-			titel: 'Inflation',
+			titel: t`Inflation`,
 			wert: pctSatz(Math.max(0, infl + w.inflation)),
-			hinweis: Math.max(0, infl + w.inflation) === infl ? 'wie geplant' : `geplant ${pctSatz(infl)}`,
+			hinweis: Math.max(0, infl + w.inflation) === infl ? wiePlan : t`geplant ${pctSatz(infl)}`,
 		},
 		{
 			key: 'ausgaben' as const,
-			titel: 'Ausgaben',
-			wert: w.ausgaben ? `${vz(w.ausgaben)} %` : 'wie geplant',
-			hinweis: 'alle aus der Planung, ohne Kreditraten',
+			titel: t`Ausgaben`,
+			wert: w.ausgaben ? percent(vz(w.ausgaben)) : wiePlan,
+			hinweis: t`alle aus der Planung, ohne Kreditraten`,
 		},
 		{
 			key: 'einnahmen' as const,
-			titel: 'Einnahmen',
-			wert: w.einnahmen ? `${vz(w.einnahmen)} %` : 'wie geplant',
-			hinweis: 'alle aus der Planung, ohne die Rente',
+			titel: t`Einnahmen`,
+			wert: w.einnahmen ? percent(vz(w.einnahmen)) : wiePlan,
+			hinweis: t`alle aus der Planung, ohne die Rente`,
 		},
 		...(rp
 			? [{
 					key: 'rente' as const,
-					titel: 'Rentenbeginn',
-					wert: w.rente ? `${jahre(Math.abs(w.rente))} ${w.rente > 0 ? 'später' : 'früher'}` : 'wie geplant',
-					hinweis: rp.pers.map((x) => `${ui.personName(x.w)} mit ${Math.min(85, Math.max(40, x.alter + w.rente))}`).join(', '),
+					titel: t`Rentenbeginn`,
+					wert: !w.rente ? wiePlan : w.rente > 0 ? plural(w.rente, { one: '# Jahr später', other: '# Jahre später' }) : plural(-w.rente, { one: '# Jahr früher', other: '# Jahre früher' }),
+					hinweis: rp.pers.map((x) => mitAlter(ui.personName(x.w), Math.min(85, Math.max(40, x.alter + w.rente)))).join(', '),
 				}]
 			: []),
 	].map((r) => ({ ...r, ...PROBE_REGLER[r.key], wert0: w[r.key] }));
@@ -83,11 +93,11 @@ export function Probe({ ui }: { ui: FpUi }) {
 			<div className="block-head">
 				<h2 id="saProbeKopf">
 					<button type="button" className="sa-probe-auf" onClick={ui.tun.probeKlappen} aria-expanded={offen} aria-controls="saProbe">
-						Schnell durchspielen
+						{t`Schnell durchspielen`}
 						<Zeichen name="chev" />
 					</button>
 				</h2>
-				<p>{offen ? 'Probeweise, gespeichert wird nichts.' : 'Rendite, Inflation, Ausgaben, Einnahmen und Rentenbeginn probeweise ändern'}</p>
+				<p>{offen ? t`Probeweise, gespeichert wird nichts.` : t`Rendite, Inflation, Ausgaben, Einnahmen und Rentenbeginn probeweise ändern`}</p>
 			</div>
 			{offen && <Inhalt ui={ui} />}
 		</section>
@@ -97,7 +107,7 @@ export function Probe({ ui }: { ui: FpUi }) {
 function Inhalt({ ui }: { ui: FpUi }) {
 	const v = rechnen(ui, useStand(ui.probe));
 	const { tun } = ui;
-	const wiePlan = <span className="faint">wie Plan</span>;
+	const wiePlan = <span className="faint">{t`wie Plan`}</span>;
 	return (
 		<div className="sa-probe" id="saProbe">
 			<div className="sa-probe-regler">
@@ -115,7 +125,7 @@ function Inhalt({ ui }: { ui: FpUi }) {
 					<label key={x.i} className="toggle">
 						<input type="checkbox" checked={x.an} onChange={(e) => tun.probeLang45(x.i, e.target.checked)} />
 						<span className="track" />
-						{x.name}: 45 Beitragsjahre
+						{t`${x.name}: 45 Beitragsjahre`}
 					</label>
 				))}
 			</div>
@@ -127,19 +137,19 @@ function Inhalt({ ui }: { ui: FpUi }) {
 								<th>
 									<HeutigTag ui={ui} />
 								</th>
-								<th>Plan</th>
-								<th>Durchgespielt</th>
+								<th>{t`Plan`}</th>
+								<th>{t`Durchgespielt`}</th>
 							</tr>
 						</thead>
 						<tbody>
 							<tr>
-								<td>Kapital Ende {monthShort(v.last.mi)}</td>
+								<td>{t`Kapital Ende ${monthShort(v.last.mi)}`}</td>
 								<td>{eur(v.last.saldo)}</td>
 								<td className="strong">
 									{v.pLast ? (
 										<>
 											{eur(v.pLast.saldo)}
-											<small className={`sa-probe-diff ${v.diff < -0.5 ? 'neg' : v.diff > 0.5 ? 'pos' : ''}`}>{Math.abs(v.diff) < 0.5 ? 'gleich' : eur(v.diff, { sign: true })}</small>
+											<small className={`sa-probe-diff ${v.diff < -0.5 ? 'neg' : v.diff > 0.5 ? 'pos' : ''}`}>{Math.abs(v.diff) < 0.5 ? t`gleich` : eur(v.diff, { sign: true })}</small>
 										</>
 									) : (
 										wiePlan
@@ -149,7 +159,7 @@ function Inhalt({ ui }: { ui: FpUi }) {
 							{v.plan.urteil && (
 								<>
 									<tr>
-										<td>Ruhestand</td>
+										<td>{t`Ruhestand`}</td>
 										<td className={v.plan.urteil.ok ? '' : 'neg'}>
 											{v.plan.urteil.text}
 											<small className="sa-probe-diff">{v.plan.urteil.zusatz}</small>
@@ -166,7 +176,7 @@ function Inhalt({ ui }: { ui: FpUi }) {
 										</td>
 									</tr>
 									<tr>
-										<td>Frühestens in Rente</td>
+										<td>{t`Frühestens in Rente`}</td>
 										<td>{v.plan.frueh}</td>
 										<td className="strong">{v.probe ? v.probe.frueh : wiePlan}</td>
 									</tr>
@@ -175,13 +185,13 @@ function Inhalt({ ui }: { ui: FpUi }) {
 						</tbody>
 					</table>
 				</div>
-				<p className="sa-probe-satz">{v.teile.length ? `Durchgespielt: ${v.teile.join(', ')}. Die gepunktete Linie im Diagramm zeigt den Verlauf.` : 'Bewege einen Regler, um die Wirkung zu sehen.'}</p>
+				<p className="sa-probe-satz">{v.teile.length ? t`Durchgespielt: ${v.teile.join(', ')}. Die gepunktete Linie im Diagramm zeigt den Verlauf.` : t`Bewege einen Regler, um die Wirkung zu sehen.`}</p>
 				<div className="sa-probe-knoepfe">
 					<button type="button" className="btn sm quiet" onClick={tun.probeZuruecksetzen} disabled={!v.teile.length}>
-						Zurücksetzen
+						{t`Zurücksetzen`}
 					</button>
-					<button type="button" className="btn sm primary" onClick={tun.probeAlsSzenario} disabled={!v.teile.length || v.voll} title={v.voll ? `Es gehen höchstens ${MAX_SZENARIEN} Szenarien.` : ''}>
-						<Zeichen name="plus" /> Als Szenario anlegen
+					<button type="button" className="btn sm primary" onClick={tun.probeAlsSzenario} disabled={!v.teile.length || v.voll} title={v.voll ? t`Es gehen höchstens ${MAX_SZENARIEN} Szenarien.` : ''}>
+						<Zeichen name="plus" /> {t`Als Szenario anlegen`}
 					</button>
 				</div>
 			</div>

@@ -12,10 +12,12 @@ import type { Auswertung } from './vergleich';
 import { teuerung, type EtappenErgebnis, type RenteErgebnis, type Sim, type SimRow } from './simulate';
 
 /** Money amounts of a row. `vor` and `real` are handled separately, single items and categories are in lists */
+/* eslint-disable lingui/no-unlocalized-strings -- keys */
 export const GELD = [
 	'ein', 'aus', 'pausch', 'korr', 'umb', 'entnahme', 'zins', 'regulaer', 'zu', 'ab', 'ueberschuss', 'saldo', 'ist', 'istSpar', 'istDepot',
 	'spar', 'depot', 'depotZu', 'depotVerkauf', 'depotFest', 'sparrate', 'kreditEin', 'umgeschuldet', 'schuld', 'werte', 'steuer', 'kauf', 'frei',
 ] as const satisfies readonly (keyof SimRow)[];
+/* eslint-enable lingui/no-unlocalized-strings */
 
 const gemerkt = new WeakMap<Sim, Sim>();
 const teile = (o: Record<string, number>, t: number) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v / t]));

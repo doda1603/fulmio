@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { eur, monthLong } from '$lib/financePlan/format';
 import { useErstmals } from '../diagramm';
 import { AbstandDiagramm, useAbstand, type Paarung } from '../diagramme/Abstand';
@@ -17,18 +18,18 @@ export function Vergleich({ ui, v }: { ui: FpUi; v: VergleichAnsicht }) {
 		<section className="block sa-cmp" aria-labelledby="saCmpKopf">
 			<div className="block-head">
 				<h2 id="saCmpKopf">
-					Im Vergleich
+					{t`Im Vergleich`}
 					<HeutigTag ui={ui} />
 				</h2>
-				<div className="sa-cmp-wahl" role="group" aria-label={`„${v.szA.name}“ vergleichen mit`}>
+				<div className="sa-cmp-wahl" role="group" aria-label={t`„${v.szA.name}“ vergleichen mit`}>
 					<span className="sa-cmp-a">
 						<span className="sdot" style={{ background: szColor(v.szA) }} />
 						{v.szA.name}
 					</span>
-					<button className="icon-btn sm" type="button" onClick={ui.tun.vergleichTauschen} title={`Seiten tauschen: „${v.szB.name}“ zeigen und mit „${v.szA.name}“ vergleichen`} aria-label="Seiten tauschen">
+					<button className="icon-btn sm" type="button" onClick={ui.tun.vergleichTauschen} title={t`Seiten tauschen: „${v.szB.name}“ zeigen und mit „${v.szA.name}“ vergleichen`} aria-label={t`Seiten tauschen`}>
 						<Zeichen name="swap" />
 					</button>
-					<span className="sa-cmp-gegen">gegen</span>
+					<span className="sa-cmp-gegen">{t`gegen`}</span>
 					{andere.map((s) => (
 						<button key={s.id} className="pill" type="button" onClick={() => ui.tun.vergleichMit(s.id)} aria-pressed={s.id === v.szB.id}>
 							<span className="sdot" style={{ background: szColor(s) }} />
@@ -39,7 +40,7 @@ export function Vergleich({ ui, v }: { ui: FpUi; v: VergleichAnsicht }) {
 			</div>
 			{v.leer ? (
 				<p className="empty-note">
-					„{v.szA.name}“ und „{v.szB.name}“ haben keinen gemeinsamen Monat. Vergleichen lassen sich nur Szenarien, deren Zeiträume sich überschneiden.
+					{t`„${v.szA.name}“ und „${v.szB.name}“ haben keinen gemeinsamen Monat. Vergleichen lassen sich nur Szenarien, deren Zeiträume sich überschneiden.`}
 				</p>
 			) : (
 				<Duell ui={ui} v={v} />
@@ -49,53 +50,49 @@ export function Vergleich({ ui, v }: { ui: FpUi; v: VergleichAnsicht }) {
 }
 
 function Duell({ ui, v }: { ui: FpUi; v: Paarung }) {
-	const was = v.mass === 'gesamt' ? 'Gesamtvermögen' : 'Kapital';
+	const was = v.mass === 'gesamt' ? t`Gesamtvermögen Ende ${monthLong(v.bis)}` : t`Kapital Ende ${monthLong(v.bis)}`;
 	const { szA, szB } = v;
 	/** who is ahead at the end */
 	const vorn = Math.abs(v.ende.d) < 1 ? null : v.ende.d > 0 ? szB : szA;
 	const besser = (
 		<>
 			<Zeichen name="ok" className="sa-cmp-ok" />
-			<span className="visually-hidden">besser: </span>
+			<span className="visually-hidden">{t`besser:`} </span>
 		</>
 	);
 	return (
 		<>
-			<div className="sa-cmp-duell" role="group" aria-label={`${was} Ende ${monthLong(v.bis)}`}>
+			<div className="sa-cmp-duell" role="group" aria-label={was}>
 				<div className="sa-cmp-seite" style={eigene({ '--sz': szColor(szA) })}>
 					<p className="stat-label">{szA.name}</p>
 					<p className={`stat-value ${v.ende.a < 0 ? 'neg' : ''}`}>{eur(v.ende.a)}</p>
-					<p className="stat-sub">
-						{was} Ende {monthLong(v.bis)}
-					</p>
+					<p className="stat-sub">{was}</p>
 				</div>
 				<div className="sa-cmp-mitte">
 					{!vorn ? (
-						<b>gleichauf</b>
+						<b>{t`gleichauf`}</b>
 					) : (
 						<>
 							<span className="sa-cmp-pfeil" style={{ color: szColor(vorn) }} aria-hidden="true">
 								{vorn === szB ? '→' : '←'}
 							</span>
 							<b>{eur(Math.abs(v.ende.d))}</b>
-							<small>mehr in „{vorn.name}“</small>
+							<small>{t`mehr in „${vorn.name}“`}</small>
 						</>
 					)}
 				</div>
 				<div className="sa-cmp-seite" style={eigene({ '--sz': szColor(szB) })}>
 					<p className="stat-label">{szB.name}</p>
 					<p className={`stat-value ${v.ende.b < 0 ? 'neg' : ''}`}>{eur(v.ende.b)}</p>
-					<p className="stat-sub">
-						{was} Ende {monthLong(v.bis)}
-					</p>
+					<p className="stat-sub">{was}</p>
 				</div>
 			</div>
 			<p className="sa-cmp-satz">{v.satz}</p>
 			{v.gesamtMoeglich && v.mass === 'kapital' && (
 				<p className="sa-cmp-hinweis">
-					Mit Kredit oder Immobilie sagt das Gesamtvermögen mehr als das Kapital allein.{' '}
+					{t`Mit Kredit oder Immobilie sagt das Gesamtvermögen mehr als das Kapital allein.`}{' '}
 					<button className="sa-link" type="button" onClick={() => ui.tun.zeige({ schulden: true })}>
-						Gesamtvermögen vergleichen
+						{t`Gesamtvermögen vergleichen`}
 					</button>
 				</p>
 			)}
@@ -105,7 +102,7 @@ function Duell({ ui, v }: { ui: FpUi; v: Paarung }) {
 					<thead>
 						<tr>
 							<th scope="col">
-								<span className="visually-hidden">Kennzahl</span>
+								<span className="visually-hidden">{t`Kennzahl`}</span>
 							</th>
 							<th scope="col">
 								<span className="sdot" style={{ background: szColor(szA) }} />
@@ -115,8 +112,8 @@ function Duell({ ui, v }: { ui: FpUi; v: Paarung }) {
 								<span className="sdot" style={{ background: szColor(szB) }} />
 								{szB.name}
 							</th>
-							<th scope="col" title={`Was „${szB.name}“ gegenüber „${szA.name}“ anders hat`}>
-								Unterschied
+							<th scope="col" title={t`Was „${szB.name}“ gegenüber „${szA.name}“ anders hat`}>
+								{t`Unterschied`}
 							</th>
 						</tr>
 					</thead>
@@ -143,7 +140,7 @@ function Duell({ ui, v }: { ui: FpUi; v: Paarung }) {
 				</table>
 			</div>
 			<p className="faint sa-cmp-fuss">
-				Stand Ende {monthLong(v.bis)}, wie im Zeitraum oben gewählt. Das Häkchen zeigt, welches Szenario besser dasteht; „Unterschied“ ist, was „{szB.name}“ mehr oder weniger hat.
+				{t`Stand Ende ${monthLong(v.bis)}, wie im Zeitraum oben gewählt. Das Häkchen zeigt, welches Szenario besser dasteht; „Unterschied“ ist, was „${szB.name}“ mehr oder weniger hat.`}
 			</p>
 
 			<Verlauf key={szB.id} ui={ui} v={v} />
@@ -160,16 +157,17 @@ function Verlauf({ ui, v }: { ui: FpUi; v: Paarung }) {
 	return (
 		<div className="grid-2 sa-cmp-paar">
 			<div className="sa-cmp-teil">
-				<h3>Abstand über die Zeit</h3>
+				<h3>{t`Abstand über die Zeit`}</h3>
 				<p className="sa-br-satz">
-					Über der Linie hat „{B}“ mehr, darunter „{A}“. {mitFinger() ? 'Tippe' : 'Fahr'} auf einen Monat, um zu sehen, woher der Abstand dann kommt.
+					{t`Über der Linie hat „${B}“ mehr, darunter „${A}“.`}{' '}
+					{mitFinger() ? t`Tippe auf einen Monat, um zu sehen, woher der Abstand dann kommt.` : t`Fahr auf einen Monat, um zu sehen, woher der Abstand dann kommt.`}
 				</p>
 				<AbstandDiagramm
 					ui={ui}
 					v={v}
 					abstand={abstand}
 					auf={auf}
-					label={`Abstand von „${B}“ zu „${A}“ je Monat. Mit den Pfeiltasten durch die Monate gehen, Enter hält den Monat für die Aufstellung daneben fest.`}
+					label={t`Abstand von „${B}“ zu „${A}“ je Monat. Mit den Pfeiltasten durch die Monate gehen, Enter hält den Monat für die Aufstellung daneben fest.`}
 				/>
 			</div>
 			<BrueckeDiagramm ui={ui} v={v} mi={abstand.punkt?.mi ?? ui.brueckenMonat(v)} auf={auf} />

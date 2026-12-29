@@ -1,4 +1,6 @@
+import { t } from '@lingui/core/macro';
 import type { RankRow } from '$lib/adminInsights';
+import { locale } from '$lib/i18n/language';
 import { Segmented, Skeleton } from './parts';
 import { card, cardTitle, muted } from './ui';
 
@@ -9,6 +11,8 @@ interface Props<T extends string> {
 	total: string;
 	periods: { value: T; label: string }[];
 	period: T;
+	/** Spoken name of the choice of a period */
+	periodLabel: string;
 	onPeriod: (period: T) => void;
 	/** null until there is a first answer */
 	rows: RankRow[] | null;
@@ -22,7 +26,7 @@ interface Props<T extends string> {
 }
 
 /** A ranking over a chosen period. */
-export function RankCard<T extends string>({ id, title, total, periods, period, onPeriod, rows, pending, error, label, empty, lines }: Props<T>) {
+export function RankCard<T extends string>({ id, title, total, periods, period, periodLabel, onPeriod, rows, pending, error, label, empty, lines }: Props<T>) {
 	return (
 		<section className={`${card} p-4`} aria-labelledby={id}>
 			<div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
@@ -30,9 +34,9 @@ export function RankCard<T extends string>({ id, title, total, periods, period, 
 					<h2 id={id} className={cardTitle}>
 						{title}
 					</h2>
-					<p className={`${muted} m-0`}>{pending ? 'Lädt …' : total}</p>
+					<p className={`${muted} m-0`}>{pending ? t`Lädt …` : total}</p>
 				</div>
-				<Segmented label={`Zeitraum der ${title}`} options={periods} value={period} onChange={onPeriod} />
+				<Segmented label={periodLabel} options={periods} value={period} onChange={onPeriod} />
 			</div>
 
 			<div className="mt-4">
@@ -72,7 +76,7 @@ function Bars({ rows, label }: { rows: RankRow[]; label: string }) {
 							className={`h-3.5 min-w-0.5 rounded-r-[4px] ${row.key === '__rest' ? 'bg-gray-300 dark:bg-gray-600' : 'bg-indigo-500 dark:bg-indigo-400'}`}
 							style={{ width: `calc((100% - 3.5rem) * ${row.value / max})`, transition: 'width 0.5s cubic-bezier(0.22, 0.61, 0.36, 1)' }}
 						/>
-						<span className="text-xs font-semibold tabular-nums text-gray-700 dark:text-gray-300">{row.value.toLocaleString('de-DE')}</span>
+						<span className="text-xs font-semibold tabular-nums text-gray-700 dark:text-gray-300">{row.value.toLocaleString(locale)}</span>
 					</span>
 				</li>
 			))}

@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { useState, type ReactNode } from 'react';
 import type { GeheimnisFrage, PasswortAntwort, PasswortFrage, Speicher, SpeicherFragen } from '$lib/financePlan/speicher';
 import type { Fenster } from '../fenster';
@@ -21,7 +23,7 @@ export function speicherFragen(fenster: Fenster, meldungen: Meldungen): Speicher
 		melde: meldungen.melde,
 		aenderungen(satz, liste, nachsatz) {
 			const { text, mehr } = aenderungenSatz(satz, liste, nachsatz);
-			meldungen.melde(text, mehr ? { label: 'Alle ansehen', fn: () => fenster.zeigeDialog(<AenderungenDialog satz={satz} liste={liste} zu={fenster.dialogZu} />) } : undefined);
+			meldungen.melde(text, mehr ? { label: t`Alle ansehen`, fn: () => fenster.zeigeDialog(<AenderungenDialog satz={satz} liste={liste} zu={fenster.dialogZu} />) } : undefined);
 		},
 	};
 }
@@ -44,12 +46,12 @@ function PasswortDialog<T>({ frage, antworte }: { frage: PasswortFrage<T>; antwo
 		const { erste, zweite } = eingabe;
 		const falsch = !erste
 			? mitCode
-				? 'Bitte den Code eingeben.'
-				: 'Bitte das Passwort eingeben.'
+				? t`Bitte den Code eingeben.`
+				: t`Bitte das Passwort eingeben.`
 			: neu && erste.length < 8
-				? 'Bitte mindestens 8 Zeichen.'
+				? t`Bitte mindestens 8 Zeichen.`
 				: neu && erste !== zweite
-					? 'Die beiden Eingaben sind nicht gleich.'
+					? t`Die beiden Eingaben sind nicht gleich.`
 					: '';
 		setFehler(falsch);
 		if (falsch) return;
@@ -75,13 +77,13 @@ function PasswortDialog<T>({ frage, antworte }: { frage: PasswortFrage<T>; antwo
 				<>
 					{frage.abbrechen ? (
 						<button type="button" className="btn quiet" onClick={() => antworte(null)}>
-							Abbrechen
+							{t`Abbrechen`}
 						</button>
 					) : (
 						<ZurApp className="btn quiet left" />
 					)}
 					<button type="submit" className="btn primary" disabled={rechnet}>
-						{rechnet ? 'Einen Moment …' : aktiv.ok}
+						{rechnet ? t`Einen Moment …` : aktiv.ok}
 					</button>
 				</>
 			}
@@ -90,10 +92,11 @@ function PasswortDialog<T>({ frage, antworte }: { frage: PasswortFrage<T>; antwo
 				<Absaetze text={aktiv.text} />
 			</div>
 			{/* So that the password manager knows what the password is for */}
+			{/* eslint-disable-next-line lingui/no-unlocalized-strings -- the name of the saved entry, a second language must not make a second one */}
 			<input type="text" name="username" value="Finanzplan" autoComplete="username" hidden readOnly />
 			<div className="sa-fields">
 				<label className="field">
-					<span className="sa-label">{mitCode ? 'Wiederherstellungscode' : neu ? 'Neues Finanzplan-Passwort' : 'Finanzplan-Passwort'}</span>
+					<span className="sa-label">{mitCode ? t`Wiederherstellungscode` : neu ? t`Neues Finanzplan-Passwort` : t`Finanzplan-Passwort`}</span>
 					<input
 						key={mitCode ? 'code' : 'passwort'}
 						className="input"
@@ -110,7 +113,7 @@ function PasswortDialog<T>({ frage, antworte }: { frage: PasswortFrage<T>; antwo
 				</label>
 				{neu && (
 					<label className="field">
-						<span>Noch einmal</span>
+						<span>{t`Noch einmal`}</span>
 						<input
 							className="input"
 							type="password"
@@ -143,7 +146,7 @@ const Fehler = ({ text }: { text: string }) => (
 );
 const ZurApp = ({ className }: { className: string }) => (
 	<a className={className} href="/">
-		Zu Fulmio
+		{t`Zu Fulmio`}
 	</a>
 );
 
@@ -155,8 +158,8 @@ function CodeDialog({ frage, antworte, melde }: { frage: Parameters<SpeicherFrag
 
 	async function kopieren() {
 		await navigator.clipboard.writeText(frage.code).then(
-			() => melde('Code kopiert.'),
-			() => melde('Kopieren ging nicht, bitte abschreiben.')
+			() => melde(t`Code kopiert.`),
+			() => melde(t`Kopieren ging nicht, bitte abschreiben.`)
 		);
 	}
 	async function absenden() {
@@ -173,38 +176,38 @@ function CodeDialog({ frage, antworte, melde }: { frage: Parameters<SpeicherFrag
 	}
 	return (
 		<Dialog
-			titel="Wiederherstellungscode"
+			titel={t`Wiederherstellungscode`}
 			onAbsenden={() => void absenden()}
 			fuss={
 				<>
 					{!frage.pflicht && (
 						<button type="button" className="btn quiet" onClick={() => antworte(null)}>
-							Abbrechen
+							{t`Abbrechen`}
 						</button>
 					)}
 					<button type="submit" className="btn primary" disabled={!notiert || rechnet}>
-						{rechnet ? 'Einen Moment …' : 'Fertig'}
+						{rechnet ? t`Einen Moment …` : t`Fertig`}
 					</button>
 				</>
 			}
 		>
-			<p>Mit diesem Code öffnet ihr den Plan, wenn das Finanzplan-Passwort vergessen ist. Er gilt für alle, die den Plan teilen. Schreib ihn auf oder leg ihn in einen Passwort-Manager, Fulmio zeigt ihn nur jetzt.</p>
-			<p className="sa-code" aria-label="Wiederherstellungscode">
+			<p>{t`Mit diesem Code öffnet ihr den Plan, wenn das Finanzplan-Passwort vergessen ist. Er gilt für alle, die den Plan teilen. Schreib ihn auf oder leg ihn in einen Passwort-Manager, Fulmio zeigt ihn nur jetzt.`}</p>
+			<p className="sa-code" aria-label={t`Wiederherstellungscode`}>
 				{frage.code}
 			</p>
 			<p className="small-print">
 				<button type="button" className="sa-link" onClick={() => void kopieren()}>
-					Code kopieren
+					{t`Code kopieren`}
 				</button>
 			</p>
 			{frage.ersetzt && (
 				<p className="small-print">
-					Der bisherige Code öffnet den Plan danach nicht mehr direkt. Der Schlüssel des Plans selbst bleibt aber gleich: Wer den alten Code kennt und sich in Fulmio als einer von euch anmelden kann, kommt über einen früheren Stand (30 Tage) weiter an den Plan.
+					{t`Der bisherige Code öffnet den Plan danach nicht mehr direkt. Der Schlüssel des Plans selbst bleibt aber gleich: Wer den alten Code kennt und sich in Fulmio als einer von euch anmelden kann, kommt über einen früheren Stand (30 Tage) weiter an den Plan.`}
 				</p>
 			)}
 			<div style={{ marginTop: 14 }}>
 				<Haken an={notiert} onAn={setNotiert}>
-					Ich habe den Code notiert
+					{t`Ich habe den Code notiert`}
 				</Haken>
 			</div>
 			<Fehler text={fehler} />
@@ -216,25 +219,25 @@ function VersionDialog({ liste, antworte }: { liste: { wert: string; label: stri
 	const [wahl, setWahl] = useState(liste[0].wert);
 	return (
 		<Dialog
-			titel="Früheren Stand zurückholen"
+			titel={t`Früheren Stand zurückholen`}
 			onAbsenden={() => antworte(wahl)}
 			fuss={
 				<>
 					<button type="button" className="btn quiet" onClick={() => antworte(null)}>
-						Abbrechen
+						{t`Abbrechen`}
 					</button>
 					<button type="submit" className="btn primary">
-						Zurückholen
+						{t`Zurückholen`}
 					</button>
 				</>
 			}
 		>
 			<p className="muted">
-				Fulmio hebt frühere Stände 30 Tage lang auf: den Stand vor jeder Sitzung und vor jeder Änderung von jemand anderem. Was du jetzt ersetzt, kommt selbst in die Liste, und „Rückgängig“ holt es auch zurück.
+				{t`Fulmio hebt frühere Stände 30 Tage lang auf: den Stand vor jeder Sitzung und vor jeder Änderung von jemand anderem. Was du jetzt ersetzt, kommt selbst in die Liste, und „Rückgängig“ holt es auch zurück.`}
 			</p>
 			<div className="sa-fields">
 				<label className="field">
-					<span>Stand von</span>
+					<span>{t`Stand von`}</span>
 					<select className="input" value={wahl} onChange={(e) => setWahl(e.target.value)}>
 						{liste.map((v) => (
 							<option key={v.wert} value={v.wert}>
@@ -263,7 +266,7 @@ function GesperrtDialog({ titel, text, erneut, extra }: Parameters<SpeicherFrage
 					)}
 					{erneut && (
 						<button className="btn primary" type="button" onClick={() => location.reload()}>
-							Erneut versuchen
+							{t`Erneut versuchen`}
 						</button>
 					)}
 				</>
@@ -284,43 +287,43 @@ export function SpeicherDialog({ speicher }: { speicher: Speicher }) {
 	return (
 		<>
 			<div className="m-body">
-				<h2>Speicherort und Daten</h2>
+				<h2>{t`Speicherort und Daten`}</h2>
 				<div className="store-box">
 					<div className="row">
 						<span className={`dot ${s.fehler ? 'warn' : bereit ? '' : 'action'}`} />
-						{bereit ? 'Verschlüsselt in Fulmio' : 'Finanzplan gesperrt'}
+						{bereit ? t`Verschlüsselt in Fulmio` : t`Finanzplan gesperrt`}
 					</div>
 					<p className="muted">
-						{bereit ? <WoErLiegt andere={s.andere} hatCode={s.hatCode} /> : 'Zum Öffnen wird das Finanzplan-Passwort gebraucht. Lade die Seite neu.'}
+						{bereit ? <WoErLiegt andere={s.andere} hatCode={s.hatCode} /> : t`Zum Öffnen wird das Finanzplan-Passwort gebraucht. Lade die Seite neu.`}
 						{s.fehler && (
 							<>
 								<br />
-								<span className="status-gap">Letzter Fehler: {s.fehler}</span>
+								<span className="status-gap">{t`Letzter Fehler: ${s.fehler}`}</span>
 							</>
 						)}
 					</p>
 				</div>
 				<div className="store-actions">
 					<Knopf zeichen="down" an={plan} onClick={tun.planHerunterladen}>
-						Stand als daten.js herunterladen
+						{t`Stand als daten.js herunterladen`}
 					</Knopf>
 					<Knopf zeichen="up" an={bereit} onClick={tun.importieren}>
-						Daten importieren
+						{t`Daten importieren`}
 					</Knopf>
 					<Knopf zeichen="history" an={bereit} onClick={() => void speicher.zurueckholen()}>
-						Früheren Stand zurückholen
+						{t`Früheren Stand zurückholen`}
 					</Knopf>
 					<Knopf zeichen="table" an={plan} onClick={tun.csvHerunterladen}>
-						Monatswerte als CSV
+						{t`Monatswerte als CSV`}
 					</Knopf>
 					<Knopf zeichen="key" an={bereit} onClick={() => void speicher.passwortAendern()}>
-						Finanzplan-Passwort ändern
+						{t`Finanzplan-Passwort ändern`}
 					</Knopf>
 					<Knopf zeichen="lock" an={bereit} onClick={() => void speicher.codeErstellen()}>
-						{s.hatCode ? 'Neuen Wiederherstellungscode' : 'Wiederherstellungscode anlegen'}
+						{s.hatCode ? t`Neuen Wiederherstellungscode` : t`Wiederherstellungscode anlegen`}
 					</Knopf>
 					<Knopf zeichen="lock" an={bereit} onClick={() => void speicher.geraetSperren()}>
-						Auf diesem Gerät sperren
+						{t`Auf diesem Gerät sperren`}
 					</Knopf>
 					{touch && (
 						<Knopf
@@ -331,14 +334,16 @@ export function SpeicherDialog({ speicher }: { speicher: Speicher }) {
 								tun.undo();
 							}}
 						>
-							Letzte Änderung rückgängig
+							{t`Letzte Änderung rückgängig`}
 						</Knopf>
 					)}
 					<Knopf zeichen="reset" klasse=" danger" an={plan && bereit} onClick={() => void speicher.zuruecksetzen()}>
-						Alles zurücksetzen
+						{t`Alles zurücksetzen`}
 					</Knopf>
 				</div>
-				<p className="small-print">Frühere Stände hebt Fulmio 30 Tage lang auf. {!touch && 'Mit ⌘Z oder Strg+Z machst du die letzte Änderung rückgängig.'}</p>
+				<p className="small-print">
+					{t`Frühere Stände hebt Fulmio 30 Tage lang auf.`} {!touch && t`Mit ⌘Z oder Strg+Z machst du die letzte Änderung rückgängig.`}
+				</p>
 			</div>
 			<div className="m-foot">
 				<a
@@ -350,10 +355,10 @@ export function SpeicherDialog({ speicher }: { speicher: Speicher }) {
 						void tun.zurApp();
 					}}
 				>
-					Zu Fulmio
+					{t`Zu Fulmio`}
 				</a>
 				<button type="button" className="btn primary" onClick={tun.dialogZu}>
-					Fertig
+					{t`Fertig`}
 				</button>
 			</div>
 		</>
@@ -367,29 +372,22 @@ function Knopf({ zeichen, an, klasse = '', onClick, children }: { zeichen: Zeich
 	);
 }
 function WoErLiegt({ andere, hatCode }: { andere: string[]; hatCode: boolean }) {
+	const namen = andere.map((name, i) => (
+		<span key={name}>
+			{i > 0 && ', '}
+			<b>{name}</b>
+		</span>
+	));
 	return (
 		<>
-			Jede Änderung wird auf diesem Gerät verschlüsselt und dann in Fulmio gespeichert. Lesen kann den Plan nur, wer das Finanzplan-Passwort kennt, auch kein Admin.{' '}
-			{andere.length ? (
-				<>
-					Geteilt mit{' '}
-					{andere.map((name, i) => (
-						<span key={name}>
-							{i > 0 && ', '}
-							<b>{name}</b>
-						</span>
-					))}
-					.
-				</>
-			) : (
-				'Nur du hast Zugriff. Teilen richtet ein Admin in Fulmio unter Admin › Finanzplan ein.'
-			)}
+			{t`Jede Änderung wird auf diesem Gerät verschlüsselt und dann in Fulmio gespeichert. Lesen kann den Plan nur, wer das Finanzplan-Passwort kennt, auch kein Admin.`}{' '}
+			{andere.length ? <Trans>Geteilt mit {namen}.</Trans> : t`Nur du hast Zugriff. Teilen richtet ein Admin in Fulmio unter Admin › Finanzplan ein.`}
 			{hatCode ? (
-				' Ein Wiederherstellungscode ist angelegt.'
+				` ${t`Ein Wiederherstellungscode ist angelegt.`}`
 			) : (
 				<>
 					<br />
-					<span className="status-gap">Noch kein Wiederherstellungscode: Ist das Passwort vergessen, lässt sich der Plan nicht mehr öffnen.</span>
+					<span className="status-gap">{t`Noch kein Wiederherstellungscode: Ist das Passwort vergessen, lässt sich der Plan nicht mehr öffnen.`}</span>
 				</>
 			)}
 		</>

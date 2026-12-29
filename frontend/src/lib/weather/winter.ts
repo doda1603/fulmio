@@ -1,15 +1,10 @@
+import { plural, t } from '@lingui/core/macro';
+import { locale } from '../i18n/language';
+import { hourTime } from '../i18n/format';
 import { kindForTemperature, precipFamily, precipKindOfIcon } from './precipKind';
 import { getHourIcon } from './slotIcons';
 import type { WeatherData } from './types';
-import {
-  addDaysToDateKey,
-  finiteOrNull,
-  formatWeekdayShort,
-  getCurrentSlotIndex,
-  getDateKeyInTimezone,
-  getHourInTimezone,
-  zonedMidnight,
-} from './utils';
+import { addDaysToDateKey, finiteOrNull, formatWeekdayShort, getCurrentSlotIndex, getDateKeyInTimezone, getHourInTimezone, zonedMidnight, TODAY, TOMORROW } from './utils';
 
 // "Schnee und Glätte" card: fresh snow, snow depth, snow line and icy surfaces. It only appears
 // when snow is lying or coming, or when it may get slippery (`buildWinterOutlook`).
@@ -93,10 +88,10 @@ export interface IceRisk {
 }
 
 const ICE_WORDS: Record<IceKind, { label: string; detail: string }> = {
-  glaze: { label: 'Glatteis', detail: 'Regen gefriert auf Straßen und Wegen.' },
-  snow: { label: 'Schneeglätte', detail: 'Schnee bleibt auf Straßen und Wegen liegen.' },
-  refreeze: { label: 'Überfrierende Nässe', detail: 'Nasse Wege können gefrieren.' },
-  rime: { label: 'Reifglätte', detail: 'Feuchte Luft setzt sich auf kaltem Boden als Reif ab.' },
+  glaze: { label: t`Glatteis`, detail: t`Regen gefriert auf Straßen und Wegen.` },
+  snow: { label: t`Schneeglätte`, detail: t`Schnee bleibt auf Straßen und Wegen liegen.` },
+  refreeze: { label: t`Überfrierende Nässe`, detail: t`Nasse Wege können gefrieren.` },
+  rime: { label: t`Reifglätte`, detail: t`Feuchte Luft setzt sich auf kaltem Boden als Reif ab.` },
 };
 
 /** The morning: hours 4 to 9 at the place */
@@ -107,6 +102,8 @@ const EVENING_FROM = 19;
 const MIN_WINDOW_HOURS = 6;
 /** Short pauses do not split an icy stretch */
 const ICE_GAP_HOURS = 2;
+
+const NOW = t`Jetzt`;
 
 function iceRisk(weatherData: WeatherData, nowIndex: number, now: Date): IceRisk | null {
   const times = weatherData.hourly.time;
@@ -137,10 +134,10 @@ function iceRisk(weatherData: WeatherData, nowIndex: number, now: Date): IceRisk
   const startsToday = getDateKeyInTimezone(times[worst.from], tz) === today;
   const reachesMorning = hourAt(worst.to - 1) >= MORNING_FROM;
   let start: string;
-  if (worst.from === nowIndex) start = 'Jetzt';
-  else if (startHour < MORNING_END && reachesMorning) start = startsToday ? 'Heute früh' : 'Morgen früh';
-  else if (startHour < MORNING_FROM || startHour >= EVENING_FROM) start = 'In der Nacht';
-  else start = `Heute ab ${startHour} Uhr`;
+  if (worst.from === nowIndex) start = NOW;
+  else if (startHour < MORNING_END && reachesMorning) start = startsToday ? t`Heute früh` : t`Morgen früh`;
+  else if (startHour < MORNING_FROM || startHour >= EVENING_FROM) start = t`In der Nacht`;
+  else start = t`Heute ab ${hourTime(startHour)}`;
   return {
     kind: worst.kind,
     ...ICE_WORDS[worst.kind],
@@ -152,17 +149,20 @@ function iceRisk(weatherData: WeatherData, nowIndex: number, now: Date): IceRisk
   };
 }
 
-const DAY_WORDS = ['', 'morgen ', 'übermorgen '];
-
-/** "", "morgen ", "übermorgen " before a time of day */
-function dayWord(time: Date, now: Date, tz: string): string {
+/** 0 for today, 1 for tomorrow, 2 for the day after; anything else counts as today */
+function daysAhead(time: Date, now: Date, tz: string): number {
   const key = getDateKeyInTimezone(time, tz);
   const today = getDateKeyInTimezone(now, tz);
-  const offset = [0, 1, 2].find((d) => addDaysToDateKey(today, d) === key);
-  return offset === undefined ? '' : DAY_WORDS[offset];
+  return Math.max(0, [0, 1, 2].findIndex((d) => addDaysToDateKey(today, d) === key));
 }
 
-const clock = (time: Date, tz: string) => `${getHourInTimezone(time, tz)} Uhr`;
+/** "15 Uhr", "morgen 15 Uhr", "übermorgen 15 Uhr" */
+function onDay(days: number, clock: string): string {
+  if (days === 1) return t`morgen ${clock}`;
+  return days === 2 ? t`übermorgen ${clock}` : clock;
+}
+
+const dayClock = (time: Date, now: Date, tz: string) => onDay(daysAhead(time, now, tz), hourTime(getHourInTimezone(time, tz)));
 
 function spanLabel(
   start: Date,
@@ -172,15 +172,13 @@ function spanLabel(
   { running, open }: { running: boolean; open: boolean },
 ): string {
   // Lasting to the end of the period does not mean it is over then
-  const endDay = dayWord(end, now, tz);
-  if (open) {
-    return running ? `jetzt bis mindestens ${endDay}${clock(end, tz)}` : `ab ${dayWord(start, now, tz)}${clock(start, tz)}`;
-  }
-  if (running) return `jetzt bis ${endDay}${clock(end, tz)}`;
-  const startDay = dayWord(start, now, tz);
-  return startDay === endDay
-    ? `${startDay}${getHourInTimezone(start, tz)} bis ${clock(end, tz)}`
-    : `${startDay}${clock(start, tz)} bis ${endDay}${clock(end, tz)}`;
+  if (open) return running ? t`jetzt bis mindestens ${dayClock(end, now, tz)}` : t`ab ${dayClock(start, now, tz)}`;
+  if (running) return t`jetzt bis ${dayClock(end, now, tz)}`;
+  const day = daysAhead(start, now, tz);
+  if (day !== daysAhead(end, now, tz)) return t`${dayClock(start, now, tz)} bis ${dayClock(end, now, tz)}`;
+  const from = getHourInTimezone(start, tz);
+  const to = getHourInTimezone(end, tz);
+  return onDay(day, t`${from} bis ${to} Uhr`);
 }
 
 // ---- Fresh snow ----
@@ -248,7 +246,7 @@ function newSnow(weatherData: WeatherData, nowIndex: number, now: Date): NewSnow
   const days = keys.map((dateKey, d) => ({
     dateKey,
     label:
-      d === 0 ? 'Heute' : d === 1 ? 'Morgen' : formatWeekdayShort(zonedMidnight(dateKey, tz), tz).replace('.', ''),
+      d === 0 ? TODAY : d === 1 ? TOMORROW : formatWeekdayShort(zonedMidnight(dateKey, tz), tz).replace('.', ''),
     cm: sums.get(dateKey)!,
   }));
   const firstDay = days.slice(0, SIGHT_DAYS).find((day) => day.cm >= DAY_SNOW_CM) ?? null;
@@ -262,7 +260,7 @@ function newSnow(weatherData: WeatherData, nowIndex: number, now: Date): NewSnow
 
 /** „unter 1 cm“, „6 cm“ */
 export function formatSnowCm(cm: number): string {
-  return cm < 0.95 ? 'unter 1 cm' : `${Math.round(cm)} cm`;
+  return cm < 0.95 ? t`unter 1 cm` : `${Math.round(cm)} cm`;
 }
 
 // ---- Snow line ----
@@ -298,7 +296,7 @@ export interface SnowLine {
 
 /** Rounded to 100 m, the line is no more precise than that: "1.400 m" */
 export function formatHeight(meters: number, step = 100): string {
-  return `${Math.max(0, Math.round(meters / step) * step).toLocaleString('de-DE')} m`;
+  return `${Math.max(0, Math.round(meters / step) * step).toLocaleString(locale)} m`;
 }
 
 function snowLine(weatherData: WeatherData, nowIndex: number, now: Date): SnowLine | null {
@@ -347,14 +345,16 @@ function lineTrend(points: SnowLinePoint[], now: Date, tz: string): string {
   const lowest = points.reduce((a, b) => (b.height < a.height ? b : a));
   const highest = points.reduce((a, b) => (b.height > a.height ? b : a));
   const moves = [
-    ...(start - lowest.height >= LINE_CHANGE_M ? [{ point: lowest, verb: 'sinkt' }] : []),
-    ...(highest.height - start >= LINE_CHANGE_M ? [{ point: highest, verb: 'steigt' }] : []),
+    ...(start - lowest.height >= LINE_CHANGE_M ? [{ point: lowest, falls: true }] : []),
+    ...(highest.height - start >= LINE_CHANGE_M ? [{ point: highest, falls: false }] : []),
   ].sort((a, b) => a.point.time.getTime() - b.point.time.getTime());
-  if (!moves.length) return 'bleibt etwa gleich';
+  if (!moves.length) return t`bleibt etwa gleich`;
   return moves
-    .map(({ point, verb }, k) => {
-      const when = k === 0 ? `bis ${dayWord(point.time, now, tz)}${clock(point.time, tz)}` : 'dann';
-      return `${verb} ${when} auf ${formatHeight(point.height)}`;
+    .map(({ point, falls }, k) => {
+      const height = formatHeight(point.height);
+      if (k > 0) return falls ? t`sinkt dann auf ${height}` : t`steigt dann auf ${height}`;
+      const when = dayClock(point.time, now, tz);
+      return falls ? t`sinkt bis ${when} auf ${height}` : t`steigt bis ${when} auf ${height}`;
     })
     .join(', ');
 }
@@ -372,20 +372,21 @@ export interface WinterOutlook {
 }
 
 function headlineOf(snow: NewSnow, depthCm: number | null, ice: IceRisk | null): string {
-  if (ice?.kind === 'glaze') return `${ice.start} ist Glatteis möglich`;
+  if (ice?.kind === 'glaze') return t`${ice.start} ist Glatteis möglich`;
   if (snow.next24 >= NEAR_SNOW_CM) {
     return snow.next24 < 0.95
-      ? 'Etwas Neuschnee in den nächsten 24 Stunden, unter 1 cm'
-      : `Rund ${formatSnowCm(snow.next24)} Neuschnee in den nächsten 24 Stunden`;
+      ? t`Etwas Neuschnee in den nächsten 24 Stunden, unter 1 cm`
+      : t`Rund ${formatSnowCm(snow.next24)} Neuschnee in den nächsten 24 Stunden`;
   }
   if (snow.firstDay) {
     const { dateKey, label, cm } = snow.firstDay;
-    const weekday = new Date(`${dateKey}T12:00:00Z`).toLocaleDateString('de-DE', { weekday: 'long', timeZone: 'UTC' });
-    const day = label === 'Heute' || label === 'Morgen' ? label : `Am ${weekday}`;
-    return `${day} ${Math.round(cm) === 1 ? 'kommt' : 'kommen'} rund ${formatSnowCm(cm)} Schnee`;
+    const weekday = new Date(`${dateKey}T12:00:00Z`).toLocaleDateString(locale, { weekday: 'long', timeZone: 'UTC' });
+    const day = label === TODAY || label === TOMORROW ? label : t`Am ${weekday}`;
+    const amount = formatSnowCm(cm);
+    return Math.round(cm) === 1 ? t`${day} kommt rund ${amount} Schnee` : t`${day} kommen rund ${amount} Schnee`;
   }
-  if (ice) return `${ice.start} kann es glatt ${ice.start === 'Jetzt' ? 'sein' : 'werden'}`;
-  return `${depthCm} cm Schnee ${depthCm === 1 ? 'liegt' : 'liegen'}, neuer ist kaum in Sicht`;
+  if (ice) return ice.start === NOW ? t`${ice.start} kann es glatt sein` : t`${ice.start} kann es glatt werden`;
+  return plural(depthCm ?? 0, { one: '# cm Schnee liegt, neuer ist kaum in Sicht', other: '# cm Schnee liegen, neuer ist kaum in Sicht' });
 }
 
 /** Snow depth now in cm according to the model, null without snow cover. Never for later days, see above. */

@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { locale } from '../i18n/language';
 import { shareInFlight } from '../inFlight';
 import { climateBaselineAt, type ClimateBaseline } from './climateBaseline';
 import type { WeatherData } from './types';
@@ -14,14 +16,14 @@ const SHIFT_MIN_DELTA = 2;
 
 export interface NoteDay {
   dateKey: string;
-  word: 'heute' | 'morgen';
+  tomorrow: boolean;
 }
 
 export function noteDay(now: Date, timezone: string): NoteDay {
   const today = getDateKeyInTimezone(now, timezone);
   return getHourInTimezone(now, timezone) < EVENING_HOUR
-    ? { dateKey: today, word: 'heute' }
-    : { dateKey: addDaysToDateKey(today, 1), word: 'morgen' };
+    ? { dateKey: today, tomorrow: false }
+    : { dateKey: addDaysToDateKey(today, 1), tomorrow: true };
 }
 
 /** Daily mean temperature minus the 1991–2020 mean over the same hours; null without a full day. */
@@ -40,25 +42,27 @@ export function climateDelta(weatherData: WeatherData, dateKey: string, normal: 
   return count >= MIN_HOURS ? sum / count : null;
 }
 
-const MONTHS = [
-  'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni',
-  'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember',
-];
-
 /** „Ende Dezember“ */
 function partOfMonth(dateKey: string): string {
   const day = Number(dateKey.slice(8, 10));
-  const part = day <= 10 ? 'Anfang' : day <= 20 ? 'Mitte' : 'Ende';
-  return `${part} ${MONTHS[Number(dateKey.slice(5, 7)) - 1]}`;
+  const month = new Date(`${dateKey}T12:00:00Z`).toLocaleDateString(locale, { month: 'long', timeZone: 'UTC' });
+  if (day <= 10) return t`Anfang ${month}`;
+  return day <= 20 ? t`Mitte ${month}` : t`Ende ${month}`;
 }
-
-const capital = (word: string) => word[0].toUpperCase() + word.slice(1);
 
 /** „Heute ist es 5 Grad wärmer, als es hier Ende Dezember üblich ist.“ */
 export function climateSentence(delta: number | null, day: NoteDay): string | null {
   if (delta === null || Math.abs(delta) < CLIMATE_MIN_DELTA) return null;
-  const verb = day.word === 'heute' ? 'ist' : 'wird';
-  return `${capital(day.word)} ${verb} es ${Math.round(Math.abs(delta))} Grad ${delta > 0 ? 'wärmer' : 'kälter'}, als es hier ${partOfMonth(day.dateKey)} üblich ist.`;
+  const degrees = Math.round(Math.abs(delta));
+  const season = partOfMonth(day.dateKey);
+  if (!day.tomorrow) {
+    return delta > 0
+      ? t`Heute ist es ${degrees} Grad wärmer, als es hier ${season} üblich ist.`
+      : t`Heute ist es ${degrees} Grad kälter, als es hier ${season} üblich ist.`;
+  }
+  return delta > 0
+    ? t`Morgen wird es ${degrees} Grad wärmer, als es hier ${season} üblich ist.`
+    : t`Morgen wird es ${degrees} Grad kälter, als es hier ${season} üblich ist.`;
 }
 
 // ---- Changed forecast ----
@@ -110,7 +114,11 @@ export function shiftSentence(shift: DayHighShift | undefined, day: NoteDay): st
   if (!shift) return null;
   const delta = shift.now - shift.before;
   if (Math.abs(delta) < SHIFT_MIN_DELTA) return null;
-  return `Die Prognose für ${day.word} wurde um ${Math.round(Math.abs(delta))} Grad ${delta > 0 ? 'angehoben' : 'gesenkt'}.`;
+  const degrees = Math.round(Math.abs(delta));
+  if (!day.tomorrow) {
+    return delta > 0 ? t`Die Prognose für heute wurde um ${degrees} Grad angehoben.` : t`Die Prognose für heute wurde um ${degrees} Grad gesenkt.`;
+  }
+  return delta > 0 ? t`Die Prognose für morgen wurde um ${degrees} Grad angehoben.` : t`Die Prognose für morgen wurde um ${degrees} Grad gesenkt.`;
 }
 
 /** Highs from the latest run and the one from a day ago; null on errors. */

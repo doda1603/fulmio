@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>de</string>
+	<string>en</string>
 	<key>CFBundleDisplayName</key>
 	<string>$(FULMIO_NAME)</string>
 	<key>CFBundleExecutable</key>
@@ -25,11 +25,11 @@
 		<string>audio</string>
 	</array>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Für Gespräche in Crew.</string>
+	<string>For calls in Crew.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Für Videogespräche und Fotos in Crew.</string>
+	<string>For video calls and photos in Crew.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Für das Wetter an deinem Standort.</string>
+	<string>For the weather at your location.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

@@ -1,3 +1,6 @@
+import { t } from '@lingui/core/macro';
+import { locale } from '$lib/i18n/language';
+import { percent, listOf } from '$lib/i18n/format';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { StillWhenClosed } from '$lib/react/StillWhenClosed';
@@ -12,7 +15,7 @@ import { ListTravel } from '$lib/weather/listTravel';
 import { formatPrecipAmount, spokenPrecip } from '$lib/weather/precipKind';
 import { buildDayParts, buildDayRows, dailyBasis, type DayRow } from '$lib/weather/simpleForecast';
 import type { WeatherData } from '$lib/weather/types';
-import { formatTime, getDailyDateKey, getDateKeyInTimezone, getWindDirection, zonedMidnight } from '$lib/weather/utils';
+import { formatTime, getDailyDateKey, getDateKeyInTimezone, getWindDirection, zonedMidnight, TOMORROW } from '$lib/weather/utils';
 import { daySky, daySkyStyle, miniRidge } from '$lib/weather/world/daySky';
 import type { ConsensusData } from '$lib/weatherService';
 import { Icon } from '../../ui/Icon';
@@ -44,30 +47,30 @@ interface Scale {
 const slideDay = slide(260);
 
 function oneDecimal(value: number): string {
-  return value.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  return value.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 }
 
 function sourceLabel(consensus: ConsensusData | null, status: Props['consensusStatus']): string {
-  if (consensus) return `Mittel aus ${consensus.modelsUsed.length} Wettermodellen`;
-  return status === 'loading' ? 'Vorläufig aus einem Wettermodell' : 'Aus einem Wettermodell';
+  if (consensus) return t`Mittel aus ${consensus.modelsUsed.length} Wettermodellen`;
+  return status === 'loading' ? t`Vorläufig aus einem Wettermodell` : t`Aus einem Wettermodell`;
 }
 
 function bestDayTitle(best: DayRow, date: Date, timeZone: string): string {
-  if (best.isToday) return 'Heute ist der schönste Tag der Woche';
-  if (best.label === 'Morgen') return 'Morgen wird der schönste Tag';
-  return `${new Intl.DateTimeFormat('de-DE', { weekday: 'long', timeZone }).format(date)} wird der schönste Tag`;
+  if (best.isToday) return t`Heute ist der schönste Tag der Woche`;
+  if (best.label === TOMORROW) return t`Morgen wird der schönste Tag`;
+  return t`${new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone }).format(date)} wird der schönste Tag`;
 }
 
 function bestDaySub(best: DayRow): string {
   const parts = [
     best.tempMax !== null ? `${Math.round(best.tempMax)}°` : null,
-    best.sunshineHours !== null ? `${Math.round(best.sunshineHours)} Std. Sonne` : null,
-  ].filter(Boolean);
+    best.sunshineHours !== null ? t`${Math.round(best.sunshineHours)} Std. Sonne` : null,
+  ].filter((part) => part !== null);
   const prob = best.precipProbability;
   const amount = formatPrecipAmount(best.precipitation);
-  const rain =
-    prob === null || prob <= 10 ? 'trocken' : `Regenrisiko ${Math.round(prob)} %${amount ? ` (${amount})` : ''}`;
-  return `${parts.join(' und ')}, ${rain}`;
+  if (prob === null || prob <= 10) return `${listOf(parts)}, ${t`trocken`}`;
+  const risk = `${t({ message: 'Regenrisiko', context: 'in a sentence' })} ${percent(Math.round(prob))}`;
+  return `${listOf(parts)}, ${amount ? `${risk} (${amount})` : risk}`;
 }
 
 function scaleOf(rows: DayRow[]): Scale {
@@ -152,10 +155,10 @@ export function SimpleDailyList({
     <section className="dl" aria-labelledby="simple-daily-title">
       <div className="px-1">
         <h2 id="simple-daily-title" className="wx-h px-0!">
-          {rows.length > initialDays ? `Die nächsten ${rows.length} Tage` : 'Die nächsten Tage'}
+          {rows.length > initialDays ? t`Die nächsten ${rows.length} Tage` : t`Die nächsten Tage`}
         </h2>
         <p className="mt-0.5 text-sm text-gray-300" aria-live="polite">
-          {`${sourceLabel(consensus, consensusStatus)}, Tag antippen für Details`}
+          {t`${sourceLabel(consensus, consensusStatus)}, Tag antippen für Details`}
         </p>
         {bestDay && (
           <p className="mt-2.5 flex items-center gap-2.5 text-sm text-white">
@@ -200,7 +203,7 @@ export function SimpleDailyList({
 
       {hasAgreement && (
         <p className="mt-3 px-1 text-xs text-gray-300">
-          Zahl im Ring: Konsens-Score, so einig sind sich die Wettermodelle (100 = völlig einig).
+          {t`Zahl im Ring: Konsens-Score, so einig sind sich die Wettermodelle (100 = völlig einig).`}
         </p>
       )}
 
@@ -211,7 +214,7 @@ export function SimpleDailyList({
           onClick={toggleAll}
           className="mt-3 min-h-12 w-full rounded-full bg-white/12 text-sm font-semibold text-white transition-colors hover:bg-white/20"
         >
-          {expanded ? 'Weniger Tage anzeigen' : `Alle ${rows.length} Tage anzeigen`}
+          {expanded ? t`Weniger Tage anzeigen` : t`Alle ${rows.length} Tage anzeigen`}
         </button>
       )}
     </section>
@@ -238,7 +241,8 @@ function Day({ row, more, best, open, scale, hasAgreement, onToggle, children }:
   const amount = formatPrecipAmount(row.precipitation);
   const low = row.tempMin !== null ? Math.round(row.tempMin) : null;
   const high = row.tempMax !== null ? Math.round(row.tempMax) : null;
-  const spoken = `${low !== null ? `${low} bis ` : ''}${high ?? ''} Grad${spokenPrecip(prob, row.precipitation, 0)}`;
+  const degrees = low !== null && high !== null ? t`${low} bis ${high} Grad` : t`${high ?? low ?? ''} Grad`;
+  const agreement = row.agreement !== null ? `, ${t`Einigkeit der Modelle ${Math.round(row.agreement)} von 100`}` : '';
 
   return (
     <li className="contents" data-more={more ? '' : undefined}>
@@ -262,7 +266,7 @@ function Day({ row, more, best, open, scale, hasAgreement, onToggle, children }:
             {best && (
               <>
                 <Icon name="star" duotone className="ml-1 inline h-4 w-4 -mt-1 text-amber-300" />
-                <span className="sr-only">, schönster Tag</span>
+                <span className="sr-only">{`, ${t`schönster Tag`}`}</span>
               </>
             )}
           </span>{' '}
@@ -275,7 +279,7 @@ function Day({ row, more, best, open, scale, hasAgreement, onToggle, children }:
           {prob !== null && prob >= 10 && (
             <span className={css['dl-chance']}>
               <Icon name="drop" className="h-3.5 w-3.5" />
-              {prob} %
+              {percent(prob)}
             </span>
           )}
           {amount && <span>{amount}</span>}
@@ -296,7 +300,7 @@ function Day({ row, more, best, open, scale, hasAgreement, onToggle, children }:
         )}
 
         <span className="sr-only">
-          {`${row.label}: ${spoken}${row.agreement !== null ? `, Einigkeit der Modelle ${Math.round(row.agreement)} von 100` : ''}`}
+          {`${row.label}: ${degrees}${spokenPrecip(prob, row.precipitation, 0)}${agreement}`}
         </span>
       </button>
 
@@ -333,7 +337,7 @@ function DayDetails({ row, dailyData, mixed, hourlyData, now, tz, onCertainty }:
       {summary && <p className="max-w-prose leading-relaxed text-gray-100">{summary}</p>}
 
       {parts.length > 0 && (
-        <ul className="mt-3 grid grid-cols-4 gap-1.5" aria-label="Tagesabschnitte">
+        <ul className="mt-3 grid grid-cols-4 gap-1.5" aria-label={t`Tagesabschnitte`}>
           {parts.map((part) => (
             <li
               key={part.key}
@@ -345,7 +349,7 @@ function DayDetails({ row, dailyData, mixed, hourlyData, now, tz, onCertainty }:
                 {part.temperature !== null ? `${part.temperature}°` : '–'}
               </span>
               <span className="h-4 text-xs font-semibold tabular-nums text-sky-700 dark:text-sky-300">
-                {part.precipProbability !== null && part.precipProbability >= 10 ? `${part.precipProbability} %` : ''}
+                {part.precipProbability !== null && part.precipProbability >= 10 ? percent(part.precipProbability) : ''}
               </span>
               {wetParts && (
                 <span className="h-4 whitespace-nowrap text-xs tabular-nums text-sky-700 dark:text-sky-200">
@@ -369,9 +373,9 @@ function DayDetails({ row, dailyData, mixed, hourlyData, now, tz, onCertainty }:
         >
           <Ring agreement={row.agreement} />
           <span className="min-w-0 flex-1">
-            <span className="block text-sm font-semibold text-white">Wie sicher ist das?</span>{' '}
+            <span className="block text-sm font-semibold text-white">{t`Wie sicher ist das?`}</span>{' '}
             <span className="block text-xs text-gray-300">
-              {getModelAgreementLabel(row.agreement)}, alle Läufe im Diagramm
+              {t`${getModelAgreementLabel(row.agreement)}, alle Läufe im Diagramm`}
             </span>
           </span>
           <Icon name="caret-right" className="h-4 w-4 text-gray-300" />
@@ -385,26 +389,30 @@ function Facts({ row, tz }: { row: DayRow; tz: string }) {
   const prob = row.precipProbability !== null ? Math.round(row.precipProbability) : null;
   return (
     <dl className={`${css['dl-facts']} mt-4 grid grid-cols-2 sm:grid-cols-3 gap-1.5`}>
-      {row.sunshineHours !== null && <Fact label="Sonnenstunden" value={`${oneDecimal(row.sunshineHours)} Std.`} />}
+      {row.sunshineHours !== null && <Fact label={t`Sonnenstunden`} value={t`${oneDecimal(row.sunshineHours)} Std.`} />}
       {row.precipitation !== null && (
         <Fact
-          label="Niederschlag"
+          label={t`Niederschlag`}
           value={`${oneDecimal(row.precipitation)} mm`}
-          sub={prob !== null ? `Risiko ${prob} %` : undefined}
+          sub={prob !== null ? t`Risiko ${percent(prob)}` : undefined}
         />
       )}
       {row.windSpeedMax !== null && (
         <Fact
-          label="Wind"
-          value={`${Math.round(row.windSpeedMax)} km/h${row.windDirection !== null ? ` aus ${getWindDirection(row.windDirection)}` : ''}`}
-          sub={row.windGustsMax !== null ? `Böen bis ${Math.round(row.windGustsMax)} km/h` : undefined}
+          label={t`Wind`}
+          value={
+            row.windDirection !== null
+              ? t`${Math.round(row.windSpeedMax)} km/h aus ${getWindDirection(row.windDirection)}`
+              : `${Math.round(row.windSpeedMax)} km/h`
+          }
+          sub={row.windGustsMax !== null ? t`Böen bis ${Math.round(row.windGustsMax)} km/h` : undefined}
         />
       )}
       {row.uvIndexMax !== null && (
-        <Fact label="UV-Index" value={`${Math.round(row.uvIndexMax)} · ${getUvLevel(row.uvIndexMax).label}`} />
+        <Fact label={t`UV-Index`} value={`${Math.round(row.uvIndexMax)} · ${getUvLevel(row.uvIndexMax).label}`} />
       )}
       {row.sunrise && row.sunset && (
-        <Fact label="Sonne auf / unter" value={`${formatTime(row.sunrise, tz)} / ${formatTime(row.sunset, tz)}`} />
+        <Fact label={t`Sonne auf / unter`} value={`${formatTime(row.sunrise, tz)} / ${formatTime(row.sunset, tz)}`} />
       )}
     </dl>
   );

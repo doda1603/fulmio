@@ -782,7 +782,7 @@ msgstr "Hardly any sun – better move flexible appliances to a sunnier day."
 
 #: src/components/consumption/MeterFormSheet.tsx
 msgid "Kein Problem – die Prognose nimmt {DEFAULT_TILT}° an. Die Neigung macht nur wenige Prozent aus, die Ausrichtung ist viel wichtiger. Normale Satteldächer haben meist 30–45°."
-msgstr "No problem – the forecast assumes {DEFAULT_TILT}°. The tilt only makes a few per cent of difference, the direction matters much more. Normal pitched roofs are usually at 30–45°."
+msgstr "No problem – the forecast assumes {DEFAULT_TILT}°. The tilt only makes a few percent of difference, the direction matters much more. Normal pitched roofs are usually at 30–45°."
 
 #: src/components/consumption/ConsumptionPage.tsx
 msgid "keine Ablesung"

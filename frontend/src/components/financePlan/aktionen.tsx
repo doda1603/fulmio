@@ -1,5 +1,9 @@
+import { plural, t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import type { ReactNode } from 'react';
 import { flushSync } from 'react-dom';
+import { percent } from '$lib/i18n/format';
+import { locale } from '$lib/i18n/language';
 import type { Anfrage } from '$lib/financePlan/anfrage';
 import { parseDatenText, serialize } from '$lib/financePlan/datenFile';
 import { download } from '$lib/financePlan/download';
@@ -110,6 +114,7 @@ export function createAktionen({ sitzung, speicher, fenster, meldungen, root, na
 		const { App } = jetzt();
 		switch (z.art) {
 			case 'monate':
+				// eslint-disable-next-line lingui/no-unlocalized-strings -- an id
 				sitzung.zeige({ monthYear: 'alle', openYears: new Set([...(App.openYears ?? []), yearOf(z.mi!)]) });
 				return ansicht('monate');
 			case 'inflation':
@@ -142,19 +147,20 @@ export function createAktionen({ sitzung, speicher, fenster, meldungen, root, na
 		flushSync(() => sitzung.zeige({ rlFilter: id }));
 		if (id) root.querySelector('#rlBuchungen')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 	}
-	function trefferOeffnen(t: Treffer): void {
+	function trefferOeffnen(treffer: Treffer): void {
 		const sz = S(), { App } = jetzt();
 		const finde = <T extends { id: string }>(liste: readonly T[] | undefined, dann: (x: T) => void) => {
-			const x = liste?.find((y) => y.id === t.id);
+			const x = liste?.find((y) => y.id === treffer.id);
 			if (x) dann(x);
 		};
-		if (t.art === 'posten') finde(sz.posten, (p) => postenPanel(p, istTopf(p) ? { topf: true } : {}));
-		else if (t.art === 'kredit') finde(sz.kredite, kreditPanel);
-		else if (t.art === 'wert') finde(sz.werte, wertPanel);
-		else if (t.art === 'etappe') finde(sz.etappen, etappePanel);
-		else if (t.art === 'buchung') finde(daten().ruecklagen.buchungen, (b) => buchungPanel(b));
+		if (treffer.art === 'posten') finde(sz.posten, (p) => postenPanel(p, istTopf(p) ? { topf: true } : {}));
+		else if (treffer.art === 'kredit') finde(sz.kredite, kreditPanel);
+		else if (treffer.art === 'wert') finde(sz.werte, wertPanel);
+		else if (treffer.art === 'etappe') finde(sz.etappen, etappePanel);
+		else if (treffer.art === 'buchung') finde(daten().ruecklagen.buchungen, (b) => buchungPanel(b));
 		// Note: go to the month in "Monat für Monat", with the year expanded and the field focused
-		else zumFeld('monate', `notiz-${t.id}`, { monthYear: 'alle', nurEreignisse: false, openYears: new Set([...(App.openYears ?? []), yearOf(ymToIdx(t.id))]) });
+		// eslint-disable-next-line lingui/no-unlocalized-strings -- an id
+		else zumFeld('monate', `notiz-${treffer.id}`, { monthYear: 'alle', nurEreignisse: false, openYears: new Set([...(App.openYears ?? []), yearOf(ymToIdx(treffer.id))]) });
 	}
 
 	/* ───────── Panels ───────── */
@@ -162,7 +168,7 @@ export function createAktionen({ sitzung, speicher, fenster, meldungen, root, na
 	const postenPanel = (p: Posten | null, vorgabe: PostenVorgabe = {}) => panel(<PostenPanel p={p} vorgabe={vorgabe} />);
 	function buchungPanel(b: Buchung | null, vorgabe: BuchungVorgabe = {}): void {
 		if (buchbareToepfe(jetzt(), b).length) return panel(<BuchungPanel b={b} vorgabe={vorgabe} />);
-		meldungen.melde('Leg zuerst einen Topf an.');
+		meldungen.melde(t`Leg zuerst einen Topf an.`);
 		postenPanel(null, { topf: true });
 	}
 	const privatPanel = (p: PrivatAusgabe | null, who: '1' | '2') => panel(<PrivatPanel p={p} who={who} />);
@@ -180,7 +186,7 @@ export function createAktionen({ sitzung, speicher, fenster, meldungen, root, na
 	const vorlagePanel = (art?: VorlageArt) => panel(<VorlagePanel art={art} />);
 	/** Personal money is missing in the month shown: create it as an expense of the person from their own account, starting this month */
 	const privatGeldPanel = (who: '1' | '2') =>
-		postenPanel(null, { art: 'ausgabe', name: `Persönliches Geld ${jetzt().personName(who)}`, konto: EIGENES_KONTO, person: who, start: idxToYm(jetzt().kontoMonat()) });
+		postenPanel(null, { art: 'ausgabe', name: t`Persönliches Geld ${jetzt().personName(who)}`, konto: EIGENES_KONTO, person: who, start: idxToYm(jetzt().kontoMonat()) });
 
 	/** A pot with history is dissolved instead of simply deleted */
 	function loeschen(art: ListenArt, id: string): void {
@@ -194,11 +200,11 @@ export function createAktionen({ sitzung, speicher, fenster, meldungen, root, na
 	async function szenarioHinzufuegen(): Promise<void> {
 		if (sitzung.szenarienVoll()) return;
 		const name = await fragen({
-			titel: 'Neues Szenario',
-			label: 'Name',
-			wert: `Variante ${daten().szenarien.length + 1}`,
-			ok: 'Anlegen',
-			text: <p>Das neue Szenario startet als Kopie von „{S().name}“. So kannst du einzelne Werte ändern und beide Verläufe im Überblick vergleichen.</p>,
+			titel: t`Neues Szenario`,
+			label: t`Name`,
+			wert: t`Variante ${daten().szenarien.length + 1}`,
+			ok: t`Anlegen`,
+			text: <p>{t`Das neue Szenario startet als Kopie von „${S().name}“. So kannst du einzelne Werte ändern und beide Verläufe im Überblick vergleichen.`}</p>,
 		});
 		if (name) sitzung.szenarioKopieren(name);
 	}
@@ -206,13 +212,13 @@ export function createAktionen({ sitzung, speicher, fenster, meldungen, root, na
 		const teile = sitzung.probeTeileJetzt(), src = S().name;
 		if (sitzung.szenarienVoll() || !teile.length) return;
 		const name = await fragen({
-			titel: 'Als Szenario anlegen',
-			label: 'Name',
+			titel: t`Als Szenario anlegen`,
+			label: t`Name`,
 			wert: probeName(S(), teile),
-			ok: 'Anlegen',
+			ok: t`Anlegen`,
 			text: (
 				<p>
-					Das neue Szenario ist eine Kopie von „{src}“ mit diesen Änderungen: {teile.join(', ')}. „{src}“ selbst bleibt, wie es ist.
+					{t`Das neue Szenario ist eine Kopie von „${src}“ mit diesen Änderungen: ${teile.join(', ')}.`} {t`„${src}“ selbst bleibt, wie es ist.`}
 				</p>
 			),
 		});
@@ -222,20 +228,24 @@ export function createAktionen({ sitzung, speicher, fenster, meldungen, root, na
 	async function zielAlsSzenario(key: ZielHebelKey): Promise<void> {
 		const { ergebnis: e, rechnet } = jetzt().ziel.state, h = !rechnet && e ? e.hebel.find((x) => x.key === key) : undefined;
 		if (!e || !h?.sz || h.wert === null || sitzung.szenarienVoll()) return;
-		const zahl = (x: number) => x.toLocaleString('de-DE', { maximumFractionDigits: 1 }), src = S().name, sz = h.sz;
+		const zahl = (x: number) => x.toLocaleString(locale, { maximumFractionDigits: 1 }), src = S().name, sz = h.sz;
+		const einnahme = t`Mehr zurücklegen`; // called like this in $lib/financePlan/ziel
 		const was = {
-			sparen: `${eur(h.wert)} im Monat mehr zurückgelegt (als Einnahme „Mehr zurücklegen“ bis ${monthLong(e.beginn - 1)})`,
-			ausgaben: `${zahl(h.wert)} % weniger Ausgaben, auch im Ruhestand`,
-			rendite: `${zahl(h.wert)} ${h.wert === 1 ? 'Punkt' : 'Punkten'} mehr Rendite`,
+			sparen: t`${eur(h.wert)} im Monat mehr zurückgelegt (als Einnahme „${einnahme}“ bis ${monthLong(e.beginn - 1)})`,
+			ausgaben: t`${percent(zahl(h.wert))} weniger Ausgaben, auch im Ruhestand`,
+			rendite: plural(h.wert, { one: `${zahl(h.wert)} Punkt mehr Rendite`, other: `${zahl(h.wert)} Punkten mehr Rendite` }),
 		}[h.key];
+		const satz = e.jahre
+			? plural(-e.jahre, { one: `Das neue Szenario ist eine Kopie von „${src}“ mit Ruhestand # Jahr früher und ${was}.`, other: `Das neue Szenario ist eine Kopie von „${src}“ mit Ruhestand # Jahre früher und ${was}.` })
+			: t`Das neue Szenario ist eine Kopie von „${src}“ mit ${was}.`;
 		const name = await fragen({
-			titel: 'Als Szenario anlegen',
-			label: 'Name',
+			titel: t`Als Szenario anlegen`,
+			label: t`Name`,
 			wert: zielName(e, h),
-			ok: 'Anlegen',
+			ok: t`Anlegen`,
 			text: (
 				<p>
-					Das neue Szenario ist eine Kopie von „{src}“{e.jahre ? ` mit Ruhestand ${-e.jahre} ${e.jahre === -1 ? 'Jahr' : 'Jahre'} früher und` : ' mit'} {was}. „{src}“ selbst bleibt, wie es ist.
+					{satz} {t`„${src}“ selbst bleibt, wie es ist.`}
 				</p>
 			),
 		});
@@ -243,15 +253,15 @@ export function createAktionen({ sitzung, speicher, fenster, meldungen, root, na
 	}
 
 	async function personUmbenennen(w: 1 | 2): Promise<void> {
-		const name = await fragen({ titel: 'Name ändern', label: `Name für Person ${w}`, wert: jetzt().personName(w) });
+		const name = await fragen({ titel: t`Name ändern`, label: t`Name für Person ${w}`, wert: jetzt().personName(w) });
 		if (name) sitzung.personUmbenennen(w, name);
 	}
 	async function renteEntfernen(): Promise<void> {
 		const ok = await bestaetigen({
-			titel: 'Ruhestand nicht mehr planen?',
-			ok: 'Entfernen',
+			titel: t`Ruhestand nicht mehr planen?`,
+			ok: t`Entfernen`,
 			gefahr: true,
-			text: 'Geburtsmonate und Lebenserwartung werden gelöscht, die Zieletappe „Rente“ verschwindet, und Gehälter laufen in der Planung wieder ohne Ende weiter. Das gilt für alle Szenarien. Mit Cmd+Z lässt sich das rückgängig machen.',
+			text: t`Geburtsmonate und Lebenserwartung werden gelöscht, die Zieletappe „Rente“ verschwindet, und Gehälter laufen in der Planung wieder ohne Ende weiter. Das gilt für alle Szenarien. Mit Cmd+Z lässt sich das rückgängig machen.`,
 		});
 		if (ok) sitzung.renteEntfernen();
 	}
@@ -260,11 +270,11 @@ export function createAktionen({ sitzung, speicher, fenster, meldungen, root, na
 
 	function csvHerunterladen(): void {
 		const { App } = jetzt();
-		download(`Finanzplan ${S().name} Monatswerte.csv`.replace(/[^\p{L}\p{N} ._-]/gu, ''), monatswerteCsv(App.sim!, App.rl), 'text/csv');
+		download(t`Finanzplan ${S().name} Monatswerte.csv`.replace(/[^\p{L}\p{N} ._-]/gu, ''), monatswerteCsv(App.sim!, App.rl), 'text/csv');
 	}
 	function planHerunterladen(): void {
 		download('daten.js', serialize(daten()), 'text/javascript');
-		meldungen.melde('daten.js heruntergeladen. Die Datei ist nicht verschlüsselt, bewahre sie gut auf.');
+		meldungen.melde(t`daten.js heruntergeladen. Die Datei ist nicht verschlüsselt, bewahre sie gut auf.`);
 	}
 	function importieren(): void {
 		const feld = document.createElement('input');
@@ -278,18 +288,21 @@ export function createAktionen({ sitzung, speicher, fenster, meldungen, root, na
 	async function dateiLesen(datei: File): Promise<void> {
 		try {
 			const d = normalize(parseDatenText(await datei.text())), posten = d.szenarien.reduce((n, s) => n + s.posten.length, 0);
+			const inhalt = { szenarien: plural(d.szenarien.length, { one: '# Szenario', other: '# Szenarien' }), posten: plural(posten, { one: '# Posten', other: '# Posten' }) };
 			const ok = await bestaetigen({
-				titel: 'Daten übernehmen?',
-				ok: 'Übernehmen',
+				titel: t`Daten übernehmen?`,
+				ok: t({ message: 'Übernehmen', context: 'data from a file' }),
 				text: (
 					<p>
-						<b>{datei.name}</b> enthält {d.szenarien.length} {d.szenarien.length === 1 ? 'Szenario' : 'Szenarien'} mit {posten} Posten. Der aktuelle Stand wird ersetzt; mit ⌘Z bzw. Strg+Z kannst du das rückgängig machen.
+						<Trans>
+							<b>{datei.name}</b> enthält {inhalt.szenarien} mit {inhalt.posten}. Der aktuelle Stand wird ersetzt; mit ⌘Z bzw. Strg+Z kannst du das rückgängig machen.
+						</Trans>
 					</p>
 				),
 			});
-			if (ok) speicher.einsetzen(d, 'Daten importiert.');
+			if (ok) speicher.einsetzen(d, t`Daten importiert.`);
 		} catch (e) {
-			meldungen.melde('Import nicht möglich: ' + (e instanceof Error ? e.message : String(e)));
+			meldungen.melde(t`Import nicht möglich: ${e instanceof Error ? e.message : String(e)}`);
 		}
 	}
 
@@ -297,7 +310,7 @@ export function createAktionen({ sitzung, speicher, fenster, meldungen, root, na
 	async function jetztSpeichern(): Promise<void> {
 		await speicher.flush();
 		const s = speicher.status.state;
-		meldungen.melde(s.fehler ? 'Speichern hat nicht geklappt: ' + s.fehler : s.speichert || s.offen ? 'Wird gespeichert …' : 'Gespeichert.');
+		meldungen.melde(s.fehler ? t`Speichern hat nicht geklappt: ${s.fehler}` : s.speichert || s.offen ? t`Wird gespeichert …` : t`Gespeichert.`);
 	}
 	/** Back to Fulmio as soon as pending changes are saved */
 	async function zurApp(): Promise<void> {

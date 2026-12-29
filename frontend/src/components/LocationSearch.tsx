@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { GeocodingService, type Location } from '$lib/geocodingService';
 import { errorText } from '$lib/react/errors';
@@ -18,12 +19,12 @@ async function findLocations(query: string): Promise<Location[]> {
   try {
     return await GeocodingService.searchLocations(query, 8);
   } catch (error) {
-    toast.error(errorText(error, 'Suche fehlgeschlagen'));
+    toast.error(errorText(error, t`Suche fehlgeschlagen`));
     return [];
   }
 }
 
-export function LocationSearch({ placeholder = 'Stadt suchen...', disabled = false, onLocationSelected }: Props) {
+export function LocationSearch({ placeholder, disabled = false, onLocationSelected }: Props) {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<Location[]>([]);
   const [isSearching, setIsSearching] = useState(false);
@@ -102,7 +103,7 @@ export function LocationSearch({ placeholder = 'Stadt suchen...', disabled = fal
           onFocus={handleFocus}
           onBlur={handleBlur}
           type="text"
-          placeholder={placeholder}
+          placeholder={placeholder ?? t`Stadt suchen...`}
           disabled={disabled}
           className="w-full pl-10 pr-12 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 dark:disabled:bg-gray-700 disabled:cursor-not-allowed transition-colors duration-200"
         />
@@ -117,7 +118,7 @@ export function LocationSearch({ placeholder = 'Stadt suchen...', disabled = fal
                 onClick={clearSearch}
                 type="button"
                 className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
-                aria-label="Suche löschen"
+                aria-label={t`Suche löschen`}
               >
                 <Icon name="x" className="w-5 h-5" />
               </button>
@@ -136,7 +137,7 @@ export function LocationSearch({ placeholder = 'Stadt suchen...', disabled = fal
               <div className="text-gray-400 mb-2">
                 <Icon name="magnifying-glass" className="mx-auto h-6 w-6" />
               </div>
-              <p className="text-sm text-gray-500 dark:text-gray-400">Keine Orte gefunden</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">{t`Keine Orte gefunden`}</p>
             </div>
           ) : (
             searchResults.map((location) => <Result key={location.id} location={location} onSelect={() => selectLocation(location)} />)
@@ -177,7 +178,7 @@ function Result({ location, onSelect }: { location: Location; onSelect: () => vo
         {/* Additional Info */}
         <div className="flex flex-col items-end text-xs text-gray-400 dark:text-gray-500 ml-2">
           {!!elevation && <span>{`${elevation}m`}</span>}
-          {!!population && population > 1000 && <span>{`${formatDecimal(population / 1000, 0)}k Einw.`}</span>}
+          {!!population && population > 1000 && <span>{t`${formatDecimal(population / 1000, 0)}k Einw.`}</span>}
         </div>
       </div>
     </button>

@@ -6,6 +6,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
+	"fulmio/backend/internal/models"
 	"fulmio/backend/internal/services"
 )
 
@@ -57,11 +58,15 @@ func (h *WeatherWarningsHandler) GetWarnings(c *gin.Context) {
 		upstreamError(c, err, "Warnungen gerade nicht verfügbar")
 		return
 	}
+	// Without an account the app says which language it shows
+	for i, w := range warnings {
+		warnings[i] = w.In(c.DefaultQuery("lang", models.DefaultLanguage))
+	}
 	c.Header("Cache-Control", "public, max-age=300")
 	c.JSON(http.StatusOK, gin.H{"warnings": warnings})
 }
 
-// GetAbroadWarnings GET /api/weather/warnings/abroad?lat=&lon=&country=&region=&name=
+// GetAbroadWarnings GET /api/weather/warnings/abroad?lat=&lon=&country=&region=&name=&lang=
 func (h *WeatherWarningsHandler) GetAbroadWarnings(c *gin.Context) {
 	lat, lon, ok := queryLatLon(c)
 	if !ok {
@@ -76,6 +81,10 @@ func (h *WeatherWarningsHandler) GetAbroadWarnings(c *gin.Context) {
 	if err != nil {
 		upstreamError(c, err, "Warnungen gerade nicht verfügbar")
 		return
+	}
+	// Without an account the app says which language it shows
+	for i, w := range warnings {
+		warnings[i] = w.In(c.DefaultQuery("lang", models.DefaultLanguage))
 	}
 	c.Header("Cache-Control", "public, max-age=300")
 	c.JSON(http.StatusOK, gin.H{"warnings": warnings})

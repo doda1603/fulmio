@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { ImageSource, Map as MapLibreMap, RasterTileSource } from 'maplibre-gl';
 import { config } from '../config';
 import { loadMapLibre } from './mapLibre';
@@ -384,7 +385,7 @@ export function createRadarMap(autoplay: boolean): RadarMap {
             type: 'raster',
             tiles: basemapTiles(dark),
             tileSize: 256,
-            attribution: 'Radar © DWD · Satellit © EUMETSAT · © OpenStreetMap © CARTO',
+            attribution: t`Radar © DWD · Satellit © EUMETSAT · © OpenStreetMap © CARTO`,
           },
           labels: {
             type: 'raster',
@@ -404,11 +405,11 @@ export function createRadarMap(autoplay: boolean): RadarMap {
       // One finger scrolls the page, two fingers move the map.
       cooperativeGestures: true,
       locale: {
-        'CooperativeGesturesHandler.MobileHelpText': 'Zum Verschieben der Karte zwei Finger verwenden',
-        'CooperativeGesturesHandler.WindowsHelpText': 'Zum Zoomen Strg + Scrollen verwenden',
-        'CooperativeGesturesHandler.MacHelpText': 'Zum Zoomen ⌘ + Scrollen verwenden',
-        'NavigationControl.ZoomIn': 'Hineinzoomen',
-        'NavigationControl.ZoomOut': 'Herauszoomen',
+        'CooperativeGesturesHandler.MobileHelpText': t`Zum Verschieben der Karte zwei Finger verwenden`,
+        'CooperativeGesturesHandler.WindowsHelpText': t`Zum Zoomen Strg + Scrollen verwenden`,
+        'CooperativeGesturesHandler.MacHelpText': t`Zum Zoomen ⌘ + Scrollen verwenden`,
+        'NavigationControl.ZoomIn': t`Hineinzoomen`,
+        'NavigationControl.ZoomOut': t`Herauszoomen`,
       },
       minZoom: 6,
       maxZoom: 12,

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { Fragment, useRef, useState, type PointerEvent } from 'react';
 import { clamp, eur, eurC } from '$lib/financePlan/format';
 import type { Geldfluss, GfArt, GfFluss } from '$lib/financePlan/geldfluss';
@@ -124,9 +125,9 @@ function KnotenHinweis({ k, baender }: { k: Knoten; baender: Band[] }) {
 	return (
 		<>
 			<h4>{k.name}</h4>
-			<TippZeile label="Im Monat" wert={eurC(k.wert)} klasse="main" />
-			<Seite titel={beide ? 'Woher' : null} stroeme={rein.map((b) => ({ id: b.von, name: b.vonName, wert: b.wert }))} />
-			<Seite titel={beide ? 'Wohin' : null} stroeme={raus.map((b) => ({ id: b.nach, name: b.nachName, wert: b.wert }))} />
+			<TippZeile label={t`Im Monat`} wert={eurC(k.wert)} klasse="main" />
+			<Seite titel={beide ? t`Woher` : null} stroeme={rein.map((b) => ({ id: b.von, name: b.vonName, wert: b.wert }))} />
+			<Seite titel={beide ? t`Wohin` : null} stroeme={raus.map((b) => ({ id: b.nach, name: b.nachName, wert: b.wert }))} />
 		</>
 	);
 }
@@ -139,7 +140,7 @@ function Posten({ posten }: { posten: GfFluss['posten'] }) {
 			{posten.slice(0, ZEILEN).map((p) => (
 				<TippZeile key={p.name} label={p.name} wert={eurC(p.betrag)} />
 			))}
-			{posten.length > ZEILEN && <div className="tt-ev faint">und {posten.length - ZEILEN} weitere</div>}
+			{posten.length > ZEILEN && <div className="tt-ev faint">{t`und ${posten.length - ZEILEN} weitere`}</div>}
 		</>
 	);
 }
@@ -150,7 +151,7 @@ function BandHinweis({ b }: { b: Band }) {
 			<h4>
 				{b.vonName} → {b.nachName}
 			</h4>
-			<TippZeile label="Im Monat" wert={eurC(b.wert)} klasse="main" />
+			<TippZeile label={t`Im Monat`} wert={eurC(b.wert)} klasse="main" />
 			<Posten posten={b.posten} />
 		</>
 	);

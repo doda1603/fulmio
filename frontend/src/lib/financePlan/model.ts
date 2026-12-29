@@ -4,7 +4,9 @@
  * actual balances, the bookings in the reserves account, and birth month and life expectancy per person.
  * `normalize` brings any version (import, older releases, server) into exactly this form.
  */
-import { clamp, idxToYm, MONATE, nowIdx, uid, yearOf, ymToIdx } from './format';
+import { t } from '@lingui/core/macro';
+import { locale } from '../i18n/language';
+import { clamp, idxToYm, nowIdx, uid, yearOf, ymToIdx } from './format';
 
 export type Art = 'einnahme' | 'ausgabe';
 export type PersonNr = '' | '1' | '2';
@@ -252,16 +254,18 @@ export const freieFarbe = (belegt: Set<number>): number => {
 	return 0;
 };
 export const RHYTHMEN = [
-	{ v: 1, label: 'monatlich', adj: 'monatlich' },
-	{ v: 2, label: 'alle 2 Monate', adj: 'alle 2 Monate' },
-	{ v: 3, label: 'vierteljährlich', adj: 'vierteljährlich' },
-	{ v: 6, label: 'halbjährlich', adj: 'halbjährlich' },
-	{ v: 12, label: 'jährlich', adj: 'jährlich' },
-	{ v: 0, label: 'einmalig', adj: 'einmalig' },
+	{ v: 1, label: t`monatlich`, adj: t`monatlich` },
+	{ v: 2, label: t`alle 2 Monate`, adj: t`alle 2 Monate` },
+	{ v: 3, label: t`vierteljährlich`, adj: t`vierteljährlich` },
+	{ v: 6, label: t`halbjährlich`, adj: t`halbjährlich` },
+	{ v: 12, label: t`jährlich`, adj: t`jährlich` },
+	{ v: 0, label: t`einmalig`, adj: t`einmalig` },
 ];
 export const rhythmusLabel = (r: number | string): string => (RHYTHMEN.find((x) => x.v === +r) || RHYTHMEN[0]).label;
 /** Intervals of private expenses: they count proportionally per month, so there are no one-time ones */
 export const PRIVAT_RHYTHMEN = [1, 3, 6, 12];
+/* Accounts and categories are stored like this in every language, `anzeigeName` (namen.ts) shows them translated. */
+/* eslint-disable lingui/no-unlocalized-strings */
 export const KONTEN_STANDARD = ['Fixkostenkonto', 'Haushaltskonto', 'Rücklagenkonto', 'Sparkonto', 'Eigenes Konto'];
 /** gets the rest; expenses with this account are paid from savings */
 export const SPARKONTO = 'Sparkonto';
@@ -275,6 +279,7 @@ export const SPAR = 'spar';
 export const istTopf = (p: Posten | null | undefined): boolean => !!p && p.art === 'ausgabe' && p.konto === RUECKLAGENKONTO;
 export const buchungArt = (b: Pick<Buchung, 'von' | 'nach'>): BuchungsArt => (!b.nach ? 'ausgabe' : !b.von ? 'einzahlung' : 'umbuchung');
 export const KATEGORIEN_STANDARD = ['Gehalt', 'Nebeneinkommen', 'Kapitalerträge', 'Wohnen', 'Energie', 'Lebensmittel', 'Mobilität', 'Versicherungen', 'Abos & Verträge', 'Gesundheit', 'Hund', 'Freizeit', 'Urlaub', 'Anschaffungen', 'Steuern', 'Sonstiges'];
+/* eslint-enable lingui/no-unlocalized-strings */
 
 /** longest selectable planning period in years */
 export const JAHRE_MAX = 80;
@@ -303,10 +308,9 @@ export const buchMonat = (b: Pick<Buchung, 'datum'>): number => ymToIdx(b.datum.
 /** 2027-07-12 → "12. Juli 2027" (without the year: "12. Juli") */
 export const datumLang = (s: string, mitJahr = true): string => {
 	const [y, m, d] = s.split('-').map(Number);
-	return `${d}. ${MONATE[m - 1]}${mitJahr ? ' ' + y : ''}`;
+	return new Date(y, m - 1, d).toLocaleDateString(locale, { day: 'numeric', month: 'long', ...(mitJahr && { year: 'numeric' }) });
 };
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Loose = any;
 
 export function normRente(r: Loose): RenteSz {
@@ -339,7 +343,7 @@ export function newScenario(name: string, grund?: Partial<Grund> | null, farbe =
 	return { id: uid(), name, farbe, grund: { ...defaultGrund(), ...(grund || {}) }, posten: [], etappen: [], monate: {}, rente: defaultRente() };
 }
 export function newData(grund?: Partial<Grund> | null): FinanzDaten {
-	const sz = newScenario('Basis', grund, 0);
+	const sz = newScenario(t`Basis`, grund, 0);
 	return { app: 'Finanzplan', version: 1, geaendert: new Date().toISOString(), aktivesSzenario: sz.id, szenarien: [sz], ist: {}, ruecklagen: { buchungen: [] } };
 }
 
@@ -352,7 +356,7 @@ export function normKredit(k: Loose, startmonat: string): Kredit {
 	const anschluss = zinsbindung && az !== null && isFinite(az) ? { anschlussZins: Math.max(0, az), ...(num(k.anschlussRate) > 0 ? { anschlussRate: Math.abs(num(k.anschlussRate)) } : {}) } : {};
 	return {
 		id: k.id || uid(),
-		name: String(k.name || 'Kredit'),
+		name: String(k.name || t`Kredit`),
 		betrag: Math.abs(num(k.betrag)),
 		zins: Math.max(0, num(k.zins)),
 		rate: Math.abs(num(k.rate)),
@@ -374,7 +378,7 @@ export function normWert(w: Loose, startmonat: string): Vermoegenswert {
 	const verkauf = validYm(w.verkauf) && ymToIdx(w.verkauf) > ymToIdx(monat) ? w.verkauf : null;
 	return {
 		id: w.id || uid(),
-		name: String(w.name || 'Vermögenswert'),
+		name: String(w.name || t`Vermögenswert`),
 		wert: Math.max(0, num(w.wert)),
 		monat,
 		steigerung: clamp(num(w.steigerung), -50, 50),
@@ -409,7 +413,7 @@ export const normSteuer = (x: Loose): Steuer => ({ satz: clamp(num(x.satz), 0, 6
 export const normPrivat = (x: Loose): PrivatAusgabe => ({
 	id: x.id || uid(),
 	person: String(x.person) === '2' ? '2' : '1',
-	name: String(x.name || 'Ohne Namen'),
+	name: String(x.name || t`Ohne Namen`),
 	betrag: Math.abs(num(x.betrag)),
 	rhythmus: PRIVAT_RHYTHMEN.includes(+x.rhythmus) ? +x.rhythmus : 1,
 });
@@ -422,11 +426,11 @@ const istWerte = (o: Loose): Record<string, number> => {
 
 /** Bring data from a file/import into a clean, complete form */
 export function normalize(d: Loose): FinanzDaten {
-	if (!d || !Array.isArray(d.szenarien) || !d.szenarien.length) throw new Error('Die Datei enthält keine Finanzplan-Daten.');
+	if (!d || !Array.isArray(d.szenarien) || !d.szenarien.length) throw new Error(t`Die Datei enthält keine Finanzplan-Daten.`);
 	// Key order as before (ruecklagen and rente are added further down), so that an exported
 	// daten.js looks the same
 	const out = { app: 'Finanzplan', version: 1, geaendert: d.geaendert || new Date().toISOString(), aktivesSzenario: d.aktivesSzenario, szenarien: [], ist: {} } as unknown as FinanzDaten;
-	if (Array.isArray(d.personen)) out.personen = [0, 1].map((i) => String(d.personen[i] || `Person ${i + 1}`).slice(0, 40));
+	if (Array.isArray(d.personen)) out.personen = [0, 1].map((i) => String(d.personen[i] || t`Person ${i + 1}`).slice(0, 40));
 	const used = new Set<number>();
 	d.szenarien.slice(0, MAX_SZENARIEN).forEach((s: Loose, i: number) => {
 		const g = { ...defaultGrund(), ...(s.grund || {}) };
@@ -434,7 +438,7 @@ export function normalize(d: Loose): FinanzDaten {
 		used.add(farbe);
 		out.szenarien.push({
 			id: s.id || uid(),
-			name: String(s.name || `Szenario ${i + 1}`),
+			name: String(s.name || t`Szenario ${i + 1}`),
 			farbe,
 			grund: {
 				startkapital: num(g.startkapital),
@@ -459,7 +463,7 @@ export function normalize(d: Loose): FinanzDaten {
 				return {
 					id: p.id || uid(),
 					art: p.art === 'einnahme' ? 'einnahme' : 'ausgabe',
-					name: String(p.name || 'Ohne Namen'),
+					name: String(p.name || t`Ohne Namen`),
 					betrag: Math.abs(num(p.betrag)),
 					rhythmus: [0, 1, 2, 3, 6, 12].includes(+p.rhythmus) ? +p.rhythmus : 1,
 					start: validYm(p.start) ? p.start : g.startmonat,
@@ -475,7 +479,7 @@ export function normalize(d: Loose): FinanzDaten {
 			}),
 			etappen: (s.etappen || []).filter(Boolean).map((e: Loose): Etappe => ({
 				id: e.id || uid(),
-				name: String(e.name || 'Etappe'),
+				name: String(e.name || t`Etappe`),
 				betrag: Math.abs(num(e.betrag)),
 				monat: validYm(e.monat) ? e.monat : g.startmonat,
 				entnahme: !!e.entnahme,
@@ -543,25 +547,25 @@ export function beispielDaten(): FinanzDaten {
 	const sz = d.szenarien[0];
 	const P = (art: Art, name: string, betrag: number, rhythmus: number, start: string, extra: Record<string, unknown> = {}) =>
 		sz.posten.push({ id: uid(), art, name, betrag, rhythmus, start, ende: null, steigerung: 0, kategorie: '', notiz: '', aktiv: true, ...extra } as unknown as Posten);
-	P('einnahme', 'Gehalt (netto)', 3900, 1, m(0), { steigerung: 2, kategorie: 'Gehalt' });
-	P('einnahme', 'Nebenprojekt', 400, 1, m(3), { ende: m(23), kategorie: 'Nebeneinkommen', notiz: 'Läuft voraussichtlich zwei Jahre.' });
-	P('einnahme', 'Weihnachtsgeld', 1800, 12, jm(y0, 11), { kategorie: 'Gehalt' });
-	P('ausgabe', 'Miete', 1150, 1, m(0), { steigerung: 2, kategorie: 'Wohnen' });
-	P('ausgabe', 'Strom und Heizung', 210, 1, m(0), { steigerung: 3, kategorie: 'Energie' });
-	P('ausgabe', 'Lebensmittel', 650, 1, m(0), { steigerung: 2, kategorie: 'Lebensmittel' });
-	P('ausgabe', 'Auto (Rate und Laden)', 520, 1, m(0), { ende: m(41), kategorie: 'Mobilität' });
-	P('ausgabe', 'Versicherungen', 160, 1, m(0), { kategorie: 'Versicherungen' });
-	P('ausgabe', 'Handy und Internet', 85, 1, m(0), { kategorie: 'Abos & Verträge' });
-	P('ausgabe', 'Hund (Futter, Tierarzt)', 140, 1, m(0), { kategorie: 'Hund' });
-	P('ausgabe', 'Freizeit und Ausgehen', 300, 1, m(0), { kategorie: 'Freizeit' });
-	P('ausgabe', 'Kfz-Versicherung', 690, 12, jm(y0 + (s % 12 === 0 ? 0 : 1), 1), { kategorie: 'Mobilität' });
-	P('ausgabe', 'Sommerurlaub', 2800, 12, jm(y0 + (s % 12 > 6 ? 1 : 0), 7), { steigerung: 3, kategorie: 'Urlaub' });
-	P('ausgabe', 'E-Bike', 3200, 0, m(3), { kategorie: 'Anschaffungen' });
-	P('einnahme', 'Steuererstattung', 1100, 0, m(7), { kategorie: 'Steuern' });
-	P('ausgabe', 'Neue Küche', 6500, 0, m(14), { kategorie: 'Anschaffungen' });
-	sz.etappen.push({ id: uid(), name: 'Notgroschen', betrag: 15000, monat: m(8), entnahme: false, notiz: 'Drei Monatsausgaben als Reserve.' });
-	sz.etappen.push({ id: uid(), name: 'Anzahlung neues Auto', betrag: 20000, monat: m(29), entnahme: true, notiz: '' });
-	sz.etappen.push({ id: uid(), name: 'Eigenkapital Immobilie', betrag: 60000, monat: m(59), entnahme: false, notiz: '' });
+	P('einnahme', t`Gehalt (netto)`, 3900, 1, m(0), { steigerung: 2, kategorie: 'Gehalt' });
+	P('einnahme', t`Nebenprojekt`, 400, 1, m(3), { ende: m(23), kategorie: 'Nebeneinkommen', notiz: t`Läuft voraussichtlich zwei Jahre.` });
+	P('einnahme', t`Weihnachtsgeld`, 1800, 12, jm(y0, 11), { kategorie: 'Gehalt' });
+	P('ausgabe', t`Miete`, 1150, 1, m(0), { steigerung: 2, kategorie: 'Wohnen' });
+	P('ausgabe', t`Strom und Heizung`, 210, 1, m(0), { steigerung: 3, kategorie: 'Energie' });
+	P('ausgabe', t`Lebensmittel`, 650, 1, m(0), { steigerung: 2, kategorie: 'Lebensmittel' });
+	P('ausgabe', t`Auto (Rate und Laden)`, 520, 1, m(0), { ende: m(41), kategorie: 'Mobilität' });
+	P('ausgabe', t`Versicherungen`, 160, 1, m(0), { kategorie: 'Versicherungen' });
+	P('ausgabe', t`Handy und Internet`, 85, 1, m(0), { kategorie: 'Abos & Verträge' });
+	P('ausgabe', t`Hund (Futter, Tierarzt)`, 140, 1, m(0), { kategorie: 'Hund' });
+	P('ausgabe', t`Freizeit und Ausgehen`, 300, 1, m(0), { kategorie: 'Freizeit' });
+	P('ausgabe', t`Kfz-Versicherung`, 690, 12, jm(y0 + (s % 12 === 0 ? 0 : 1), 1), { kategorie: 'Mobilität' });
+	P('ausgabe', t`Sommerurlaub`, 2800, 12, jm(y0 + (s % 12 > 6 ? 1 : 0), 7), { steigerung: 3, kategorie: 'Urlaub' });
+	P('ausgabe', t`E-Bike`, 3200, 0, m(3), { kategorie: 'Anschaffungen' });
+	P('einnahme', t`Steuererstattung`, 1100, 0, m(7), { kategorie: 'Steuern' });
+	P('ausgabe', t`Neue Küche`, 6500, 0, m(14), { kategorie: 'Anschaffungen' });
+	sz.etappen.push({ id: uid(), name: t`Notgroschen`, betrag: 15000, monat: m(8), entnahme: false, notiz: t`Drei Monatsausgaben als Reserve.` });
+	sz.etappen.push({ id: uid(), name: t`Anzahlung neues Auto`, betrag: 20000, monat: m(29), entnahme: true, notiz: '' });
+	sz.etappen.push({ id: uid(), name: t`Eigenkapital Immobilie`, betrag: 60000, monat: m(59), entnahme: false, notiz: '' });
 	return d;
 }
 

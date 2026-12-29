@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { WeatherData } from './types';
 import type { DayRow } from './simpleForecast';
 import { buildSkyScene, type SkySceneKey } from './skyScene';
@@ -25,14 +26,14 @@ export type BandCategory =
   | 'night';
 
 export const BAND_LABELS: Record<BandCategory, string> = {
-  sun: 'Sonne',
-  fair: 'Heiter',
-  cloudy: 'Wolken',
-  rain: 'Regen',
-  storm: 'Gewitter',
-  snow: 'Schnee',
-  twilight: 'Dämmerung',
-  night: 'Nacht',
+  sun: t`Sonne`,
+  fair: t`Heiter`,
+  cloudy: t`Wolken`,
+  rain: t`Regen`,
+  storm: t`Gewitter`,
+  snow: t`Schnee`,
+  twilight: t`Dämmerung`,
+  night: t`Nacht`,
 };
 
 /** Colors also differ in lightness, not just in hue. */
@@ -266,8 +267,8 @@ export function lightHours(sunrise: Date, sunset: Date): LightHours {
 export function formatDuration(minutes: number): string {
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
-  if (h === 0) return `${m} Min.`;
-  return m === 0 ? `${h} Std.` : `${h} Std. ${m} Min.`;
+  if (h === 0) return t`${m} Min.`;
+  return m === 0 ? t`${h} Std.` : t`${h} Std. ${m} Min.`;
 }
 
 // ---- Nicest day ----

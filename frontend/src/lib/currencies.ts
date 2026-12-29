@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+
 export interface Currency {
 	code: string;
 	label: string;
@@ -5,23 +7,23 @@ export interface Currency {
 }
 
 export const CURRENCIES: readonly Currency[] = [
-	{ code: 'EUR', label: 'Euro', flag: '🇪🇺' },
-	{ code: 'USD', label: 'US-Dollar', flag: '🇺🇸' },
-	{ code: 'GBP', label: 'Britisches Pfund', flag: '🇬🇧' },
-	{ code: 'JPY', label: 'Japanischer Yen', flag: '🇯🇵' },
-	{ code: 'CHF', label: 'Schweizer Franken', flag: '🇨🇭' },
-	{ code: 'CAD', label: 'Kanadischer Dollar', flag: '🇨🇦' },
-	{ code: 'AUD', label: 'Australischer Dollar', flag: '🇦🇺' },
-	{ code: 'NZD', label: 'Neuseeland-Dollar', flag: '🇳🇿' },
+	{ code: 'EUR', label: t`Euro`, flag: '🇪🇺' },
+	{ code: 'USD', label: t`US-Dollar`, flag: '🇺🇸' },
+	{ code: 'GBP', label: t`Britisches Pfund`, flag: '🇬🇧' },
+	{ code: 'JPY', label: t`Japanischer Yen`, flag: '🇯🇵' },
+	{ code: 'CHF', label: t`Schweizer Franken`, flag: '🇨🇭' },
+	{ code: 'CAD', label: t`Kanadischer Dollar`, flag: '🇨🇦' },
+	{ code: 'AUD', label: t`Australischer Dollar`, flag: '🇦🇺' },
+	{ code: 'NZD', label: t`Neuseeland-Dollar`, flag: '🇳🇿' },
 	// Scandinavia
-	{ code: 'DKK', label: 'Dänische Krone', flag: '🇩🇰' },
-	{ code: 'NOK', label: 'Norwegische Krone', flag: '🇳🇴' },
-	{ code: 'SEK', label: 'Schwedische Krone', flag: '🇸🇪' },
-	{ code: 'ISK', label: 'Isländische Krone', flag: '🇮🇸' },
+	{ code: 'DKK', label: t`Dänische Krone`, flag: '🇩🇰' },
+	{ code: 'NOK', label: t`Norwegische Krone`, flag: '🇳🇴' },
+	{ code: 'SEK', label: t`Schwedische Krone`, flag: '🇸🇪' },
+	{ code: 'ISK', label: t`Isländische Krone`, flag: '🇮🇸' },
 	// Eastern Europe
-	{ code: 'PLN', label: 'Polnischer Złoty', flag: '🇵🇱' },
+	{ code: 'PLN', label: t`Polnischer Złoty`, flag: '🇵🇱' },
 	// Turkey
-	{ code: 'TRY', label: 'Türkische Lira', flag: '🇹🇷' }
+	{ code: 'TRY', label: t`Türkische Lira`, flag: '🇹🇷' }
 ];
 
 const find = (code: string) => CURRENCIES.find((currency) => currency.code === code);
@@ -40,6 +42,7 @@ export interface CurrencyPair {
 	quote: string;
 }
 
+// eslint-disable-next-line no-restricted-syntax -- key in localStorage
 const storageKey = (userId: string | undefined) => `fx:last:${userId || 'anon'}`;
 
 /** The pair this device showed last, null if there is none or it is no longer on offer. */

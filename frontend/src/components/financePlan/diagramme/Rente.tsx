@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useRef } from 'react';
 import { clamp, eur, monthLong, nowIdx, sum } from '$lib/financePlan/format';
 import { alterText } from '$lib/financePlan/meilensteine';
@@ -35,11 +36,11 @@ function Marken({ g: { R, X, h, start, sim } }: { g: Geometrie }) {
 	return (
 		<>
 			<rect className={`ms-diamond ${R.ok ? 'ok' : 'gap'}`} x={x - 5.5} y={y - 5.5} width="11" height="11" transform={`rotate(45 ${x} ${y})`} rx="1.5">
-				<title>{`${R.istMi !== null ? 'Nötig ab dem Ist-Stand' : 'Nötig zum Rentenbeginn'}: ${eur(R.bedarf)}`}</title>
+				<title>{R.istMi !== null ? t`Nötig ab dem Ist-Stand: ${eur(R.bedarf)}` : t`Nötig zum Rentenbeginn: ${eur(R.bedarf)}`}</title>
 			</rect>
 			{R.knapp !== null && (
 				<circle className="knapp-dot" cx={X(start + R.knapp + 1).toFixed(1)} cy={h.Y(sim.rows[R.knapp].saldo).toFixed(1)} r="5">
-					<title>{`Ab ${monthLong(R.knappMi!)} reicht das Geld nicht mehr`}</title>
+					<title>{t`Ab ${monthLong(R.knappMi!)} reicht das Geld nicht mehr`}</title>
 				</circle>
 			)}
 		</>
@@ -62,7 +63,7 @@ function Bild({ g }: { g: Geometrie }) {
 			<Raster hoehen={h} links={M.l} breite={iw} />
 			<ZeitAchse start={start} n={n} x={X} y={g.H - 8} links={M.l} rechts={M.l + iw} />
 			<text className="rente-band-label" x={(xa + 8).toFixed(1)} y={M.t + 9}>
-				Ruhestand
+				{t`Ruhestand`}
 			</text>
 			{heute >= start && heute < start + n && <HeuteLinie x={X(heuteStelle())} oben={M.t - 6} unten={M.t + ih} textY={M.t + ih - 6} />}
 			<path d={`${linie}L${X(start + n)},${h.y0}L${X(start)},${h.y0}Z`} fill="url(#reFill)" />
@@ -79,21 +80,21 @@ function Hinweis({ ui, k, sim, nominal, R }: { ui: FpUi; k: number; sim: Sim; no
 	const rente = sum(r.items.filter((i) => i.auto && i.art === 'einnahme'), (i) => i.betrag);
 	return (
 		<>
-			<h4>Ende {monthLong(r.mi)}</h4>
+			<h4>{t`Ende ${monthLong(r.mi)}`}</h4>
 			{alter && (
 				<>
-					<div className="tt-ev faint">Alter: {alter}</div>
+					<div className="tt-ev faint">{t`Alter: ${alter}`}</div>
 					<div className="tt-sep" />
 				</>
 			)}
-			<TippZeile label="Kapital" wert={eur(r.saldo)} klasse="main" />
-			{k >= R.kB && <TippZeile label="Mindestens nötig" wert={eur(R.need[k - R.kB])} />}
-			<TippZeile label="Einnahmen" wert={eur(r.zu)} />
-			{rente >= 1 && <TippZeile label="davon Rente" wert={eur(rente)} />}
-			<TippZeile label="Ausgaben" wert={r.ab ? `−${eur(r.ab)}` : eur(0)} />
-			{r.zins >= 1 && <TippZeile label="Zinsen" wert={eur(r.zins, { sign: true })} />}
-			{r.steuer >= 1 && <TippZeile label="Steuern auf Zinsen und Gewinne" wert={`−${eur(r.steuer)}`} />}
-			{nominal ? <TippZeile label="Auf dem Konto steht dann" wert={eur(nominal.rows[k].saldo)} /> : sim.iM !== 0 && <TippZeile label="Kapital in heutigem Geld" wert={eur(r.real)} />}
+			<TippZeile label={t`Kapital`} wert={eur(r.saldo)} klasse="main" />
+			{k >= R.kB && <TippZeile label={t`Mindestens nötig`} wert={eur(R.need[k - R.kB])} />}
+			<TippZeile label={t`Einnahmen`} wert={eur(r.zu)} />
+			{rente >= 1 && <TippZeile label={t`davon Rente`} wert={eur(rente)} />}
+			<TippZeile label={t`Ausgaben`} wert={r.ab ? `−${eur(r.ab)}` : eur(0)} />
+			{r.zins >= 1 && <TippZeile label={t`Zinsen`} wert={eur(r.zins, { sign: true })} />}
+			{r.steuer >= 1 && <TippZeile label={t`Steuern auf Zinsen und Gewinne`} wert={`−${eur(r.steuer)}`} />}
+			{nominal ? <TippZeile label={t`Auf dem Konto steht dann`} wert={eur(nominal.rows[k].saldo)} /> : sim.iM !== 0 && <TippZeile label={t`Kapital in heutigem Geld`} wert={eur(r.real)} />}
 		</>
 	);
 }

@@ -15,6 +15,7 @@ import (
 	"sync"
 	"time"
 
+	"fulmio/backend/internal/i18n"
 	"fulmio/backend/internal/safe"
 )
 
@@ -38,7 +39,25 @@ type WeatherWarning struct {
 	Scope       string        `json:"scope,omitempty"`    // abroad: "local" or "country"
 	Group       string        `json:"group,omitempty"`    // DWD hazard group, shared by all levels of a hazard
 
-	areas []warningArea // per-area polygons and holes for point matching
+	areas   []warningArea // per-area polygons and holes for point matching
+	english *warningText  // abroad: the same in English, if the weather service wrote it as well
+}
+
+// warningText is what a warning says, in one language.
+type warningText struct{ event, headline, description, instruction string }
+
+// In gives the warning in a language, as far as the weather service wrote it. Meteoalarm often has
+// English next to its own language, the DWD writes German only.
+func (w WeatherWarning) In(language string) WeatherWarning {
+	return w.spoken(i18n.In(language))
+}
+
+func (w WeatherWarning) spoken(say i18n.Say) WeatherWarning {
+	if w.english == nil || say.German() {
+		return w
+	}
+	w.Event, w.Headline, w.Description, w.Instruction = w.english.event, w.english.headline, w.english.description, w.english.instruction
+	return w
 }
 
 // warningArea is one CAP <area>: its polygons minus DWD EXCLUDE_POLYGON holes

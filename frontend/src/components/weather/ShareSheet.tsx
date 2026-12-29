@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro';
 import { useEffect, useEffectEvent, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { createPortal } from 'react-dom';
 import { toast } from '$lib/ui/toast';
@@ -34,9 +35,9 @@ interface View {
 }
 
 const DESCRIPTIONS: Record<ShareMode, string> = {
-  now: 'Das Wetter von jetzt als Bild',
-  forecast: 'Die nächsten Tage als Bild',
-  day: 'Ein Tag genau als Bild',
+  now: t`Das Wetter von jetzt als Bild`,
+  forecast: t`Die nächsten Tage als Bild`,
+  day: t`Ein Tag genau als Bild`,
 };
 
 const segmentClass = (active: boolean) =>
@@ -133,7 +134,7 @@ function ShareContents({ choice, setChoice, onClose, weatherData }: ContentsProp
   async function sendImage() {
     if (!current) return;
     const result = await shareImages(current.images);
-    if (result === 'downloaded') toast.success(current.images.length > 1 ? 'Bilder gespeichert' : 'Bild gespeichert');
+    if (result === 'downloaded') toast.success(current.images.length > 1 ? t`Bilder gespeichert` : t`Bild gespeichert`);
     if (result === 'shared' || result === 'downloaded') onClose();
   }
 
@@ -141,19 +142,19 @@ function ShareContents({ choice, setChoice, onClose, weatherData }: ContentsProp
     const text = mode === 'now' ? buildShareText(weatherData) : current?.text;
     if (!text) return;
     const result = await shareText(text);
-    if (result === 'copied') toast.success('Wettertext kopiert');
-    else if (result === 'failed') toast.error('Teilen hat nicht geklappt');
+    if (result === 'copied') toast.success(t`Wettertext kopiert`);
+    else if (result === 'failed') toast.error(t`Teilen hat nicht geklappt`);
     if (result === 'shared' || result === 'copied') onClose();
   }
 
   return (
     <>
-      <SheetHeader title="Wetter teilen" description={DESCRIPTIONS[mode]} />
+      <SheetHeader title={t`Wetter teilen`} description={DESCRIPTIONS[mode]} />
       <SheetBody>
         <div className="pb-1">
-          <div className="grid grid-cols-3 gap-1 rounded-full bg-gray-100 p-1 dark:bg-white/10" role="group" aria-label="Was teilen">
+          <div className="grid grid-cols-3 gap-1 rounded-full bg-gray-100 p-1 dark:bg-white/10" role="group" aria-label={t`Was teilen`}>
             <button type="button" className={segmentClass(mode === 'now')} aria-pressed={mode === 'now'} onClick={() => change({ mode: 'now' })}>
-              Jetzt
+              {t`Jetzt`}
             </button>
             <button
               type="button"
@@ -161,16 +162,16 @@ function ShareContents({ choice, setChoice, onClose, weatherData }: ContentsProp
               aria-pressed={mode === 'forecast'}
               onClick={() => change({ mode: 'forecast' })}
             >
-              Vorhersage
+              {t`Vorhersage`}
             </button>
             <button type="button" className={segmentClass(mode === 'day')} aria-pressed={mode === 'day'} onClick={() => change({ mode: 'day' })}>
-              Ein Tag
+              {t`Ein Tag`}
             </button>
           </div>
 
           {mode === 'forecast' && (
             <>
-              <div className="mt-3 grid grid-cols-3 gap-2" role="group" aria-label="Zeitraum">
+              <div className="mt-3 grid grid-cols-3 gap-2" role="group" aria-label={t`Zeitraum`}>
                 {SHARE_FORECAST_RANGES.map((days) => (
                   <button
                     key={days}
@@ -179,7 +180,7 @@ function ShareContents({ choice, setChoice, onClose, weatherData }: ContentsProp
                     aria-pressed={range === days}
                     onClick={() => change({ range: days })}
                   >
-                    {days} Tage
+                    {t`${days} Tage`}
                   </button>
                 ))}
               </div>
@@ -187,10 +188,10 @@ function ShareContents({ choice, setChoice, onClose, weatherData }: ContentsProp
                 <div className="mt-3 flex min-h-11 items-center justify-between gap-3">
                   <span className="min-w-0">
                     <span id="share-parts-label" className="block text-sm font-semibold text-gray-900 dark:text-white">
-                      Tageszeiten
+                      {t`Tageszeiten`}
                     </span>
                     <span className="block text-xs text-gray-500 dark:text-gray-400">
-                      {range === 14 && withParts ? 'Zwei Bilder, je eine Woche' : 'Morgens, mittags, abends, nachts'}
+                      {range === 14 && withParts ? t`Zwei Bilder, je eine Woche` : t`Morgens, mittags, abends, nachts`}
                     </span>
                   </span>
                   <button
@@ -218,10 +219,10 @@ function ShareContents({ choice, setChoice, onClose, weatherData }: ContentsProp
               ref={dayStrip}
               className="-mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]"
               role="group"
-              aria-label="Tag"
+              aria-label={t`Tag`}
             >
               {view.dayChoices.length === 0 && (
-                <span className="flex min-h-12 items-center text-sm text-gray-500 dark:text-gray-400">Tage werden geladen …</span>
+                <span className="flex min-h-12 items-center text-sm text-gray-500 dark:text-gray-400">{t`Tage werden geladen …`}</span>
               )}
               {view.dayChoices.map((day) => (
                 <button
@@ -244,7 +245,7 @@ function ShareContents({ choice, setChoice, onClose, weatherData }: ContentsProp
               <div
                 className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none]"
                 role="group"
-                aria-label={`${current.images.length} Bilder`}
+                aria-label={t({ message: `${current.images.length} Bilder`, context: 'pictures to share' })}
               >
                 {current.images.map((image, i) => (
                   <figure key={image.url} className="shrink-0 snap-center first:ml-auto last:mr-auto">
@@ -257,7 +258,7 @@ function ShareContents({ choice, setChoice, onClose, weatherData }: ContentsProp
                       style={{ width: `min(15rem, calc(50dvh * ${image.width} / ${image.height}))` }}
                     />
                     <figcaption className="mt-1.5 text-center text-xs text-gray-500 dark:text-gray-400">
-                      Bild {i + 1} von {current.images.length}
+                      {t`Bild ${i + 1} von ${current.images.length}`}
                     </figcaption>
                   </figure>
                 ))}
@@ -280,14 +281,14 @@ function ShareContents({ choice, setChoice, onClose, weatherData }: ContentsProp
                   />
                 ) : status === 'failed' ? (
                   <p className="flex h-full items-center justify-center px-6 text-center text-sm text-slate-200">
-                    Das Bild ließ sich nicht erstellen.{mode === 'now' ? ' Als Text geht es trotzdem.' : ''}
+                    {t`Das Bild ließ sich nicht erstellen.`} {mode === 'now' && t`Als Text geht es trotzdem.`}
                   </p>
                 ) : (
                   <div className="flex h-full w-full animate-pulse items-end justify-center bg-slate-700 p-4" role="status">
                     <span className="text-center text-xs text-slate-200">
                       {mode !== 'now' && view.consensus === 'loading'
-                        ? 'Konsens aus drei Wettermodellen wird berechnet …'
-                        : 'Bild wird erstellt …'}
+                        ? t`Konsens aus drei Wettermodellen wird berechnet …`
+                        : t`Bild wird erstellt …`}
                     </span>
                   </div>
                 )}
@@ -297,12 +298,12 @@ function ShareContents({ choice, setChoice, onClose, weatherData }: ContentsProp
 
           {mode !== 'now' && view.consensus === 'failed' ? (
             <p className="mt-2 text-center text-xs text-gray-500 dark:text-gray-400">
-              Der Konsens ließ sich nicht laden, die Werte kommen aus einem Wettermodell.
+              {t`Der Konsens ließ sich nicht laden, die Werte kommen aus einem Wettermodell.`}
             </p>
           ) : (
             shortOfDays && (
               <p className="mt-2 text-center text-xs text-gray-500 dark:text-gray-400">
-                Die Daten reichen nur für {view.dayCounts[key]} Tage.
+                {plural(view.dayCounts[key], { one: 'Die Daten reichen nur für # Tag.', other: 'Die Daten reichen nur für # Tage.' })}
               </p>
             )
           )}
@@ -316,7 +317,7 @@ function ShareContents({ choice, setChoice, onClose, weatherData }: ContentsProp
           className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-gray-900 px-4 text-sm font-semibold text-white transition-colors enabled:hover:bg-gray-700 disabled:opacity-50 dark:bg-white dark:text-gray-900 dark:enabled:hover:bg-gray-200"
         >
           <Icon name={shareable ? 'export' : 'arrow-line-down'} className="h-[18px] w-[18px]" />
-          {shareable ? (imageCount > 1 ? 'Beide teilen' : 'Bild teilen') : imageCount > 1 ? 'Beide speichern' : 'Bild speichern'}
+          {shareable ? (imageCount > 1 ? t`Beide teilen` : t`Bild teilen`) : imageCount > 1 ? t`Beide speichern` : t`Bild speichern`}
         </button>
         <button
           type="button"
@@ -325,7 +326,7 @@ function ShareContents({ choice, setChoice, onClose, weatherData }: ContentsProp
           className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold text-gray-800 ring-1 ring-inset ring-gray-300 transition-colors enabled:hover:bg-gray-100 disabled:opacity-50 dark:text-gray-100 dark:ring-white/15 dark:enabled:hover:bg-white/10"
         >
           <Icon name="chat-centered-text" className="h-[18px] w-[18px]" />
-          Als Text teilen
+          {t`Als Text teilen`}
         </button>
       </SheetFooter>
     </>

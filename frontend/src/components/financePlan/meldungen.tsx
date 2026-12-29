@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro';
 import { useEffect, useRef, type RefObject } from 'react';
 import { aenderungZeile, aenderungenKurz, type Aenderung } from '$lib/financePlan/aenderungen';
 import { clamp, eur, monthShort } from '$lib/financePlan/format';
@@ -104,9 +105,9 @@ function useGleiten(linie: RefObject<SVGPathElement | null>, alt: number[], neu:
 		if (von.length !== nach.length || reduziert()) return;
 		const t0 = performance.now();
 		const schritt = (jetzt: number) => {
-			const t = clamp((jetzt - t0) / 800, 0, 1), e = 1 - Math.pow(1 - t, 3);
+			const p = clamp((jetzt - t0) / 800, 0, 1), e = 1 - Math.pow(1 - p, 3);
 			el.setAttribute('d', d(von.map((v, i) => v + (nach[i] - v) * e)));
-			if (t < 1) raf = requestAnimationFrame(schritt);
+			if (p < 1) raf = requestAnimationFrame(schritt);
 		};
 		el.setAttribute('d', d(von));
 		let raf = requestAnimationFrame(schritt);
@@ -148,15 +149,11 @@ function WirkungKarte({ karte, zu }: { karte: Karte & { nr: number }; zu: () => 
 					<path className="sa-wk-nachher" ref={linie} style={{ stroke: szColor(neu.sz) }} d={m.pfad(vb)} />
 				</svg>
 				<div className="sa-wk-zahl">
-					<b className={ton}>{ton === 'gleich' ? '±0 €' : eur(w.d, { sign: true })}</b>
+					<b className={ton}>{ton === 'gleich' ? t`±0 €` : eur(w.d, { sign: true })}</b>
 					<span>
-						Kapital Ende {monthShort(w.mi)}
-						{heutig && ', in heutigem Geld'}
+						{heutig ? t`Kapital Ende ${monthShort(w.mi)}, in heutigem Geld` : t`Kapital Ende ${monthShort(w.mi)}`}
 					</span>
-					<small>
-						{eur(w.nachher)}
-						{ton !== 'gleich' && ` statt ${eur(w.vorher)}`}
-					</small>
+					<small>{ton === 'gleich' ? eur(w.nachher) : t`${eur(w.nachher)} statt ${eur(w.vorher)}`}</small>
 				</div>
 				{rueckgaengig && (
 					<div className="sa-wk-knoepfe">
@@ -168,12 +165,12 @@ function WirkungKarte({ karte, zu }: { karte: Karte & { nr: number }; zu: () => 
 								tun.undo();
 							}}
 						>
-							Rückgängig
+							{t`Rückgängig`}
 						</button>
 					</div>
 				)}
 			</div>
-			<button className="icon-btn sm sa-wk-zu" type="button" aria-label="Hinweis schließen" onClick={zu}>
+			<button className="icon-btn sm sa-wk-zu" type="button" aria-label={t`Hinweis schließen`} onClick={zu}>
 				<Zeichen name="x" />
 			</button>
 			{w.saetze.length > 0 && (
@@ -187,7 +184,7 @@ function WirkungKarte({ karte, zu }: { karte: Karte & { nr: number }; zu: () => 
 					{w.weitere > 0 && (
 						<li className="neutral faint">
 							<TonZeichen ton="neutral" />
-							<span>und {w.weitere === 1 ? 'eine weitere Änderung' : `${w.weitere} weitere`}</span>
+							<span>{plural(w.weitere, { one: 'und eine weitere Änderung', other: 'und # weitere' })}</span>
 						</li>
 					)}
 				</ul>
@@ -206,14 +203,15 @@ function TonZeichen({ ton }: { ton: Ton }) {
 export function aenderungenSatz(satz: string, liste: Aenderung[], nachsatz = ''): { text: string; mehr: boolean } {
 	if (!liste.length) return { text: `${satz}.${nachsatz}`, mehr: false };
 	const k = aenderungenKurz(liste, 3);
-	return { text: `${satz}${k.wo ? ` (in „${k.wo}“)` : ''}: ${k.text}.${nachsatz}`, mehr: k.mehr > 0 };
+	const text = k.wo ? t`${satz} (in „${k.wo}“): ${k.text}.` : `${satz}: ${k.text}.`;
+	return { text: text + nachsatz, mehr: k.mehr > 0 };
 }
 
 export function AenderungenDialog({ satz, liste, zu }: { satz: string; liste: Aenderung[]; zu: () => void }) {
 	return (
 		<>
 			<div className="m-body">
-				<h2>Was sich geändert hat</h2>
+				<h2>{t`Was sich geändert hat`}</h2>
 				<p className="muted">{satz}</p>
 				<ul style={{ margin: '12px 0 0', paddingLeft: 20, lineHeight: 1.55 }}>
 					{liste.map((x, i) => (
@@ -223,7 +221,7 @@ export function AenderungenDialog({ satz, liste, zu }: { satz: string; liste: Ae
 			</div>
 			<div className="m-foot">
 				<button type="button" className="btn primary" onClick={zu}>
-					Fertig
+					{t`Fertig`}
 				</button>
 			</div>
 		</>

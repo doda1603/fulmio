@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { capitalize } from '../i18n/format';
 import { curveMonotoneX, line as d3Line } from 'd3';
 import { getUvLevel } from './levels';
 import { getWindBaseTerm } from './utils';
@@ -6,14 +8,27 @@ import { getWindBaseTerm } from './utils';
 // instrument. The message remains a sentence in everyday language, the instrument makes it visible.
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
-const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 // ---- Wind ----
 
 const WIND_NAMES = [
-  'Nord', 'Nordnordost', 'Nordost', 'Ostnordost', 'Ost', 'Ostsüdost', 'Südost', 'Südsüdost',
-  'Süd', 'Südsüdwest', 'Südwest', 'Westsüdwest', 'West', 'Westnordwest', 'Nordwest', 'Nordnordwest',
-] as const;
+  t({ message: 'Nord', context: 'wind' }),
+  t({ message: 'Nordnordost', context: 'wind' }),
+  t({ message: 'Nordost', context: 'wind' }),
+  t({ message: 'Ostnordost', context: 'wind' }),
+  t({ message: 'Ost', context: 'wind' }),
+  t({ message: 'Ostsüdost', context: 'wind' }),
+  t({ message: 'Südost', context: 'wind' }),
+  t({ message: 'Südsüdost', context: 'wind' }),
+  t({ message: 'Süd', context: 'wind' }),
+  t({ message: 'Südsüdwest', context: 'wind' }),
+  t({ message: 'Südwest', context: 'wind' }),
+  t({ message: 'Westsüdwest', context: 'wind' }),
+  t({ message: 'West', context: 'wind' }),
+  t({ message: 'Westnordwest', context: 'wind' }),
+  t({ message: 'Nordwest', context: 'wind' }),
+  t({ message: 'Nordnordwest', context: 'wind' }),
+];
 
 /** Below this speed the wind has no reliable direction */
 const CALM_KMH = 2;
@@ -36,8 +51,8 @@ export function windInstrument(
   const calm = speed < CALM_KMH;
   const bearing = calm || direction === null ? null : ((direction % 360) + 360) % 360;
   const parts: string[] = [];
-  if (bearing !== null) parts.push(`aus ${WIND_NAMES[Math.round(bearing / 22.5) % 16]}`);
-  if (gusts !== null && gusts >= speed + GUST_MARGIN_KMH) parts.push(`Böen ${Math.round(gusts)} km/h`);
+  if (bearing !== null) parts.push(t`aus ${WIND_NAMES[Math.round(bearing / 22.5) % 16]}`);
+  if (gusts !== null && gusts >= speed + GUST_MARGIN_KMH) parts.push(t`Böen ${Math.round(gusts)} km/h`);
   return {
     speed: Math.round(speed),
     bearing,
@@ -71,7 +86,7 @@ export function uvInstrument(uv: number): UvInstrument {
     needle: (step + within) / 5,
     step,
     title: capitalize(getUvLevel(value).label),
-    detail: value >= 6 ? 'Sonnenschutz wichtig' : value >= 3 ? 'Mittags Sonnenschutz' : 'Kein Schutz nötig',
+    detail: value >= 6 ? t`Sonnenschutz wichtig` : value >= 3 ? t`Mittags Sonnenschutz` : t`Kein Schutz nötig`,
   };
 }
 
@@ -100,7 +115,7 @@ export interface ComfortInstrument {
 export function comfortInstrument(humidity: number, dewPoint: number | null): ComfortInstrument {
   const rounded = Math.round(humidity);
   if (dewPoint === null) {
-    const title = humidity >= DAMP_HUMIDITY ? 'Feuchte Luft' : humidity <= DRY_HUMIDITY ? 'Trockene Luft' : 'Angenehm';
+    const title = humidity >= DAMP_HUMIDITY ? t`Feuchte Luft` : humidity <= DRY_HUMIDITY ? t`Trockene Luft` : t`Angenehm`;
     return { humidity: rounded, marker: null, title, detail: '' };
   }
 
@@ -109,18 +124,18 @@ export function comfortInstrument(humidity: number, dewPoint: number | null): Co
   const within = clamp01((dewPoint - DEW_ZONES[zone]) / (DEW_ZONES[zone + 1] - DEW_ZONES[zone]));
 
   let title: string;
-  if (dewPoint >= OPPRESSIVE_DEW) title = 'Drückend schwül';
-  else if (dewPoint >= MUGGY_DEW) title = 'Schwül';
-  else if (dewPoint >= PLEASANT_DEW) title = 'Angenehm';
-  else if (humidity >= DAMP_HUMIDITY) title = 'Kühl und klamm';
-  else if (humidity <= DRY_HUMIDITY) title = 'Trockene Luft';
-  else title = 'Frisch';
+  if (dewPoint >= OPPRESSIVE_DEW) title = t`Drückend schwül`;
+  else if (dewPoint >= MUGGY_DEW) title = t`Schwül`;
+  else if (dewPoint >= PLEASANT_DEW) title = t`Angenehm`;
+  else if (humidity >= DAMP_HUMIDITY) title = t`Kühl und klamm`;
+  else if (humidity <= DRY_HUMIDITY) title = t`Trockene Luft`;
+  else title = t`Frisch`;
 
   return {
     humidity: rounded,
     marker: (zone + within) / 3,
     title,
-    detail: `Taupunkt ${Math.round(dewPoint)}°`,
+    detail: t`Taupunkt ${Math.round(dewPoint)}°`,
   };
 }
 
@@ -138,11 +153,11 @@ export const PRESSURE_BOX = { width: 132, height: 64, padX: 6, top: 8, bottom: 5
 export type PressureTrend = 'falling-fast' | 'falling' | 'steady' | 'rising' | 'rising-fast';
 
 const PRESSURE_TEXT: Record<PressureTrend, { word: string; detail: string }> = {
-  'falling-fast': { word: 'fällt stark', detail: 'Wetterumschwung möglich' },
-  falling: { word: 'fällt', detail: 'Es wird wechselhafter' },
-  steady: { word: 'stabil', detail: 'Wetterlage bleibt stabil' },
-  rising: { word: 'steigt', detail: 'Es wird ruhiger' },
-  'rising-fast': { word: 'steigt stark', detail: 'Es beruhigt sich deutlich' },
+  'falling-fast': { word: t`fällt stark`, detail: t`Wetterumschwung möglich` },
+  falling: { word: t`fällt`, detail: t`Es wird wechselhafter` },
+  steady: { word: t`stabil`, detail: t`Wetterlage bleibt stabil` },
+  rising: { word: t`steigt`, detail: t`Es wird ruhiger` },
+  'rising-fast': { word: t`steigt stark`, detail: t`Es beruhigt sich deutlich` },
 };
 
 export interface PressureInstrument {
@@ -214,7 +229,7 @@ export function pressureInstrument(
   return {
     value: Math.round(value),
     trend,
-    title: `${Math.round(value)} hPa, ${PRESSURE_TEXT[trend].word}`,
+    title: [`${Math.round(value)} hPa`, PRESSURE_TEXT[trend].word].join(', '),
     detail: PRESSURE_TEXT[trend].detail,
     past: path(points.filter((p) => p.offset <= 0)),
     future: path(points.filter((p) => p.offset >= 0)),

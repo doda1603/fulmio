@@ -6,6 +6,7 @@
  * Everything within the plan's period (horizon), nominal like the capital line. Returns are interest and gains after
  * taxes, saved is the surplus as in the key figures of the overview (without loan payouts).
  */
+import { plural, t } from '@lingui/core/macro';
 import { eur, monthLong, NF0, yearOf } from './format';
 import type { RentePlan, Sim } from './simulate';
 
@@ -65,13 +66,13 @@ const MAX_BETRAEGE = 5;
 
 /** „100 Tsd.“, „1 Mio.“, „2,5 Mio.“ */
 export function stufeKurz(b: number): string {
-	return b >= 1e6 ? `${NF0.format(b / 1e6).replace('.', ',')} Mio.` : `${NF0.format(b / 1e3)} Tsd.`;
+	return b >= 1e6 ? t`${NF0.format(b / 1e6)} Mio.` : t`${NF0.format(b / 1e3)} Tsd.`;
 }
 /** "100.000 €", from one million on "1 Million €" */
 export function stufeLang(b: number): string {
 	if (b < 1e6) return eur(b);
 	const m = b / 1e6;
-	return `${NF0.format(m)} ${m === 1 ? 'Million' : 'Millionen'} €`;
+	return plural(m, { one: `${NF0.format(m)} Million €`, other: `${NF0.format(m)} Millionen €` });
 }
 
 /** Ages of the people at the end of month `mi`, as long as they are alive in the plan */
@@ -111,18 +112,17 @@ export function kreuzungsJahr(jahre: ErtragsJahr[]): number | null {
 	return ab;
 }
 
-const dauer = (monate: number) => {
-	const j = Math.floor(monate / 12), m = monate % 12;
-	const js = j ? `${j} ${j === 1 ? 'Jahr' : 'Jahren'}` : '', ms = m ? `${m} ${m === 1 ? 'Monat' : 'Monaten'}` : '';
-	return [js, ms].filter(Boolean).join(' und ');
-};
 /** „in 3 Jahren und 4 Monaten“, „diesen Monat“ */
 export function bisDahin(mi: number, heute: number): string {
-	return mi <= heute ? 'diesen Monat' : `in ${dauer(mi - heute)}`;
+	if (mi <= heute) return t`diesen Monat`;
+	const j = Math.floor((mi - heute) / 12), m = (mi - heute) % 12;
+	if (!j) return plural(m, { one: 'in # Monat', other: 'in # Monaten' });
+	if (!m) return plural(j, { one: 'in # Jahr', other: 'in # Jahren' });
+	return t`in ${plural(j, { one: '# Jahr', other: '# Jahren' })} und ${plural(m, { one: '# Monat', other: '# Monaten' })}`;
 }
 
 /** All milestones of a scenario; `heute` is the current month */
-export function meilensteine(sim: Sim, heute: number, name: NameVon = (w) => `Person ${w}`): Meilensteine {
+export function meilensteine(sim: Sim, heute: number, name: NameVon = (w) => t`Person ${w}`): Meilensteine {
 	const rows = sim.horizon;
 	const liste: Meilenstein[] = [];
 	const alter = (mi: number) => alterText(sim.rp, mi, name);
@@ -136,11 +136,11 @@ export function meilensteine(sim: Sim, heute: number, name: NameVon = (w) => `Pe
 	const wahl = [...erreicht.slice(-1), ...offen.slice(0, 1)];
 	for (const x of [...offen.slice(1).reverse(), ...erreicht.slice(0, -1).reverse()]) if (wahl.length < MAX_BETRAEGE) wahl.push(x);
 	for (const { b, mi } of wahl.sort((x, y) => x.b - y.b)) {
-		liste.push({ art: 'betrag', key: `betrag-${b}`, titel: stufeLang(b), kurz: stufeKurz(b), mi, erreicht: fertig(mi), betrag: b, satz: `Das Kapital erreicht erstmals ${stufeLang(b)}.`, alter: alter(mi) });
+		liste.push({ art: 'betrag', key: `betrag-${b}`, titel: stufeLang(b), kurz: stufeKurz(b), mi, erreicht: fertig(mi), betrag: b, satz: t`Das Kapital erreicht erstmals ${stufeLang(b)}.`, alter: alter(mi) });
 	}
 	const darueber = STUFEN.find((b) => b > Math.max(sim.startkapital, hoechst.v));
 	if (darueber !== undefined && hoechst.v > 0)
-		liste.push({ art: 'betrag', key: `betrag-${darueber}`, titel: stufeLang(darueber), kurz: stufeKurz(darueber), mi: null, erreicht: false, betrag: darueber, satz: `Im Plan nicht erreicht, am höchsten ${eur(hoechst.v)} im ${monthLong(hoechst.mi)}.` });
+		liste.push({ art: 'betrag', key: `betrag-${darueber}`, titel: stufeLang(darueber), kurz: stufeKurz(darueber), mi: null, erreicht: false, betrag: darueber, satz: t`Im Plan nicht erreicht, am höchsten ${eur(hoechst.v)} im ${monthLong(hoechst.mi)}.` });
 
 	// Returns against savings and against expenses
 	const jahre = ertragsJahre(sim);
@@ -148,22 +148,22 @@ export function meilensteine(sim: Sim, heute: number, name: NameVon = (w) => `Pe
 	const ersterMonat = (y: number) => Math.max(sim.start, y * 12);
 	if (kreuzung !== null) {
 		const j = jahre.find((x) => x.y === kreuzung)!, mi = ersterMonat(kreuzung);
-		liste.push({ art: 'kreuzung', key: 'kreuzung', titel: 'Erträge überholen das Sparen', kurz: 'Erträge > Sparen', mi, erreicht: fertig(mi), satz: `Ab ${kreuzung} bringt das Ersparte im Jahr mehr ein, als ihr dazu spart: ${eur(j.ertrag)} gegen ${eur(j.gespart)}.`, alter: alter(mi) });
+		liste.push({ art: 'kreuzung', key: 'kreuzung', titel: t`Erträge überholen das Sparen`, kurz: t`Erträge > Sparen`, mi, erreicht: fertig(mi), satz: t`Ab ${kreuzung} bringt das Ersparte im Jahr mehr ein, als ihr dazu spart: ${eur(j.ertrag)} gegen ${eur(j.gespart)}.`, alter: alter(mi) });
 	} else {
 		const sparen = jahre.filter((x) => x.gespart > 0.5 && x.n === 12);
 		const letztes = sparen[sparen.length - 1];
 		if (letztes && letztes.ertrag > 0.5)
-			liste.push({ art: 'kreuzung', key: 'kreuzung', titel: 'Erträge überholen das Sparen', kurz: 'Erträge > Sparen', mi: null, erreicht: false, satz: `Im Plan nicht erreicht: ${letztes.y} bringt das Ersparte ${eur(letztes.ertrag)} ein, gespart werden ${eur(letztes.gespart)}.` });
+			liste.push({ art: 'kreuzung', key: 'kreuzung', titel: t`Erträge überholen das Sparen`, kurz: t`Erträge > Sparen`, mi: null, erreicht: false, satz: t`Im Plan nicht erreicht: ${letztes.y} bringt das Ersparte ${eur(letztes.ertrag)} ein, gespart werden ${eur(letztes.gespart)}.` });
 	}
 	const frei = jahre.find((x) => x.ausgaben > 0.5 && x.ertrag >= x.ausgaben);
 	if (frei) {
 		const mi = ersterMonat(frei.y);
-		liste.push({ art: 'frei', key: 'frei', titel: 'Erträge so hoch wie die Ausgaben', kurz: 'Erträge = Ausgaben', mi, erreicht: fertig(mi), satz: `${frei.y} bringt das Ersparte erstmals so viel ein, wie ihr im Jahr ausgebt: ${eur(frei.ertrag)} gegen ${eur(frei.ausgaben)}.`, alter: alter(mi) });
+		liste.push({ art: 'frei', key: 'frei', titel: t`Erträge so hoch wie die Ausgaben`, kurz: t`Erträge = Ausgaben`, mi, erreicht: fertig(mi), satz: t`${frei.y} bringt das Ersparte erstmals so viel ein, wie ihr im Jahr ausgebt: ${eur(frei.ertrag)} gegen ${eur(frei.ausgaben)}.`, alter: alter(mi) });
 	} else {
 		const voll = jahre.filter((x) => x.n === 12 && x.ausgaben > 0.5);
 		const best = voll.reduce<ErtragsJahr | null>((b, x) => (!b || x.ertrag / x.ausgaben > b.ertrag / b.ausgaben ? x : b), null);
 		if (best && best.ertrag > 0.5)
-			liste.push({ art: 'frei', key: 'frei', titel: 'Erträge so hoch wie die Ausgaben', kurz: 'Erträge = Ausgaben', mi: null, erreicht: false, satz: `Im Plan nicht erreicht: Am meisten decken die Erträge ${best.y}, ${NF0.format((best.ertrag / best.ausgaben) * 100)} % der Ausgaben.` });
+			liste.push({ art: 'frei', key: 'frei', titel: t`Erträge so hoch wie die Ausgaben`, kurz: t`Erträge = Ausgaben`, mi: null, erreicht: false, satz: t`Im Plan nicht erreicht: Am meisten decken die Erträge ${best.y}, ${NF0.format((best.ertrag / best.ausgaben) * 100)} % der Ausgaben.` });
 	}
 
 	// In order, what the plan does not reach goes to the end

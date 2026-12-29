@@ -17,19 +17,19 @@ struct TokenView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Wetter-Widget")
+            Text(Texts.say("Wetter-Widget", "Weather widget"))
                 .font(.title2.weight(.semibold))
-            Text("Füge hier das Scriptable-Skript aus Fulmio ein, der Token allein geht auch. Ein neu erzeugtes Skript macht das alte auf dem iPhone ungültig.")
+            Text(Texts.say("Füge hier das Scriptable-Skript aus Fulmio ein, der Token allein geht auch. Ein neu erzeugtes Skript macht das alte auf dem iPhone ungültig.", "Paste the Scriptable script from Fulmio here, the token alone works too. A newly created script makes the old one on the iPhone invalid."))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
-            TextField("Skript oder Token", text: $input, axis: .vertical)
+            TextField(Texts.say("Skript oder Token", "Script or token"), text: $input, axis: .vertical)
                 .lineLimit(4...4)
                 .textFieldStyle(.roundedBorder)
                 .font(.system(.body, design: .monospaced))
             HStack(alignment: .firstTextBaseline) {
                 statusText
                 Spacer()
-                Button("Speichern", action: save)
+                Button(Texts.say("Speichern", "Save"), action: save)
                     .keyboardShortcut(.defaultAction)
                     .disabled(input.isEmpty || status == .checking)
             }
@@ -54,7 +54,7 @@ struct TokenView: View {
 
     private func save() {
         guard let token = TokenStore.extract(from: input) else {
-            status = .failed("Darin steht kein Token.")
+            status = .failed(Texts.say("Darin steht kein Token.", "There is no token in it."))
             return
         }
         Task {
@@ -82,10 +82,10 @@ struct TokenView: View {
     }
 
     private func connectedText(_ snapshot: WeatherSnapshot) -> String {
-        "Verbunden: \(snapshot.place), \(WeatherFormat.temperature(snapshot.temperature))"
+        "\(Texts.say("Verbunden", "Connected")): \(snapshot.place), \(WeatherFormat.temperature(snapshot.temperature))"
     }
 
     private func message(for error: Error) -> String {
-        error as? WeatherError == .rejectedToken ? "Der Token ist ungültig." : "Server nicht erreichbar."
+        error as? WeatherError == .rejectedToken ? Texts.say("Der Token ist ungültig.", "The token is not valid.") : Texts.say("Server nicht erreichbar.", "The server cannot be reached.")
     }
 }

@@ -5,6 +5,10 @@
  * Months are calculated as an index: year × 12 + month (0 = January), as text "2027-03".
  */
 
+import { t } from '@lingui/core/macro';
+import { decimalMark } from '../i18n/format';
+import { locale } from '../i18n/language';
+
 export const esc = (s: unknown): string =>
 	String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
 export const clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v));
@@ -15,8 +19,8 @@ export function sum<T>(arr: Iterable<T>, f: (x: T) => number): number {
 	return s;
 }
 
-export const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
-export const MON_KURZ = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+export const MONATE = Array.from({ length: 12 }, (_, m) => new Date(2000, m, 1).toLocaleDateString(locale, { month: 'long' }));
+export const MON_KURZ = MONATE.map((name) => name.slice(0, 3));
 export const ymToIdx = (s: string): number => {
 	const [y, m] = String(s).split('-').map(Number);
 	return y * 12 + (m - 1);
@@ -30,12 +34,17 @@ export const nowIdx = (): number => {
 };
 export const yearOf = (i: number): number => Math.floor(i / 12);
 
-const NF0 = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 });
-const NF1 = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
-const NF2 = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
-const NF3 = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 3 });
-const NF6 = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 6 });
-const NFC = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const NF0 = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
+const NF1 = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+const NF2 = new Intl.NumberFormat(locale, { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const NF3 = new Intl.NumberFormat(locale, { maximumFractionDigits: 3 });
+const NF6 = new Intl.NumberFormat(locale, { maximumFractionDigits: 6 });
+const NFC = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** "€" and "%" stand where the language wants them: "12 €", "€12"; the space in between never breaks */
+const VORN = new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR' }).format(1).startsWith('€');
+const euro = (zahl: string): string => (VORN ? `€${zahl}` : `${zahl}\u00a0€`);
+const PROZENT = new Intl.NumberFormat(locale, { style: 'percent' }).format(0).slice(1);
 
 type Num = number | null | undefined;
 const missing = (v: Num): v is null | undefined => v === null || v === undefined || !isFinite(v);
@@ -45,24 +54,24 @@ export function eur(v: Num, opts: { sign?: boolean } = {}): string {
 	if (missing(v)) return '–';
 	let r = Math.round(v);
 	if (Math.abs(r) < 1) r = 0;
-	const s = NF0.format(Math.abs(r)) + '\u00a0€'; // non-breaking space: number and € never separate
+	const s = euro(NF0.format(Math.abs(r)));
 	if (r < 0) return '−' + s;
 	if (opts.sign && r > 0) return '+' + s;
 	return s;
 }
 export function pct(v: number): string {
-	return NF1.format(v) + '\u00a0%';
+	return NF1.format(v) + PROZENT;
 }
 /** Entered rate (interest, return, increase), more precise than pct: 3.65 % should not show up as 3.7 % */
 export function pctSatz(v: number): string {
-	return NF3.format(v) + '\u00a0%';
+	return NF3.format(v) + PROZENT;
 }
 /** Amount in euros with cents, for transfers */
 export function eurC(v: Num, opts: { sign?: boolean } = {}): string {
 	if (missing(v)) return '–';
 	let r = Math.round(v * 100) / 100;
 	if (Math.abs(r) < 0.005) r = 0;
-	const s = NFC.format(Math.abs(r)) + '\u00a0€';
+	const s = euro(NFC.format(Math.abs(r)));
 	if (r < 0) return '−' + s;
 	if (opts.sign && r > 0) return '+' + s;
 	return s;
@@ -70,12 +79,15 @@ export function eurC(v: Num, opts: { sign?: boolean } = {}): string {
 export function axisEur(v: number): string {
 	const a = Math.abs(v);
 	const sign = v < 0 ? '−' : '';
-	if (a >= 1e6) return sign + NF1.format(a / 1e6) + ' Mio.';
-	if (a >= 1e3) return sign + NF1.format(a / 1e3) + ' Tsd.';
+	if (a >= 1e6) return sign + t`${NF1.format(a / 1e6)} Mio.`;
+	if (a >= 1e3) return sign + t`${NF1.format(a / 1e3)} Tsd.`;
 	return sign + NF0.format(a);
 }
-/** Read a number in German or English notation: 1.234,56 · 1234.56 · 1,5 */
-export function parseNum(input: unknown): number | null {
+/**
+ * Read a number in German or English notation: 1.234,56 · 1234.56 · 1,5. What can be read both ways
+ * ("1.234") counts as it is written in the language.
+ */
+export function parseNum(input: unknown, mark = decimalMark): number | null {
 	if (input === null || input === undefined) return null;
 	let s = String(input).trim().replace(/[€%\s\u00a0\u202f']/g, '').replace(/[−–]/g, '-');
 	if (s === '' || s === '-') return null;
@@ -84,8 +96,8 @@ export function parseNum(input: unknown): number | null {
 	if (d > -1 && c > -1) s = c > d ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
 	else if (c > -1) {
 		const parts = s.split(',');
-		s = parts.length > 2 ? parts.join('') : s.replace(',', '.');
-	} else if (d > -1 && /^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+		s = parts.length > 2 || (mark === '.' && /^-?\d{1,3},\d{3}$/.test(s)) ? parts.join('') : s.replace(',', '.');
+	} else if (d > -1 && (s.split('.').length > 2 || mark === ',') && /^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
 	const v = Number(s);
 	return isFinite(v) ? v : null;
 }

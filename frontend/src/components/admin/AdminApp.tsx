@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { NavIcon } from '../navbar/NavIcon';
 import { PageLink } from '../ui/PageLink';
 import { AdminFinancePlans } from './AdminFinancePlans';
@@ -17,10 +18,10 @@ interface Props {
 }
 
 const NAV: { page: AdminPage; href: string; label: string; icon: string }[] = [
-	{ page: 'overview', href: '/admin', label: 'Übersicht', icon: 'dashboard' },
-	{ page: 'users', href: '/admin/users', label: 'Benutzer', icon: 'users' },
-	{ page: 'invites', href: '/admin/invites', label: 'Einladungen', icon: 'mail' },
-	{ page: 'finanzplan', href: '/admin/finanzplan', label: 'Finanzplan', icon: 'finance_plan' },
+	{ page: 'overview', href: '/admin', label: t`Übersicht`, icon: 'dashboard' },
+	{ page: 'users', href: '/admin/users', label: t({ message: 'Benutzer', context: 'several' }), icon: 'users' },
+	{ page: 'invites', href: '/admin/invites', label: t`Einladungen`, icon: 'mail' },
+	{ page: 'finanzplan', href: '/admin/finanzplan', label: t`Finanzplan`, icon: 'finance_plan' },
 	{ page: 'status', href: '/admin/status', label: 'System', icon: 'activity' }
 ];
 
@@ -48,10 +49,10 @@ function NoAccess() {
 	return (
 		<main className="min-h-screen px-3 py-6">
 			<div className="mx-auto max-w-md rounded-2xl border border-red-200 bg-red-50 p-5 text-center dark:border-red-900 dark:bg-red-950/40">
-				<p className="m-0 font-semibold text-red-800 dark:text-red-200">Kein Zugriff</p>
-				<p className="m-0 mt-1 text-sm text-red-700 dark:text-red-300">Dieser Bereich ist Admins vorbehalten.</p>
+				<p className="m-0 font-semibold text-red-800 dark:text-red-200">{t`Kein Zugriff`}</p>
+				<p className="m-0 mt-1 text-sm text-red-700 dark:text-red-300">{t`Dieser Bereich ist Admins vorbehalten.`}</p>
 				<PageLink href="/" className="mt-3 inline-block text-sm font-semibold text-red-800 dark:text-red-200">
-					Zurück zur App
+					{t`Zurück zur App`}
 				</PageLink>
 			</div>
 		</main>
@@ -70,7 +71,7 @@ function reveal(node: HTMLElement | null): void {
 /** Phones and tablets: tabs under the top bar */
 function Tabs({ page }: { page: AdminPage }) {
 	return (
-		<nav className="sticky top-[calc(3rem+var(--safe-top)+var(--call-bar,0px))] z-30 border-b border-gray-200/70 bg-white/85 backdrop-blur-xl md:top-[calc(3.5rem+var(--safe-top)+var(--call-bar,0px))] lg:hidden dark:border-gray-800 dark:bg-gray-950/85" aria-label="Admin-Bereiche">
+		<nav className="sticky top-[calc(3rem+var(--safe-top)+var(--call-bar,0px))] z-30 border-b border-gray-200/70 bg-white/85 backdrop-blur-xl md:top-[calc(3.5rem+var(--safe-top)+var(--call-bar,0px))] lg:hidden dark:border-gray-800 dark:bg-gray-950/85" aria-label={t`Admin-Bereiche`}>
 			<ul className="m-0 flex list-none gap-1 overflow-x-auto px-3 py-2 [scrollbar-width:none] sm:px-5 [&::-webkit-scrollbar]:hidden">
 				{NAV.map((item) => (
 					<li key={item.page} className="shrink-0" ref={item.page === page ? reveal : undefined}>
@@ -95,8 +96,8 @@ function Tabs({ page }: { page: AdminPage }) {
 function Sidebar({ page }: { page: AdminPage }) {
 	return (
 		<aside className="sticky top-[calc(3.5rem+var(--safe-top)+var(--call-bar,0px))] hidden h-[calc(100vh-3.5rem-var(--safe-top)-var(--call-bar,0px))] w-52 shrink-0 flex-col py-6 lg:flex">
-			<p className="m-0 mb-2 px-3 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Admin</p>
-			<nav className="flex-1" aria-label="Admin-Bereiche">
+			<p className="m-0 mb-2 px-3 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">{t`Admin`}</p>
+			<nav className="flex-1" aria-label={t`Admin-Bereiche`}>
 				<ul className="m-0 list-none space-y-0.5 p-0">
 					{NAV.map((item) => (
 						<li key={item.page}>
@@ -119,7 +120,7 @@ function Sidebar({ page }: { page: AdminPage }) {
 				className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-gray-600 no-underline transition hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200"
 			>
 				<LineIcon path="M11 17l-5-5m0 0l5-5m-5 5h12" />
-				Zurück zur App
+				{t`Zurück zur App`}
 			</PageLink>
 		</aside>
 	);

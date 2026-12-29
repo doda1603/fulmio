@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { Fragment, type RefObject } from 'react';
 import { axisEur, niceTicks, nowIdx } from '$lib/financePlan/format';
 import { useBreite } from '../diagramm';
@@ -23,9 +24,9 @@ export interface Hoehen {
 
 /** Round amounts from `lo` to `hi`, about `anzahl` lines, in an area starting at `oben` with height `ih` */
 export function hoehen(lo: number, hi: number, anzahl: number, oben: number, ih: number): Hoehen {
-	const t = niceTicks(lo, hi, anzahl);
-	const Y = (v: number) => oben + ih - ((v - t.lo) / (t.hi - t.lo)) * ih;
-	return { ticks: t.ticks, Y, y0: Y(Math.max(t.lo, Math.min(0, t.hi))) };
+	const netz = niceTicks(lo, hi, anzahl);
+	const Y = (v: number) => oben + ih - ((v - netz.lo) / (netz.hi - netz.lo)) * ih;
+	return { ticks: netz.ticks, Y, y0: Y(Math.max(netz.lo, Math.min(0, netz.hi))) };
 }
 
 /** Path through the points, rounded to tenths */
@@ -33,11 +34,11 @@ export const linienzug = (punkte: readonly (readonly [number, number])[]): strin
 
 /** Horizontal lines with their amount to the left */
 export function Raster({ hoehen: { ticks, Y }, links, breite, text = axisEur }: { hoehen: Hoehen; links: number; breite: number; text?: (v: number) => string }) {
-	return ticks.map((t) => (
-		<Fragment key={t}>
-			<line className={t === 0 ? 'zero-line' : 'grid-line'} x1={links} x2={links + breite} y1={Y(t)} y2={Y(t)} />
-			<text className="axis-label" x={links - 10} y={Y(t) + 4} textAnchor="end">
-				{text(t)}
+	return ticks.map((v) => (
+		<Fragment key={v}>
+			<line className={v === 0 ? 'zero-line' : 'grid-line'} x1={links} x2={links + breite} y1={Y(v)} y2={Y(v)} />
+			<text className="axis-label" x={links - 10} y={Y(v) + 4} textAnchor="end">
+				{text(v)}
 			</text>
 		</Fragment>
 	));
@@ -68,7 +69,7 @@ export function HeuteLinie({ x, oben, unten, textY }: { x: number; oben: number;
 		<>
 			<line className="today-line" x1={x} x2={x} y1={oben} y2={unten} />
 			<text className="today-label" x={x + 5} y={textY}>
-				heute
+				{t`heute`}
 			</text>
 		</>
 	);

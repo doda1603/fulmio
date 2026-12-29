@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { detectHazards } from '$lib/weather/hazards';
 import type { OfficialWeatherWarning } from '$lib/weather/officialWarnings';
 import { placeNotices } from '$lib/weather/placeNotices';
@@ -18,7 +19,7 @@ export function PlaceNotices({ weatherData, hourlyData, officialWarnings }: Prop
 
   if (notices.length === 0) return null;
   return (
-    <ul className="grid gap-2 sm:grid-cols-[repeat(auto-fit,minmax(18rem,1fr))]" aria-label="Hinweise zum Wetter">
+    <ul className="grid gap-2 sm:grid-cols-[repeat(auto-fit,minmax(18rem,1fr))]" aria-label={t`Hinweise zum Wetter`}>
       {notices.map((notice) => (
         <li key={notice.id} className="wx-card flex items-start gap-3 p-4">
           <span

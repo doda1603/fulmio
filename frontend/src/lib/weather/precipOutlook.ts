@@ -1,16 +1,10 @@
+import { t } from '@lingui/core/macro';
+import { capitalize } from '../i18n/format';
 import type { NowcastStep, WeatherData } from './types';
 import { finiteOrNull, formatDecimal, formatTime, getCurrentSlotIndex } from './utils';
 import { formatPrecipInsightIcon, formatPrecipInsightLabel } from './applyRadarNowcast';
 import type { IconName } from '../icons/glyphs';
-import {
-  coldRiskWord,
-  kindForTemperature,
-  phaseNoun,
-  precipFamily,
-  precipKindOfIcon,
-  type HourPrecipKind,
-  type PrecipFamily,
-} from './precipKind';
+import { coldRiskWord, kindForTemperature, phaseNoun, precipFamily, precipKindOfIcon, type HourPrecipKind, type PrecipFamily, RADAR_NOUNS } from './precipKind';
 import { getHourIcon, getQuarterIcon } from './slotIcons';
 
 const FAMILY_ICON: Record<PrecipFamily, IconName> = {
@@ -29,13 +23,13 @@ const BAR_WET_MMH = 0.1;
 
 /** Type per radar word, for bars without a wet icon */
 const RADAR_FAMILY: Record<string, PrecipFamily> = {
-  Regen: 'liquid',
-  Sprühregen: 'liquid',
-  Schneeregen: 'sleet',
-  Graupel: 'sleet',
-  Schnee: 'snow',
-  'Gefrierender Regen': 'freezing',
-  Hagel: 'thunder',
+  [RADAR_NOUNS.rain]: 'liquid',
+  [RADAR_NOUNS.drizzle]: 'liquid',
+  [RADAR_NOUNS.sleet]: 'sleet',
+  [RADAR_NOUNS.graupel]: 'sleet',
+  [RADAR_NOUNS.snow]: 'snow',
+  [RADAR_NOUNS.freezing]: 'freezing',
+  [RADAR_NOUNS.hail]: 'thunder',
 };
 
 /** Index of the slot containing `t`: values apply to the time up to their timestamp */
@@ -127,11 +121,11 @@ function modelPrecipOutlook(weatherData: WeatherData, now: number): PrecipOutloo
   if (!firstWet || total < 0.1) {
     icon = prob >= 30 ? 'cloud' : 'drop-slash';
     const nowIndex = getCurrentSlotIndex(h.time ?? [], new Date(now));
-    const risk = coldRiskWord(nowIndex >= 0 ? finiteOrNull(h.temperature?.[nowIndex]) : null) ?? 'Regenrisiko';
+    const risk = coldRiskWord(nowIndex >= 0 ? finiteOrNull(h.temperature?.[nowIndex]) : null) ?? t`Regenrisiko`;
     label =
       prob >= 30
-        ? `Nächste 2 Stunden wohl trocken · ${risk} ${prob} %`
-        : 'Die nächsten 2 Stunden trocken';
+        ? t`Nächste 2 Stunden wohl trocken · ${risk} ${prob} %`
+        : t`Die nächsten 2 Stunden trocken`;
   } else {
     // Type as in the icon of the hour in which the first precipitation falls; if the hour as a
     // whole is dry (only the quarter hours are wet), the next wet hour in the window,
@@ -145,17 +139,17 @@ function modelPrecipOutlook(weatherData: WeatherData, now: number): PrecipOutloo
     kind ??= kindForTemperature(hourIndex >= 0 ? finiteOrNull(h.temperature?.[hourIndex]) : null);
     noun = phaseNoun([{ hour: 0, kind, amount: firstWet.amount }]);
     icon = FAMILY_ICON[precipFamily(kind)];
-    const word = noun.charAt(0).toUpperCase() + noun.slice(1);
+    const word = capitalize(noun);
     const startsNow = firstWet.time.getTime() <= now + 15 * 60_000;
-    const start = startsNow ? `${word} jetzt` : `${word} ab ${formatTime(firstWet.time, tz)} Uhr`;
-    label = `${start} · ${formatDecimal(total)} mm in 2 Std.`;
+    const start = startsNow ? t`${word} jetzt` : t`${word} ab ${formatTime(firstWet.time, tz)} Uhr`;
+    label = t`${start} · ${formatDecimal(total)} mm in 2 Std.`;
   }
 
   return {
     icon,
     label,
     noun,
-    source: 'Modell',
+    source: t`Modell`,
     steps,
     kinds: stepFamilies(weatherData, steps),
     radar: false,
@@ -177,9 +171,9 @@ export function buildPrecipOutlook(
       icon: !insight ? 'cloud-rain' : insight.kind === 'dry' ? 'drop-slash' : formatPrecipInsightIcon(insight),
       label: insight
         ? formatPrecipInsightLabel(insight, weatherData.location.timezone)
-        : 'Niederschlag der nächsten 2 Stunden',
-      noun: insight && insight.kind !== 'dry' ? (insight.noun ?? (insight.isSnow ? 'Schnee' : 'Regen')) : null,
-      source: 'DWD-Radar',
+        : t`Niederschlag der nächsten 2 Stunden`,
+      noun: insight && insight.kind !== 'dry' ? (insight.noun ?? (insight.isSnow ? RADAR_NOUNS.snow : RADAR_NOUNS.rain)) : null,
+      source: t`DWD-Radar`,
       steps: radarSteps,
       kinds: stepFamilies(weatherData, radarSteps),
       radar: radarSteps.length > 0,

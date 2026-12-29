@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useId, type CSSProperties } from 'react';
 import type { EverydayTip } from '$lib/weather/everydayTips';
 import { Icon } from '../../ui/Icon';
@@ -16,9 +17,9 @@ export function SimpleTipsCard({ tips }: Props) {
   return (
     <section className="@container flex flex-col" aria-labelledby={`${uid}-title`}>
       <h2 id={`${uid}-title`} className="wx-h">
-        Was heißt das für dich?
+        {t`Was heißt das für dich?`}
       </h2>
-      <p className="mt-0.5 px-1 text-sm text-gray-300">Für die nächsten Stunden</p>
+      <p className="mt-0.5 px-1 text-sm text-gray-300">{t`Für die nächsten Stunden`}</p>
 
       <ul
         style={{ '--columns': columns } as CSSProperties}

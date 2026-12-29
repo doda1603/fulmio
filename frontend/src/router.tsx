@@ -10,6 +10,7 @@ type LoadPage = () => Promise<Pick<RouteObject, 'Component' | 'element'>>;
 
 // Every page is a file of its own and comes when somebody opens it.
 const admin = (page: 'overview' | 'users' | 'invites' | 'finanzplan' | 'status'): LoadPage => async () => {
+	await loadTexts('admin');
 	const { AdminRoute } = await import('./routes/admin');
 	return { element: <AdminRoute page={page} /> };
 };
@@ -24,10 +25,10 @@ const inArea =
 
 const PAGES: Record<string, LoadPage> = {
 	'/': () => import('./routes/home'),
-	'/weather': () => import('./routes/weather'),
-	'/courses': () => import('./routes/courses'),
-	'/forex': () => import('./routes/forex'),
-	'/finanzplan': () => import('./routes/finanzplan'),
+	'/weather': inArea('weather', () => import('./routes/weather')),
+	'/courses': inArea('courses', () => import('./routes/courses')),
+	'/forex': inArea('forex', () => import('./routes/forex')),
+	'/finanzplan': inArea('financePlan', () => import('./routes/finanzplan')),
 	'/crew': inArea('crew', () => import('./routes/crew')),
 	'/crew/einladung/:code': inArea('crew', () => import('./routes/crew')),
 	// OpenRouter leads back here, see RETURN_PATH in lib/crew/serverAi.ts
@@ -40,10 +41,10 @@ const PAGES: Record<string, LoadPage> = {
 	'/benachrichtigungen': () => import('./routes/notifications'),
 	'/ki': () => import('./routes/ai-consent'),
 	// The stores link to these as well
-	'/impressum': () => import('./routes/imprint'),
-	'/datenschutz': () => import('./routes/privacy'),
-	'/lizenzen': () => import('./routes/licenses'),
-	'/nutzungsbedingungen': () => import('./routes/terms'),
+	'/impressum': inArea('legal', () => import('./routes/imprint')),
+	'/datenschutz': inArea('legal', () => import('./routes/privacy')),
+	'/lizenzen': inArea('legal', () => import('./routes/licenses')),
+	'/nutzungsbedingungen': inArea('legal', () => import('./routes/terms')),
 	// Named in the entries of the app stores, must not change
 	'/konto-loeschen': () => import('./routes/delete-account'),
 	'/admin': admin('overview'),

@@ -1,8 +1,15 @@
+import { plural, t } from '@lingui/core/macro';
+import { RADAR_NOUNS } from './precipKind';
+import { capitalize, percent } from '../i18n/format';
 import type { ThunderstormCell, WeatherData, WeatherHazard, WeatherHazardLevel } from './types';
 import { formatTime, buildTodayTimePhraseFromSegments } from './utils';
 import { formatPrecipInsightIcon } from './applyRadarNowcast';
 import { SEVERE_GUST_KMH, STORM_GUST_KMH } from './icons';
 import { RAIN_HEAVY_MMH, RAIN_MODERATE_MMH, rateFrom15min } from './precipIntensity';
+
+const INDOORS = t`Geh in ein Gebäude und meide offene Flächen.`;
+
+const sentences = (...parts: (string | null)[]) => parts.filter(Boolean).join(' ');
 
 export function detectHazards(data: WeatherData): WeatherHazard[] {
   const hazards: WeatherHazard[] = [];
@@ -15,24 +22,24 @@ export function detectHazards(data: WeatherData): WeatherHazard[] {
     hazards.push({
       id: `wind-orkan-${timestamp}`,
       level: 'warning',
-      title: 'Orkanböen aktuell',
-      description: `Extrem starke Böen bis ${gust} km/h. Aufenthalt im Freien vermeiden!`,
+      title: t`Orkanböen aktuell`,
+      description: t`Extrem starke Böen bis ${gust} km/h. Aufenthalt im Freien vermeiden!`,
       icon: 'tornado',
     });
   } else if (gust >= SEVERE_GUST_KMH) {
     hazards.push({
       id: `wind-sturm-${timestamp}`,
       level: 'warning',
-      title: 'Schwere Sturmböen aktuell',
-      description: `Böen bis ${gust} km/h. Lose Gegenstände sichern und vorsichtig unterwegs sein.`,
+      title: t`Schwere Sturmböen aktuell`,
+      description: t`Böen bis ${gust} km/h. Lose Gegenstände sichern und vorsichtig unterwegs sein.`,
       icon: 'wind',
     });
   } else if (gust >= STORM_GUST_KMH) {
     hazards.push({
       id: `wind-boeen-${timestamp}`,
       level: 'watch',
-      title: 'Sturmböen aktuell',
-      description: `Böen bis ${gust} km/h. Vorsicht bei Aktivitäten im Freien.`,
+      title: t`Sturmböen aktuell`,
+      description: t`Böen bis ${gust} km/h. Vorsicht bei Aktivitäten im Freien.`,
       icon: 'wind',
     });
   }
@@ -45,13 +52,13 @@ export function detectHazards(data: WeatherData): WeatherHazard[] {
   const thunderDetails = detectThunderstorm(data, current, timestamp);
   if (thunderDetails) {
     const probabilityText = typeof thunderDetails.probability === 'number'
-      ? ` Wahrscheinlichkeit: ${Math.round(thunderDetails.probability)} %.`
-      : '';
+      ? t`Wahrscheinlichkeit: ${percent(Math.round(thunderDetails.probability))}.`
+      : null;
     hazards.push({
       id: `thunderstorm-${timestamp}`,
       level: thunderDetails.level,
       title: thunderDetails.title,
-      description: `Gewittergefahr laut Vorhersage.${probabilityText} Geh in ein Gebäude und meide offene Flächen.`,
+      description: sentences(t`Gewittergefahr laut Vorhersage.`, probabilityText, INDOORS),
       icon: 'cloud-lightning',
     });
   }
@@ -70,16 +77,16 @@ export function detectHazards(data: WeatherData): WeatherHazard[] {
     hazards.push({
       id: `snow-heavy-${timestamp}`,
       level: 'warning',
-      title: 'Heftiger Schneefall aktuell',
-      description: 'Schnell wachsende Schneedecke und schlechte Sicht. Fahrten verschieben.',
+      title: t`Heftiger Schneefall aktuell`,
+      description: t`Schnell wachsende Schneedecke und schlechte Sicht. Fahrten verschieben.`,
       icon: 'snowflake',
     });
   } else if (totalSnow >= 0.5) {
     hazards.push({
       id: `snow-moderate-${timestamp}`,
       level: 'watch',
-      title: 'Schneefall aktuell',
-      description: 'Anhaltender Schneefall. Fahr vorsichtig und plane mehr Zeit ein.',
+      title: t`Schneefall aktuell`,
+      description: t`Anhaltender Schneefall. Fahr vorsichtig und plane mehr Zeit ein.`,
       icon: 'cloud-snow',
     });
   }
@@ -94,16 +101,16 @@ export function detectHazards(data: WeatherData): WeatherHazard[] {
     hazards.push({
       id: `rain-heavy-${timestamp}`,
       level: 'warning',
-      title: 'Starker Regen aktuell',
-      description: 'Starkregen kann Überflutungen verursachen. Keller und Tiefgaragen schützen.',
+      title: t`Starker Regen aktuell`,
+      description: t`Starkregen kann Überflutungen verursachen. Keller und Tiefgaragen schützen.`,
       icon: 'cloud-rain',
     });
   } else if (rainRate >= RAIN_MODERATE_MMH) {
     hazards.push({
       id: `rain-moderate-${timestamp}`,
       level: 'watch',
-      title: 'Kräftiger Regen aktuell',
-      description: 'Kräftiger Regen. Auf rutschige Straßen und volle Gullys achten.',
+      title: t`Kräftiger Regen aktuell`,
+      description: t`Kräftiger Regen. Auf rutschige Straßen und volle Gullys achten.`,
       icon: 'cloud-rain',
     });
   }
@@ -117,16 +124,16 @@ export function detectHazards(data: WeatherData): WeatherHazard[] {
       hazards.push({
         id: `heat-${timestamp}`,
         level: 'watch',
-        title: 'Starke Hitze aktuell',
-        description: 'Hohe Temperaturen. Viel trinken und direkte Sonne meiden.',
+        title: t`Starke Hitze aktuell`,
+        description: t`Hohe Temperaturen. Viel trinken und direkte Sonne meiden.`,
         icon: 'thermometer-hot',
       });
     } else if (temp <= -10) {
       hazards.push({
         id: `freeze-${timestamp}`,
         level: 'watch',
-        title: 'Strenger Frost aktuell',
-        description: 'Sehr niedrige Temperaturen. Auf Glätte und Frostschäden achten.',
+        title: t`Strenger Frost aktuell`,
+        description: t`Sehr niedrige Temperaturen. Auf Glätte und Frostschäden achten.`,
         icon: 'thermometer-cold',
       });
     }
@@ -159,10 +166,10 @@ export function konradCellHazards(cells: ThunderstormCell[] | undefined | null, 
     return [{
       id: `konrad-cell-${overhead.id}-${timestamp}`,
       level: 'warning',
-      title: 'Gewitterzelle über dir',
-      description: `DWD-Radar verfolgt eine konvektive Zelle direkt über deinem Standort.${konradFlagsText(overhead)} Geh in ein Gebäude und meide offene Flächen.`,
+      title: t`Gewitterzelle über dir`,
+      description: sentences(t`DWD-Radar verfolgt eine konvektive Zelle direkt über deinem Standort.`, konradFlagsText(overhead), INDOORS),
       icon: 'cloud-lightning',
-      source: 'DWD Radar',
+      source: t`DWD Radar`,
     }];
   }
 
@@ -176,25 +183,29 @@ export function konradCellHazards(cells: ThunderstormCell[] | undefined | null, 
   return [{
     id: `konrad-cell-${approaching.id}-${timestamp}`,
     level: severe ? 'warning' : 'watch',
-    title: `Gewitterzelle in ~${eta} Minuten`,
-    description: `DWD-Radar verfolgt eine konvektive Zelle in ${Math.round(approaching.distanceKm)} km Entfernung — sie erreicht deinen Standort in ca. ${eta} Minuten.${konradFlagsText(approaching)} Geh rechtzeitig in ein Gebäude.`,
+    title: t`Gewitterzelle in ~${eta} Minuten`,
+    description: sentences(
+      t`DWD-Radar verfolgt eine konvektive Zelle in ${Math.round(approaching.distanceKm)} km Entfernung — sie erreicht deinen Standort in ca. ${eta} Minuten.`,
+      konradFlagsText(approaching),
+      t`Geh rechtzeitig in ein Gebäude.`,
+    ),
     icon: 'cloud-lightning',
-    source: 'DWD Radar',
+    source: t`DWD Radar`,
   }];
 }
 
-function konradFlagsText(cell: ThunderstormCell): string {
+function konradFlagsText(cell: ThunderstormCell): string | null {
   const parts: string[] = [];
-  if (cell.hail) parts.push('Hagelgefahr');
+  if (cell.hail) parts.push(t`Hagelgefahr`);
   if (cell.heavyRain) {
-    parts.push(cell.heavyRainMm > 0 ? `Starkregen möglich (bis ${Math.round(cell.heavyRainMm)} mm/h)` : 'Starkregen möglich');
+    parts.push(cell.heavyRainMm > 0 ? t`Starkregen möglich (bis ${Math.round(cell.heavyRainMm)} mm/h)` : t`Starkregen möglich`);
   }
   if (cell.gust) {
-    parts.push(cell.maxGustKmh > 0 ? `schwere Böen möglich (bis ${Math.round(cell.maxGustKmh)} km/h)` : 'schwere Böen möglich');
+    parts.push(cell.maxGustKmh > 0 ? t`schwere Böen möglich (bis ${Math.round(cell.maxGustKmh)} km/h)` : t`schwere Böen möglich`);
   }
-  if (cell.lightningRate > 0) parts.push('aktive Blitzentladung');
-  if (cell.mesocyclone) parts.push('Rotation (Mesozyklon)');
-  return parts.length ? ` ${parts.join(', ')}.` : '';
+  if (cell.lightningRate > 0) parts.push(t`aktive Blitzentladung`);
+  if (cell.mesocyclone) parts.push(t`Rotation (Mesozyklon)`);
+  return parts.length ? capitalize(`${parts.join(', ')}.`) : null;
 }
 
 function detectThunderstorm(
@@ -231,7 +242,7 @@ function detectThunderstorm(
   if (effectiveCode !== null && thunderCodes.has(Math.round(effectiveCode))) {
     return {
       level: Math.round(effectiveCode) >= 96 ? 'warning' : 'watch',
-      title: Math.round(effectiveCode) >= 96 ? 'Schweres Gewitter aktuell' : 'Gewitter aktuell',
+      title: Math.round(effectiveCode) >= 96 ? t`Schweres Gewitter aktuell` : t`Gewitter aktuell`,
       probability: thunderProb ?? null,
     };
   }
@@ -239,7 +250,7 @@ function detectThunderstorm(
   if (thunderProb !== null && thunderProb >= 55) {
     return {
       level: thunderProb >= 75 ? 'warning' : 'watch',
-      title: thunderProb >= 75 ? 'Gewitterwarnung aktuell' : 'Gewitter aktuell möglich',
+      title: thunderProb >= 75 ? t`Gewitterwarnung aktuell` : t`Gewitter aktuell möglich`,
       probability: thunderProb,
     };
   }
@@ -248,7 +259,7 @@ function detectThunderstorm(
   if (totalRain >= 6 && (thunderProb ?? 0) >= 35 && (current.cloudCover ?? 0) >= 70) {
     return {
       level: 'watch',
-      title: 'Heftige Schauer mit Gewittertendenz aktuell',
+      title: t`Heftige Schauer mit Gewittertendenz aktuell`,
       probability: thunderProb ?? null,
     };
   }
@@ -292,8 +303,8 @@ function detectLightningPotential(data: WeatherData, timestamp: number, hazards:
     hazards.push({
       id: `lightning-window-${timestamp}`,
       level: maxLpScaled >= 0.8 ? 'warning' : 'watch',
-      title: maxLpScaled >= 0.8 ? 'Gewitter in der Nähe aktuell' : 'Mögliche Gewitter in der Nähe aktuell',
-      description: `Erhöhtes Blitzrisiko (±60min). Maximale Aktivität um ${formatTime(when, data.location.timezone)}. Geh in ein Gebäude und meide offene Flächen.`,
+      title: maxLpScaled >= 0.8 ? t`Gewitter in der Nähe aktuell` : t`Mögliche Gewitter in der Nähe aktuell`,
+      description: t`Erhöhtes Blitzrisiko (±60min). Maximale Aktivität um ${formatTime(when, data.location.timezone)}. Geh in ein Gebäude und meide offene Flächen.`,
       icon: 'cloud-lightning',
     });
   }
@@ -339,10 +350,10 @@ function detectPressureBasedThunder(
       hazards.push({
         id: `thunder-fallback-pressure-${timestamp}`,
         level: warn ? 'warning' : 'watch',
-        title: warn ? 'Gewitter in der Nähe' : 'Mögliche Gewitter in der Nähe',
+        title: warn ? t`Gewitter in der Nähe` : t`Mögliche Gewitter in der Nähe`,
         description: pressureDrop
-          ? 'Konvektive Lage mit Druckabfall (≤ −2 hPa/3h) und auffälligen Niederschlag/Wind-Indikatoren.'
-          : 'Konvektive Lage mit niedrigem Luftdruck (≤ 1005 hPa) und auffälligen Niederschlag/Wind-Indikatoren.',
+          ? t`Konvektive Lage mit Druckabfall (≤ −2 hPa/3h) und auffälligen Niederschlag/Wind-Indikatoren.`
+          : t`Konvektive Lage mit niedrigem Luftdruck (≤ 1005 hPa) und auffälligen Niederschlag/Wind-Indikatoren.`,
         icon: 'cloud-lightning',
       });
     }
@@ -367,24 +378,24 @@ function detectIceHazards(
     hazards.push({
       id: `ice-freezing-rain-${timestamp}`,
       level: 'warning',
-      title: 'Glatteisgefahr aktuell',
-      description: 'Bei Temperaturen um 0°C fällt Regen. Straßen und Wege können sehr glatt werden.',
+      title: t`Glatteisgefahr aktuell`,
+      description: t`Bei Temperaturen um 0°C fällt Regen. Straßen und Wege können sehr glatt werden.`,
       icon: 'snowflake',
     });
   } else if (tempNow <= 1.5 && snowNow >= 0.1) {
     hazards.push({
       id: `ice-snow-${timestamp}`,
       level: 'watch',
-      title: 'Schneeglätte aktuell',
-      description: 'Schnee auf kaltem Untergrund kann für glatte Straßen und Wege sorgen. Sei vorsichtig unterwegs.',
+      title: t`Schneeglätte aktuell`,
+      description: t`Schnee auf kaltem Untergrund kann für glatte Straßen und Wege sorgen. Sei vorsichtig unterwegs.`,
       icon: 'snowflake',
     });
   } else if (tempNow <= 0 && humidityNow !== null && humidityNow >= 95 && precipNow < 0.1) {
     hazards.push({
       id: `ice-rime-${timestamp}`,
       level: 'watch',
-      title: 'Mögliche Reifglätte aktuell',
-      description: 'Kalte und sehr feuchte Luft kann für überfrierende Nässe und Reifglätte sorgen, vor allem in den Morgenstunden.',
+      title: t`Mögliche Reifglätte aktuell`,
+      description: t`Kalte und sehr feuchte Luft kann für überfrierende Nässe und Reifglätte sorgen, vor allem in den Morgenstunden.`,
       icon: 'snowflake',
     });
   } else if (tempNow <= 0.5) {
@@ -424,8 +435,8 @@ function detectFreezingWetHazard(
         hazards.push({
           id: `ice-freezing-wet-${timestamp}`,
           level: 'watch',
-          title: 'Überfrierende Nässe aktuell möglich',
-          description: 'In den letzten Stunden gab es Niederschlag bei Temperaturen um 0°C. Nasse Straßen und Wege können überfrieren.',
+          title: t`Überfrierende Nässe aktuell möglich`,
+          description: t`In den letzten Stunden gab es Niederschlag bei Temperaturen um 0°C. Nasse Straßen und Wege können überfrieren.`,
           icon: 'snowflake',
         });
       }
@@ -499,12 +510,12 @@ function detectTodayIceHazard(data: WeatherData, timestamp: number, hazards: Wea
       timePhrase = buildTodayTimePhraseFromSegments(segments);
     }
 
-    const baseText = 'Heute liegen die Temperaturen um oder unter 0°C bei Niederschlag. Es besteht verbreitet Glättegefahr auf Straßen und Wegen.';
-    const description = timePhrase ? `Glättegefahr ${timePhrase}. ${baseText}` : baseText;
+    const baseText = t`Heute liegen die Temperaturen um oder unter 0°C bei Niederschlag. Es besteht verbreitet Glättegefahr auf Straßen und Wegen.`;
+    const description = timePhrase ? sentences(t`Glättegefahr ${timePhrase}.`, baseText) : baseText;
     hazards.push({
       id: `ice-today-${timestamp}`,
       level: 'watch',
-      title: 'Glättegefahr heute',
+      title: t`Glättegefahr heute`,
       description,
       icon: 'snowflake',
     });
@@ -545,15 +556,15 @@ function detectTodayWindHazard(data: WeatherData, timestamp: number, hazards: We
       const level: WeatherHazardLevel = maxGust >= SEVERE_GUST_KMH ? 'warning' : 'watch';
       const title =
         maxGust >= SEVERE_GUST_KMH
-          ? 'Schwere Sturmböen heute'
+          ? t`Schwere Sturmböen heute`
           : maxGust >= STORM_GUST_KMH
-            ? 'Sturmböen heute'
-            : 'Starker Wind heute';
+            ? t`Sturmböen heute`
+            : t`Starker Wind heute`;
       hazards.push({
         id: `wind-today-${timestamp}`,
         level,
         title,
-        description: `Erhöhte Wind- und Böengefahr ${phrase}. Böen bis ${Math.round(maxGust)} km/h möglich. Lose Gegenstände sichern und vorsichtig unterwegs sein.`,
+        description: t`Erhöhte Wind- und Böengefahr ${phrase}. Böen bis ${Math.round(maxGust)} km/h möglich. Lose Gegenstände sichern und vorsichtig unterwegs sein.`,
         icon: 'wind',
       });
     }
@@ -595,8 +606,8 @@ function detectTodayThunderHazard(data: WeatherData, timestamp: number, hazards:
       hazards.push({
         id: `thunder-today-${timestamp}`,
         level,
-        title: 'Gewittergefahr heute',
-        description: `Gewittergefahr ${phrase}. Bleib dann besser im Gebäude.`,
+        title: t`Gewittergefahr heute`,
+        description: t`Gewittergefahr ${phrase}. Bleib dann besser im Gebäude.`,
         icon: 'cloud-lightning',
       });
     }
@@ -646,12 +657,12 @@ function detectTodayRainHazard(data: WeatherData, timestamp: number, hazards: We
       // "Dauer" only if the heavy rain lasts long: ≥ 3 times of day or ≥ 6 hours in a row.
       const longLasting = segments.size >= 3 || longestRun >= 6;
       const level: WeatherHazardLevel = heavy ? 'warning' : 'watch';
-      const title = heavy ? 'Starker Regen heute' : longLasting ? 'Dauerregen heute' : 'Kräftiger Regen heute';
+      const title = heavy ? t`Starker Regen heute` : longLasting ? t`Dauerregen heute` : t`Kräftiger Regen heute`;
       const description = heavy
-        ? `Starkregen ${phrase}. Starkregen kann Überflutungen verursachen. Keller und Tiefgaragen schützen.`
+        ? t`Starkregen ${phrase}. Starkregen kann Überflutungen verursachen. Keller und Tiefgaragen schützen.`
         : longLasting
-          ? `Anhaltender Regen ${phrase}. Auf rutschige Straßen und volle Gullys achten.`
-          : `Kräftiger Regen ${phrase}. Auf rutschige Straßen und volle Gullys achten.`;
+          ? t`Anhaltender Regen ${phrase}. Auf rutschige Straßen und volle Gullys achten.`
+          : t`Kräftiger Regen ${phrase}. Auf rutschige Straßen und volle Gullys achten.`;
       hazards.push({
         id: `rain-today-${timestamp}`,
         level,
@@ -674,16 +685,16 @@ function detectNowcastRainHazard(data: WeatherData, timestamp: number, hazards: 
   const heavy = (data.nowcastSteps ?? []).some(
     (s) => s.rateMmH >= RAIN_HEAVY_MMH && s.time.getTime() > now && s.time.getTime() <= until,
   );
-  const noun = insight.noun ?? (insight.isSnow ? 'Schnee' : 'Regen');
+  const noun = insight.noun ?? (insight.isSnow ? RADAR_NOUNS.snow : RADAR_NOUNS.rain);
   hazards.push({
     id: `rain-soon-${timestamp}`,
     level: heavy ? 'warning' : 'watch',
-    title: heavy ? `Starker ${noun} in Kürze` : `${noun} in ${insight.minutes} Minuten`,
+    title: heavy ? t`Starker ${noun} in Kürze` : plural(insight.minutes, { one: `${capitalize(noun)} in # Minuten`, other: `${capitalize(noun)} in # Minuten` }),
     description: heavy
-      ? `Radar zeigt starken ${noun} in etwa ${insight.minutes} Minuten. Schutz suchen und Wege meiden.`
-      : `Radar-Nowcast: ${noun} beginnt in etwa ${insight.minutes} Minuten.`,
+      ? t`Radar zeigt starken ${noun} in etwa ${insight.minutes} Minuten. Schutz suchen und Wege meiden.`
+      : t`Radar-Nowcast: ${noun} beginnt in etwa ${insight.minutes} Minuten.`,
     icon: formatPrecipInsightIcon(insight),
-    source: 'DWD Radar',
+    source: t`DWD Radar`,
   });
 }
 
@@ -720,10 +731,10 @@ function detectTodaySnowHazard(data: WeatherData, timestamp: number, hazards: We
     if (phrase && maxSnow > 0) {
       const heavy = maxSnow >= 1.5;
       const level: WeatherHazardLevel = heavy ? 'warning' : 'watch';
-      const title = heavy ? 'Heftiger Schneefall heute' : 'Schneefall heute';
+      const title = heavy ? t`Heftiger Schneefall heute` : t`Schneefall heute`;
       const description = heavy
-        ? `Heftiger Schneefall ${phrase}. Schnell wachsende Schneedecke und schlechte Sicht möglich.`
-        : `Schneefall ${phrase}. Straßen und Wege können glatt werden.`;
+        ? t`Heftiger Schneefall ${phrase}. Schnell wachsende Schneedecke und schlechte Sicht möglich.`
+        : t`Schneefall ${phrase}. Straßen und Wege können glatt werden.`;
       hazards.push({
         id: `snow-today-${timestamp}`,
         level,
@@ -780,8 +791,8 @@ function detectTodayTemperatureHazards(data: WeatherData, timestamp: number, haz
       hazards.push({
         id: `heat-today-${timestamp}`,
         level,
-        title: 'Starke Hitze heute',
-        description: `Starke Hitze ${heatPhrase}. Viel trinken, direkte Sonne meiden und auf empfindliche Personen achten.`,
+        title: t`Starke Hitze heute`,
+        description: t`Starke Hitze ${heatPhrase}. Viel trinken, direkte Sonne meiden und auf empfindliche Personen achten.`,
         icon: 'thermometer-hot',
       });
     }
@@ -792,8 +803,8 @@ function detectTodayTemperatureHazards(data: WeatherData, timestamp: number, haz
       hazards.push({
         id: `freeze-today-${timestamp}`,
         level,
-        title: 'Strenger Frost heute',
-        description: `Strenger Frost ${frostPhrase}. Sehr niedrige Temperaturen, auf Glätte und Frostschäden achten.`,
+        title: t`Strenger Frost heute`,
+        description: t`Strenger Frost ${frostPhrase}. Sehr niedrige Temperaturen, auf Glätte und Frostschäden achten.`,
         icon: 'thermometer-cold',
       });
     }

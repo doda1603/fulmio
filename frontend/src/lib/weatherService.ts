@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { fetchWeatherApi } from 'openmeteo';
 import type { Location } from './geocodingService';
 import { GeocodingService } from './geocodingService';
@@ -221,8 +222,8 @@ export interface WeatherData {
   fetchedAt?: number;
 }
 
-export const WEATHER_NETWORK_ERROR_MESSAGE = 'Keine Verbindung – bitte später erneut versuchen';
-const WEATHER_GENERIC_ERROR_MESSAGE = 'Wetterdaten konnten nicht geladen werden';
+export const WEATHER_NETWORK_ERROR_MESSAGE = t`Keine Verbindung – bitte später erneut versuchen`;
+const WEATHER_GENERIC_ERROR_MESSAGE = t`Wetterdaten konnten nicht geladen werden`;
 
 /**
  * Detect network errors (offline, `TypeError: Failed to fetch`, Firefox "NetworkError…", Safari "Load failed").
@@ -473,18 +474,23 @@ export function consensusWeightCacheKey(
 export function getConsensusTerrainLabel(terrain: ConsensusTerrainType): string {
   switch (terrain) {
     case 'complex':
-      return 'Gebirge';
+      return t`Gebirge`;
     case 'coastal':
-      return 'Küste';
+      return t`Küste`;
     case 'tropical':
-      return 'Tropen';
+      return t`Tropen`;
     default:
-      return 'Flachland';
+      return t`Flachland`;
   }
 }
 
 export function formatConsensusModelWeights(weights: ConsensusModelWeights): string {
-  return `Auto ${Math.round(weights.best_match * 100)}% · ECMWF ${Math.round(weights.ecmwf_ifs * 100)}% · GFS ${Math.round(weights.gfs_seamless * 100)}%`;
+  const models = [
+    [t`Auto`, weights.best_match],
+    ['ECMWF', weights.ecmwf_ifs],
+    ['GFS', weights.gfs_seamless],
+  ] as const;
+  return models.map(([name, share]) => `${name} ${Math.round(share * 100)}%`).join(' · ');
 }
 
 export interface FavoritesWeatherData {
@@ -680,7 +686,7 @@ export class WeatherService {
     }
 
     if (!responses || responses.length === 0) {
-      throw new Error('Keine Wetterdaten erhalten');
+      throw new Error(t`Keine Wetterdaten erhalten`);
     }
 
     const response = responses[0];
@@ -933,77 +939,6 @@ export class WeatherService {
       hazards,
     };
   }
-
-
-  private static buildTodayTimePhraseFromSegments(segments: Set<string>): string {
-    const order = ['nachts', 'morgens', 'mittags', 'nachmittags', 'abends'] as const;
-    const label: Record<string, string> = {
-      nachts: 'nachts',
-      morgens: 'morgens',
-      mittags: 'mittags',
-      nachmittags: 'nachmittags',
-      abends: 'abends',
-    };
-
-    const present = order.filter((s) => segments.has(s));
-    if (present.length === 0) {
-      return '';
-    }
-    if (present.length >= 4) {
-      return 'heute den ganzen Tag';
-    }
-
-    type Range = { start: string; end: string };
-    const ranges: Range[] = [];
-    let currentRange: Range | null = null;
-    for (let i = 0; i < order.length; i++) {
-      const seg = order[i];
-      if (!segments.has(seg)) {
-        if (currentRange) {
-          ranges.push(currentRange);
-          currentRange = null;
-        }
-        continue;
-      }
-      if (!currentRange) {
-        currentRange = { start: seg, end: seg };
-      } else {
-        currentRange.end = seg;
-      }
-    }
-    if (currentRange) {
-      ranges.push(currentRange);
-    }
-
-    const rangeToText = (r: Range, withVon: boolean): string => {
-      if (r.start === r.end) {
-        return label[r.start];
-      }
-      if (withVon) {
-        return `von ${label[r.start]} bis ${label[r.end]}`;
-      }
-      return `${label[r.start]} bis ${label[r.end]}`;
-    };
-
-    if (ranges.length === 1) {
-      const r = ranges[0];
-      if (r.start === r.end) {
-        return `heute ${label[r.start]}`;
-      }
-      return `heute von ${label[r.start]} bis ${label[r.end]}`;
-    }
-
-    if (ranges.length === 2) {
-      const first = ranges[0];
-      const second = ranges[1];
-      const firstText = first.start === first.end ? label[first.start] : rangeToText(first, true);
-      const secondText = second.start === second.end ? label[second.start] : rangeToText(second, true);
-      return `heute ${firstText} und dann wieder ${secondText}`;
-    }
-
-    return 'heute';
-  }
-
 
   // Session storage cache for instant re-display
   private static readonly SESSION_CACHE_PREFIX = 'weather_cache_';
@@ -1691,7 +1626,7 @@ export class WeatherService {
         label: this.getModelLabel(model),
         days: [],
         supported: false,
-        error: 'Ensemble not available for this model',
+        error: 'no ensemble for this model',
       };
     }
 
@@ -2750,7 +2685,7 @@ export class WeatherService {
     const response = await fetch(`https://archive-api.open-meteo.com/v1/archive?${params}`);
 
     if (!response.ok) {
-      throw new Error('Historische Wetterdaten konnten nicht geladen werden');
+      throw new Error(t`Historische Wetterdaten konnten nicht geladen werden`);
     }
 
     const data = await response.json();

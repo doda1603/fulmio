@@ -1,3 +1,6 @@
+import { locale } from '../i18n/language';
+import { t } from '@lingui/core/macro';
+import { capitalize, hourTime } from '../i18n/format';
 import type { PollenAlertResult, PollenType, WeatherData } from './types';
 import type { ConsensusData, ConsensusDayData } from '../weatherService';
 import { fogVisibilityAt, getWeatherIconPng } from './icons';
@@ -10,27 +13,10 @@ import {
   getDayWind,
 } from './dailyIcons';
 import { formatPrecipInsightIcon } from './applyRadarNowcast';
-import {
-  coldRiskWord,
-  phaseNoun,
-  precipFamily,
-  precipKindOfIcon,
-  type PrecipFamily,
-  type PrecipHour,
-} from './precipKind';
+import { coldRiskWord, phaseNoun, precipFamily, precipKindOfIcon, type PrecipFamily, type PrecipHour, RADAR_NOUNS } from './precipKind';
 import { getHourIcon, slotPrecipProbability } from './slotIcons';
 import { carryHourlySun, hourSkyCloud } from './sunshine';
-import {
-  addDaysToDateKey,
-  finiteOrNull,
-  formatTime,
-  formatWeekdayShort,
-  getCurrentSlotIndex,
-  getDailyDateKey,
-  getDailyDayRange,
-  getDateKeyInTimezone,
-  getRelativeDayLabel,
-} from './utils';
+import { addDaysToDateKey, finiteOrNull, formatTime, formatWeekdayShort, getCurrentSlotIndex, getDailyDateKey, getDailyDayRange, getDateKeyInTimezone, getRelativeDayLabel, TODAY } from './utils';
 import type { IconName } from '../icons/glyphs';
 
 // Building blocks of the weather page: short sentences and summarized values instead of raw data.
@@ -133,8 +119,6 @@ function wetRun(weatherData: WeatherData, from: number, end: number): { segments
   return { segments: merged, dryAt: i < end ? i : null };
 }
 
-const capitalizeFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-
 /**
  * Precipitation of the next 12 hours in one sentence ("Ab 15 Uhr Regen",
  * "Regen bis etwa 18 Uhr", "Die nächsten 12 Stunden trocken"). Within the radar period the
@@ -157,8 +141,10 @@ export function buildNextHoursOutlook(
   // The first hour of the following day is called "Mitternacht" instead of "morgen 0 Uhr"
   const at = (i: number) =>
     slots[i].key !== todayKey && slots[i].hour === 0
-      ? 'Mitternacht'
-      : `${slots[i].key === todayKey ? '' : 'morgen '}${slots[i].hour} Uhr`;
+      ? t`Mitternacht`
+      : slots[i].key === todayKey
+        ? hourTime(slots[i].hour)
+        : t`morgen ${hourTime(slots[i].hour)}`;
 
   const insight = weatherData.precipInsight;
   const radarWet = insight?.kind === 'raining' || insight?.kind === 'rain_until';
@@ -166,7 +152,7 @@ export function buildNextHoursOutlook(
 
   /** Sentence part for the change of type: ", ab 18 Uhr Schnee" */
   const changeText = (segments: OutlookSegment[]) =>
-    segments.length > 1 ? `, ab ${at(segments[1].start)} ${phaseNoun(segments[1].hours)}` : '';
+    segments.length > 1 ? t`, ab ${at(segments[1].start)} ${phaseNoun(segments[1].hours)}` : '';
 
   // It is wet now if the radar says so, otherwise according to the current hour
   const nowRun = radarDry ? null : wetRun(weatherData, start, end);
@@ -174,24 +160,27 @@ export function buildNextHoursOutlook(
     const run = nowRun ?? { segments: [], dryAt: null };
     const first = run.segments[0];
     // The radar knows the current type more precisely than the hour does
-    const noun = radarWet ? (insight?.noun ?? (insight?.isSnow ? 'Schnee' : 'Regen')) : phaseNoun(first.hours);
+    const noun = radarWet ? (insight?.noun ?? (insight?.isSnow ? RADAR_NOUNS.snow : RADAR_NOUNS.rain)) : phaseNoun(first.hours);
     const icon = radarWet && insight ? formatPrecipInsightIcon(insight) : FAMILY_ICON[first.family];
     // Without a wet hour the rest counts from the next hour, as the radar reports it
     const rest = run.segments.length ? run : wetRun(weatherData, start + 1, end);
     const dryAt = run.segments.length ? run.dryAt : rest.segments.length ? rest.dryAt : start + 1;
     const change = changeText(rest.segments);
-    const tail = dryAt === null ? (change ? '' : ' hält an') : `${change ? ',' : ''} bis etwa ${at(dryAt)}`;
-    return { icon, text: `${capitalizeFirst(noun)}${change}${tail}`, tone: 'wet' };
+    const falls = `${capitalize(noun)}${change}`;
+    let text = falls;
+    if (dryAt !== null) text = change ? t`${falls}, bis etwa ${at(dryAt)}` : t`${falls} bis etwa ${at(dryAt)}`;
+    else if (!change) text = t`${falls} hält an`;
+    return { icon, text, tone: 'wet' };
   }
 
   // Radar announces precipitation: more precise than the hourly values, even if the
   // start is too weak for a wet hour
   if (insight?.kind === 'rain_in' && insight.minutes != null) {
-    const noun = insight.noun ?? (insight.isSnow ? 'Schnee' : 'Regen');
+    const noun = insight.noun ?? (insight.isSnow ? RADAR_NOUNS.snow : RADAR_NOUNS.rain);
     const startsAt = new Date(now.getTime() + insight.minutes * 60_000);
     return {
       icon: formatPrecipInsightIcon(insight),
-      text: `${noun} ab etwa ${formatTime(startsAt, tz)} Uhr`,
+      text: t`${capitalize(noun)} ab etwa ${formatTime(startsAt, tz)} Uhr`,
       tone: 'wet',
     };
   }
@@ -201,7 +190,7 @@ export function buildNextHoursOutlook(
     const { segments } = wetRun(weatherData, i, end);
     const noun = phaseNoun(segments[0].hours);
     const change = changeText(segments);
-    const text = slots[i].key === todayKey ? `Ab ${at(i)} ${noun}${change}` : `${capitalizeFirst(noun)} ab ${at(i)}${change}`;
+    const text = slots[i].key === todayKey ? capitalize(t`Ab ${at(i)} ${noun}${change}`) : t`${capitalize(noun)} ab ${at(i)}${change}`;
     return { icon: FAMILY_ICON[segments[0].family], text, tone: 'wet' };
   }
 
@@ -210,13 +199,14 @@ export function buildNextHoursOutlook(
     maxProb = Math.max(maxProb, finiteOrNull(weatherData.hourly.precipitationProbability?.[i]) ?? 0);
   }
   if (maxProb >= SHOWER_RISK_PROBABILITY) {
+    const risk = coldRiskWord(finiteOrNull(weatherData.hourly.temperature?.[start])) ?? t`Schauerrisiko`;
     return {
       icon: 'cloud',
-      text: `Meist trocken · ${coldRiskWord(finiteOrNull(weatherData.hourly.temperature?.[start])) ?? 'Schauerrisiko'} bis ${Math.round(maxProb)} %`,
+      text: t`Meist trocken · ${risk} bis ${Math.round(maxProb)} %`,
       tone: 'maybe',
     };
   }
-  return { icon: 'drop-slash', text: `Die nächsten ${OUTLOOK_HOURS} Stunden trocken`, tone: 'dry' };
+  return { icon: 'drop-slash', text: t`Die nächsten ${OUTLOOK_HOURS} Stunden trocken`, tone: 'dry' };
 }
 
 // ---- Times of day ----
@@ -236,10 +226,10 @@ export interface DayPart {
 
 // Night = 00:00–06:00 of the following day, as usual in weather apps
 const DAY_PARTS: { key: DayPartKey; label: string; from: number; to: number; nextDay?: boolean }[] = [
-  { key: 'morning', label: 'Morgens', from: 6, to: 12 },
-  { key: 'afternoon', label: 'Mittags', from: 12, to: 18 },
-  { key: 'evening', label: 'Abends', from: 18, to: 24 },
-  { key: 'night', label: 'Nachts', from: 0, to: 6, nextDay: true },
+  { key: 'morning', label: t`Morgens`, from: 6, to: 12 },
+  { key: 'afternoon', label: t`Mittags`, from: 12, to: 18 },
+  { key: 'evening', label: t`Abends`, from: 18, to: 24 },
+  { key: 'night', label: t`Nachts`, from: 0, to: 6, nextDay: true },
 ];
 
 /** Order and names of the times of day, for example for column headers */
@@ -537,8 +527,8 @@ export function buildDayRows(
     rows.push({
       index: i,
       label: relative ?? formatWeekdayShort(d.time[i], tz),
-      dateLabel: key ? `${key.slice(8, 10)}.${key.slice(5, 7)}.` : '',
-      isToday: relative === 'Heute',
+      dateLabel: key ? new Date(`${key}T12:00:00Z`).toLocaleDateString(locale, { day: '2-digit', month: '2-digit', timeZone: 'UTC' }) : '',
+      isToday: relative === TODAY,
       icon: consensusDay
         ? getConsensusRowIcon(weatherData, i, consensusDay, { sunshine })
         : getDailyIcon(weatherData, i, sunshine[i]),

@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro';
 import { eur, nowIdx, yearOf } from '$lib/financePlan/format';
 import { inSchritten, jahresSummen, type JahrBlock, type JahrZahlen } from '$lib/financePlan/jahre';
 import type { FpUi } from '../ui';
@@ -38,34 +39,35 @@ export function Jahre({ ui }: { ui: FpUi }) {
 		<section className="block">
 			<div className="block-head">
 				<h2>
-					Jahresübersicht
+					{t`Jahresübersicht`}
 					<HeutigTag ui={ui} />
 				</h2>
 				{v.bloecke && (
 					<button className="btn sm quiet" type="button" onClick={() => tun.bloeckeKlappen(v.alleOffen)}>
-						{v.alleOffen ? 'Alle zuklappen' : 'Alle Jahre zeigen'}
+						{v.alleOffen ? t`Alle zuklappen` : t`Alle Jahre zeigen`}
 					</button>
 				)}
 			</div>
 			{v.bloecke && (
 				<p className="muted sa-satz">
-					Je Schritt steht der Schnitt pro Jahr und das Kapital am Ende. {mitFinger() ? 'Tippe' : 'Klick'} auf einen Schritt, um die einzelnen Jahre zu sehen.
+					{t`Je Schritt steht der Schnitt pro Jahr und das Kapital am Ende.`}{' '}
+					{mitFinger() ? t`Tippe auf einen Schritt, um die einzelnen Jahre zu sehen.` : t`Klick auf einen Schritt, um die einzelnen Jahre zu sehen.`}
 				</p>
 			)}
 			<div className="table-wrap">
 				<table className="data">
 					<thead>
 						<tr>
-							<th>Jahr</th>
-							<th>Einnahmen</th>
-							<th>Ausgaben</th>
-							<th>Überschuss</th>
-							{zins && <th>Zinsen</th>}
-							{steuer && <th title="Auf Zinsen und auf Gewinne beim Verkauf aus dem Depot">Steuern</th>}
-							{depot && <th title="Vom Sparkonto ins Depot, abzüglich dessen, was zurückging">Ins Depot</th>}
-							<th>Kapital Ende</th>
-							{depot && <th>davon Depot</th>}
-							{schuld && <th>Restschuld</th>}
+							<th>{t`Jahr`}</th>
+							<th>{t`Einnahmen`}</th>
+							<th>{t`Ausgaben`}</th>
+							<th>{t`Überschuss`}</th>
+							{zins && <th>{t`Zinsen`}</th>}
+							{steuer && <th title={t`Auf Zinsen und auf Gewinne beim Verkauf aus dem Depot`}>{t`Steuern`}</th>}
+							{depot && <th title={t`Vom Sparkonto ins Depot, abzüglich dessen, was zurückging`}>{t`Ins Depot`}</th>}
+							<th>{t`Kapital Ende`}</th>
+							{depot && <th>{t`davon Depot`}</th>}
+							{schuld && <th>{t`Restschuld`}</th>}
 						</tr>
 					</thead>
 					<tbody>
@@ -103,9 +105,7 @@ function JahrZeile({ o, im = false, spalten }: { o: { y: number; n: number } & J
 				{o.n < 12 && (
 					<>
 						{' '}
-						<span className="faint">
-							({o.n} {o.n === 1 ? 'Monat' : 'Monate'})
-						</span>
+						<span className="faint">{plural(o.n, { one: '(# Monat)', other: '(# Monate)' })}</span>
 					</>
 				)}
 			</td>

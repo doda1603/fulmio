@@ -1,0 +1,172 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-29 16:18+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: de\n"
+
+#. placeholder {0}: selections.length
+#: src/components/courses/CoursesPage.tsx
+msgid "{0, plural, one {# Favoriten gespeichert} other {# Favoriten gespeichert}}"
+msgstr "{0, plural, one {# Favoriten gespeichert} other {# Favoriten gespeichert}}"
+
+#. placeholder {0}: selections.length
+#: src/components/courses/Favorites.tsx
+msgid "{0} ausgewählt"
+msgstr "{0} ausgewählt"
+
+#. placeholder {0}: course.name
+#: src/components/courses/CoursesPage.tsx
+msgid "{0} entfernt"
+msgstr "{0} entfernt"
+
+#. placeholder {0}: course.name
+#: src/components/courses/CoursesPage.tsx
+msgid "{0} hinzugefügt"
+msgstr "{0} hinzugefügt"
+
+#: src/components/courses/format.tsx
+msgid "{amount} $"
+msgstr "{amount} $"
+
+#: src/components/courses/CourseTable.tsx
+msgid "Aktion"
+msgstr "Aktion"
+
+#: src/components/courses/CoursesPage.tsx
+msgid "Aktion fehlgeschlagen"
+msgstr "Aktion fehlgeschlagen"
+
+#: src/components/courses/CourseTable.tsx
+msgid "Aktuelle Kurse"
+msgstr "Aktuelle Kurse"
+
+#: src/components/courses/CoursesPage.tsx
+msgid "Bitte melde dich an, um deine Kurse zu verwalten."
+msgstr "Bitte melde dich an, um deine Kurse zu verwalten."
+
+#: src/components/courses/CoursesPage.tsx
+msgid "Coin oder Symbol suchen"
+msgstr "Coin oder Symbol suchen"
+
+#: src/components/courses/CoursesPage.tsx
+msgid "Datenquelle: CoinLore API"
+msgstr "Datenquelle: CoinLore API"
+
+#: src/components/courses/CoursesPage.tsx
+msgid "Deine Auswahl"
+msgstr "Deine Auswahl"
+
+#: src/components/courses/Favorites.tsx
+msgid "Deine Favoriten"
+msgstr "Deine Favoriten"
+
+#: src/components/courses/CourseTable.tsx
+#: src/components/courses/Favorites.tsx
+msgid "Entfernen"
+msgstr "Entfernen"
+
+#: src/components/courses/CoursesPage.tsx
+msgid "Favorisierte Kurse konnten nicht geladen werden"
+msgstr "Favorisierte Kurse konnten nicht geladen werden"
+
+#: src/components/courses/CourseTable.tsx
+msgid "Favorit"
+msgstr "Favorit"
+
+#. placeholder {0}: selections.length
+#: src/components/courses/CoursesPage.tsx
+msgid "Favoriten anzeigen ({0})"
+msgstr "Favoriten anzeigen ({0})"
+
+#: src/components/courses/CoursesPage.tsx
+msgid "Favoriten verbergen"
+msgstr "Favoriten verbergen"
+
+#: src/routes/courses.tsx
+msgid "Fulmio - Kurse"
+msgstr "Fulmio - Kurse"
+
+#: src/components/courses/CourseTable.tsx
+msgid "Hinzufügen"
+msgstr "Hinzufügen"
+
+#: src/components/courses/CourseTable.tsx
+msgid "Keine Kurse gefunden."
+msgstr "Keine Kurse gefunden."
+
+#: src/components/courses/CourseTable.tsx
+msgid "Klicke auf einen Kurs, um ihn zu deinen Favoriten hinzuzufügen oder zu entfernen."
+msgstr "Klicke auf einen Kurs, um ihn zu deinen Favoriten hinzuzufügen oder zu entfernen."
+
+#: src/components/courses/CoursesPage.tsx
+msgid "Krypto Kurse"
+msgstr "Krypto Kurse"
+
+#. placeholder {0}: formatPrice(selection.course.price_usd)
+#: src/components/courses/Favorites.tsx
+msgid "Kurs: {0}"
+msgstr "Kurs: {0}"
+
+#: src/components/courses/CoursesPage.tsx
+msgid "Kurse konnten nicht geladen werden"
+msgstr "Kurse konnten nicht geladen werden"
+
+#: src/components/courses/CoursesPage.tsx
+msgid "Lade Benutzer…"
+msgstr "Lade Benutzer…"
+
+#: src/components/courses/CourseTable.tsx
+msgid "Lade Kurse…"
+msgstr "Lade Kurse…"
+
+#. placeholder {0}: formatDollars(selection.course.market_cap_usd)
+#: src/components/courses/Favorites.tsx
+msgid "Marktkap.: {0}"
+msgstr "Marktkap.: {0}"
+
+#: src/components/courses/CourseTable.tsx
+msgid "Marktkapitalisierung"
+msgstr "Marktkapitalisierung"
+
+#: src/components/courses/CourseTable.tsx
+msgid "Name"
+msgstr "Name"
+
+#: src/components/courses/CourseTable.tsx
+msgid "Nicht ausgewählt"
+msgstr "Nicht ausgewählt"
+
+#: src/components/courses/Favorites.tsx
+msgid "Noch keine Kurse ausgewählt."
+msgstr "Noch keine Kurse ausgewählt."
+
+#: src/components/courses/CoursesPage.tsx
+msgid "Nur Favoriten anzeigen"
+msgstr "Nur Favoriten anzeigen"
+
+#: src/components/courses/CourseTable.tsx
+msgid "Passe deine Suche oder Filter an."
+msgstr "Passe deine Suche oder Filter an."
+
+#: src/components/courses/CourseTable.tsx
+msgid "Preis"
+msgstr "Preis"
+
+#: src/components/courses/CoursesPage.tsx
+msgid "Schließen"
+msgstr "Schließen"
+
+#: src/components/courses/CoursesPage.tsx
+msgid "Stöbere in aktuellen Kursen von CoinLore und markiere deine Favoriten. Wir speichern deine Auswahl pro Benutzerkonto."
+msgstr "Stöbere in aktuellen Kursen von CoinLore und markiere deine Favoriten. Wir speichern deine Auswahl pro Benutzerkonto."
+
+#: src/components/courses/CoursesPage.tsx
+msgid "Suche"
+msgstr "Suche"
+
+#: src/components/courses/CourseTable.tsx
+msgid "Volumen (24h)"
+msgstr "Volumen (24h)"

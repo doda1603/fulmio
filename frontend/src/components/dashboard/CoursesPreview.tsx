@@ -1,3 +1,4 @@
+import { percent } from '$lib/i18n/format';
 import { t } from '@lingui/core/macro';
 import { fetchSelections } from '$lib/coursesService';
 import { locale } from '$lib/i18n/language';
@@ -15,7 +16,7 @@ function formatPrice(price: number): string {
 
 function formatChange(change: number): string {
 	const value = Math.abs(change).toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-	return `${change >= 0 ? '+' : '−'}${value} %`;
+	return `${change >= 0 ? '+' : '−'}${percent(value)}`;
 }
 
 export function CoursesPreview() {

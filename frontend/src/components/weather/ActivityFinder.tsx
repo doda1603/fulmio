@@ -1,3 +1,5 @@
+import { percent } from '$lib/i18n/format';
+import { t } from '@lingui/core/macro';
 import { useId, useState } from 'react';
 import { useStore } from '$lib/react/useStore';
 import {
@@ -59,12 +61,12 @@ export function ActivityFinder({ weatherData }: Props) {
       <WxCardHeader
         icon="person-simple-walk"
         tone={badgeTone.emerald}
-        title="Wann passt es?"
-        subtitle="Die besten Zeiten der nächsten 7 Tage"
+        title={t`Wann passt es?`}
+        subtitle={t`Die besten Zeiten der nächsten 7 Tage`}
         titleId={`${uid}-title`}
       />
 
-      <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Aktivität wählen">
+      <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={t`Aktivität wählen`}>
         {ACTIVITIES.map((option) => (
           <button
             key={option.id}
@@ -98,7 +100,7 @@ export function ActivityFinder({ weatherData }: Props) {
                   <p className="flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-white">
                     {windowDayLabel(time, now, timezone)}
                     {best && (
-                      <span className="rounded-full bg-white px-2 py-0.5 text-xs font-bold text-[#0a5560]">Beste Zeit</span>
+                      <span className="rounded-full bg-white px-2 py-0.5 text-xs font-bold text-[#0a5560]">{t`Beste Zeit`}</span>
                     )}
                   </p>
                   <p className="text-sm tabular-nums text-gray-100">{windowTimeLabel(time, timezone)}</p>
@@ -106,15 +108,15 @@ export function ActivityFinder({ weatherData }: Props) {
                 <dl className="shrink-0 space-y-0.5 text-right text-sm tabular-nums text-gray-100">
                   <div className="flex items-center justify-end gap-1">
                     <dt>
-                      <Icon name="thermometer-simple" className="h-3.5 w-3.5" label="Gefühlt" />
+                      <Icon name="thermometer-simple" className="h-3.5 w-3.5" label={t`Gefühlt`} />
                     </dt>
                     <dd>{Math.round(time.feelsLike)}°</dd>
                   </div>
                   <div className="flex items-center justify-end gap-1">
                     <dt>
-                      <Icon name="umbrella-simple" className="h-3.5 w-3.5" label="Regenrisiko" />
+                      <Icon name="umbrella-simple" className="h-3.5 w-3.5" label={t`Regenrisiko`} />
                     </dt>
-                    <dd>{Math.round(time.rainChance)} %</dd>
+                    <dd>{percent(Math.round(time.rainChance))}</dd>
                   </div>
                 </dl>
               </li>
@@ -124,7 +126,7 @@ export function ActivityFinder({ weatherData }: Props) {
       ) : (
         <p className="mt-3 flex items-center gap-2.5 rounded-2xl bg-gray-50 px-3 py-2.5 text-sm text-gray-600 dark:bg-zinc-800/70 dark:text-gray-300">
           <Icon name="cloud-x" className="h-5 w-5 text-gray-400" />
-          In den nächsten 7 Tagen passt das Wetter dafür nicht.
+          {t`In den nächsten 7 Tagen passt das Wetter dafür nicht.`}
         </p>
       )}
     </section>

@@ -1,3 +1,5 @@
+import { warningTitle } from './warningText';
+import { t } from '@lingui/core/macro';
 import type { OfficialWeatherWarning } from './officialWarnings';
 import type { ThunderstormCell } from './types';
 
@@ -39,10 +41,6 @@ function closeRing(ring: number[][]): number[][] {
   return first[0] === last[0] && first[1] === last[1] ? ring : [...ring, first];
 }
 
-function warningTitle(warning: OfficialWeatherWarning): string {
-  return warning.headline || warning.event;
-}
-
 /** Warning areas as GeoJSON; higher levels are drawn on top via `rank`. */
 export function warningsToGeoJSON(warnings: OfficialWeatherWarning[]): FeatureCollection {
   const features: Feature[] = [];
@@ -77,12 +75,12 @@ export function destinationPoint(lat: number, lon: number, headingDeg: number, k
 }
 
 export function cellSummary(cell: ThunderstormCell): string {
-  const parts = ['Gewitterzelle'];
-  if (cell.hail) parts.push('Hagel');
-  if (cell.gust) parts.push(cell.maxGustKmh > 0 ? `Böen ${Math.round(cell.maxGustKmh)} km/h` : 'Sturmböen');
-  if (cell.heavyRain) parts.push('Starkregen');
-  if (cell.mesocyclone) parts.push('Rotation');
-  if (cell.speedKmh > 0) parts.push(`zieht mit ${Math.round(cell.speedKmh)} km/h`);
+  const parts = [t`Gewitterzelle`];
+  if (cell.hail) parts.push(t`Hagel`);
+  if (cell.gust) parts.push(cell.maxGustKmh > 0 ? t`Böen ${Math.round(cell.maxGustKmh)} km/h` : t`Sturmböen`);
+  if (cell.heavyRain) parts.push(t`Starkregen`);
+  if (cell.mesocyclone) parts.push(t`Rotation`);
+  if (cell.speedKmh > 0) parts.push(t`zieht mit ${Math.round(cell.speedKmh)} km/h`);
   return parts.join(' · ');
 }
 

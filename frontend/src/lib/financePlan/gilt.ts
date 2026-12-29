@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { FinanzDaten, Szenario } from './model';
 import { vorschlag, type Einheit, type Optionen, type Stand } from './uebernahme';
 
@@ -24,7 +25,7 @@ const kopie = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
 function zusammen(es: Einheit[], id: string): GiltZiel {
 	const zs = es.map((e) => e.ziele.find((z) => z.id === id)).filter((z) => z !== undefined);
 	const offen = zs.filter((z) => z.stand !== 'schon');
-	if (!offen.length) return { stand: 'schon', hinweis: zs.length ? 'schon so' : '', vor: true };
+	if (!offen.length) return { stand: 'schon', hinweis: zs.length ? t`schon so` : '', vor: true };
 	const rang: Stand[] = ['anders', 'doppelt', 'fehlt', 'gleich'];
 	const z = offen.slice().sort((a, b) => rang.indexOf(a.stand) - rang.indexOf(b.stand))[0];
 	return { stand: z.stand, hinweis: z.hinweis, vor: offen.every((y) => y.vor) };
@@ -60,8 +61,8 @@ export function giltStand(daten: FinanzDaten, sz: Szenario, aenderung: Aenderung
 			andere.map((s): [string, GiltZiel] => {
 				const z = zusammen(vs, s.id);
 				if (z.stand === 'schon') return [s.id, { stand: 'gleich', hinweis: '', vor: true }];
-				if (z.stand === 'gleich') return [s.id, { stand: 'fehlt', hinweis: 'gibt es dort nicht', vor: false }];
-				return [s.id, { stand: 'anders', hinweis: z.stand === 'doppelt' ? 'dort mit anderen Werten' : z.hinweis, vor: false }];
+				if (z.stand === 'gleich') return [s.id, { stand: 'fehlt', hinweis: t`gibt es dort nicht`, vor: false }];
+				return [s.id, { stand: 'anders', hinweis: z.stand === 'doppelt' ? t`dort mit anderen Werten` : z.hinweis, vor: false }];
 			})
 		),
 	};

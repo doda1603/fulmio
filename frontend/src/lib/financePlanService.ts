@@ -1,5 +1,7 @@
+import { t } from '@lingui/core/macro';
 import { authService } from './authService';
 import { config } from './config';
+import { serverText } from './i18n/serverText';
 
 /** Admin access to the finance plans. The page itself and the device: see financePlanDevice.ts. */
 
@@ -28,10 +30,9 @@ async function request<T>(url: string, method = 'GET', body?: unknown): Promise<
 	if (body !== undefined) headers['Content-Type'] = 'application/json';
 	const response = await fetch(url, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
 	if (!response.ok) {
-		let message = 'Unbekannter Fehler';
+		let message = t`Unbekannter Fehler`;
 		try {
-			const data = await response.json();
-			message = data?.error ?? message;
+			message = serverText(await response.json(), message);
 		} catch {
 			// keep the generic message
 		}

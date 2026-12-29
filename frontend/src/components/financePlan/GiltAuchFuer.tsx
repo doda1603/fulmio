@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useState, type ReactNode } from 'react';
 import { giltStand, type Aenderung, type GiltStand } from '$lib/financePlan/gilt';
 import type { Szenario } from '$lib/financePlan/model';
@@ -32,7 +33,7 @@ export function useGiltAuchFuer(aenderung: Aenderung | null, ohne: ((s: Szenario
 		ziele: zeilen.filter((z) => z.an && !z.schon).map((z) => z.s.id),
 		feld: (
 			<div className="field sa-gilt">
-				<span className="field-label">Gilt auch für</span>
+				<span className="field-label">{t`Gilt auch für`}</span>
 				<div className="sa-gilt-liste">
 					{zeilen.map((z) => (
 						<Haken key={z.s.id} an={z.an} disabled={z.schon} hinweis={z.hinweis} onAn={(an) => setWahl((alt) => ({ ...alt, [z.s.id]: an }))}>
@@ -43,11 +44,11 @@ export function useGiltAuchFuer(aenderung: Aenderung | null, ohne: ((s: Szenario
 				{andere.length > 1 && (
 					<span className="hint">
 						<button type="button" className="sa-link" onClick={() => alle(true)}>
-							Alle
+							{t`Alle`}
 						</button>{' '}
 						·{' '}
 						<button type="button" className="sa-link" onClick={() => alle(false)}>
-							Keins
+							{t({ message: 'Keins', context: 'no scenario' })}
 						</button>
 					</span>
 				)}

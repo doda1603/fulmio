@@ -3,6 +3,7 @@
 // Almost every step waits for the network, positioning or the backend, and in that time the user
 // may have chosen something else: afterwards the current state always counts, not the one from the start.
 
+import { t } from '@lingui/core/macro';
 import { authService, currentUser } from '../authService';
 import { FavoritesService, type FavoriteLocation } from '../favoritesService';
 import { GeocodingService, type Location } from '../geocodingService';
@@ -194,7 +195,7 @@ export function createWeatherSession() {
     set({ loading: false, warningsStatus });
     if (!view.data) set({ error: message });
     else if (refresh) set({ refreshError: message });
-    else toast.error(`Wetter für ${location.name || 'diesen Ort'} konnte nicht geladen werden`);
+    else toast.error(t`Wetter für ${location.name || t`diesen Ort`} konnte nicht geladen werden`);
   }
 
   /** Shows the model data immediately and works in whatever comes afterwards. */
@@ -428,7 +429,7 @@ export function createWeatherSession() {
     try {
       await authService.updateWeatherModel(model);
     } catch (err) {
-      toast.error(messageOf(err, 'Fehler beim Speichern des Wettermodells'));
+      toast.error(messageOf(err, t`Fehler beim Speichern des Wettermodells`));
     }
   }
 
@@ -468,7 +469,7 @@ export function createWeatherSession() {
       void favoritesChanged();
       return null;
     } catch (error) {
-      return messageOf(error, 'Fehler beim Hinzufügen');
+      return messageOf(error, t`Fehler beim Hinzufügen`);
     }
   }
 
@@ -479,7 +480,7 @@ export function createWeatherSession() {
     // Only the button remembers GPS as the start place, the start itself does not
     if (saveAsDefault) placeChosen = true;
     if (!GeolocationService.isAvailable()) {
-      toast.error('GPS ist in diesem Browser nicht verfügbar');
+      toast.error(t`GPS ist in diesem Browser nicht verfügbar`);
       return false;
     }
 
@@ -508,7 +509,7 @@ export function createWeatherSession() {
       if (refresh && superseded()) return true;
       // Positioning failed while refreshing: refresh the displayed place anyway
       if (refresh && view.data) return await refreshWeather(false);
-      toast.error(messageOf(err, 'GPS-Fehler'));
+      toast.error(messageOf(err, t`GPS-Fehler`));
       set({ useGps: false });
       return false;
     } finally {
@@ -639,7 +640,7 @@ export function createWeatherSession() {
       // The known start place keeps loading regardless, a self-chosen one is not disturbed
       if (known || placeChosen || run !== startRun) return;
       // Network/server error: error state with "Erneut versuchen" instead of an empty place search
-      const message = 'Standardort konnte nicht geladen werden';
+      const message = t`Standardort konnte nicht geladen werden`;
       set(view.data ? { refreshError: message, loading: false } : { location: null, error: message, startupFailed: true, loading: false });
     } finally {
       set({ checkedStart: true });

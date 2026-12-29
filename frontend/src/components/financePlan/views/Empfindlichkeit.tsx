@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useState } from 'react';
 import type { EmpfMass, Seite } from '$lib/financePlan/empfindlichkeit';
 import { eur, monthLong, monthShort } from '$lib/financePlan/format';
@@ -9,20 +10,20 @@ import { eigene } from './stile';
 
 type Daten = NonNullable<ReturnType<FpUi['empfindlichkeit']>>;
 
-const LABEL: Record<EmpfMass, string> = { kapital: 'Kapital', puffer: 'Ruhestand', frueh: 'Frühestens in Rente' };
+const LABEL: Record<EmpfMass, string> = { kapital: t`Kapital`, puffer: t`Ruhestand`, frueh: t`Frühestens in Rente` };
 const schlechter = (s: Seite) => s.besser < 0 || (s.besser === 0 && s.v < 0);
 
 function planText(e: Daten): string {
 	if (e.plan === null) return '';
-	return e.mass === 'kapital' ? `Plan: ${eur(e.plan)}` : e.mass === 'puffer' ? `Plan: ${eur(e.plan)} Puffer` : `Plan: ${monthShort(e.plan)}`;
+	return e.mass === 'kapital' ? t`Plan: ${eur(e.plan)}` : e.mass === 'puffer' ? t`Plan: ${eur(e.plan)} Puffer` : t`Plan: ${monthShort(e.plan)}`;
 }
 
 const gemessen = (e: Daten) =>
 	e.mass === 'kapital'
-		? `Kapital Ende ${monthLong(e.bis)}`
+		? t`Kapital Ende ${monthLong(e.bis)}`
 		: e.mass === 'puffer'
-			? 'Puffer im Ruhestand, also was zu Rentenbeginn über den Bedarf hinaus da ist'
-			: 'frühester Monat, ab dem das Geld bis zum Lebensende reicht';
+			? t`Puffer im Ruhestand, also was zu Rentenbeginn über den Bedarf hinaus da ist`
+			: t`frühester Monat, ab dem das Geld bis zum Lebensende reicht`;
 
 /* Overview: "Worauf es ankommt". For each assumption a bar to the left (worse than planned) and to the right (better),
    the strongest lever on top, measured by capital, by the buffer in retirement or by the earliest start of the pension.
@@ -46,11 +47,11 @@ export function Empfindlichkeit({ ui }: { ui: FpUi }) {
 		<section className="block sa-em" aria-labelledby="saEmKopf">
 			<div className="block-head">
 				<h2 id="saEmKopf">
-					Worauf es ankommt
+					{t`Worauf es ankommt`}
 					{e.mass !== 'frueh' && <HeutigTag ui={ui} />}
 				</h2>
 				{e.masse.length > 1 && (
-					<div className="segmented" role="group" aria-label="Gemessen an">
+					<div className="segmented" role="group" aria-label={t`Gemessen an`}>
 						{e.masse.map((m) => (
 							<button key={m} type="button" aria-pressed={e.mass === m} onClick={() => messen(m)}>
 								{LABEL[m]}
@@ -62,12 +63,12 @@ export function Empfindlichkeit({ ui }: { ui: FpUi }) {
 			<p className="sa-em-satz">{e.satz}</p>
 			<div className="sa-em-achse" aria-hidden="true">
 				<span />
-				<i>← schlechter</i>
+				<i>{t`← schlechter`}</i>
 				<b>{planText(e)}</b>
-				<i>besser →</i>
+				<i>{t`besser →`}</i>
 			</div>
 			{/* The key is the position: if an assumption moves up, a moved bar would start growing from scratch */}
-			<ol key={e.mass} className={`sa-em-liste ${erstmals || gewechselt ? 'auf' : ''}`} aria-label={`Gemessen: ${gemessen(e)}`}>
+			<ol key={e.mass} className={`sa-em-liste ${erstmals || gewechselt ? 'auf' : ''}`} aria-label={t`Gemessen: ${gemessen(e)}`}>
 				{e.zeilen.map((z, i) => (
 					<li key={i} className="sa-em-zeile" style={eigene({ '--i': i })}>
 						<span className="sa-em-name">
@@ -106,7 +107,8 @@ export function Empfindlichkeit({ ui }: { ui: FpUi }) {
 				))}
 			</ol>
 			<p className="faint sa-em-fuss">
-				Jede Annahme für sich verschoben, alles andere wie geplant. {mitFinger() ? 'Tippe' : 'Klick'} auf einen Wert, um ihn unten in „Schnell durchspielen“ zu sehen.
+				{t`Jede Annahme für sich verschoben, alles andere wie geplant.`}{' '}
+				{mitFinger() ? t`Tippe auf einen Wert, um ihn unten in „Schnell durchspielen“ zu sehen.` : t`Klick auf einen Wert, um ihn unten in „Schnell durchspielen“ zu sehen.`}
 			</p>
 		</section>
 	);
@@ -117,7 +119,7 @@ function Wert({ ui, titel, s }: { ui: FpUi; titel: string; s: Seite }) {
 		<button
 			type="button"
 			className={`sa-em-wert ${s.besser === 0 ? 'gleich' : schlechter(s) ? 'schlechter' : 'besser'}`}
-			title={`${titel}: ${s.text} durchspielen`}
+			title={t`${titel}: ${s.text} durchspielen`}
 			onClick={() => ui.tun.empfDurchspielen(s.key, s.v)}
 		>
 			<span>{s.text}</span>

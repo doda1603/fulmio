@@ -1,3 +1,5 @@
+import { i18n } from '@lingui/core';
+import { I18nProvider } from '@lingui/react';
 import { act, StrictMode, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { createRoot, type Root } from 'react-dom/client';
@@ -94,7 +96,7 @@ async function oeffne() {
 		return createPortal(<Finanzplan plan={plan} geladen={geladen} onDunkel={() => {}} />, root);
 	}
 	wurzel = createRoot(document.createElement('div'));
-	await act(async () => wurzel.render(<StrictMode><Seite /></StrictMode>));
+	await act(async () => wurzel.render(<StrictMode><I18nProvider i18n={i18n}><Seite /></I18nProvider></StrictMode>));
 	const gestartet = plan.speicher.start();
 	await bis(() => alle('#modal input[type=password]').length === 2);
 	for (const el of alle<HTMLInputElement>('#modal input[type=password]')) await tippe(el, 'geheim123');

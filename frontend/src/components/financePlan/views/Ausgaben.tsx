@@ -1,12 +1,15 @@
+import { plural, t } from '@lingui/core/macro';
 import { ausgabenBlick, ausgabenSatz } from '$lib/financePlan/ausgaben';
 import { eur, monthLong, monthShort, nowIdx } from '$lib/financePlan/format';
+import { anzeigeName } from '$lib/financePlan/namen';
 import { abHeute } from '$lib/financePlan/zeitraum';
 import type { FpUi } from '../ui';
 
 function rechnen(ui: FpUi) {
 	const sim = ui.App.sim!, ni = nowIdx(), b = ausgabenBlick(sim, ni, ui.App.ausgabenJahr);
 	const anfang = abHeute(sim, ni) !== ni;
-	return { b, dann: b.dann?.gleich ? null : b.dann, satz: ausgabenSatz(b, anfang), inflation: !!sim.iM, jetzt: `${anfang ? 'erste' : 'nächste'} ${b.n} Monate` };
+	const jetzt = anfang ? plural(b.n, { one: 'erste # Monate', other: 'erste # Monate' }) : plural(b.n, { one: 'nächste # Monate', other: 'nächste # Monate' });
+	return { b, dann: b.dann?.gleich ? null : b.dann, satz: ausgabenSatz(b, anfang), inflation: !!sim.iM, jetzt };
 }
 
 /* Overview: where the money goes. The next twelve months by category, next to it a later year for comparison,
@@ -19,16 +22,16 @@ export function Ausgaben({ ui }: { ui: FpUi }) {
 		<section className="block sa-ag" aria-labelledby="saAgKopf">
 			<div className="block-head">
 				<h2 id="saAgKopf">
-					Wohin das Geld geht
+					{t`Wohin das Geld geht`}
 					{v.inflation && b.zeilen.length > 0 && (
 						<>
 							{' '}
-							<span className="sa-hg">in heutigem Geld</span>
+							<span className="sa-hg">{t`in heutigem Geld`}</span>
 						</>
 					)}
 				</h2>
 				{b.zeilen.length > 0 && b.optionen.length > 1 && (
-					<div className="segmented" role="group" aria-label="Vergleichen mit">
+					<div className="segmented" role="group" aria-label={t`Vergleichen mit`}>
 						{b.optionen.map((o) => (
 							<button key={o.v} type="button" aria-pressed={b.dann?.jahr.v === o.v} onClick={() => ui.tun.zeige({ ausgabenJahr: o.v })}>
 								{o.label}
@@ -38,24 +41,24 @@ export function Ausgaben({ ui }: { ui: FpUi }) {
 				)}
 			</div>
 			{!b.zeilen.length ? (
-				<p className="empty-note">Sobald du Ausgaben einträgst, siehst du hier, in welche Bereiche dein Geld fließt.</p>
+				<p className="empty-note">{t`Sobald du Ausgaben einträgst, siehst du hier, in welche Bereiche dein Geld fließt.`}</p>
 			) : (
 				<>
 					<p className="muted sa-satz">{v.satz}</p>
 					<table className={`data sa-ag-tab ${dann ? '' : 'einzeln'}`}>
 						<thead>
 							<tr>
-								<th>Bereich</th>
+								<th>{t({ message: 'Bereich', context: 'of spending' })}</th>
 								<td className="sa-ag-balken" />
 								<th>
 									{dann && <i className="sa-ag-jetzt" aria-hidden="true" />}
 									{v.jetzt}
 								</th>
 								{dann && (
-									<th title={`${monthLong(dann.jahr.von)} bis ${monthLong(dann.jahr.von + 11)}`}>
+									<th title={t`${monthLong(dann.jahr.von)} bis ${monthLong(dann.jahr.von + 11)}`}>
 										<i className="sa-ag-dann" aria-hidden="true" />
 										{dann.jahr.label}
-										<small>ab {monthShort(dann.jahr.von)}</small>
+										<small>{t`ab ${monthShort(dann.jahr.von)}`}</small>
 									</th>
 								)}
 							</tr>
@@ -63,7 +66,7 @@ export function Ausgaben({ ui }: { ui: FpUi }) {
 						<tbody>
 							{b.zeilen.map((z) => (
 								<tr key={z.name}>
-									<td>{z.name}</td>
+									<td>{anzeigeName(z.name)}</td>
 									<td className="sa-ag-balken" aria-hidden="true">
 										<i className="sa-ag-jetzt" style={{ width: breite(z.jetzt) }} />
 										{dann && <i className="sa-ag-dann" style={{ width: breite(z.dann) }} />}
@@ -75,7 +78,7 @@ export function Ausgaben({ ui }: { ui: FpUi }) {
 						</tbody>
 						<tfoot>
 							<tr>
-								<td>Zusammen im Monat</td>
+								<td>{t`Zusammen im Monat`}</td>
 								<td className="sa-ag-balken" />
 								<td>{eur(b.gesamt)}</td>
 								{dann && <td>{eur(dann.gesamt)}</td>}

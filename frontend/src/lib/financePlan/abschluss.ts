@@ -4,6 +4,7 @@
  * shows how the month went compared to the plan. This is the calculation without an interface, the dialog is in
  * `components/financePlan/panels/Abschluss.tsx`, the push reminder in the backend (`push_finance.go`).
  */
+import { selectOrdinal, t } from '@lingui/core/macro';
 import { MONATE, eur, idxToYm, monthLong, ymToIdx } from './format';
 import type { Buchung, FinanzDaten, Szenario } from './model';
 import type { Ruecklagen } from './ruecklagen';
@@ -101,22 +102,22 @@ export function abschlussVergleich(sz: Szenario, data: FinanzDaten, mk: string, 
 	return { mi, ist: p.ist, soll: p.soll, diff: p.diff, sollAbVorher: p.sollAbVorher, diffAbVorher: p.diffAbVorher, vorMi: i > 0 ? si.punkte[i - 1].mi : null, start: si.start };
 }
 
-const lage = (d: number) => (Math.abs(d) < 0.5 ? 'genau auf dem Plan' : `${eur(Math.abs(d))} ${d > 0 ? 'über' : 'unter'} dem Plan`);
+/** Where the account stands, the end of a sentence with "liegen" */
+const lage = (d: number): string => (Math.abs(d) < 0.5 ? t`genau auf dem Plan` : d > 0 ? t`${eur(d)} über dem Plan` : t`${eur(-d)} unter dem Plan`);
 
 /** „Seit Ende Oktober kamen 230 € mehr dazu als geplant. Insgesamt liegt ihr 1.240 € unter dem Plan seit Beginn im Januar 2027.“ */
 export function vergleichSatz(v: AbschlussVergleich): string {
-	const insgesamt = `${lage(v.diff)}, gerechnet seit Beginn im ${monthLong(v.start)}`;
-	if (v.vorMi === null) return `Ende ${MONATE[v.mi % 12]} liegt ihr damit ${insgesamt}.`;
-	const d = v.diffAbVorher;
-	const seit = `Seit Ende ${monthLong(v.vorMi)}`;
+	const wo = lage(v.diff), beginn = monthLong(v.start);
+	if (v.vorMi === null) return t`Ende ${MONATE[v.mi % 12]} liegt ihr damit ${wo}, gerechnet seit Beginn im ${beginn}.`;
+	const d = v.diffAbVorher, vorher = monthLong(v.vorMi);
 	const zuletzt =
-		Math.abs(d) < 0.5 ? `${seit} lief alles genau nach Plan.` : d > 0 ? `${seit} kamen ${eur(d)} mehr dazu als geplant.` : `${seit} fehlen ${eur(-d)} gegenüber dem Plan.`;
-	return `${zuletzt} Insgesamt liegt ihr ${insgesamt}.`;
+		Math.abs(d) < 0.5 ? t`Seit Ende ${vorher} lief alles genau nach Plan.` : d > 0 ? t`Seit Ende ${vorher} kamen ${eur(d)} mehr dazu als geplant.` : t`Seit Ende ${vorher} fehlen ${eur(-d)} gegenüber dem Plan.`;
+	return `${zuletzt} ${t`Insgesamt liegt ihr ${wo}, gerechnet seit Beginn im ${beginn}.`}`;
 }
 
 /** Short form for the message after closing: "230 € über dem Plan" (since the previous actual balance, else since the start) */
 export function vergleichKurz(v: AbschlussVergleich): string {
-	return v.vorMi === null ? lage(v.diff) : `seit ${MONATE[v.vorMi % 12]} ${lage(v.diffAbVorher)}`;
+	return v.vorMi === null ? lage(v.diff) : t`seit ${MONATE[v.vorMi % 12]} ${lage(v.diffAbVorher)}`;
 }
 
 export interface TopfImMonat {
@@ -157,5 +158,6 @@ export const ERINNERUNG_MAX_TAG = 28;
 /** „am 1. jedes Monats um 9:00 Uhr“ */
 export function erinnerungText(e: Pick<Erinnerung, 'day' | 'at'>): string {
 	const [h, m] = e.at.split(':');
-	return `am ${e.day}. jedes Monats um ${+h}:${m} Uhr`;
+	const zeit = `${+h}:${m}`;
+	return t`am ${selectOrdinal(e.day, { other: '#.' })} jedes Monats um ${zeit} Uhr`;
 }

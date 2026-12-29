@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+
 /** Geographic bounding box for regional models (inclusive). */
 export interface ModelCoverageBox {
   minLat: number;
@@ -34,10 +36,10 @@ const DEFAULT_META: Omit<WeatherModelMeta, 'id' | 'label' | 'shortLabel' | 'desc
 const MODEL_REGISTRY: Record<string, WeatherModelMeta> = {
   best_match: {
     id: 'best_match',
-    label: 'Automatisch',
-    shortLabel: 'Auto',
+    label: t`Automatisch`,
+    shortLabel: t`Auto`,
     description:
-      'Automatische Modellwahl je nach Region/Parameter. Stärke: weltweit (je nach Region). Zeithorizont: dynamisch (kurz–lang).',
+      t`Automatische Modellwahl je nach Region/Parameter. Stärke: weltweit (je nach Region). Zeithorizont: dynamisch (kurz–lang).`,
     maxForecastDays: 16,
     supportsMinutely15: true,
     supportsEnsemble: false,
@@ -47,7 +49,7 @@ const MODEL_REGISTRY: Record<string, WeatherModelMeta> = {
     label: 'ECMWF IFS',
     shortLabel: 'ECMWF',
     description:
-      'Globales ECMWF-Modell. Stärke: weltweit, besonders Europa. Zeithorizont: mittel–lang (bis ~15 Tage).',
+      t`Globales ECMWF-Modell. Stärke: weltweit, besonders Europa. Zeithorizont: mittel–lang (bis ~15 Tage).`,
     ...DEFAULT_META,
     maxForecastDays: 15,
   },
@@ -56,7 +58,7 @@ const MODEL_REGISTRY: Record<string, WeatherModelMeta> = {
     label: 'ECMWF AIFS 0.25° (Single)',
     shortLabel: 'ECMWF AIFS',
     description:
-      'KI-gestütztes ECMWF (experimentell). Stärke: global. Zeithorizont: mittel–lang (bis ~15 Tage).',
+      t`KI-gestütztes ECMWF (experimentell). Stärke: global. Zeithorizont: mittel–lang (bis ~15 Tage).`,
     ...DEFAULT_META,
     maxForecastDays: 15,
   },
@@ -64,7 +66,7 @@ const MODEL_REGISTRY: Record<string, WeatherModelMeta> = {
     id: 'gfs_seamless',
     label: 'GFS Seamless',
     shortLabel: 'GFS',
-    description: 'Nahtlose GFS-Kombination. Stärke: weltweit. Zeithorizont: mittel–lang.',
+    description: t`Nahtlose GFS-Kombination. Stärke: weltweit. Zeithorizont: mittel–lang.`,
     ...DEFAULT_META,
     maxForecastDays: 16,
     supportsEnsemble: true,
@@ -73,7 +75,7 @@ const MODEL_REGISTRY: Record<string, WeatherModelMeta> = {
     id: 'icon_seamless',
     label: 'DWD ICON Seamless',
     shortLabel: 'ICON',
-    description: 'Nahtloses ICON. Stärke: Deutschland/Europa. Zeithorizont: kurz–mittel.',
+    description: t`Nahtloses ICON. Stärke: Deutschland/Europa. Zeithorizont: kurz–mittel.`,
     ...DEFAULT_META,
     maxForecastDays: 16,
     supportsMinutely15: true,
@@ -84,7 +86,7 @@ const MODEL_REGISTRY: Record<string, WeatherModelMeta> = {
     label: 'DWD ICON-D2',
     shortLabel: 'ICON-D2',
     description:
-      'Sehr hoch aufgelöst. Stärke: Deutschland/Mitteleuropa. Zeithorizont: kurzfristig (0–2 Tage).',
+      t`Sehr hoch aufgelöst. Stärke: Deutschland/Mitteleuropa. Zeithorizont: kurzfristig (0–2 Tage).`,
     ...DEFAULT_META,
     maxForecastDays: 2,
     supportsMinutely15: true,
@@ -95,7 +97,7 @@ const MODEL_REGISTRY: Record<string, WeatherModelMeta> = {
     label: 'MET Norway Nordic',
     shortLabel: 'MET Nordic',
     description:
-      'Reines 1-km-Nordic-Modell (stündlich). Nur Nordeuropa, ca. 2,5 Tage. Ohne ECMWF-Blend.',
+      t`Reines 1-km-Nordic-Modell (stündlich). Nur Nordeuropa, ca. 2,5 Tage. Ohne ECMWF-Blend.`,
     maxForecastDays: 3,
     supportsMinutely15: false,
     supportsEnsemble: false,
@@ -105,7 +107,7 @@ const MODEL_REGISTRY: Record<string, WeatherModelMeta> = {
     id: 'metno_seamless',
     label: 'MET Norway Seamless',
     shortLabel: 'MET Norway',
-    description: 'Nahtlose MET-Kombination. Stärke: Skandinavien/Nordeuropa. Zeithorizont: mittel.',
+    description: t`Nahtlose MET-Kombination. Stärke: Skandinavien/Nordeuropa. Zeithorizont: mittel.`,
     ...DEFAULT_META,
     maxForecastDays: 16,
   },
@@ -113,7 +115,7 @@ const MODEL_REGISTRY: Record<string, WeatherModelMeta> = {
     id: 'knmi_seamless',
     label: 'KNMI Seamless',
     shortLabel: 'KNMI',
-    description: 'Nahtlose KNMI-Kombination. Stärke: Benelux/NW-Europa. Zeithorizont: mittel.',
+    description: t`Nahtlose KNMI-Kombination. Stärke: Benelux/NW-Europa. Zeithorizont: mittel.`,
     ...DEFAULT_META,
     maxForecastDays: 16,
   },
@@ -121,7 +123,7 @@ const MODEL_REGISTRY: Record<string, WeatherModelMeta> = {
     id: 'dmi_seamless',
     label: 'DMI Seamless',
     shortLabel: 'DMI',
-    description: 'Nahtlose DMI-Kombination. Stärke: Dänemark/Nordeuropa. Zeithorizont: mittel.',
+    description: t`Nahtlose DMI-Kombination. Stärke: Dänemark/Nordeuropa. Zeithorizont: mittel.`,
     ...DEFAULT_META,
     maxForecastDays: 16,
   },
@@ -129,7 +131,7 @@ const MODEL_REGISTRY: Record<string, WeatherModelMeta> = {
     id: 'meteofrance_seamless',
     label: 'Météo-France Seamless',
     shortLabel: 'MétéoFrance',
-    description: 'Nahtlose Kombination. Stärke: Frankreich/Europa. Zeithorizont: mittel.',
+    description: t`Nahtlose Kombination. Stärke: Frankreich/Europa. Zeithorizont: mittel.`,
     ...DEFAULT_META,
     maxForecastDays: 16,
   },
@@ -137,7 +139,7 @@ const MODEL_REGISTRY: Record<string, WeatherModelMeta> = {
     id: 'ukmo_seamless',
     label: 'UKMO Seamless',
     shortLabel: 'UKMO',
-    description: 'Nahtlose UKMO-Kombination. Stärke: UK/Europa. Zeithorizont: mittel–lang.',
+    description: t`Nahtlose UKMO-Kombination. Stärke: UK/Europa. Zeithorizont: mittel–lang.`,
     ...DEFAULT_META,
     maxForecastDays: 16,
   },
@@ -195,4 +197,4 @@ export function getForecastDaysForModel(modelId: string, requested?: number): nu
 }
 
 export const METNO_NORDIC_OUT_OF_COVERAGE_MESSAGE =
-  'Standort liegt außerhalb des MET-Nordic-Gitters (Nordeuropa). Für längere Prognosen MET Norway Seamless oder Automatisch wählen.';
+  t`Standort liegt außerhalb des MET-Nordic-Gitters (Nordeuropa). Für längere Prognosen MET Norway Seamless oder Automatisch wählen.`;

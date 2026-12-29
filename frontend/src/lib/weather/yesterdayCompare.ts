@@ -1,3 +1,5 @@
+import { plural, t } from '@lingui/core/macro';
+
 /** Highs of yesterday, today and tomorrow, from the same model run and therefore comparable. */
 export interface DayHighs {
   yesterday: number | null;
@@ -38,16 +40,25 @@ export async function fetchDayHighs(lat: number, lon: number, signal?: AbortSign
   }
 }
 
-function difference(value: number, base: number, baseWord: string): string {
+/** Warmer, colder or about the same as `base`, seen from `day` */
+function difference(value: number, base: number, day: 'today' | 'tomorrow'): string {
   const delta = value - base;
-  if (Math.abs(delta) < SAME_FEEL_C) return `ähnlich warm wie ${baseWord}`;
-  return `${Math.round(Math.abs(delta))} Grad ${delta > 0 ? 'wärmer' : 'kälter'} als ${baseWord}`;
+  const degrees = Math.round(Math.abs(delta));
+  if (Math.abs(delta) < SAME_FEEL_C) return day === 'today' ? t`ähnlich warm wie gestern` : t`ähnlich warm wie heute`;
+  if (day === 'today') {
+    return delta > 0
+      ? plural(degrees, { one: '# Grad wärmer als gestern', other: '# Grad wärmer als gestern' })
+      : plural(degrees, { one: '# Grad kälter als gestern', other: '# Grad kälter als gestern' });
+  }
+  return delta > 0
+    ? plural(degrees, { one: '# Grad wärmer als heute', other: '# Grad wärmer als heute' })
+    : plural(degrees, { one: '# Grad kälter als heute', other: '# Grad kälter als heute' });
 }
 
 /** „Heute 4 Grad kälter als gestern, morgen ähnlich warm wie heute.“ */
 export function compareDays(highs: DayHighs | null): string | null {
   if (highs?.today == null || highs.yesterday == null) return null;
-  const parts = [`Heute ${difference(highs.today, highs.yesterday, 'gestern')}`];
-  if (highs.tomorrow != null) parts.push(`morgen ${difference(highs.tomorrow, highs.today, 'heute')}`);
+  const parts = [t`Heute ${difference(highs.today, highs.yesterday, 'today')}`];
+  if (highs.tomorrow != null) parts.push(t`morgen ${difference(highs.tomorrow, highs.today, 'tomorrow')}`);
   return `${parts.join(', ')}.`;
 }

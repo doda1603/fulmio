@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useEffect, useState } from 'react';
 import {
   fetchStationObservation,
@@ -32,10 +33,10 @@ export function StationReading({ lat, lon, timezone }: Props) {
   if (!observation?.station || !readings.length) return null;
   return (
     <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-2xl bg-white/60 px-3 py-2 text-xs text-gray-700 dark:bg-zinc-900/50 dark:text-gray-200">
-      <span className="font-semibold">Gemessen:</span>
+      <span className="font-semibold">{t`Gemessen:`}</span>
       <span className="tabular-nums">{readings.join(' · ')}</span>
       <span className="text-gray-500 dark:text-gray-400">
-        {observation.station.name}, {Math.round(observation.station.distance_km)} km{timeLabel ? `, ${timeLabel} Uhr` : ''}
+        {[observation.station.name, `${Math.round(observation.station.distance_km)} km`, timeLabel && t`${timeLabel} Uhr`].filter(Boolean).join(', ')}
       </span>
     </p>
   );

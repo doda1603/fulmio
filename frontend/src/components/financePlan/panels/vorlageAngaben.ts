@@ -59,6 +59,7 @@ export const JOB: Vorlagenart<JobAngaben> = {
 	vorschlag: jobVorschlag,
 	bauen: vorlageJob,
 	folgen: (sz, a) => ({ betrag: jobBetrag(sz, a.person, a.ab) }),
+	// eslint-disable-next-line lingui/no-unlocalized-strings -- a key, not a text
 	gehaelter: [{ wer: 'person', wann: 'ab', niemand: false }],
 };
 export const AUTO: Vorlagenart<AutoAngaben> = {
@@ -112,7 +113,7 @@ function gebaut<A extends object>(art: Vorlagenart<A>, sz: Szenario, muster: A, 
 }
 
 /** Does a salary continue after a break or part-time? Then it increases from the return onwards */
-export const mitWiedereinstieg = (v: Vorlage): boolean => v.teile.some((t) => t.was === 'aendert' && / wie vorher$|, Teilzeit \d+ %$/.test(t.text));
+export const mitWiedereinstieg = (v: Vorlage): boolean => v.teile.some((teil) => teil.wieder);
 
 /** Regular expenses, one of which can end with the move-in */
 export const wohnkostenZurWahl = (sz: Szenario, heute: number): Posten[] => sz.posten.filter((p) => p.aktiv && p.art === 'ausgabe' && +p.rhythmus === 1 && (!p.ende || ymToIdx(p.ende) >= heute));

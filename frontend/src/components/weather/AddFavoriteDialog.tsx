@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useState, useTransition } from 'react';
 import { GeocodingService, type Location } from '$lib/geocodingService';
 import { toast } from '$lib/ui/toast';
@@ -21,7 +22,7 @@ export function AddFavoriteDialog({ location, onSave, onClose }: Props) {
         return;
       }
       onClose();
-      toast.success('Als Favorit gespeichert');
+      toast.success(t`Als Favorit gespeichert`);
     });
   }
 
@@ -40,16 +41,16 @@ export function AddFavoriteDialog({ location, onSave, onClose }: Props) {
           }}
         >
           <h3 id="add-favorite-title" className="text-lg font-semibold tracking-tight text-gray-800 dark:text-gray-100 mb-4">
-            Zu Favoriten hinzufügen
+            {t`Zu Favoriten hinzufügen`}
           </h3>
 
           <div className="mb-4">
             <p className="text-sm text-gray-600 dark:text-gray-300 mb-2">
-              <strong>Ort:</strong> {GeocodingService.formatLocationWithRegion(location)}
+              <strong>{t`Ort:`}</strong> {GeocodingService.formatLocationWithRegion(location)}
             </p>
 
             <label htmlFor="new-favorite-nickname" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              Nickname (optional)
+              {t`Nickname (optional)`}
             </label>
             <input
               id="new-favorite-nickname"
@@ -57,7 +58,7 @@ export function AddFavoriteDialog({ location, onSave, onClose }: Props) {
               onChange={(event) => setNickname(event.target.value)}
               ref={focusOnMount}
               type="text"
-              placeholder="z.B. Zuhause, Arbeit, ..."
+              placeholder={t`z.B. Zuhause, Arbeit, ...`}
               className="w-full min-h-11 px-3 border border-gray-300 dark:border-white/10 rounded-xl bg-white dark:bg-zinc-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             />
           </div>
@@ -68,14 +69,14 @@ export function AddFavoriteDialog({ location, onSave, onClose }: Props) {
               disabled={saving}
               className="flex-1 min-h-11 px-4 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white rounded-xl font-semibold transition-colors"
             >
-              {saving ? 'Speichern…' : 'Hinzufügen'}
+              {saving ? t`Speichern…` : t`Hinzufügen`}
             </button>
             <button
               type="button"
               onClick={onClose}
               className="flex-1 min-h-11 px-4 bg-gray-100 hover:bg-gray-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-gray-700 dark:text-gray-200 rounded-xl font-medium transition-colors"
             >
-              Abbrechen
+              {t`Abbrechen`}
             </button>
           </div>
         </form>

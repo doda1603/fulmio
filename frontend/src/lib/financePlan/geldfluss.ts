@@ -7,9 +7,12 @@
  * ones are paid by the person, income without a person goes into the savings account. If a salary is not enough for
  * one's own share, the rest comes from savings. Every node gets as much as it passes on. Nothing is saved.
  */
-import { eur, NF0 } from './format';
+import { t } from '@lingui/core/macro';
+import { listOf } from '../i18n/format';
+import { eur, pct } from './format';
 import { EIGENES_KONTO, SPARKONTO, type Szenario } from './model';
-import type { Sim } from './simulate';
+import { anzeigeName } from './namen';
+import { KAT_RUHESTAND, type Sim } from './simulate';
 
 export type GfArt = 'person' | 'gemeinsam' | 'erspart' | 'depotQuelle' | 'konto' | 'privat' | 'spar' | 'kategorie' | 'depot' | 'zahlung' | 'bleibt';
 export interface GfKnoten {
@@ -38,11 +41,16 @@ export interface Geldfluss {
 /** This many categories on the right, the rest is called "Weitere" */
 export const MAX_KATEGORIEN = 8;
 const KLEIN = 0.005;
+/* Stored names, `anzeigeName` shows them translated */
+/* eslint-disable lingui/no-unlocalized-strings */
+const KAT_KREDITE = 'Kredite',
+	KAT_SONST = 'Sonstiges';
+/* eslint-enable lingui/no-unlocalized-strings */
 
 type Name = (w: number) => string;
 
 /** The money flow in month `mi`; null if the month is not in the plan */
-export function geldfluss(sim: Sim, sz: Szenario, mi: number, name: Name = (w) => `Person ${w}`): Geldfluss | null {
+export function geldfluss(sim: Sim, sz: Szenario, mi: number, name: Name = (w) => t`Person ${w}`): Geldfluss | null {
 	const r = sim.horizon.find((x) => x.mi === mi);
 	if (!r) return null;
 	const posten = new Map(sz.posten.map((p) => [p.id, p]));
@@ -71,7 +79,7 @@ export function geldfluss(sim: Sim, sz: Szenario, mi: number, name: Name = (w) =
 		ein[w] += it.betrag;
 	}
 	const E = ein[1] + ein[2];
-	const quelle = (w: 0 | 1 | 2) => (w ? knot(`p${w}`, name(w), 0, 'person') : knot('gem', 'Gemeinsame Einnahmen', 0, 'gemeinsam'));
+	const quelle = (w: 0 | 1 | 2) => (w ? knot(`p${w}`, name(w), 0, 'person') : knot('gem', t`Gemeinsame Einnahmen`, 0, 'gemeinsam'));
 
 	// Where to: every expense not paid from the savings account, to its account and from there into its category; who pays
 	const zahlt = { 1: new Map<string, number>(), 2: new Map<string, number>(), 0: new Map<string, number>() } as Record<0 | 1 | 2, Map<string, number>>;
@@ -87,18 +95,19 @@ export function geldfluss(sim: Sim, sz: Szenario, mi: number, name: Name = (w) =
 			continue;
 		}
 		const w = person(p?.person ?? it.person);
-		const kontoId = w && (!konto || konto === EIGENES_KONTO) ? knot(`privat${w}`, `${name(w)} persönlich`, 1, 'privat') : knot(`k:${konto}`, konto || 'Ohne Konto', 1, 'konto');
-		const kat = (p?.kategorie || (kredit ? 'Kredite' : '') || (it.auto ? it.name : '') || 'Sonstiges').trim();
-		fluss(kontoId, knot(`c:${kat}`, kat, 2, 'kategorie'), it.betrag, { name: it.name, betrag: it.betrag });
+		const kontoId = w && (!konto || konto === EIGENES_KONTO) ? knot(`privat${w}`, t`${name(w)} persönlich`, 1, 'privat') : knot(`k:${konto}`, konto ? anzeigeName(konto) : t`Ohne Konto`, 1, 'konto');
+		// The stored name says which category it is, what is shown may be translated
+		const kat = (p?.kategorie || (kredit ? KAT_KREDITE : '') || (it.auto ? KAT_RUHESTAND : '') || KAT_SONST).trim();
+		fluss(kontoId, knot(`c:${kat}`, anzeigeName(kat), 2, 'kategorie'), it.betrag, { name: it.name, betrag: it.betrag });
 		// Salaries share the joint costs, without a salary the shared income pays them
 		if (w) plus(zahlt[w], kontoId, it.betrag);
 		else if (E > KLEIN) for (const x of [1, 2] as const) plus(zahlt[x], kontoId, (it.betrag * ein[x]) / E);
 		else plus(zahlt[0], kontoId, it.betrag);
 	}
-	for (const e of r.etappen) if (e.entnahme && +e.betrag) vomSpar.push({ name: `Zieletappe ${e.name}`, betrag: +e.betrag });
+	for (const e of r.etappen) if (e.entnahme && +e.betrag) vomSpar.push({ name: t`Zieletappe ${e.name}`, betrag: +e.betrag });
 
 	// Every source pays its share, the rest goes into the savings account; if not enough, the rest comes from savings
-	const spar = knot('spar', SPARKONTO, 1, 'spar');
+	const spar = knot('spar', anzeigeName(SPARKONTO), 1, 'spar');
 	for (const w of [1, 2, 0] as const) {
 		const summe = [...zahlt[w].values()].reduce((s, v) => s + v, 0);
 		const hat = Math.max(0, ein[w]);
@@ -106,29 +115,29 @@ export function geldfluss(sim: Sim, sz: Szenario, mi: number, name: Name = (w) =
 		const f = summe > hat ? hat / summe : 1;
 		for (const [k, v] of zahlt[w]) {
 			fluss(quelle(w), k, v * f);
-			if (f < 1) fluss(knot('erspart', 'Aus dem Ersparten', 0, 'erspart'), k, v * (1 - f));
+			if (f < 1) fluss(knot('erspart', t`Aus dem Ersparten`, 0, 'erspart'), k, v * (1 - f));
 		}
 		fluss(quelle(w), spar, hat - summe * f);
 	}
-	if (ein[0] < -KLEIN) vomSpar.push({ name: 'Pauschal und Korrekturen', betrag: -ein[0] });
+	if (ein[0] < -KLEIN) vomSpar.push({ name: t`Pauschal und Korrekturen`, betrag: -ein[0] });
 
 	// Savings account: what comes in goes into the investment account, pays for larger things or stays
 	const depotRein = Math.max(0, r.depotZu);
 	const depotRaus = r.depotVerkauf + Math.max(0, -r.depotZu);
-	if (depotRaus >= KLEIN) fluss(knot('depotQ', 'Aus dem Depot', 0, 'depotQuelle'), spar, depotRaus);
+	if (depotRaus >= KLEIN) fluss(knot('depotQ', t`Aus dem Depot`, 0, 'depotQuelle'), spar, depotRaus);
 	const rein = [...fluesse.values()].filter((x) => x.nach === spar).reduce((s, x) => s + x.wert, 0);
 	const raus = depotRein + vomSpar.reduce((s, x) => s + x.betrag, 0);
-	if (raus > rein + KLEIN) fluss(knot('erspart', 'Aus dem Ersparten', 0, 'erspart'), spar, raus - rein);
-	fluss(spar, knot('depot', 'Ins Depot', 2, 'depot'), depotRein);
-	for (const z of vomSpar) fluss(spar, knot('zahlung', 'Vom Sparkonto bezahlt', 2, 'zahlung'), z.betrag, z);
-	fluss(spar, knot('bleibt', 'Bleibt auf dem Sparkonto', 2, 'bleibt'), rein - raus);
+	if (raus > rein + KLEIN) fluss(knot('erspart', t`Aus dem Ersparten`, 0, 'erspart'), spar, raus - rein);
+	fluss(spar, knot('depot', t`Ins Depot`, 2, 'depot'), depotRein);
+	for (const z of vomSpar) fluss(spar, knot('zahlung', t`Vom Sparkonto bezahlt`, 2, 'zahlung'), z.betrag, z);
+	fluss(spar, knot('bleibt', t`Bleibt auf dem Sparkonto`, 2, 'bleibt'), rein - raus);
 
 	// On the right at most MAX_KATEGORIEN categories, the rest combined
 	const kats = [...knoten.values()].filter((k) => k.art === 'kategorie');
 	const wert = (id: string) => [...fluesse.values()].filter((f) => f.nach === id).reduce((s, f) => s + f.wert, 0);
 	if (kats.length > MAX_KATEGORIEN) {
 		const weg = new Set(kats.sort((a, b) => wert(b.id) - wert(a.id)).slice(MAX_KATEGORIEN - 1).map((k) => k.id));
-		const weitere = knot('c:*', 'Weitere', 2, 'kategorie');
+		const weitere = knot('c:*', t`Weitere`, 2, 'kategorie');
 		for (const f of [...fluesse.values()]) {
 			if (!weg.has(f.nach)) continue;
 			fluesse.delete(`${f.von}→${f.nach}`);
@@ -158,19 +167,19 @@ export function geldflussSatz(g: Geldfluss): string {
 	const nach = (fs: GfFluss[], art: GfArt) => fs.filter((f) => g.knoten.find((k) => k.id === f.nach)?.art === art).reduce((s, f) => s + f.wert, 0);
 	const ein = von(['person', 'gemeinsam']);
 	const summe = ein.reduce((s, f) => s + f.wert, 0);
-	if (summe < 1) return 'In diesem Monat gibt es keine Einnahmen. Alles, was ausgegeben wird, kommt aus dem Ersparten.';
-	const p = (x: number) => `${NF0.format(Math.round((x / summe) * 100))}\u00a0%`;
+	if (summe < 1) return t`In diesem Monat gibt es keine Einnahmen. Alles, was ausgegeben wird, kommt aus dem Ersparten.`;
+	const p = (x: number) => pct(Math.round((x / summe) * 100));
 	const konten = nach(ein, 'konto'), privat = nach(ein, 'privat'), spar = nach(ein, 'spar');
 	const teile = [
-		...(konten >= 1 ? [`${eur(konten)} (${p(konten)}) auf die Konten für Ausgaben`] : []),
-		...(privat >= 1 ? [`${eur(privat)} bleiben persönlich`] : []),
-		...(spar >= 1 ? [`${eur(spar)} (${p(spar)}) gehen aufs Sparkonto`] : []),
+		...(konten >= 1 ? [t`${eur(konten)} (${p(konten)}) auf die Konten für Ausgaben`] : []),
+		...(privat >= 1 ? [t`${eur(privat)} bleiben persönlich`] : []),
+		...(spar >= 1 ? [t`${eur(spar)} (${p(spar)}) gehen aufs Sparkonto`] : []),
 	];
-	let satz = `Von ${eur(summe)} Einnahmen gehen ${teile.length > 1 ? `${teile.slice(0, -1).join(', ')} und ${teile[teile.length - 1]}` : teile[0] ?? 'nichts weiter'}.`;
+	let satz = teile.length ? t`Von ${eur(summe)} Einnahmen gehen ${listOf(teile)}.` : t`Von ${eur(summe)} Einnahmen gehen nichts weiter.`;
 	const erspart = g.fluesse.filter((f) => f.von === 'erspart').reduce((s, f) => s + f.wert, 0);
-	if (g.abzug >= 1) satz += ` Pauschales und Korrekturen ziehen ${eur(g.abzug)} ab, sie gehen vom Sparkonto.`;
-	if (erspart >= 1) satz += ` ${eur(erspart)} kommen zusätzlich aus dem Ersparten.`;
+	if (g.abzug >= 1) satz += ' ' + t`Pauschales und Korrekturen ziehen ${eur(g.abzug)} ab, sie gehen vom Sparkonto.`;
+	if (erspart >= 1) satz += ' ' + t`${eur(erspart)} kommen zusätzlich aus dem Ersparten.`;
 	const depot = g.fluesse.filter((f) => f.nach === 'depot').reduce((s, f) => s + f.wert, 0);
-	if (depot >= 1) satz += ` Vom Sparkonto gehen ${eur(depot)} ins Depot.`;
+	if (depot >= 1) satz += ' ' + t`Vom Sparkonto gehen ${eur(depot)} ins Depot.`;
 	return satz;
 }

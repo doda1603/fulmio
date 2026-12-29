@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useState, type ComponentProps, type ReactNode } from 'react';
 import { MONATE, nowIdx, parseNum, yearOf, ymToIdx } from '$lib/financePlan/format';
 import type { Sim } from '$lib/financePlan/simulate';
@@ -84,15 +85,15 @@ export function MonatWahl({
 	}
 	return (
 		<div className="mp">
-			<select className="input" aria-label="Monat" value={gezeigt.m} onChange={(e) => waehlen({ m: e.target.value })}>
-				{optional && <option value="">offen</option>}
+			<select className="input" aria-label={t`Monat`} value={gezeigt.m} onChange={(e) => waehlen({ m: e.target.value })}>
+				{optional && <option value="">{t({ message: 'offen', context: 'no month' })}</option>}
 				{MONATE.map((m, i) => (
 					<option key={m} value={String(i + 1)}>
 						{m}
 					</option>
 				))}
 			</select>
-			<select className="input" aria-label="Jahr" value={gezeigt.y} onChange={(e) => waehlen({ y: e.target.value })}>
+			<select className="input" aria-label={t`Jahr`} value={gezeigt.y} onChange={(e) => waehlen({ y: e.target.value })}>
 				{optional && <option value="">–</option>}
 				{waehlbareJahre(idx === null ? null : yearOf(idx), range, sim).map((j) => (
 					<option key={j} value={String(j)}>

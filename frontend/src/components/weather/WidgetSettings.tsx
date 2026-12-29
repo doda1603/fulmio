@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useEffect, useState } from 'react';
 import { config } from '$lib/config';
 import { pushService } from '$lib/pushService';
@@ -24,7 +25,7 @@ export function WidgetSettings() {
     const token = await pushService.createWidgetToken();
     setLoading(false);
     if (!token) {
-      toast.error('Zugang konnte nicht angelegt werden');
+      toast.error(t`Zugang konnte nicht angelegt werden`);
       return;
     }
     setHasAccess(true);
@@ -36,42 +37,41 @@ export function WidgetSettings() {
     const ok = await pushService.deleteWidgetToken();
     setLoading(false);
     if (!ok) {
-      toast.error('Zugang konnte nicht gelöscht werden');
+      toast.error(t`Zugang konnte nicht gelöscht werden`);
       return;
     }
     setHasAccess(false);
     setScript(null);
-    toast.success('Zugang gelöscht');
+    toast.success(t`Zugang gelöscht`);
   }
 
   async function copy() {
     if (!script) return;
     try {
       await navigator.clipboard.writeText(script);
-      toast.success('Skript kopiert');
+      toast.success(t`Skript kopiert`);
     } catch {
-      toast.error('Kopieren hat nicht geklappt');
+      toast.error(t`Kopieren hat nicht geklappt`);
     }
   }
 
   return (
     <div>
-      <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300">Homescreen-Widget</h4>
+      <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300">{t`Homescreen-Widget`}</h4>
       <p className="mt-1 text-xs leading-relaxed text-gray-500 dark:text-gray-400">
-        Eine Web-App kann selbst kein Widget anlegen. Mit der kostenlosen iOS-App Scriptable klappt es trotzdem: Skript
-        erzeugen, dort einfügen und als Widget auf den Home-Bildschirm legen. Es zeigt den Standardort.
+        {t`Eine Web-App kann selbst kein Widget anlegen. Mit der kostenlosen iOS-App Scriptable klappt es trotzdem: Skript erzeugen, dort einfügen und als Widget auf den Home-Bildschirm legen. Es zeigt den Standardort.`}
       </p>
 
       {script && (
         <>
           <p className="mt-2 text-xs text-amber-800 dark:text-amber-200">
-            Das Skript enthält deinen Zugang und wird nur jetzt angezeigt. Ein neues Skript macht das alte ungültig.
+            {t`Das Skript enthält deinen Zugang und wird nur jetzt angezeigt. Ein neues Skript macht das alte ungültig.`}
           </p>
           <textarea
             readOnly
             rows={6}
             className="mt-2 w-full rounded-xl border border-gray-200 bg-gray-50 p-2 font-mono text-base text-gray-800 dark:border-zinc-600 dark:bg-zinc-800 dark:text-gray-200"
-            aria-label="Skript für Scriptable"
+            aria-label={t`Skript für Scriptable`}
             value={script}
           />
         </>
@@ -84,7 +84,7 @@ export function WidgetSettings() {
             className="min-h-11 rounded-xl bg-blue-600 px-4 text-sm font-medium text-white hover:bg-blue-700"
             onClick={copy}
           >
-            Skript kopieren
+            {t`Skript kopieren`}
           </button>
         ) : (
           <button
@@ -93,7 +93,7 @@ export function WidgetSettings() {
             disabled={loading}
             onClick={create}
           >
-            {hasAccess ? 'Neues Skript erzeugen' : 'Skript erzeugen'}
+            {hasAccess ? t`Neues Skript erzeugen` : t`Skript erzeugen`}
           </button>
         )}
         {hasAccess && (
@@ -103,7 +103,7 @@ export function WidgetSettings() {
             disabled={loading}
             onClick={revoke}
           >
-            Zugang löschen
+            {t`Zugang löschen`}
           </button>
         )}
       </div>

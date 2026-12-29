@@ -1,6 +1,8 @@
+import { t } from '@lingui/core/macro';
 import { useState, useTransition } from 'react';
 import { adminService, type AdminUser } from '$lib/adminService';
 import { financePlanAdminService, type FinancePlanAdmin } from '$lib/financePlanService';
+import { locale } from '$lib/i18n/language';
 import { failureOf } from '$lib/react/errors';
 import { ConfirmSheet } from './ConfirmSheet';
 import { LineIcon, NewButton, PageHeader, Skeleton, StatusPill } from './parts';
@@ -22,17 +24,18 @@ interface Member {
 
 async function loadAll(): Promise<Data> {
 	const [plans, users] = await Promise.all([financePlanAdminService.listPlans(), adminService.listUsers()]);
-	return { plans, users: users.toSorted((a, b) => a.username.localeCompare(b.username, 'de')) };
+	return { plans, users: users.toSorted((a, b) => a.username.localeCompare(b.username, locale)) };
 }
 
 function savedState(plan: FinancePlanAdmin): string {
-	if (!plan.data_updated_at || plan.data_bytes === 0) return 'noch leer';
+	if (!plan.data_updated_at || plan.data_bytes === 0) return t`noch leer`;
 	const kb = Math.max(1, Math.round(plan.data_bytes / 1024));
-	return `zuletzt gespeichert ${new Date(plan.data_updated_at).toLocaleDateString('de-DE')} · ${kb} KB verschlüsselt`;
+	const day = new Date(plan.data_updated_at).toLocaleDateString(locale);
+	return t`zuletzt gespeichert ${day} · ${kb} KB verschlüsselt`;
 }
 
 export function AdminFinancePlans() {
-	const { data, loading, reload } = useList<Data>(loadAll, { plans: [], users: [] }, 'Finanzpläne konnten nicht geladen werden');
+	const { data, loading, reload } = useList<Data>(loadAll, { plans: [], users: [] }, t`Finanzpläne konnten nicht geladen werden`);
 	const { plans, users } = data;
 
 	/** plan null creates a new one */
@@ -47,24 +50,24 @@ export function AdminFinancePlans() {
 	async function confirmRemove(): Promise<void> {
 		if (!toRemove) return;
 		const { plan, member } = toRemove;
-		const problem = await failureOf(() => financePlanAdminService.removeMember(plan.id, member.user_id), 'Entfernen fehlgeschlagen');
+		const problem = await failureOf(() => financePlanAdminService.removeMember(plan.id, member.user_id), t`Entfernen fehlgeschlagen`);
 		if (problem) {
 			showError(problem);
 			return;
 		}
-		showToast(`${member.username} entfernt`);
+		showToast(t`${member.username} entfernt`);
 		setToRemove(null);
 		await reload();
 	}
 
 	async function confirmDelete(): Promise<void> {
 		if (!toDelete) return;
-		const problem = await failureOf(() => financePlanAdminService.deletePlan(toDelete.id), 'Löschen fehlgeschlagen');
+		const problem = await failureOf(() => financePlanAdminService.deletePlan(toDelete.id), t`Löschen fehlgeschlagen`);
 		if (problem) {
 			showError(problem);
 			return;
 		}
-		showToast(`„${toDelete.name}“ gelöscht`);
+		showToast(t`„${toDelete.name}“ gelöscht`);
 		setToDelete(null);
 		await reload();
 	}
@@ -73,8 +76,8 @@ export function AdminFinancePlans() {
 		<>
 			<div className="space-y-4 sm:space-y-5">
 				<PageHeader
-					title="Finanzpläne"
-					subtitle="Wer welchen Finanzplan teilt. Die Pläne sind verschlüsselt, du siehst nur Namen, Mitglieder und Größe. Wer neu dazukommt, braucht das Finanzplan-Passwort der anderen."
+					title={t`Finanzpläne`}
+					subtitle={t`Wer welchen Finanzplan teilt. Die Pläne sind verschlüsselt, du siehst nur Namen, Mitglieder und Größe. Wer neu dazukommt, braucht das Finanzplan-Passwort der anderen.`}
 				>
 					<NewButton onClick={() => setSheet({ open: true, plan: null })} />
 				</PageHeader>
@@ -82,7 +85,7 @@ export function AdminFinancePlans() {
 				{loading ? (
 					<Skeleton count={2} className="grid gap-3 lg:grid-cols-2" bar="h-44 rounded-2xl" />
 				) : plans.length === 0 ? (
-					<p className={`${card} ${muted} m-0 p-6 text-center`}>Noch keine Finanzpläne. Ein Plan entsteht, sobald jemand das Modul zum ersten Mal öffnet, oder hier mit „Neu“.</p>
+					<p className={`${card} ${muted} m-0 p-6 text-center`}>{t`Noch keine Finanzpläne. Ein Plan entsteht, sobald jemand das Modul zum ersten Mal öffnet, oder hier mit „Neu“.`}</p>
 				) : (
 					<ul className="m-0 grid list-none gap-3 p-0 lg:grid-cols-2 lg:gap-4">
 						{plans.map((plan) => (
@@ -115,18 +118,18 @@ export function AdminFinancePlans() {
 
 			<ConfirmSheet
 				open={toRemove !== null}
-				title="Mitglied entfernen?"
-				message={`${toRemove?.member.username} sieht „${toRemove?.plan.name}“ dann nicht mehr. Der Plan selbst bleibt unverändert. Wer das Finanzplan-Passwort kennt, könnte eine früher heruntergeladene Kopie aber weiter lesen.`}
-				confirmLabel="Entfernen"
+				title={t`Mitglied entfernen?`}
+				message={t`${toRemove?.member.username ?? ''} sieht „${toRemove?.plan.name ?? ''}“ dann nicht mehr. Der Plan selbst bleibt unverändert. Wer das Finanzplan-Passwort kennt, könnte eine früher heruntergeladene Kopie aber weiter lesen.`}
+				confirmLabel={t`Entfernen`}
 				onConfirm={confirmRemove}
 				onClose={() => setToRemove(null)}
 			/>
 
 			<ConfirmSheet
 				open={toDelete !== null}
-				title="Finanzplan löschen?"
-				message={`„${toDelete?.name}“ wird mit allen Daten und Sicherungen endgültig gelöscht. Das lässt sich nicht rückgängig machen.`}
-				confirmLabel="Endgültig löschen"
+				title={t`Finanzplan löschen?`}
+				message={t`„${toDelete?.name ?? ''}“ wird mit allen Daten und Sicherungen endgültig gelöscht. Das lässt sich nicht rückgängig machen.`}
+				confirmLabel={t`Endgültig löschen`}
 				typeToConfirm={toDelete?.name}
 				onConfirm={confirmDelete}
 				onClose={() => setToDelete(null)}
@@ -156,13 +159,13 @@ function PlanCard({ plan, users, planOf, onChanged, onRemove, onEdit, onDelete }
 	});
 
 	async function addMember(): Promise<void> {
-		const problem = await failureOf(() => financePlanAdminService.addMember(plan.id, chosen), 'Hinzufügen fehlgeschlagen');
+		const problem = await failureOf(() => financePlanAdminService.addMember(plan.id, chosen), t`Hinzufügen fehlgeschlagen`);
 		if (problem) {
 			showError(problem);
 			return;
 		}
 		setChosen('');
-		showToast('Mitglied hinzugefügt');
+		showToast(t`Mitglied hinzugefügt`);
 		await onChanged();
 	}
 
@@ -180,18 +183,18 @@ function PlanCard({ plan, users, planOf, onChanged, onRemove, onEdit, onDelete }
 
 			{plan.members.length === 0 ? (
 				<div>
-					<StatusPill tone="warning" label="Niemand sieht diesen Plan" />
+					<StatusPill tone="warning" label={t`Niemand sieht diesen Plan`} />
 				</div>
 			) : (
 				<>
-					<ul className="m-0 flex list-none flex-wrap gap-1.5 p-0" aria-label="Mitglieder">
+					<ul className="m-0 flex list-none flex-wrap gap-1.5 p-0" aria-label={t`Mitglieder`}>
 						{plan.members.map((member) => (
 							<li key={member.user_id} className="inline-flex items-center gap-1 rounded-full bg-gray-100 py-0.5 pl-3 pr-0.5 text-sm text-gray-800 dark:bg-gray-800 dark:text-gray-200">
 								{member.username}
 								<button
 									type="button"
 									className="flex h-7 w-7 items-center justify-center rounded-full text-gray-500 transition hover:bg-red-100 hover:text-red-700 dark:text-gray-400 dark:hover:bg-red-500/20 dark:hover:text-red-300"
-									aria-label={`${member.username} entfernen`}
+									aria-label={t`${member.username} entfernen`}
 									disabled={adding}
 									onClick={() => onRemove(member)}
 								>
@@ -202,33 +205,33 @@ function PlanCard({ plan, users, planOf, onChanged, onRemove, onEdit, onDelete }
 					</ul>
 					{locked.map((member) => (
 						<div key={member.user_id}>
-							<StatusPill tone="warning" label={`${member.username}: Modul Finanzplan noch nicht freigeschaltet`} />
+							<StatusPill tone="warning" label={t`${member.username}: Modul Finanzplan noch nicht freigeschaltet`} />
 						</div>
 					))}
 				</>
 			)}
 
 			<div className="flex gap-2">
-				<select className={`${input} min-w-0 flex-1`} aria-label="Person hinzufügen" value={chosen} onChange={(e) => setChosen(e.target.value)}>
-					<option value="">Person hinzufügen …</option>
+				<select className={`${input} min-w-0 flex-1`} aria-label={t`Person hinzufügen`} value={chosen} onChange={(e) => setChosen(e.target.value)}>
+					<option value="">{t`Person hinzufügen …`}</option>
 					{users
 						.filter((user) => planOf.get(user.id)?.id !== plan.id)
 						.map((user) => {
 							const other = planOf.get(user.id);
-							return <option key={user.id} value={user.id} disabled={!!other}>{`${user.username}${other ? ` (in „${other.name}“)` : ''}`}</option>;
+							return <option key={user.id} value={user.id} disabled={!!other}>{other ? t`${user.username} (in „${other.name}“)` : user.username}</option>;
 						})}
 				</select>
 				<button type="button" className={btnSecondary} disabled={!chosen || adding} onClick={() => startAdding(addMember)}>
-					Hinzufügen
+					{t`Hinzufügen`}
 				</button>
 			</div>
 
 			<div className="-mb-1.5 mt-auto flex justify-end gap-1">
 				<button type="button" className={`${btnSecondary} !border-0 !bg-transparent !py-1.5`} disabled={adding} onClick={onEdit}>
-					Bearbeiten
+					{t`Bearbeiten`}
 				</button>
 				<button type="button" className={`${btnDanger} !py-1.5`} disabled={adding} onClick={onDelete}>
-					Löschen
+					{t`Löschen`}
 				</button>
 			</div>
 		</li>

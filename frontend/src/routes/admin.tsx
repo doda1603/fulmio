@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { currentUser } from '$lib/authService';
 import { useStore } from '$lib/react/useStore';
 import { AdminApp, type AdminPage } from '../components/admin/AdminApp';
@@ -7,11 +8,11 @@ import { Footer } from '../components/Footer';
 import '../components/admin/admin.css';
 
 const TITLES: Record<AdminPage, string> = {
-	overview: 'Admin – Übersicht',
-	users: 'Admin – Benutzer',
-	invites: 'Admin – Einladungen',
-	finanzplan: 'Admin – Finanzplan',
-	status: 'Admin – System'
+	overview: t`Admin – Übersicht`,
+	users: t`Admin – Benutzer`,
+	invites: t`Admin – Einladungen`,
+	finanzplan: t`Admin – Finanzplan`,
+	status: t`Admin – System`
 };
 
 export function AdminRoute({ page }: { page: AdminPage }) {

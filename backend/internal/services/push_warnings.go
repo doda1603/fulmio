@@ -155,6 +155,7 @@ func warningTitle(say i18n.Say, w WeatherWarning) string {
 // formatWarningPayload builds the push for one warning; further new warnings
 // in the same scan are named as a count.
 func formatWarningPayload(say i18n.Say, w WeatherWarning, others int, place string, now time.Time) NotificationPayload {
+	w = w.spoken(say)
 	var when string
 	switch {
 	case !w.Onset.IsZero() && w.Onset.After(now) && !w.Expires.IsZero():

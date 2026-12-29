@@ -1,3 +1,4 @@
+import { language, locale } from '../i18n/language';
 import { t } from '@lingui/core/macro';
 
 /**
@@ -21,19 +22,21 @@ export interface Operator {
 export type OperatorField = keyof Operator;
 
 export const FIELD_NAMES: Record<OperatorField, string> = {
-	name: 'Vor- und Nachname',
-	street: 'Straße und Hausnummer',
-	city: 'PLZ und Ort',
-	phone: 'Telefonnummer',
-	region: 'Standort des Servers bei Render',
-	database: 'Anbieter und Land der Datenbank',
-	backups: 'Dauer der Sicherungen'
+	name: t`Vor- und Nachname`,
+	street: t`Straße und Hausnummer`,
+	city: t`PLZ und Ort`,
+	phone: t`Telefonnummer`,
+	region: t`Standort des Servers bei Render`,
+	database: t`Anbieter und Land der Datenbank`,
+	backups: t`Dauer der Sicherungen`
 };
 
 const NEEDED: readonly OperatorField[] = ['name', 'street', 'city', 'region', 'database', 'backups'];
 
-export function operatorFrom(env: Record<string, unknown>): Operator {
-	const read = (key: string) => (typeof env[key] === 'string' ? (env[key] as string).trim() : '');
+export function operatorFrom(env: Record<string, unknown>, shown: string = language): Operator {
+	const one = (key: string) => (typeof env[key] === 'string' ? (env[key] as string).trim() : '');
+	// What is a description, not a name, can have a version per language: VITE_LEGAL_REGION_EN
+	const read = (key: string) => one(`${key}_${shown.toUpperCase()}`) || one(key);
 	return {
 		name: read('VITE_LEGAL_NAME'),
 		street: read('VITE_LEGAL_STREET'),
@@ -56,7 +59,7 @@ export const legalReady = missingIn(operator).length === 0;
 export const CONTACT = 'superapp93@protonmail.com';
 
 /** Goes up with every change of the texts */
-export const LEGAL_DATE = '29. Dezember 2026';
+export const LEGAL_DATE = new Date(2026, 11, 29).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' });
 
 /** Youngest age for an account, the one from which somebody may agree to things online by themselves (Art. 8 DSGVO) */
 export const MIN_AGE = 16;

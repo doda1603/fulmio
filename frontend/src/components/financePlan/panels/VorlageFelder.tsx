@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { ReactNode } from 'react';
 import { eur, nowIdx, ymToIdx } from '$lib/financePlan/format';
 import type { Szenario } from '$lib/financePlan/model';
@@ -71,42 +72,43 @@ export function KindFelder({ f }: { f: VorlageFormular<KindAngaben> }) {
 	return (
 		<>
 			<div className="pair">
-				<Text f={f} k="name" label="Name" placeholder="Kind" />
-				<Monat f={f} k="geburt" label="Geburt im" />
+				<Text f={f} k="name" label={t`Name`} placeholder={t`Kind`} />
+				<Monat f={f} k="geburt" label={t`Geburt im`} />
 			</div>
-			<Gruppe>Elternzeit</Gruppe>
-			<Gehalt f={f} k="person" label="Zuerst in Elternzeit" wann="geburt" niemand="Niemand" />
+			<Gruppe>{t`Elternzeit`}</Gruppe>
+			<Gehalt f={f} k="person" label={t`Zuerst in Elternzeit`} wann="geburt" niemand={t`Niemand`} />
 			<div className="pair">
-				<Zahl f={f} k="monate" label="Monate" einheit="Mon." />
-				<Zahl f={f} k="elterngeld" label="Elterngeld im Monat" einheit="€" />
+				<Zahl f={f} k="monate" label={t`Monate`} einheit={t`Mon.`} />
+				<Zahl f={f} k="elterngeld" label={t`Elterngeld im Monat`} einheit="€" />
 			</div>
-			<Gehalt f={f} k="partner" label="Danach in Elternzeit" wann="geburt" niemand="Niemand" />
+			<Gehalt f={f} k="partner" label={t`Danach in Elternzeit`} wann="geburt" niemand={t`Niemand`} />
 			<div className="pair">
-				<Zahl f={f} k="partnerMonate" label="Monate" einheit="Mon." />
-				<Zahl f={f} k="partnerElterngeld" label="Elterngeld im Monat" einheit="€" />
+				<Zahl f={f} k="partnerMonate" label={t`Monate`} einheit={t`Mon.`} />
+				<Zahl f={f} k="partnerElterngeld" label={t`Elterngeld im Monat`} einheit="€" />
 			</div>
-			<Hinweis>Basiselterngeld: 65&nbsp;% des Nettos, mindestens 300&nbsp;€, höchstens 1.800&nbsp;€ im Monat. Das Gehalt pausiert so lange.</Hinweis>
+			<Hinweis>{t`Basiselterngeld: 65\u00a0% des Nettos, mindestens 300\u00a0€, höchstens 1.800\u00a0€ im Monat. Das Gehalt pausiert so lange.`}</Hinweis>
 			<div className="pair">
-				<Zahl f={f} k="teilzeit" label="Danach arbeiten zu" einheit="%" />
-				<Zahl f={f} k="teilzeitBis" label="bis das Kind so alt ist" einheit="Jahre" />
+				<Zahl f={f} k="teilzeit" label={t`Danach arbeiten zu`} einheit="%" />
+				<Zahl f={f} k="teilzeitBis" label={t`bis das Kind so alt ist`} einheit={t`Jahre`} />
 			</div>
-			<Hinweis>Gilt für die Person, die zuerst in Elternzeit geht; 100&nbsp;% heißt wie vorher. Das Netto sinkt meist etwas weniger als die Stunden.</Hinweis>
-			<Gruppe>Geld fürs Kind</Gruppe>
+			<Hinweis>{t`Gilt für die Person, die zuerst in Elternzeit geht; 100\u00a0% heißt wie vorher. Das Netto sinkt meist etwas weniger als die Stunden.`}</Hinweis>
+			<Gruppe>{t`Geld fürs Kind`}</Gruppe>
 			<div className="pair">
-				<Zahl f={f} k="kindergeld" label="Kindergeld im Monat" einheit="€" />
-				<Zahl f={f} k="bis" label="bis zum Alter" einheit="Jahre" />
+				<Zahl f={f} k="kindergeld" label={t`Kindergeld im Monat`} einheit="€" />
+				{/* eslint-disable-next-line lingui/no-unlocalized-strings -- a key, not a text */}
+				<Zahl f={f} k="bis" label={t`bis zum Alter`} einheit={t`Jahre`} />
 			</div>
-			<Hinweis>259&nbsp;€ seit 2026, für 2027 sind 267&nbsp;€ geplant. Kindergeld gibt es bis 18, in Ausbildung bis 25; die laufenden Kosten enden mit demselben Alter.</Hinweis>
+			<Hinweis>{t`259\u00a0€ seit 2026, für 2027 sind 267\u00a0€ geplant. Kindergeld gibt es bis 18, in Ausbildung bis 25; die laufenden Kosten enden mit demselben Alter.`}</Hinweis>
 			<div className="pair">
-				<Zahl f={f} k="erstausstattung" label="Erstausstattung, einmalig" einheit="€" />
-				<Zahl f={f} k="kita" label="Kita im Monat, ab 1 bis 6" einheit="€" />
+				<Zahl f={f} k="erstausstattung" label={t`Erstausstattung, einmalig`} einheit="€" />
+				<Zahl f={f} k="kita" label={t`Kita im Monat, ab 1 bis 6`} einheit="€" />
 			</div>
 			<Zahl
 				f={f}
 				k="kosten"
-				label="Laufende Kosten im Monat"
+				label={t`Laufende Kosten im Monat`}
 				einheit="€"
-				hinweis="Kleidung, Essen, Hobbys, Taschengeld. Laut Statistischem Bundesamt geben Paare im Schnitt rund 760&nbsp;€ im Monat für ein Kind aus, Wohnen eingerechnet. Steigt mit der Inflation. Kita ist in manchen Ländern kostenlos."
+				hinweis={t`Kleidung, Essen, Hobbys, Taschengeld. Laut Statistischem Bundesamt geben Paare im Schnitt rund 760\u00a0€ im Monat für ein Kind aus, Wohnen eingerechnet. Steigt mit der Inflation. Kita ist in manchen Ländern kostenlos.`}
 			/>
 		</>
 	);
@@ -117,28 +119,28 @@ export function ImmobilieFelder({ f }: { f: VorlageFormular<ImmoAngaben> }) {
 	return (
 		<>
 			<div className="pair">
-				<Text f={f} k="name" label="Bezeichnung" placeholder="Wohnung" />
-				<Monat f={f} k="kauf" label="Kauf im" />
+				<Text f={f} k="name" label={t`Bezeichnung`} placeholder={t`Wohnung`} />
+				<Monat f={f} k="kauf" label={t`Kauf im`} />
 			</div>
 			<div className="pair">
-				<Zahl f={f} k="preis" label="Kaufpreis" einheit="€" />
-				<Zahl f={f} k="nebenkosten" label="Kaufnebenkosten" einheit="%" />
+				<Zahl f={f} k="preis" label={t`Kaufpreis`} einheit="€" />
+				<Zahl f={f} k="nebenkosten" label={t`Kaufnebenkosten`} einheit="%" />
 			</div>
-			<Hinweis>Grunderwerbsteuer 3,5 bis 6,5&nbsp;% je nach Land, Notar und Grundbuch rund 2&nbsp;%, Makler bis 3,57&nbsp;%.</Hinweis>
-			<Zahl f={f} k="eigenkapital" label="Eigenkapital, das in den Kauf geht" einheit="€" hinweis="Vorschlag: 20&nbsp;% des Preises und die Nebenkosten. Wird im Kaufmonat als Zieletappe ausgegeben." />
-			<Gruppe>Kredit</Gruppe>
+			<Hinweis>{t`Grunderwerbsteuer 3,5 bis 6,5\u00a0% je nach Land, Notar und Grundbuch rund 2\u00a0%, Makler bis 3,57\u00a0%.`}</Hinweis>
+			<Zahl f={f} k="eigenkapital" label={t`Eigenkapital, das in den Kauf geht`} einheit="€" hinweis={t`Vorschlag: 20\u00a0% des Preises und die Nebenkosten. Wird im Kaufmonat als Zieletappe ausgegeben.`} />
+			<Gruppe>{t`Kredit`}</Gruppe>
 			<p className="hint" style={{ margin: 0 }}>
-				{kredit !== null && (kredit > 0 ? `Kreditsumme ${eur(kredit)}: Kaufpreis und Nebenkosten minus Eigenkapital.` : 'Das Eigenkapital reicht, es braucht keinen Kredit.')}
+				{kredit !== null && (kredit > 0 ? t`Kreditsumme ${eur(kredit)}: Kaufpreis und Nebenkosten minus Eigenkapital.` : t`Das Eigenkapital reicht, es braucht keinen Kredit.`)}
 			</p>
 			<div className="pair">
-				<Zahl f={f} k="zins" label="Sollzins" einheit="%" />
-				<Zahl f={f} k="tilgung" label="Tilgung am Anfang" einheit="%" />
+				<Zahl f={f} k="zins" label={t`Sollzins`} einheit="%" />
+				<Zahl f={f} k="tilgung" label={t`Tilgung am Anfang`} einheit="%" />
 			</div>
-			<Zahl f={f} k="bindung" label="Zinsbindung" einheit="Jahre" />
-			<Gruppe>Wohnen danach</Gruppe>
-			<Feld label="Endet mit dem Einzug">
+			<Zahl f={f} k="bindung" label={t`Zinsbindung`} einheit={t`Jahre`} />
+			<Gruppe>{t`Wohnen danach`}</Gruppe>
+			<Feld label={t`Endet mit dem Einzug`}>
 				<select className="input" name="miete" value={f.roh.miete} onChange={(ev) => f.setze('miete', ev.target.value)}>
-					<option value="">nichts</option>
+					<option value="">{t`nichts`}</option>
 					{wohnkostenZurWahl(f.sz, nowIdx()).map((p) => (
 						<option key={p.id} value={p.id}>
 							{`${p.name}, ${eur(p.betrag)}`}
@@ -147,43 +149,46 @@ export function ImmobilieFelder({ f }: { f: VorlageFormular<ImmoAngaben> }) {
 				</select>
 			</Feld>
 			<div className="pair">
-				<Zahl f={f} k="wohnkosten" label="Hausgeld, Nebenkosten, Rücklage" einheit="€" />
-				<Zahl f={f} k="wert" label="Wertänderung pro Jahr" einheit="%" />
+				<Zahl f={f} k="wohnkosten" label={t`Hausgeld, Nebenkosten, Rücklage`} einheit="€" />
+				<Zahl f={f} k="wert" label={t`Wertänderung pro Jahr`} einheit="%" />
 			</div>
-			<Hinweis>Vorschlag für die Wohnkosten: 1,5&nbsp;% des Preises im Jahr. Sie steigen mit der Inflation.</Hinweis>
+			<Hinweis>{t`Vorschlag für die Wohnkosten: 1,5\u00a0% des Preises im Jahr. Sie steigen mit der Inflation.`}</Hinweis>
 		</>
 	);
 }
 
 const JOB_ARTEN = [
-	{ v: 'gehalt', label: 'Neues Gehalt' },
-	{ v: 'teilzeit', label: 'Teilzeit' },
-	{ v: 'sabbatical', label: 'Sabbatical' },
+	{ v: 'gehalt', label: t`Neues Gehalt` },
+	{ v: 'teilzeit', label: t`Teilzeit` },
+	{ v: 'sabbatical', label: t`Sabbatical` },
 ];
 export function JobFelder({ f }: { f: VorlageFormular<JobAngaben> }) {
 	const { art } = f.roh;
 	return (
 		<>
-			<Segmente label="Was sich ändert" className="segmented seg-full seg-3" wahl={art} onWahl={(v) => f.setze('art', v)} optionen={JOB_ARTEN} />
-			<Gehalt f={f} k="person" label="Welches Gehalt" wann="ab" />
-			<Monat f={f} k="ab" label="Ab" />
+			<Segmente label={t`Was sich ändert`} className="segmented seg-full seg-3" wahl={art} onWahl={(v) => f.setze('art', v)} optionen={JOB_ARTEN} />
+			{/* eslint-disable-next-line lingui/no-unlocalized-strings -- a key, not a text */}
+			<Gehalt f={f} k="person" label={t`Welches Gehalt`} wann="ab" />
+			{/* eslint-disable-next-line lingui/no-unlocalized-strings -- a key, not a text */}
+			<Monat f={f} k="ab" label={t`Ab`} />
 			{art === 'gehalt' && (
 				<div data-wenn>
-					<Zahl f={f} k="betrag" label="Neues Netto im Monat" einheit="€" hinweis="Vorschlag: 10&nbsp;% mehr. Die jährliche Steigerung bleibt wie beim bisherigen Gehalt." />
+					<Zahl f={f} k="betrag" label={t`Neues Netto im Monat`} einheit="€" hinweis={t`Vorschlag: 10\u00a0% mehr. Die jährliche Steigerung bleibt wie beim bisherigen Gehalt.`} />
 				</div>
 			)}
 			{art === 'teilzeit' && (
 				<div data-wenn>
 					<div className="pair">
-						<Zahl f={f} k="prozent" label="Arbeiten zu" einheit="%" />
-						<Monat f={f} k="bis" label="Bis einschließlich" optional />
+						<Zahl f={f} k="prozent" label={t`Arbeiten zu`} einheit="%" />
+						{/* eslint-disable-next-line lingui/no-unlocalized-strings -- a key, not a text */}
+						<Monat f={f} k="bis" label={t`Bis einschließlich`} optional />
 					</div>
-					<span className="hint">Ohne Ende gilt die Teilzeit dauerhaft. Das Netto sinkt meist etwas weniger als die Stunden, bitte danach am Posten anpassen.</span>
+					<span className="hint">{t`Ohne Ende gilt die Teilzeit dauerhaft. Das Netto sinkt meist etwas weniger als die Stunden, bitte danach am Posten anpassen.`}</span>
 				</div>
 			)}
 			{art === 'sabbatical' && (
 				<div data-wenn>
-					<Zahl f={f} k="monate" label="Monate ohne Gehalt" einheit="Mon." hinweis="Danach geht es mit dem bisherigen Gehalt weiter." />
+					<Zahl f={f} k="monate" label={t`Monate ohne Gehalt`} einheit={t`Mon.`} hinweis={t`Danach geht es mit dem bisherigen Gehalt weiter.`} />
 				</div>
 			)}
 		</>
@@ -191,40 +196,40 @@ export function JobFelder({ f }: { f: VorlageFormular<JobAngaben> }) {
 }
 
 const BEZAHLT = [
-	{ v: '', label: 'Bar bezahlt' },
-	{ v: '1', label: 'Finanziert' },
+	{ v: '', label: t`Bar bezahlt` },
+	{ v: '1', label: t`Finanziert` },
 ];
 export function AutoFelder({ f }: { f: VorlageFormular<AutoAngaben> }) {
 	return (
 		<>
 			<div className="pair">
-				<Text f={f} k="name" label="Bezeichnung" placeholder="Auto" />
-				<Monat f={f} k="kauf" label="Kauf im" />
+				<Text f={f} k="name" label={t`Bezeichnung`} placeholder={t({ message: 'Auto', context: 'car' })} />
+				<Monat f={f} k="kauf" label={t`Kauf im`} />
 			</div>
-			<Zahl f={f} k="preis" label="Preis" einheit="€" />
-			<Segmente label="Bezahlung" wahl={f.roh.finanziert} onWahl={(v) => f.setze('finanziert', v)} optionen={BEZAHLT} />
+			<Zahl f={f} k="preis" label={t`Preis`} einheit="€" />
+			<Segmente label={t`Bezahlung`} wahl={f.roh.finanziert} onWahl={(v) => f.setze('finanziert', v)} optionen={BEZAHLT} />
 			{f.roh.finanziert && (
 				<div data-wenn>
 					<div className="pair">
-						<Zahl f={f} k="anzahlung" label="Anzahlung" einheit="€" />
-						<Zahl f={f} k="zins" label="Zins" einheit="%" />
+						<Zahl f={f} k="anzahlung" label={t`Anzahlung`} einheit="€" />
+						<Zahl f={f} k="zins" label={t`Zins`} einheit="%" />
 					</div>
-					<Zahl f={f} k="laufzeit" label="Laufzeit" einheit="Mon." />
+					<Zahl f={f} k="laufzeit" label={t({ message: 'Laufzeit', context: 'loan' })} einheit={t`Mon.`} />
 				</div>
 			)}
 			<div className="pair">
-				<Zahl f={f} k="erloes" label="Erlös für das alte Auto" einheit="€" />
-				<Zahl f={f} k="wertverlust" label="Wertverlust pro Jahr" einheit="%" />
+				<Zahl f={f} k="erloes" label={t`Erlös für das alte Auto`} einheit="€" />
+				<Zahl f={f} k="wertverlust" label={t`Wertverlust pro Jahr`} einheit="%" />
 			</div>
 			<Zahl
 				f={f}
 				k="laufend"
-				label="Laufende Kosten im Monat"
+				label={t`Laufende Kosten im Monat`}
 				einheit="€"
 				hinweis={
 					f.muster.laufend
-						? 'Versicherung, Steuer, Sprit, Werkstatt. Steigt mit der Inflation.'
-						: 'Im Plan stehen schon Kosten für Mobilität, deshalb 0. Kommt ein zweites Auto dazu, hier eintragen.'
+						? t`Versicherung, Steuer, Sprit, Werkstatt. Steigt mit der Inflation.`
+						: t`Im Plan stehen schon Kosten für Mobilität, deshalb 0. Kommt ein zweites Auto dazu, hier eintragen.`
 				}
 			/>
 		</>

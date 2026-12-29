@@ -3,6 +3,7 @@
  * the start of the plan: a plan that has been running for two years would otherwise only show the past. "Gesamt" is
  * the whole plan, including what has already happened. Before the start and after the end of the plan, the start applies.
  */
+import { plural, t } from '@lingui/core/macro';
 import { yearOf } from './format';
 import type { Sim, SimRow } from './simulate';
 
@@ -38,10 +39,11 @@ export function zeitraum(p: Plan, wahl: string, heute: number): Zeitraum {
 /** Choices above the chart: only periods after which the plan still continues */
 export function zeitraeume(p: Plan, heute: number): { v: string; label: string }[] {
 	const rest = heute > letzter(p) ? 0 : letzter(p) - abHeute(p, heute) + 1;
-	const opts = ZEITRAEUME.filter((x) => rest > x).map((x) => ({ v: String(x), label: x === 12 ? '12 Monate' : `${x / 12} Jahre` }));
+	const opts = ZEITRAEUME.filter((x) => rest > x).map((x) => ({ v: String(x), label: x === 12 ? t`12 Monate` : t`${x / 12} Jahre` }));
 	const { n } = p;
-	opts.push({ v: 'alle', label: n % 12 === 0 ? `Gesamt, ${n / 12} ${n === 12 ? 'Jahr' : 'Jahre'}` : n > 36 ? `Gesamt, bis ${yearOf(letzter(p))}` : `Gesamt, ${n} Monate` });
-	return opts;
+	const ganz = n % 12 === 0 ? plural(n / 12, { one: 'Gesamt, # Jahr', other: 'Gesamt, # Jahre' }) : n > 36 ? t`Gesamt, bis ${yearOf(letzter(p))}` : t`Gesamt, ${n} Monate`;
+	// eslint-disable-next-line lingui/no-unlocalized-strings -- key
+	return [...opts, { v: 'alle', label: ganz }];
 }
 
 /** Balance according to the plan at the end of the month before `mi`, the starting balance at the start of the plan */

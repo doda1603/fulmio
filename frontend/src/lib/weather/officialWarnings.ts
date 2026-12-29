@@ -1,4 +1,5 @@
 import { config } from '../config';
+import { language } from '../i18n/language';
 
 export interface OfficialWeatherWarning {
   id: string;
@@ -68,7 +69,7 @@ export async function fetchOfficialWarnings(
   try {
     const resp = await fetch(url, { signal: fetchSignal });
     if (!resp.ok) {
-      throw new Error(`Warnungen: HTTP ${resp.status}`);
+      throw new Error(`HTTP ${resp.status}`);
     }
     const data = await resp.json();
     return (data as { warnings?: OfficialWeatherWarning[] }).warnings ?? [];
@@ -96,6 +97,8 @@ export async function fetchWarningsForPlace(
     country: place.country ?? '',
     name: place.name ?? '',
     region: place.region ?? '',
+    // Many weather services write in English as well
+    lang: language,
   });
   const ctrl = new AbortController();
   const timer = timeoutMs ? setTimeout(() => ctrl.abort(new DOMException('Timeout', 'TimeoutError')), timeoutMs) : null;
@@ -104,7 +107,7 @@ export async function fetchWarningsForPlace(
   else signal?.addEventListener('abort', onAbort, { once: true });
   try {
     const resp = await fetch(`${config.apiBaseUrl}/weather/warnings/abroad?${params}`, { signal: ctrl.signal });
-    if (!resp.ok) throw new Error(`Warnungen: HTTP ${resp.status}`);
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     const data = await resp.json();
     return (data as { warnings?: OfficialWeatherWarning[] }).warnings ?? [];
   } finally {

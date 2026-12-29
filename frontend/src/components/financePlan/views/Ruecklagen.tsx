@@ -1,5 +1,8 @@
+import { plural, t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { MONATE, MON_KURZ, NF0, clamp, eur, eurC, idxToYm, monthLong, monthShort, nowIdx, sum, yearOf, ymToIdx } from '$lib/financePlan/format';
-import { RUECKLAGENKONTO, SPAR, buchungArt, heuteDatum, rhythmusLabel, type Buchung } from '$lib/financePlan/model';
+import { SPAR, buchungArt, heuteDatum, rhythmusLabel, type Buchung } from '$lib/financePlan/model';
+import { anzeigeName } from '$lib/financePlan/namen';
 import { rlJahr, type RlJahr, type TopfJahr } from '$lib/financePlan/ruecklagen';
 import { buchungPasst } from '$lib/financePlan/suche';
 import { RuecklagenDiagramm } from '../diagramme/Ruecklagen';
@@ -10,16 +13,17 @@ import { nebenKnoepfen } from './zeile';
 
 /** „35 € monatlich · ab März · Reisen“ */
 function topfMeta(ui: FpUi, x: TopfJahr, y: number): string {
-	const t = x.t, p = t.p;
-	if (!t.plan || !p) return p ? `Kein Topf mehr: Konto ist jetzt „${p.konto || 'ohne'}“` : 'Fehlt in diesem Szenario';
+	const topf = x.t, p = topf.p;
+	if (!p) return t`Fehlt in diesem Szenario`;
+	if (!topf.plan) return p.konto ? t`Kein Topf mehr: Konto ist jetzt „${anzeigeName(p.konto)}“` : t`Kein Topf mehr: Konto ist jetzt „ohne“`;
 	const parts: string[] = [];
 	if (x.letzteRate) parts.push(`${eurC(x.letzteRate)} ${rhythmusLabel(p.rhythmus)}`);
-	else if (!p.aktiv) parts.push('ausgeschaltet');
+	else if (!p.aktiv) parts.push(t`ausgeschaltet`);
 	const s = ymToIdx(p.start), e = p.ende ? ymToIdx(p.ende) : null;
-	if (s > Math.max(y * 12, ui.App.rl!.first) && s <= y * 12 + 11) parts.push(`ab ${MONATE[s % 12]}`);
-	if (e !== null && e < y * 12) parts.push(`keine Sparrate mehr seit ${monthShort(e + 1)}`);
-	else if (e !== null && e < y * 12 + 11) parts.push(`bis ${MONATE[e % 12]}`);
-	if (p.kategorie) parts.push(p.kategorie);
+	if (s > Math.max(y * 12, ui.App.rl!.first) && s <= y * 12 + 11) parts.push(t`ab ${MONATE[s % 12]}`);
+	if (e !== null && e < y * 12) parts.push(t`keine Sparrate mehr seit ${monthShort(e + 1)}`);
+	else if (e !== null && e < y * 12 + 11) parts.push(t({ message: `bis ${MONATE[e % 12]}`, context: 'savings into a pot' }));
+	if (p.kategorie) parts.push(anzeigeName(p.kategorie));
 	return parts.join(' · ');
 }
 
@@ -33,9 +37,9 @@ function karte(ui: FpUi, x: TopfJahr, J: RlJahr) {
 		over: x.verbraucht > x.budget + 0.005,
 		frac,
 		anzahl: J.buch.filter((b) => b.von === x.t.id || b.nach === x.t.id).length,
-		lab: ph === 'vergangen' ? ['Übertrag', 'Ausgegeben', `Übrig Ende ${J.y}`] : ph === 'jetzt' ? ['Jetzt im Topf', 'Ausgegeben', `Für ${J.y} übrig`] : ['Übertrag', 'Geplant', `Für ${J.y} übrig`],
+		lab: ph === 'vergangen' ? [t`Übertrag`, t`Ausgegeben`, t`Übrig Ende ${J.y}`] : ph === 'jetzt' ? [t`Jetzt im Topf`, t`Ausgegeben`, t`Für ${J.y} übrig`] : [t`Übertrag`, t`Geplant`, t`Für ${J.y} übrig`],
 		v1: ph === 'jetzt' ? x.jetzt : x.uebertrag,
-		extra: [x.ein >= 0.005 ? `Einzahlungen ${eur(x.ein, { sign: true })}` : '', Math.abs(umb) >= 0.005 ? `umgebucht ${eur(umb, { sign: true })}` : ''].filter(Boolean).join(' · '),
+		extra: [x.ein >= 0.005 ? t`Einzahlungen ${eur(x.ein, { sign: true })}` : '', Math.abs(umb) >= 0.005 ? t`umgebucht ${eur(umb, { sign: true })}` : ''].filter(Boolean).join(' · '),
 		aufnehmen: !x.t.plan && !x.t.p && ui.topfSzenarien(x.t.id).length > 0,
 	};
 }
@@ -45,19 +49,20 @@ function zeile(ui: FpUi, b: Buchung, filterId: string) {
 	const [, m, d] = b.datum.split('-').map(Number);
 	let titel: string, sub: string, sign: number;
 	if (art === 'ausgabe') {
-		titel = b.text || 'Ausgabe';
+		titel = b.text || t`Ausgabe`;
 		sub = ui.topfName(b.von);
 		sign = -1;
 	} else if (art === 'einzahlung') {
-		titel = b.text || 'Einzahlung';
-		sub = `Einzahlung in ${ui.topfName(b.nach)}`;
+		titel = b.text || t`Einzahlung`;
+		sub = t`Einzahlung in ${ui.topfName(b.nach)}`;
 		sign = 1;
 	} else {
-		titel = b.text || 'Umbuchung';
-		sub = `${b.text ? 'Umbuchung: ' : ''}${ui.topfName(b.von)} → ${ui.topfName(b.nach)}`;
+		const von = ui.topfName(b.von), nach = ui.topfName(b.nach);
+		titel = b.text || t`Umbuchung`;
+		sub = b.text ? t`Umbuchung: ${von} → ${nach}` : `${von} → ${nach}`;
 		sign = filterId ? (b.nach === filterId ? 1 : -1) : b.von === SPAR ? 1 : b.nach === SPAR ? -1 : 0;
 	}
-	return { when: `${d}. ${MON_KURZ[m - 1]}`, titel, sub, sign, geplant: b.datum > heuteDatum() };
+	return { when: t`${d}. ${MON_KURZ[m - 1]}`, titel, sub, sign, geplant: b.datum > heuteDatum() };
 }
 
 function zusammenstellen(ui: FpUi) {
@@ -75,7 +80,7 @@ function zusammenstellen(ui: FpUi) {
 	if (J.min && J.min.v < -0.5) {
 		const k = J.min.mi - R.first;
 		let tief = null;
-		for (const t of R.toepfe.values()) if (!tief || t.bal[k] < tief.bal[k]) tief = t;
+		for (const topf of R.toepfe.values()) if (!tief || topf.bal[k] < tief.bal[k]) tief = topf;
 		knapp = { mi: J.min.mi, v: J.min.v, topf: tief ? tief.id : '' };
 	}
 
@@ -111,43 +116,54 @@ type Zahlen = NonNullable<ReturnType<typeof zusammenstellen>>;
 /** Above the course: what the large number refers to */
 function titel(ui: FpUi, y: number): string {
 	const ph = ui.rlPhase(y);
-	return `Rücklagenkonto, ${ph === 'vergangen' ? `Stand Ende ${y}` : ph === 'jetzt' ? `für ${y} noch verfügbar` : `für ${y} verfügbar`}`;
+	if (ph === 'vergangen') return t`Rücklagenkonto, Stand Ende ${y}`;
+	return ph === 'jetzt' ? t`Rücklagenkonto, für ${y} noch verfügbar` : t`Rücklagenkonto, für ${y} verfügbar`;
 }
 
 /** The sentence below the large number */
 function Kontostand({ ui, v }: { ui: FpUi; v: Zahlen }) {
-	const { g, y } = v, ph = ui.rlPhase(y), hinein = eur(g.rate + g.ein);
+	const { g, y } = v, ph = ui.rlPhase(y), hinein = eur(g.rate + g.ein), vorjahr = y - 1;
 	return (
 		<p className="hero-sub">
 			{ph === 'vergangen' ? (
-				<>
+				<Trans>
 					Im Jahr {y} kamen <b>{hinein}</b> hinein, ausgegeben wurden <b>{eur(g.aus)}</b>.
-				</>
+				</Trans>
 			) : ph === 'jetzt' ? (
 				<>
-					Jetzt auf dem Konto: <b>{eur(g.jetzt)}</b> (Ende {MONATE[nowIdx() % 12]}).
+					<Trans>
+						Jetzt auf dem Konto: <b>{eur(g.jetzt)}</b> (Ende {MONATE[nowIdx() % 12]}).
+					</Trans>
 					{g.rateRest >= 0.5 && (
 						<>
 							{' '}
-							Bis Dezember kommen noch <b>{eur(g.rateRest)}</b> über die Daueraufträge dazu.
+							<Trans>
+								Bis Dezember kommen noch <b>{eur(g.rateRest)}</b> über die Daueraufträge dazu.
+							</Trans>
 						</>
 					)}
 				</>
+			) : g.aus >= 0.5 ? (
+				<Trans>
+					Übertrag aus {vorjahr} <b>{eur(g.uebertrag)}</b> plus <b>{hinein}</b> Sparraten, abzüglich <b>{eur(g.aus)}</b> schon eingeplanter Ausgaben.
+				</Trans>
 			) : (
-				<>
-					Übertrag aus {y - 1} <b>{eur(g.uebertrag)}</b> plus <b>{hinein}</b> Sparraten
-					{g.aus >= 0.5 && (
-						<>
-							, abzüglich <b>{eur(g.aus)}</b> schon eingeplanter Ausgaben
-						</>
-					)}
-					.
-				</>
+				<Trans>
+					Übertrag aus {vorjahr} <b>{eur(g.uebertrag)}</b> plus <b>{hinein}</b> Sparraten.
+				</Trans>
 			)}
 			{Math.abs(g.spar) >= 0.5 && (
 				<>
 					{' '}
-					{g.spar > 0 ? 'Vom Sparkonto geholt' : 'Ans Sparkonto abgegeben'}: <b>{eur(Math.abs(g.spar))}</b>.
+					{g.spar > 0 ? (
+						<Trans>
+							Vom Sparkonto geholt: <b>{eur(g.spar)}</b>.
+						</Trans>
+					) : (
+						<Trans>
+							Ans Sparkonto abgegeben: <b>{eur(-g.spar)}</b>.
+						</Trans>
+					)}
 				</>
 			)}
 		</p>
@@ -161,12 +177,12 @@ export function Ruecklagen({ ui }: { ui: FpUi }) {
 	if (!v) {
 		return (
 			<section className="block" style={{ borderTop: 0, marginTop: 0, paddingTop: 0 }}>
-				<h2>Noch kein Rücklagenkonto</h2>
+				<h2>{t`Noch kein Rücklagenkonto`}</h2>
 				<p className="muted" style={{ margin: '10px 0 18px', maxWidth: '66ch' }}>
-					Das Rücklagenkonto sammelt Geld für unregelmäßige Ausgaben wie Urlaub, Geschenke oder Reparaturen. Jeder Zweck ist ein Topf mit einer Sparrate. Hier tragt ihr dann ein, was ihr aus den Töpfen bezahlt, und seht, wie viel für das Jahr noch übrig ist.
+					{t`Das Rücklagenkonto sammelt Geld für unregelmäßige Ausgaben wie Urlaub, Geschenke oder Reparaturen. Jeder Zweck ist ein Topf mit einer Sparrate. Hier tragt ihr dann ein, was ihr aus den Töpfen bezahlt, und seht, wie viel für das Jahr noch übrig ist.`}
 				</p>
 				<button className="btn primary" onClick={() => tun.postenPanel(null, { topf: true })}>
-					<Zeichen name="plus" /> Ersten Topf anlegen
+					<Zeichen name="plus" /> {t`Ersten Topf anlegen`}
 				</button>
 			</section>
 		);
@@ -175,7 +191,7 @@ export function Ruecklagen({ ui }: { ui: FpUi }) {
 	return (
 		<>
 			<p className="ue-intro">
-				Jeder Posten mit dem Konto „{RUECKLAGENKONTO}“ ist hier ein Topf. Seine Sparrate zählt in der Planung schon als Ausgabe, deshalb gehört dieses Geld nicht zum Kapital. Tragt hier ein, was ihr aus den Töpfen bezahlt. Ein Topf darf ins Minus gehen, solange das Konto insgesamt reicht.
+				{t`Jeder Posten mit dem Konto „Rücklagenkonto“ ist hier ein Topf. Seine Sparrate zählt in der Planung schon als Ausgabe, deshalb gehört dieses Geld nicht zum Kapital. Tragt hier ein, was ihr aus den Töpfen bezahlt. Ein Topf darf ins Minus gehen, solange das Konto insgesamt reicht.`}
 			</p>
 			<section className="hero rl-hero" aria-labelledby="rlLabel">
 				<Rosette />
@@ -190,42 +206,48 @@ export function Ruecklagen({ ui }: { ui: FpUi }) {
 					<div className="legend">
 						<span>
 							<i style={{ background: 'var(--rl)' }} />
-							Stand am Monatsende
+							{t`Stand am Monatsende`}
 						</span>
 						<span>
 							<i className="dash rl" />
-							Plan
+							{t`Plan`}
 						</span>
 						<span>
 							<i className="dotm" style={{ background: 'var(--out)' }} />
-							Monat mit Ausgaben
+							{t`Monat mit Ausgaben`}
 						</span>
 					</div>
 				</div>
-				<RuecklagenDiagramm ui={ui} label="Verlauf des Rücklagenkontos. Mit den Pfeiltasten durch die Monate gehen." />
+				<RuecklagenDiagramm ui={ui} label={t`Verlauf des Rücklagenkontos. Mit den Pfeiltasten durch die Monate gehen.`} />
 			</section>
-			<section className="stats" aria-label={`Rücklagenkonto ${y}`}>
+			<section className="stats" aria-label={t`Rücklagenkonto ${y}`}>
 				<div className="stat">
-					<p className="stat-label">Übertrag aus {y - 1}</p>
+					<p className="stat-label">{t`Übertrag aus ${y - 1}`}</p>
 					<p className={`stat-value ${g.uebertrag < -0.5 ? 'neg' : ''}`}>{eur(g.uebertrag)}</p>
-					<p className="stat-sub">{y * 12 < v.R.first ? `der Plan beginnt im ${monthLong(v.R.first)}` : `Stand am 1. Januar ${y}`}</p>
+					<p className="stat-sub">{y * 12 < v.R.first ? t`der Plan beginnt im ${monthLong(v.R.first)}` : t`Stand am 1. Januar ${y}`}</p>
 				</div>
 				<div className="stat">
-					<p className="stat-label">Einzahlungen {y}</p>
+					<p className="stat-label">{t`Einzahlungen ${y}`}</p>
 					<p className="stat-value">{eur(g.rate + g.ein)}</p>
-					<p className="stat-sub">{g.rate >= 0.5 ? `per Dauerauftrag${g.ein >= 0.5 ? `, dazu ${eur(g.ein)} von außen` : ''}` : g.ein >= 0.5 ? 'von außen eingezahlt' : 'keine'}</p>
-				</div>
-				<div className="stat">
-					<p className="stat-label">Ausgaben {y}</p>
-					<p className="stat-value">{g.aus >= 0.5 ? '−' + eur(g.aus) : eur(0)}</p>
 					<p className="stat-sub">
-						{v.ausB.length ? `${v.ausB.length} ${v.ausB.length === 1 ? 'Buchung' : 'Buchungen'}${v.geplant >= 0.5 ? `, davon ${eur(v.geplant)} geplant` : ''}` : 'noch nichts eingetragen'}
+						{g.rate >= 0.5 ? (g.ein >= 0.5 ? t`per Dauerauftrag, dazu ${eur(g.ein)} von außen` : t`per Dauerauftrag`) : g.ein >= 0.5 ? t`von außen eingezahlt` : t({ message: 'keine', context: 'deposits' })}
 					</p>
 				</div>
 				<div className="stat">
-					<p className="stat-label">Mit dem Sparkonto</p>
+					<p className="stat-label">{t`Ausgaben ${y}`}</p>
+					<p className="stat-value">{g.aus >= 0.5 ? '−' + eur(g.aus) : eur(0)}</p>
+					<p className="stat-sub">
+						{!v.ausB.length
+							? t`noch nichts eingetragen`
+							: v.geplant >= 0.5
+								? plural(v.ausB.length, { one: `# Buchung, davon ${eur(v.geplant)} geplant`, other: `# Buchungen, davon ${eur(v.geplant)} geplant` })
+								: plural(v.ausB.length, { one: '# Buchung', other: '# Buchungen' })}
+					</p>
+				</div>
+				<div className="stat">
+					<p className="stat-label">{t`Mit dem Sparkonto`}</p>
 					<p className="stat-value">{eur(g.spar, { sign: true })}</p>
-					<p className="stat-sub">{g.spar > 0.5 ? 'vom Sparkonto geholt' : g.spar < -0.5 ? 'ans Sparkonto abgegeben' : `keine Umbuchungen in ${y}`}</p>
+					<p className="stat-sub">{g.spar > 0.5 ? t`vom Sparkonto geholt` : g.spar < -0.5 ? t`ans Sparkonto abgegeben` : t`keine Umbuchungen in ${y}`}</p>
 				</div>
 			</section>
 			{v.knapp && <Knapp ui={ui} {...v.knapp} />}
@@ -243,10 +265,12 @@ function Knapp({ ui, mi, v, topf }: { ui: FpUi; mi: number; v: number; topf: str
 	return (
 		<div className="notice rl-notice" role="alert">
 			<p>
-				<b>Im {monthLong(mi)} reicht das Rücklagenkonto nicht.</b> Der Stand liegt dann bei {eur(v)}, weil die Ausgaben schneller kommen als die Sparraten. Holt den Betrag vorher vom Sparkonto.
+				<Trans>
+					<b>Im {monthLong(mi)} reicht das Rücklagenkonto nicht.</b> Der Stand liegt dann bei {eur(v)}, weil die Ausgaben schneller kommen als die Sparraten. Holt den Betrag vorher vom Sparkonto.
+				</Trans>
 			</p>
 			<button className="btn sm primary" onClick={() => ui.tun.buchungPanel(null, { art: 'umbuchung', von: SPAR, topf, betrag: Math.ceil(-v), datum: `${idxToYm(mi)}-01` })}>
-				<Zeichen name="swap" /> Vom Sparkonto umbuchen
+				<Zeichen name="swap" /> {t`Vom Sparkonto umbuchen`}
 			</button>
 		</div>
 	);
@@ -255,21 +279,27 @@ function Knapp({ ui, mi, v, topf }: { ui: FpUi; mi: number; v: number; topf: str
 function Toepfe({ ui, v }: { ui: FpUi; v: Zahlen }) {
 	const { tun } = ui;
 	const { g, y } = v;
+	const imMinus = v.imMinus.map((x) => t`„${x.t.name}“`).join(', ');
 	return (
 		<section className="block">
 			<div className="block-head">
-				<h2>Töpfe</h2>
+				<h2>{t`Töpfe`}</h2>
 				<p>
-					{v.sichtbar.length} {v.sichtbar.length === 1 ? 'Topf' : 'Töpfe'}
-					{v.proMonat >= 0.5 && `, zusammen ${eurC(v.proMonat)} Sparrate im Monat`}
+					{v.proMonat >= 0.5
+						? plural(v.sichtbar.length, { one: `# Topf, zusammen ${eurC(v.proMonat)} Sparrate im Monat`, other: `# Töpfe, zusammen ${eurC(v.proMonat)} Sparrate im Monat` })
+						: plural(v.sichtbar.length, { one: '# Topf', other: '# Töpfe' })}
 				</p>
 				<button className="btn sm" style={{ marginLeft: 'auto' }} onClick={() => tun.postenPanel(null, { topf: true })}>
-					<Zeichen name="plus" /> Topf hinzufügen
+					<Zeichen name="plus" /> {t`Topf hinzufügen`}
 				</button>
 			</div>
 			{v.imMinus.length > 0 && g.ende >= -0.5 && (
 				<p className="rl-hinweis">
-					{v.imMinus.map((x) => `„${x.t.name}“`).join(', ')} {v.imMinus.length === 1 ? 'liegt' : 'liegen'} im Minus. Das geht in Ordnung: Das Konto hat insgesamt {ui.rlRestText(g.ende, y)}, der Betrag kommt rechnerisch aus den anderen Töpfen. Wer es genau mag, gleicht es mit „Umbuchen“ aus.
+					{plural(v.imMinus.length, { one: `${imMinus} liegt im Minus.`, other: `${imMinus} liegen im Minus.` })}{' '}
+					{ui.rlPhase(y) === 'vergangen'
+						? t`Das geht in Ordnung: Das Konto hat insgesamt Ende ${y} noch ${eur(g.ende)}, der Betrag kommt rechnerisch aus den anderen Töpfen.`
+						: t`Das geht in Ordnung: Das Konto hat insgesamt für ${y} noch ${eur(g.ende)}, der Betrag kommt rechnerisch aus den anderen Töpfen.`}{' '}
+					{t`Wer es genau mag, gleicht es mit „Umbuchen“ aus.`}
 				</p>
 			)}
 			{v.sichtbar.length ? (
@@ -279,16 +309,16 @@ function Toepfe({ ui, v }: { ui: FpUi; v: Zahlen }) {
 					))}
 				</div>
 			) : (
-				<p className="empty-note">In {y} ist in keinem Topf Geld.</p>
+				<p className="empty-note">{t`In ${y} ist in keinem Topf Geld.`}</p>
 			)}
 			{v.spaeter.length > 0 && (
 				<p className="rl-later">
-					<span>Noch ohne Geld:</span>{' '}
+					<span>{t`Noch ohne Geld:`}</span>{' '}
 					{v.spaeter.map((x) => {
 						const p = x.t.p!;
 						return (
 							<button key={x.t.id} type="button" className="rl-chip" onClick={() => tun.postenPanel(p, { topf: true })}>
-								{x.t.name} <small>{p.aktiv ? `ab ${monthShort(ymToIdx(p.start))}, ${eur(p.betrag)} ${rhythmusLabel(p.rhythmus)}` : 'ausgeschaltet'}</small>
+								{x.t.name} <small>{p.aktiv ? t`ab ${monthShort(ymToIdx(p.start))}, ${eur(p.betrag)} ${rhythmusLabel(p.rhythmus)}` : t`ausgeschaltet`}</small>
 							</button>
 						);
 					})}
@@ -302,34 +332,33 @@ function Toepfe({ ui, v }: { ui: FpUi; v: Zahlen }) {
 function TopfKarte({ ui, x, J }: { ui: FpUi; x: TopfJahr; J: RlJahr }) {
 	const { tun } = ui;
 	const k = karte(ui, x, J);
-	const { t } = x;
+	const topf = x.t;
+	const anteil = NF0.format(k.frac * 100);
 	return (
-		<article className={`panel rl-card ${k.minus ? 'minus' : ''} ${t.plan ? '' : 'orphan'}`}>
+		<article className={`panel rl-card ${k.minus ? 'minus' : ''} ${topf.plan ? '' : 'orphan'}`}>
 			<div className="rl-card-head">
 				<div className="rl-card-title">
-					<h3>{t.name}</h3>
+					<h3>{topf.name}</h3>
 					<p className="rl-meta">{topfMeta(ui, x, J.y)}</p>
 				</div>{' '}
-				{t.plan ? (
-					<button className="icon-btn sm" title="Topf bearbeiten, umbenennen oder auflösen" aria-label={`${t.name} bearbeiten`} onClick={() => tun.postenPanel(t.p, { topf: true })}>
+				{topf.plan ? (
+					<button className="icon-btn sm" title={t`Topf bearbeiten, umbenennen oder auflösen`} aria-label={t`${topf.name} bearbeiten`} onClick={() => tun.postenPanel(topf.p, { topf: true })}>
 						<Zeichen name="edit" />
 					</button>
 				) : (
 					k.aufnehmen && (
-						<button className="btn sm" title="Topf mit seiner Sparrate aus einem anderen Szenario übernehmen" onClick={() => tun.topfAufnehmen(t.id)}>
-							<Zeichen name="plus" /> Hier aufnehmen
+						<button className="btn sm" title={t`Topf mit seiner Sparrate aus einem anderen Szenario übernehmen`} onClick={() => tun.topfAufnehmen(topf.id)}>
+							<Zeichen name="plus" /> {t`Hier aufnehmen`}
 						</button>
 					)
 				)}
 			</div>
-			<div className={`rl-bar ${k.over ? 'over' : ''}`} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(k.frac * 100)} aria-label={`${t.name}: ${NF0.format(k.frac * 100)} Prozent verbraucht`}>
+			<div className={`rl-bar ${k.over ? 'over' : ''}`} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(k.frac * 100)} aria-label={t`${topf.name}: ${anteil} Prozent verbraucht`}>
 				<span style={{ width: `${(k.frac * 100).toFixed(1)}%` }} />
 			</div>
 			<p className="rl-of">
-				<span>{k.over ? `${eur(x.verbraucht - x.budget)} überzogen` : `${NF0.format(k.frac * 100)} % ${k.ph === 'zukunft' ? 'verplant' : 'verbraucht'}`}</span>
-				<span>
-					Budget {J.y}: {eur(x.budget)}
-				</span>
+				<span>{k.over ? t`${eur(x.verbraucht - x.budget)} überzogen` : k.ph === 'zukunft' ? t`${anteil} % verplant` : t`${anteil} % verbraucht`}</span>
+				<span>{t`Budget ${J.y}: ${eur(x.budget)}`}</span>
 			</p>
 			<div className="rl-nums">
 				<div>
@@ -347,15 +376,15 @@ function TopfKarte({ ui, x, J }: { ui: FpUi; x: TopfJahr; J: RlJahr }) {
 			</div>
 			{k.extra && <p className="rl-meta">{k.extra}</p>}
 			<div className="rl-card-actions">
-				<button className="btn sm" onClick={() => tun.buchungPanel(null, { art: 'ausgabe', topf: t.id })}>
-					<Zeichen name="plus" /> Ausgabe
+				<button className="btn sm" onClick={() => tun.buchungPanel(null, { art: 'ausgabe', topf: topf.id })}>
+					<Zeichen name="plus" /> {t`Ausgabe`}
 				</button>
-				<button className="btn sm quiet" onClick={() => tun.buchungPanel(null, { art: 'umbuchung', topf: t.id })}>
-					<Zeichen name="swap" /> Umbuchen
+				<button className="btn sm quiet" onClick={() => tun.buchungPanel(null, { art: 'umbuchung', topf: topf.id })}>
+					<Zeichen name="swap" /> {t`Umbuchen`}
 				</button>
 				{k.anzahl > 0 && (
-					<button className="btn sm quiet rl-count" onClick={() => tun.rlFilter(t.id)}>
-						{k.anzahl} {k.anzahl === 1 ? 'Buchung' : 'Buchungen'}
+					<button className="btn sm quiet rl-count" onClick={() => tun.rlFilter(topf.id)}>
+						{plural(k.anzahl, { one: '# Buchung', other: '# Buchungen' })}
 					</button>
 				)}
 			</div>
@@ -367,37 +396,38 @@ function Buchungen({ ui, v }: { ui: FpUi; v: Zahlen }) {
 	const { tun } = ui;
 	const { y } = v;
 	const { rlSuche, rlArt } = ui.App;
+	const topf = v.f && ui.topfName(v.f);
 	return (
 		<section className="block" id="rlBuchungen">
 			<div className="block-head">
-				<h2>Buchungen {y}</h2>
+				<h2>{t`Buchungen ${y}`}</h2>
 				<div className="rl-head-actions">
 					<input
 						className="input rl-filter sa-rl-q"
 						type="search"
 						value={rlSuche}
 						onChange={(e) => tun.zeige({ rlSuche: e.target.value })}
-						placeholder="Suchen"
-						aria-label="Buchungen durchsuchen"
+						placeholder={t`Suchen`}
+						aria-label={t`Buchungen durchsuchen`}
 						autoComplete="off"
 						enterKeyHint="search"
 					/>
-					<select className="input rl-filter" aria-label="Art der Buchung" value={rlArt} onChange={(e) => tun.zeige({ rlArt: e.target.value as FpApp['rlArt'] })}>
-						<option value="">Alle Arten</option>
-						<option value="ausgabe">Ausgaben</option>
-						<option value="einzahlung">Einzahlungen</option>
-						<option value="umbuchung">Umbuchungen</option>
+					<select className="input rl-filter" aria-label={t`Art der Buchung`} value={rlArt} onChange={(e) => tun.zeige({ rlArt: e.target.value as FpApp['rlArt'] })}>
+						<option value="">{t`Alle Arten`}</option>
+						<option value="ausgabe">{t`Ausgaben`}</option>
+						<option value="einzahlung">{t`Einzahlungen`}</option>
+						<option value="umbuchung">{t`Umbuchungen`}</option>
 					</select>
-					<select className="input rl-filter" aria-label="Buchungen nach Topf filtern" value={v.f} onChange={(e) => tun.zeige({ rlFilter: e.target.value })}>
-						<option value="">Alle Töpfe</option>
-						{[...v.R.toepfe.values()].map((t) => (
-							<option key={t.id} value={t.id}>
-								{t.name}
+					<select className="input rl-filter" aria-label={t`Buchungen nach Topf filtern`} value={v.f} onChange={(e) => tun.zeige({ rlFilter: e.target.value })}>
+						<option value="">{t`Alle Töpfe`}</option>
+						{[...v.R.toepfe.values()].map((topf) => (
+							<option key={topf.id} value={topf.id}>
+								{topf.name}
 							</option>
 						))}
 					</select>
 					<button className="btn sm quiet" onClick={() => tun.buchungPanel(null, { art: 'einzahlung' })}>
-						<Zeichen name="plus" /> Einzahlung
+						<Zeichen name="plus" /> {t`Einzahlung`}
 					</button>
 				</div>
 			</div>
@@ -410,13 +440,15 @@ function Buchungen({ ui, v }: { ui: FpUi; v: Zahlen }) {
 					</ul>
 					{v.suche ? (
 						<p className="faint" style={{ fontSize: '13px', marginTop: '10px' }}>
-							{v.liste.length} {v.liste.length === 1 ? 'Buchung passt' : 'Buchungen passen'}
-							{v.f ? ` in „${ui.topfName(v.f)}“` : ''}. <AlleZeigen ui={ui} />
+							{v.f
+								? plural(v.liste.length, { one: `# Buchung passt in „${topf}“.`, other: `# Buchungen passen in „${topf}“.` })
+								: plural(v.liste.length, { one: '# Buchung passt.', other: '# Buchungen passen.' })}{' '}
+							<AlleZeigen ui={ui} />
 						</p>
 					) : (
 						v.f && (
 							<p className="faint" style={{ fontSize: '13px', marginTop: '10px' }}>
-								Nur „{ui.topfName(v.f)}“. <OhneTopf ui={ui} />
+								{t`Nur „${topf}“.`} <OhneTopf ui={ui} />
 							</p>
 						)
 					)}
@@ -425,14 +457,14 @@ function Buchungen({ ui, v }: { ui: FpUi; v: Zahlen }) {
 				<p className="empty-note">
 					{v.suche ? (
 						<>
-							In {y} passt keine Buchung{v.f ? ` in „${ui.topfName(v.f)}“` : ''}. <AlleZeigen ui={ui} />
+							{v.f ? t`In ${y} passt keine Buchung in „${topf}“.` : t`In ${y} passt keine Buchung.`} <AlleZeigen ui={ui} />
 						</>
 					) : v.f ? (
 						<>
-							Für „{ui.topfName(v.f)}“ gibt es in {y} noch keine Buchungen. <OhneTopf ui={ui} />
+							{t`Für „${topf}“ gibt es in ${y} noch keine Buchungen.`} <OhneTopf ui={ui} />
 						</>
 					) : (
-						`In ${y} ist noch nichts eingetragen. Wenn ihr etwas vom Rücklagenkonto bezahlt, tragt es mit „Ausgabe eintragen“ ein. Auch geplante Ausgaben gehen, etwa der Urlaub im Sommer.`
+						t`In ${y} ist noch nichts eingetragen. Wenn ihr etwas vom Rücklagenkonto bezahlt, tragt es mit „Ausgabe eintragen“ ein. Auch geplante Ausgaben gehen, etwa der Urlaub im Sommer.`
 					)}
 				</p>
 			)}
@@ -444,7 +476,7 @@ function Buchungen({ ui, v }: { ui: FpUi; v: Zahlen }) {
 function AlleZeigen({ ui }: { ui: FpUi }) {
 	return (
 		<button className="btn sm quiet" onClick={() => ui.tun.zeige({ rlSuche: '', rlArt: '', rlFilter: '' })}>
-			Alle zeigen
+			{t`Alle zeigen`}
 		</button>
 	);
 }
@@ -453,7 +485,7 @@ function AlleZeigen({ ui }: { ui: FpUi }) {
 function OhneTopf({ ui }: { ui: FpUi }) {
 	return (
 		<button className="btn sm quiet" onClick={() => ui.tun.rlFilter('')}>
-			Alle zeigen
+			{t`Alle zeigen`}
 		</button>
 	);
 }
@@ -473,7 +505,7 @@ function BuchungZeile({ ui, b, filterId }: { ui: FpUi; b: Buchung; filterId: str
 					{z.geplant && (
 						<>
 							{' '}
-							<span className="badge">geplant</span>
+							<span className="badge">{t`geplant`}</span>
 						</>
 					)}
 				</small>
@@ -483,10 +515,10 @@ function BuchungZeile({ ui, b, filterId }: { ui: FpUi; b: Buchung; filterId: str
 				{eurC(b.betrag)}
 			</span>{' '}
 			<span className="ri-actions">
-				<button className="icon-btn sm" title="Kopie anlegen" aria-label={`${z.titel} kopieren`} onClick={() => tun.buchungDuplizieren(b.id)}>
+				<button className="icon-btn sm" title={t`Kopie anlegen`} aria-label={t`${z.titel} kopieren`} onClick={() => tun.buchungDuplizieren(b.id)}>
 					<Zeichen name="copy" />
 				</button>
-				<button className="icon-btn sm danger" title="Löschen" aria-label={`${z.titel} löschen`} onClick={() => tun.buchungLoeschen(b.id)}>
+				<button className="icon-btn sm danger" title={t`Löschen`} aria-label={t`${z.titel} löschen`} onClick={() => tun.buchungLoeschen(b.id)}>
 					<Zeichen name="trash" />
 				</button>
 			</span>
@@ -498,17 +530,17 @@ function UeberDieJahre({ ui, v }: { ui: FpUi; v: Zahlen }) {
 	return (
 		<section className="block">
 			<div className="block-head">
-				<h2>Über die Jahre</h2>
+				<h2>{t`Über die Jahre`}</h2>
 			</div>
 			<div className="table-wrap">
 				<table className="data rl-years">
 					<thead>
 						<tr>
-							<th>Jahr</th>
-							<th>Eingezahlt</th>
-							<th>Ausgegeben</th>
-							{v.hasUmb && <th>Sparkonto</th>}
-							<th>Stand Ende</th>
+							<th>{t`Jahr`}</th>
+							<th>{t`Eingezahlt`}</th>
+							<th>{t`Ausgegeben`}</th>
+							{v.hasUmb && <th>{t`Sparkonto`}</th>}
+							<th>{t`Stand Ende`}</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -516,13 +548,13 @@ function UeberDieJahre({ ui, v }: { ui: FpUi; v: Zahlen }) {
 							const g = J.ges;
 							return (
 								// With the keyboard, the arrows above the tab change the year
-								<tr key={J.y} className={J.y === v.y ? 'sel' : ''} title={`${J.y} oben anzeigen`} onClick={() => ui.tun.zeige({ rlJahr: J.y })}>
+								<tr key={J.y} className={J.y === v.y ? 'sel' : ''} title={t`${J.y} oben anzeigen`} onClick={() => ui.tun.zeige({ rlJahr: J.y })}>
 									<td>
 										{J.y}
 										{J.y >= v.ny && (
 											<>
 												{' '}
-												<span className="faint">Plan</span>
+												<span className="faint">{t`Plan`}</span>
 											</>
 										)}
 									</td>
@@ -537,7 +569,7 @@ function UeberDieJahre({ ui, v }: { ui: FpUi; v: Zahlen }) {
 				</table>
 			</div>
 			<p className="faint" style={{ fontSize: '13px', marginTop: '10px' }}>
-				„Plan“ heißt: mit allen Daueraufträgen bis Jahresende und den Buchungen, die schon eingetragen sind.
+				{t`„Plan“ heißt: mit allen Daueraufträgen bis Jahresende und den Buchungen, die schon eingetragen sind.`}
 			</p>
 		</section>
 	);

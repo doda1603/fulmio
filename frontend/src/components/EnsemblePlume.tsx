@@ -1,3 +1,5 @@
+import { locale } from '$lib/i18n/language';
+import { t } from '@lingui/core/macro';
 import { Fragment, useState, type KeyboardEvent, type PointerEvent, type RefCallback } from 'react';
 import { bisector, curveMonotoneX, extent, line as d3Line, scaleLinear, scaleSqrt, scaleTime, type ScaleTime } from 'd3';
 import { CLIMATE_PERIOD, climateBaselineAt, type ClimateBaseline } from '$lib/weather/climateBaseline';
@@ -10,7 +12,7 @@ import {
   PRECIP_BLOCK_SECONDS,
   sixHourPrecip,
 } from '$lib/weather/ensemblePlume';
-import { addDaysToDateKey, getDateKeyInTimezone, getHourInTimezone, zonedMidnight } from '$lib/weather/utils';
+import { addDaysToDateKey, getDateKeyInTimezone, getHourInTimezone, zonedMidnight, formatDecimal } from '$lib/weather/utils';
 import css from './EnsemblePlume.module.css';
 
 interface PlumeData {
@@ -150,14 +152,14 @@ function getHourMarks(times: Date[], xScale: ScaleTime<number, number>, tz: stri
 }
 
 function formatDay(d: Date, pxPerDay: number, tz: string): string {
-  const weekday = d.toLocaleDateString('de-DE', { weekday: 'short', timeZone: tz });
+  const weekday = d.toLocaleDateString(locale, { weekday: 'short', timeZone: tz });
   return pxPerDay >= 70
-    ? `${weekday} ${d.toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric', timeZone: tz })}`
-    : `${weekday} ${d.toLocaleDateString('de-DE', { day: 'numeric', timeZone: tz })}.`;
+    ? `${weekday} ${d.toLocaleDateString(locale, { day: 'numeric', month: 'numeric', timeZone: tz })}`
+    : t`${weekday} ${d.toLocaleDateString(locale, { day: 'numeric', timeZone: tz })}.`;
 }
 
 function formatNum(value: number, digits = 1): string {
-  return value.toFixed(digits).replace('.', ',');
+  return formatDecimal(value, digits);
 }
 
 /** "13–19 Uhr" for the six-hour block around `center` (Unix seconds). */
@@ -165,7 +167,7 @@ function blockLabel(center: number, tz: string): string {
   const half = (PRECIP_BLOCK_SECONDS / 2) * 1000;
   const from = getHourInTimezone(new Date(center * 1000 - half), tz);
   const to = getHourInTimezone(new Date(center * 1000 + half), tz);
-  return `${from}–${to} Uhr`;
+  return t`${from}–${to} Uhr`;
 }
 
 /** Marked day in the visible range: edges in px and its noon as index */
@@ -189,7 +191,7 @@ function readingAt(plume: Plume, i: number | null, tz: string) {
   const block = precipBlockAt(plume.precip, plume.time[i]);
   return {
     x: plume.xScale(t),
-    label: t.toLocaleString('de-DE', {
+    label: t.toLocaleString(locale, {
       weekday: 'short',
       day: 'numeric',
       month: 'numeric',
@@ -210,11 +212,13 @@ function readingAt(plume: Plume, i: number | null, tz: string) {
 type Reading = NonNullable<ReturnType<typeof readingAt>>;
 
 function spokenReading(active: Reading | null): string {
-  if (!active) return 'Kein Zeitpunkt gewählt';
-  if (active.mean == null || active.lo == null || active.hi == null) return `${active.label}: keine Werte`;
-  const control = active.control != null ? `Hauptlauf ${formatNum(active.control)} °C, ` : '';
-  const climate = active.climate != null ? `Klimamittel ${formatNum(active.climate)} °C, ` : '';
-  return `${active.label}: ${control}Mittel ${formatNum(active.mean)} °C, ${climate}Spanne ${formatNum(active.lo)} bis ${formatNum(active.hi)} °C`;
+  if (!active) return t`Kein Zeitpunkt gewählt`;
+  if (active.mean == null || active.lo == null || active.hi == null) return t`${active.label}: keine Werte`;
+  const control = active.control != null ? t`Hauptlauf ${formatNum(active.control)} °C` : null;
+  const climate = active.climate != null ? t`Klimamittel ${formatNum(active.climate)} °C` : null;
+  const mean = t`Mittel ${formatNum(active.mean)} °C`;
+    const spread = t`Spanne ${formatNum(active.lo)} bis ${formatNum(active.hi)} °C`;
+    return `${active.label}: ${[control, mean, climate, spread].filter(Boolean).join(', ')}`;
 }
 
 /** Width of an element in whole pixels, rounded down: `clientWidth` (`useWidth`) rounds up and the chart would stick out. */
@@ -266,7 +270,7 @@ export function EnsemblePlume({ data, timeZone, dayKey = null, climate = null }:
     <div className={css.ep} data-swipe-ignore="">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         {rangeOptions.length > 1 && (
-          <div className="ep-segment inline-flex rounded-full bg-gray-100 p-1 dark:bg-zinc-800" role="group" aria-label="Zeitraum">
+          <div className="ep-segment inline-flex rounded-full bg-gray-100 p-1 dark:bg-zinc-800" role="group" aria-label={t`Zeitraum`}>
             {rangeOptions.map((d) => (
               <button
                 key={d}
@@ -282,12 +286,12 @@ export function EnsemblePlume({ data, timeZone, dayKey = null, climate = null }:
                   setActiveIdx(null);
                 }}
               >
-                {d} Tage
+                {t`${d} Tage`}
               </button>
             ))}
           </div>
         )}
-        <p className="text-xs text-gray-500 dark:text-gray-400">{plume.members.length} Läufe</p>
+        <p className="text-xs text-gray-500 dark:text-gray-400">{t`${plume.members.length} Läufe`}</p>
       </div>
 
       {/* Dark stage in both themes, like the ECMWF plume charts */}
@@ -347,7 +351,7 @@ function Stage({ plume, tz, dayKey, box, activeIdx, onPoint }: StageProps) {
         {active ? (
           <Readout active={active} />
         ) : (
-          <span className={css['ep-ink-3']}>Ins Diagramm tippen oder darüber ziehen, um die Werte eines Zeitpunkts zu sehen.</span>
+          <span className={css['ep-ink-3']}>{t`Ins Diagramm tippen oder darüber ziehen, um die Werte eines Zeitpunkts zu sehen.`}</span>
         )}
       </div>
 
@@ -358,7 +362,7 @@ function Stage({ plume, tz, dayKey, box, activeIdx, onPoint }: StageProps) {
             style={{ touchAction: 'pan-y' }}
             role="slider"
             tabIndex={0}
-            aria-label="Ensemble-Fahne, mit Pfeiltasten Zeitpunkt wählen"
+            aria-label={t`Ensemble-Fahne, mit Pfeiltasten Zeitpunkt wählen`}
             aria-valuemin={0}
             aria-valuemax={last}
             aria-valuenow={shownIdx ?? 0}
@@ -410,27 +414,27 @@ function Readout({ active }: { active: Reading }) {
       {active.control != null && (
         <span className={`${css['ep-ink']} inline-flex items-center gap-1.5 font-semibold tabular-nums`}>
           <span className={`${css['ep-sw']} ${css['ep-sw-control']}`} aria-hidden="true" />
-          {`Hauptlauf ${formatNum(active.control)} °C`}
+          {t`Hauptlauf ${formatNum(active.control)} °C`}
         </span>
       )}
       {active.mean != null && (
         <span className={`${css['ep-ink']} inline-flex items-center gap-1.5 font-semibold tabular-nums`}>
           <span className={`${css['ep-sw']} ${css['ep-sw-mean']}`} aria-hidden="true" />
-          {`Mittel ${formatNum(active.mean)} °C`}
+          {t`Mittel ${formatNum(active.mean)} °C`}
         </span>
       )}
       {active.climate != null && (
         <span className={`${css['ep-ink-2']} inline-flex items-center gap-1.5 tabular-nums`}>
           <span className={`${css['ep-sw']} ${css['ep-sw-climate']}`} aria-hidden="true" />
-          {`Klimamittel ${formatNum(active.climate)} °C`}
+          {t`Klimamittel ${formatNum(active.climate)} °C`}
         </span>
       )}
       {active.lo != null && active.hi != null && (
-        <span className={`${css['ep-ink-2']} tabular-nums`}>{`Spanne ${formatNum(active.lo)} … ${formatNum(active.hi)} °C`}</span>
+        <span className={`${css['ep-ink-2']} tabular-nums`}>{t`Spanne ${formatNum(active.lo)} … ${formatNum(active.hi)} °C`}</span>
       )}
       {active.precip && (
         <span className={`${css['ep-ink-2']} tabular-nums`}>
-          {`Niederschlag ${active.precipRange}: Ø ${formatNum(active.precip.mean)} · max ${formatNum(active.precip.max)} mm`}
+          {t`Niederschlag ${active.precipRange}: Ø ${formatNum(active.precip.mean)} · max ${formatNum(active.precip.max)} mm`}
         </span>
       )}
     </>
@@ -528,7 +532,7 @@ function PrecipLines({ precip, xScale, precipScale, ticks, right }: PrecipLinesP
   return (
     <>
       <text x={MARGIN.left + 2} y={PRECIP_TOP - 5} fontSize="10" fontWeight="600" className={css['ep-panel-label']}>
-        Niederschlag in mm je 6 Std.
+        {t`Niederschlag in mm je 6 Std.`}
       </text>
       {ticks.map((tick) => (
         <Fragment key={tick}>
@@ -569,20 +573,20 @@ function Legend({ plume }: { plume: Plume }) {
     <div className={`${css['ep-ink-2']} mt-1 flex flex-wrap gap-x-4 gap-y-1.5 px-1 pb-0.5 text-xs`}>
       <span className="inline-flex items-center gap-1.5">
         <span className={`${css['ep-sw']} ${css['ep-sw-control']}`} aria-hidden="true" />
-        Hauptlauf
+        {t`Hauptlauf`}
       </span>
       <span className="inline-flex items-center gap-1.5">
         <span className={`${css['ep-sw']} ${css['ep-sw-mean']}`} aria-hidden="true" />
-        Mittel
+        {t({ message: 'Mittel', context: 'mean of the runs' })}
       </span>
       <span className="inline-flex items-center gap-1.5">
         <span className={`${css['ep-sw']} ep-sw-members`} style={{ background: MEMBER_GRADIENT }} aria-hidden="true" />
-        Einzelläufe ({plume.ensembleMembers.length})
+        {t`Einzelläufe (${plume.ensembleMembers.length})`}
       </span>
       {plume.climateSeries.length > 0 && (
         <span className="inline-flex items-center gap-1.5">
           <span className={`${css['ep-sw']} ${css['ep-sw-climate']}`} aria-hidden="true" />
-          Klimamittel {CLIMATE_PERIOD.label}
+          {t`Klimamittel ${CLIMATE_PERIOD.label}`}
         </span>
       )}
       {plume.showZero && (

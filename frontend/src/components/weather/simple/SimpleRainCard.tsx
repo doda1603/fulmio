@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { capitalize } from '$lib/i18n/format';
 import { useState } from 'react';
 import { StillWhenClosed } from '$lib/react/StillWhenClosed';
 import { slide, usePresence } from '$lib/react/transitions';
@@ -43,11 +45,11 @@ const BAR_SHADES: Record<PrecipFamily, [string, string, string, string]> = {
   thunder: ['bg-amber-300', 'bg-amber-400', 'bg-amber-500', 'bg-amber-600 dark:bg-amber-400'],
 };
 const LEGEND: { kind: PrecipFamily; label: string; dot: string }[] = [
-  { kind: 'liquid', label: 'Regen', dot: 'bg-sky-500' },
-  { kind: 'sleet', label: 'Schneeregen', dot: 'bg-violet-400' },
-  { kind: 'snow', label: 'Schnee', dot: 'bg-slate-400 dark:bg-slate-100' },
-  { kind: 'freezing', label: 'Gefrierender Regen', dot: 'bg-pink-400' },
-  { kind: 'thunder', label: 'Gewitter', dot: 'bg-amber-400' },
+  { kind: 'liquid', label: t`Regen`, dot: 'bg-sky-500' },
+  { kind: 'sleet', label: t`Schneeregen`, dot: 'bg-violet-400' },
+  { kind: 'snow', label: t`Schnee`, dot: 'bg-slate-400 dark:bg-slate-100' },
+  { kind: 'freezing', label: t`Gefrierender Regen`, dot: 'bg-pink-400' },
+  { kind: 'thunder', label: t`Gewitter`, dot: 'bg-amber-400' },
 ];
 
 const slideQuarters = slide(260);
@@ -111,7 +113,7 @@ export function SimpleRainCard({ weatherData, showMapToggle = true }: Props) {
               id="simple-rain-title"
               className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400"
             >
-              {outlook.noun ?? 'Niederschlag'} · nächste 2 Stunden
+              {t`${capitalize(outlook.noun ?? t`Niederschlag`)} · nächste 2 Stunden`}
             </h2>
             <p className="mt-0.5 text-base font-semibold leading-snug text-gray-900 dark:text-white">{outlook.label}</p>
             {motion && <Motion motion={motion} />}
@@ -132,7 +134,7 @@ export function SimpleRainCard({ weatherData, showMapToggle = true }: Props) {
               }`}
             >
               <Icon name="timer" className="h-4 w-4" />
-              Alle 15 Minuten
+              {t`Alle 15 Minuten`}
               <Icon name="caret-down" className={`h-3.5 w-3.5 transition-transform ${showQuarters ? 'rotate-180' : ''}`} />
             </button>
           )}
@@ -148,11 +150,11 @@ export function SimpleRainCard({ weatherData, showMapToggle = true }: Props) {
               }`}
             >
               <Icon name="map-trifold" className="h-4 w-4" />
-              {showMap ? 'Karte ausblenden' : 'Radarkarte'}
+              {showMap ? t`Karte ausblenden` : t`Radarkarte`}
             </button>
           )}
           <p className="ml-auto text-xs text-gray-500 dark:text-gray-400">
-            {hasRadar ? 'Quelle: DWD-Regenradar' : 'Quelle: Wettermodell'}
+            {hasRadar ? t`Quelle: DWD-Regenradar` : t`Quelle: Wettermodell`}
           </p>
         </div>
 
@@ -194,10 +196,10 @@ function CountdownRing({ countdown }: { countdown: RainCountdown }) {
         {countdown.minutes !== null ? (
           <>
             <span className="text-base font-bold tabular-nums text-gray-900 dark:text-white">{countdown.minutes}</span>
-            <span className="mt-0.5 text-xs font-semibold text-gray-500 dark:text-gray-400">Min</span>
+            <span className="mt-0.5 text-xs font-semibold text-gray-500 dark:text-gray-400">{t`Min`}</span>
           </>
         ) : (
-          <span className="text-xs font-bold text-sky-700 dark:text-sky-300">jetzt</span>
+          <span className="text-xs font-bold text-sky-700 dark:text-sky-300">{t`jetzt`}</span>
         )}
       </div>
     </div>
@@ -220,7 +222,7 @@ function Motion({ motion }: { motion: PrecipMotion }) {
         {motionSentence(motion)} · {motion.speedKmh} km/h
       </span>
       <span className="text-xs text-gray-500 dark:text-gray-400">
-        ({motion.source === 'cell' ? 'Gewitterzelle' : 'Höhenwind'})
+        ({motion.source === 'cell' ? t`Gewitterzelle` : t`Höhenwind`})
       </span>
     </p>
   );
@@ -241,9 +243,9 @@ function RainBars({ steps, kinds }: Pick<PrecipOutlook, 'steps' | 'kinds'>) {
         ))}
       </div>
       <div className="mt-1 flex justify-between text-xs font-medium tabular-nums text-gray-500 dark:text-gray-400">
-        <span>jetzt</span>
-        <span>+1 Std.</span>
-        <span>+2 Std.</span>
+        <span>{t`jetzt`}</span>
+        <span>{t`+1 Std.`}</span>
+        <span>{t`+2 Std.`}</span>
       </div>
       {legend.length > 0 && (
         <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-gray-600 dark:text-gray-300">

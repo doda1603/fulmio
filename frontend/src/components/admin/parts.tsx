@@ -1,5 +1,7 @@
 // Small building blocks that the admin pages share.
+import { t } from '@lingui/core/macro';
 import type { ReactNode } from 'react';
+import { locale } from '$lib/i18n/language';
 import { PageLink } from '../ui/PageLink';
 import { btnPrimary, btnSecondary, card, muted, TONE, type Tone } from './ui';
 
@@ -28,7 +30,7 @@ export function NewButton({ onClick }: { onClick: () => void }) {
 	return (
 		<button type="button" className={btnPrimary} onClick={onClick}>
 			<LineIcon width={2.5} path="M12 5v14M5 12h14" />
-			Neu
+			{t`Neu`}
 		</button>
 	);
 }
@@ -98,7 +100,7 @@ export function StatTile({ label, value, detail, href, loading = false, children
 			) : children ? (
 				<div className="mt-1.5">{children}</div>
 			) : (
-				<p className="m-0 mt-1 text-2xl font-semibold leading-tight tracking-tight text-gray-900 dark:text-white">{value?.toLocaleString('de-DE') ?? '–'}</p>
+				<p className="m-0 mt-1 text-2xl font-semibold leading-tight tracking-tight text-gray-900 dark:text-white">{value?.toLocaleString(locale) ?? '–'}</p>
 			)}
 			{detail && <p className={`${muted} m-0 mt-1 truncate`}>{detail}</p>}
 		</>
@@ -192,10 +194,10 @@ export function AllOrNone({ onPick, tight = false }: { onPick: (all: boolean) =>
 	return (
 		<>
 			<button type="button" className={look} onClick={() => onPick(true)}>
-				Alle
+				{t`Alle`}
 			</button>
 			<button type="button" className={look} onClick={() => onPick(false)}>
-				Keine
+				{t`Keine`}
 			</button>
 		</>
 	);

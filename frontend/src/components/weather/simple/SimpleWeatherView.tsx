@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import {
@@ -208,8 +209,8 @@ export function SimpleWeatherView({
             <AirQuality weatherData={weatherData} />
             {hasTides && (
               <WeatherCollapsibleSection
-                title="Gezeiten"
-                subtitle="Hoch- und Niedrigwasser"
+                title={t`Gezeiten`}
+                subtitle={t`Hoch- und Niedrigwasser`}
                 icon="waves"
                 iconClass="bg-cyan-50 dark:bg-cyan-900/30 text-cyan-600 dark:text-cyan-400"
               >
@@ -227,8 +228,8 @@ export function SimpleWeatherView({
         <div id="section-ensemble">
           <WeatherCollapsibleSection
             sectionId="section-ensemble"
-            title="Wie sicher ist das?"
-            subtitle="Alle Rechnungen für die nächsten 15 Tage in einem Diagramm"
+            title={t`Wie sicher ist das?`}
+            subtitle={t`Alle Rechnungen für die nächsten 15 Tage in einem Diagramm`}
             icon="chart-line"
             iconClass="bg-indigo-50 text-indigo-600 dark:bg-indigo-900/30 dark:text-indigo-300"
             onToggle={onHeavyChart}

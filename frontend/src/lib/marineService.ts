@@ -1,3 +1,5 @@
+import { locale } from './i18n/language';
+import { t } from '@lingui/core/macro';
 import { isCoastalRegion } from './coastalRegions';
 import { isInlandLake } from './lakeRegions';
 import {
@@ -317,13 +319,13 @@ export function getCurrentTidePhase(
 export function tidePhaseLabel(phase: TidePhase): string {
   switch (phase) {
     case 'rising':
-      return 'Steigend';
+      return t`Steigend`;
     case 'falling':
-      return 'Fallend';
+      return t`Fallend`;
     case 'high':
-      return 'Hochwasser';
+      return t`Hochwasser`;
     case 'low':
-      return 'Niedrigwasser';
+      return t`Niedrigwasser`;
   }
 }
 
@@ -393,7 +395,7 @@ async function fetchMarineBatch(
   });
   const resp = await fetch(`${MARINE_API}?${params}`, { signal });
   // Report as an error rather than "no data": an outage says nothing about the place
-  if (!resp.ok) throw new Error(`Marine API ${resp.status}`);
+  if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
   const json = (await resp.json()) as MarineApiResponse | MarineApiResponse[];
   return Array.isArray(json) ? json : [json];
 }
@@ -423,7 +425,7 @@ export async function fetchMarineTides(
   });
 
   if (!shouldAttemptTideFetch(lat, lon)) {
-    return unavailable('Keine Gezeiten (kein Küstengebiet)', 'no-coast');
+    return unavailable(t`Keine Gezeiten (kein Küstengebiet)`, 'no-coast');
   }
 
   try {
@@ -448,7 +450,7 @@ export async function fetchMarineTides(
     }
 
     if (!best) {
-      return unavailable('Keine Gezeitendaten für diesen Fjord – Modell erreicht die Bucht nicht', 'no-data');
+      return unavailable(t`Keine Gezeitendaten für diesen Fjord – Modell erreicht die Bucht nicht`, 'no-data');
     }
 
     const extrema = findTideExtrema(best.parsed.times, best.parsed.heightsM);
@@ -470,12 +472,12 @@ export async function fetchMarineTides(
   } catch (e) {
     if (e instanceof DOMException && e.name === 'AbortError') throw e;
     console.warn('[Marine] Fetch failed:', e);
-    return unavailable('Gezeitendaten konnten nicht geladen werden', 'error');
+    return unavailable(t`Gezeitendaten konnten nicht geladen werden`, 'error');
   }
 }
 
 export function formatTideTime(d: Date, timeZone?: string): string {
-  return d.toLocaleString('de-DE', {
+  return d.toLocaleString(locale, {
     weekday: 'short',
     day: '2-digit',
     month: '2-digit',
@@ -486,7 +488,7 @@ export function formatTideTime(d: Date, timeZone?: string): string {
 }
 
 export function tideTypeLabel(type: TideExtremumType): string {
-  return type === 'high' ? 'Hochwasser' : 'Niedrigwasser';
+  return type === 'high' ? t`Hochwasser` : t`Niedrigwasser`;
 }
 
 export interface TideDayGroup {
@@ -512,7 +514,7 @@ export function formatTideDayHeading(
       getDateKeyInTimezone(now, timeZone)
     );
     if (rel) return rel;
-    return d.toLocaleDateString('de-DE', {
+    return d.toLocaleDateString(locale, {
       weekday: 'short',
       day: '2-digit',
       month: '2-digit',
@@ -525,12 +527,12 @@ export function formatTideDayHeading(
   const dayStart = startOfLocalDay(d);
 
   if (dayStart.getTime() === today.getTime()) {
-    return 'Heute';
+    return t`Heute`;
   }
   if (dayStart.getTime() === tomorrow.getTime()) {
-    return 'Morgen';
+    return t`Morgen`;
   }
-  return d.toLocaleDateString('de-DE', {
+  return d.toLocaleDateString(locale, {
     weekday: 'short',
     day: '2-digit',
     month: '2-digit',
@@ -538,7 +540,7 @@ export function formatTideDayHeading(
 }
 
 export function formatTideClockTime(d: Date, timeZone?: string): string {
-  return d.toLocaleTimeString('de-DE', {
+  return d.toLocaleTimeString(locale, {
     hour: '2-digit',
     minute: '2-digit',
     ...(timeZone ? { timeZone } : {}),

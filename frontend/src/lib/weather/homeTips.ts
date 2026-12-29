@@ -1,3 +1,6 @@
+import { t } from '@lingui/core/macro';
+import { locale } from '../i18n/language';
+import { hourTime } from '../i18n/format';
 import type { WeatherData } from './types';
 import { hoursFrom, type EverydayTip, type Hour } from './everydayTips';
 import { getDateKeyInTimezone, getHourInTimezone } from './utils';
@@ -27,14 +30,14 @@ export function absoluteHumidity(temperature: number, relativeHumidity: number):
   return (216.7 * vapor) / (273.15 + temperature);
 }
 
-const fmt = (value: number) => Math.round(value).toLocaleString('de-DE');
+const fmt = (value: number) => Math.round(value).toLocaleString(locale);
 
 function dayWord(time: Date, now: Date, tz: string): string {
-  return getDateKeyInTimezone(time, tz) === getDateKeyInTimezone(now, tz) ? 'Heute' : 'Morgen';
+  return getDateKeyInTimezone(time, tz) === getDateKeyInTimezone(now, tz) ? t`Heute` : t`Morgen`;
 }
 
 function airTip(hours: Hour[], now: Date, tz: string): EverydayTip | null {
-  const base = { id: 'air' as const, icon: 'wind' as const, title: 'Lüften' };
+  const base = { id: 'air' as const, icon: 'wind' as const, title: t`Lüften` };
   const current = hours[0];
   if (current?.temperature == null) return null;
 
@@ -43,23 +46,23 @@ function airTip(hours: Hour[], now: Date, tz: string): EverydayTip | null {
     return {
       ...base,
       status: 'bad',
-      statusLabel: 'Später',
-      detail: cooler ? `Erst ab ${getHourInTimezone(cooler.time, tz)} Uhr, draußen ist es zu warm` : 'Draußen ist es zu warm',
+      statusLabel: t`Später`,
+      detail: cooler ? t`Erst ab ${hourTime(getHourInTimezone(cooler.time, tz))}, draußen ist es zu warm` : t`Draußen ist es zu warm`,
     };
   }
   const outside = current.humidity === null ? null : absoluteHumidity(current.temperature, current.humidity);
   if (outside !== null && outside >= MUGGY_ABSOLUTE_HUMIDITY) {
-    return { ...base, status: 'bad', statusLabel: 'Lieber nicht', detail: 'Draußen ist die Luft feuchter als drinnen' };
+    return { ...base, status: 'bad', statusLabel: t`Lieber nicht`, detail: t`Draußen ist die Luft feuchter als drinnen` };
   }
   if (current.temperature <= FREEZING_C) {
-    return { ...base, status: 'ok', statusLabel: 'Kurz', detail: 'Fünf Minuten Stoßlüften reichen' };
+    return { ...base, status: 'ok', statusLabel: t`Kurz`, detail: t`Fünf Minuten Stoßlüften reichen` };
   }
   const drier = outside !== null && outside < INDOOR_ABSOLUTE_HUMIDITY;
   return {
     ...base,
     status: drier ? 'good' : 'ok',
-    statusLabel: drier ? 'Gut' : 'Geht',
-    detail: drier ? 'Draußen trockenere Luft, Feuchte zieht ab' : 'Stoßlüften bringt frische Luft',
+    statusLabel: drier ? t({ message: 'Gut', context: 'a good time' }) : t`Geht`,
+    detail: drier ? t`Draußen trockenere Luft, Feuchte zieht ab` : t`Stoßlüften bringt frische Luft`,
   };
 }
 
@@ -79,10 +82,10 @@ function frostTip(hours: Hour[], now: Date, tz: string): EverydayTip | null {
   return {
     id: 'frost',
     icon: 'plant',
-    title: 'Pflanzen',
+    title: t`Pflanzen`,
     status: 'bad',
-    statusLabel: 'Frost',
-    detail: `Bis ${fmt(coldest.temperature)} °C: Empfindliches reinholen`,
+    statusLabel: t`Frost`,
+    detail: t`Bis ${fmt(coldest.temperature)} °C: Empfindliches reinholen`,
   };
 }
 
@@ -95,24 +98,24 @@ function scrapeTip(hours: Hour[], now: Date, tz: string): EverydayTip | null {
   return {
     id: 'scrape',
     icon: 'snowflake',
-    title: 'Autoscheibe',
+    title: t`Autoscheibe`,
     status: 'ok',
-    statusLabel: 'Kratzen',
-    detail: `${dayWord(icy.time, now, tz)} früh vereist möglich, fünf Minuten einplanen`,
+    statusLabel: t`Kratzen`,
+    detail: t`${dayWord(icy.time, now, tz)} früh vereist möglich, fünf Minuten einplanen`,
   };
 }
 
 function gardenTip(hours: Hour[], now: Date, tz: string): EverydayTip | null {
   const month = Number(getDateKeyInTimezone(now, tz).slice(5, 7));
   if (month < 4 || month > 9) return null;
-  const base = { id: 'garden' as const, icon: 'potted-plant' as const, title: 'Gießen' };
+  const base = { id: 'garden' as const, icon: 'potted-plant' as const, title: t`Gießen` };
   const rain = hours.reduce((sum, h) => sum + h.precipitation, 0);
   if (rain >= RAIN_ENOUGH_MM) {
-    return { ...base, status: 'good', statusLabel: 'Nicht nötig', detail: `Rund ${fmt(rain)} mm Regen kommen` };
+    return { ...base, status: 'good', statusLabel: t`Nicht nötig`, detail: t`Rund ${fmt(rain)} mm Regen kommen` };
   }
   const warmest = Math.max(...hours.map((h) => h.temperature ?? -Infinity));
   if (warmest < GARDEN_WARM_C) return null;
-  return { ...base, status: 'info', statusLabel: 'Abends', detail: 'Kein nennenswerter Regen in Sicht' };
+  return { ...base, status: 'info', statusLabel: t({ message: 'Abends', context: 'when to water' }), detail: t`Kein nennenswerter Regen in Sicht` };
 }
 
 /** Up to four tips for the house, matching weather and season. */

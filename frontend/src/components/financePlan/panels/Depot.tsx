@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useRef, useState } from 'react';
 import { clamp, eur, fmtInput, fmtSatz, idxToYm, monthLong, nowIdx, parseNum, sum, uid, ymToIdx } from '$lib/financePlan/format';
 import type { Aenderung } from '$lib/financePlan/gilt';
@@ -9,7 +10,7 @@ import { useGiltAuchFuer } from '../GiltAuchFuer';
 import { Feld, Haken, Panel } from '../Panel';
 import { useUi } from '../ui';
 import { insFeld, MonatFeld, useAnfangsfokus, useFormular, Vorschau, ZahlFeld } from './formular';
-import { auchIn } from './meldung';
+import { mitZielen } from './meldung';
 
 interface Eingabe {
 	start: string;
@@ -46,9 +47,9 @@ const cent = (text: string) => Math.round(Math.max(0, parseNum(text) ?? 0) * 100
 /** `planId`: ID of the first period when creating, null for an existing investment account */
 function lesen(e: Eingabe, planId: string | null): Gelesen {
 	const rendite = parseNum(e.rendite) ?? 0, schwankung = parseNum(e.schwankung), anteil = parseNum(e.anteil), notgroschen = cent(e.notgroschen);
-	if (rendite < -50 || rendite > 50) return { fehler: { feld: 'rendite', text: 'Bitte eine Rendite zwischen −50 und 50 % eintragen.' } };
-	if (schwankung !== null && (schwankung < 0 || schwankung > 60)) return { fehler: { feld: 'schwankung', text: 'Bitte eine Schwankung zwischen 0 und 60 % eintragen.' } };
-	if (planId && (anteil === null || anteil < 0 || anteil > 100)) return { fehler: { feld: 'anteil', text: 'Bitte einen Anteil zwischen 0 und 100 % eintragen.' } };
+	if (rendite < -50 || rendite > 50) return { fehler: { feld: 'rendite', text: t`Bitte eine Rendite zwischen −50 und 50 % eintragen.` } };
+	if (schwankung !== null && (schwankung < 0 || schwankung > 60)) return { fehler: { feld: 'schwankung', text: t`Bitte eine Schwankung zwischen 0 und 60 % eintragen.` } };
+	if (planId && (anteil === null || anteil < 0 || anteil > 100)) return { fehler: { feld: 'anteil', text: t`Bitte einen Anteil zwischen 0 und 100 % eintragen.` } };
 	return {
 		fehler: null,
 		werte: {
@@ -75,7 +76,7 @@ function notgroschenVorschlag(sz: Szenario, sim: Sim): string {
 	const raten = sum((sz.kredite ?? []).filter((k) => k.aktiv), (k) => kreditPlan(k).monate.get(mi)?.rate ?? 0);
 	const monatlich = raten + laufendProMonat(sz.posten.filter((p) => p.art === 'ausgabe'), mi, +sz.grund.inflation || 0, sim.rp);
 	const rund = (x: number) => eur(Math.max(500, Math.round(x / 500) * 500));
-	return monatlich >= 1 ? ` Üblich sind drei bis sechs Monatsausgaben, bei euch etwa ${rund(3 * monatlich)} bis ${rund(6 * monatlich)}.` : '';
+	return monatlich >= 1 ? t`Üblich sind drei bis sechs Monatsausgaben, bei euch etwa ${rund(3 * monatlich)} bis ${rund(6 * monatlich)}.` : '';
 }
 function useNotgroschenVorschlag(): string {
 	const ui = useUi();
@@ -110,14 +111,14 @@ export function DepotPanel() {
 		}
 		const { ziele } = gilt;
 		tun.panelZu();
-		tun.commit(aendern, { ziele, toast: `Depot ${neu ? 'angelegt' : 'gespeichert'}${auchIn(ziele, ui.szName)}.`, undoable: true });
+		tun.commit(aendern, { ziele, toast: mitZielen(neu ? t`Depot angelegt` : t`Depot gespeichert`, ziele, ui.szName), undoable: true });
 	}
 	async function entfernen() {
 		tun.panelZu();
 		const ok = await tun.bestaetigen({
-			titel: 'Depot entfernen?',
-			text: 'Startstand, Rendite und Zeiträume gehen in diesem Szenario weg, ebenso die Depot-Beträge unter „Monat für Monat“. Eingetragene Ist-Stände des Depots bleiben.',
-			ok: 'Entfernen',
+			titel: t`Depot entfernen?`,
+			text: t`Startstand, Rendite und Zeiträume gehen in diesem Szenario weg, ebenso die Depot-Beträge unter „Monat für Monat“. Eingetragene Ist-Stände des Depots bleiben.`,
+			ok: t`Entfernen`,
 			gefahr: true,
 		});
 		if (!ok) return;
@@ -127,72 +128,71 @@ export function DepotPanel() {
 				delete s.depot;
 				for (const m of Object.values(s.monate)) delete m.depot;
 			},
-			{ toast: 'Depot entfernt.', undoable: true }
+			{ toast: t`Depot entfernt.`, undoable: true }
 		);
 	}
 	return (
 		<Panel
-			titel={neu ? 'Depot anlegen' : 'Depot bearbeiten'}
+			titel={neu ? t`Depot anlegen` : t`Depot bearbeiten`}
 			onAbsenden={absenden}
 			fuss={
 				<>
 					{!neu && (
 						<button type="button" className="btn quiet" style={{ marginRight: 'auto', color: 'var(--gap)' }} onClick={() => void entfernen()}>
-							Depot entfernen
+							{t`Depot entfernen`}
 						</button>
 					)}
 					<button type="button" className="btn quiet" onClick={tun.panelZu}>
-						Abbrechen
+						{t`Abbrechen`}
 					</button>
 					<button type="submit" className="btn primary">
-						{neu ? 'Anlegen' : 'Speichern'}
+						{neu ? t`Anlegen` : t`Speichern`}
 					</button>
 				</>
 			}
 		>
 			<p className="hint" style={{ fontSize: 13.5 }}>
-				Das Sparkonto bleibt euer Tagesgeld. Jeden Monat geht ein Anteil der Sparrate ins Depot, die Sparrate ist das, was laut „Überweisungen“ aufs Sparkonto geht. Reicht das Sparkonto einmal nicht, kommt der
-				Rest aus dem Depot.
+				{t`Das Sparkonto bleibt euer Tagesgeld. Jeden Monat geht ein Anteil der Sparrate ins Depot, die Sparrate ist das, was laut „Überweisungen“ aufs Sparkonto geht. Reicht das Sparkonto einmal nicht, kommt der Rest aus dem Depot.`}
 			</p>
-			<Feld label={`Stand zu Beginn im ${monthLong(ymToIdx(sz.grund.startmonat))}`}>
+			<Feld label={t`Stand zu Beginn im ${monthLong(ymToIdx(sz.grund.startmonat))}`}>
 				<ZahlFeld einheit="€" name="start" ref={start} value={e.start} placeholder="0" onWert={(text) => setze({ start: text })} />
 			</Feld>
 			<Feld
-				label="Erwartete Rendite"
-				hinweis="Pro Jahr, vor Steuern und ohne Abzug der Inflation, die rechnet der Plan selbst. Bei einer Mischung gewichtet ihr nach Anteil: 80 % ETF mit 6 % und 20 % Gold mit 3 % ergibt 5,4 %. Im Ruhestand gilt fürs Depot die Rendite aus dem Reiter Ruhestand, wenn dort eine steht."
+				label={t`Erwartete Rendite`}
+				hinweis={t`Pro Jahr, vor Steuern und ohne Abzug der Inflation, die rechnet der Plan selbst. Bei einer Mischung gewichtet ihr nach Anteil: 80 % ETF mit 6 % und 20 % Gold mit 3 % ergibt 5,4 %. Im Ruhestand gilt fürs Depot die Rendite aus dem Reiter Ruhestand, wenn dort eine steht.`}
 			>
-				<ZahlFeld einheit="%" name="rendite" ref={rendite} value={e.rendite} placeholder="z. B. 5" onWert={(text) => setze({ rendite: text })} />
+				<ZahlFeld einheit="%" name="rendite" ref={rendite} value={e.rendite} placeholder={t`z. B. 5`} onWert={(text) => setze({ rendite: text })} />
 			</Feld>
 			<Feld
-				label="Schwankung pro Jahr"
-				hinweis={`Für die Bandbreite: wie stark das Depot von Jahr zu Jahr schwankt. Ein Welt-Aktien-ETF etwa ${SCHWANKUNG_STANDARD} %, mit Anleihen gemischt weniger. Leer: ${SCHWANKUNG_STANDARD} %, 0: keine Bandbreite.`}
+				label={t`Schwankung pro Jahr`}
+				hinweis={t`Für die Bandbreite: wie stark das Depot von Jahr zu Jahr schwankt. Ein Welt-Aktien-ETF etwa ${SCHWANKUNG_STANDARD} %, mit Anleihen gemischt weniger. Leer: ${SCHWANKUNG_STANDARD} %, 0: keine Bandbreite.`}
 			>
 				<ZahlFeld einheit="%" name="schwankung" ref={schwankung} value={e.schwankung} placeholder={String(SCHWANKUNG_STANDARD)} onWert={(text) => setze({ schwankung: text })} />
 			</Feld>
 			<Feld
-				label="Notgroschen auf dem Sparkonto"
-				hinweis={`Optional. So viel baut ihr zuerst auf dem Sparkonto auf, erst was darüber liegt, geht laut Anteil ins Depot. In heutigem Geld, steigt mit der Inflation. Ein eigener Betrag unter „Monat für Monat“ geht trotzdem ins Depot.${vorschlag}`}
+				label={t`Notgroschen auf dem Sparkonto`}
+				hinweis={`${t`Optional. So viel baut ihr zuerst auf dem Sparkonto auf, erst was darüber liegt, geht laut Anteil ins Depot. In heutigem Geld, steigt mit der Inflation. Ein eigener Betrag unter „Monat für Monat“ geht trotzdem ins Depot.`}${vorschlag && ` ${vorschlag}`}`}
 			>
 				<ZahlFeld einheit="€" name="notgroschen" value={e.notgroschen} placeholder="0" onWert={(text) => setze({ notgroschen: text })} />
 			</Feld>
 			<Haken
 				an={e.halten}
 				onAn={(halten) => setze({ halten })}
-				hinweis="Fehlt in einem Monat Geld, wird zuerst aus dem Depot verkauft. Das Sparkonto sinkt erst, wenn das Depot leer ist, und bleibt im Ruhestand als Polster liegen. Ohne Haken geht Fehlendes erst vom Sparkonto ab."
+				hinweis={t`Fehlt in einem Monat Geld, wird zuerst aus dem Depot verkauft. Das Sparkonto sinkt erst, wenn das Depot leer ist, und bleibt im Ruhestand als Polster liegen. Ohne Haken geht Fehlendes erst vom Sparkonto ab.`}
 			>
-				Sparkonto nicht antasten
+				{t`Sparkonto nicht antasten`}
 			</Haken>
 			{neu && (
 				<>
 					<div className="sep" />
 					<div className="pair">
-						<Feld label="Anteil der Sparrate">
+						<Feld label={t`Anteil der Sparrate`}>
 							<ZahlFeld einheit="%" name="anteil" ref={anteil} value={e.anteil} onWert={(text) => setze({ anteil: text })} />
 						</Feld>
-						<MonatFeld label="ab" wert={e.von} onWahl={(ym) => ym && setze({ von: ym })} />
+						<MonatFeld label={t`ab`} wert={e.von} onWahl={(ym) => ym && setze({ von: ym })} />
 					</div>
 					<span className="hint" style={{ marginTop: -8 }}>
-						Weitere Zeiträume legst du danach unter „Depot“ an, einzelne Monate änderst du unter „Monat für Monat“.
+						{t`Weitere Zeiträume legst du danach unter „Depot“ an, einzelne Monate änderst du unter „Monat für Monat“.`}
 					</span>
 				</>
 			)}

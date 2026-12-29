@@ -41,11 +41,11 @@ public struct WeatherWidgetView: View {
                 LargeLayout(snapshot: snapshot, staleSince: staleSince, now: now)
             }
         case .needsToken:
-            MessageLayout(symbol: "key.fill", title: "Token fehlt", detail: "SuperWetter öffnen und den Token eintragen.")
+            MessageLayout(symbol: "key.fill", title: Texts.say("Token fehlt", "No token"), detail: Texts.say("SuperWetter öffnen und den Token eintragen.", "Open SuperWetter and enter the token."))
         case .rejectedToken:
-            MessageLayout(symbol: "key.slash.fill", title: "Token ungültig", detail: "In SuperWetter einen aktuellen Token eintragen.")
+            MessageLayout(symbol: "key.slash.fill", title: Texts.say("Token ungültig", "Token not valid"), detail: Texts.say("In SuperWetter einen aktuellen Token eintragen.", "Enter a current token in SuperWetter."))
         case .unavailable:
-            MessageLayout(symbol: "wifi.slash", title: "Keine Daten", detail: "Der nächste Versuch läuft in wenigen Minuten.")
+            MessageLayout(symbol: "wifi.slash", title: Texts.say("Keine Daten", "No data"), detail: Texts.say("Der nächste Versuch läuft in wenigen Minuten.", "The next attempt is in a few minutes."))
         }
     }
 }
@@ -88,7 +88,7 @@ private struct ConditionBlock: View {
             Text(WeatherFormat.condition(snapshot))
                 .font(.system(size: 12, weight: .medium))
                 .lineLimit(2)
-            Text("H: \(WeatherFormat.temperature(snapshot.high))  T: \(WeatherFormat.temperature(snapshot.low))")
+            Text("H: \(WeatherFormat.temperature(snapshot.high))  \(Texts.say("T", "L")): \(WeatherFormat.temperature(snapshot.low))")
                 .font(.system(size: 12))
                 .foregroundStyle(.white.opacity(0.8))
                 .lineLimit(1)
@@ -109,7 +109,7 @@ private struct StatusLine: View {
                 .labelStyle(.titleAndIcon)
                 .lineLimit(1)
         } else if let staleSince {
-            Text("Stand \(WeatherFormat.clock(staleSince))")
+            Text("\(Texts.say("Stand", "As of")) \(WeatherFormat.clock(staleSince))")
                 .font(.system(size: 11))
                 .foregroundStyle(.white.opacity(0.7))
                 .lineLimit(1)

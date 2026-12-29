@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+
 /** Classification of the UV index (WHO) with text color for light and dark cards. */
 export interface UvLevel {
   label: string;
@@ -5,11 +7,11 @@ export interface UvLevel {
 }
 
 export function getUvLevel(uv: number): UvLevel {
-  if (uv >= 11) return { label: 'extrem', color: 'text-purple-600 dark:text-purple-400' };
-  if (uv >= 8) return { label: 'sehr hoch', color: 'text-red-600 dark:text-red-400' };
-  if (uv >= 6) return { label: 'hoch', color: 'text-orange-600 dark:text-orange-400' };
-  if (uv >= 3) return { label: 'mäßig', color: 'text-yellow-700 dark:text-yellow-400' };
-  return { label: 'niedrig', color: 'text-green-600 dark:text-green-400' };
+  if (uv >= 11) return { label: t({ message: 'extrem', context: 'UV index' }), color: 'text-purple-600 dark:text-purple-400' };
+  if (uv >= 8) return { label: t({ message: 'sehr hoch', context: 'UV index' }), color: 'text-red-600 dark:text-red-400' };
+  if (uv >= 6) return { label: t({ message: 'hoch', context: 'UV index' }), color: 'text-orange-600 dark:text-orange-400' };
+  if (uv >= 3) return { label: t({ message: 'mäßig', context: 'UV index' }), color: 'text-yellow-700 dark:text-yellow-400' };
+  return { label: t({ message: 'niedrig', context: 'UV index' }), color: 'text-green-600 dark:text-green-400' };
 }
 
 /** Level of the European Air Quality Index with badge color (background + text). */
@@ -22,12 +24,12 @@ export interface AqiBand {
 
 // EAQI levels: 0–20 good … >100 extremely poor
 export const AQI_BANDS: AqiBand[] = [
-  { max: 20, label: 'Gut', color: 'bg-emerald-500', text: 'text-white' },
-  { max: 40, label: 'Akzeptabel', color: 'bg-lime-500', text: 'text-lime-950' },
-  { max: 60, label: 'Mäßig', color: 'bg-yellow-400', text: 'text-yellow-950' },
-  { max: 80, label: 'Schlecht', color: 'bg-orange-500', text: 'text-white' },
-  { max: 100, label: 'Sehr schlecht', color: 'bg-red-600', text: 'text-white' },
-  { max: Infinity, label: 'Extrem schlecht', color: 'bg-purple-700', text: 'text-white' },
+  { max: 20, label: t({ message: 'Gut', context: 'air quality' }), color: 'bg-emerald-500', text: 'text-white' },
+  { max: 40, label: t({ message: 'Akzeptabel', context: 'air quality' }), color: 'bg-lime-500', text: 'text-lime-950' },
+  { max: 60, label: t({ message: 'Mäßig', context: 'air quality' }), color: 'bg-yellow-400', text: 'text-yellow-950' },
+  { max: 80, label: t({ message: 'Schlecht', context: 'air quality' }), color: 'bg-orange-500', text: 'text-white' },
+  { max: 100, label: t({ message: 'Sehr schlecht', context: 'air quality' }), color: 'bg-red-600', text: 'text-white' },
+  { max: Infinity, label: t({ message: 'Extrem schlecht', context: 'air quality' }), color: 'bg-purple-700', text: 'text-white' },
 ];
 
 export function getAqiBand(aqi: number | null): AqiBand | null {
@@ -61,9 +63,9 @@ export function getModelAgreementHex(value: number): string {
 
 /** Agreement of the models in the daily consensus (0–100). Describes agreement, not a hit rate. */
 export function getModelAgreementLabel(value: number): string {
-  if (value >= 80) return 'Modelle sehr einig';
-  if (value >= 60) return 'Eher einig';
-  if (value >= 40) return 'Etwas uneinig';
-  if (value >= 20) return 'Stark uneinig';
-  return 'Sehr uneinig';
+  if (value >= 80) return t`Modelle sehr einig`;
+  if (value >= 60) return t`Eher einig`;
+  if (value >= 40) return t`Etwas uneinig`;
+  if (value >= 20) return t`Stark uneinig`;
+  return t`Sehr uneinig`;
 }

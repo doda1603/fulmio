@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { inApp } from '../native/shell';
 
 /** Long enough for the browser to begin with it */
@@ -7,7 +8,8 @@ const FORGET_MS = 1500;
 export async function saveFile(blob: Blob, name: string): Promise<void> {
 	if (inApp) {
 		await navigator.share({ files: [new File([blob], name, { type: blob.type })] }).catch((error: Error) => {
-			if (error.name !== 'AbortError') throw error;
+			// The message of the system is not a text for people
+			if (error.name !== 'AbortError') throw new Error(t`Die Datei ließ sich nicht sichern`, { cause: error });
 		});
 		return;
 	}

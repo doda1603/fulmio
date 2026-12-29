@@ -11,8 +11,8 @@ import {
 import type { WeatherData } from './types';
 
 const TZ = 'Europe/Berlin';
-const today: NoteDay = { dateKey: '2026-12-22', word: 'heute' };
-const tomorrow: NoteDay = { dateKey: '2026-12-23', word: 'morgen' };
+const today: NoteDay = { dateKey: '2026-12-22', tomorrow: false };
+const tomorrow: NoteDay = { dateKey: '2026-12-23', tomorrow: true };
 // 4 degrees all year
 const normal = { c: [4, 0, 0, 0, 0, 0, 0] };
 
@@ -52,7 +52,7 @@ describe('climateDelta', () => {
 describe('climateSentence', () => {
   it('nennt Richtung, Tag und Jahreszeit', () => {
     expect(climateSentence(5.2, today)).toBe('Heute ist es 5 Grad wärmer, als es hier Ende Dezember üblich ist.');
-    expect(climateSentence(-3.6, { dateKey: '2026-03-05', word: 'morgen' })).toBe(
+    expect(climateSentence(-3.6, { dateKey: '2026-03-05', tomorrow: true })).toBe(
       'Morgen wird es 4 Grad kälter, als es hier Anfang März üblich ist.',
     );
   });

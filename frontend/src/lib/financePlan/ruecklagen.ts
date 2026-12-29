@@ -3,16 +3,18 @@
  * savings rate comes from the planning, expenses, deposits and transfers from the bookings.
  * Taken over from the standalone finance plan app, calculation unchanged.
  */
+import { t } from '@lingui/core/macro';
 import { clamp, nowIdx, sum, yearOf } from './format';
 import { aktivesSzenario, buchMonat, istTopf, SPAR, SPARKONTO, type Buchung, type FinanzDaten, type Posten } from './model';
+import { anzeigeName } from './namen';
 import type { Sim } from './simulate';
 
 /** Name of a pot, even if it is missing from the active scenario */
 export function topfName(id: string, data: FinanzDaten): string {
-	if (id === SPAR) return SPARKONTO;
-	if (!id) return 'Außerhalb';
+	if (id === SPAR) return anzeigeName(SPARKONTO);
+	if (!id) return t`Außerhalb`;
 	const p = aktivesSzenario(data).posten.find((x) => x.id === id) || data.szenarien.flatMap((s) => s.posten).find((x) => x.id === id);
-	return p ? p.name : 'Gelöschter Topf';
+	return p ? p.name : t`Gelöschter Topf`;
 }
 
 export interface Topf {
@@ -156,8 +158,10 @@ export function rlJahr(R: Ruecklagen, y: number): RlJahr {
 		return x;
 	};
 	const toepfe = [...R.toepfe.values()].map(werte);
+	/* eslint-disable lingui/no-unlocalized-strings -- keys */
 	const sumT = (f: 'uebertrag' | 'rate' | 'ein' | 'aus' | 'ende' | 'jetzt' | 'rateRest') => sum(toepfe, (x) => x[f]);
 	const ges = { uebertrag: sumT('uebertrag'), rate: sumT('rate'), ein: sumT('ein'), aus: sumT('aus'), ende: sumT('ende'), jetzt: sumT('jetzt'), rateRest: sumT('rateRest'), spar: 0 };
+	/* eslint-enable lingui/no-unlocalized-strings */
 	ges.spar = -sumK(R.spar); // + = taken from the savings account, − = handed back to the savings account
 	let min: { v: number; mi: number } | null = null;
 	for (let k = Math.max(a, 0); k <= e; k++) if (min === null || R.total[k] < min.v) min = { v: R.total[k], mi: R.first + k };

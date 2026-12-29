@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useRef } from 'react';
 import { axisEur, clamp, eur, monthLong, monthShort } from '$lib/financePlan/format';
 import { abweichungen, type SollIstPunkt } from '$lib/financePlan/sollIst';
@@ -27,7 +28,7 @@ function naechster(g: Geometrie, x: number): number {
 	return abstand.indexOf(Math.min(...abstand));
 }
 
-const achsText = (t: number): string => (t === 0 ? 'Plan' : (t > 0 ? '+' : '') + axisEur(t));
+const achsText = (v: number): string => (v === 0 ? t`Plan` : (v > 0 ? '+' : '') + axisEur(v));
 
 function Balken({ g }: { g: Geometrie }) {
 	const { h, breite, mitte } = g;
@@ -53,14 +54,14 @@ function Balken({ g }: { g: Geometrie }) {
 function Hinweis({ p, erster }: { p: SollIstPunkt; erster: boolean }) {
 	return (
 		<>
-			<h4>Ende {monthLong(p.mi)}</h4>
-			<TippZeile label="Ist-Stand" wert={eur(p.ist)} />
-			<TippZeile label="Plan" wert={eur(p.soll)} />
-			<TippZeile label="Abstand zum Plan" wert={eur(p.diff, { sign: true })} klasse="main" />
+			<h4>{t`Ende ${monthLong(p.mi)}`}</h4>
+			<TippZeile label={t`Ist-Stand`} wert={eur(p.ist)} />
+			<TippZeile label={t`Plan`} wert={eur(p.soll)} />
+			<TippZeile label={t`Abstand zum Plan`} wert={eur(p.diff, { sign: true })} klasse="main" />
 			{!erster && (
 				<>
 					<div className="tt-sep" />
-					<TippZeile label={`Seit ${monthShort(p.mi - p.monate)}`} wert={eur(p.diffAbVorher, { sign: true })} />
+					<TippZeile label={t`Seit ${monthShort(p.mi - p.monate)}`} wert={eur(p.diffAbVorher, { sign: true })} />
 				</>
 			)}
 		</>

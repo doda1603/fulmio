@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro';
 import { Activity, useEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { flushSync } from 'react-dom';
 import {
@@ -75,7 +76,7 @@ export function AbschlussPanel({ mk }: { mk?: string }) {
 	const ui = useUi();
 	// Fixed when the panel opens, even if someone else closes this month in the meantime
 	const [monat] = useState(() => welcherMonat(ui.App.data!, ui.S(), mk));
-	if (!monat) return <NurMeldung text={`Der Plan beginnt im ${monthLong(ymToIdx(ui.S().grund.startmonat))}. Abschließen lässt sich ein Monat, sobald er vorbei ist.`} />;
+	if (!monat) return <NurMeldung text={t`Der Plan beginnt im ${monthLong(ymToIdx(ui.S().grund.startmonat))}. Abschließen lässt sich ein Monat, sobald er vorbei ist.`} />;
 	return <Schritte monat={monat} />;
 }
 
@@ -105,8 +106,8 @@ function Schritte({ monat: { mi, mk, erledigt } }: { monat: Monat }) {
 	}));
 	const [nr, setNr] = useState(0);
 	const schritte: Schritt[] = toepfe.length ? ['stand', 'toepfe', 'notiz', 'fertig'] : ['stand', 'notiz', 'fertig'];
-	const schritt = schritte[nr], titelFertig = erledigt ? 'Speichern' : 'Abschließen';
-	const titel = { stand: 'Kontostände', toepfe: 'Ausgaben aus den Töpfen', notiz: 'Notiz', fertig: titelFertig }[schritt];
+	const schritt = schritte[nr], titelFertig = erledigt ? t`Speichern` : t`Abschließen`;
+	const titel = { stand: t`Kontostände`, toepfe: t`Ausgaben aus den Töpfen`, notiz: t`Notiz`, fertig: titelFertig }[schritt];
 
 	const mitte = useRef<HTMLDivElement>(null), sparFeld = useRef<HTMLInputElement>(null), ausgabenListe = useRef<HTMLDivElement>(null), notizFeld = useRef<HTMLTextAreaElement>(null);
 	useEffect(() => {
@@ -128,13 +129,13 @@ function Schritte({ monat: { mi, mk, erledigt } }: { monat: Monat }) {
 	/** Move on once this step is correct */
 	function absenden() {
 		if (spar === null) {
-			setFehler(`Bitte tragt den Stand des Sparkontos Ende ${name} ein.`);
+			setFehler(t`Bitte tragt den Stand des Sparkontos Ende ${name} ein.`);
 			sparFeld.current?.focus();
 			return;
 		}
 		const falsch = schritt === 'toepfe' ? falscheAusgabe(e.ausgaben) : -1;
 		if (falsch >= 0) {
-			setFehler('Bitte einen Betrag über 0 eintragen oder die Zeile entfernen.');
+			setFehler(t`Bitte einen Betrag über 0 eintragen oder die Zeile entfernen.`);
 			betragVon(ausgabenListe.current!, falsch).focus();
 			return;
 		}
@@ -146,10 +147,11 @@ function Schritte({ monat: { mi, mk, erledigt } }: { monat: Monat }) {
 		const buchungen = gebucht.map((a): Buchung => ({ id: uid(), art: 'ausgabe', datum, betrag: Math.round(a.betrag * 100) / 100, von: a.von, nach: '', text: a.text }));
 		// The note also goes into the scenarios that had the same one for the month
 		const ziele = notiz === altNotiz ? [] : data.szenarien.filter((s) => s.id !== sz.id && notizVon(s, mk) === altNotiz).map((s) => s.id);
+		const was = erledigt ? t`${name} gespeichert` : t`${name} abgeschlossen`;
 		tun.panelZu();
 		tun.commit(abschliessen(mk, stand, mitDep ? depot : undefined, buchungen, notiz), {
 			ziele,
-			toast: `${name} ${erledigt ? 'gespeichert' : 'abgeschlossen'}${vergleich ? `, ${vergleichKurz(vergleich)}` : ''}.`,
+			toast: vergleich ? `${was}, ${vergleichKurz(vergleich)}.` : `${was}.`,
 			undoable: true,
 		});
 	}
@@ -159,8 +161,8 @@ function Schritte({ monat: { mi, mk, erledigt } }: { monat: Monat }) {
 			onAbsenden={absenden}
 			kopf={
 				<>
-					<Kopf titel={`Monatsabschluss ${monthLong(mi)}`}>
-						Schritt {nr + 1} von {schritte.length}: {titel}
+					<Kopf titel={t`Monatsabschluss ${monthLong(mi)}`}>
+						{t`Schritt ${nr + 1} von ${schritte.length}: ${titel}`}
 					</Kopf>
 					<Schliessen />
 				</>
@@ -169,14 +171,14 @@ function Schritte({ monat: { mi, mk, erledigt } }: { monat: Monat }) {
 				<>
 					{nr > 0 && (
 						<button type="button" className="btn quiet sa-abs-zurueck" onClick={() => gehe(nr - 1)}>
-							Zurück
+							{t`Zurück`}
 						</button>
 					)}
 					<button type="button" className="btn quiet" onClick={tun.panelZu}>
-						Abbrechen
+						{t`Abbrechen`}
 					</button>
 					<button type="submit" className="btn primary">
-						{schritt === 'fertig' ? titelFertig : 'Weiter'}
+						{schritt === 'fertig' ? titelFertig : t`Weiter`}
 					</button>
 				</>
 			}
@@ -190,20 +192,20 @@ function Schritte({ monat: { mi, mk, erledigt } }: { monat: Monat }) {
 				</Teil>
 			)}
 			<Teil zeigen={schritt === 'notiz'}>
-				<Feld label={`Was war im ${name} besonders?`} hinweis="Optional. Steht in „Monat für Monat“ und im Kapitaldiagramm beim Monat.">
-					<textarea className="input" name="notiz" rows={3} ref={notizFeld} value={e.notiz} placeholder="z. B. Waschmaschine ersetzt, Bonus bekommen" onChange={(ev) => setze({ notiz: ev.target.value })} />
+				<Feld label={t`Was war im ${name} besonders?`} hinweis={t`Optional. Steht in „Monat für Monat“ und im Kapitaldiagramm beim Monat.`}>
+					<textarea className="input" name="notiz" rows={3} ref={notizFeld} value={e.notiz} placeholder={t`z. B. Waschmaschine ersetzt, Bonus bekommen`} onChange={(ev) => setze({ notiz: ev.target.value })} />
 				</Feld>
 			</Teil>
 			<Teil zeigen={schritt === 'fertig'}>
 				<ul className="sa-abs-summe">
-					<Summe label="Sparkonto">{eur(spar)}</Summe>
-					{mitDep && <Summe label="Depot">{depot === null ? 'wie im Plan' : eur(depot)}</Summe>}
+					<Summe label={t`Sparkonto`}>{eur(spar)}</Summe>
+					{mitDep && <Summe label={t`Depot`}>{depot === null ? t`wie im Plan` : eur(depot)}</Summe>}
 					{toepfe.length > 0 && (
-						<Summe label={gebucht.length ? `${gebucht.length === 1 ? 'Eine Ausgabe' : `${gebucht.length} Ausgaben`} aus den Töpfen` : 'Keine Ausgabe aus den Töpfen'}>
+						<Summe label={gebucht.length ? plural(gebucht.length, { one: 'Eine Ausgabe aus den Töpfen', other: '# Ausgaben aus den Töpfen' }) : t`Keine Ausgabe aus den Töpfen`}>
 							{gebucht.length > 0 && eur(sum(gebucht, (a) => a.betrag))}
 						</Summe>
 					)}
-					<Summe label="Notiz" className="sa-abs-notiz">
+					<Summe label={t`Notiz`} className="sa-abs-notiz">
 						{notiz || '–'}
 					</Summe>
 				</ul>
@@ -232,17 +234,17 @@ function Kontostaende({ e, setze, monat, mk, mitDepot: mitDep, sparFeld, satz }:
 	satz: string | null;
 }) {
 	const erw = useErwartet(mk);
-	const laut = (v: number) => `Laut Plan etwa ${eur(v)}.`;
+	const laut = (v: number) => t`Laut Plan etwa ${eur(v)}.`;
 	return (
 		<>
 			<p className="hint" style={{ fontSize: 13.5 }}>
-				Was lag Ende {monat} auf {mitDep ? 'den Konten' : 'dem Sparkonto'}? Am besten der Stand aus dem Kontoauszug.
+				{mitDep ? t`Was lag Ende ${monat} auf den Konten? Am besten der Stand aus dem Kontoauszug.` : t`Was lag Ende ${monat} auf dem Sparkonto? Am besten der Stand aus dem Kontoauszug.`}
 			</p>
-			<Feld label="Sparkonto" hinweis={erw && laut(mitDep ? erw.spar : erw.gesamt)}>
+			<Feld label={t`Sparkonto`} hinweis={erw && laut(mitDep ? erw.spar : erw.gesamt)}>
 				<ZahlFeld einheit="€" name="spar" ref={sparFeld} value={e.spar} placeholder="0" onWert={(spar) => setze({ spar })} />
 			</Feld>
 			{mitDep && (
-				<Feld label="Depot" hinweis={`${erw ? laut(erw.depot) : ''} Leer gelassen gilt der Plan.`}>
+				<Feld label={t`Depot`} hinweis={`${erw ? laut(erw.depot) : ''} ${t`Leer gelassen gilt der Plan.`}`}>
 					<ZahlFeld einheit="€" name="dep" value={e.depot} placeholder="0" onWert={(depot) => setze({ depot })} />
 				</Feld>
 			)}
@@ -265,11 +267,11 @@ function Toepfe({ ausgaben, onAusgaben, toepfe, monat, liste }: { ausgaben: Ausg
 	return (
 		<>
 			<p className="hint" style={{ fontSize: 13.5 }}>
-				Was habt ihr im {monat} aus den Töpfen bezahlt? Jede Ausgabe steht danach im Reiter Rücklagen.
+				{t`Was habt ihr im ${monat} aus den Töpfen bezahlt? Jede Ausgabe steht danach im Reiter Rücklagen.`}
 			</p>
 			<ul className="sa-abs-toepfe">
-				{toepfe.map((t) => (
-					<TopfStand key={t.id} t={t} neu={ausgaben.filter((a) => a.topf === t.id && zahl(a.betrag) > 0)} />
+				{toepfe.map((topf) => (
+					<TopfStand key={topf.id} topf={topf} neu={ausgaben.filter((a) => a.topf === topf.id && zahl(a.betrag) > 0)} />
 				))}
 			</ul>
 			<div className="sa-abs-ausgaben" ref={liste}>
@@ -278,25 +280,23 @@ function Toepfe({ ausgaben, onAusgaben, toepfe, monat, liste }: { ausgaben: Ausg
 				))}
 			</div>
 			<button type="button" className="btn sm quiet sa-abs-plus" onClick={dazu}>
-				<Zeichen name="plus" /> Weitere Ausgabe
+				<Zeichen name="plus" /> {t`Weitere Ausgabe`}
 			</button>
 		</>
 	);
 }
 
 /** What is in the pot at the end of the month, including the expenses just entered */
-function TopfStand({ t, neu }: { t: TopfImMonat; neu: Ausgabe[] }) {
-	const rest = t.stand - sum(neu, (a) => zahl(a.betrag));
+function TopfStand({ topf, neu }: { topf: TopfImMonat; neu: Ausgabe[] }) {
+	const rest = topf.stand - sum(neu, (a) => zahl(a.betrag));
+	const gebucht = topf.ausgaben.map((b) => `${b.text || t`Ausgabe`} ${eur(b.betrag)}`).join(', ');
 	return (
 		<li>
 			<span>
-				{t.name}
-				{t.ausgaben.length > 0 && <small>schon gebucht: {t.ausgaben.map((b) => `${b.text || 'Ausgabe'} ${eur(b.betrag)}`).join(', ')}</small>}
+				{topf.name}
+				{gebucht && <small>{t`schon gebucht: ${gebucht}`}</small>}
 			</span>
-			<b className={rest < -0.5 ? 'neg' : undefined}>
-				{neu.length > 0 && 'bleibt '}
-				{eur(rest)}
-			</b>
+			<b className={rest < -0.5 ? 'neg' : undefined}>{neu.length > 0 ? t`bleibt ${eur(rest)}` : eur(rest)}</b>
 		</li>
 	);
 }
@@ -311,27 +311,27 @@ function AusgabeZeile({ a, toepfe, aendere, entferne }: { a: Ausgabe; toepfe: To
 	}
 	return (
 		<div className="sa-abs-zeile">
-			<select className="input" aria-label="Topf" value={a.topf} onChange={(ev) => aendere({ topf: ev.target.value })}>
-				{toepfe.map((t) => (
-					<option key={t.id} value={t.id}>
-						{t.name}
+			<select className="input" aria-label={t`Topf`} value={a.topf} onChange={(ev) => aendere({ topf: ev.target.value })}>
+				{toepfe.map((topf) => (
+					<option key={topf.id} value={topf.id}>
+						{topf.name}
 					</option>
 				))}
 			</select>
-			<ZahlFeld einheit="€" value={a.betrag} placeholder="0" aria-label="Betrag" onKeyDown={insNaechste} onWert={(betrag) => aendere({ betrag })} />
+			<ZahlFeld einheit="€" value={a.betrag} placeholder="0" aria-label={t`Betrag`} onKeyDown={insNaechste} onWert={(betrag) => aendere({ betrag })} />
 			{/* data-f and data-abs arrange the row on the phone (finanzplan.css) */}
 			<input
 				className="input"
 				data-f="text"
 				ref={wofuer}
 				value={a.text}
-				placeholder="Wofür"
-				aria-label="Wofür"
+				placeholder={t`Wofür`}
+				aria-label={t`Wofür`}
 				autoComplete="off"
 				onKeyDown={verlassenMitEnter}
 				onChange={(ev) => aendere({ text: ev.target.value })}
 			/>
-			<button type="button" className="icon-btn sm" data-abs="weg" aria-label="Ausgabe entfernen" onClick={entferne}>
+			<button type="button" className="icon-btn sm" data-abs="weg" aria-label={t`Ausgabe entfernen`} onClick={entferne}>
 				<Zeichen name="x" />
 			</button>
 		</div>

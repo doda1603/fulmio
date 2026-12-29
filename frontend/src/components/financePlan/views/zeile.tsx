@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { MouseEvent, ReactNode } from 'react';
 import type { ListenArt } from '$lib/financePlan/sitzung';
 import type { FpUi } from '../ui';
@@ -28,8 +29,8 @@ export function ZeileSchalter({ ui, art, x }: { ui: FpUi; art: 'posten' | 'kredi
 			className="switch"
 			role="switch"
 			aria-checked={x.aktiv}
-			title={x.aktiv ? 'Zählt mit. Klicken zum Ausschalten' : 'Ausgeschaltet. Klicken zum Einschalten'}
-			aria-label={`${x.name} berücksichtigen`}
+			title={x.aktiv ? t`Zählt mit. Klicken zum Ausschalten` : t`Ausgeschaltet. Klicken zum Einschalten`}
+			aria-label={t`${x.name} berücksichtigen`}
 			onClick={() => ui.tun.umschalten(art, x.id)}
 		/>
 	);
@@ -39,13 +40,13 @@ export function ZeileKnoepfe({ ui, art, id, name, onOeffnen }: { ui: FpUi; art: 
 	const { tun } = ui;
 	return (
 		<div className="ri-actions">
-			<button className="icon-btn sm" title="Bearbeiten" aria-label={`${name} bearbeiten`} onClick={onOeffnen}>
+			<button className="icon-btn sm" title={t`Bearbeiten`} aria-label={t`${name} bearbeiten`} onClick={onOeffnen}>
 				<Zeichen name="edit" />
 			</button>
-			<button className="icon-btn sm" title="Duplizieren" aria-label={`${name} duplizieren`} onClick={() => tun.duplizieren(art, id)}>
+			<button className="icon-btn sm" title={t`Duplizieren`} aria-label={t`${name} duplizieren`} onClick={() => tun.duplizieren(art, id)}>
 				<Zeichen name="copy" />
 			</button>
-			<button className="icon-btn sm danger" title="Löschen" aria-label={`${name} löschen`} onClick={() => tun.loeschen(art, id)}>
+			<button className="icon-btn sm danger" title={t`Löschen`} aria-label={t`${name} löschen`} onClick={() => tun.loeschen(art, id)}>
 				<Zeichen name="trash" />
 			</button>
 		</div>

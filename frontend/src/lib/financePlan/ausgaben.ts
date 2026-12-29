@@ -6,8 +6,10 @@
  * Everything as a monthly average and always in today's money, regardless of the switch: otherwise the later year
  * would already be higher in every row because of inflation.
  */
-import { eur, NF0, sum } from './format';
+import { t } from '@lingui/core/macro';
+import { eur, pct, sum } from './format';
 import { inHeutigemGeld } from './heutigesGeld';
+import { anzeigeName } from './namen';
 import type { Sim, SimRow } from './simulate';
 import { abHeute } from './zeitraum';
 
@@ -16,8 +18,9 @@ export interface AusgabenJahr {
 	v: string;
 	/** on the button */
 	label: string;
-	/** in the sentence: "Im Ruhestand", "In 10 Jahren" */
-	satz: string;
+	/** the same as everywhere now, and how much it is then: whole sentences */
+	gleichSatz: string;
+	dannSatz: (betrag: string, d: number) => string;
 	von: number;
 }
 
@@ -42,7 +45,7 @@ export interface AusgabenBlick {
 
 /** additional categories are grouped together under "Weitere" */
 export const MAX_ZEILEN = 10;
-const WEITERE = 'Weitere';
+const WEITERE = t`Weitere`;
 const JAHRE = [5, 10, 20, 30];
 
 /**
@@ -54,8 +57,27 @@ export function ausgabenJahre(sim: Sim, heute: number): AusgabenJahr[] {
 	const ab = abHeute(sim, heute), letzter = sim.start + sim.n - 1;
 	const rp = sim.rp, pauschal = rp && rp.ausgaben !== null ? rp.beginn : Infinity;
 	const alle = rp?.pers.length ? Math.max(...rp.pers.map((p) => p.ab)) : null;
-	const out = JAHRE.map((j) => ({ v: String(j), label: `in ${j} Jahren`, satz: `In ${j} Jahren`, von: ab + j * 12 }));
-	if (alle !== null && alle >= ab + 12) out.push({ v: 'rente', label: 'im Ruhestand', satz: 'Im ersten Jahr im Ruhestand', von: alle });
+	const out: AusgabenJahr[] = JAHRE.map((j) => ({
+		v: String(j),
+		label: t`in ${j} Jahren`,
+		gleichSatz: t`Auch in ${j} Jahren ist es laut Plan in jedem Bereich so viel.`,
+		dannSatz: (betrag, d) =>
+			Math.abs(d) < 1 ? t`In ${j} Jahren sind es ${betrag}, zusammen also gleich viel.` : d > 0 ? t`In ${j} Jahren sind es ${betrag}, ${eur(d)} mehr.` : t`In ${j} Jahren sind es ${betrag}, ${eur(-d)} weniger.`,
+		von: ab + j * 12,
+	}));
+	if (alle !== null && alle >= ab + 12)
+		out.push({
+			v: 'rente',
+			label: t`im Ruhestand`,
+			gleichSatz: t`Auch im ersten Jahr im Ruhestand ist es laut Plan in jedem Bereich so viel.`,
+			dannSatz: (betrag, d) =>
+				Math.abs(d) < 1
+					? t`Im ersten Jahr im Ruhestand sind es ${betrag}, zusammen also gleich viel.`
+					: d > 0
+						? t`Im ersten Jahr im Ruhestand sind es ${betrag}, ${eur(d)} mehr.`
+						: t`Im ersten Jahr im Ruhestand sind es ${betrag}, ${eur(-d)} weniger.`,
+			von: alle,
+		});
 	return out.filter((o) => o.von + 11 <= letzter && o.von + 11 < pauschal);
 }
 
@@ -96,13 +118,15 @@ export function ausgabenBlick(sim: Sim, heute: number, wahl: string | null): Aus
 /** Sentence above the bars; `anfang`: the plan has not started yet or has ended, then these are its first months */
 export function ausgabenSatz(b: AusgabenBlick, anfang = false): string {
 	const top = b.zeilen.filter((z) => z.name !== WEITERE && z.jetzt > 0)[0];
-	const monate = b.n === 1 ? (anfang ? 'Im ersten Monat' : 'In diesem Monat') : `In den ${anfang ? 'ersten' : 'nächsten'} ${b.n === 12 ? 'zwölf' : b.n} Monaten`;
-	let s = `${monate} gehen im Schnitt ${eur(b.gesamt)} im Monat raus`;
-	if (top) s += `, am meisten für ${top.name} (${NF0.format((top.jetzt / b.gesamt) * 100)}\u00a0%)`;
-	s += '.';
+	const betrag = eur(b.gesamt), n = b.n === 12 ? t`zwölf` : b.n;
+	let s: string;
+	if (top) {
+		const wofuer = `${anzeigeName(top.name)} (${pct(Math.round((top.jetzt / b.gesamt) * 100))})`;
+		if (b.n === 1) s = anfang ? t`Im ersten Monat gehen im Schnitt ${betrag} im Monat raus, am meisten für ${wofuer}.` : t`In diesem Monat gehen im Schnitt ${betrag} im Monat raus, am meisten für ${wofuer}.`;
+		else s = anfang ? t`In den ersten ${n} Monaten gehen im Schnitt ${betrag} im Monat raus, am meisten für ${wofuer}.` : t`In den nächsten ${n} Monaten gehen im Schnitt ${betrag} im Monat raus, am meisten für ${wofuer}.`;
+	} else if (b.n === 1) s = anfang ? t`Im ersten Monat gehen im Schnitt ${betrag} im Monat raus.` : t`In diesem Monat gehen im Schnitt ${betrag} im Monat raus.`;
+	else s = anfang ? t`In den ersten ${n} Monaten gehen im Schnitt ${betrag} im Monat raus.` : t`In den nächsten ${n} Monaten gehen im Schnitt ${betrag} im Monat raus.`;
 	if (!b.dann) return s;
-	const { satz } = b.dann.jahr;
-	if (b.dann.gleich) return `${s} Auch ${satz[0].toLowerCase()}${satz.slice(1)} ist es laut Plan in jedem Bereich so viel.`;
-	const d = b.dann.gesamt - b.gesamt;
-	return `${s} ${satz} sind es ${eur(b.dann.gesamt)}, ${Math.abs(d) < 1 ? 'zusammen also gleich viel' : `${eur(Math.abs(d))} ${d > 0 ? 'mehr' : 'weniger'}`}.`;
+	const { jahr, gesamt, gleich } = b.dann;
+	return `${s} ${gleich ? jahr.gleichSatz : jahr.dannSatz(eur(gesamt), gesamt - b.gesamt)}`;
 }

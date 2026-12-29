@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { Fragment, useRef, type KeyboardEvent, type PointerEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { axisEur, clamp, eur, monthLong, monthShort, nowIdx } from '$lib/financePlan/format';
@@ -15,7 +16,7 @@ const M = { t: 30, r: 16, b: 30, l: 66 };
 type Geometrie = NonNullable<ReturnType<typeof geometrie>>;
 type Marke = { mi: number; x: number; farbe: string; text: string | null; tx: number; anker: 'start' | 'middle' | 'end' };
 
-const achsText = (t: number): string => (t > 0 ? '+' : '') + axisEur(t);
+const achsText = (v: number): string => (v > 0 ? '+' : '') + axisEur(v);
 const kuerzen = (s: string, n: number): string => (s.length > n ? s.slice(0, n - 1) + '…' : s);
 
 function geometrie({ ui, v }: { ui: FpUi; v: Paarung }, W: number) {
@@ -42,7 +43,7 @@ function wechselMarken({ abstand, szA, szB }: Paarung, X: (b: number) => number,
 	for (const { mi, vorn } of abstand.wechsel) {
 		const i = abstand.punkte.findIndex((p) => p.mi === mi), p = abstand.punkte[i], davor = abstand.punkte[i - 1], sz = vorn === 'b' ? szB : szA;
 		const x = davor && davor.d !== p.d ? X(davor.mi + 1) + (X(mi + 1) - X(davor.mi + 1)) * clamp(davor.d / (davor.d - p.d), 0, 1) : X(mi + 1);
-		const text = `${monthShort(mi)}: ${kuerzen(sz.name, 16)} vorn`, b = text.length * 6.6 + 6;
+		const text = t`${monthShort(mi)}: ${kuerzen(sz.name, 16)} vorn`, b = text.length * 6.6 + 6;
 		const anker = x + b / 2 > W - 4 ? 'end' : x - b / 2 < M.l ? 'start' : 'middle';
 		const tx = anker === 'end' ? x + 6 : anker === 'start' ? x - 6 : x, ab = anker === 'end' ? tx - b : anker === 'start' ? tx : tx - b / 2;
 		const frei = !belegt.some((q) => ab < q.bis && ab + b > q.von);
@@ -58,7 +59,7 @@ function Seite({ y, name, farbe }: { y: number; name: string; farbe: string }) {
 		<g className="sa-cmp-wer">
 			<circle cx={M.l + 12} cy={y - 4} r="4" style={{ fill: farbe }} />
 			<text x={M.l + 22} y={y}>
-				{kuerzen(name, 24)} hat mehr
+				{t`${kuerzen(name, 24)} hat mehr`}
 			</text>
 		</g>
 	);
@@ -135,11 +136,11 @@ const gleichauf = (p: AbstandPunkt): boolean => Math.abs(p.d) < 1;
 function Hinweis({ v, p }: { v: Paarung; p: AbstandPunkt }) {
 	return (
 		<>
-			<h4>Ende {monthLong(p.mi)}</h4>
+			<h4>{t`Ende ${monthLong(p.mi)}`}</h4>
 			<Stand name={v.szA.name} farbe={szColor(v.szA)} wert={p.a} />
 			<Stand name={v.szB.name} farbe={szColor(v.szB)} wert={p.b} />
 			<div className="tt-sep" />
-			<div className="tt-ev sa-tt-kopf">{gleichauf(p) ? 'Gleichauf' : `${p.d > 0 ? v.szB.name : v.szA.name} hat ${eur(Math.abs(p.d))} mehr`}</div>
+			<div className="tt-ev sa-tt-kopf">{gleichauf(p) ? t`Gleichauf` : t`${p.d > 0 ? v.szB.name : v.szA.name} hat ${eur(Math.abs(p.d))} mehr`}</div>
 		</>
 	);
 }

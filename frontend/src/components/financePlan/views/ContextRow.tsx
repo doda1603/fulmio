@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { clamp, monthLong, nowIdx, yearOf } from '$lib/financePlan/format';
 import { MAX_SZENARIEN } from '$lib/financePlan/model';
 import { istLeer } from '$lib/financePlan/sitzung';
@@ -15,24 +16,24 @@ export function ContextRow({ ui }: { ui: FpUi }) {
 	return (
 		<div className="context-row">
 			<div className="sa-ctx-oben">
-				<div className="scenario-bar" role="group" aria-label="Szenarien">
-					<span className="label">Szenario</span>
+				<div className="scenario-bar" role="group" aria-label={t`Szenarien`}>
+					<span className="label">{t`Szenario`}</span>
 					{szs.map((s) => (
 						<button key={s.id} className="pill" aria-pressed={s.id === act.id} onClick={() => tun.szenarioZeigen(s.id)}>
 							<span className="sdot" style={{ background: szColor(s) }} />
 							{s.name}
 						</button>
 					))}
-					<button className="icon-btn sm" title={`Szenario „${act.name}“ umbenennen, kopieren oder löschen`} aria-label="Szenario bearbeiten" onClick={tun.szenarioMenue}>
+					<button className="icon-btn sm" title={t`Szenario „${act.name}“ umbenennen, kopieren oder löschen`} aria-label={t`Szenario bearbeiten`} onClick={tun.szenarioMenue}>
 						<Zeichen name="dots" />
 					</button>
 					{szs.length < MAX_SZENARIEN && (
-						<button className="pill add" title="Kopie des aktuellen Szenarios anlegen, um Varianten durchzuspielen" onClick={tun.szenarioHinzufuegen}>
-							<Zeichen name="plus" size={14} /> Szenario
+						<button className="pill add" title={t`Kopie des aktuellen Szenarios anlegen, um Varianten durchzuspielen`} onClick={tun.szenarioHinzufuegen}>
+							<Zeichen name="plus" size={14} /> {t`Szenario`}
 						</button>
 					)}
 				</div>
-				<button className="icon-btn sm sa-suche-knopf" aria-label="Im Plan suchen" title="Im Plan suchen (/ oder ⌘K)" onClick={tun.suche}>
+				<button className="icon-btn sm sa-suche-knopf" aria-label={t`Im Plan suchen`} title={t`Im Plan suchen (/ oder ⌘K)`} onClick={tun.suche}>
 					<Zeichen name="search" />
 				</button>
 			</div>
@@ -50,8 +51,8 @@ function Reiter({ ui }: { ui: FpUi }) {
 			return <Steuer ui={ui} wo="kopf" />;
 		case 'planung':
 			return (
-				<button className="btn sm" title="Kind, Immobilienkauf, Jobwechsel oder Auto: mit vorgeschlagenen Beträgen auf einmal eintragen" onClick={() => tun.vorlagePanel()}>
-					<Zeichen name="plus" size={14} /> Lebensereignis
+				<button className="btn sm" title={t`Kind, Immobilienkauf, Jobwechsel oder Auto: mit vorgeschlagenen Beträgen auf einmal eintragen`} onClick={() => tun.vorlagePanel()}>
+					<Zeichen name="plus" size={14} /> {t`Lebensereignis`}
 				</button>
 			);
 		case 'rente':
@@ -59,7 +60,7 @@ function Reiter({ ui }: { ui: FpUi }) {
 		case 'etappen':
 			return (
 				<button className="btn primary" onClick={() => tun.etappePanel(null)}>
-					<Zeichen name="plus" /> Zieletappe hinzufügen
+					<Zeichen name="plus" /> {t`Zieletappe hinzufügen`}
 				</button>
 			);
 		case 'konten':
@@ -80,15 +81,15 @@ function Monatswahl({ ui }: { ui: FpUi }) {
 		<>
 			{mi !== clamp(nowIdx() + 1, first, last) && (
 				<button className="btn sm quiet" onClick={() => tun.zeige({ kontoMonat: null })}>
-					Zum nächsten Monat
+					{t`Zum nächsten Monat`}
 				</button>
 			)}
 			<div className="ue-month">
-				<button className="icon-btn sm prev" aria-label="Vormonat" disabled={mi <= first} onClick={() => tun.zeige({ kontoMonat: mi - 1 })}>
+				<button className="icon-btn sm prev" aria-label={t`Vormonat`} disabled={mi <= first} onClick={() => tun.zeige({ kontoMonat: mi - 1 })}>
 					<Zeichen name="chev" />
 				</button>
 				<b>{monthLong(mi)}</b>
-				<button className="icon-btn sm" aria-label="Folgemonat" disabled={mi >= last} onClick={() => tun.zeige({ kontoMonat: mi + 1 })}>
+				<button className="icon-btn sm" aria-label={t`Folgemonat`} disabled={mi >= last} onClick={() => tun.zeige({ kontoMonat: mi + 1 })}>
 					<Zeichen name="chev" />
 				</button>
 			</div>
@@ -104,23 +105,23 @@ function Ruecklagenjahr({ ui }: { ui: FpUi }) {
 		<div className="rl-ctx">
 			{y !== jetzt && (
 				<button className="btn sm quiet" onClick={() => tun.zeige({ rlJahr: jetzt })}>
-					Zum aktuellen Jahr
+					{t`Zum aktuellen Jahr`}
 				</button>
 			)}
 			<div className="ue-month rl-jahr">
-				<button className="icon-btn sm prev" aria-label="Vorjahr" disabled={y <= y0} onClick={() => tun.zeige({ rlJahr: y - 1 })}>
+				<button className="icon-btn sm prev" aria-label={t({ message: 'Vorjahr', context: 'button' })} disabled={y <= y0} onClick={() => tun.zeige({ rlJahr: y - 1 })}>
 					<Zeichen name="chev" />
 				</button>
 				<b>{y}</b>
-				<button className="icon-btn sm" aria-label="Folgejahr" disabled={y >= y1} onClick={() => tun.zeige({ rlJahr: y + 1 })}>
+				<button className="icon-btn sm" aria-label={t`Folgejahr`} disabled={y >= y1} onClick={() => tun.zeige({ rlJahr: y + 1 })}>
 					<Zeichen name="chev" />
 				</button>
 			</div>
 			<button className="btn sm" onClick={() => tun.buchungPanel(null, { art: 'umbuchung' })}>
-				<Zeichen name="swap" /> Umbuchen
+				<Zeichen name="swap" /> {t`Umbuchen`}
 			</button>
 			<button className="btn sm primary" onClick={() => tun.buchungPanel(null, { art: 'ausgabe' })}>
-				<Zeichen name="plus" /> Ausgabe eintragen
+				<Zeichen name="plus" /> {t`Ausgabe eintragen`}
 			</button>
 		</div>
 	);
@@ -131,14 +132,15 @@ function Monatstabelle({ ui }: { ui: FpUi }) {
 	const years = [...new Set(App.sim!.horizon.map((r) => yearOf(r.mi)))];
 	return (
 		<>
-			<button className="btn sm quiet" title="Wie das Jahr gegenüber dem Plan lief, was die Töpfe hergaben und was als Nächstes kommt" onClick={() => tun.rueckblickPanel()}>
-				Jahresrückblick
+			<button className="btn sm quiet" title={t`Wie das Jahr gegenüber dem Plan lief, was die Töpfe hergaben und was als Nächstes kommt`} onClick={() => tun.rueckblickPanel()}>
+				{t`Jahresrückblick`}
 			</button>
-			<button className="btn sm primary" title="Kontostände eintragen, Ausgaben aus den Töpfen buchen und sehen, wie der Monat lief" onClick={() => tun.abschlussPanel()}>
-				Monat abschließen
+			<button className="btn sm primary" title={t`Kontostände eintragen, Ausgaben aus den Töpfen buchen und sehen, wie der Monat lief`} onClick={() => tun.abschlussPanel()}>
+				{t`Monat abschließen`}
 			</button>
-			<select className="input sm" style={{ width: 'auto' }} aria-label="Jahr wählen" value={App.monthYear} onChange={(e) => tun.zeige({ monthYear: e.target.value })}>
-				<option value="alle">Alle Jahre</option>
+			<select className="input sm" style={{ width: 'auto' }} aria-label={t`Jahr wählen`} value={App.monthYear} onChange={(e) => tun.zeige({ monthYear: e.target.value })}>
+				{/* eslint-disable-next-line lingui/no-unlocalized-strings -- a key, not a text */}
+				<option value="alle">{t`Alle Jahre`}</option>
 				{years.map((y) => (
 					<option key={y} value={String(y)}>
 						{y}
@@ -148,13 +150,13 @@ function Monatstabelle({ ui }: { ui: FpUi }) {
 			<label className="toggle">
 				<input type="checkbox" checked={App.nurEreignisse} onChange={(e) => tun.zeige({ nurEreignisse: e.target.checked })} />
 				<span className="track" />
-				Nur Monate mit Ereignissen
+				{t`Nur Monate mit Ereignissen`}
 			</label>
 			<button className="btn sm quiet" onClick={tun.jahreKlappen}>
-				Alle aufklappen
+				{t`Alle aufklappen`}
 			</button>
 			<button className="btn sm" onClick={tun.csvHerunterladen}>
-				<Zeichen name="table" /> Als CSV exportieren
+				<Zeichen name="table" /> {t`Als CSV exportieren`}
 			</button>
 		</>
 	);

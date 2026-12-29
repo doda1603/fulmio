@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useEffect, useState } from 'react';
 import { loadClimateBaseline, type ClimateBaseline } from '$lib/weather/climateBaseline';
 import { ENSEMBLE_FETCH_DAYS, getSharedEnsembleRequest, WeatherService, type EnsembleData } from '$lib/weatherService';
@@ -64,9 +65,7 @@ export function EnsembleChartSection({ lat, lon, timeZone, dayKey = null }: Prop
   return (
     <div className="pt-3">
       <p className="mb-3 text-sm leading-relaxed text-gray-600 dark:text-gray-300">
-        Jede dünne Linie ist eine Rechnung des europäischen Modells mit leicht
-        veränderten Startwerten. Eng beieinander heißt recht sicher, weit
-        auseinander unsicher. Gestrichelt: was hier 1991 bis 2020 üblich war.
+        {t`Jede dünne Linie ist eine Rechnung des europäischen Modells mit leicht veränderten Startwerten. Eng beieinander heißt recht sicher, weit auseinander unsicher. Gestrichelt: was hier 1991 bis 2020 üblich war.`}
       </p>
 
       {!answer ? (
@@ -93,7 +92,7 @@ function Loading() {
         </svg>
       </div>
       <p className="mt-3 text-center text-sm text-gray-500 dark:text-gray-400">
-        <span className="animate-pulse">Ensemble-Läufe werden geladen …</span>
+        <span className="animate-pulse">{t`Ensemble-Läufe werden geladen …`}</span>
       </p>
     </div>
   );
@@ -108,8 +107,8 @@ function Failed({ onRetry }: { onRetry: () => void }) {
       <div className="flex items-start gap-3">
         <Icon name="warning" className="h-5 w-5 text-red-600 dark:text-red-400" />
         <div>
-          <p className="text-sm font-semibold text-red-700 dark:text-red-300">Die Ensemble-Daten konnten nicht geladen werden.</p>
-          <p className="mt-0.5 text-xs text-red-700/80 dark:text-red-300/80">Der Dienst ist vielleicht kurz nicht erreichbar.</p>
+          <p className="text-sm font-semibold text-red-700 dark:text-red-300">{t`Die Ensemble-Daten konnten nicht geladen werden.`}</p>
+          <p className="mt-0.5 text-xs text-red-700/80 dark:text-red-300/80">{t`Der Dienst ist vielleicht kurz nicht erreichbar.`}</p>
         </div>
       </div>
       <button
@@ -117,7 +116,7 @@ function Failed({ onRetry }: { onRetry: () => void }) {
         className="min-h-11 shrink-0 rounded-full bg-white px-4 text-sm font-semibold text-red-700 shadow-sm ring-1 ring-red-200 hover:bg-red-100 dark:bg-zinc-800 dark:text-red-300 dark:ring-red-500/30 dark:hover:bg-zinc-700"
         onClick={onRetry}
       >
-        Erneut versuchen
+        {t`Erneut versuchen`}
       </button>
     </div>
   );
@@ -128,9 +127,9 @@ function NoRuns() {
     <div className="flex items-start gap-3 rounded-[1.25rem] bg-gray-50 p-4 dark:bg-zinc-800/60">
       <Icon name="tray" className="h-5 w-5 text-gray-500 dark:text-gray-400" />
       <div>
-        <p className="text-sm font-semibold text-gray-700 dark:text-gray-200">Für diesen Ort gibt es keine Ensemble-Läufe.</p>
+        <p className="text-sm font-semibold text-gray-700 dark:text-gray-200">{t`Für diesen Ort gibt es keine Ensemble-Läufe.`}</p>
         <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
-          Das ECMWF-Ensemble liefert hier gerade keine Temperaturverläufe.
+          {t`Das ECMWF-Ensemble liefert hier gerade keine Temperaturverläufe.`}
         </p>
       </div>
     </div>

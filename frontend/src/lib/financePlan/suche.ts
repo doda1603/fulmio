@@ -8,9 +8,12 @@
  * Upper and lower case, accents and umlauts don't matter: "strom" finds "Strom", "kuche" and "kueche" find
  * "Küche". For this, text and search go through the same simplification (ä, ae → a; ß → ss).
  */
+import { t } from '@lingui/core/macro';
+import { locale } from '../i18n/language';
 import { MONATE, eur, fmtInput, monthLong, monthShort, ymToIdx } from './format';
 import { kreditPlan } from './kredit';
-import { buchungArt, rhythmusLabel, type Buchung, type BuchungsArt, type FinanzDaten, type Kredit, type Posten, type Szenario, type Vermoegenswert } from './model';
+import { buchungArt, datumLang, rhythmusLabel, type Buchung, type BuchungsArt, type FinanzDaten, type Kredit, type Posten, type Szenario, type Vermoegenswert } from './model';
+import { anzeigeName } from './namen';
 
 /** lower case, without accents, ß as ss, ae/oe/ue like a/o/u (same for text and search) */
 export const norm = (s: string): string =>
@@ -38,14 +41,16 @@ export function passt(q: string | string[], ...felder: (string | number | null |
 /* ───────── Planning ───────── */
 
 export type Zeitraum = '' | 'jetzt' | 'endet' | 'kuenftig' | 'beendet' | 'aus';
+/* eslint-disable lingui/no-unlocalized-strings -- keys, what is shown is translated */
 export const ZEITRAEUME: { v: Zeitraum; label: string }[] = [
-	{ v: '', label: 'Jeder Zeitraum' },
-	{ v: 'jetzt', label: 'Läuft jetzt' },
-	{ v: 'endet', label: 'Endet in 12 Monaten' },
-	{ v: 'kuenftig', label: 'Beginnt später' },
-	{ v: 'beendet', label: 'Beendet' },
-	{ v: 'aus', label: 'Ausgeschaltet' },
+	{ v: '', label: t`Jeder Zeitraum` },
+	{ v: 'jetzt', label: t`Läuft jetzt` },
+	{ v: 'endet', label: t`Endet in 12 Monaten` },
+	{ v: 'kuenftig', label: t`Beginnt später` },
+	{ v: 'beendet', label: t`Beendet` },
+	{ v: 'aus', label: t`Ausgeschaltet` },
 ];
+/* eslint-enable lingui/no-unlocalized-strings */
 /** Person: '' all, '1' and '2', 'gemeinsam' without a person */
 export interface PlanFilter {
 	q: string;
@@ -57,9 +62,18 @@ export interface PlanFilter {
 }
 export const planFilterLeer = (): PlanFilter => ({ q: '', kategorie: '', person: '', konto: '', zeitraum: '' });
 export const planFilterAktiv = (f: PlanFilter | null | undefined): boolean => !!f && !!(f.q.trim() || f.kategorie || f.person || f.konto || f.zeitraum);
+/** Stored name of a category or an account together with what the page shows for it: both find the entry */
+const beide = (name: string | null | undefined): string => {
+	const anzeige = anzeigeName(name || '');
+	return !name || anzeige === name ? anzeige : `${name} ${anzeige}`;
+};
+/* Values of the filter, `anzeigeName` shows them translated */
+/* eslint-disable lingui/no-unlocalized-strings */
 /** Category under which loans and assets are listed in the filter */
 export const KAT_KREDITE = 'Kredite',
 	KAT_WERTE = 'Vermögenswerte';
+const KAT_OHNE = 'Ohne Kategorie';
+/* eslint-enable lingui/no-unlocalized-strings */
 
 /** Period of an entry from `von` to `bis` (null = open) in the month `mi` */
 function imZeitraum(z: Zeitraum, aktiv: boolean, von: number, bis: number | null, mi: number): boolean {
@@ -73,14 +87,14 @@ function imZeitraum(z: Zeitraum, aktiv: boolean, von: number, bis: number | null
 	return bis !== null && bis < mi;
 }
 
-export function postenPasst(p: Posten, f: PlanFilter, mi: number, personName: (w: string) => string = (w) => `Person ${w}`): boolean {
-	if (f.kategorie && (p.kategorie || 'Ohne Kategorie') !== f.kategorie) return false;
+export function postenPasst(p: Posten, f: PlanFilter, mi: number, personName: (w: string) => string = (w) => t`Person ${w}`): boolean {
+	if (f.kategorie && (p.kategorie || KAT_OHNE) !== f.kategorie) return false;
 	if (f.person && (f.person === 'gemeinsam' ? !!p.person : p.person !== f.person)) return false;
 	if (f.konto && (f.konto === '-' ? !!p.konto : p.konto !== f.konto)) return false;
 	const von = ymToIdx(p.start);
 	const bis = +p.rhythmus === 0 ? von : p.ende ? ymToIdx(p.ende) : null;
 	if (!imZeitraum(f.zeitraum, p.aktiv, von, bis, mi)) return false;
-	return passt(f.q, p.name, p.kategorie, p.konto, p.notiz, p.person ? personName(p.person) : '', rhythmusLabel(p.rhythmus), p.betrag);
+	return passt(f.q, p.name, beide(p.kategorie), beide(p.konto), p.notiz, p.person ? personName(p.person) : '', rhythmusLabel(p.rhythmus), p.betrag);
 }
 
 export function kreditPasst(k: Kredit, f: PlanFilter, mi: number): boolean {
@@ -91,7 +105,7 @@ export function kreditPasst(k: Kredit, f: PlanFilter, mi: number): boolean {
 		const plan = kreditPlan(k);
 		if (!imZeitraum(f.zeitraum, k.aktiv, plan.start, plan.ende, mi)) return false;
 	}
-	return passt(f.q, k.name, k.notiz, k.konto, KAT_KREDITE, k.betrag, k.rate);
+	return passt(f.q, k.name, k.notiz, beide(k.konto), beide(KAT_KREDITE), k.betrag, k.rate);
 }
 
 export function wertPasst(w: Vermoegenswert, f: PlanFilter, mi: number): boolean {
@@ -99,7 +113,7 @@ export function wertPasst(w: Vermoegenswert, f: PlanFilter, mi: number): boolean
 	if (f.person && f.person !== 'gemeinsam') return false;
 	if (f.konto) return false;
 	if (!imZeitraum(f.zeitraum, w.aktiv, ymToIdx(w.monat), w.verkauf ? ymToIdx(w.verkauf) - 1 : null, mi)) return false;
-	return passt(f.q, w.name, w.notiz, KAT_WERTE, w.wert);
+	return passt(f.q, w.name, w.notiz, beide(KAT_WERTE), w.wert);
 }
 
 /**
@@ -111,7 +125,7 @@ export function filterAuswahl(sz: Szenario): { kategorien: string[]; konten: str
 		konten = new Set<string>();
 	let ohneKonto = false;
 	for (const p of sz.posten) {
-		kat.add(p.kategorie || 'Ohne Kategorie');
+		kat.add(p.kategorie || KAT_OHNE);
 		if (p.konto) konten.add(p.konto);
 		else ohneKonto = true;
 	}
@@ -119,18 +133,24 @@ export function filterAuswahl(sz: Szenario): { kategorien: string[]; konten: str
 		if (k.konto) konten.add(k.konto);
 		else ohneKonto = true;
 	}
-	const de = (a: string, b: string) => a.localeCompare(b, 'de');
-	const kategorien = [...kat].sort(de);
+	const nachName = (a: string, b: string) => anzeigeName(a).localeCompare(anzeigeName(b), locale);
+	const kategorien = [...kat].sort(nachName);
 	if (sz.kredite?.length && !kat.has(KAT_KREDITE)) kategorien.push(KAT_KREDITE);
 	if (sz.werte?.length && !kat.has(KAT_WERTE)) kategorien.push(KAT_WERTE);
-	return { kategorien, konten: [...konten].sort(de), ohneKonto, personen: sz.posten.some((p) => p.person) };
+	return { kategorien, konten: [...konten].sort(nachName), ohneKonto, personen: sz.posten.some((p) => p.person) };
 }
 
 /* ───────── Reserves ───────── */
 
+/** "03.05." */
+const tagMonat = (datum: string): string => {
+	const [y, m, d] = datum.split('-').map(Number);
+	return new Date(y, m - 1, d).toLocaleDateString(locale, { day: '2-digit', month: '2-digit' });
+};
+
 export function buchungPasst(b: Buchung, q: string, art: BuchungsArt | '', topfName: (id: string) => string): boolean {
 	if (art && buchungArt(b) !== art) return false;
-	return passt(q, b.text, b.von ? topfName(b.von) : '', b.nach ? topfName(b.nach) : '', b.betrag, b.datum.slice(8, 10) + '.' + b.datum.slice(5, 7), MONATE[+b.datum.slice(5, 7) - 1]);
+	return passt(q, b.text, b.von ? topfName(b.von) : '', b.nach ? topfName(b.nach) : '', b.betrag, tagMonat(b.datum), MONATE[+b.datum.slice(5, 7) - 1]);
 }
 
 /* ───────── Search across everything ───────── */
@@ -145,14 +165,28 @@ export interface Treffer {
 	/** smaller is better */
 	rang: number;
 }
-export const TREFFER_ART: Record<TrefferArt, string> = { posten: 'Posten', kredit: 'Kredit', wert: 'Vermögenswert', etappe: 'Zieletappe', buchung: 'Buchung', notiz: 'Notiz' };
+export const TREFFER_ART: Record<TrefferArt, string> = { posten: t`Posten`, kredit: t`Kredit`, wert: t`Vermögenswert`, etappe: t`Zieletappe`, buchung: t`Buchung`, notiz: t`Notiz` };
 
 /** Rank: name begins with the first word 0, a word begins with it 1, only contains it 2, only in the details 3 */
 function rangVon(ws: string[], titel: string): number {
-	const t = norm(titel);
-	if (t.startsWith(ws[0])) return 0;
-	if (t.split(/[\s:,(–-]+/).some((w) => w.startsWith(ws[0]))) return 1;
-	return ws.every((w) => t.includes(w)) ? 2 : 3;
+	const text = norm(titel);
+	if (text.startsWith(ws[0])) return 0;
+	if (text.split(/[\s:,(–-]+/).some((w) => w.startsWith(ws[0]))) return 1;
+	return ws.every((w) => text.includes(w)) ? 2 : 3;
+}
+
+function buchungZeile(b: Buchung, art: string, topf: string): string {
+	const betrag = eur(b.betrag), datum = datumLang(b.datum);
+	if (!topf) return t`${art}, ${betrag} am ${datum}`;
+	switch (buchungArt(b)) {
+		case 'ausgabe':
+			return t`Ausgabe aus „${topf}“, ${betrag} am ${datum}`;
+		case 'einzahlung':
+			return t`Einzahlung aus „${topf}“, ${betrag} am ${datum}`;
+		default:
+			// The pot is where the money comes from or goes to
+			return t`Umbuchung aus „${topf}“, ${betrag} am ${datum}`;
+	}
 }
 
 export function sucheAlles(data: FinanzDaten, sz: Szenario, q: string, personName: (w: string) => string, topfName: (id: string) => string, max = 30): Treffer[] {
@@ -163,17 +197,17 @@ export function sucheAlles(data: FinanzDaten, sz: Szenario, q: string, personNam
 		if (passt(ws, titel, ...details)) out.push({ art, id, titel, unter, rang: rangVon(ws, titel) });
 	};
 	for (const p of sz.posten) {
-		const wann = +p.rhythmus === 0 ? `im ${monthShort(ymToIdx(p.start))}` : rhythmusLabel(p.rhythmus);
-		dazu('posten', p.id, p.name, [p.art === 'einnahme' ? 'Einnahme' : 'Ausgabe', `${eur(p.betrag)} ${wann}`, p.kategorie, p.aktiv ? '' : 'ausgeschaltet'].filter(Boolean).join(' · '), p.kategorie, p.konto, p.notiz, p.person ? personName(p.person) : '', p.betrag);
+		const wann = +p.rhythmus === 0 ? t`${eur(p.betrag)} im ${monthShort(ymToIdx(p.start))}` : `${eur(p.betrag)} ${rhythmusLabel(p.rhythmus)}`;
+		dazu('posten', p.id, p.name, [p.art === 'einnahme' ? t`Einnahme` : t`Ausgabe`, wann, anzeigeName(p.kategorie), p.aktiv ? '' : t`ausgeschaltet`].filter(Boolean).join(' · '), beide(p.kategorie), beide(p.konto), p.notiz, p.person ? personName(p.person) : '', p.betrag);
 	}
-	for (const k of sz.kredite ?? []) dazu('kredit', k.id, k.name, `${eur(k.betrag)}, Rate ${eur(k.rate)}`, k.notiz, k.konto, 'Kredit', k.betrag, k.rate);
-	for (const w of sz.werte ?? []) dazu('wert', w.id, w.name, `${eur(w.wert)} im ${monthShort(ymToIdx(w.monat))}`, w.notiz, 'Vermögenswert', w.wert);
-	for (const e of sz.etappen) dazu('etappe', e.id, e.name, `${eur(e.betrag)} bis ${monthLong(ymToIdx(e.monat))}`, e.notiz, 'Zieletappe Ziel', e.betrag);
+	for (const k of sz.kredite ?? []) dazu('kredit', k.id, k.name, t`${eur(k.betrag)}, Rate ${eur(k.rate)}`, k.notiz, beide(k.konto), TREFFER_ART.kredit, k.betrag, k.rate);
+	for (const w of sz.werte ?? []) dazu('wert', w.id, w.name, t`${eur(w.wert)} im ${monthShort(ymToIdx(w.monat))}`, w.notiz, TREFFER_ART.wert, w.wert);
+	for (const e of sz.etappen) dazu('etappe', e.id, e.name, t({ message: `${eur(e.betrag)} bis ${monthLong(ymToIdx(e.monat))}`, context: 'goal' }), e.notiz, TREFFER_ART.etappe, t`Ziel`, e.betrag);
 	for (const b of data.ruecklagen.buchungen) {
 		const topf = b.von && b.von !== 'spar' ? topfName(b.von) : b.nach && b.nach !== 'spar' ? topfName(b.nach) : '';
-		const art = { ausgabe: 'Ausgabe', einzahlung: 'Einzahlung', umbuchung: 'Umbuchung', '': 'Buchung' }[buchungArt(b)];
-		dazu('buchung', b.id, b.text || `${art} ${topf}`.trim(), `${art}${topf ? ` aus „${topf}“` : ''}, ${eur(b.betrag)} am ${+b.datum.slice(8, 10)}. ${MONATE[+b.datum.slice(5, 7) - 1]} ${b.datum.slice(0, 4)}`, topf, art, b.betrag);
+		const art = { ausgabe: t`Ausgabe`, einzahlung: t`Einzahlung`, umbuchung: t`Umbuchung`, '': t`Buchung` }[buchungArt(b)];
+		dazu('buchung', b.id, b.text || `${art} ${topf}`.trim(), buchungZeile(b, art, topf), topf, art, b.betrag);
 	}
-	for (const [mk, m] of Object.entries(sz.monate)) if (m.notiz) dazu('notiz', mk, m.notiz, `Notiz im ${monthLong(ymToIdx(mk))}`, monthLong(ymToIdx(mk)));
-	return out.sort((a, b) => a.rang - b.rang || a.titel.localeCompare(b.titel, 'de')).slice(0, max);
+	for (const [mk, m] of Object.entries(sz.monate)) if (m.notiz) dazu('notiz', mk, m.notiz, t`Notiz im ${monthLong(ymToIdx(mk))}`, monthLong(ymToIdx(mk)));
+	return out.sort((a, b) => a.rang - b.rang || a.titel.localeCompare(b.titel, locale)).slice(0, max);
 }

@@ -1,3 +1,4 @@
+import { percent } from '$lib/i18n/format';
 import { t } from '@lingui/core/macro';
 import { useWidth } from '$lib/react/useWidth';
 import type { HourlyMiniTimelinePoint } from '$lib/weather/hourlyMiniTimeline';
@@ -99,7 +100,7 @@ function Curve({ points, timeZone, width }: Props & { width: number }) {
 							const rain = Math.round(point.precipitationProbability);
 							return (
 								<span key={point.index} className="h-4 text-center text-[0.6875rem] font-semibold tabular-nums text-sky-100">
-									{rain >= RAIN_LABEL_FROM ? `${rain} %` : ''}
+									{rain >= RAIN_LABEL_FROM ? percent(rain) : ''}
 								</span>
 							);
 						})}

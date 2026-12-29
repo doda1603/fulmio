@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { eur, monthShort, nowIdx, pctSatz, ymToIdx } from '$lib/financePlan/format';
 import type { Vermoegenswert } from '$lib/financePlan/model';
 import { verkaufVon, wertAm } from '$lib/financePlan/werte';
@@ -8,11 +9,16 @@ import { PlanZeile, ZeileKnoepfe, ZeileSchalter } from './zeile';
 function eckdaten(w: Vermoegenswert) {
 	const s = ymToIdx(w.monat), ni = nowIdx();
 	const v = verkaufVon(w);
-	const kurz = [`${eur(w.wert)} im ${monthShort(s)}`, `${w.steigerung > 0 ? '+' : ''}${pctSatz(w.steigerung)} pro Jahr`];
-	if (v) kurz.push(`${v.mi < ni ? 'verkauft im' : 'Verkauf im'} ${monthShort(v.mi)} für ${eur(v.erloes)}${w.kosten ? ` nach ${pctSatz(w.kosten)} Kosten` : ''}`);
+	const steigerung = `${w.steigerung > 0 ? '+' : ''}${pctSatz(w.steigerung)}`;
+	const kurz = [t`${eur(w.wert)} im ${monthShort(s)}`, t`${steigerung} pro Jahr`];
+	if (v) {
+		const monat = monthShort(v.mi), erloes = eur(v.erloes), kosten = w.kosten ? pctSatz(w.kosten) : '';
+		if (v.mi < ni) kurz.push(kosten ? t`verkauft im ${monat} für ${erloes} nach ${kosten} Kosten` : t`verkauft im ${monat} für ${erloes}`);
+		else kurz.push(kosten ? t`Verkauf im ${monat} für ${erloes} nach ${kosten} Kosten` : t`Verkauf im ${monat} für ${erloes}`);
+	}
 	const lang = [...kurz];
 	if (w.notiz) lang.push(w.notiz);
-	const betrag = s > ni ? { wert: w.wert, text: `ab ${monthShort(s)}` } : v && v.mi <= ni ? { wert: 0, text: 'verkauft' } : { wert: wertAm(w, ni), text: 'heute' };
+	const betrag = s > ni ? { wert: w.wert, text: t`ab ${monthShort(s)}` } : v && v.mi <= ni ? { wert: 0, text: t`verkauft` } : { wert: wertAm(w, ni), text: t`heute` };
 	return { kurz: kurz.join(', '), lang: lang.join(', '), betrag };
 }
 

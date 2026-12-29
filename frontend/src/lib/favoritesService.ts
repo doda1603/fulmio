@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { Location } from './geocodingService';
 import { config } from './config';
 import { authService } from './authService';
@@ -172,7 +173,7 @@ export class FavoritesService {
         return created;
       } else {
         const errorData = await response.json();
-        throw new Error(errorData.error || 'Fehler beim Hinzufügen');
+        throw new Error(errorData.error || t`Fehler beim Hinzufügen`);
       }
     } catch (error) {
       console.error('Fehler beim Hinzufügen:', error);
@@ -194,7 +195,7 @@ export class FavoritesService {
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.error || 'Fehler beim Löschen');
+        throw new Error(errorData.error || t`Fehler beim Löschen`);
       }
     } catch (error) {
       console.error('Fehler beim Löschen:', error);
@@ -215,7 +216,7 @@ export class FavoritesService {
       forgetFavorites();
 
       if (!response.ok) {
-        let errorMessage = 'Fehler beim Setzen des Standard-Favoriten';
+        let errorMessage = t`Fehler beim Setzen des Standard-Favoriten`;
         try {
           const errorData = await response.json();
           errorMessage = errorData.error || errorMessage;
@@ -306,7 +307,7 @@ export class FavoritesService {
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.error || 'Fehler beim Aktualisieren');
+        throw new Error(errorData.error || t`Fehler beim Aktualisieren`);
       }
     } catch (error) {
       console.error('Fehler beim Aktualisieren:', error);
@@ -541,13 +542,13 @@ export class FavoritesService {
    */
   static getSortOptions(): Array<{ value: SortOption; label: string; icon: string }> {
     return [
-      { value: 'newest', label: 'Neueste zuerst', icon: '🕒' },
-      { value: 'oldest', label: 'Älteste zuerst', icon: '📅' },
-      { value: 'name-asc', label: 'Name A-Z', icon: '🔤' },
-      { value: 'name-desc', label: 'Name Z-A', icon: '🔤' },
-      { value: 'nickname', label: 'Nach Nickname', icon: '⭐' },
-      { value: 'country', label: 'Nach Land', icon: '🌍' },
-      { value: 'manual', label: 'Manuelle Reihenfolge', icon: '✋' }
+      { value: 'newest', label: t`Neueste zuerst`, icon: '🕒' },
+      { value: 'oldest', label: t`Älteste zuerst`, icon: '📅' },
+      { value: 'name-asc', label: t`Name A-Z`, icon: '🔤' },
+      { value: 'name-desc', label: t`Name Z-A`, icon: '🔤' },
+      { value: 'nickname', label: t`Nach Nickname`, icon: '⭐' },
+      { value: 'country', label: t`Nach Land`, icon: '🌍' },
+      { value: 'manual', label: t`Manuelle Reihenfolge`, icon: '✋' }
     ];
   }
 }

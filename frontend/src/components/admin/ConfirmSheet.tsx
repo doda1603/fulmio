@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useState, useTransition } from 'react';
 import { BottomSheet, SheetBody, SheetFooter, SheetHeader } from '../ui/BottomSheet';
 import { btnSecondary, btnSolidDanger, input, label } from './ui';
@@ -33,7 +34,7 @@ function Question({ title, message, confirmLabel, typeToConfirm, onConfirm, onCl
 				{typeToConfirm && (
 					<div className="mt-3">
 						<label htmlFor="confirm-text" className={label}>
-							Zum Bestätigen „{typeToConfirm}“ eintippen
+							{t`Zum Bestätigen „${typeToConfirm}“ eintippen`}
 						</label>
 						<input id="confirm-text" className={input} value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />
 					</div>
@@ -41,7 +42,7 @@ function Question({ title, message, confirmLabel, typeToConfirm, onConfirm, onCl
 			</SheetBody>
 			<SheetFooter>
 				<button type="button" className={btnSecondary} onClick={onClose}>
-					Abbrechen
+					{t`Abbrechen`}
 				</button>
 				<button type="button" className={btnSolidDanger} disabled={busy || !unlocked} onClick={() => start(onConfirm)}>
 					{confirmLabel}

@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { percent, hourTime, clockTime } from '$lib/i18n/format';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useStore } from '$lib/react/useStore';
 import { overlayNowcastOnSnapshot } from '$lib/weather/applyRadarNowcast';
@@ -62,7 +64,7 @@ export function WeatherHero({ weatherData, dailyData, points, stage, selectedSlo
   const details = viewingNow ? null : describeHour(weatherData, hourIndex);
 
   const hourLabel = point ? labelOf(point.time, now, tz) : '';
-  const valueText = `${viewingNow ? 'Jetzt' : hourLabel}, ${Math.round(current.temperature)} Grad, ${conditions.description}`;
+  const valueText = `${viewingNow ? t`Jetzt` : hourLabel}, ${t`${Math.round(current.temperature)} Grad`}, ${conditions.description}`;
   const windText = details ? windTextOf(details) : '';
 
   const [playing, setPlaying] = useState(false);
@@ -83,11 +85,11 @@ export function WeatherHero({ weatherData, dailyData, points, stage, selectedSlo
   const titleClass = `${css['wh-title']} first-letter:uppercase ${length > (viewingNow ? 14 : 9) ? css['wh-long'] : ''} ${length > 17 ? css['wh-two'] : ''}`;
 
   return (
-    <section className={`${css.wh} relative text-white`} aria-label="Wetter jetzt" ref={root}>
+    <section className={`${css.wh} relative text-white`} aria-label={t`Wetter jetzt`} ref={root}>
       <div className={css['wh-sky']} ref={sky}>
         {/* Visually, the number is in the landscape */}
         <p className="sr-only" aria-live="off">
-          {`${Math.round(current.temperature)} Grad`}
+          {t`${Math.round(current.temperature)} Grad`}
         </p>
         {onOrbSelect && <Orb stage={stage} origin={origin} onSelect={onOrbSelect} />}
       </div>
@@ -102,16 +104,16 @@ export function WeatherHero({ weatherData, dailyData, points, stage, selectedSlo
                   {viewingNow ? (
                     <>
                       <span className={`${css['wh-live']} h-2 w-2 shrink-0 rounded-full bg-emerald-300`} aria-hidden="true" />
-                      {`Jetzt, ${formatTime(now, tz)} Uhr`}
+                      {t`Jetzt, ${clockTime(now, tz)}`}
                     </>
                   ) : (
-                    <span className="truncate">{`${hourLabel}, in ${position} Std.`}</span>
+                    <span className="truncate">{t`${hourLabel}, in ${position} Std.`}</span>
                   )}
                 </p>
                 <p className={titleClass}>{conditions.description}</p>
               </div>
               {!viewingNow && !playing && (
-                <button type="button" className={css['wh-round']} onClick={() => onSlotSelect(null)} aria-label="Zurück zu jetzt" title="Zurück zu jetzt">
+                <button type="button" className={css['wh-round']} onClick={() => onSlotSelect(null)} aria-label={t`Zurück zu jetzt`} title={t`Zurück zu jetzt`}>
                   <Icon name="arrow-counter-clockwise" className="h-5 w-5" />
                 </button>
               )}
@@ -119,17 +121,17 @@ export function WeatherHero({ weatherData, dailyData, points, stage, selectedSlo
                 type="button"
                 className={`${css['wh-round']} ${css['wh-play']}`}
                 onClick={() => setPlaying(!playing)}
-                aria-label={playing ? 'Anhalten' : 'Tag abspielen'}
-                title={playing ? 'Anhalten' : 'Tag abspielen'}
+                aria-label={playing ? t`Anhalten` : t`Tag abspielen`}
+                title={playing ? t`Anhalten` : t`Tag abspielen`}
               >
                 <Icon name={playing ? 'pause' : 'play'} className="h-5 w-5" />
-                <span className="hidden md:inline">{playing ? 'Anhalten' : 'Tag abspielen'}</span>
+                <span className="hidden md:inline">{playing ? t`Anhalten` : t`Tag abspielen`}</span>
               </button>
             </div>
             <p className="mt-2 flex flex-wrap gap-x-4 text-[0.9375rem] tabular-nums text-white/90">
-              {tempMax !== null && <Degrees label="Hoch" value={tempMax} />}
-              {tempMin !== null && <Degrees label="Tief" value={tempMin} />}
-              <Degrees label="Gefühlt" value={feelsLike} />
+              {tempMax !== null && <Degrees label={t`Hoch`} value={tempMax} />}
+              {tempMin !== null && <Degrees label={t`Tief`} value={tempMin} />}
+              <Degrees label={t`Gefühlt`} value={feelsLike} />
             </p>
           </div>
 
@@ -149,7 +151,7 @@ export function WeatherHero({ weatherData, dailyData, points, stage, selectedSlo
                   <div className="min-w-0 tabular-nums">
                     <p className="font-semibold leading-snug">{rainTextOf(details)}</p>
                     <p className="text-sm leading-snug text-white/90">
-                      {`${windText}${details.humidity !== null ? `${windText ? ', ' : ''}${Math.round(details.humidity)} % Luftfeuchte` : ''}`}
+                      {[windText, details.humidity !== null && t`${Math.round(details.humidity)} % Luftfeuchte`].filter(Boolean).join(', ')}
                     </p>
                   </div>
                 </>
@@ -186,8 +188,8 @@ function Orb({ stage, origin, onSelect }: { stage: WorldStage; origin: { x: numb
       className={css['wh-orb']}
       style={{ left: `${orb.x - origin.x}px`, top: `${orb.y - origin.y}px` }}
       onClick={onSelect}
-      aria-label="Sonnenstand und Tageslicht in „Dein Tag“ zeigen"
-      title="Dein Tag"
+      aria-label={t`Sonnenstand und Tageslicht in „Dein Tag“ zeigen`}
+      title={t`Dein Tag`}
     />
   );
 }
@@ -201,21 +203,21 @@ function Degrees({ label, value }: { label: string; value: number }) {
 }
 
 function labelOf(time: Date, now: Date, tz: string): string {
-  const hour = `${getHourInTimezone(time, tz)} Uhr`;
+  const hour = hourTime(getHourInTimezone(time, tz));
   const sameDay = getDateKeyInTimezone(time, tz) === getDateKeyInTimezone(now, tz);
   return sameDay ? hour : `${formatWeekdayShort(time, tz)} ${hour}`;
 }
 
 function windTextOf({ windSpeed, windGusts, windDirection }: HourDetails): string {
   if (windSpeed === null) return '';
-  const from = windDirection === null ? '' : ` aus ${getWindDirection(windDirection)}`;
   const gusty = windGusts !== null && windGusts >= windSpeed + 10;
-  return gusty ? `Böen bis ${Math.round(windGusts ?? 0)} km/h${from}` : `Wind ${Math.round(windSpeed)} km/h${from}`;
+  const wind = gusty ? t`Böen bis ${Math.round(windGusts)} km/h` : t`Wind ${Math.round(windSpeed)} km/h`;
+  return windDirection === null ? wind : t`${wind} aus ${getWindDirection(windDirection)}`;
 }
 
 function rainTextOf(details: HourDetails): string {
   const amount = formatPrecipAmount(details.precipitation);
   const risk = details.precipProbability ?? 0;
-  if (amount) return risk >= 10 ? `${amount}, ${Math.round(risk)} % Risiko` : amount;
-  return risk >= 10 ? `Trocken, ${Math.round(risk)} % Risiko` : 'Trocken';
+  const falls = amount ?? t`Trocken`;
+  return risk >= 10 ? t`${falls}, ${percent(Math.round(risk))} Risiko` : falls;
 }

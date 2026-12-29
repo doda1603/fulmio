@@ -23,7 +23,9 @@ const maxHTTPBodyBytes = 1 << 20 // 1 MiB
 
 // BathymetryResult is returned by GET /api/bathymetry.
 type BathymetryResult struct {
-	Available  bool    `json:"available"`
+	Available bool `json:"available"`
+	// Code says why there is no depth, "land" or "unknown". The app has the sentence, Message stays for older ones.
+	Code       string  `json:"code,omitempty"`
 	Message    string  `json:"message,omitempty"`
 	DepthM     float64 `json:"depth_m,omitempty"`
 	DepthAvgM  float64 `json:"depth_avg_m,omitempty"`
@@ -138,7 +140,7 @@ func (s *BathymetryService) setCache(lat, lon float64, r BathymetryResult) {
 // GetDepth returns bathymetry for lat/lon.
 func (s *BathymetryService) GetDepth(ctx context.Context, lat, lon float64) BathymetryResult {
 	if ctx.Err() != nil {
-		return BathymetryResult{Available: false, Message: "Anfrage abgebrochen"}
+		return BathymetryResult{Available: false, Code: "unknown", Message: "Anfrage abgebrochen"}
 	}
 
 	if r, ok := s.getCached(lat, lon); ok {
@@ -186,7 +188,7 @@ func (s *BathymetryService) GetDepth(ctx context.Context, lat, lon float64) Bath
 					return r
 				}
 			}
-			r := BathymetryResult{Available: false, Message: "Kein Gewässer an dieser Position (Land)"}
+			r := BathymetryResult{Available: false, Code: "land", Message: "Kein Gewässer an dieser Position (Land)"}
 			s.setCache(lat, lon, r)
 			return r
 		}
@@ -205,7 +207,7 @@ func (s *BathymetryService) GetDepth(ctx context.Context, lat, lon float64) Bath
 		return r
 	}
 
-	r := BathymetryResult{Available: false, Message: "Keine Tiefendaten für diese Position"}
+	r := BathymetryResult{Available: false, Code: "unknown", Message: "Keine Tiefendaten für diese Position"}
 	s.setCache(lat, lon, r)
 	return r
 }

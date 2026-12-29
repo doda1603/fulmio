@@ -8,7 +8,8 @@
  * Bisection over the monthly run; retirement in mode `kurz`. Nothing is saved, "Als Szenario anlegen" takes
  * the copy including the lever (`ZielHebel.sz`).
  */
-import { eur, idxToYm, monthLong, pctSatz } from './format';
+import { plural, t } from '@lingui/core/macro';
+import { eur, idxToYm, monthLong, NF1, pctSatz } from './format';
 import type { FinanzDaten, Posten, Szenario } from './model';
 import { laufendProMonat } from './planung';
 import { probeLeer, probeSzenario } from './probe';
@@ -55,7 +56,7 @@ export interface ZielErgebnis {
 }
 
 const ohne = (R: ReturnType<typeof renteRechnen>): RenteErgebnis | null => (R && !R.leer ? (R as RenteErgebnis) : null);
-const zahl = (x: number) => x.toLocaleString('de-DE', { maximumFractionDigits: 1 });
+const zahl = (x: number) => NF1.format(x);
 
 /** The selectable goals: as planned and up to ten years earlier, as long as retirement would not have begun yet */
 export function zielOptionen(sim: Sim, heute: number): ZielOption[] {
@@ -94,12 +95,21 @@ export function kleinster(geht: (x: number) => boolean, start: number, max: numb
 export function mitSparen(sz: Szenario, betrag: number, ab: number, beginn: number): Szenario {
 	const s: Szenario = JSON.parse(JSON.stringify(sz));
 	const p: Posten = {
-		id: 'ziel-sparen', art: 'einnahme', name: 'Mehr zurücklegen', betrag, rhythmus: 1, start: idxToYm(ab), ende: idxToYm(beginn - 1),
+		id: 'ziel-sparen', art: 'einnahme', name: t`Mehr zurücklegen`, betrag, rhythmus: 1, start: idxToYm(ab), ende: idxToYm(beginn - 1),
+		// The category is a stored name, `anzeigeName` shows it translated
 		steigerung: 0, wieInflation: false, kategorie: 'Sparen', konto: '', person: '', aktiv: true,
-		notiz: 'Aus „Vom Ziel aus rechnen“: so viel mehr im Monat zurücklegen, bis der Ruhestand beginnt.',
+		notiz: t`Aus „Vom Ziel aus rechnen“: so viel mehr im Monat zurücklegen, bis der Ruhestand beginnt.`,
 	};
 	s.posten = [...s.posten, p];
 	return s;
+}
+
+/** The returns with `x` points more */
+function renditeSatz(sz: Szenario, x: number): string {
+	const basis = pctSatz((+sz.grund.rendite || 0) + x), depot = sz.depot ? pctSatz((+sz.depot.rendite || 0) + x) : null;
+	const ruhestand = sz.rente?.rendite !== null && sz.rente?.rendite !== undefined ? pctSatz(sz.rente.rendite + x) : null;
+	if (depot === null) return ruhestand === null ? t`Kapital ${basis} im Jahr` : t`Kapital ${basis}, im Ruhestand ${ruhestand} im Jahr`;
+	return ruhestand === null ? t`Sparkonto ${basis}, Depot ${depot} im Jahr` : t`Sparkonto ${basis}, Depot ${depot}, im Ruhestand ${ruhestand} im Jahr`;
 }
 
 /** What it takes for the money to last until the end of life with retirement `jahre` earlier (minus) */
@@ -137,20 +147,16 @@ export function zielRechnen(sz: Szenario, data: Daten, jahre: number, heute: num
 	const ausgabenJetzt = laufendProMonat(basisSz.posten.filter((p) => p.art === 'ausgabe'), ab, infl, rp);
 	erg.hebel = [
 		hebel('sparen', monate > 0 ? (x) => mitSparen(basisSz, x, ab, beginn) : null, fehlt / Math.max(1, monate), 10, (x) => ({
-			titel: 'mehr zurücklegen',
-			satz: monate > 0 ? `im Monat, von ${monthLong(ab)} bis ${monthLong(beginn - 1)}` : 'Der Ruhestand beginnt schon jetzt.',
+			titel: t`mehr zurücklegen`,
+			satz: monate > 0 ? t`im Monat, von ${monthLong(ab)} bis ${monthLong(beginn - 1)}` : t`Der Ruhestand beginnt schon jetzt.`,
 		})),
 		hebel('ausgaben', (x) => probeSzenario(basisSz, { ...probeLeer(), ausgaben: -x }), 10, 0.5, (x) => ({
-			titel: 'weniger ausgeben',
-			satz: `alle Ausgaben der Planung und im Ruhestand${ausgabenJetzt > 0 && x ? `, heute etwa ${eur((ausgabenJetzt * x) / 100)} im Monat` : ''}`,
+			titel: t`weniger ausgeben`,
+			satz: ausgabenJetzt > 0 && x ? t`alle Ausgaben der Planung und im Ruhestand, heute etwa ${eur((ausgabenJetzt * x) / 100)} im Monat` : t`alle Ausgaben der Planung und im Ruhestand`,
 		})),
 		hebel('rendite', (x) => probeSzenario(basisSz, { ...probeLeer(), rendite: x }), 1, 0.1, (x) => ({
-			titel: 'mehr Rendite',
-			satz: [
-				`${sz.depot ? 'Sparkonto' : 'Kapital'} ${pctSatz((+sz.grund.rendite || 0) + x)}`,
-				...(sz.depot ? [`Depot ${pctSatz((+sz.depot.rendite || 0) + x)}`] : []),
-				...(sz.rente?.rendite !== null && sz.rente?.rendite !== undefined ? [`im Ruhestand ${pctSatz(sz.rente.rendite + x)}`] : []),
-			].join(', ') + ' im Jahr',
+			titel: t`mehr Rendite`,
+			satz: renditeSatz(sz, x),
 		})),
 	];
 	return erg;
@@ -158,17 +164,19 @@ export function zielRechnen(sz: Szenario, data: Daten, jahre: number, heute: num
 
 /** The sentence above the levers */
 export function zielSatz(e: ZielErgebnis, name: (w: number) => string): string {
-	const wer = e.alter.map((a) => `${name(a.w)} mit ${a.alter}`).join(', ');
-	const wann = `${e.jahre === 0 ? 'Wie geplant in Rente' : `${-e.jahre} ${e.jahre === -1 ? 'Jahr' : 'Jahre'} früher in Rente`}, ab ${monthLong(e.beginn)} (${wer})`;
-	if (e.reicht) return `${wann}: Das reicht schon so, mit ${eur(e.puffer)} Puffer.`;
+	const wer = e.alter.map((a) => t`${name(a.w)} mit ${a.alter}`).join(', '), ab = monthLong(e.beginn);
+	const wann =
+		e.jahre === 0 ? t`Wie geplant in Rente, ab ${ab} (${wer})` : plural(-e.jahre, { one: `# Jahr früher in Rente, ab ${ab} (${wer})`, other: `# Jahre früher in Rente, ab ${ab} (${wer})` });
+	if (e.reicht) return `${wann}: ${t`Das reicht schon so, mit ${eur(e.puffer)} Puffer.`}`;
 	const welche = e.hebel.filter((h) => h.wert !== null).length;
-	return `${wann}: Dafür fehlen zum Rentenbeginn ${eur(-e.puffer)}. ${welche ? (welche === 1 ? 'Diese Änderung reicht dafür:' : 'Jede dieser Änderungen reicht allein dafür:') : 'Keine dieser Änderungen reicht allein dafür.'}`;
+	const urteil = welche === 0 ? t`Keine dieser Änderungen reicht allein dafür.` : welche === 1 ? t`Diese Änderung reicht dafür:` : t`Jede dieser Änderungen reicht allein dafür:`;
+	return `${wann}: ${t`Dafür fehlen zum Rentenbeginn ${eur(-e.puffer)}.`} ${urteil}`;
 }
 
 /** Name for the new scenario, at most 40 characters */
 export function zielName(e: ZielErgebnis, h: ZielHebel): string {
-	const was = h.key === 'sparen' ? `${zahl(h.wert!)} € mehr sparen` : h.key === 'ausgaben' ? `${zahl(h.wert!)} % weniger ausgeben` : `${zahl(h.wert!)} Pkt. mehr Rendite`;
-	const n = `${e.jahre ? `${-e.jahre} J. früher` : 'Rente reicht'}: ${was}`;
+	const was = h.key === 'sparen' ? t`${zahl(h.wert!)} € mehr sparen` : h.key === 'ausgaben' ? t`${zahl(h.wert!)} % weniger ausgeben` : t`${zahl(h.wert!)} Pkt. mehr Rendite`;
+	const n = `${e.jahre ? t`${-e.jahre} J. früher` : t`Rente reicht`}: ${was}`;
 	return n.length > 40 ? n.slice(0, 39) + '…' : n;
 }
 

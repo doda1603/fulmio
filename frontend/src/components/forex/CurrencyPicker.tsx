@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useState } from 'react';
 import { currencyFlag, currencyLabel, searchCurrencies } from '$lib/currencies';
 
@@ -45,8 +46,8 @@ export function CurrencyPicker({ label, value, open, onOpen, onSelect, className
 						<div className="p-3 border-b border-slate-100 dark:border-gray-700">
 							<input
 								className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-gray-900 border-0 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-								placeholder="Währung suchen..."
-								aria-label="Währung suchen"
+								placeholder={t`Währung suchen...`}
+								aria-label={t`Währung suchen`}
 								value={query}
 								onChange={(event) => setQuery(event.target.value)}
 							/>

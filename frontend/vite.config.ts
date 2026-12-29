@@ -5,7 +5,7 @@ import { lingui } from '@lingui/vite-plugin';
 import babel from '@rolldown/plugin-babel';
 import tailwindcss from '@tailwindcss/vite';
 import react, { reactCompilerPreset } from '@vitejs/plugin-react';
-import { VitePWA } from 'vite-plugin-pwa';
+import { VitePWA, type ManifestOptions } from 'vite-plugin-pwa';
 import type { Plugin } from 'vite';
 import { loadEnv } from 'vite';
 import { defineConfig } from 'vitest/config';
@@ -82,6 +82,47 @@ function apiOf(mode: string): string | undefined {
 	return (mode === 'app' && env.VITE_APP_API) || env.VITE_API_URL || undefined;
 }
 
+/** What a device stores when somebody installs the app */
+const MANIFEST: Partial<ManifestOptions> = {
+	name: 'Fulmio - Wetter & Mehr',
+	short_name: 'Fulmio',
+	description: 'Eine moderne Progressive Web App mit Wetter-Informationen und weiteren nützlichen Features',
+	start_url: '/',
+	scope: '/',
+	handle_links: 'preferred',
+	launch_handler: { client_mode: 'navigate-existing' },
+	display: 'standalone',
+	// Tablets may run in landscape; the layout adapts
+	orientation: 'any',
+	// Ground of the splash images and the loading screen
+	background_color: '#070a1c',
+	theme_color: '#1e293b',
+	categories: ['weather', 'productivity', 'utilities'],
+	lang: 'de',
+	// Android only replaces the icon of an installed app if something changes here,
+	// hence the version string (scripts/build-app-icon.mjs)
+	icons: [
+		{ src: '/icon-192.png?v=2', sizes: '192x192', type: 'image/png', purpose: 'any' },
+		{ src: '/icon-512.png?v=2', sizes: '512x512', type: 'image/png', purpose: 'any' },
+		{ src: '/icon-maskable-192.png?v=2', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+		{ src: '/icon-maskable-512.png?v=2', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+		{ src: '/icon-mono-512.png?v=2', sizes: '512x512', type: 'image/png', purpose: 'monochrome' }
+	]
+};
+
+/** The same in the other languages, main.tsx points to it. Same start_url, so it stays the same app. */
+const MANIFEST_IN = {
+	en: { name: 'Fulmio - Weather & More', description: 'A modern Progressive Web App with weather information and other useful features' }
+};
+const manifestPerLanguage = {
+	name: 'manifest-per-language',
+	generateBundle(this: { emitFile: (file: { type: 'asset'; fileName: string; source: string }) => string }) {
+		for (const [lang, texts] of Object.entries(MANIFEST_IN)) {
+			this.emitFile({ type: 'asset', fileName: `manifest.${lang}.webmanifest`, source: JSON.stringify({ ...MANIFEST, ...texts, lang }) });
+		}
+	}
+};
+
 export default defineConfig(({ mode }) => ({
 	resolve: {
 		alias: { $lib: folder('./src/lib'), $components: folder('./src/components') }
@@ -112,6 +153,7 @@ export default defineConfig(({ mode }) => ({
 		// React Compiler: memoizes by itself, so no useMemo, useCallback or memo by hand.
 		babel({ include: reactFiles, presets: [reactCompilerPreset()] }),
 		// The apps in mobile/ bring their files along, a service worker does not run there on iOS
+		...(mode === 'app' ? [] : [manifestPerLanguage]),
 		mode === 'app' ? withoutSplash() : VitePWA({
 			strategies: 'injectManifest',
 			srcDir: 'src',
@@ -124,32 +166,7 @@ export default defineConfig(({ mode }) => ({
 				globPatterns: ['**/*.{js,css,html,svg}', 'fonts/*.woff2', 'icon-192.png', 'icon-512.png', 'badge-96.png', 'apple-touch-icon.png'],
 				maximumFileSizeToCacheInBytes: 4 * 1024 * 1024
 			},
-			manifest: {
-				name: 'Fulmio - Wetter & Mehr',
-				short_name: 'Fulmio',
-				description: 'Eine moderne Progressive Web App mit Wetter-Informationen und weiteren nützlichen Features',
-				start_url: '/',
-				scope: '/',
-				handle_links: 'preferred',
-				launch_handler: { client_mode: 'navigate-existing' },
-				display: 'standalone',
-				// Tablets may run in landscape; the layout adapts
-				orientation: 'any',
-				// Ground of the splash images and the loading screen
-				background_color: '#070a1c',
-				theme_color: '#1e293b',
-				categories: ['weather', 'productivity', 'utilities'],
-				lang: 'de',
-				// Android only replaces the icon of an installed app if something changes here,
-				// hence the version string (scripts/build-app-icon.mjs)
-				icons: [
-					{ src: '/icon-192.png?v=2', sizes: '192x192', type: 'image/png', purpose: 'any' },
-					{ src: '/icon-512.png?v=2', sizes: '512x512', type: 'image/png', purpose: 'any' },
-					{ src: '/icon-maskable-192.png?v=2', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
-					{ src: '/icon-maskable-512.png?v=2', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
-					{ src: '/icon-mono-512.png?v=2', sizes: '512x512', type: 'image/png', purpose: 'monochrome' }
-				]
-			}
+			manifest: MANIFEST
 		})
 	],
 	test: {

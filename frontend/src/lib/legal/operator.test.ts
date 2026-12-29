@@ -19,6 +19,13 @@ describe('Angaben für die Rechtstexte', () => {
 		expect(missingIn(operatorFrom({}))).toHaveLength(6);
 	});
 
+	it('können je Sprache anders lauten', () => {
+		const env = { ...full, VITE_LEGAL_BACKUPS_EN: '14 days' };
+		expect(operatorFrom(env, 'en').backups).toBe('14 days');
+		expect(operatorFrom(env, 'de').backups).toBe('14 Tage');
+		expect(operatorFrom(env, 'en').region).toBe('Frankfurt');
+	});
+
 	it('stehen alle in der Vorlage und nie im Code', () => {
 		const example = readFileSync(resolve(process.cwd(), '.env.example'), 'utf8');
 		for (const key of [...Object.keys(full), 'VITE_LEGAL_PHONE']) expect(example).toMatch(new RegExp(`^${key}=$`, 'm'));

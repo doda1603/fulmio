@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useRef } from 'react';
 import { etappenWeg, type EtappenWeg } from '$lib/financePlan/etappenWeg';
 import { clamp, eur, monthLong, monthShort, nowIdx } from '$lib/financePlan/format';
@@ -18,9 +19,9 @@ function geometrie({ ui, e }: { ui: FpUi; e: EtappenErgebnis }, W: number) {
 	const sim = ui.App.sim!, heute = nowIdx(), w = etappenWeg(sim, e, heute);
 	if (!w) return null;
 	const H = W < 480 ? 128 : 148, P = w.punkte, start = P[0], prognose = P[P.length - 1], n = prognose.b - start.b;
-	const anfang = [heute < sim.start ? 'zu Beginn' : 'heute', eur(start.v)] as const;
-	const breit = (...t: string[]) => Math.ceil(Math.max(...t.map(textBreite)));
-	const l = breit(...anfang) + 14, r = breit('Prognose', eur(prognose.v), eur(w.ziel)) + 26;
+	const anfang = [heute < sim.start ? t`zu Beginn` : t`heute`, eur(start.v)] as const;
+	const breit = (...texte: string[]) => Math.ceil(Math.max(...texte.map(textBreite)));
+	const l = breit(...anfang) + 14, r = breit(t`Prognose`, eur(prognose.v), eur(w.ziel)) + 26;
 	const iw = W - l - r, ih = H - OBEN - UNTEN;
 	const werte = P.map((p) => p.v), lo = Math.min(0, w.ziel, ...werte), hi = Math.max(1, w.ziel, ...werte);
 	const X = (b: number) => l + ((b - start.b) / n) * iw, Y = (v: number) => OBEN + ih - ((v - lo) / (hi - lo)) * ih;
@@ -31,7 +32,7 @@ function geometrie({ ui, e }: { ui: FpUi; e: EtappenErgebnis }, W: number) {
 function zielDa({ punkte, erreicht }: EtappenWeg, zielMonat: number, X: (b: number) => number, Y: (v: number) => number, links: number, rechts: number, boden: number) {
 	const p = erreicht !== null && erreicht < zielMonat ? punkte.find((q) => q.b === erreicht + 1) : undefined;
 	if (!p || erreicht === null) return null;
-	const text = `ab ${monthShort(erreicht)}`, b = textBreite(text), x = X(p.b), y = Y(p.v), yl = Math.max(11, y - 7);
+	const text = t`ab ${monthShort(erreicht)}`, b = textBreite(text), x = X(p.b), y = Y(p.v), yl = Math.max(11, y - 7);
 	// If the line was above the goal there once before, the label would go right through it
 	const frei = x - b - 8 > links + 4 && !punkte.some((q) => X(q.b) > x - b - 12 && X(q.b) < x && Y(q.v) < yl + 3);
 	if (frei) return { x, y, text, lx: x - 8, ly: yl, anker: 'end' as const };
@@ -92,8 +93,8 @@ function Bild({ g }: { g: Geometrie }) {
 			<circle style={{ fill: farbe }} className="hover-dot" cx={l} cy={z(Y(start.v))} r="4.5" />
 			<circle style={{ fill: farbe }} className="hover-dot" cx={z(x1)} cy={z(yw)} r="4.5" />
 			<rect className={`ms-diamond ${urteil}`} x={z(x1 - 4.5)} y={z(yz - 4.5)} width="9" height="9" transform={`rotate(45 ${z(x1)} ${z(yz)})`} rx="1" />
-			<Beschriftung x={x1 + 20} y={wertOben ? ya : yb} name="Prognose" wert={eur(prognose.v)} anker="start" />
-			<Beschriftung x={x1 + 20} y={wertOben ? yb : ya} name="Ziel" wert={eur(w.ziel)} anker="start" />
+			<Beschriftung x={x1 + 20} y={wertOben ? ya : yb} name={t`Prognose`} wert={eur(prognose.v)} anker="start" />
+			<Beschriftung x={x1 + 20} y={wertOben ? yb : ya} name={t`Ziel`} wert={eur(w.ziel)} anker="start" />
 			<Beschriftung x={l - 10} y={clamp(Y(start.v), oben, unten)} name={g.anfang[0]} wert={g.anfang[1]} anker="end" />
 		</>
 	);
@@ -104,16 +105,14 @@ function Hinweis({ p, ziel, danach }: { p: EtappenWeg['punkte'][number]; ziel: n
 	const d = p.v - ziel;
 	return (
 		<>
-			<h4>Ende {monthLong(p.b - 1)}</h4>
-			<TippZeile label="Kapital" wert={eur(p.v)} klasse="main" />
-			<TippZeile label="Ziel" wert={eur(ziel)} />
-			<TippZeile label={d >= -0.5 ? 'darüber' : 'fehlt noch'} wert={eur(Math.abs(d))} />
+			<h4>{t`Ende ${monthLong(p.b - 1)}`}</h4>
+			<TippZeile label={t`Kapital`} wert={eur(p.v)} klasse="main" />
+			<TippZeile label={t`Ziel`} wert={eur(ziel)} />
+			<TippZeile label={d >= -0.5 ? t`darüber` : t`fehlt noch`} wert={eur(Math.abs(d))} />
 			{danach !== null && (
 				<>
 					<div className="tt-sep" />
-					<div className="tt-ev">
-						Danach gehen {eur(ziel)} für „{danach}“ ab.
-					</div>
+					<div className="tt-ev">{t`Danach gehen ${eur(ziel)} für „${danach}“ ab.`}</div>
 				</>
 			)}
 		</>

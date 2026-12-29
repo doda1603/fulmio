@@ -1,5 +1,8 @@
+import { t } from '@lingui/core/macro';
 import { config } from './config';
 import { authService } from './authService';
+import { language } from './i18n/language';
+import { serverText, type Refusal } from './i18n/serverText';
 
 export interface ModulePermissions {
   weather: boolean;
@@ -103,11 +106,14 @@ export interface SystemStatus {
 async function readError(res: Response, fallback: string): Promise<string> {
   const text = await res.text().catch(() => '');
   if (!text) return fallback;
+  let refusal: Refusal;
   try {
-    return (JSON.parse(text) as { error?: string }).error || fallback;
+    refusal = JSON.parse(text);
   } catch {
     return text;
   }
+  // Without `lang` the admin routes answer in English, whatever the language of the account
+  return serverText({ lang: language, ...refusal }, fallback);
 }
 
 export const adminService = {
@@ -115,7 +121,7 @@ export const adminService = {
     const res = await fetch(`${config.apiBaseUrl}/admin/users`, {
       headers: authService.getAuthHeaders(),
     });
-    if (!res.ok) throw new Error('Fehler beim Laden der Benutzer');
+    if (!res.ok) throw new Error(t`Fehler beim Laden der Benutzer`);
     const data = await res.json();
     return data.users as AdminUser[];
   },
@@ -127,7 +133,7 @@ export const adminService = {
       body: JSON.stringify(payload),
     });
     if (!res.ok) {
-      throw new Error(await readError(res, 'Fehler beim Aktualisieren des Benutzers'));
+      throw new Error(await readError(res, t`Fehler beim Aktualisieren des Benutzers`));
     }
     const data = await res.json();
     return data.user as AdminUser;
@@ -139,7 +145,7 @@ export const adminService = {
       headers: authService.getAuthHeaders(),
     });
     if (!res.ok) {
-      throw new Error(await readError(res, 'Fehler beim Löschen des Benutzers'));
+      throw new Error(await readError(res, t`Fehler beim Löschen des Benutzers`));
     }
   },
 
@@ -150,7 +156,7 @@ export const adminService = {
       body: JSON.stringify({ username, password, is_admin, shares_default_list: flags?.shares_default_list ?? false }),
     });
     if (!res.ok) {
-      throw new Error(await readError(res, 'Fehler beim Erstellen des Benutzers'));
+      throw new Error(await readError(res, t`Fehler beim Erstellen des Benutzers`));
     }
     const data = await res.json();
     return data.user as AdminUser;
@@ -163,7 +169,7 @@ export const adminService = {
       body: JSON.stringify({ is_admin }),
     });
     if (!res.ok) {
-      throw new Error(await readError(res, 'Fehler beim Aktualisieren des Admin-Status'));
+      throw new Error(await readError(res, t`Fehler beim Aktualisieren des Admin-Status`));
     }
   },
 
@@ -176,7 +182,7 @@ export const adminService = {
       body: JSON.stringify({ shares_default_list }),
     });
     if (!res.ok) {
-      throw new Error(await readError(res, 'Fehler beim Aktualisieren der gemeinsamen Liste'));
+      throw new Error(await readError(res, t`Fehler beim Aktualisieren der gemeinsamen Liste`));
     }
   },
 
@@ -187,7 +193,7 @@ export const adminService = {
       body: JSON.stringify(permissions),
     });
     if (!res.ok) {
-      throw new Error(await readError(res, 'Fehler beim Aktualisieren der Modul-Berechtigungen'));
+      throw new Error(await readError(res, t`Fehler beim Aktualisieren der Modul-Berechtigungen`));
     }
   },
 
@@ -195,7 +201,7 @@ export const adminService = {
     const res = await fetch(`${config.apiBaseUrl}/admin/invites`, {
       headers: authService.getAuthHeaders(),
     });
-    if (!res.ok) throw new Error('Fehler beim Laden der Einladungen');
+    if (!res.ok) throw new Error(t`Fehler beim Laden der Einladungen`);
     const data = await res.json();
     return data.invites as AdminInvite[];
   },
@@ -207,7 +213,7 @@ export const adminService = {
       body: JSON.stringify(payload),
     });
     if (!res.ok) {
-      throw new Error(await readError(res, 'Fehler beim Erstellen der Einladung'));
+      throw new Error(await readError(res, t`Fehler beim Erstellen der Einladung`));
     }
     return res.json();
   },
@@ -218,7 +224,7 @@ export const adminService = {
       headers: authService.getAuthHeaders(),
     });
     if (!res.ok) {
-      throw new Error(await readError(res, 'Fehler beim Widerrufen der Einladung'));
+      throw new Error(await readError(res, t`Fehler beim Widerrufen der Einladung`));
     }
   },
 
@@ -226,7 +232,7 @@ export const adminService = {
     const res = await fetch(`${config.apiBaseUrl}/admin/status`, {
       headers: authService.getAuthHeaders(),
     });
-    if (!res.ok) throw new Error('Fehler beim Laden des Systemstatus');
+    if (!res.ok) throw new Error(t`Fehler beim Laden des Systemstatus`);
     return res.json();
   },
 
@@ -234,7 +240,7 @@ export const adminService = {
     const res = await fetch(`${config.apiBaseUrl}/admin/analytics/visitors?period=${period}`, {
       headers: authService.getAuthHeaders(),
     });
-    if (!res.ok) throw new Error('Fehler beim Laden der Besucherstatistiken');
+    if (!res.ok) throw new Error(t`Fehler beim Laden der Besucherstatistiken`);
     return res.json();
   },
 
@@ -242,7 +248,7 @@ export const adminService = {
     const res = await fetch(`${config.apiBaseUrl}/admin/analytics/modules?period=${period}`, {
       headers: authService.getAuthHeaders(),
     });
-    if (!res.ok) throw new Error('Fehler beim Laden der Modulnutzung');
+    if (!res.ok) throw new Error(t`Fehler beim Laden der Modulnutzung`);
     return res.json();
   },
 };

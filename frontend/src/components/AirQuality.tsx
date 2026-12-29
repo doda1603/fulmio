@@ -1,11 +1,7 @@
+import { t } from '@lingui/core/macro';
+import { percent } from '$lib/i18n/format';
 import { useEffect, useState } from 'react';
-import {
-  fetchDWDPollen,
-  getDWDLevelInfo,
-  isDWDExclusive,
-  parseDWDValue,
-  type DWDPollenData,
-} from '$lib/dwdPollenService';
+import { fetchDWDPollen, getDWDLevelInfo, isDWDExclusive, parseDWDValue, type DWDPollenData, dwdPollenName } from '$lib/dwdPollenService';
 import type { IconName } from '$lib/icons/glyphs';
 import { StillWhenClosed } from '$lib/react/StillWhenClosed';
 import { slide, usePresence } from '$lib/react/transitions';
@@ -89,8 +85,8 @@ function dailyPollenAvg(airQuality: AirQualityData, arr: Series, timeZone: strin
 type PollenTrend = { icon: IconName | null; text: string; color: string };
 
 function getPollenTrend(today: number | null, tomorrow: number | null, day3: number | null): PollenTrend {
-  if (today === null) return { icon: null, text: 'keine Daten', color: 'text-gray-400' };
-  if (tomorrow === null) return { icon: 'arrow-right', text: 'stabil', color: 'text-gray-400' };
+  if (today === null) return { icon: null, text: t`keine Daten`, color: 'text-gray-400' };
+  if (tomorrow === null) return { icon: 'arrow-right', text: t`stabil`, color: 'text-gray-400' };
 
   const avgFuture = day3 !== null ? (tomorrow + day3) / 2 : tomorrow;
   const change = avgFuture - today;
@@ -107,11 +103,11 @@ function getPollenTrend(today: number | null, tomorrow: number | null, day3: num
     }
   }
 
-  if (pctChange > 30) return { icon: 'trend-up', text: 'steigend', color: 'text-orange-500' };
-  if (pctChange > 10) return { icon: 'arrow-up-right', text: 'leicht steigend', color: 'text-yellow-500' };
-  if (pctChange < -30) return { icon: 'trend-down', text: 'fallend', color: 'text-green-500' };
-  if (pctChange < -10) return { icon: 'arrow-down-right', text: 'leicht fallend', color: 'text-lime-500' };
-  return { icon: 'arrow-right', text: 'stabil', color: 'text-gray-500' };
+  if (pctChange > 30) return { icon: 'trend-up', text: t`steigend`, color: 'text-orange-500' };
+  if (pctChange > 10) return { icon: 'arrow-up-right', text: t`leicht steigend`, color: 'text-yellow-500' };
+  if (pctChange < -30) return { icon: 'trend-down', text: t`fallend`, color: 'text-green-500' };
+  if (pctChange < -10) return { icon: 'arrow-down-right', text: t`leicht fallend`, color: 'text-lime-500' };
+  return { icon: 'arrow-right', text: t`stabil`, color: 'text-gray-500' };
 }
 
 /** DWD entries for plants Open-Meteo does not know, those with 0 included (Germany only) */
@@ -121,7 +117,7 @@ function dwdEntriesOf(data: DWDPollenData | null, selection: string) {
     .filter(([key]) => isDWDExclusive(key) && isPollenSelected(selection, key))
     .map(([key, val]) => ({
       key,
-      name: val.name_de || key,
+      name: dwdPollenName(key) ?? (val.name_de || key),
       today: val.today,
       tomorrow: val.tomorrow,
       dayAfterTo: val.dayafter_to,
@@ -199,7 +195,7 @@ export function AirQuality({ weatherData }: Props) {
       <div className="flex items-center gap-3 mb-6 wx-card px-4 py-3 sm:px-5" role="status">
         <Icon name="leaf" className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
         <p className="text-sm text-gray-500 dark:text-gray-400">
-          Luftqualitätsdaten werden geladen oder sind gerade nicht verfügbar.
+          {t`Luftqualitätsdaten werden geladen oder sind gerade nicht verfügbar.`}
         </p>
       </div>
     );
@@ -275,7 +271,7 @@ function AirQualityCard({ airQuality, timeZone, dwdData, isExpanded, onToggle }:
         <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
           <IconBadge name="leaf" className="bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400" />
           <div className="flex-1 min-w-0">
-            <h2 className="text-lg font-semibold tracking-tight text-gray-800 dark:text-gray-100">Luftqualität & Pollen</h2>
+            <h2 className="text-lg font-semibold tracking-tight text-gray-800 dark:text-gray-100">{t`Luftqualität & Pollen`}</h2>
 
             {!isExpanded && (
               <>
@@ -287,7 +283,7 @@ function AirQualityCard({ airQuality, timeZone, dwdData, isExpanded, onToggle }:
                 </div>
                 {highest.level >= 2 && (
                   <p className="mt-1 text-xs text-gray-500 dark:text-gray-400 truncate">
-                    Pollen:{' '}
+                    {t`Pollen:`}{' '}
                     <span className={`font-medium ${highest.color}`}>
                       {highest.name} {highest.label.toLowerCase()}
                     </span>
@@ -301,7 +297,7 @@ function AirQualityCard({ airQuality, timeZone, dwdData, isExpanded, onToggle }:
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-gray-400" aria-hidden="true">
           <Icon name="caret-down" className={`h-5 w-5 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
         </span>
-        <span className="sr-only">{isExpanded ? 'Details ausblenden' : 'Details anzeigen'}</span>
+        <span className="sr-only">{isExpanded ? t`Details ausblenden` : t`Details anzeigen`}</span>
       </button>
 
       {/* Details (expandable) */}
@@ -317,7 +313,7 @@ function AirQualityCard({ airQuality, timeZone, dwdData, isExpanded, onToggle }:
               <section aria-labelledby="aq-heading">
                 <div className="flex items-center justify-between gap-3">
                   <h3 id="aq-heading" className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                    Luftqualität <span className="font-normal text-gray-500 dark:text-gray-400">(EAQI)</span>
+                    {t`Luftqualität`}{' '}<span className="font-normal text-gray-500 dark:text-gray-400">(EAQI)</span>
                   </h3>
                   <AqiPill aqi={aqi} className="px-2.5" />
                 </div>
@@ -333,14 +329,14 @@ function AirQualityCard({ airQuality, timeZone, dwdData, isExpanded, onToggle }:
                     ))}
                   </div>
                   <div className="mt-0.5 flex justify-between text-xs text-gray-500 dark:text-gray-400">
-                    <span>gut</span>
-                    <span>extrem schlecht</span>
+                    <span>{t`gut`}</span>
+                    <span>{t`extrem schlecht`}</span>
                   </div>
                 </div>
 
                 <dl className="grid grid-cols-2 gap-2 mt-4">
-                  <FineDust label="Feinstaub PM10" value={pm10} />
-                  <FineDust label="Feinstaub PM2,5" value={pm25} />
+                  <FineDust label={t`Feinstaub PM10`} value={pm10} />
+                  <FineDust label={t`Feinstaub PM2,5`} value={pm25} />
                 </dl>
               </section>
 
@@ -348,7 +344,7 @@ function AirQualityCard({ airQuality, timeZone, dwdData, isExpanded, onToggle }:
               <section aria-labelledby="pollen-heading">
                 <div className="mb-3 flex items-center justify-between gap-3">
                   <h3 id="pollen-heading" className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                    Pollenbelastung
+                    {t`Pollenbelastung`}
                   </h3>
                   {highest.level >= 2 && (
                     <span className={`min-w-0 truncate text-xs px-2.5 py-0.5 rounded-full ${highest.bgColor} text-gray-900 font-semibold`}>
@@ -368,7 +364,7 @@ function AirQualityCard({ airQuality, timeZone, dwdData, isExpanded, onToggle }:
                   >
                     <span className="font-medium">
                       <Icon name="lightbulb" className="mr-1 inline-block h-3.5 w-3.5 align-[-0.15em]" />
-                      Tipp:
+                      {t`Tipp:`}
                     </span>{' '}
                     {highest.advice}
                   </div>
@@ -385,7 +381,7 @@ function AirQualityCard({ airQuality, timeZone, dwdData, isExpanded, onToggle }:
                         name={poll.name}
                         percent={Math.min((poll.val || 0) * 2, 100)}
                         level={level}
-                        amount={`${poll.val !== null ? formatDecimal(poll.val, 1) : '–'} Körner/m³`}
+                        amount={t`${poll.val !== null ? formatDecimal(poll.val, 1) : '–'} Körner/m³`}
                       />
                     );
                   })}
@@ -396,13 +392,13 @@ function AirQualityCard({ airQuality, timeZone, dwdData, isExpanded, onToggle }:
                       fromDwd
                       percent={Math.min(parseDWDValue(dwd.today) * 33.3, 100)}
                       level={getDWDLevelInfo(dwd.today)}
-                      amount={`Index ${formatDecimal(parseDWDValue(dwd.today), 1)} / 3`}
+                      amount={t`Index ${formatDecimal(parseDWDValue(dwd.today), 1)} / 3`}
                     />
                   ))}
                   {pollenData.length === 0 && dwdEntries.length === 0 && (
                     <li className="flex items-center gap-2 py-2 text-sm text-gray-500 dark:text-gray-400">
                       <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 flex-shrink-0" aria-hidden="true" />
-                      <span>Aktuell keine Pollenbelastung</span>
+                      <span>{t`Aktuell keine Pollenbelastung`}</span>
                     </li>
                   )}
                 </ul>
@@ -410,14 +406,14 @@ function AirQualityCard({ airQuality, timeZone, dwdData, isExpanded, onToggle }:
                 {/* 3-day trend */}
                 {(pollenTrends.length > 0 || dwdTrends.length > 0) && (
                   <div className="mt-4 pt-3 border-t border-gray-100 dark:border-white/5">
-                    <h4 className="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-2 uppercase tracking-wider">3-Tage-Trend</h4>
+                    <h4 className="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-2 uppercase tracking-wider">{t`3-Tage-Trend`}</h4>
                     {/* Column headers */}
                     <div className="flex items-center text-xs text-gray-500 dark:text-gray-400 mb-1 px-2" aria-hidden="true">
                       <span className="w-[4.75rem] sm:w-24 shrink-0" />
                       <div className="flex-1 grid grid-cols-3 text-center">
-                        <span>Heute</span>
-                        <span>Morgen</span>
-                        <span>Überm.</span>
+                        <span>{t`Heute`}</span>
+                        <span>{t`Morgen`}</span>
+                        <span>{t`Überm.`}</span>
                       </div>
                       <span className="w-[5.5rem] shrink-0" />
                     </div>
@@ -430,7 +426,7 @@ function AirQualityCard({ airQuality, timeZone, dwdData, isExpanded, onToggle }:
                       ))}
                     </div>
                     <p className="mt-2 text-xs leading-relaxed text-gray-500 dark:text-gray-400">
-                      Open-Meteo in Körnern pro m³ Luft{dwdTrends.length > 0 ? ', DWD als Index 0–3' : ''}.
+                      {dwdTrends.length > 0 ? t`Open-Meteo in Körnern pro m³ Luft, DWD als Index 0–3.` : t`Open-Meteo in Körnern pro m³ Luft.`}
                     </p>
                   </div>
                 )}
@@ -450,7 +446,7 @@ function AqiPill({ aqi, className }: { aqi: number | null; className: string }) 
   return (
     <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-full py-0.5 text-xs font-semibold tabular-nums ${className} ${colors}`}>
       <span className="font-bold">{aqi !== null ? Math.round(aqi) : '–'}</span>
-      <span>{band?.label ?? 'Keine Daten'}</span>
+      <span>{band?.label ?? t`Keine Daten`}</span>
     </span>
   );
 }

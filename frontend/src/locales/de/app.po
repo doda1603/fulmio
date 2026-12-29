@@ -11,6 +11,12 @@ msgstr ""
 msgid "— Änderungen werden später synchronisiert"
 msgstr "— Änderungen werden später synchronisiert"
 
+#. placeholder {0}: at(segments[1].start)
+#. placeholder {1}: phaseNoun(segments[1].hours)
+#: src/lib/weather/simpleForecast.ts
+msgid ", ab {0} {1}"
+msgstr ", ab {0} {1}"
+
 #: src/components/Footer.tsx
 msgid "· Schrift:"
 msgstr "· Schrift:"
@@ -39,6 +45,13 @@ msgstr "„Mitteilungen“ und dann „Fulmio“ wählen"
 msgid "„Websites“ und links „Mitteilungen“ wählen"
 msgstr "„Websites“ und links „Mitteilungen“ wählen"
 
+#. placeholder {0}: insight.minutes
+#. placeholder {1}: capitalize(noun)
+#. placeholder {2}: capitalize(noun)
+#: src/lib/weather/hazards.ts
+msgid "{0, plural, one {{1} in # Minuten} other {{2} in # Minuten}}"
+msgstr "{0, plural, one {{1} in # Minuten} other {{2} in # Minuten}}"
+
 #. placeholder {0}: others.length
 #: src/lib/shoppingTrip.ts
 msgid "{0, plural, one {{all} weiß Bescheid} other {{all} wissen Bescheid}}"
@@ -64,6 +77,12 @@ msgstr "{0, plural, one {{who} ist in „{name}“} other {{who} reden in „{na
 msgid "{0, plural, one {vor über # Jahr} other {vor über # Jahren}}"
 msgstr "{0, plural, one {vor über # Jahr} other {vor über # Jahren}}"
 
+#. placeholder {0}: start.since
+#. placeholder {1}: end.until
+#: src/lib/weather/precipKind.ts
+msgid "{0} {1}"
+msgstr "{0} {1}"
+
 #. placeholder {0}: (v * 100).toLocaleString(locale, { maximumFractionDigits: digits })
 #: src/lib/consumptionFormat.ts
 msgid "{0} %"
@@ -74,6 +93,18 @@ msgstr "{0} %"
 #: src/lib/consumptionFormat.ts
 msgid "{0} €"
 msgstr "{0} €"
+
+#. placeholder {0}: capitalize(noun)
+#. placeholder {1}: at(i)
+#: src/lib/weather/simpleForecast.ts
+msgid "{0} ab {1}{change}"
+msgstr "{0} ab {1}{change}"
+
+#. placeholder {0}: capitalize(noun)
+#. placeholder {1}: formatTime(startsAt, tz)
+#: src/lib/weather/simpleForecast.ts
+msgid "{0} ab etwa {1} Uhr"
+msgstr "{0} ab etwa {1} Uhr"
 
 #. placeholder {0}: deviceName(device.user_agent)
 #: src/components/push/NotificationsPage.tsx
@@ -112,6 +143,16 @@ msgstr "{0} kauft gerade ein, seit {1}"
 msgid "{0} lädt dich auf „{1}“ ein"
 msgstr "{0} lädt dich auf „{1}“ ein"
 
+#. placeholder {0}: NF1.format(a / 1e6)
+#: src/lib/financePlan/format.ts
+msgid "{0} Mio."
+msgstr "{0} Mio."
+
+#. placeholder {0}: oneDecimal(obs.precipitation_60)
+#: src/lib/weather/stationData.ts
+msgid "{0} mm in 1 h"
+msgstr "{0} mm in 1 h"
+
 #. placeholder {0}: nameOf(requests[0].from_name)
 #: src/lib/crew/digest.ts
 msgid "{0} möchte dir schreiben"
@@ -137,6 +178,17 @@ msgstr "{0} spricht"
 msgid "{0} synchronisiert"
 msgstr "{0} synchronisiert"
 
+#. placeholder {0}: NF1.format(a / 1e3)
+#: src/lib/financePlan/format.ts
+msgid "{0} Tsd."
+msgstr "{0} Tsd."
+
+#. placeholder {0}: nouns[0]
+#. placeholder {1}: nouns[1]
+#: src/lib/weather/precipKind.ts
+msgid "{0} und {1} im Wechsel"
+msgstr "{0} und {1} im Wechsel"
+
 #. placeholder {0}: card.title
 #: src/components/dashboard/WidgetGrid.tsx
 msgid "{0} verschieben. Mit den Pfeiltasten bewegen."
@@ -152,6 +204,12 @@ msgstr "{0} von {1} Zieletappen auf Kurs"
 #: src/components/modules/ModulesPage.tsx
 msgid "{0} zurück"
 msgstr "{0} zurück"
+
+#. placeholder {0}: day.phrase
+#. placeholder {1}: Math.round(precip)
+#: src/lib/weather/descriptions.ts
+msgid "{0}, zusammen {1} mm"
+msgstr "{0}, zusammen {1} mm"
 
 #. placeholder {0}: labelOf(point, timeZone)
 #. placeholder {1}: Math.round(point.temperature)
@@ -170,6 +228,22 @@ msgstr "{0}: Position {1} von {2}"
 msgid "{active} von {allowed} Modulen aktiv"
 msgstr "{active} von {allowed} Modulen aktiv"
 
+#: src/lib/weather/precipKind.ts
+msgid "{amount} Millimeter"
+msgstr "{amount} Millimeter"
+
+#: src/lib/weather/utils.ts
+msgid "{base} {gustDescriptor}"
+msgstr "{base} {gustDescriptor}"
+
+#: src/lib/weather/descriptions.ts
+msgid "{base} und {windPhrase}"
+msgstr "{base} und {windPhrase}"
+
+#: src/lib/weather/precipKind.ts
+msgid "{before}, dann {noun}"
+msgstr "{before}, dann {noun}"
+
 #: src/lib/crew/digest.ts
 msgid "{count, plural, one {# Anfrage wartet auf dich} other {# Anfragen warten auf dich}}"
 msgstr "{count, plural, one {# Anfrage wartet auf dich} other {# Anfragen warten auf dich}}"
@@ -183,9 +257,72 @@ msgstr "{count, plural, one {# Erwähnung} other {# Erwähnungen}}"
 msgid "{count} von {0} gewählt"
 msgstr "{count} von {0} gewählt"
 
+#: src/lib/weather/descriptions.ts
+msgid "{dayPrefix} angenehm mild bei {maxRounded}°"
+msgstr "{dayPrefix} angenehm mild bei {maxRounded}°"
+
+#: src/lib/weather/descriptions.ts
+msgid "{dayPrefix} eisig kalt mit Temperaturen bis {minRounded}°"
+msgstr "{dayPrefix} eisig kalt mit Temperaturen bis {minRounded}°"
+
+#: src/lib/weather/descriptions.ts
+msgid "{dayPrefix} extrem heiß mit bis zu {maxRounded}°"
+msgstr "{dayPrefix} extrem heiß mit bis zu {maxRounded}°"
+
+#: src/lib/weather/descriptions.ts
+msgid "{dayPrefix} frisch bei {maxRounded}°"
+msgstr "{dayPrefix} frisch bei {maxRounded}°"
+
+#: src/lib/weather/descriptions.ts
+msgid "{dayPrefix} frostig kalt bei {maxRounded}°"
+msgstr "{dayPrefix} frostig kalt bei {maxRounded}°"
+
+#: src/lib/weather/descriptions.ts
+msgid "{dayPrefix} kalt bei nur {maxRounded}°"
+msgstr "{dayPrefix} kalt bei nur {maxRounded}°"
+
+#: src/lib/weather/descriptions.ts
+msgid "{dayPrefix} kühl mit Höchstwerten um {maxRounded}°"
+msgstr "{dayPrefix} kühl mit Höchstwerten um {maxRounded}°"
+
+#: src/lib/weather/descriptions.ts
+msgid "{dayPrefix} sehr warm mit Höchstwerten um {maxRounded}°"
+msgstr "{dayPrefix} sehr warm mit Höchstwerten um {maxRounded}°"
+
+#: src/lib/weather/descriptions.ts
+msgid "{dayPrefix} sommerlich warm bei {maxRounded}°"
+msgstr "{dayPrefix} sommerlich warm bei {maxRounded}°"
+
+#. placeholder {0}: at(dryAt)
+#: src/lib/weather/simpleForecast.ts
+msgid "{falls} bis etwa {0}"
+msgstr "{falls} bis etwa {0}"
+
+#: src/lib/weather/simpleForecast.ts
+msgid "{falls} hält an"
+msgstr "{falls} hält an"
+
+#. placeholder {0}: at(dryAt)
+#: src/lib/weather/simpleForecast.ts
+msgid "{falls}, bis etwa {0}"
+msgstr "{falls}, bis etwa {0}"
+
+#: src/lib/weather/descriptions.ts
+msgid "{first} – an Sonnenschutz denken"
+msgstr "{first} – an Sonnenschutz denken"
+
+#: src/lib/weather/descriptions.ts
+msgid "{first} – Sonnenschutz unbedingt erforderlich!"
+msgstr "{first} – Sonnenschutz unbedingt erforderlich!"
+
 #: src/components/dashboard/HourlyCurve.tsx
+#: src/lib/i18n/format.ts
 msgid "{hour} Uhr"
 msgstr "{hour} Uhr"
+
+#: src/lib/weather/precipKind.ts
+msgid "{label} {timing}"
+msgstr "{label} {timing}"
 
 #: src/components/dashboard/ConsumptionPreview.tsx
 msgid "{location_count, plural, one {# Standort} other {# Standorte}}"
@@ -198,6 +335,10 @@ msgstr "{meter_count, plural, one {# Zähler} other {# Zähler}}"
 #: src/components/dashboard/ConsumptionPreview.tsx
 msgid "{meter_count, plural, one {Zähler} other {Zähler}}"
 msgstr "{meter_count, plural, one {Zähler} other {Zähler}}"
+
+#: src/lib/weather/applyRadarNowcast.ts
+msgid "{mins, plural, one {{kindWord} in # Minute} other {{kindWord} in # Minuten}}"
+msgstr "{mins, plural, one {{kindWord} in # Minute} other {{kindWord} in # Minuten}}"
 
 #: src/lib/crew/digest.ts
 msgid "{more, plural, one {# weitere} other {# weitere}}"
@@ -230,6 +371,10 @@ msgstr "{name} unter Windows"
 #: src/components/OfflineBanner.tsx
 msgid "{pendingCount} ausstehend"
 msgstr "{pendingCount} ausstehend"
+
+#: src/lib/weather/applyRadarNowcast.ts
+msgid "{raining} — lässt gegen {time} nach"
+msgstr "{raining} — lässt gegen {time} nach"
 
 #: src/lib/i18n/format.ts
 msgid "{time} Uhr"
@@ -267,6 +412,15 @@ msgstr "{USERNAME_MIN} bis {USERNAME_MAX} Zeichen: Buchstaben, Ziffern, Unterstr
 msgid "{USERNAME_MIN} bis {USERNAME_MAX} Zeichen."
 msgstr "{USERNAME_MIN} bis {USERNAME_MAX} Zeichen."
 
+#: src/lib/i18n/format.ts
+msgid "{value} %"
+msgstr "{value} %"
+
+#. placeholder {0}: phases[i].noun
+#: src/lib/weather/precipKind.ts
+msgid "{when} {0}"
+msgstr "{when} {0}"
+
 #. placeholder {0}: sector.nr
 #: src/components/modules/ModulesPage.tsx
 msgid "// Sektor {0}"
@@ -275,6 +429,31 @@ msgstr "// Sektor {0}"
 #: src/components/dashboard/CoursesPreview.tsx
 msgid "24 h Änderung"
 msgstr "24 h Änderung"
+
+#. placeholder {0}: at(i)
+#: src/lib/weather/simpleForecast.ts
+msgid "Ab {0} {noun}{change}"
+msgstr "Ab {0} {noun}{change}"
+
+#: src/lib/weather/precipKind.ts
+msgid "ab dem Abend"
+msgstr "ab dem Abend"
+
+#: src/lib/weather/precipKind.ts
+msgid "ab dem Morgen"
+msgstr "ab dem Morgen"
+
+#: src/lib/weather/precipKind.ts
+msgid "ab dem Nachmittag"
+msgstr "ab dem Nachmittag"
+
+#: src/lib/weather/precipKind.ts
+msgid "ab dem Vormittag"
+msgstr "ab dem Vormittag"
+
+#: src/lib/weather/precipKind.ts
+msgid "ab Mittag"
+msgstr "ab Mittag"
 
 #: src/lib/weather/pushPreferences.ts
 msgid "Ab Stufe 1: alle Warnungen"
@@ -292,10 +471,31 @@ msgstr "Ab Stufe 3: Unwetter"
 msgid "Abbrechen"
 msgstr "Abbrechen"
 
+#: src/lib/weather/utils.ts
+msgid "abends"
+msgstr "abends"
+
+#: src/lib/weather/utils.ts
+msgctxt "from … to …"
+msgid "abends"
+msgstr "abends"
+
+#: src/lib/weather/simpleForecast.ts
+msgid "Abends"
+msgstr "Abends"
+
 #: src/components/navbar/menus.tsx
 #: src/components/navbar/MobileBottomNav.tsx
 msgid "Abmelden"
 msgstr "Abmelden"
+
+#: src/lib/weather/astronomy.ts
+msgid "Abnehmende Sichel"
+msgstr "Abnehmende Sichel"
+
+#: src/lib/weather/astronomy.ts
+msgid "Abnehmender Mond"
+msgstr "Abnehmender Mond"
 
 #: src/components/navbar/menus.tsx
 msgid "Admin-Bereich"
@@ -321,6 +521,10 @@ msgstr "Agenten sind Sprachmodelle anderer Firmen. Damit sie antworten können, 
 msgid "aktiv"
 msgstr "aktiv"
 
+#: src/lib/weather/hazards.ts
+msgid "aktive Blitzentladung"
+msgstr "aktive Blitzentladung"
+
 #: src/lib/moduleCatalog.ts
 msgid "Aktuelle Live-Kurse von Kryptowährungen wie Bitcoin, Ethereum und vielen weiteren auf einen Blick."
 msgstr "Aktuelle Live-Kurse von Kryptowährungen wie Bitcoin, Ethereum und vielen weiteren auf einen Blick."
@@ -328,6 +532,10 @@ msgstr "Aktuelle Live-Kurse von Kryptowährungen wie Bitcoin, Ethereum und viele
 #: src/components/navbar/ChangePasswordModal.tsx
 msgid "Aktuelles Passwort"
 msgstr "Aktuelles Passwort"
+
+#: src/lib/financePlan/model.ts
+msgid "alle 2 Monate"
+msgstr "alle 2 Monate"
 
 #: src/components/auth/ModulePicker.tsx
 msgid "Alle abwählen"
@@ -351,6 +559,10 @@ msgstr "Alle wählen"
 msgid "Alle Zähler, Zählerstände und Preise."
 msgstr "Alle Zähler, Zählerstände und Preise."
 
+#: src/lib/weather/astronomy.ts
+msgid "Allergiker sollten Medikamente bereithalten"
+msgstr "Allergiker sollten Medikamente bereithalten"
+
 #: src/components/dashboard/ShoppingPreview.tsx
 msgid "Alles erledigt"
 msgstr "Alles erledigt"
@@ -371,9 +583,47 @@ msgstr "Alltag"
 msgid "Als App installieren"
 msgstr "Als App installieren"
 
+#: src/lib/favoritesService.ts
+msgid "Älteste zuerst"
+msgstr "Älteste zuerst"
+
+#. placeholder {0}: d.toLocaleDateString(locale, { day: 'numeric', month: 'long', ...(d.getFullYear() !== now.getFullYear() && { year: 'numeric' }) })
+#: src/lib/financePlan/dashboard.ts
+msgid "am {0}"
+msgstr "am {0}"
+
+#: src/lib/weather/descriptions.ts
+msgid "Am {weekday}"
+msgstr "Am {weekday}"
+
+#: src/lib/weather/precipKind.ts
+msgid "am Abend"
+msgstr "am Abend"
+
+#: src/lib/weather/precipKind.ts
+msgid "am Mittag"
+msgstr "am Mittag"
+
+#: src/lib/weather/precipKind.ts
+msgid "am Morgen"
+msgstr "am Morgen"
+
+#: src/lib/weather/precipKind.ts
+msgid "am Nachmittag"
+msgstr "am Nachmittag"
+
+#: src/lib/weather/precipKind.ts
+msgid "am Vormittag"
+msgstr "am Vormittag"
+
+#: src/lib/weather/astronomy.ts
 #: src/lib/weather/pushPreferences.ts
 msgid "Ambrosia"
 msgstr "Ambrosia"
+
+#: src/lib/weather/warningText.ts
+msgid "Amtliche Warnung: {name}"
+msgstr "Amtliche Warnung: {name}"
 
 #: src/components/weather/PushPreferencesForm.tsx
 msgid "Amtliche Warnungen"
@@ -382,6 +632,10 @@ msgstr "Amtliche Warnungen"
 #: src/components/consent/AiNotice.tsx
 msgid "An wen"
 msgstr "An wen"
+
+#: src/lib/legal/operator.ts
+msgid "Anbieter und Land der Datenbank"
+msgstr "Anbieter und Land der Datenbank"
 
 #: src/components/push/NotificationsPage.tsx
 msgid "Andere Geräte"
@@ -404,6 +658,18 @@ msgstr "Angemeldet als <0>{0}</0>"
 #: src/components/push/NotificationsPage.tsx
 msgid "Angemeldet am {0}"
 msgstr "Angemeldet am {0}"
+
+#: src/lib/weather/descriptions.ts
+msgid "Anhaltender Regen"
+msgstr "Anhaltender Regen"
+
+#: src/lib/weather/hazards.ts
+msgid "Anhaltender Regen {phrase}. Auf rutschige Straßen und volle Gullys achten."
+msgstr "Anhaltender Regen {phrase}. Auf rutschige Straßen und volle Gullys achten."
+
+#: src/lib/weather/hazards.ts
+msgid "Anhaltender Schneefall. Fahr vorsichtig und plane mehr Zeit ein."
+msgstr "Anhaltender Schneefall. Fahr vorsichtig und plane mehr Zeit ein."
 
 #: src/components/auth/LoginView.tsx
 #: src/components/auth/RecoverView.tsx
@@ -435,6 +701,10 @@ msgstr "Anna in #allgemein"
 #: src/components/dashboard/DashboardPage.tsx
 msgid "Anordnen"
 msgstr "Anordnen"
+
+#: src/lib/financePlan/model.ts
+msgid "Anzahlung neues Auto"
+msgstr "Anzahlung neues Auto"
 
 #: src/components/push/NotificationsPage.tsx
 msgid "App im Paket"
@@ -493,6 +763,10 @@ msgstr "Auf keiner deiner Listen steht etwas"
 msgid "auf Kurs"
 msgstr "auf Kurs"
 
+#: src/lib/weather/astronomy.ts
+msgid "Aufenthalt im Freien einschränken"
+msgstr "Aufenthalt im Freien einschränken"
+
 #: src/lib/crew/filter.ts
 msgid "Aus"
 msgstr "Aus"
@@ -504,6 +778,33 @@ msgstr "Ausschalten"
 #: src/components/push/NotificationsPage.tsx
 msgid "Auswählen"
 msgstr "Auswählen"
+
+#. placeholder {0}: kr.name
+#: src/lib/financePlan/simulate.ts
+msgid "Auszahlung {0}"
+msgstr "Auszahlung {0}"
+
+#: src/lib/weather/models.ts
+#: src/lib/weather/stationData.ts
+#: src/lib/weatherService.ts
+msgid "Auto"
+msgstr "Auto"
+
+#: src/lib/financePlan/model.ts
+msgid "Auto (Rate und Laden)"
+msgstr "Auto (Rate und Laden)"
+
+#: src/lib/weather/models.ts
+msgid "Automatisch"
+msgstr "Automatisch"
+
+#: src/lib/weather/models.ts
+msgid "Automatische Modellwahl je nach Region/Parameter. Stärke: weltweit (je nach Region). Zeithorizont: dynamisch (kurz–lang)."
+msgstr "Automatische Modellwahl je nach Region/Parameter. Stärke: weltweit (je nach Region). Zeithorizont: dynamisch (kurz–lang)."
+
+#: src/lib/financePlan/model.ts
+msgid "Basis"
+msgstr "Basis"
 
 #: src/lib/push/way.ts
 msgid "Bei „Benachrichtigungen senden“ die Blockierung aufheben"
@@ -517,6 +818,11 @@ msgstr "Bei dieser Seite „Erlauben“ einstellen"
 msgid "Bei dir zu Hause, etwa eine Stunde lang"
 msgstr "Bei dir zu Hause, etwa eine Stunde lang"
 
+#: src/lib/weather/hazards.ts
+msgid "Bei Temperaturen um 0°C fällt Regen. Straßen und Wege können sehr glatt werden."
+msgstr "Bei Temperaturen um 0°C fällt Regen. Straßen und Wege können sehr glatt werden."
+
+#: src/lib/weather/astronomy.ts
 #: src/lib/weather/pushPreferences.ts
 msgid "Beifuß"
 msgstr "Beifuß"
@@ -575,6 +881,10 @@ msgstr "Beträge umrechnen"
 msgid "Beträge zwischen Währungen umrechnen"
 msgstr "Beträge zwischen Währungen umrechnen"
 
+#: src/lib/weather/descriptions.ts
+msgid "Bewölkt"
+msgstr "Bewölkt"
+
 #: src/lib/crew/digest.ts
 msgid "Bild"
 msgstr "Bild"
@@ -583,6 +893,7 @@ msgstr "Bild"
 msgid "Bilder, zu denen jemand einen Agenten fragt"
 msgstr "Bilder, zu denen jemand einen Agenten fragt"
 
+#: src/lib/weather/astronomy.ts
 #: src/lib/weather/pushPreferences.ts
 msgid "Birke"
 msgstr "Birke"
@@ -596,9 +907,33 @@ msgstr "bis"
 msgid "bis {0}"
 msgstr "bis {0}"
 
+#: src/lib/weather/precipKind.ts
+msgid "bis in den Abend"
+msgstr "bis in den Abend"
+
+#: src/lib/weather/precipKind.ts
+msgid "bis in den Morgen"
+msgstr "bis in den Morgen"
+
+#: src/lib/weather/precipKind.ts
+msgid "bis in den Nachmittag"
+msgstr "bis in den Nachmittag"
+
+#: src/lib/weather/precipKind.ts
+msgid "bis in den Vormittag"
+msgstr "bis in den Vormittag"
+
+#: src/lib/weather/precipKind.ts
+msgid "bis in die Nacht"
+msgstr "bis in die Nacht"
+
 #: src/components/push/PushHere.tsx
 msgid "Bis sie eingebaut sind, melden sich deine anderen Geräte und der Browser, wenn du sie dort einschaltest."
 msgstr "Bis sie eingebaut sind, melden sich deine anderen Geräte und der Browser, wenn du sie dort einschaltest."
+
+#: src/lib/weather/precipKind.ts
+msgid "bis zum Mittag"
+msgstr "bis zum Mittag"
 
 #: src/components/push/PushHere.tsx
 msgid "Bisher gehen sie nur an {others, plural, one {ein anderes Gerät} other {# andere Geräte}}."
@@ -639,6 +974,22 @@ msgstr "Bitte zuerst anmelden."
 #: src/components/push/NotificationsPage.tsx
 msgid "blockiert"
 msgstr "blockiert"
+
+#: src/lib/weather/hazards.ts
+msgid "Böen bis {gust} km/h. Lose Gegenstände sichern und vorsichtig unterwegs sein."
+msgstr "Böen bis {gust} km/h. Lose Gegenstände sichern und vorsichtig unterwegs sein."
+
+#: src/lib/weather/hazards.ts
+msgid "Böen bis {gust} km/h. Vorsicht bei Aktivitäten im Freien."
+msgstr "Böen bis {gust} km/h. Vorsicht bei Aktivitäten im Freien."
+
+#: src/lib/geocodingService.ts
+msgid "Bundesland"
+msgstr "Bundesland"
+
+#: src/lib/geocodingService.ts
+msgid "Bundesstaat"
+msgstr "Bundesstaat"
 
 #: src/lib/authService.ts
 msgid "Challenge konnte nicht geladen werden"
@@ -694,6 +1045,11 @@ msgstr "Damit setzt du dein Passwort zurück, falls du es vergisst. Es gibt kein
 #: src/lib/push/way.ts
 msgid "Danach hierher zurückkommen"
 msgstr "Danach hierher zurückkommen"
+
+#. placeholder {0}: phases[i].noun
+#: src/lib/weather/precipKind.ts
+msgid "dann {0}"
+msgstr "dann {0}"
 
 #: src/components/push/NotificationsPage.tsx
 msgid "Dann bleibt es still, in allen Modulen. Durch kommen nur Unwetterwarnungen ab Stufe 3, Gewitter mit Hagel und was du auf eine Uhrzeit gelegt hast."
@@ -786,9 +1142,17 @@ msgstr "Daten konnten nicht geladen werden"
 msgid "Datenschutz"
 msgstr "Datenschutz"
 
-#: src/routes/privacy.tsx
-msgid "Datenschutzerklärung | Fulmio"
-msgstr "Datenschutzerklärung | Fulmio"
+#: src/lib/legal/operator.ts
+msgid "Dauer der Sicherungen"
+msgstr "Dauer der Sicherungen"
+
+#: src/lib/weather/warningText.ts
+msgid "Dauerregen"
+msgstr "Dauerregen"
+
+#: src/lib/weather/hazards.ts
+msgid "Dauerregen heute"
+msgstr "Dauerregen heute"
 
 #: src/components/account/DeleteAccountPage.tsx
 msgid "Dein Konto ist gelöscht"
@@ -853,6 +1217,10 @@ msgstr "Dem Server fehlen die Schlüssel für Push. Das kann nur der Betreiber �
 #: src/lib/i18n/serverText.ts
 msgid "Den Artikel gibt es schon unter den erledigten."
 msgstr "Den Artikel gibt es schon unter den erledigten."
+
+#: src/lib/geocodingService.ts
+msgid "Département"
+msgstr "Département"
 
 #: src/components/auth/RecoveredView.tsx
 msgid "Der alte Code gilt nicht mehr."
@@ -939,9 +1307,17 @@ msgstr "Der Zeitraum ist zu lang."
 msgid "Design"
 msgstr "Design"
 
+#: src/lib/weather/astronomy.ts
+msgid "Deutlich kälter durch Wind"
+msgstr "Deutlich kälter durch Wind"
+
 #: src/components/push/NotificationsPage.tsx
 msgid "Diagnose für dieses Gerät"
 msgstr "Diagnose für dieses Gerät"
+
+#: src/lib/weather/descriptions.ts
+msgid "Dichter Nebel"
+msgstr "Dichter Nebel"
 
 #: src/lib/push/device.ts
 msgid "Die Abfrage des Browsers wurde ohne Antwort geschlossen. Ohne „Zulassen“ kommt nichts an."
@@ -954,6 +1330,14 @@ msgstr "Die App ist noch nicht ganz geladen. Bitte die Seite neu laden und es no
 #: src/components/weather/PushPreferencesForm.tsx
 msgid "Die App zeigt nur diese Pflanzen."
 msgstr "Die App zeigt nur diese Pflanzen."
+
+#: src/lib/financePlan/model.ts
+msgid "Die Datei enthält keine Finanzplan-Daten."
+msgstr "Die Datei enthält keine Finanzplan-Daten."
+
+#: src/lib/ui/saveFile.ts
+msgid "Die Datei ließ sich nicht sichern"
+msgstr "Die Datei ließ sich nicht sichern"
 
 #: src/lib/push/way.ts
 msgid "Die Einstellungen des iPhones öffnen"
@@ -970,6 +1354,18 @@ msgstr "Die Liste ist leer"
 #: src/lib/shoppingTrip.ts
 msgid "Die Nachricht ging eben schon raus"
 msgstr "Die Nachricht ging eben schon raus"
+
+#: src/lib/weather/simpleForecast.ts
+msgid "Die nächsten {OUTLOOK_HOURS} Stunden trocken"
+msgstr "Die nächsten {OUTLOOK_HOURS} Stunden trocken"
+
+#: src/lib/weather/applyRadarNowcast.ts
+msgid "Die nächsten 2 Stunden kein Schnee"
+msgstr "Die nächsten 2 Stunden kein Schnee"
+
+#: src/lib/weather/applyRadarNowcast.ts
+msgid "Die nächsten 2 Stunden trocken"
+msgstr "Die nächsten 2 Stunden trocken"
 
 #: src/lib/authForm.ts
 msgid "Die Passwörter stimmen nicht überein."
@@ -1068,6 +1464,10 @@ msgstr "Doch behalten"
 msgid "Dort auf Teilen tippen"
 msgstr "Dort auf Teilen tippen"
 
+#: src/lib/financePlan/model.ts
+msgid "Drei Monatsausgaben als Reserve."
+msgstr "Drei Monatsausgaben als Reserve."
+
 #: src/lib/crew/digest.ts
 msgid "du"
 msgstr "du"
@@ -1129,9 +1529,38 @@ msgstr "Du: {text}"
 msgid "Dunkel"
 msgstr "Dunkel"
 
+#: src/lib/weather/descriptions.ts
+msgid "Dunst"
+msgstr "Dunst"
+
+#: src/lib/weather/descriptions.ts
+msgid "durchgehend sonnig"
+msgstr "durchgehend sonnig"
+
 #: src/lib/aiConsent.ts
 msgid "Dürfen Agenten deine Nachrichten lesen?"
 msgstr "Dürfen Agenten deine Nachrichten lesen?"
+
+#: src/lib/weather/hazards.ts
+msgid "DWD Radar"
+msgstr "DWD Radar"
+
+#: src/lib/weather/hazards.ts
+msgid "DWD-Radar verfolgt eine konvektive Zelle direkt über deinem Standort."
+msgstr "DWD-Radar verfolgt eine konvektive Zelle direkt über deinem Standort."
+
+#. placeholder {0}: Math.round(approaching.distanceKm)
+#: src/lib/weather/hazards.ts
+msgid "DWD-Radar verfolgt eine konvektive Zelle in {0} km Entfernung — sie erreicht deinen Standort in ca. {eta} Minuten."
+msgstr "DWD-Radar verfolgt eine konvektive Zelle in {0} km Entfernung — sie erreicht deinen Standort in ca. {eta} Minuten."
+
+#: src/lib/financePlan/model.ts
+msgid "E-Bike"
+msgstr "E-Bike"
+
+#: src/lib/financePlan/model.ts
+msgid "Eigenkapital Immobilie"
+msgstr "Eigenkapital Immobilie"
 
 #: src/lib/i18n/serverText.ts
 msgid "Ein anderer Artikel mit diesem Namen steht schon auf der Liste."
@@ -1140,6 +1569,10 @@ msgstr "Ein anderer Artikel mit diesem Namen steht schon auf der Liste."
 #: src/lib/i18n/serverText.ts
 msgid "Ein anderer Artikel mit diesem Namen steht schon unter den erledigten."
 msgstr "Ein anderer Artikel mit diesem Namen steht schon unter den erledigten."
+
+#: src/lib/weather/descriptions.ts
+msgid "ein Mix aus Sonne und Wolken"
+msgstr "ein Mix aus Sonne und Wolken"
 
 #: src/lib/accountDeletion.ts
 msgid "Ein Plan nur für dich, samt aller früheren Stände. Einen gemeinsamen Plan behalten die anderen."
@@ -1186,6 +1619,10 @@ msgstr "Einmal am Tag zur Uhrzeit des Berichts, nur in Deutschland"
 msgid "Einmal hier entsperren, dann stehen die Zahlen auch auf dem Dashboard."
 msgstr "Einmal hier entsperren, dann stehen die Zahlen auch auf dem Dashboard."
 
+#: src/lib/financePlan/model.ts
+msgid "einmalig"
+msgstr "einmalig"
+
 #: src/components/navbar/menus.tsx
 #: src/components/settings/SettingsPage.tsx
 msgid "Einstellungen"
@@ -1216,6 +1653,10 @@ msgstr "Einstellungen, „System“, „Benachrichtigungen“: Sind sie für {na
 msgid "Eintrag wählen"
 msgstr "Eintrag wählen"
 
+#: src/lib/weather/astronomy.ts
+msgid "Einzelne Pollen nachweisbar"
+msgstr "Einzelne Pollen nachweisbar"
+
 #. placeholder {0}: monthShort(zahlen.endeMi)
 #: src/components/dashboard/FinancePlanPreview.tsx
 msgid "Ende {0}"
@@ -1225,6 +1666,14 @@ msgstr "Ende {0}"
 msgid "Ende-zu-Ende verschlüsselt"
 msgstr "Ende-zu-Ende verschlüsselt"
 
+#: src/lib/coursesService.ts
+msgid "Entfernen fehlgeschlagen"
+msgstr "Entfernen fehlgeschlagen"
+
+#: src/lib/financePlan/simulate.ts
+msgid "Entnahmen und Korrekturen"
+msgstr "Entnahmen und Korrekturen"
+
 #: src/components/dashboard/FinancePlanPreview.tsx
 msgid "Entsperren"
 msgstr "Entsperren"
@@ -1232,6 +1681,29 @@ msgstr "Entsperren"
 #: src/lib/moduleCatalog.ts
 msgid "Erfasse Zählerstände für Strom, Wasser, Gas und mehr. Mehrere Zähler zu einem Zuhause zusammenfassen, Statistiken und Verbrauchsvorhersagen inklusive."
 msgstr "Erfasse Zählerstände für Strom, Wasser, Gas und mehr. Mehrere Zähler zu einem Zuhause zusammenfassen, Statistiken und Verbrauchsvorhersagen inklusive."
+
+#: src/lib/weather/warningText.ts
+msgid "Ergiebiger Dauerregen"
+msgstr "Ergiebiger Dauerregen"
+
+#: src/lib/weather/descriptions.ts
+msgid "Ergiebiger Schneefall"
+msgstr "Ergiebiger Schneefall"
+
+#. placeholder {0}: Math.round(snowSum)
+#: src/lib/weather/descriptions.ts
+msgid "Ergiebiger Schneefall, {0} cm."
+msgstr "Ergiebiger Schneefall, {0} cm."
+
+#. placeholder {0}: Math.round(maxGust)
+#: src/lib/weather/hazards.ts
+msgid "Erhöhte Wind- und Böengefahr {phrase}. Böen bis {0} km/h möglich. Lose Gegenstände sichern und vorsichtig unterwegs sein."
+msgstr "Erhöhte Wind- und Böengefahr {phrase}. Böen bis {0} km/h möglich. Lose Gegenstände sichern und vorsichtig unterwegs sein."
+
+#. placeholder {0}: formatTime(when, data.location.timezone)
+#: src/lib/weather/hazards.ts
+msgid "Erhöhtes Blitzrisiko (±60min). Maximale Aktivität um {0}. Geh in ein Gebäude und meide offene Flächen."
+msgstr "Erhöhtes Blitzrisiko (±60min). Maximale Aktivität um {0}. Geh in ein Gebäude und meide offene Flächen."
 
 #: src/components/push/NotificationsPage.tsx
 msgid "Erinnerung an den Monatsabschluss, am {day}. um {at} Uhr. Den Zeitpunkt änderst du <0>im Monatsabschluss</0>."
@@ -1249,6 +1721,7 @@ msgstr "Erinnerung ans Ablesen, wenn 35 Tage lang kein Zählerstand dazukam"
 msgid "erlaubt"
 msgstr "erlaubt"
 
+#: src/lib/weather/astronomy.ts
 #: src/lib/weather/pushPreferences.ts
 msgid "Erle"
 msgstr "Erle"
@@ -1263,6 +1736,11 @@ msgstr "Erneut"
 msgid "Erneut versuchen"
 msgstr "Erneut versuchen"
 
+#. placeholder {0}: phases[0].noun
+#: src/lib/weather/precipKind.ts
+msgid "erst {0}"
+msgstr "erst {0}"
+
 #: src/lib/moduleCatalog.ts
 msgid "Erstelle Einkaufslisten für dich alleine oder teile sie in Echtzeit mit anderen – praktisch für den Haushalt, die WG oder nur für dich persönlich."
 msgstr "Erstelle Einkaufslisten für dich alleine oder teile sie in Echtzeit mit anderen – praktisch für den Haushalt, die WG oder nur für dich persönlich."
@@ -1271,18 +1749,126 @@ msgstr "Erstelle Einkaufslisten für dich alleine oder teile sie in Echtzeit mit
 msgid "Erstellen"
 msgstr "Erstellen"
 
+#: src/lib/weather/astronomy.ts
+msgid "Erstes Viertel"
+msgstr "Erstes Viertel"
+
 #. placeholder {0}: eur(naechste.betrag)
 #: src/components/dashboard/FinancePlanPreview.tsx
 msgid "es fehlen {0}"
 msgstr "es fehlen {0}"
 
+#: src/lib/weather/applyRadarNowcast.ts
+msgid "Es gibt gefrierenden Regen"
+msgstr "Es gibt gefrierenden Regen"
+
+#: src/lib/weather/applyRadarNowcast.ts
+msgid "Es gibt Schneeregen"
+msgstr "Es gibt Schneeregen"
+
+#: src/lib/weather/applyRadarNowcast.ts
+msgid "Es graupelt"
+msgstr "Es graupelt"
+
+#: src/lib/weather/applyRadarNowcast.ts
+msgid "Es hagelt"
+msgstr "Es hagelt"
+
+#: src/lib/weather/applyRadarNowcast.ts
+msgid "Es nieselt"
+msgstr "Es nieselt"
+
+#: src/lib/weather/applyRadarNowcast.ts
+msgid "Es regnet"
+msgstr "Es regnet"
+
+#: src/lib/weather/applyRadarNowcast.ts
+msgid "Es schneit"
+msgstr "Es schneit"
+
 #: src/lib/weather/pushPreferences.ts
 msgid "Esche"
 msgstr "Esche"
 
+#: src/lib/financePlan/model.ts
+msgid "Etappe"
+msgstr "Etappe"
+
+#: src/lib/weather/astronomy.ts
+msgid "Etwas kälter durch Wind"
+msgstr "Etwas kälter durch Wind"
+
+#: src/lib/weather/astronomy.ts
+msgid "Etwas kühler als die Lufttemperatur"
+msgstr "Etwas kühler als die Lufttemperatur"
+
+#: src/lib/weather/astronomy.ts
+msgid "Etwas schwül"
+msgstr "Etwas schwül"
+
+#: src/lib/weather/astronomy.ts
+msgid "Etwas wärmer als die Lufttemperatur"
+msgstr "Etwas wärmer als die Lufttemperatur"
+
+#: src/lib/weather/warningText.ts
+msgid "Extrem ergiebiger Dauerregen"
+msgstr "Extrem ergiebiger Dauerregen"
+
+#: src/lib/weather/warningText.ts
+msgid "Extrem heftiger Starkregen"
+msgstr "Extrem heftiger Starkregen"
+
+#: src/lib/weather/hazards.ts
+msgid "Extrem starke Böen bis {gust} km/h. Aufenthalt im Freien vermeiden!"
+msgstr "Extrem starke Böen bis {gust} km/h. Aufenthalt im Freien vermeiden!"
+
+#: src/lib/weather/warningText.ts
+msgid "Extrem starke Schneeverwehung"
+msgstr "Extrem starke Schneeverwehung"
+
+#: src/lib/weather/warningText.ts
+msgid "Extrem starker Schneefall"
+msgstr "Extrem starker Schneefall"
+
+#: src/lib/weather/warningText.ts
+msgid "Extreme Hitze"
+msgstr "Extreme Hitze"
+
+#: src/lib/weather/warningText.ts
+msgid "Extreme Orkanböen"
+msgstr "Extreme Orkanböen"
+
+#: src/lib/weather/astronomy.ts
+msgid "Extreme Schwüle"
+msgstr "Extreme Schwüle"
+
+#: src/lib/weather/warningText.ts
+msgid "Extremes Gewitter"
+msgstr "Extremes Gewitter"
+
+#: src/lib/weather/utils.ts
+msgid "fast windstill"
+msgstr "fast windstill"
+
+#: src/lib/weather/utils.ts
+msgid "fast windstill mit leichten Böen"
+msgstr "fast windstill mit leichten Böen"
+
+#: src/lib/weather/utils.ts
+msgid "fast windstill, Böen bis {gust} km/h"
+msgstr "fast windstill, Böen bis {gust} km/h"
+
+#: src/lib/weather/utils.ts
+msgid "fast windstill, spürbare Böen bis {gust} km/h"
+msgstr "fast windstill, spürbare Böen bis {gust} km/h"
+
 #: src/routes/NotFound.tsx
 msgid "Fehler 404"
 msgstr "Fehler 404"
+
+#: src/lib/favoritesService.ts
+msgid "Fehler beim Aktualisieren"
+msgstr "Fehler beim Aktualisieren"
 
 #: src/components/navbar/ChangePasswordModal.tsx
 msgid "Fehler beim Ändern des Passworts"
@@ -1300,9 +1886,21 @@ msgstr "Fehler beim Entfernen"
 msgid "Fehler beim Erstellen des Recovery-Codes"
 msgstr "Fehler beim Erstellen des Recovery-Codes"
 
+#: src/lib/favoritesService.ts
+msgid "Fehler beim Hinzufügen"
+msgstr "Fehler beim Hinzufügen"
+
 #: src/lib/react/useLoaded.ts
 msgid "Fehler beim Laden"
 msgstr "Fehler beim Laden"
+
+#: src/lib/favoritesService.ts
+msgid "Fehler beim Löschen"
+msgstr "Fehler beim Löschen"
+
+#: src/lib/favoritesService.ts
+msgid "Fehler beim Setzen des Standard-Favoriten"
+msgstr "Fehler beim Setzen des Standard-Favoriten"
 
 #: src/lib/shoppingListService.ts
 msgid "Fehler beim Verlassen"
@@ -1338,9 +1936,9 @@ msgstr "Fertig"
 msgid "Finanzplan"
 msgstr "Finanzplan"
 
-#: src/routes/finanzplan.tsx
-msgid "Finanzplan | Fulmio"
-msgstr "Finanzplan | Fulmio"
+#: src/lib/weatherService.ts
+msgid "Flachland"
+msgstr "Flachland"
 
 #: src/components/push/PushHere.tsx
 msgid "Fragen darf Fulmio nicht noch einmal. So erlaubst du sie:"
@@ -1350,17 +1948,17 @@ msgstr "Fragen darf Fulmio nicht noch einmal. So erlaubst du sie:"
 msgid "Freigabe beenden"
 msgstr "Freigabe beenden"
 
-#: src/routes/courses.tsx
-msgid "Fulmio - Kurse"
-msgstr "Fulmio - Kurse"
+#: src/lib/financePlan/model.ts
+msgid "Freizeit und Ausgehen"
+msgstr "Freizeit und Ausgehen"
 
-#: src/routes/forex.tsx
-msgid "Fulmio - Währungsrechner"
-msgstr "Fulmio - Währungsrechner"
+#: src/lib/weather/utils.ts
+msgid "Frischer Wind"
+msgstr "Frischer Wind"
 
-#: src/routes/weather.tsx
-msgid "Fulmio - Wetter"
-msgstr "Fulmio - Wetter"
+#: src/lib/weather/warningText.ts
+msgid "Frost"
+msgstr "Frost"
 
 #: src/routes/Root.tsx
 msgid "Fulmio – deine private App. Kein Tracking, keine Werbung, kostenlos."
@@ -1411,9 +2009,43 @@ msgstr "Für dieses Konto gibt es keinen Recovery-Code."
 msgid "Gas"
 msgstr "Gas"
 
+#: src/lib/weatherService.ts
+msgid "Gebirge"
+msgstr "Gebirge"
+
+#: src/lib/weather/precipKind.ts
+msgctxt "in a sentence"
+msgid "gefrierender Regen"
+msgstr "gefrierender Regen"
+
+#: src/lib/weather/descriptions.ts
+msgid "Gefrierender Regen"
+msgstr "Gefrierender Regen"
+
+#: src/lib/weather/precipKind.ts
+msgctxt "in a sentence"
+msgid "Gefrierender Regen"
+msgstr "Gefrierender Regen"
+
+#: src/lib/weather/descriptions.ts
+msgid "Gefrierender Regen{timing}, Glättegefahr"
+msgstr "Gefrierender Regen{timing}, Glättegefahr"
+
 #: src/components/dashboard/DashboardHero.tsx
 msgid "Gefühlt <0>{felt}°</0>"
 msgstr "Gefühlt <0>{felt}°</0>"
+
+#: src/lib/weather/hazards.ts
+msgid "Geh in ein Gebäude und meide offene Flächen."
+msgstr "Geh in ein Gebäude und meide offene Flächen."
+
+#: src/lib/weather/hazards.ts
+msgid "Geh rechtzeitig in ein Gebäude."
+msgstr "Geh rechtzeitig in ein Gebäude."
+
+#: src/lib/financePlan/model.ts
+msgid "Gehalt (netto)"
+msgstr "Gehalt (netto)"
 
 #: src/lib/moduleSelection.ts
 msgid "Geld & Märkte"
@@ -1427,6 +2059,10 @@ msgstr "Gelöschtes Konto"
 msgid "Gemeinsame Liste"
 msgstr "Gemeinsame Liste"
 
+#: src/lib/geolocationService.ts
+msgid "Geolocation ist in diesem Browser nicht verfügbar"
+msgstr "Geolocation ist in diesem Browser nicht verfügbar"
+
 #: src/components/push/NotificationsPage.tsx
 #: src/components/push/useSetting.ts
 msgid "Gerade nicht erreichbar."
@@ -1435,6 +2071,14 @@ msgstr "Gerade nicht erreichbar."
 #: src/lib/i18n/serverText.ts
 msgid "Gerade sind zu viele Registrierungen offen. Bitte in ein paar Minuten noch einmal."
 msgstr "Gerade sind zu viele Registrierungen offen. Bitte in ein paar Minuten noch einmal."
+
+#: src/lib/weather/astronomy.ts
+msgid "Gering"
+msgstr "Gering"
+
+#: src/lib/weather/astronomy.ts
+msgid "Geringe Belastung möglich"
+msgstr "Geringe Belastung möglich"
 
 #: src/components/dashboard/FinancePlanPreview.tsx
 msgid "Gesamtvermögen"
@@ -1473,13 +2117,68 @@ msgstr "Gestern"
 msgid "Gestern abgelesen"
 msgstr "Gestern abgelesen"
 
+#: src/lib/financePlan/dashboard.ts
+msgid "gestern, {zeit}"
+msgstr "gestern, {zeit}"
+
 #: src/components/auth/ModulesView.tsx
 msgid "Gewählte Module erscheinen auf deiner Startseite. Ändern kannst du das jederzeit."
 msgstr "Gewählte Module erscheinen auf deiner Startseite. Ändern kannst du das jederzeit."
 
+#: src/lib/weather/descriptions.ts
 #: src/lib/weather/pushPreferences.ts
+#: src/lib/weather/warningText.ts
 msgid "Gewitter"
 msgstr "Gewitter"
+
+#: src/lib/weather/precipKind.ts
+msgctxt "in a sentence"
+msgid "Gewitter"
+msgstr "Gewitter"
+
+#: src/lib/weather/hazards.ts
+msgid "Gewitter aktuell"
+msgstr "Gewitter aktuell"
+
+#: src/lib/weather/hazards.ts
+msgid "Gewitter aktuell möglich"
+msgstr "Gewitter aktuell möglich"
+
+#: src/lib/weather/hazards.ts
+msgid "Gewitter in der Nähe"
+msgstr "Gewitter in der Nähe"
+
+#: src/lib/weather/hazards.ts
+msgid "Gewitter in der Nähe aktuell"
+msgstr "Gewitter in der Nähe aktuell"
+
+#: src/lib/weather/descriptions.ts
+msgid "Gewitter möglich"
+msgstr "Gewitter möglich"
+
+#: src/lib/weather/hazards.ts
+msgid "Gewittergefahr {phrase}. Bleib dann besser im Gebäude."
+msgstr "Gewittergefahr {phrase}. Bleib dann besser im Gebäude."
+
+#: src/lib/weather/hazards.ts
+msgid "Gewittergefahr heute"
+msgstr "Gewittergefahr heute"
+
+#: src/lib/weather/hazards.ts
+msgid "Gewittergefahr laut Vorhersage."
+msgstr "Gewittergefahr laut Vorhersage."
+
+#: src/lib/weather/hazards.ts
+msgid "Gewitterwarnung aktuell"
+msgstr "Gewitterwarnung aktuell"
+
+#: src/lib/weather/hazards.ts
+msgid "Gewitterzelle in ~{eta} Minuten"
+msgstr "Gewitterzelle in ~{eta} Minuten"
+
+#: src/lib/weather/hazards.ts
+msgid "Gewitterzelle über dir"
+msgstr "Gewitterzelle über dir"
 
 #: src/components/weather/PushPreferencesForm.tsx
 msgid "Gewitterzellen"
@@ -1489,13 +2188,47 @@ msgstr "Gewitterzellen"
 msgid "Gilt für alle deine Geräte."
 msgstr "Gilt für alle deine Geräte."
 
+#: src/lib/weather/warningText.ts
+msgid "Glätte"
+msgstr "Glätte"
+
+#: src/lib/weather/hazards.ts
+msgid "Glättegefahr {timePhrase}."
+msgstr "Glättegefahr {timePhrase}."
+
+#: src/lib/weather/hazards.ts
+msgid "Glättegefahr heute"
+msgstr "Glättegefahr heute"
+
+#: src/lib/weather/warningText.ts
+msgid "Glatteis"
+msgstr "Glatteis"
+
+#: src/lib/weather/hazards.ts
+msgid "Glatteisgefahr aktuell"
+msgstr "Glatteisgefahr aktuell"
+
+#: src/lib/weather/models.ts
+msgid "Globales ECMWF-Modell. Stärke: weltweit, besonders Europa. Zeithorizont: mittel–lang (bis ~15 Tage)."
+msgstr "Globales ECMWF-Modell. Stärke: weltweit, besonders Europa. Zeithorizont: mittel–lang (bis ~15 Tage)."
+
 #: src/lib/authService.ts
 msgid "GPS-Einstellung konnte nicht gespeichert werden"
 msgstr "GPS-Einstellung konnte nicht gespeichert werden"
 
+#: src/lib/geocodingService.ts
+msgid "Grafschaft"
+msgstr "Grafschaft"
+
+#: src/lib/weather/astronomy.ts
 #: src/lib/weather/pushPreferences.ts
 msgid "Gräser"
 msgstr "Gräser"
+
+#: src/lib/weather/precipKind.ts
+msgctxt "in a sentence"
+msgid "Graupel"
+msgstr "Graupel"
 
 #: src/lib/dashboardInsights.ts
 msgid "Gute Nacht"
@@ -1513,33 +2246,100 @@ msgstr "Guten Morgen"
 msgid "Guten Tag"
 msgstr "Guten Tag"
 
+#: src/lib/weather/precipKind.ts
+msgctxt "in a sentence"
+msgid "Hagel"
+msgstr "Hagel"
+
+#: src/lib/weather/hazards.ts
+msgid "Hagelgefahr"
+msgstr "Hagelgefahr"
+
 #: src/components/auth/DoneView.tsx
 msgid "Hake erst ab, dass du den Code notiert hast."
 msgstr "Hake erst ab, dass du den Code notiert hast."
 
+#: src/lib/financePlan/model.ts
+msgid "halbjährlich"
+msgstr "halbjährlich"
+
+#: src/lib/financePlan/model.ts
+msgid "Handy und Internet"
+msgstr "Handy und Internet"
+
 #: src/lib/weather/pushPreferences.ts
 msgid "Hasel"
 msgstr "Hasel"
+
+#: src/lib/weather/hazards.ts
+msgid "Heftige Schauer mit Gewittertendenz aktuell"
+msgstr "Heftige Schauer mit Gewittertendenz aktuell"
+
+#: src/lib/weather/hazards.ts
+msgid "Heftiger Schneefall {phrase}. Schnell wachsende Schneedecke und schlechte Sicht möglich."
+msgstr "Heftiger Schneefall {phrase}. Schnell wachsende Schneedecke und schlechte Sicht möglich."
+
+#: src/lib/weather/hazards.ts
+msgid "Heftiger Schneefall aktuell"
+msgstr "Heftiger Schneefall aktuell"
+
+#: src/lib/weather/hazards.ts
+msgid "Heftiger Schneefall heute"
+msgstr "Heftiger Schneefall heute"
+
+#: src/lib/weather/warningText.ts
+msgid "Heftiger Starkregen"
+msgstr "Heftiger Starkregen"
+
+#: src/lib/weather/utils.ts
+msgid "Heftiger Sturm"
+msgstr "Heftiger Sturm"
 
 #: src/components/navbar/themes.ts
 msgid "Hell"
 msgstr "Hell"
 
 #: src/lib/consumptionFormat.ts
+#: src/lib/weather/utils.ts
 msgid "heute"
 msgstr "heute"
 
 #: src/lib/crew/time.ts
+#: src/lib/weather/descriptions.ts
+#: src/lib/weather/utils.ts
 msgid "Heute"
 msgstr "Heute"
+
+#. placeholder {0}: said[0]
+#: src/lib/weather/utils.ts
+msgid "heute {0}"
+msgstr "heute {0}"
+
+#. placeholder {0}: said[0]
+#. placeholder {1}: said[1]
+#: src/lib/weather/utils.ts
+msgid "heute {0} und dann wieder {1}"
+msgstr "heute {0} und dann wieder {1}"
 
 #: src/components/dashboard/ConsumptionPreview.tsx
 msgid "Heute abgelesen"
 msgstr "Heute abgelesen"
 
+#: src/lib/weather/utils.ts
+msgid "heute den ganzen Tag"
+msgstr "heute den ganzen Tag"
+
+#: src/lib/weather/hazards.ts
+msgid "Heute liegen die Temperaturen um oder unter 0°C bei Niederschlag. Es besteht verbreitet Glättegefahr auf Straßen und Wegen."
+msgstr "Heute liegen die Temperaturen um oder unter 0°C bei Niederschlag. Es besteht verbreitet Glättegefahr auf Straßen und Wegen."
+
 #: src/components/dashboard/TodayRail.tsx
 msgid "Heute wichtig"
 msgstr "Heute wichtig"
+
+#: src/lib/financePlan/dashboard.ts
+msgid "heute, {zeit}"
+msgstr "heute, {zeit}"
 
 #: src/components/push/PushHere.tsx
 msgid "Hier ausschalten"
@@ -1556,6 +2356,34 @@ msgstr "Hier ist etwas schiefgelaufen"
 #: src/components/crew/CallDock.tsx
 msgid "Hinweis schließen"
 msgstr "Hinweis schließen"
+
+#: src/lib/weatherService.ts
+msgid "Historische Wetterdaten konnten nicht geladen werden"
+msgstr "Historische Wetterdaten konnten nicht geladen werden"
+
+#: src/lib/weather/warningText.ts
+msgid "Hitze"
+msgstr "Hitze"
+
+#: src/lib/weather/astronomy.ts
+msgid "Hoch"
+msgstr "Hoch"
+
+#: src/lib/weather/stationData.ts
+msgid "Höchstwerte {by} °C zu kühl"
+msgstr "Höchstwerte {by} °C zu kühl"
+
+#: src/lib/weather/stationData.ts
+msgid "Höchstwerte {by} °C zu warm"
+msgstr "Höchstwerte {by} °C zu warm"
+
+#: src/lib/weather/hazards.ts
+msgid "Hohe Temperaturen. Viel trinken und direkte Sonne meiden."
+msgstr "Hohe Temperaturen. Viel trinken und direkte Sonne meiden."
+
+#: src/lib/financePlan/model.ts
+msgid "Hund (Futter, Tierarzt)"
+msgstr "Hund (Futter, Tierarzt)"
 
 #: src/components/auth/RegisterView.tsx
 msgid "Ich bin mindestens {MIN_AGE} Jahre alt und stimme den <0>Nutzungsbedingungen</0> zu. Was mit meinen Daten passiert, steht in der <1>Datenschutzerklärung</1>."
@@ -1595,10 +2423,6 @@ msgstr "im Monat"
 msgid "Impressum"
 msgstr "Impressum"
 
-#: src/routes/imprint.tsx
-msgid "Impressum | Fulmio"
-msgstr "Impressum | Fulmio"
-
 #: src/components/auth/InstallGuide.tsx
 msgid "In Chrome oder Edge rechts in der Adressleiste"
 msgstr "In Chrome oder Edge rechts in der Adressleiste"
@@ -1606,6 +2430,10 @@ msgstr "In Chrome oder Edge rechts in der Adressleiste"
 #: src/components/dashboard/CrewPreview.tsx
 msgid "In deinen Kanälen hat noch niemand etwas geschrieben."
 msgstr "In deinen Kanälen hat noch niemand etwas geschrieben."
+
+#: src/lib/weather/hazards.ts
+msgid "In den letzten Stunden gab es Niederschlag bei Temperaturen um 0°C. Nasse Straßen und Wege können überfrieren."
+msgstr "In den letzten Stunden gab es Niederschlag bei Temperaturen um 0°C. Nasse Straßen und Wege können überfrieren."
 
 #: src/components/account/DeleteAccountPage.tsx
 msgid "In der App findest du es im Menü unter deinem Namen. Kommst du nicht mehr in dein Konto, schreib mit deinem Benutzernamen an <0>{CONTACT}</0>."
@@ -1618,6 +2446,10 @@ msgstr "In der App gibt es noch keine Meldungen"
 #: src/lib/push/way.ts
 msgid "In der App gibt es noch keine Meldungen."
 msgstr "In der App gibt es noch keine Meldungen."
+
+#: src/lib/weather/precipKind.ts
+msgid "in der Nacht"
+msgstr "in der Nacht"
 
 #: src/lib/push/way.ts
 msgid "In Safari links in der Adressleiste das Seitenmenü öffnen"
@@ -1652,11 +2484,16 @@ msgstr "Ist ein Fokus wie „Nicht stören“ an?"
 msgid "Ist ein Fokus wie „Nicht stören“ an? Dann warten Meldungen in der Mitteilungszentrale."
 msgstr "Ist ein Fokus wie „Nicht stören“ an? Dann warten Meldungen in der Mitteilungszentrale."
 
+#: src/lib/financePlan/model.ts
+msgid "jährlich"
+msgstr "jährlich"
+
 #: src/components/push/NotificationsPage.tsx
 msgid "jetzt"
 msgstr "jetzt"
 
 #: src/components/dashboard/HourlyCurve.tsx
+#: src/lib/weather/hourlyMiniTimeline.ts
 msgid "Jetzt"
 msgstr "Jetzt"
 
@@ -1668,9 +2505,17 @@ msgstr "Jetzt einrichten"
 msgid "Jetzt installieren"
 msgstr "Jetzt installieren"
 
+#: src/lib/weather/hazards.ts
+msgid "Kalte und sehr feuchte Luft kann für überfrierende Nässe und Reifglätte sorgen, vor allem in den Morgenstunden."
+msgstr "Kalte und sehr feuchte Luft kann für überfrierende Nässe und Reifglätte sorgen, vor allem in den Morgenstunden."
+
 #: src/lib/moduleCatalog.ts
 msgid "Kanäle für dich und deine Leute"
 msgstr "Kanäle für dich und deine Leute"
+
+#: src/lib/geocodingService.ts
+msgid "Kanton"
+msgstr "Kanton"
 
 #. placeholder {0}: monthLong(zahlen.jetztMi)
 #: src/components/dashboard/FinancePlanPreview.tsx
@@ -1689,9 +2534,18 @@ msgstr "Kapital, Ziele und Rente über die Jahre, verschlüsselt"
 msgid "Karten ziehen oder Griff mit Pfeiltasten bewegen"
 msgstr "Karten ziehen oder Griff mit Pfeiltasten bewegen"
 
+#: src/lib/weather/astronomy.ts
+msgid "Kaum Belastung für Allergiker"
+msgstr "Kaum Belastung für Allergiker"
+
 #: src/components/push/NotificationsPage.tsx
 msgid "kein Abo"
 msgstr "kein Abo"
+
+#. placeholder {0}: km / 2
+#: src/lib/weather/radarNowcast.ts
+msgid "Kein Niederschlag im Umkreis von {0} km in den nächsten 2 Stunden"
+msgstr "Kein Niederschlag im Umkreis von {0} km in den nächsten 2 Stunden"
 
 #: src/components/auth/AuthAbout.tsx
 msgid "Kein Tracking"
@@ -1701,13 +2555,25 @@ msgstr "Kein Tracking"
 msgid "Keine Antwort vom Server. Lade die Seite neu: Bist du dann noch angemeldet, ist dein Konto noch da."
 msgstr "Keine Antwort vom Server. Lade die Seite neu: Bist du dann noch angemeldet, ist dein Konto noch da."
 
+#: src/lib/weather/astronomy.ts
+msgid "Keine Belastung"
+msgstr "Keine Belastung"
+
 #: src/components/dashboard/CoursesPreview.tsx
 msgid "Keine Coins ausgewählt"
 msgstr "Keine Coins ausgewählt"
 
+#: src/lib/weather/astronomy.ts
+msgid "Keine Daten"
+msgstr "Keine Daten"
+
 #: src/components/auth/AuthAbout.tsx
 msgid "Keine E-Mail nötig"
 msgstr "Keine E-Mail nötig"
+
+#: src/lib/weather/astronomy.ts
+msgid "Keine Einschränkungen"
+msgstr "Keine Einschränkungen"
 
 #: src/lib/authService.ts
 msgid "Keine Internetverbindung. Dein Konto ist noch da."
@@ -1720,6 +2586,10 @@ msgstr "Keine Internetverbindung. Die App benötigt eine Verbindung für diese A
 #: src/lib/weather/pushPreferences.ts
 msgid "Keine Meldungen"
 msgstr "Keine Meldungen"
+
+#: src/lib/weatherService.ts
+msgid "Keine Verbindung – bitte später erneut versuchen"
+msgstr "Keine Verbindung – bitte später erneut versuchen"
 
 #: src/lib/push/pushHere.ts
 msgid "Keine Verbindung zum Server. Bitte gleich noch einmal versuchen."
@@ -1741,6 +2611,14 @@ msgstr "Keine Verbindung. Bitte später noch einmal."
 msgid "Keine Werbung"
 msgstr "Keine Werbung"
 
+#: src/lib/weatherService.ts
+msgid "Keine Wetterdaten erhalten"
+msgstr "Keine Wetterdaten erhalten"
+
+#: src/lib/financePlan/model.ts
+msgid "Kfz-Versicherung"
+msgstr "Kfz-Versicherung"
+
 #: src/components/account/AiConsentPage.tsx
 #: src/components/navbar/menus.tsx
 msgid "KI und deine Daten"
@@ -1750,9 +2628,29 @@ msgstr "KI und deine Daten"
 msgid "KI und deine Daten | Fulmio"
 msgstr "KI und deine Daten | Fulmio"
 
+#: src/lib/weather/models.ts
+msgid "KI-gestütztes ECMWF (experimentell). Stärke: global. Zeithorizont: mittel–lang (bis ~15 Tage)."
+msgstr "KI-gestütztes ECMWF (experimentell). Stärke: global. Zeithorizont: mittel–lang (bis ~15 Tage)."
+
+#: src/lib/weather/descriptions.ts
+msgid "Klar"
+msgstr "Klar"
+
 #: src/components/push/NotificationsPage.tsx
 msgid "Kommst du heute Abend?"
 msgstr "Kommst du heute Abend?"
+
+#: src/lib/consensusWeightsService.ts
+msgid "Konsens-Gewichtung konnte nicht geladen werden"
+msgstr "Konsens-Gewichtung konnte nicht geladen werden"
+
+#: src/lib/consensusWeightsService.ts
+msgid "Konsens-Gewichtung konnte nicht gespeichert werden"
+msgstr "Konsens-Gewichtung konnte nicht gespeichert werden"
+
+#: src/lib/consensusWeightsService.ts
+msgid "Konsens-Gewichtung konnte nicht zurückgesetzt werden"
+msgstr "Konsens-Gewichtung konnte nicht zurückgesetzt werden"
 
 #: src/components/auth/parts.tsx
 msgid "Konto"
@@ -1785,6 +2683,14 @@ msgstr "Konto löschen | Fulmio"
 msgid "Konto wird angelegt…"
 msgstr "Konto wird angelegt…"
 
+#: src/lib/weather/hazards.ts
+msgid "Konvektive Lage mit Druckabfall (≤ −2 hPa/3h) und auffälligen Niederschlag/Wind-Indikatoren."
+msgstr "Konvektive Lage mit Druckabfall (≤ −2 hPa/3h) und auffälligen Niederschlag/Wind-Indikatoren."
+
+#: src/lib/weather/hazards.ts
+msgid "Konvektive Lage mit niedrigem Luftdruck (≤ 1005 hPa) und auffälligen Niederschlag/Wind-Indikatoren."
+msgstr "Konvektive Lage mit niedrigem Luftdruck (≤ 1005 hPa) und auffälligen Niederschlag/Wind-Indikatoren."
+
 #: src/components/auth/RecoveryCodeCard.tsx
 #: src/components/navbar/ChangePasswordModal.tsx
 msgid "Kopieren"
@@ -1810,6 +2716,52 @@ msgstr "Kopiert!"
 msgid "Kostenlos"
 msgstr "Kostenlos"
 
+#. placeholder {0}: Math.round(gustMax)
+#: src/lib/weather/descriptions.ts
+msgid "kräftige Böen bis {0} km/h"
+msgstr "kräftige Böen bis {0} km/h"
+
+#: src/lib/weather/descriptions.ts
+msgid "Kräftige Schauer"
+msgstr "Kräftige Schauer"
+
+#: src/lib/weather/descriptions.ts
+msgid "Kräftiger Regen"
+msgstr "Kräftiger Regen"
+
+#: src/lib/weather/hazards.ts
+msgid "Kräftiger Regen {phrase}. Auf rutschige Straßen und volle Gullys achten."
+msgstr "Kräftiger Regen {phrase}. Auf rutschige Straßen und volle Gullys achten."
+
+#: src/lib/weather/hazards.ts
+msgid "Kräftiger Regen aktuell"
+msgstr "Kräftiger Regen aktuell"
+
+#: src/lib/weather/hazards.ts
+msgid "Kräftiger Regen heute"
+msgstr "Kräftiger Regen heute"
+
+#. placeholder {0}: Math.round(precip)
+#: src/lib/weather/descriptions.ts
+msgid "Kräftiger Regen, {0} mm."
+msgstr "Kräftiger Regen, {0} mm."
+
+#: src/lib/weather/hazards.ts
+msgid "Kräftiger Regen. Auf rutschige Straßen und volle Gullys achten."
+msgstr "Kräftiger Regen. Auf rutschige Straßen und volle Gullys achten."
+
+#: src/lib/financePlan/model.ts
+msgid "Kredit"
+msgstr "Kredit"
+
+#: src/lib/weather/astronomy.ts
+msgid "Kühler durch Wind"
+msgstr "Kühler durch Wind"
+
+#: src/lib/weatherService.ts
+msgid "Küste"
+msgstr "Küste"
+
 #. placeholder {0}: rest.join(' ')
 #: src/lib/consumptionFormat.ts
 msgid "KW {0}"
@@ -1827,6 +2779,63 @@ msgstr "läuft"
 msgid "Läuft als"
 msgstr "Läuft als"
 
+#: src/lib/financePlan/model.ts
+msgid "Läuft voraussichtlich zwei Jahre."
+msgstr "Läuft voraussichtlich zwei Jahre."
+
+#: src/lib/financePlan/simulate.ts
+msgid "Lebenshaltung im Ruhestand"
+msgstr "Lebenshaltung im Ruhestand"
+
+#: src/lib/financePlan/model.ts
+msgid "Lebensmittel"
+msgstr "Lebensmittel"
+
+#: src/lib/weather/astronomy.ts
+msgid "Leicht kühler durch Wind"
+msgstr "Leicht kühler durch Wind"
+
+#: src/lib/weather/astronomy.ts
+msgid "Leicht schwül"
+msgstr "Leicht schwül"
+
+#: src/lib/weather/utils.ts
+msgid "Leichte Brise"
+msgstr "Leichte Brise"
+
+#: src/lib/weather/descriptions.ts
+msgid "Leichte Schauer"
+msgstr "Leichte Schauer"
+
+#: src/lib/weather/descriptions.ts
+msgid "Leichte Schneeschauer"
+msgstr "Leichte Schneeschauer"
+
+#: src/lib/weather/descriptions.ts
+msgid "Leichter Niederschlag."
+msgstr "Leichter Niederschlag."
+
+#: src/lib/weather/descriptions.ts
+msgid "Leichter Regen"
+msgstr "Leichter Regen"
+
+#: src/lib/weather/descriptions.ts
+#: src/lib/weather/warningText.ts
+msgid "Leichter Schneefall"
+msgstr "Leichter Schneefall"
+
+#: src/lib/weather/descriptions.ts
+msgid "Leichter Schneefall."
+msgstr "Leichter Schneefall."
+
+#: src/lib/weather/utils.ts
+msgid "Leichter Wind"
+msgstr "Leichter Wind"
+
+#: src/lib/weather/warningText.ts
+msgid "Leiterseilschwingungen"
+msgstr "Leiterseilschwingungen"
+
 #: src/lib/dashboardInsights.ts
 msgid "Letzte Ablesung vor {sinceReading} Tagen"
 msgstr "Letzte Ablesung vor {sinceReading} Tagen"
@@ -1835,6 +2844,10 @@ msgstr "Letzte Ablesung vor {sinceReading} Tagen"
 #: src/components/OfflineBanner.tsx
 msgid "Letzte Sync: {0}"
 msgstr "Letzte Sync: {0}"
+
+#: src/lib/weather/astronomy.ts
+msgid "Letztes Viertel"
+msgstr "Letztes Viertel"
 
 #: src/lib/push/way.ts
 msgid "Links neben der Adresse auf das Schloss klicken"
@@ -1871,6 +2884,14 @@ msgstr "Löschen bestätigen"
 #: src/lib/shoppingListService.ts
 msgid "Löschen fehlgeschlagen"
 msgstr "Löschen fehlgeschlagen"
+
+#: src/lib/favoritesService.ts
+msgid "Manuelle Reihenfolge"
+msgstr "Manuelle Reihenfolge"
+
+#: src/lib/weather/utils.ts
+msgid "Mäßiger Wind"
+msgstr "Mäßiger Wind"
 
 #: src/components/navbar/MobileBottomNav.tsx
 msgid "Mehr"
@@ -1916,6 +2937,15 @@ msgstr "Meine Liste"
 msgid "Meine Pollen"
 msgstr "Meine Pollen"
 
+#: src/lib/weather/descriptions.ts
+msgid "meist bedeckt"
+msgstr "meist bedeckt"
+
+#. placeholder {0}: Math.round(maxProb)
+#: src/lib/weather/simpleForecast.ts
+msgid "Meist trocken · {risk} bis {0} %"
+msgstr "Meist trocken · {risk} bis {0} %"
+
 #: src/components/account/DeleteAccountPage.tsx
 msgid "Melde dich an und bestätige mit deinem Passwort. Das geht hier im Browser, die App brauchst du dafür nicht."
 msgstr "Melde dich an und bestätige mit deinem Passwort. Das geht hier im Browser, die App brauchst du dafür nicht."
@@ -1950,6 +2980,10 @@ msgstr "Menü"
 msgid "Menü schließen"
 msgstr "Menü schließen"
 
+#: src/lib/financePlan/model.ts
+msgid "Miete"
+msgstr "Miete"
+
 #: src/components/crew/CallDock.tsx
 msgid "Mikrofon einschalten"
 msgstr "Mikrofon einschalten"
@@ -1963,9 +2997,22 @@ msgstr "Mikrofon unterbrochen"
 msgid "Mindestens {PASSWORD_MIN} Zeichen"
 msgstr "Mindestens {PASSWORD_MIN} Zeichen"
 
+#: src/lib/weather/astronomy.ts
+msgid "Minimal"
+msgstr "Minimal"
+
 #: src/components/auth/InstallGuide.tsx
 msgid "Mit „Installieren“ bestätigen"
 msgstr "Mit „Installieren“ bestätigen"
+
+#. placeholder {0}: listOf(namen)
+#: src/lib/financePlan/dashboard.ts
+msgid "mit {0}"
+msgstr "mit {0}"
+
+#: src/lib/weather/utils.ts
+msgid "mit Böen bis {gust} km/h"
+msgstr "mit Böen bis {gust} km/h"
 
 #: src/components/auth/RecoverView.tsx
 msgid "Mit dem Recovery-Code, den du bei der Registrierung bekommen hast."
@@ -1974,6 +3021,43 @@ msgstr "Mit dem Recovery-Code, den du bei der Registrierung bekommen hast."
 #: src/components/navbar/ChangePasswordModal.tsx
 msgid "Mit einem Recovery-Code kannst du dein Passwort zurücksetzen, falls du es vergisst. Bewahre ihn sicher auf."
 msgstr "Mit einem Recovery-Code kannst du dein Passwort zurücksetzen, falls du es vergisst. Bewahre ihn sicher auf."
+
+#: src/lib/weather/utils.ts
+msgid "mit leichten Böen"
+msgstr "mit leichten Böen"
+
+#: src/lib/weather/utils.ts
+msgid "mit schweren Böen bis {gust} km/h"
+msgstr "mit schweren Böen bis {gust} km/h"
+
+#: src/lib/weather/utils.ts
+msgid "mit spürbaren Böen bis {gust} km/h"
+msgstr "mit spürbaren Böen bis {gust} km/h"
+
+#: src/lib/weather/utils.ts
+msgid "mit starken Böen bis {gust} km/h"
+msgstr "mit starken Böen bis {gust} km/h"
+
+#: src/lib/weather/utils.ts
+msgid "mittags"
+msgstr "mittags"
+
+#: src/lib/weather/utils.ts
+msgctxt "from … to …"
+msgid "mittags"
+msgstr "mittags"
+
+#: src/lib/weather/simpleForecast.ts
+msgid "Mittags"
+msgstr "Mittags"
+
+#: src/lib/weather/astronomy.ts
+msgid "Mittel"
+msgstr "Mittel"
+
+#: src/lib/weather/simpleForecast.ts
+msgid "Mitternacht"
+msgstr "Mitternacht"
 
 #: src/components/navbar/menus.tsx
 msgid "Modulauswahl"
@@ -1999,6 +3083,53 @@ msgstr "Module auswählen"
 msgid "Module konnten nicht gespeichert werden"
 msgstr "Module konnten nicht gespeichert werden"
 
+#: src/lib/weather/hazards.ts
+msgid "Mögliche Gewitter in der Nähe"
+msgstr "Mögliche Gewitter in der Nähe"
+
+#: src/lib/weather/hazards.ts
+msgid "Mögliche Gewitter in der Nähe aktuell"
+msgstr "Mögliche Gewitter in der Nähe aktuell"
+
+#: src/lib/weather/hazards.ts
+msgid "Mögliche Reifglätte aktuell"
+msgstr "Mögliche Reifglätte aktuell"
+
+#: src/lib/weather/descriptions.ts
+msgid "Mögliche Schauer"
+msgstr "Mögliche Schauer"
+
+#: src/lib/financePlan/model.ts
+msgid "monatlich"
+msgstr "monatlich"
+
+#: src/lib/weather/utils.ts
+msgid "Morgen"
+msgstr "Morgen"
+
+#. placeholder {0}: hourTime(slots[i].hour)
+#: src/lib/weather/simpleForecast.ts
+msgid "morgen {0}"
+msgstr "morgen {0}"
+
+#: src/lib/weather/utils.ts
+msgid "morgens"
+msgstr "morgens"
+
+#: src/lib/weather/utils.ts
+msgctxt "from … to …"
+msgid "morgens"
+msgstr "morgens"
+
+#: src/lib/weather/simpleForecast.ts
+msgid "Morgens"
+msgstr "Morgens"
+
+#: src/lib/weather/utils.ts
+msgctxt "compass, in this order"
+msgid "N, NNO, NO, ONO, O, OSO, SO, SSO, S, SSW, SW, WSW, W, WNW, NW, NNW"
+msgstr "N, NNO, NO, ONO, O, OSO, SO, SSO, S, SSW, SW, WSW, W, WNW, NW, NNW"
+
 #: src/components/account/AiConsentPage.tsx
 msgid "Nach dem Zurücknehmen geht nichts Neues mehr hinaus. Was schon dort war, lässt sich nicht zurückholen."
 msgstr "Nach dem Zurücknehmen geht nichts Neues mehr hinaus. Was schon dort war, lässt sich nicht zurückholen."
@@ -2006,6 +3137,14 @@ msgstr "Nach dem Zurücknehmen geht nichts Neues mehr hinaus. Was schon dort war
 #: src/components/navbar/useAppInstall.ts
 msgid "Nach der Installation verschwindet dieser Knopf von selbst."
 msgstr "Nach der Installation verschwindet dieser Knopf von selbst."
+
+#: src/lib/favoritesService.ts
+msgid "Nach Land"
+msgstr "Nach Land"
+
+#: src/lib/favoritesService.ts
+msgid "Nach Nickname"
+msgstr "Nach Nickname"
 
 #: src/components/ScrollToTop.tsx
 msgid "Nach oben"
@@ -2015,9 +3154,80 @@ msgstr "Nach oben"
 msgid "Nach oben scrollen"
 msgstr "Nach oben scrollen"
 
+#: src/lib/weather/utils.ts
+msgid "nachmittags"
+msgstr "nachmittags"
+
+#: src/lib/weather/utils.ts
+msgctxt "from … to …"
+msgid "nachmittags"
+msgstr "nachmittags"
+
 #: src/lib/crew/digest.ts
 msgid "Nachricht"
 msgstr "Nachricht"
+
+#: src/lib/weather/radarNowcast.ts
+msgid "Nächster Niederschlag rund {far} km entfernt"
+msgstr "Nächster Niederschlag rund {far} km entfernt"
+
+#: src/lib/weather/utils.ts
+msgid "nachts"
+msgstr "nachts"
+
+#: src/lib/weather/utils.ts
+msgctxt "from … to …"
+msgid "nachts"
+msgstr "nachts"
+
+#: src/lib/weather/simpleForecast.ts
+msgid "Nachts"
+msgstr "Nachts"
+
+#: src/lib/weather/models.ts
+msgid "Nahtlose DMI-Kombination. Stärke: Dänemark/Nordeuropa. Zeithorizont: mittel."
+msgstr "Nahtlose DMI-Kombination. Stärke: Dänemark/Nordeuropa. Zeithorizont: mittel."
+
+#: src/lib/weather/models.ts
+msgid "Nahtlose GFS-Kombination. Stärke: weltweit. Zeithorizont: mittel–lang."
+msgstr "Nahtlose GFS-Kombination. Stärke: weltweit. Zeithorizont: mittel–lang."
+
+#: src/lib/weather/models.ts
+msgid "Nahtlose KNMI-Kombination. Stärke: Benelux/NW-Europa. Zeithorizont: mittel."
+msgstr "Nahtlose KNMI-Kombination. Stärke: Benelux/NW-Europa. Zeithorizont: mittel."
+
+#: src/lib/weather/models.ts
+msgid "Nahtlose Kombination. Stärke: Frankreich/Europa. Zeithorizont: mittel."
+msgstr "Nahtlose Kombination. Stärke: Frankreich/Europa. Zeithorizont: mittel."
+
+#: src/lib/weather/models.ts
+msgid "Nahtlose MET-Kombination. Stärke: Skandinavien/Nordeuropa. Zeithorizont: mittel."
+msgstr "Nahtlose MET-Kombination. Stärke: Skandinavien/Nordeuropa. Zeithorizont: mittel."
+
+#: src/lib/weather/models.ts
+msgid "Nahtlose UKMO-Kombination. Stärke: UK/Europa. Zeithorizont: mittel–lang."
+msgstr "Nahtlose UKMO-Kombination. Stärke: UK/Europa. Zeithorizont: mittel–lang."
+
+#: src/lib/weather/models.ts
+msgid "Nahtloses ICON. Stärke: Deutschland/Europa. Zeithorizont: kurz–mittel."
+msgstr "Nahtloses ICON. Stärke: Deutschland/Europa. Zeithorizont: kurz–mittel."
+
+#: src/lib/favoritesService.ts
+msgid "Name A-Z"
+msgstr "Name A-Z"
+
+#: src/lib/favoritesService.ts
+msgid "Name Z-A"
+msgstr "Name Z-A"
+
+#: src/lib/weather/descriptions.ts
+#: src/lib/weather/warningText.ts
+msgid "Nebel"
+msgstr "Nebel"
+
+#: src/lib/financePlan/model.ts
+msgid "Nebenprojekt"
+msgstr "Nebenprojekt"
 
 #. placeholder {0}: listOf(names)
 #: src/lib/shoppingTrip.ts
@@ -2039,6 +3249,10 @@ msgstr "Neu bei Fulmio?"
 msgid "Neu laden"
 msgstr "Neu laden"
 
+#: src/lib/financePlan/model.ts
+msgid "Neue Küche"
+msgstr "Neue Küche"
+
 #: src/components/UpdateNotice.tsx
 msgid "Neue Version ist da"
 msgstr "Neue Version ist da"
@@ -2059,6 +3273,14 @@ msgstr "Neues Passwort kopieren"
 #: src/components/auth/RecoverView.tsx
 msgid "Neues Passwort wiederholen"
 msgstr "Neues Passwort wiederholen"
+
+#: src/lib/favoritesService.ts
+msgid "Neueste zuerst"
+msgstr "Neueste zuerst"
+
+#: src/lib/weather/astronomy.ts
+msgid "Neumond"
+msgstr "Neumond"
 
 #: src/lib/authService.ts
 msgid "Nicht authentifiziert"
@@ -2090,6 +3312,23 @@ msgstr "Nichts gesehen?"
 msgid "Nichts gewählt: Die App zeigt alle Pflanzen."
 msgstr "Nichts gewählt: Die App zeigt alle Pflanzen."
 
+#: src/lib/weather/applyRadarNowcast.ts
+msgid "Niederschlag bis {time} Radar (DWD) · danach Modell"
+msgstr "Niederschlag bis {time} Radar (DWD) · danach Modell"
+
+#: src/lib/weather/precipKind.ts
+msgid "Niederschlagsrisiko"
+msgstr "Niederschlagsrisiko"
+
+#: src/lib/weather/astronomy.ts
+msgid "Niedrig"
+msgstr "Niedrig"
+
+#: src/lib/weather/precipKind.ts
+msgctxt "in a sentence"
+msgid "Nieselregen"
+msgstr "Nieselregen"
+
 #: src/lib/crew/digest.ts
 msgid "Noch keine Nachricht für dich"
 msgstr "Noch keine Nachricht für dich"
@@ -2114,6 +3353,10 @@ msgstr "Noch nie gespeichert"
 msgid "Nochmal versuchen"
 msgstr "Nochmal versuchen"
 
+#: src/lib/financePlan/model.ts
+msgid "Notgroschen"
+msgstr "Notgroschen"
+
 #: src/lib/authForm.ts
 msgid "Nur Buchstaben ohne Umlaute, Ziffern und Unterstrich."
 msgstr "Nur Buchstaben ohne Umlaute, Ziffern und Unterstrich."
@@ -2134,13 +3377,21 @@ msgstr "Nur du bist in „{name}“"
 msgid "Nur Stufe 4: extremes Unwetter"
 msgstr "Nur Stufe 4: extremes Unwetter"
 
+#: src/lib/weather/descriptions.ts
+msgid "nur vereinzelt bewölkt"
+msgstr "nur vereinzelt bewölkt"
+
+#: src/lib/weather/radarNowcast.ts
+msgid "Nur vereinzelt Niederschlag"
+msgstr "Nur vereinzelt Niederschlag"
+
+#: src/lib/weather/radarNowcast.ts
+msgid "Nur vereinzelt Niederschlag, der nächste rund {far} km entfernt"
+msgstr "Nur vereinzelt Niederschlag, der nächste rund {far} km entfernt"
+
 #: src/lib/legal/operator.ts
 msgid "Nutzungsbedingungen"
 msgstr "Nutzungsbedingungen"
-
-#: src/routes/terms.tsx
-msgid "Nutzungsbedingungen | Fulmio"
-msgstr "Nutzungsbedingungen | Fulmio"
 
 #: src/lib/push/way.ts
 msgid "Oben im Fenster das Menü öffnen"
@@ -2170,13 +3421,46 @@ msgstr "Ohne deine Zustimmung"
 msgid "Ohne Haken lässt sich kein Konto anlegen."
 msgstr "Ohne Haken lässt sich kein Konto anlegen."
 
+#: src/lib/financePlan/model.ts
+msgid "Ohne Namen"
+msgstr "Ohne Namen"
+
 #: src/components/push/useSetting.ts
 msgid "Ohne Verbindung lässt sich das nicht ändern."
 msgstr "Ohne Verbindung lässt sich das nicht ändern."
 
+#: src/lib/weather/astronomy.ts
+msgid "Olive"
+msgstr "Olive"
+
 #: src/lib/aiConsent.ts
 msgid "OpenRouter in den USA und von dort der Anbieter des Modells, je nach Agent ein anderer. Sucht ein Agent im Internet, bekommt eine Suchmaschine die Suchwörter."
 msgstr "OpenRouter in den USA und von dort der Anbieter des Modells, je nach Agent ein anderer. Sucht ein Agent im Internet, bekommt eine Suchmaschine die Suchwörter."
+
+#: src/lib/weather/warningText.ts
+msgid "Orkan"
+msgstr "Orkan"
+
+#: src/lib/weather/warningText.ts
+msgid "Orkanartige Böen"
+msgstr "Orkanartige Böen"
+
+#: src/lib/weather/utils.ts
+#: src/lib/weather/warningText.ts
+msgid "Orkanartiger Sturm"
+msgstr "Orkanartiger Sturm"
+
+#: src/lib/weather/warningText.ts
+msgid "Orkanböen"
+msgstr "Orkanböen"
+
+#: src/lib/weather/utils.ts
+msgid "Orkanböen (bis {gust} km/h)"
+msgstr "Orkanböen (bis {gust} km/h)"
+
+#: src/lib/weather/hazards.ts
+msgid "Orkanböen aktuell"
+msgstr "Orkanböen aktuell"
 
 #: src/components/dashboard/DashboardHero.tsx
 msgid "Ort fürs Wetter festlegen"
@@ -2185,6 +3469,10 @@ msgstr "Ort fürs Wetter festlegen"
 #: src/lib/accountDeletion.ts
 msgid "Orte, Favoriten, Einstellungen, Meldungen auf allen Geräten, Widgets und was von früheren Modulen noch da ist."
 msgstr "Orte, Favoriten, Einstellungen, Meldungen auf allen Geräten, Widgets und was von früheren Modulen noch da ist."
+
+#: src/lib/geocodingService.ts
+msgid "Ortssuche fehlgeschlagen. Bitte versuchen Sie es erneut."
+msgstr "Ortssuche fehlgeschlagen. Bitte versuchen Sie es erneut."
 
 #: src/components/auth/LoginView.tsx
 #: src/components/auth/RegisterView.tsx
@@ -2244,9 +3532,23 @@ msgstr "Passwort-Wiederherstellung fehlgeschlagen"
 msgid "Passwörter stimmen nicht überein"
 msgstr "Passwörter stimmen nicht überein"
 
+#. placeholder {0}: i + 1
+#: src/lib/financePlan/model.ts
+msgid "Person {0}"
+msgstr "Person {0}"
+
+#: src/lib/financePlan/dashboard.ts
+#: src/lib/financePlan/simulate.ts
+msgid "Person {w}"
+msgstr "Person {w}"
+
 #: src/components/dashboard/FinancePlanPreview.tsx
 msgid "Plan anlegen"
 msgstr "Plan anlegen"
+
+#: src/lib/legal/operator.ts
+msgid "PLZ und Ort"
+msgstr "PLZ und Ort"
 
 #: src/lib/weather/pushPreferences.ts
 msgid "Pollen"
@@ -2264,13 +3566,31 @@ msgstr "Privat"
 msgid "Profil öffnen"
 msgstr "Profil öffnen"
 
+#: src/lib/geocodingService.ts
+msgid "Provinz"
+msgstr "Provinz"
+
 #: src/components/push/NotificationsPage.tsx
 msgid "Push-Dienst"
 msgstr "Push-Dienst"
 
+#. placeholder {0}: insight.minutes
+#: src/lib/weather/hazards.ts
+msgid "Radar zeigt starken {noun} in etwa {0} Minuten. Schutz suchen und Wege meiden."
+msgstr "Radar zeigt starken {noun} in etwa {0} Minuten. Schutz suchen und Wege meiden."
+
+#. placeholder {0}: insight.minutes
+#: src/lib/weather/hazards.ts
+msgid "Radar-Nowcast: {noun} beginnt in etwa {0} Minuten."
+msgstr "Radar-Nowcast: {noun} beginnt in etwa {0} Minuten."
+
 #: src/lib/moduleCatalog.ts
 msgid "Rechne Beträge zwischen verschiedenen Währungen um – mit aktuellen Wechselkursen und Favoritenliste."
 msgstr "Rechne Beträge zwischen verschiedenen Währungen um – mit aktuellen Wechselkursen und Favoritenliste."
+
+#: src/lib/weather/descriptions.ts
+msgid "recht bewölkt mit Sonnenfenstern"
+msgstr "recht bewölkt mit Sonnenfenstern"
 
 #: src/components/legal/LegalLinks.tsx
 msgid "Rechtliches"
@@ -2294,6 +3614,11 @@ msgstr "Recovery-Code konnte nicht erstellt werden"
 msgid "Regen"
 msgstr "Regen"
 
+#: src/lib/weather/precipKind.ts
+msgctxt "in a sentence"
+msgid "Regen"
+msgstr "Regen"
+
 #: src/components/push/NotificationsPage.tsx
 msgid "Regen in 15 Minuten"
 msgstr "Regen in 15 Minuten"
@@ -2301,6 +3626,19 @@ msgstr "Regen in 15 Minuten"
 #: src/components/weather/PushPreferencesForm.tsx
 msgid "Regen in Kürze"
 msgstr "Regen in Kürze"
+
+#. placeholder {0}: Math.round(precip)
+#: src/lib/weather/descriptions.ts
+msgid "Regen, {0} mm."
+msgstr "Regen, {0} mm."
+
+#: src/lib/weather/precipKind.ts
+msgid "Regenrisiko {risk} Prozent"
+msgstr "Regenrisiko {risk} Prozent"
+
+#: src/lib/geocodingService.ts
+msgid "Region"
+msgstr "Region"
 
 #: src/components/auth/AuthPage.tsx
 #: src/lib/authService.ts
@@ -2311,9 +3649,31 @@ msgstr "Registrierung fehlgeschlagen"
 msgid "Registrierung, Schritt {current} von 3"
 msgstr "Registrierung, Schritt {current} von 3"
 
+#: src/lib/weather/descriptions.ts
+msgid "Regnerisch"
+msgstr "Regnerisch"
+
+#: src/lib/weather/models.ts
+msgid "Reines 1-km-Nordic-Modell (stündlich). Nur Nordeuropa, ca. 2,5 Tage. Ohne ECMWF-Blend."
+msgstr "Reines 1-km-Nordic-Modell (stündlich). Nur Nordeuropa, ca. 2,5 Tage. Ohne ECMWF-Blend."
+
+#. placeholder {0}: personName(x.w)
+#: src/lib/financePlan/simulate.ts
+msgid "Rente {0}"
+msgstr "Rente {0}"
+
+#. placeholder {0}: monthLong(R.beginnMi)
+#: src/lib/financePlan/simulate.ts
+msgid "Rente ab {0}"
+msgstr "Rente ab {0}"
+
 #: src/lib/weather/pushPreferences.ts
 msgid "Roggen"
 msgstr "Roggen"
+
+#: src/lib/weather/hazards.ts
+msgid "Rotation (Mesozyklon)"
+msgstr "Rotation (Mesozyklon)"
 
 #: src/components/push/NotificationsPage.tsx
 msgid "Ruhezeit"
@@ -2336,6 +3696,19 @@ msgstr "Schalte ein, was in deinem Fulmio laufen soll, {0}. Navigation und Dashb
 msgid "Schalte ein, was in deinem Fulmio laufen soll. Navigation und Dashboard folgen sofort, gespeichert wird von selbst."
 msgstr "Schalte ein, was in deinem Fulmio laufen soll. Navigation und Dashboard folgen sofort, gespeichert wird von selbst."
 
+#: src/lib/weather/descriptions.ts
+msgid "Schauer"
+msgstr "Schauer"
+
+#: src/lib/weather/precipKind.ts
+msgctxt "in a sentence"
+msgid "Schauer"
+msgstr "Schauer"
+
+#: src/lib/weather/simpleForecast.ts
+msgid "Schauerrisiko"
+msgstr "Schauerrisiko"
+
 #: src/components/crew/CallDock.tsx
 #: src/components/navbar/ChangePasswordModal.tsx
 #: src/components/ui/BottomSheet.tsx
@@ -2345,6 +3718,63 @@ msgstr "Schließen"
 #: src/lib/push/way.ts
 msgid "Schloss"
 msgstr "Schloss"
+
+#. placeholder {0}: kr.name
+#: src/lib/financePlan/simulate.ts
+msgid "Schlussrate {0}"
+msgstr "Schlussrate {0}"
+
+#: src/lib/weather/precipKind.ts
+msgctxt "in a sentence"
+msgid "Schnee"
+msgstr "Schnee"
+
+#: src/lib/weather/hazards.ts
+msgid "Schnee auf kaltem Untergrund kann für glatte Straßen und Wege sorgen. Sei vorsichtig unterwegs."
+msgstr "Schnee auf kaltem Untergrund kann für glatte Straßen und Wege sorgen. Sei vorsichtig unterwegs."
+
+#: src/lib/weather/descriptions.ts
+#: src/lib/weather/warningText.ts
+msgid "Schneefall"
+msgstr "Schneefall"
+
+#: src/lib/weather/hazards.ts
+msgid "Schneefall {phrase}. Straßen und Wege können glatt werden."
+msgstr "Schneefall {phrase}. Straßen und Wege können glatt werden."
+
+#: src/lib/weather/hazards.ts
+msgid "Schneefall aktuell"
+msgstr "Schneefall aktuell"
+
+#: src/lib/weather/hazards.ts
+msgid "Schneefall heute"
+msgstr "Schneefall heute"
+
+#. placeholder {0}: Math.round(snowSum)
+#: src/lib/weather/descriptions.ts
+msgid "Schneefall, {0} cm."
+msgstr "Schneefall, {0} cm."
+
+#: src/lib/weather/hazards.ts
+msgid "Schneeglätte aktuell"
+msgstr "Schneeglätte aktuell"
+
+#: src/lib/weather/precipKind.ts
+msgctxt "in a sentence"
+msgid "Schneeregen"
+msgstr "Schneeregen"
+
+#: src/lib/weather/precipKind.ts
+msgid "Schneerisiko"
+msgstr "Schneerisiko"
+
+#: src/lib/weather/warningText.ts
+msgid "Schneeverwehung"
+msgstr "Schneeverwehung"
+
+#: src/lib/weather/hazards.ts
+msgid "Schnell wachsende Schneedecke und schlechte Sicht. Fahrten verschieben."
+msgstr "Schnell wachsende Schneedecke und schlechte Sicht. Fahrten verschieben."
 
 #: src/components/dashboard/FinancePlanPreview.tsx
 msgid "Schnitt der nächsten zwölf Monate"
@@ -2361,6 +3791,80 @@ msgstr "Schön, dass du wieder da bist."
 #: src/components/navbar/ChangePasswordModal.tsx
 msgid "Schreibe diesen Code auf oder mache einen Screenshot. Er wird nach Schließen nicht erneut angezeigt."
 msgstr "Schreibe diesen Code auf oder mache einen Screenshot. Er wird nach Schließen nicht erneut angezeigt."
+
+#: src/lib/weather/hazards.ts
+msgid "schwere Böen möglich"
+msgstr "schwere Böen möglich"
+
+#. placeholder {0}: Math.round(cell.maxGustKmh)
+#: src/lib/weather/hazards.ts
+msgid "schwere Böen möglich (bis {0} km/h)"
+msgstr "schwere Böen möglich (bis {0} km/h)"
+
+#: src/lib/weather/descriptions.ts
+msgid "Schwere Gewitter"
+msgstr "Schwere Gewitter"
+
+#: src/lib/weather/warningText.ts
+msgid "Schwere Sturmböen"
+msgstr "Schwere Sturmböen"
+
+#: src/lib/weather/hazards.ts
+msgid "Schwere Sturmböen aktuell"
+msgstr "Schwere Sturmböen aktuell"
+
+#: src/lib/weather/descriptions.ts
+msgid "schwere Sturmböen bis {gust} km/h"
+msgstr "schwere Sturmböen bis {gust} km/h"
+
+#: src/lib/weather/hazards.ts
+msgid "Schwere Sturmböen heute"
+msgstr "Schwere Sturmböen heute"
+
+#: src/lib/weather/utils.ts
+#: src/lib/weather/warningText.ts
+msgid "Schwerer Sturm"
+msgstr "Schwerer Sturm"
+
+#: src/lib/weather/warningText.ts
+msgid "Schweres Gewitter"
+msgstr "Schweres Gewitter"
+
+#: src/lib/weather/hazards.ts
+msgid "Schweres Gewitter aktuell"
+msgstr "Schweres Gewitter aktuell"
+
+#: src/lib/weather/astronomy.ts
+msgid "Schwül"
+msgstr "Schwül"
+
+#: src/lib/weather/astronomy.ts
+msgid "Sehr hoch"
+msgstr "Sehr hoch"
+
+#: src/lib/weather/models.ts
+msgid "Sehr hoch aufgelöst. Stärke: Deutschland/Mitteleuropa. Zeithorizont: kurzfristig (0–2 Tage)."
+msgstr "Sehr hoch aufgelöst. Stärke: Deutschland/Mitteleuropa. Zeithorizont: kurzfristig (0–2 Tage)."
+
+#: src/lib/weather/astronomy.ts
+msgid "Sehr kalt durch Wind"
+msgstr "Sehr kalt durch Wind"
+
+#: src/lib/weather/utils.ts
+msgid "Sehr leichte Brise"
+msgstr "Sehr leichte Brise"
+
+#: src/lib/weather/astronomy.ts
+msgid "Sehr niedrig"
+msgstr "Sehr niedrig"
+
+#: src/lib/weather/hazards.ts
+msgid "Sehr niedrige Temperaturen. Auf Glätte und Frostschäden achten."
+msgstr "Sehr niedrige Temperaturen. Auf Glätte und Frostschäden achten."
+
+#: src/lib/weather/astronomy.ts
+msgid "Sehr schwül"
+msgstr "Sehr schwül"
 
 #. placeholder {0}: clock.format(Date.parse(shopper.since))
 #: src/lib/shoppingTrip.ts
@@ -2407,9 +3911,30 @@ msgstr "Sofort und endgültig, das lässt sich nicht rückgängig machen."
 msgid "Sofort, sobald eine neue Warnung für deinen Standardort gilt"
 msgstr "Sofort, sobald eine neue Warnung für deinen Standardort gilt"
 
+#: src/lib/financePlan/model.ts
+msgid "Sommerurlaub"
+msgstr "Sommerurlaub"
+
+#. placeholder {0}: k.name
+#: src/lib/financePlan/simulate.ts
+msgid "Sondertilgung {0}"
+msgstr "Sondertilgung {0}"
+
 #: src/components/dashboard/DashboardHero.tsx
 msgid "Sonne heute <0>{sun} h</0>"
 msgstr "Sonne heute <0>{sun} h</0>"
+
+#: src/lib/weather/descriptions.ts
+msgid "Sonne Wolken Mix"
+msgstr "Sonne Wolken Mix"
+
+#: src/lib/weather/descriptions.ts
+msgid "Sonne–Wolken‑Mix mit längeren freundlichen Phasen"
+msgstr "Sonne–Wolken‑Mix mit längeren freundlichen Phasen"
+
+#: src/lib/weather/descriptions.ts
+msgid "Sonnig"
+msgstr "Sonnig"
 
 #: src/lib/consumptionService.ts
 msgid "Sonstiges"
@@ -2445,9 +3970,132 @@ msgstr "Speichert …"
 msgid "Sprache"
 msgstr "Sprache"
 
+#: src/lib/weather/precipKind.ts
+msgctxt "in a sentence"
+msgid "Sprühregen"
+msgstr "Sprühregen"
+
+#: src/lib/weather/utils.ts
+msgid "Spürbarer Wind"
+msgstr "Spürbarer Wind"
+
+#: src/lib/weather/astronomy.ts
+msgid "Spuren"
+msgstr "Spuren"
+
 #: src/components/dashboard/FinancePlanPreview.tsx
 msgid "Stand {geaendert}"
 msgstr "Stand {geaendert}"
+
+#: src/lib/legal/operator.ts
+msgid "Standort des Servers bei Render"
+msgstr "Standort des Servers bei Render"
+
+#: src/lib/geolocationService.ts
+msgid "Standort konnte nicht ermittelt werden. Bitte prüfen Sie Ihre GPS-Einstellungen."
+msgstr "Standort konnte nicht ermittelt werden. Bitte prüfen Sie Ihre GPS-Einstellungen."
+
+#: src/lib/weather/models.ts
+msgid "Standort liegt außerhalb des MET-Nordic-Gitters (Nordeuropa). Für längere Prognosen MET Norway Seamless oder Automatisch wählen."
+msgstr "Standort liegt außerhalb des MET-Nordic-Gitters (Nordeuropa). Für längere Prognosen MET Norway Seamless oder Automatisch wählen."
+
+#: src/lib/geolocationService.ts
+msgid "Standortabfrage hat zu lange gedauert. Bitte versuchen Sie es erneut."
+msgstr "Standortabfrage hat zu lange gedauert. Bitte versuchen Sie es erneut."
+
+#: src/lib/geolocationService.ts
+msgid "Standortzugriff wurde verweigert. Bitte erlauben Sie den Zugriff in den Browser-Einstellungen."
+msgstr "Standortzugriff wurde verweigert. Bitte erlauben Sie den Zugriff in den Browser-Einstellungen."
+
+#: src/lib/weather/descriptions.ts
+msgid "stark bewölkt mit wenig Sonne"
+msgstr "stark bewölkt mit wenig Sonne"
+
+#: src/lib/weather/astronomy.ts
+msgid "Starke Belastung – draußen meiden"
+msgstr "Starke Belastung – draußen meiden"
+
+#: src/lib/weather/warningText.ts
+msgid "Starke Hitze"
+msgstr "Starke Hitze"
+
+#: src/lib/weather/hazards.ts
+msgid "Starke Hitze {heatPhrase}. Viel trinken, direkte Sonne meiden und auf empfindliche Personen achten."
+msgstr "Starke Hitze {heatPhrase}. Viel trinken, direkte Sonne meiden und auf empfindliche Personen achten."
+
+#: src/lib/weather/hazards.ts
+msgid "Starke Hitze aktuell"
+msgstr "Starke Hitze aktuell"
+
+#: src/lib/weather/hazards.ts
+msgid "Starke Hitze heute"
+msgstr "Starke Hitze heute"
+
+#: src/lib/weather/warningText.ts
+msgid "Starke Schneeverwehung"
+msgstr "Starke Schneeverwehung"
+
+#: src/lib/weather/hazards.ts
+msgid "Starker {noun} in Kürze"
+msgstr "Starker {noun} in Kürze"
+
+#: src/lib/weather/descriptions.ts
+msgid "Starker Regen"
+msgstr "Starker Regen"
+
+#: src/lib/weather/hazards.ts
+msgid "Starker Regen aktuell"
+msgstr "Starker Regen aktuell"
+
+#: src/lib/weather/hazards.ts
+msgid "Starker Regen heute"
+msgstr "Starker Regen heute"
+
+#: src/lib/weather/descriptions.ts
+#: src/lib/weather/warningText.ts
+msgid "Starker Schneefall"
+msgstr "Starker Schneefall"
+
+#: src/lib/weather/utils.ts
+msgid "Starker Wind"
+msgstr "Starker Wind"
+
+#: src/lib/weather/hazards.ts
+msgid "Starker Wind heute"
+msgstr "Starker Wind heute"
+
+#: src/lib/weather/warningText.ts
+msgid "Starkes Gewitter"
+msgstr "Starkes Gewitter"
+
+#: src/lib/weather/warningText.ts
+msgid "Starkes Tauwetter"
+msgstr "Starkes Tauwetter"
+
+#: src/lib/weather/warningText.ts
+msgid "Starkregen"
+msgstr "Starkregen"
+
+#: src/lib/weather/hazards.ts
+msgid "Starkregen {phrase}. Starkregen kann Überflutungen verursachen. Keller und Tiefgaragen schützen."
+msgstr "Starkregen {phrase}. Starkregen kann Überflutungen verursachen. Keller und Tiefgaragen schützen."
+
+#: src/lib/weather/hazards.ts
+msgid "Starkregen kann Überflutungen verursachen. Keller und Tiefgaragen schützen."
+msgstr "Starkregen kann Überflutungen verursachen. Keller und Tiefgaragen schützen."
+
+#: src/lib/weather/hazards.ts
+msgid "Starkregen möglich"
+msgstr "Starkregen möglich"
+
+#. placeholder {0}: Math.round(cell.heavyRainMm)
+#: src/lib/weather/hazards.ts
+msgid "Starkregen möglich (bis {0} mm/h)"
+msgstr "Starkregen möglich (bis {0} mm/h)"
+
+#: src/lib/weather/warningText.ts
+msgid "Starkwind"
+msgstr "Starkwind"
 
 #: src/components/auth/InstallGuide.tsx
 msgid "Startet vom Home-Bildschirm, ohne Adressleiste"
@@ -2462,6 +4110,10 @@ msgstr "Startkapital, Plan beginnt im {0}"
 msgid "Statt eines Captchas rechnet dein Gerät kurz eine Aufgabe."
 msgstr "Statt eines Captchas rechnet dein Gerät kurz eine Aufgabe."
 
+#: src/lib/financePlan/model.ts
+msgid "Steuererstattung"
+msgstr "Steuererstattung"
+
 #: src/lib/authForm.ts
 msgid "Stimmt nicht überein"
 msgstr "Stimmt nicht überein"
@@ -2470,9 +4122,33 @@ msgstr "Stimmt nicht überein"
 msgid "Stimmt überein"
 msgstr "Stimmt überein"
 
+#: src/lib/legal/operator.ts
+msgid "Straße und Hausnummer"
+msgstr "Straße und Hausnummer"
+
+#: src/lib/weather/warningText.ts
+msgid "Strenger Frost"
+msgstr "Strenger Frost"
+
+#: src/lib/weather/hazards.ts
+msgid "Strenger Frost {frostPhrase}. Sehr niedrige Temperaturen, auf Glätte und Frostschäden achten."
+msgstr "Strenger Frost {frostPhrase}. Sehr niedrige Temperaturen, auf Glätte und Frostschäden achten."
+
+#: src/lib/weather/hazards.ts
+msgid "Strenger Frost aktuell"
+msgstr "Strenger Frost aktuell"
+
+#: src/lib/weather/hazards.ts
+msgid "Strenger Frost heute"
+msgstr "Strenger Frost heute"
+
 #: src/lib/consumptionService.ts
 msgid "Strom"
 msgstr "Strom"
+
+#: src/lib/financePlan/model.ts
+msgid "Strom und Heizung"
+msgstr "Strom und Heizung"
 
 #: src/components/dashboard/CrewPreview.tsx
 msgid "Stumm"
@@ -2481,6 +4157,44 @@ msgstr "Stumm"
 #: src/components/crew/CallDock.tsx
 msgid "Stumm schalten"
 msgstr "Stumm schalten"
+
+#: src/lib/weather/utils.ts
+#: src/lib/weather/warningText.ts
+msgid "Sturm"
+msgstr "Sturm"
+
+#: src/lib/weather/warningText.ts
+msgid "Sturmböen"
+msgstr "Sturmböen"
+
+#: src/lib/weather/utils.ts
+msgid "Sturmböen (bis {gust} km/h)"
+msgstr "Sturmböen (bis {gust} km/h)"
+
+#: src/lib/weather/hazards.ts
+msgid "Sturmböen aktuell"
+msgstr "Sturmböen aktuell"
+
+#: src/lib/weather/descriptions.ts
+msgid "Sturmböen bis {gust} km/h"
+msgstr "Sturmböen bis {gust} km/h"
+
+#: src/lib/weather/hazards.ts
+msgid "Sturmböen heute"
+msgstr "Sturmböen heute"
+
+#: src/lib/weather/descriptions.ts
+msgid "stürmisch"
+msgstr "stürmisch"
+
+#: src/lib/weather/descriptions.ts
+msgid "Stürmisch"
+msgstr "Stürmisch"
+
+#. placeholder {0}: startsWithNoun ? text : text.charAt(0).toLowerCase() + text.slice(1)
+#: src/lib/weather/descriptions.ts
+msgid "Stürmisch, {0}"
+msgstr "Stürmisch, {0}"
 
 #: src/components/Footer.tsx
 msgid "Symbole:"
@@ -2503,9 +4217,18 @@ msgstr "Systemeinstellungen, „Mitteilungen“, „{name}“: Sind sie dort erl
 msgid "Szenario „{0}“"
 msgstr "Szenario „{0}“"
 
+#. placeholder {0}: i + 1
+#: src/lib/financePlan/model.ts
+msgid "Szenario {0}"
+msgstr "Szenario {0}"
+
 #: src/components/weather/PushPreferencesForm.tsx
 msgid "Täglicher Wetterbericht"
 msgstr "Täglicher Wetterbericht"
+
+#: src/lib/weather/warningText.ts
+msgid "Tauwetter"
+msgstr "Tauwetter"
 
 #: src/components/ui/PageCrash.tsx
 msgid "Technische Details"
@@ -2514,6 +4237,14 @@ msgstr "Technische Details"
 #: src/lib/push/way.ts
 msgid "Teilen"
 msgstr "Teilen"
+
+#: src/lib/weather/descriptions.ts
+msgid "teils bewölkt"
+msgstr "teils bewölkt"
+
+#: src/lib/legal/operator.ts
+msgid "Telefonnummer"
+msgstr "Telefonnummer"
 
 #: src/components/push/PushHere.tsx
 msgid "Test-Meldung"
@@ -2528,6 +4259,22 @@ msgstr "Theme konnte nicht gespeichert werden"
 msgid "Theme wechseln"
 msgstr "Theme wechseln"
 
+#: src/lib/weather/stationData.ts
+msgid "Tiefstwerte {by} °C zu kühl"
+msgstr "Tiefstwerte {by} °C zu kühl"
+
+#: src/lib/weather/stationData.ts
+msgid "Tiefstwerte {by} °C zu warm"
+msgstr "Tiefstwerte {by} °C zu warm"
+
+#: src/lib/weatherService.ts
+msgid "Tropen"
+msgstr "Tropen"
+
+#: src/lib/weather/hazards.ts
+msgid "Überfrierende Nässe aktuell möglich"
+msgstr "Überfrierende Nässe aktuell möglich"
+
 #: src/components/modules/ModuleCard.tsx
 msgid "Überträgt"
 msgstr "Überträgt"
@@ -2536,13 +4283,38 @@ msgstr "Überträgt"
 msgid "Überträgt …"
 msgstr "Überträgt …"
 
+#: src/lib/weather/descriptions.ts
+msgid "überwiegend freundlich, nur vereinzelt dichtere Wolken"
+msgstr "überwiegend freundlich, nur vereinzelt dichtere Wolken"
+
+#: src/lib/weather/descriptions.ts
+msgid "überwiegend sonnig"
+msgstr "überwiegend sonnig"
+
+#: src/lib/weather/descriptions.ts
+msgid "überwiegend wolkig, die Sonne zeigt sich aber immer wieder"
+msgstr "überwiegend wolkig, die Sonne zeigt sich aber immer wieder"
+
 #: src/components/weather/PushPreferencesForm.tsx
 msgid "Uhrzeit"
 msgstr "Uhrzeit"
 
+#: src/lib/weather/astronomy.ts
+msgid "Unangenehm feucht-kühl"
+msgstr "Unangenehm feucht-kühl"
+
+#: src/lib/geocodingService.ts
+msgid "Unbekannt"
+msgstr "Unbekannt"
+
+#: src/lib/coursesService.ts
 #: src/lib/shoppingListService.ts
 msgid "Unbekannter Fehler"
 msgstr "Unbekannter Fehler"
+
+#: src/lib/geolocationService.ts
+msgid "Unbekannter Fehler bei der Standortermittlung."
+msgstr "Unbekannter Fehler bei der Standortermittlung."
 
 #: src/lib/push/way.ts
 msgid "Unbekanntes Gerät"
@@ -2555,6 +4327,10 @@ msgstr "ungelesen"
 #: src/components/dashboard/CrewPreview.tsx
 msgid "ungelesen in {busy} Chats"
 msgstr "ungelesen in {busy} Chats"
+
+#: src/lib/weather/warningText.ts
+msgid "UV-Index"
+msgstr "UV-Index"
 
 #: src/components/crew/CallDock.tsx
 msgid "Verbindung wird aufgebaut…"
@@ -2592,13 +4368,30 @@ msgstr "Verdeckt anstößige Texte und Bilder von Fremden"
 msgid "Verdeckt Bilder von Fremden"
 msgstr "Verdeckt Bilder von Fremden"
 
+#: src/lib/weather/descriptions.ts
+msgid "Vereinzelt Schauer möglich."
+msgstr "Vereinzelt Schauer möglich."
+
 #: src/components/auth/LoginView.tsx
 msgid "Vergessen?"
 msgstr "Vergessen?"
 
+#. placeholder {0}: w.name
+#: src/lib/financePlan/simulate.ts
+msgid "Verkauf {0}"
+msgstr "Verkauf {0}"
+
+#: src/lib/financePlan/model.ts
+msgid "Vermögenswert"
+msgstr "Vermögenswert"
+
 #: src/components/dashboard/FinancePlanPreview.tsx
 msgid "Verschlüsselt"
 msgstr "Verschlüsselt"
+
+#: src/lib/financePlan/model.ts
+msgid "Versicherungen"
+msgstr "Versicherungen"
 
 #: src/lib/shoppingTrip.ts
 msgid "Viel Spaß beim Einkaufen"
@@ -2608,17 +4401,55 @@ msgstr "Viel Spaß beim Einkaufen"
 msgid "Viel Spaß mit Fulmio."
 msgstr "Viel Spaß mit Fulmio."
 
+#: src/lib/financePlan/model.ts
+msgid "vierteljährlich"
+msgstr "vierteljährlich"
+
+#: src/lib/weather/astronomy.ts
+msgid "Vollmond"
+msgstr "Vollmond"
+
+#: src/lib/weather/precipKind.ts
+msgid "vom Abend"
+msgstr "vom Abend"
+
 #: src/lib/crew/filter.ts
 msgid "Vom Filter verdeckt"
 msgstr "Vom Filter verdeckt"
+
+#: src/lib/weather/precipKind.ts
+msgid "vom Morgen"
+msgstr "vom Morgen"
+
+#: src/lib/weather/precipKind.ts
+msgid "vom Nachmittag"
+msgstr "vom Nachmittag"
+
+#: src/lib/weather/precipKind.ts
+msgid "vom Vormittag"
+msgstr "vom Vormittag"
 
 #: src/components/push/NotificationsPage.tsx
 msgid "Von"
 msgstr "Von"
 
+#. placeholder {0}: SEGMENT_EDGES[start]
+#. placeholder {1}: SEGMENT_EDGES[end]
+#: src/lib/weather/utils.ts
+msgid "von {0} bis {1}"
+msgstr "von {0} bis {1}"
+
 #: src/components/push/NotificationsPage.tsx
 msgid "Von deinen Modulen meldet sich keins von selbst."
 msgstr "Von deinen Modulen meldet sich keins von selbst."
+
+#: src/lib/weather/precipKind.ts
+msgid "von der Nacht"
+msgstr "von der Nacht"
+
+#: src/lib/weather/precipKind.ts
+msgid "von Mittag"
+msgstr "von Mittag"
 
 #. placeholder {0}: Math.round(d / 30.4)
 #: src/lib/consumptionFormat.ts
@@ -2638,6 +4469,14 @@ msgstr "vor {d} Tagen"
 msgid "Vor {days} Tagen abgelesen"
 msgstr "Vor {days} Tagen abgelesen"
 
+#: src/lib/financePlan/dashboard.ts
+msgid "vor {diff} Tagen"
+msgstr "vor {diff} Tagen"
+
+#: src/lib/legal/operator.ts
+msgid "Vor- und Nachname"
+msgstr "Vor- und Nachname"
+
 #: src/lib/moduleCatalog.ts
 msgid "Vorhersage, Radar, Warnungen und Push für jeden Ort"
 msgstr "Vorhersage, Radar, Warnungen und Push für jeden Ort"
@@ -2645,6 +4484,15 @@ msgstr "Vorhersage, Radar, Warnungen und Push für jeden Ort"
 #: src/lib/authForm.ts
 msgid "Wähle einen Benutzernamen."
 msgstr "Wähle einen Benutzernamen."
+
+#: src/lib/weather/descriptions.ts
+msgid "Wahrscheinlich Schauer."
+msgstr "Wahrscheinlich Schauer."
+
+#. placeholder {0}: percent(Math.round(thunderDetails.probability))
+#: src/lib/weather/hazards.ts
+msgid "Wahrscheinlichkeit: {0}."
+msgstr "Wahrscheinlichkeit: {0}."
 
 #: src/components/dashboard/ForexPreview.tsx
 msgid "Währungen"
@@ -2696,6 +4544,14 @@ msgstr "Wasser"
 msgid "Website"
 msgstr "Website"
 
+#: src/lib/weather/descriptions.ts
+msgid "wechselnd Sonne und dichte Wolken"
+msgstr "wechselnd Sonne und dichte Wolken"
+
+#: src/lib/financePlan/model.ts
+msgid "Weihnachtsgeld"
+msgstr "Weihnachtsgeld"
+
 #: src/components/auth/RegisterView.tsx
 msgid "Weiter"
 msgstr "Weiter"
@@ -2711,6 +4567,7 @@ msgstr "Wenn jemand einkaufen geht, für alle geteilten Listen"
 #: src/components/push/NotificationsPage.tsx
 #: src/lib/moduleCatalog.ts
 #: src/lib/navItems.ts
+#: src/lib/weather/widgetScript.ts
 msgid "Wetter"
 msgstr "Wetter"
 
@@ -2738,6 +4595,10 @@ msgstr "Wetter, Finanzplan, Einkaufslisten, Krypto, Forex, Crew & mehr. 100 % pr
 msgid "Wetter, Finanzplan, Einkaufslisten, Kryptokurse, Währungsrechner, Crew, Verbrauchstracker und mehr. Alles in einer privaten App. Kein Tracking, keine Werbung, kostenlos."
 msgstr "Wetter, Finanzplan, Einkaufslisten, Kryptokurse, Währungsrechner, Crew, Verbrauchstracker und mehr. Alles in einer privaten App. Kein Tracking, keine Werbung, kostenlos."
 
+#: src/lib/weatherService.ts
+msgid "Wetterdaten konnten nicht geladen werden"
+msgstr "Wetterdaten konnten nicht geladen werden"
+
 #: src/lib/authService.ts
 msgid "Wettermodell konnte nicht gespeichert werden"
 msgstr "Wettermodell konnte nicht gespeichert werden"
@@ -2753,6 +4614,27 @@ msgstr "Wieder einschalten"
 #: src/components/auth/AuthPage.tsx
 msgid "Wiederherstellung fehlgeschlagen"
 msgstr "Wiederherstellung fehlgeschlagen"
+
+#: src/lib/weather/stationData.ts
+msgid "Wind {wind} km/h"
+msgstr "Wind {wind} km/h"
+
+#. placeholder {0}: Math.round(obs.wind_gust!)
+#: src/lib/weather/stationData.ts
+msgid "Wind {wind}, Böen {0} km/h"
+msgstr "Wind {wind}, Böen {0} km/h"
+
+#: src/lib/weather/warningText.ts
+msgid "Windböen"
+msgstr "Windböen"
+
+#: src/lib/weather/descriptions.ts
+msgid "windig"
+msgstr "windig"
+
+#: src/lib/weather/utils.ts
+msgid "windstill"
+msgstr "windstill"
 
 #: src/components/push/PushHere.tsx
 msgid "Wird eingeschaltet …"
@@ -2846,9 +4728,22 @@ msgstr "Zuletzt geändert {geaendert}"
 msgid "Zuletzt geändert {geaendert} von {0}"
 msgstr "Zuletzt geändert {geaendert} von {0}"
 
+#. placeholder {0}: parts.join(', ')
+#: src/lib/weather/stationData.ts
+msgid "Zuletzt lagen die Modelle hier: {0}. Die App gleicht das aus."
+msgstr "Zuletzt lagen die Modelle hier: {0}. Die App gleicht das aus."
+
 #: src/lib/push/way.ts
 msgid "Zum Home-Bildschirm"
 msgstr "Zum Home-Bildschirm"
+
+#: src/lib/weather/astronomy.ts
+msgid "Zunehmende Sichel"
+msgstr "Zunehmende Sichel"
+
+#: src/lib/weather/astronomy.ts
+msgid "Zunehmender Mond"
+msgstr "Zunehmender Mond"
 
 #: src/components/account/DeleteAccountPage.tsx
 #: src/components/auth/RecoveredView.tsx

@@ -60,8 +60,10 @@ final class FormatTests: XCTestCase {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "Europe/Berlin")!
         let today = ISO8601DateFormatter().date(from: "2026-10-31T23:30:00Z")! // already Sunday in Berlin
-        XCTAssertEqual(WeatherFormat.weekday("2026-11-01", today: today, calendar: calendar), "Heute")
-        XCTAssertEqual(WeatherFormat.weekday("2026-11-02", today: today, calendar: calendar), "Mo")
+        XCTAssertEqual(WeatherFormat.weekday("2026-11-01", today: today, calendar: calendar, german: true), "Heute")
+        XCTAssertEqual(WeatherFormat.weekday("2026-11-02", today: today, calendar: calendar, german: true), "Mo")
+        XCTAssertEqual(WeatherFormat.weekday("2026-11-01", today: today, calendar: calendar, german: false), "Today")
+        XCTAssertEqual(WeatherFormat.weekday("2026-11-02", today: today, calendar: calendar, german: false), "Mon")
         XCTAssertEqual(WeatherFormat.weekday("2026-11-08", today: today, calendar: calendar), "So")
         XCTAssertEqual(WeatherFormat.weekday("kaputt", today: today, calendar: calendar), "")
     }

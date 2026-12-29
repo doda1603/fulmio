@@ -1,13 +1,16 @@
+import { plural, t } from '@lingui/core/macro';
+import { locale } from '../i18n/language';
+import { capitalize, percent } from '../i18n/format';
 import type { IconName } from '../icons/glyphs';
 import type { ConsensusData } from '../weatherService';
 import { findBestDay } from './dayOverview';
 import { getTemperatureHex } from './levels';
-import { describeDayPrecip, formatPrecipAmount, type DayPrecip, type PrecipFamily } from './precipKind';
+import { describeDayPrecip, formatPrecipAmount, type DayPrecip, type PrecipFamily, RADAR_NOUNS } from './precipKind';
 import { shareFileName } from './shareCard';
 import { buildDayParts, buildDayRows, dailyBasis, DAY_PART_ORDER, type DayRow } from './simpleForecast';
 import type { SkySceneKey } from './skyScene';
 import type { WeatherData } from './types';
-import { formatDecimal, getDailyDateKey, getDateKeyInTimezone, getHourInTimezone, weatherIconSrc } from './utils';
+import { formatDecimal, getDailyDateKey, getDateKeyInTimezone, getHourInTimezone, weatherIconSrc, TODAY, TOMORROW } from './utils';
 
 // "Vorhersage teilen": content of the images for the next 3, 7 or 14 days. It is drawn
 // in shareForecastCanvas.ts, only values and texts are here. High, low and rain
@@ -149,23 +152,6 @@ export interface ShareForecast {
   fileName: string;
 }
 
-const MONTHS = [
-  'Januar',
-  'Februar',
-  'März',
-  'April',
-  'Mai',
-  'Juni',
-  'Juli',
-  'August',
-  'September',
-  'Oktober',
-  'November',
-  'Dezember',
-];
-const MONTHS_SHORT = ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sept.', 'Okt.', 'Nov.', 'Dez.'];
-
-export const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /** "−3°" with a real minus sign */
 export const degrees = (value: number) => `${Math.round(value)}°`.replace('-', '−');
 
@@ -185,11 +171,12 @@ export interface WorkDay {
 
 /** "8.–14. Dezember" or "29. Dez. – 4. Jan." from date keys */
 export function formatPeriod(firstKey: string, lastKey: string): string {
-  const [, m1, d1] = firstKey.split('-').map(Number);
-  const [, m2, d2] = lastKey.split('-').map(Number);
-  if (firstKey === lastKey) return `${d1}. ${MONTHS[m1 - 1]}`;
-  if (m1 === m2) return `${d1}.–${d2}. ${MONTHS[m1 - 1]}`;
-  return `${d1}. ${MONTHS_SHORT[m1 - 1]} – ${d2}. ${MONTHS_SHORT[m2 - 1]}`;
+  const date = (key: string, month: 'long' | 'short') =>
+    new Date(`${key}T12:00:00Z`).toLocaleDateString(locale, { day: 'numeric', month, timeZone: 'UTC' });
+  if (firstKey === lastKey) return date(firstKey, 'long');
+  if (firstKey.slice(0, 7) !== lastKey.slice(0, 7)) return `${date(firstKey, 'short')} – ${date(lastKey, 'short')}`;
+  const firstDay = Number(firstKey.slice(8));
+  return t`${firstDay}.–${date(lastKey, 'long')}`;
 }
 
 function daysBetween(fromKey: string, toKey: string): number {
@@ -205,11 +192,11 @@ const isSnowIcon = (name: string) => /snow|sleet/.test(name);
 const isThunderIcon = (name: string) => name.startsWith('thunder');
 
 const FAMILY_NOUN: Record<PrecipFamily, string> = {
-  liquid: 'Regen',
-  sleet: 'Schneeregen',
-  snow: 'Schnee',
-  freezing: 'gefrierender Regen',
-  thunder: 'Gewitter',
+  liquid: RADAR_NOUNS.rain,
+  sleet: RADAR_NOUNS.sleet,
+  snow: RADAR_NOUNS.snow,
+  freezing: t({ message: 'gefrierender Regen', context: 'in a sentence' }),
+  thunder: t({ message: 'Gewitter', context: 'in a sentence' }),
 };
 
 /** Type from the daily icon, for days without hourly values */
@@ -241,14 +228,14 @@ function runNoun(days: WorkDay[]): string {
   }
   const families = new Set(days.flatMap(familiesOf));
   const main = [...families].filter((f) => f !== 'thunder' && f !== 'freezing');
-  if (main.length === 0) return families.has('thunder') ? 'Gewitter' : 'gefrierender Regen';
+  if (main.length === 0) return families.has('thunder') ? FAMILY_NOUN.thunder : FAMILY_NOUN.freezing;
   if (main.length === 1) {
     if (main[0] !== 'liquid') return FAMILY_NOUN[main[0]];
-    const nouns = new Set(days.map((d) => d.precip?.phases.find((p) => p.family === 'liquid')?.noun ?? 'Regen'));
-    return nouns.size === 1 ? [...nouns][0] : 'Regen';
+    const nouns = new Set(days.map((d) => d.precip?.phases.find((p) => p.family === 'liquid')?.noun ?? FAMILY_NOUN.liquid));
+    return nouns.size === 1 ? [...nouns][0] : FAMILY_NOUN.liquid;
   }
-  if (families.has('liquid')) return families.has('snow') ? 'Regen, teils mit Schnee' : 'Regen, teils mit Schneeregen';
-  return 'Schnee und Schneeregen';
+  if (families.has('liquid')) return families.has('snow') ? t`Regen, teils mit Schnee` : t`Regen, teils mit Schneeregen`;
+  return t`Schnee und Schneeregen`;
 }
 
 function isWet(day: WorkDay): boolean {
@@ -264,15 +251,15 @@ function isMaybe(day: WorkDay): boolean {
 
 /** "heute", "morgen", "Mittwoch", after a week "Mi. 16.12." */
 export function dayName(day: WorkDay): string {
-  if (day.offset === 0) return 'heute';
-  if (day.offset === 1) return 'morgen';
+  if (day.offset === 0) return t`heute`;
+  if (day.offset === 1) return t`morgen`;
   if (day.offset < 7) return day.weekday;
   return `${day.row.label} ${day.row.dateLabel}`;
 }
 
 /** "heute", "morgen" or "am Mittwoch" */
 function dayRef(day: WorkDay): string {
-  return day.offset <= 1 ? dayName(day) : `am ${dayName(day)}`;
+  return day.offset <= 1 ? dayName(day) : t`am ${dayName(day)}`;
 }
 
 /** One sentence about the rain: when it gets wet or when it stops. */
@@ -283,13 +270,14 @@ function buildHeadline(days: WorkDay[]): string {
   const firstWet = wet.indexOf(true);
 
   if (firstWet === -1) {
-    if (days.some(isMaybe)) return 'Meist trocken, nur vereinzelt Schauer möglich.';
-    return n === 1 ? `${capitalize(dayName(days[0]))} bleibt es trocken.` : `Die nächsten ${n} Tage bleibt es trocken.`;
+    if (days.some(isMaybe)) return t`Meist trocken, nur vereinzelt Schauer möglich.`;
+    return n === 1 ? capitalize(t`${dayName(days[0])} bleibt es trocken.`) : t`Die nächsten ${n} Tage bleibt es trocken.`;
   }
 
   if (wet.every(Boolean)) {
     const noun = runNoun(days);
-    return n === 1 ? `${capitalize(dayRef(days[0]))} ${noun}.` : `An allen ${n} Tagen ${noun}.`;
+    const when = dayRef(days[0]);
+    return capitalize(n === 1 ? t`${when} ${noun}.` : t`An allen ${n} Tagen ${noun}.`);
   }
 
   let runEnd = firstWet;
@@ -301,25 +289,32 @@ function buildHeadline(days: WorkDay[]): string {
     // "Heute", "Morgen" or "Am Mittwoch", after a week "Am Di. 15.12."
     const span =
       run === 1
-        ? capitalize(dayRef(days[0]))
+        ? dayRef(days[0])
         : run === 2
-          ? `${capitalize(dayRef(days[0]))} und ${dayName(days[1])}`
-          : `Bis ${dayName(days[runEnd])}`;
-    return `${span} ${noun}, ab ${dayName(days[runEnd + 1])} trockener.`;
+          ? t`${dayRef(days[0])} und ${dayName(days[1])}`
+          : t`Bis ${dayName(days[runEnd])}`;
+    return capitalize(t`${span} ${noun}, ab ${dayName(days[runEnd + 1])} trockener.`);
   }
 
-  const dryWord = days.slice(0, firstWet).some(isMaybe) ? 'meist trocken' : 'trocken';
-  const dry =
-    firstWet === 1 ? `${capitalize(dayRef(days[0]))} ${dryWord}` : `Bis ${dayName(days[firstWet - 1])} ${dryWord}`;
-  const wetPart = run === 1 ? `${dayRef(days[firstWet])} ${noun}` : `ab ${dayName(days[firstWet])} ${noun}`;
+  const mostly = days.slice(0, firstWet).some(isMaybe);
+  let dry: string;
+  if (firstWet === 1) {
+    const first = dayRef(days[0]);
+    dry = mostly ? t`${first} meist trocken` : t`${first} trocken`;
+  } else {
+    const last = dayName(days[firstWet - 1]);
+    dry = mostly ? t`Bis ${last} meist trocken` : t`Bis ${last} trocken`;
+  }
+  const when = dayRef(days[firstWet]);
+  const wetPart = run === 1 ? t`${when} ${noun}` : t`ab ${dayName(days[firstWet])} ${noun}`;
   const rest = days.slice(runEnd + 1);
   const dryAgain = rest.length >= 2 && rest.filter((d) => !isWet(d)).length >= 2;
-  return `${dry}, ${wetPart}${dryAgain ? ', danach wieder trockener' : ''}.`;
+  return capitalize(dryAgain ? t`${dry}, ${wetPart}, danach wieder trockener.` : `${dry}, ${wetPart}.`);
 }
 
 /** "Schnee am Samstag" for one day, "Schnee an 3 Tagen" for several */
 function eventNote(icon: IconName, word: string, hits: WorkDay[], extra?: string): ShareForecastNote {
-  const base = hits.length === 1 ? `${word} ${dayRef(hits[0])}` : `${word} an ${hits.length} Tagen`;
+  const base = hits.length === 1 ? t`${word} ${dayRef(hits[0])}` : t`${word} an ${hits.length} Tagen`;
   return { icon, text: extra ? `${base}, ${extra}` : base };
 }
 
@@ -327,21 +322,22 @@ function buildNotes(days: WorkDay[], range: ShareForecastRange, headline: string
   const notes: ShareForecastNote[] = [];
 
   const thunder = days.filter((d) => isThunderIcon(d.iconName) || familiesOf(d).includes('thunder'));
-  if (thunder.length) notes.push(eventNote('lightning', 'Gewitter', thunder));
+  if (thunder.length) notes.push(eventNote('lightning', t`Gewitter`, thunder));
 
   const freezing = days.filter((d) => familiesOf(d).includes('freezing'));
-  if (freezing.length) notes.push(eventNote('warning', 'Glätte durch gefrierenden Regen', freezing));
+  if (freezing.length) notes.push(eventNote('warning', t`Glätte durch gefrierenden Regen`, freezing));
 
   const storm = days.filter((d) => d.storm);
   if (storm.length) {
     const gust = Math.max(...storm.map((d) => d.peakGusts ?? 0));
-    notes.push(eventNote('wind', storm.length === 1 ? 'Sturmböen' : 'Sturm', storm, gust > 0 ? `bis ${Math.round(gust)} km/h` : undefined));
+    notes.push(eventNote('wind', storm.length === 1 ? t`Sturmböen` : t`Sturm`, storm, gust > 0 ? t`bis ${Math.round(gust)} km/h` : undefined));
   }
 
   const snow = days.filter((d) => familiesOf(d).some((f) => f === 'snow' || f === 'sleet'));
-  if (snow.length && !headline.includes('Schnee')) {
-    const word = snow.some((d) => familiesOf(d).includes('snow')) ? 'Schnee' : 'Schneeregen';
-    notes.push(eventNote('snowflake', word, snow));
+  const said = headline.toLowerCase();
+  if (snow.length && ![FAMILY_NOUN.snow, FAMILY_NOUN.sleet].some((noun) => said.includes(noun.toLowerCase()))) {
+    const word = snow.some((d) => familiesOf(d).includes('snow')) ? FAMILY_NOUN.snow : FAMILY_NOUN.sleet;
+    notes.push(eventNote('snowflake', capitalize(word), snow));
   }
 
   const frost = days.filter((d) => d.row.tempMin !== null && Math.round(d.row.tempMin) < 0);
@@ -349,8 +345,8 @@ function buildNotes(days: WorkDay[], range: ShareForecastRange, headline: string
     const coldest = Math.min(...frost.map((d) => d.row.tempMin ?? 0));
     notes.push(
       frost.length === 1
-        ? { icon: 'thermometer-cold', text: `Frost bis ${degrees(coldest)} ${dayRef(frost[0])}` }
-        : { icon: 'thermometer-cold', text: `Frost an ${frost.length} Tagen, bis ${degrees(coldest)}` },
+        ? { icon: 'thermometer-cold', text: t`Frost bis ${degrees(coldest)} ${dayRef(frost[0])}` }
+        : { icon: 'thermometer-cold', text: t`Frost an ${frost.length} Tagen, bis ${degrees(coldest)}` },
     );
   }
 
@@ -359,15 +355,15 @@ function buildNotes(days: WorkDay[], range: ShareForecastRange, headline: string
     const hottest = Math.max(...heat.map((d) => d.row.tempMax ?? 0));
     notes.push(
       heat.length === 1
-        ? { icon: 'thermometer-hot', text: `Heiß bis ${degrees(hottest)} ${dayRef(heat[0])}` }
-        : { icon: 'thermometer-hot', text: `Hitze an ${heat.length} Tagen, bis ${degrees(hottest)}` },
+        ? { icon: 'thermometer-hot', text: t`Heiß bis ${degrees(hottest)} ${dayRef(heat[0])}` }
+        : { icon: 'thermometer-hot', text: t`Hitze an ${heat.length} Tagen, bis ${degrees(hottest)}` },
     );
   }
 
   if (range >= 7) {
     const best = findBestDay(days.map((d) => d.row));
     const day = best ? days.find((d) => d.row === best) : undefined;
-    if (day) notes.push({ icon: 'star', text: `Schönster Tag: ${capitalize(dayName(day))}` });
+    if (day) notes.push({ icon: 'star', text: t`Schönster Tag: ${capitalize(dayName(day))}` });
 
     const highs = days.map((d) => d.row.tempMax).filter((t): t is number => t !== null);
     if (highs.length >= 6) {
@@ -376,8 +372,8 @@ function buildNotes(days: WorkDay[], range: ShareForecastRange, headline: string
       if (Math.abs(change) >= TREND_MIN) {
         notes.push(
           change < 0
-            ? { icon: 'trend-down', text: `Zum Ende ${Math.round(-change)}° kühler` }
-            : { icon: 'trend-up', text: `Zum Ende ${Math.round(change)}° wärmer` },
+            ? { icon: 'trend-down', text: t`Zum Ende ${Math.round(-change)}° kühler` }
+            : { icon: 'trend-up', text: t`Zum Ende ${Math.round(change)}° wärmer` },
         );
       }
     }
@@ -442,34 +438,34 @@ export function dayFacts(day: WorkDay): string[] {
   const { row } = day;
   const facts: string[] = [];
   if (row.sunshineHours !== null) {
-    facts.push(row.sunshineHours < 0.5 ? 'kaum Sonne' : `${Math.round(row.sunshineHours)} Std. Sonne`);
+    facts.push(row.sunshineHours < 0.5 ? t`kaum Sonne` : t`${Math.round(row.sunshineHours)} Std. Sonne`);
   }
   const prob = row.precipProbability;
   const amount = row.precipitation;
   if ((prob ?? 0) < 20 && (amount ?? 0) < 0.2) {
-    facts.push('trocken');
+    facts.push(t`trocken`);
   } else {
     // If the type changes, the course matters more than the percentage
     const precip = day.precip;
     const changes = precip !== null && (precip.phases.length > 1 || precip.alternating);
-    const label = dayLabel(day);
-    const parts = [changes ? capitalize(precip.phrase) : prob !== null ? `${label} ${Math.round(prob)} %` : label];
+    const label = capitalize(dayLabel(day));
+    const parts = [changes ? capitalize(precip.phrase) : prob !== null ? `${label} ${percent(Math.round(prob))}` : label];
     const formatted = formatPrecipAmount(amount);
     if (formatted) parts.push(formatted);
     facts.push(parts.join(', '));
   }
   if (day.storm && day.peakGusts !== null) {
-    facts.push(`Sturmböen bis ${Math.round(day.peakGusts)} km/h`);
+    facts.push(t`Sturmböen bis ${Math.round(day.peakGusts)} km/h`);
   } else if (row.windGustsMax !== null && row.windGustsMax >= 40) {
-    facts.push(`Böen bis ${Math.round(row.windGustsMax)} km/h`);
+    facts.push(t`Böen bis ${Math.round(row.windGustsMax)} km/h`);
   } else if (row.windSpeedMax !== null) {
-    facts.push(`Wind ${Math.round(row.windSpeedMax)} km/h`);
+    facts.push(t`Wind ${Math.round(row.windSpeedMax)} km/h`);
   }
   return facts;
 }
 
 const rainText = (prob: number | null) =>
-  prob !== null && Math.round(prob) >= SHOW_RAIN_FROM ? `${Math.round(prob)} %` : null;
+  prob !== null && Math.round(prob) >= SHOW_RAIN_FROM ? percent(Math.round(prob)) : null;
 
 /** Morning, noon, evening, night of a day for the image; empty without hourly values */
 export function sharePartsFor(hourly: WeatherData, dayIndex: number, now: Date): (ShareForecastPart | null)[] {
@@ -491,11 +487,11 @@ export function sharePartsFor(hourly: WeatherData, dayIndex: number, now: Date):
 
 /** Where the values come from, for the line at the bottom of the image */
 export function shareSource(consensus: ConsensusData | null, hourlyFromConsensus: boolean): string {
-  if (!consensus) return 'Aus einem Wettermodell';
+  if (!consensus) return t`Aus einem Wettermodell`;
   const models = consensus.modelsUsed.length;
   return hourlyFromConsensus
-    ? `Konsens aus ${models} Wettermodellen und ihren Ensembles`
-    : `Tageswerte aus ${models} Wettermodellen`;
+    ? t`Konsens aus ${models} Wettermodellen und ihren Ensembles`
+    : t`Tageswerte aus ${models} Wettermodellen`;
 }
 
 export interface ShareDaySource {
@@ -519,7 +515,7 @@ export function collectShareDays(
   const { hourly, dailyData, hourlyFromConsensus } = dailyBasis(weatherData, consensus, consensusHourly);
   const tz = hourly.location.timezone;
   const todayKey = getDateKeyInTimezone(now, tz);
-  const weekdayFormat = new Intl.DateTimeFormat('de-DE', { weekday: 'long', timeZone: tz });
+  const weekdayFormat = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: tz });
 
   const days = buildDayRows(dailyData, now, consensus).map((row) => {
     const key = getDailyDateKey(dailyData, row.index) ?? todayKey;
@@ -561,7 +557,7 @@ export function buildShareForecast(
   now: Date = new Date(),
   options: ShareForecastOptions = {},
 ): ShareForecast {
-  const place = weatherData.location.name?.trim() || 'Wetter';
+  const place = weatherData.location.name?.trim() || t`Wetter`;
   const source = collectShareDays(weatherData, consensus, now, options.consensusHourly ?? null);
   const evening = startsTomorrow(weatherData, now);
   const days = source.days.filter((d) => !(evening && d.row.isToday)).slice(0, range);
@@ -581,7 +577,7 @@ export function buildShareForecast(
     const low = row.tempMin;
     return {
       label: row.label,
-      longLabel: row.isToday || row.label === 'Morgen' ? row.label : day.weekday,
+      longLabel: row.isToday || row.label === TOMORROW ? row.label : day.weekday,
       dateLabel: row.dateLabel,
       icon: weatherIconSrc(row.icon, 'sky'),
       high: degrees(high),
@@ -610,14 +606,15 @@ export function buildShareForecast(
   });
 
   const count = days.length;
-  const title = count === 1 ? '1 Tag' : `${count} Tage`;
+  const title = plural(count, { one: '# Tag', other: '# Tage' });
   const period = count ? formatPeriod(days[0].key, days[count - 1].key) : '';
   const headline = buildHeadline(days);
   const notes = buildNotes(days, range, headline);
   const uncertainFrom = findUncertainFrom(days);
   const sceneKey = dominantScene(days);
+  const daysInName = t({ message: 'tage', context: 'file name' });
   const slug = shareFileName(weatherData.location.name?.trim() ?? '').replace(/\.jpg$/, '');
-  const alt = (line: string, sentence: string) => `Wettervorhersage für ${place}, ${line}: ${sentence}`;
+  const alt = (line: string, sentence: string) => t`Wettervorhersage für ${place}, ${line}: ${sentence}`;
 
   const pageCount = layout === 'grid' ? Math.max(1, Math.ceil(count / GRID_DAYS_PER_IMAGE)) : 1;
   const pages: ShareForecastPage[] = [];
@@ -630,14 +627,14 @@ export function buildShareForecast(
       notes,
       uncertainFrom,
       alt: alt(periodLine, headline),
-      fileName: `${slug}-${count}-tage.jpg`,
+      fileName: `${slug}-${count}-${daysInName}.jpg`,
     });
   } else {
     for (let p = 0; p < pageCount; p++) {
       const start = p * GRID_DAYS_PER_IMAGE;
       const chunk = days.slice(start, start + GRID_DAYS_PER_IMAGE);
       const pageHeadline = buildHeadline(chunk);
-      const periodLine = `Woche ${p + 1} von ${pageCount} · ${formatPeriod(chunk[0].key, chunk[chunk.length - 1].key)}`;
+      const periodLine = t`Woche ${p + 1} von ${pageCount} · ${formatPeriod(chunk[0].key, chunk[chunk.length - 1].key)}`;
       pages.push({
         days: shareDays.slice(start, start + GRID_DAYS_PER_IMAGE),
         periodLine,
@@ -645,7 +642,7 @@ export function buildShareForecast(
         notes: buildNotes(chunk, 7, pageHeadline),
         uncertainFrom: pageUncertainFrom(uncertainFrom, start, chunk.length),
         alt: alt(periodLine, pageHeadline),
-        fileName: `${slug}-${count}-tage-${p + 1}.jpg`,
+        fileName: `${slug}-${count}-${daysInName}-${p + 1}.jpg`,
       });
     }
   }
@@ -669,16 +666,17 @@ export function buildShareForecast(
     sceneKey,
     clouds: SCENE_CLOUDS[sceneKey] ?? 0.5,
     alt: alt(period ? `${title} (${period})` : title, headline),
-    fileName: `${slug}-${count}-tage.jpg`,
+    fileName: `${slug}-${count}-${daysInName}.jpg`,
   };
 }
 
 /** Text for sharing: period, summary and one line per day, with times of day those too. */
 export function buildShareForecastText(forecast: ShareForecast): string {
-  const head = `Wetter in ${forecast.place}, ${forecast.title}${forecast.period ? ` (${forecast.period})` : ''}:`;
+  const { place, title, period } = forecast;
+  const head = period ? t`Wetter in ${place}, ${title} (${period}):` : t`Wetter in ${place}, ${title}:`;
   const summary = [forecast.headline, ...forecast.notes.map((n) => `${n.text}.`)].filter(Boolean).join(' ');
   const lines = forecast.days.map((day) => {
-    const name = day.label === 'Heute' || day.label === 'Morgen' ? day.label : `${day.label} ${day.dateLabel}`;
+    const name = day.label === TODAY || day.label === TOMORROW ? day.label : `${day.label} ${day.dateLabel}`;
     const line = `${name}: ${day.range}, ${rainPhrase(day)}`;
     const parts = day.parts.filter((p): p is ShareForecastPart => p !== null && !p.past);
     if (!forecast.withParts || forecast.layout === 'detail' || parts.length === 0) return line;
@@ -693,13 +691,13 @@ export function rainPhrase(
 ): string {
   const prob = day.precipProbability;
   if (prob !== null && prob >= MAYBE_FROM) {
-    const details = [`${prob} %`];
+    const details = [percent(prob)];
     const amount = formatPrecipAmount(day.precipitation);
     if (amount) details.push(amount);
     return `${day.precipPhrase ?? day.precipLabel} (${details.join(', ')})`;
   }
   // Even a "mostly dry" day can bring a few tenths, those are then shown with it
   const amount = formatPrecipAmount(day.precipitation);
-  const dry = prob !== null && prob >= SHOW_RAIN_FROM ? 'meist trocken' : 'trocken';
+  const dry = prob !== null && prob >= SHOW_RAIN_FROM ? t`meist trocken` : t`trocken`;
   return amount && prob !== null && prob >= SHOW_RAIN_FROM ? `${dry} (${amount})` : dry;
 }

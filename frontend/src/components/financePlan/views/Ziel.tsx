@@ -1,22 +1,34 @@
+import { plural, t } from '@lingui/core/macro';
 import { useEffect } from 'react';
-import { eur, monthShort } from '$lib/financePlan/format';
+import { eur, monthShort, nowIdx } from '$lib/financePlan/format';
 import type { Sim } from '$lib/financePlan/simulate';
 import { verlauf } from '$lib/financePlan/wirkung';
 import { ZIEL_GRENZEN, zielSatz, type ZielErgebnis, type ZielHebel, type ZielOption } from '$lib/financePlan/ziel';
+import { percent } from '$lib/i18n/format';
+import { locale } from '$lib/i18n/language';
 import { szColor, type FpUi } from '../ui';
 import { useStand } from '../useStand';
 import { Zeichen } from '../Zeichen';
+import { mitAlter } from './renteText';
 
-const zahl = (x: number) => x.toLocaleString('de-DE', { maximumFractionDigits: 1 });
+const zahl = (x: number) => x.toLocaleString(locale, { maximumFractionDigits: 1 });
 
 function label(o: ZielOption, personName: FpUi['personName']): string {
-	const wer = o.alter.map((a) => `${personName(a.w)} mit ${a.alter}`).join(', ');
-	return `${o.jahre === 0 ? 'Wie geplant' : `${-o.jahre} ${o.jahre === -1 ? 'Jahr' : 'Jahre'} früher`}: ${wer}, ab ${monthShort(o.beginn)}`;
+	const wer = o.alter.map((a) => mitAlter(personName(a.w), a.alter)).join(', '), monat = monthShort(o.beginn);
+	if (o.jahre === 0) return t`Wie geplant: ${wer}, ab ${monat}`;
+	return plural(-o.jahre, { one: `# Jahr früher: ${wer}, ab ${monat}`, other: `# Jahre früher: ${wer}, ab ${monat}` });
 }
-const gross = (h: ZielHebel) =>
-	h.key === 'sparen' ? `+${eur(h.wert!)}` : h.key === 'ausgaben' ? `−${zahl(h.wert!)} %` : `+${zahl(h.wert!)} ${h.wert === 1 ? 'Punkt' : 'Punkte'}`;
-const grenze = (h: ZielHebel) =>
-	h.key === 'sparen' ? (h.satz.startsWith('im Monat') ? `auch nicht mit ${eur(ZIEL_GRENZEN.sparen)} im Monat` : h.satz) : h.key === 'ausgaben' ? `auch nicht mit ${ZIEL_GRENZEN.ausgaben} % weniger` : `auch nicht mit ${ZIEL_GRENZEN.rendite} Punkten mehr`;
+function gross(h: ZielHebel): string {
+	if (h.key === 'sparen') return `+${eur(h.wert!)}`;
+	const wert = zahl(h.wert!);
+	return h.key === 'ausgaben' ? `−${percent(wert)}` : plural(h.wert!, { one: `+${wert} Punkt`, other: `+${wert} Punkte` });
+}
+function grenze(e: ZielErgebnis, h: ZielHebel): string {
+	if (h.key === 'ausgaben') return t`auch nicht mit ${ZIEL_GRENZEN.ausgaben} % weniger`;
+	if (h.key === 'rendite') return t`auch nicht mit ${ZIEL_GRENZEN.rendite} Punkten mehr`;
+	// No month left to save in: then the lever says so itself
+	return e.beginn > Math.max(e.sim.start, nowIdx()) ? t`auch nicht mit ${eur(ZIEL_GRENZEN.sparen)} im Monat` : h.satz;
+}
 
 /** Mini chart: capital without the lever (dashed) and with it (solid), same scale, retirement shaded */
 const SW = 200, SH = 54;
@@ -47,9 +59,9 @@ export function Ziel({ ui }: { ui: FpUi }) {
 	return (
 		<section className="block sa-ziel" aria-labelledby="saZielKopf">
 			<div className="block-head">
-				<h2 id="saZielKopf">Vom Ziel aus rechnen</h2>
+				<h2 id="saZielKopf">{t`Vom Ziel aus rechnen`}</h2>
 				<label className="sa-ziel-wahl">
-					<span>Ziel</span>
+					<span>{t({ message: 'Ziel', context: 'when to retire' })}</span>
 					<select className="input sm" value={String(z.jahre)} onChange={(ev) => tun.zielWaehlen(+ev.target.value)}>
 						{z.optionen.map((o) => (
 							<option key={o.jahre} value={String(o.jahre)}>
@@ -59,7 +71,7 @@ export function Ziel({ ui }: { ui: FpUi }) {
 					</select>
 				</label>
 			</div>
-			{e ? <Ergebnis ui={ui} e={e} aktuell={e.jahre === z.jahre && !stand.rechnet} /> : <p className="empty-note">Wird gerechnet …</p>}
+			{e ? <Ergebnis ui={ui} e={e} aktuell={e.jahre === z.jahre && !stand.rechnet} /> : <p className="empty-note">{t`Wird gerechnet …`}</p>}
 		</section>
 	);
 }
@@ -75,7 +87,7 @@ function Ergebnis({ ui, e, aktuell }: { ui: FpUi; e: ZielErgebnis; aktuell: bool
 							<Hebel key={h.key} ui={ui} e={e} h={h} aktuell={aktuell} />
 						))}
 					</div>
-					<p className="faint sa-ziel-fuss">Jeder Weg für sich gerechnet, alles andere wie geplant. Wer zwei Wege verbindet, braucht von jedem weniger; das lässt sich im Überblick unter „Schnell durchspielen“ ausprobieren.</p>
+					<p className="faint sa-ziel-fuss">{t`Jeder Weg für sich gerechnet, alles andere wie geplant. Wer zwei Wege verbindet, braucht von jedem weniger; das lässt sich im Überblick unter „Schnell durchspielen“ ausprobieren.`}</p>
 				</>
 			)}
 		</div>
@@ -102,25 +114,25 @@ function Hebel({ ui, e, h, aktuell }: { ui: FpUi; e: ZielErgebnis; h: ZielHebel;
 					<p className="sa-ziel-legende">
 						<span>
 							<i className="ohne" />
-							so wie jetzt
+							{t`so wie jetzt`}
 						</span>
 						<span>
 							<i style={{ background: farbe }} />
-							damit
+							{t({ message: 'damit', context: 'with this change' })}
 						</span>
 						<span>
 							<i className="ruhe" />
-							Ruhestand
+							{t`Ruhestand`}
 						</span>
 					</p>{' '}
 					<button className="btn sm" type="button" disabled={!aktuell} onClick={() => ui.tun.zielAlsSzenario(h.key)}>
-						<Zeichen name="plus" size={14} /> Als Szenario anlegen
+						<Zeichen name="plus" size={14} /> {t`Als Szenario anlegen`}
 					</button>
 				</>
 			) : (
 				<>
-					<p className="stat-value">reicht allein nicht</p>
-					<p className="stat-sub">{grenze(h)}</p>
+					<p className="stat-value">{t`reicht allein nicht`}</p>
+					<p className="stat-sub">{grenze(e, h)}</p>
 				</>
 			)}
 		</div>

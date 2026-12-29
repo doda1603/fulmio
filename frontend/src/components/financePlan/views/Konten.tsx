@@ -1,6 +1,9 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { eur, eurC, monthLong, pct, pctSatz, yearOf } from '$lib/financePlan/format';
 import { kontenVerteilung, kontoPosten, personenVerteilung, privatGeld, type KontoZahlung, type PrivatGeld } from '$lib/financePlan/konten';
 import { RUECKLAGENKONTO, SPARKONTO, rhythmusLabel } from '$lib/financePlan/model';
+import { anzeigeName } from '$lib/financePlan/namen';
 import { depotAnteil, notgroschenAm } from '$lib/financePlan/simulate';
 import { GeldflussDiagramm } from '../diagramme/Geldfluss';
 import type { FpUi } from '../ui';
@@ -60,6 +63,7 @@ export function Konten({ ui }: { ui: FpUi }) {
 	const v = zusammenstellen(ui);
 	const { pv } = v;
 	const einnahmen = v.r.ein + v.r.pausch + v.r.korr;
+	const monat = monthLong(v.mi);
 	function zuDenRuecklagen() {
 		tun.zeige({ rlJahr: yearOf(v.mi) });
 		tun.ansicht('ruecklagen');
@@ -67,38 +71,38 @@ export function Konten({ ui }: { ui: FpUi }) {
 	return (
 		<>
 			<p className="ue-intro">
-				Was im {monthLong(v.mi)} auf welches Konto muss. Grundlage sind deine Posten in der Planung: Bei jeder Ausgabe stellst du dort ein, von welchem Konto sie abgeht. Was übrig bleibt, geht aufs {SPARKONTO}.
+				{t`Was im ${monat} auf welches Konto muss. Grundlage sind deine Posten in der Planung: Bei jeder Ausgabe stellst du dort ein, von welchem Konto sie abgeht. Was übrig bleibt, geht aufs Sparkonto.`}
 			</p>
 			{v.gf && (
 				<section className="ue-block sa-gf">
 					<div className="ue-head">
-						<h2>Wohin das Geld im {monthLong(v.mi)} fließt</h2>
+						<h2>{t`Wohin das Geld im ${monat} fließt`}</h2>
 						<p>
-							{v.gf.satz} {mitFinger() ? 'Tippe' : 'Fahr'} auf ein Konto oder einen Strom, um die Beträge zu sehen.
+							{v.gf.satz} {mitFinger() ? t`Tippe auf ein Konto oder einen Strom, um die Beträge zu sehen.` : t`Fahr auf ein Konto oder einen Strom, um die Beträge zu sehen.`}
 						</p>
 					</div>
 					<div className="sa-gf-rahmen">
-						<GeldflussDiagramm ui={ui} label={`Geldfluss im ${monthLong(v.mi)}. ${v.gf.satz}`} />
+						<GeldflussDiagramm ui={ui} label={`${t`Geldfluss im ${monat}.`} ${v.gf.satz}`} />
 					</div>
-					<p className="sa-gf-schieben faint">Seitlich schieben, um alles zu sehen.</p>
+					<p className="sa-gf-schieben faint">{t`Seitlich schieben, um alles zu sehen.`}</p>
 				</section>
 			)}
 			<section className="panel ue-ein">
 				<div className="ue-ein-head">
-					<span>Einnahmen im {monthLong(v.mi)}</span>
+					<span>{t`Einnahmen im ${monat}`}</span>
 					<b>{eurC(einnahmen)}</b>
 				</div>
 				<Liste items={v.ein} />
-				{v.r.pausch !== 0 && <p className="ue-sub">Pauschaler Überschuss {eurC(v.r.pausch, { sign: true })}</p>}
-				{v.r.korr !== 0 && <p className="ue-sub">Korrektur {eurC(v.r.korr, { sign: true })}</p>}
+				{v.r.pausch !== 0 && <p className="ue-sub">{t`Pauschaler Überschuss ${eurC(v.r.pausch, { sign: true })}`}</p>}
+				{v.r.korr !== 0 && <p className="ue-sub">{t`Korrektur ${eurC(v.r.korr, { sign: true })}`}</p>}
 			</section>
 
 			{pv && (
 				<section className="ue-block">
 					<div className="ue-head">
-						<h2>Wer überweist wie viel</h2>
+						<h2>{t`Wer überweist wie viel`}</h2>
 						<p>
-							Die gemeinsamen Ausgaben von {eurC(pv.J)} teilt ihr im Verhältnis eurer Gehälter: {ui.personName(1)} {pct(pv.P[1].anteil * 100)}, {ui.personName(2)} {pct(pv.P[2].anteil * 100)}. So gibt jeder {pc(pv.J, pv.E)} seines Gehalts für die gemeinsamen Konten. Das persönliche Geld bleibt bei jedem, der Rest geht aufs {SPARKONTO}. Die Prozente hinter den Beträgen beziehen sich aufs eigene Gehalt. Was jeder vom persönlichen Geld privat fest bezahlt, kann er bei sich eintragen und sieht, was frei bleibt.
+							{t`Die gemeinsamen Ausgaben von ${eurC(pv.J)} teilt ihr im Verhältnis eurer Gehälter: ${ui.personName(1)} ${pct(pv.P[1].anteil * 100)}, ${ui.personName(2)} ${pct(pv.P[2].anteil * 100)}. So gibt jeder ${pc(pv.J, pv.E)} seines Gehalts für die gemeinsamen Konten. Das persönliche Geld bleibt bei jedem, der Rest geht aufs Sparkonto. Die Prozente hinter den Beträgen beziehen sich aufs eigene Gehalt. Was jeder vom persönlichen Geld privat fest bezahlt, kann er bei sich eintragen und sieht, was frei bleibt.`}
 						</p>
 					</div>
 					<div className="ue-grid ue-pers">
@@ -107,28 +111,26 @@ export function Konten({ ui }: { ui: FpUi }) {
 						))}
 					</div>
 					{Math.abs(pv.ein0) >= 0.005 && (
-						<p className="ue-check">
-							Gemeinsame Einnahmen ohne Person ({eurC(pv.ein0, { sign: true })}) gehen direkt aufs {SPARKONTO}.
-						</p>
+						<p className="ue-check">{t`Gemeinsame Einnahmen ohne Person (${eurC(pv.ein0, { sign: true })}) gehen direkt aufs Sparkonto.`}</p>
 					)}
 				</section>
 			)}
 
 			<div className="ue-head">
-				<h2>Was auf jedem Konto ankommen muss</h2>
+				<h2>{t`Was auf jedem Konto ankommen muss`}</h2>
 			</div>
 			<div className="ue-grid">
 				{v.konten.map((c) => (
 					<section key={c.name} className={`panel ue-card ${c.name ? '' : 'ohne'}`}>
-						<h3>{c.name || 'Ohne Konto'}</h3>
+						<h3>{c.name ? anzeigeName(c.name) : t`Ohne Konto`}</h3>
 						<div className="ue-sum">{eurC(c.g.sum)}</div>{' '}
-						{c.name ? <Delta jetzt={c.g.sum} vorher={c.vorG} /> : <span className="ue-sub warn">Diese Ausgaben haben noch kein Konto. Trag es in der Planung beim Posten ein.</span>}
+						{c.name ? <Delta jetzt={c.g.sum} vorher={c.vorG} /> : <span className="ue-sub warn">{t`Diese Ausgaben haben noch kein Konto. Trag es in der Planung beim Posten ein.`}</span>}
 						<Liste items={c.g.items} />
 						{c.rlStand !== null && (
 							<span className="ue-sub" style={{ marginTop: '6px' }}>
-								Stand Ende {monthLong(v.mi)}: <b>{eurC(c.rlStand)}</b>.{' '}
+								{t`Stand Ende ${monat}:`} <b>{eurC(c.rlStand)}</b>.{' '}
 								<button type="button" className="ue-link" onClick={zuDenRuecklagen}>
-									Zu den Rücklagen
+									{t`Zu den Rücklagen`}
 								</button>
 							</span>
 						)}
@@ -138,9 +140,9 @@ export function Konten({ ui }: { ui: FpUi }) {
 				{v.depot && <DepotKarte d={v.depot} />}
 			</div>
 			<p className="ue-check">
-				Probe: {eurC(v.k.verteilt)} auf die Konten + {eurC(v.k.aufsSpar)} aufs {SPARKONTO} = {eurC(einnahmen)} Einnahmen
-				{v.k.vomSparSum !== 0 && `. Zusätzlich gehen ${eurC(v.k.vomSparSum)} vom ${SPARKONTO} ab`}
-				{v.r.umb !== 0 && `. Umbuchung mit dem ${RUECKLAGENKONTO}: ${eurC(v.r.umb, { sign: true })}`}.
+				{t`Probe: ${eurC(v.k.verteilt)} auf die Konten + ${eurC(v.k.aufsSpar)} aufs Sparkonto = ${eurC(einnahmen)} Einnahmen.`}
+				{v.k.vomSparSum !== 0 && <> {t`Zusätzlich gehen ${eurC(v.k.vomSparSum)} vom Sparkonto ab.`}</>}
+				{v.r.umb !== 0 && <> {t`Umbuchung mit dem Rücklagenkonto: ${eurC(v.r.umb, { sign: true })}.`}</>}
 			</p>
 		</>
 	);
@@ -156,13 +158,13 @@ function Liste({ items, minus = false }: { items: KontoZahlung[]; minus?: boolea
 						{it.r === 0 ? (
 							<>
 								{' '}
-								<small>einmalig</small>
+								<small>{t`einmalig`}</small>
 							</>
 						) : (
 							it.r !== 1 && (
 								<>
 									{' '}
-									<small>{rhythmusLabel(it.r)}, diesen Monat fällig</small>
+									<small>{t`${rhythmusLabel(it.r)}, diesen Monat fällig`}</small>
 								</>
 							)
 						)}
@@ -180,8 +182,8 @@ function Liste({ items, minus = false }: { items: KontoZahlung[]; minus?: boolea
 /** Does the standing order need adjusting compared with the previous month? */
 function Delta({ jetzt, vorher }: { jetzt: number; vorher: number | null }) {
 	if (vorher === null) return null;
-	if (Math.abs(jetzt - vorher) < 0.005) return <span className="ue-sub">Wie im Vormonat</span>;
-	return <span className="ue-sub warn">{eurC(jetzt - vorher, { sign: true })} zum Vormonat. Dauerauftrag anpassen.</span>;
+	if (Math.abs(jetzt - vorher) < 0.005) return <span className="ue-sub">{t`Wie im Vormonat`}</span>;
+	return <span className="ue-sub warn">{t`${eurC(jetzt - vorher, { sign: true })} zum Vormonat. Dauerauftrag anpassen.`}</span>;
 }
 
 /** Amount with its share of the person's own salary */
@@ -202,28 +204,26 @@ function PersonKarte({ ui, p, mi }: { ui: FpUi; p: Zahlen['personen'][number]; m
 	return (
 		<section className="panel ue-card">
 			<h3>
-				<button type="button" className="ue-name" title="Namen ändern" aria-label={`${p.name}, Namen ändern`} onClick={() => ui.tun.personUmbenennen(p.w)}>
+				<button type="button" className="ue-name" title={t`Namen ändern`} aria-label={t`${p.name}, Namen ändern`} onClick={() => ui.tun.personUmbenennen(p.w)}>
 					{p.name}
 					<Zeichen name="edit" />
 				</button>
 			</h3>{' '}
-			<span className="ue-sub">
-				Gehalt {eurC(x.ein)}, das sind {pct(x.anteil * 100)} eurer Gehälter
-			</span>{' '}
+			<span className="ue-sub">{t`Gehalt ${eurC(x.ein)}, das sind ${pct(x.anteil * 100)} eurer Gehälter`}</span>{' '}
 			<div className="ue-sum">{eurC(x.ueberweist)}</div>{' '}
-			<span className="ue-sub">überweist insgesamt, {pc(x.ueberweist, x.ein)} vom Gehalt</span>
+			<span className="ue-sub">{t`überweist insgesamt, ${pc(x.ueberweist, x.ein)} vom Gehalt`}</span>
 			{xv &&
 				(Math.abs(x.ueberweist - xv.ueberweist) < 0.005 ? (
-					<span className="ue-sub">Gesamtbetrag wie im Vormonat</span>
+					<span className="ue-sub">{t`Gesamtbetrag wie im Vormonat`}</span>
 				) : (
-					<span className="ue-sub warn">Gesamtbetrag {eurC(x.ueberweist - xv.ueberweist, { sign: true })} zum Vormonat. Daueraufträge anpassen.</span>
+					<span className="ue-sub warn">{t`Gesamtbetrag ${eurC(x.ueberweist - xv.ueberweist, { sign: true })} zum Vormonat. Daueraufträge anpassen.`}</span>
 				))}{' '}
-			{x.spar < -0.005 && <span className="ue-sub warn">Das Gehalt reicht diesen Monat nicht für den eigenen Anteil.</span>}{' '}
+			{x.spar < -0.005 && <span className="ue-sub warn">{t`Das Gehalt reicht diesen Monat nicht für den eigenen Anteil.`}</span>}{' '}
 			<ul className="ue-items">
 				{p.keys.map((kt) => (
-					<Zeile key={kt} name={kt || 'Ohne Konto'} betrag={x.konten.get(kt)!} cls="" gehalt={x.ein} />
+					<Zeile key={kt} name={kt ? anzeigeName(kt) : t`Ohne Konto`} betrag={x.konten.get(kt)!} cls="" gehalt={x.ein} />
 				))}
-				<Zeile name={SPARKONTO} betrag={x.spar} cls={x.spar < 0 ? 'minus' : ''} gehalt={x.ein} />
+				<Zeile name={anzeigeName(SPARKONTO)} betrag={x.spar} cls={x.spar < 0 ? 'minus' : ''} gehalt={x.ein} />
 			</ul>
 			<Privat ui={ui} p={p} mi={mi} />
 		</section>
@@ -239,7 +239,7 @@ function Privat({ ui, p, mi }: { ui: FpUi; p: Zahlen['personen'][number]; mi: nu
 		<div className="ue-privat">
 			<div className="ue-zeile">
 				<span>
-					Persönliches Geld <small>bleibt bei {name}</small>
+					{t`Persönliches Geld`} <small>{t`bleibt bei ${name}`}</small>
 				</span>
 				<b>{eurC(pg.geld)}</b>
 			</div>
@@ -251,21 +251,21 @@ function Privat({ ui, p, mi }: { ui: FpUi; p: Zahlen['personen'][number]; mi: nu
 				</ul>
 			) : (
 				<span className="ue-sub">
-					{name} hat im {monthLong(mi)} kein persönliches Geld.{' '}
+					{t`${name} hat im ${monthLong(mi)} kein persönliches Geld.`}{' '}
 					<button type="button" className="ue-link" onClick={() => tun.privatGeldPanel(who)}>
-						In der Planung anlegen
+						{t`In der Planung anlegen`}
 					</button>
 				</span>
 			)}{' '}
 			{pg.zeilen.length > 0 && (
 				<>
 					<span className="ue-sub" style={{ marginTop: '6px' }}>
-						Davon fest verplant:
+						{t`Davon fest verplant:`}
 					</span>
 					<ul className="ue-items">
 						{pg.zeilen.map((z) => (
 							<li key={z.id} className="ue-klick">
-								<button type="button" title="Bearbeiten" onClick={() => tun.privatPanel(ui.App.data!.privat!.find((x) => x.id === z.id)!, who)}>
+								<button type="button" title={t`Bearbeiten`} onClick={() => tun.privatPanel(ui.App.data!.privat!.find((x) => x.id === z.id)!, who)}>
 									<span>
 										{z.name}
 										{z.rhythmus !== 1 && (
@@ -286,18 +286,18 @@ function Privat({ ui, p, mi }: { ui: FpUi; p: Zahlen['personen'][number]; mi: nu
 			)}{' '}
 			<button type="button" className="ue-link ue-add" onClick={() => tun.privatPanel(null, who)}>
 				<Zeichen name="plus" />
-				<span>Private Ausgabe</span>
+				<span>{t`Private Ausgabe`}</span>
 			</button>{' '}
 			{pg.zeilen.length > 0 && (
 				<>
 					<div className={`ue-zeile ue-frei ${pg.frei < -0.005 ? 'neg' : ''}`}>
-						<span>Frei zum Ausgeben</span>
+						<span>{t`Frei zum Ausgeben`}</span>
 						<b>{eurC(pg.frei)}</b>
 					</div>
 					{pg.frei < -0.005 ? (
-						<span className="ue-sub warn">Die privaten Ausgaben sind höher als das persönliche Geld.</span>
+						<span className="ue-sub warn">{t`Die privaten Ausgaben sind höher als das persönliche Geld.`}</span>
 					) : (
-						pg.zeilen.some((z) => z.rhythmus !== 1) && <span className="ue-sub">Seltenere Ausgaben stehen mit ihrem Anteil je Monat da: So viel legt {name} jeden Monat dafür zur Seite.</span>
+						pg.zeilen.some((z) => z.rhythmus !== 1) && <span className="ue-sub">{t`Seltenere Ausgaben stehen mit ihrem Anteil je Monat da: So viel legt ${name} jeden Monat dafür zur Seite.`}</span>
 					)}
 				</>
 			)}
@@ -308,36 +308,39 @@ function Privat({ ui, p, mi }: { ui: FpUi; p: Zahlen['personen'][number]; mi: nu
 /** What is left over and what is paid from the savings account */
 function SparkontoKarte({ v }: { v: Zahlen }) {
 	const { k, r } = v;
+	const spar = eurC(v.depot?.spar), gesamt = eurC(r.saldo);
 	return (
 		<section className="panel ue-card spar">
-			<h3>{SPARKONTO}</h3>
+			<h3>{anzeigeName(SPARKONTO)}</h3>
 			<div className={`ue-sum ${k.aufsSpar < 0 ? 'neg' : ''}`}>{eurC(k.aufsSpar)}</div>{' '}
 			{k.aufsSpar < 0 ? (
-				<span className="ue-sub warn">Die Einnahmen reichen diesen Monat nicht. Der Rest kommt vom {SPARKONTO}.</span>
+				<span className="ue-sub warn">{t`Die Einnahmen reichen diesen Monat nicht. Der Rest kommt vom Sparkonto.`}</span>
 			) : (
 				<Delta jetzt={k.aufsSpar} vorher={v.vor ? v.vor.aufsSpar : null} />
 			)}{' '}
-			<span className="ue-sub">Der Rest der Einnahmen. Das ist dein Überschuss für diesen Monat.</span>{' '}
+			<span className="ue-sub">{t`Der Rest der Einnahmen. Das ist dein Überschuss für diesen Monat.`}</span>{' '}
 			{k.vomSpar.length > 0 && (
 				<>
 					<span className="ue-sub" style={{ marginTop: '6px' }}>
-						Vom {SPARKONTO} bezahlt:
+						{t`Vom Sparkonto bezahlt:`}
 					</span>
 					<Liste items={k.vomSpar} minus />
 				</>
 			)}{' '}
 			{r.umb !== 0 && (
 				<span className="ue-sub" style={{ marginTop: '6px' }}>
-					{r.umb > 0 ? `Vom ${RUECKLAGENKONTO} zurück` : `Ans ${RUECKLAGENKONTO} umgebucht`}: <b>{eurC(r.umb, { sign: true })}</b>
+					{r.umb > 0 ? t`Vom Rücklagenkonto zurück:` : t`Ans Rücklagenkonto umgebucht:`} <b>{eurC(r.umb, { sign: true })}</b>
 				</span>
 			)}{' '}
 			{v.depot ? (
 				<span className="ue-sub">
-					Sparkonto am Monatsende laut Plan: <b>{eurC(v.depot.spar)}</b>, mit Depot <b>{eurC(r.saldo)}</b>
+					<Trans>
+						Sparkonto am Monatsende laut Plan: <b>{spar}</b>, mit Depot <b>{gesamt}</b>
+					</Trans>
 				</span>
 			) : (
 				<span className="ue-sub">
-					Kapital am Monatsende laut Plan: <b>{eurC(r.saldo)}</b>
+					{t`Kapital am Monatsende laut Plan:`} <b>{gesamt}</b>
 				</span>
 			)}
 		</section>
@@ -348,29 +351,23 @@ function SparkontoKarte({ v }: { v: Zahlen }) {
 function DepotKarte({ d }: { d: NonNullable<Zahlen['depot']> }) {
 	return (
 		<section className="panel ue-card spar">
-			<h3>Depot</h3>
+			<h3>{t`Depot`}</h3>
 			<div className="ue-sum">{eurC(d.zu)}</div> <Delta jetzt={d.zu} vorher={d.vor} />{' '}
 			<span className="ue-sub">
-				{d.fest ? 'Eigener Betrag für diesen Monat, eingetragen unter „Monat für Monat“.' : d.anteil > 0 ? `${pctSatz(d.anteil)} der Sparrate, vom ${SPARKONTO}.` : 'Laut Plan geht diesen Monat nichts ins Depot.'}
-				{d.zu < 0 && ` Das Geld geht zurück aufs ${SPARKONTO}.`}
+				{d.fest ? t`Eigener Betrag für diesen Monat, eingetragen unter „Monat für Monat“.` : d.anteil > 0 ? t`${pctSatz(d.anteil)} der Sparrate, vom Sparkonto.` : t`Laut Plan geht diesen Monat nichts ins Depot.`}
+				{d.zu < 0 && <> {t`Das Geld geht zurück aufs Sparkonto.`}</>}
 			</span>{' '}
 			{d.bleibt > 0.005 && (
-				<span className="ue-sub">
-					Der Notgroschen ({eur(d.boden)}) ist noch nicht voll: {eurC(d.bleibt)} bleiben auf dem {SPARKONTO}.
-				</span>
+				<span className="ue-sub">{t`Der Notgroschen (${eur(d.boden)}) ist noch nicht voll: ${eurC(d.bleibt)} bleiben auf dem Sparkonto.`}</span>
 			)}{' '}
 			{d.verkauf > 0.005 &&
 				(d.halten ? (
-					<span className="ue-sub">
-						Das {SPARKONTO} wird nicht angetastet: {eurC(d.verkauf)} kommen aus dem Depot.
-					</span>
+					<span className="ue-sub">{t`Das Sparkonto wird nicht angetastet: ${eurC(d.verkauf)} kommen aus dem Depot.`}</span>
 				) : (
-					<span className="ue-sub warn">
-						Das {SPARKONTO} reicht nicht: {eurC(d.verkauf)} kommen aus dem Depot.
-					</span>
+					<span className="ue-sub warn">{t`Das Sparkonto reicht nicht: ${eurC(d.verkauf)} kommen aus dem Depot.`}</span>
 				))}{' '}
 			<span className="ue-sub">
-				Stand am Monatsende laut Plan: <b>{eurC(d.stand)}</b>
+				{t`Stand am Monatsende laut Plan:`} <b>{eurC(d.stand)}</b>
 			</span>
 		</section>
 	);

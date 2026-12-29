@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useLayoutEffect, type ReactNode, type Ref, type SubmitEvent } from 'react';
 import { useUi } from '../ui';
 import { Zeichen } from '../Zeichen';
@@ -7,7 +8,7 @@ import { Zeichen } from '../Zeichen';
 export function Schliessen() {
 	const { tun } = useUi();
 	return (
-		<button type="button" className="icon-btn" aria-label="Schließen" onClick={tun.panelZu}>
+		<button type="button" className="icon-btn" aria-label={t`Schließen`} onClick={tun.panelZu}>
 			<Zeichen name="x" />
 		</button>
 	);

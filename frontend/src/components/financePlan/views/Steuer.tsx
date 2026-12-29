@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { FpUi } from '../ui';
 import { HeutigSchalter } from './HeutigSchalter';
 
@@ -23,7 +24,7 @@ export function Steuer({ ui, wo }: { ui: FpUi; wo: 'kopf' | 'karte' }) {
 	const z = schalter(ui);
 	return (
 		<div className={`sa-steuer ${wo}`}>
-			<div className="segmented" role="group" aria-label="Zeitraum">
+			<div className="segmented" role="group" aria-label={t`Zeitraum`}>
 				{z.opts.map((o) => (
 					<button key={o.v} aria-pressed={App.range === o.v} onClick={() => tun.zeige({ range: o.v })}>
 						{o.label}
@@ -34,22 +35,22 @@ export function Steuer({ ui, wo }: { ui: FpUi; wo: 'kopf' | 'karte' }) {
 				<label className="toggle">
 					<input type="checkbox" checked={App.compare} onChange={(e) => tun.zeige({ compare: e.target.checked, vergleichMonat: null })} />
 					<span className="track" />
-					Szenarien vergleichen
+					{t`Szenarien vergleichen`}
 				</label>
 			)}
 			{z.inflation && <HeutigSchalter ui={ui} />}
 			{z.schulden && (
-				<label className="toggle" title={z.werte ? 'Kapital plus Vermögenswerte minus Schulden' : undefined}>
+				<label className="toggle" title={z.werte ? t`Kapital plus Vermögenswerte minus Schulden` : undefined}>
 					<input type="checkbox" checked={App.schulden} onChange={(e) => tun.zeige({ schulden: e.target.checked })} />
 					<span className="track" />
-					{z.werte ? 'Gesamtvermögen' : 'Schulden abziehen'}
+					{z.werte ? t`Gesamtvermögen` : t`Schulden abziehen`}
 				</label>
 			)}
 			{z.band && (
-				<label className="toggle" title="In 8 von 10 Verläufen mit schwankendem Depot landet das Kapital in diesem Band">
+				<label className="toggle" title={t`In 8 von 10 Verläufen mit schwankendem Depot landet das Kapital in diesem Band`}>
 					<input type="checkbox" checked={App.bandZeigen} onChange={(e) => tun.zeige({ bandZeigen: e.target.checked })} />
 					<span className="track" />
-					Bandbreite zeigen
+					{t`Bandbreite zeigen`}
 				</label>
 			)}
 		</div>

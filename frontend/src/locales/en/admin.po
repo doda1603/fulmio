@@ -1,0 +1,1012 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-29 16:18+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#. placeholder {0}: name.trim()
+#: src/components/admin/PlanSheet.tsx
+msgid "„{0}“ angelegt"
+msgstr "“{0}” created"
+
+#. placeholder {0}: toDelete.name
+#: src/components/admin/AdminFinancePlans.tsx
+msgid "„{0}“ gelöscht"
+msgstr "“{0}” deleted"
+
+#. placeholder {0}: toDelete?.name ?? ''
+#: src/components/admin/AdminFinancePlans.tsx
+msgid "„{0}“ wird mit allen Daten und Sicherungen endgültig gelöscht. Das lässt sich nicht rückgängig machen."
+msgstr "“{0}” will be deleted for good, with all of its data and backups. This cannot be undone."
+
+#. placeholder {0}: toRevoke.label
+#: src/components/admin/AdminInvites.tsx
+msgid "„{0}“ wird ungültig. Wer schon registriert ist, bleibt registriert."
+msgstr "“{0}” will no longer work. Anyone who has already registered stays registered."
+
+#: src/components/admin/AdminUsers.tsx
+msgid "(du)"
+msgstr "(you)"
+
+#: src/components/admin/AdminInvites.tsx
+msgid "(gelöscht)"
+msgstr "(deleted)"
+
+#. placeholder {0}: user.username
+#. placeholder {1}: other.name
+#: src/components/admin/AdminFinancePlans.tsx
+msgid "{0} (in „{1}“)"
+msgstr "{0} (in “{1}”)"
+
+#. placeholder {0}: Math.round(memory * 100)
+#: src/lib/adminInsights.ts
+msgid "{0} % des Limits belegt"
+msgstr "{0}% of the limit in use"
+
+#. placeholder {0}: summary.activeToday
+#: src/components/admin/AdminOverview.tsx
+msgid "{0} aktiv in 24 Std."
+msgstr "{0} active in 24 h"
+
+#. placeholder {0}: member.username
+#: src/components/admin/AdminFinancePlans.tsx
+msgid "{0} entfernen"
+msgstr "Remove {0}"
+
+#. placeholder {0}: member.username
+#: src/components/admin/AdminFinancePlans.tsx
+msgid "{0} entfernt"
+msgstr "{0} removed"
+
+#. placeholder {0}: toDelete.username
+#: src/components/admin/AdminUsers.tsx
+msgid "{0} gelöscht"
+msgstr "{0} deleted"
+
+#. placeholder {0}: toRemove?.member.username ?? ''
+#. placeholder {1}: toRemove?.plan.name ?? ''
+#: src/components/admin/AdminFinancePlans.tsx
+msgid "{0} sieht „{1}“ dann nicht mehr. Der Plan selbst bleibt unverändert. Wer das Finanzplan-Passwort kennt, könnte eine früher heruntergeladene Kopie aber weiter lesen."
+msgstr "{0} will no longer see “{1}”. The plan itself stays as it is. But anyone who knows the finance plan password could still read a copy downloaded earlier."
+
+#. placeholder {0}: toDelete?.username ?? ''
+#: src/components/admin/AdminUsers.tsx
+msgid "{0} und alle zugehörigen Daten werden endgültig gelöscht."
+msgstr "{0} and all of their data will be deleted for good."
+
+#. placeholder {0}: invite.use_count
+#. placeholder {1}: invite.max_uses
+#: src/components/admin/AdminInvites.tsx
+msgid "{0} von {1} genutzt"
+msgstr "{0} of {1} used"
+
+#. placeholder {0}: Math.round(runtime.heap_mb)
+#. placeholder {1}: Math.round(runtime.memory_limit_mb ?? 0)
+#: src/components/admin/AdminStatus.tsx
+msgid "{0} von {1} MB"
+msgstr "{0} of {1} MB"
+
+#. placeholder {0}: tail.length
+#: src/lib/adminInsights.ts
+msgid "{0} weitere"
+msgstr "{0} more"
+
+#. placeholder {0}: member.username
+#: src/components/admin/AdminFinancePlans.tsx
+msgid "{0}: Modul Finanzplan noch nicht freigeschaltet"
+msgstr "{0}: no access to the finance plan module yet"
+
+#: src/components/admin/AdminOverview.tsx
+msgid "{calls, plural, one {# Aufrufe} other {# Aufrufe}}"
+msgstr "{calls, plural, one {# request} other {# requests}}"
+
+#: src/components/admin/AdminOverview.tsx
+msgid "{countries, plural, one {# Land} other {# Länder}}"
+msgstr "{countries, plural, one {# country} other {# countries}}"
+
+#: src/lib/adminInsights.ts
+msgid "{days, plural, one {# Tag {hours} Std.} other {# Tage {hours} Std.}}"
+msgstr "{days, plural, one {# day {hours} h} other {# days {hours} h}}"
+
+#: src/lib/adminInsights.ts
+msgid "{hours} Std. {minutes} Min."
+msgstr "{hours} h {minutes} min"
+
+#: src/lib/adminInsights.ts
+msgid "{minutes} Min."
+msgstr "{minutes} min"
+
+#: src/components/admin/AdminUsers.tsx
+msgid "{modules} von {MODULE_TOTAL} Modulen"
+msgstr "{modules} of {MODULE_TOTAL} modules"
+
+#: src/components/admin/AdminOverview.tsx
+msgid "{registrations} registriert"
+msgstr "{registrations} registered"
+
+#: src/components/admin/AdminOverview.tsx
+msgid "{visits, plural, one {# Besucher, je Tag gezählt} other {# Besucher, je Tag gezählt}}"
+msgstr "{visits, plural, one {# visitor, counted per day} other {# visitors, counted per day}}"
+
+#: src/components/admin/AdminOverview.tsx
+msgid "{visits, plural, one {# Besucher} other {# Besucher}}"
+msgstr "{visits, plural, one {# visitor} other {# visitors}}"
+
+#: src/components/admin/InviteSheet.tsx
+msgid "1 Tag"
+msgstr "1 day"
+
+#: src/components/admin/AdminOverview.tsx
+#: src/components/admin/InviteSheet.tsx
+msgid "30 Tage"
+msgstr "30 days"
+
+#: src/components/admin/AdminOverview.tsx
+#: src/components/admin/InviteSheet.tsx
+msgid "7 Tage"
+msgstr "7 days"
+
+#: src/components/admin/ConfirmSheet.tsx
+#: src/components/admin/InviteSheet.tsx
+#: src/components/admin/PlanSheet.tsx
+#: src/components/admin/UserSheet.tsx
+msgid "Abbrechen"
+msgstr "Cancel"
+
+#: src/components/admin/AdminInvites.tsx
+msgid "Abgelaufen"
+msgstr "Expired"
+
+#: src/lib/adminInsights.ts
+msgid "Abgelaufen am {short}"
+msgstr "Expired on {short}"
+
+#: src/components/admin/AdminApp.tsx
+#: src/components/admin/AdminUsers.tsx
+msgid "Admin"
+msgstr "Admin"
+
+#: src/routes/admin.tsx
+msgid "Admin – Benutzer"
+msgstr "Admin – Users"
+
+#: src/routes/admin.tsx
+msgid "Admin – Einladungen"
+msgstr "Admin – Invitations"
+
+#: src/routes/admin.tsx
+msgid "Admin – Finanzplan"
+msgstr "Admin – Finance plan"
+
+#: src/routes/admin.tsx
+msgid "Admin – System"
+msgstr "Admin – System"
+
+#: src/routes/admin.tsx
+msgid "Admin – Übersicht"
+msgstr "Admin – Overview"
+
+#: src/components/admin/AdminApp.tsx
+msgid "Admin-Bereiche"
+msgstr "Admin sections"
+
+#: src/components/admin/UserSheet.tsx
+msgid "Administrator"
+msgstr "Administrator"
+
+#: src/components/admin/AdminUsers.tsx
+msgid "Admins"
+msgstr "Admins"
+
+#: src/components/admin/AdminInvites.tsx
+msgid "Aktiv"
+msgstr "Active"
+
+#: src/components/admin/AdminUsers.tsx
+msgid "Aktiv, 24 Std."
+msgstr "Active, 24 h"
+
+#: src/components/admin/AdminUsers.tsx
+msgid "Aktiv, 7 Tage"
+msgstr "Active, 7 days"
+
+#: src/components/admin/AdminOverview.tsx
+msgid "Aktualisieren"
+msgstr "Refresh"
+
+#: src/components/admin/AdminInvites.tsx
+#: src/components/admin/AdminUsers.tsx
+#: src/components/admin/parts.tsx
+msgid "Alle"
+msgstr "All"
+
+#: src/components/admin/AdminStatus.tsx
+msgid "Alle Systeme laufen"
+msgstr "All systems are running"
+
+#: src/components/admin/UserSheet.tsx
+msgid "Änderungen gespeichert"
+msgstr "Changes saved"
+
+#: src/components/admin/PlanSheet.tsx
+#: src/components/admin/UserSheet.tsx
+msgid "Anlegen"
+msgstr "Create"
+
+#: src/components/admin/AdminStatus.tsx
+msgid "Antwortzeit"
+msgstr "Response time"
+
+#: src/components/admin/AdminStatus.tsx
+msgid "App-Version {version}"
+msgstr "App version {version}"
+
+#: src/components/admin/AdminInvites.tsx
+msgid "Aufgebraucht"
+msgstr "Used up"
+
+#: src/components/admin/AdminOverview.tsx
+msgid "Aufrufe je Modul"
+msgstr "Requests per module"
+
+#: src/components/admin/AdminStatus.tsx
+msgid "Backend nicht erreichbar"
+msgstr "Backend unreachable"
+
+#: src/components/admin/AdminStatus.tsx
+msgid "Backend und Datenbank"
+msgstr "Backend and database"
+
+#: src/components/admin/AdminFinancePlans.tsx
+msgid "Bearbeiten"
+msgstr "Edit"
+
+#: src/components/admin/AdminUsers.tsx
+#: src/components/admin/UsageHeatmap.tsx
+msgid "Benutzer"
+msgstr "User"
+
+#: src/components/admin/AdminApp.tsx
+#: src/components/admin/AdminOverview.tsx
+#: src/components/admin/AdminStatus.tsx
+#: src/components/admin/AdminUsers.tsx
+msgctxt "several"
+msgid "Benutzer"
+msgstr "Users"
+
+#: src/components/admin/UserSheet.tsx
+msgid "Benutzer angelegt"
+msgstr "User created"
+
+#: src/components/admin/AdminUsers.tsx
+msgid "Benutzer konnten nicht geladen werden"
+msgstr "The users could not be loaded"
+
+#: src/components/admin/UserSheet.tsx
+msgid "Benutzer löschen"
+msgstr "Delete user"
+
+#: src/components/admin/AdminUsers.tsx
+msgid "Benutzer löschen?"
+msgstr "Delete user?"
+
+#: src/components/admin/AdminUsers.tsx
+msgid "Benutzer suchen"
+msgstr "Search users"
+
+#: src/components/admin/AdminUsers.tsx
+msgid "Benutzerliste"
+msgstr "List of users"
+
+#: src/components/admin/UserSheet.tsx
+msgid "Benutzername"
+msgstr "Username"
+
+#: src/components/admin/UserSheet.tsx
+msgid "Bereich"
+msgstr "Section"
+
+#: src/components/admin/AdminOverview.tsx
+msgid "Besucher"
+msgstr "Visitors"
+
+#: src/components/admin/AdminOverview.tsx
+msgid "Besucher heute"
+msgstr "Visitors today"
+
+#: src/components/admin/AdminOverview.tsx
+msgid "Besucher je Land"
+msgstr "Visitors per country"
+
+#: src/components/admin/InviteSheet.tsx
+msgid "Bezeichnung (optional)"
+msgstr "Label (optional)"
+
+#: src/components/admin/UserSheet.tsx
+msgid "Bitte ein Passwort vergeben."
+msgstr "Please set a password."
+
+#: src/components/admin/AdminOverview.tsx
+msgid "Braucht Aufmerksamkeit"
+msgstr "Needs attention"
+
+#. placeholder {0}: new Date(user.created_at).toLocaleDateString(locale)
+#: src/components/admin/UserSheet.tsx
+msgid "Dabei seit {0}"
+msgstr "Member since {0}"
+
+#: src/components/admin/UserSheet.tsx
+msgid "Das Passwort braucht mindestens {MIN_PASSWORD} Zeichen."
+msgstr "The password needs at least {MIN_PASSWORD} characters."
+
+#: src/components/admin/AdminStatus.tsx
+msgid "Datenbank"
+msgstr "Database"
+
+#: src/components/admin/AdminStatus.tsx
+#: src/lib/adminInsights.ts
+msgid "Datenbank nicht erreichbar"
+msgstr "Database unreachable"
+
+#: src/components/admin/AdminOverview.tsx
+msgid "Datenbank prüfen"
+msgstr "Check the database"
+
+#: src/components/admin/AdminOverview.tsx
+msgid "Datenbank verbunden"
+msgstr "Database connected"
+
+#: src/components/admin/UserSheet.tsx
+msgid "Der Benutzername braucht mindestens {MIN_USERNAME} Zeichen."
+msgstr "The username needs at least {MIN_USERNAME} characters."
+
+#: src/components/admin/InviteSheet.tsx
+msgid "Der Link gilt nur für die gewählten Module."
+msgstr "The link only works for the modules you choose."
+
+#: src/components/admin/InviteSheet.tsx
+msgid "Der Link wird nur jetzt angezeigt. Kopiere ihn, bevor du dieses Fenster schließt."
+msgstr "The link is only shown now. Copy it before you close this window."
+
+#: src/components/admin/AdminStatus.tsx
+msgid "Diese Backend-Version liefert noch keine Laufzeitwerte."
+msgstr "This version of the backend does not report runtime figures yet."
+
+#: src/components/admin/AdminInvites.tsx
+msgid "Diese Einladung wird ungültig. Wer schon registriert ist, bleibt registriert."
+msgstr "This invitation will no longer work. Anyone who has already registered stays registered."
+
+#: src/components/admin/AdminApp.tsx
+msgid "Dieser Bereich ist Admins vorbehalten."
+msgstr "This area is for admins only."
+
+#: src/components/admin/UserSheet.tsx
+msgid "Du kannst dir die Rechte nicht selbst nehmen"
+msgstr "You cannot take away your own rights"
+
+#: src/lib/adminInsights.ts
+msgid "Einkaufsliste"
+msgstr "Shopping list"
+
+#. placeholder {0}: invite.label
+#: src/lib/adminInsights.ts
+msgid "Einladung „{0}“ läuft bald ab"
+msgstr "Invitation “{0}” expires soon"
+
+#: src/components/admin/InviteSheet.tsx
+msgid "Einladung erstellt"
+msgstr "Invitation created"
+
+#: src/components/admin/InviteSheet.tsx
+msgid "Einladung konnte nicht erstellt werden"
+msgstr "The invitation could not be created"
+
+#: src/lib/adminInsights.ts
+msgid "Einladung ohne Bezeichnung läuft bald ab"
+msgstr "An invitation without a label expires soon"
+
+#: src/components/admin/AdminInvites.tsx
+msgid "Einladung widerrufen"
+msgstr "Invitation revoked"
+
+#: src/components/admin/AdminInvites.tsx
+msgid "Einladung widerrufen?"
+msgstr "Revoke invitation?"
+
+#: src/components/admin/InviteSheet.tsx
+msgid "Einladung zu Fulmio"
+msgstr "Invitation to Fulmio"
+
+#: src/components/admin/AdminApp.tsx
+#: src/components/admin/AdminInvites.tsx
+msgid "Einladungen"
+msgstr "Invitations"
+
+#: src/components/admin/AdminInvites.tsx
+msgid "Einladungen konnten nicht geladen werden"
+msgstr "The invitations could not be loaded"
+
+#: src/components/admin/InviteSheet.tsx
+msgid "Einladungslink"
+msgstr "Invitation link"
+
+#: src/components/admin/AdminFinancePlans.tsx
+#: src/components/admin/AdminUsers.tsx
+msgid "Endgültig löschen"
+msgstr "Delete for good"
+
+#: src/components/admin/AdminFinancePlans.tsx
+msgid "Entfernen"
+msgstr "Remove"
+
+#: src/components/admin/AdminFinancePlans.tsx
+msgid "Entfernen fehlgeschlagen"
+msgstr "Removing failed"
+
+#: src/components/admin/InviteSheet.tsx
+msgid "Erstellt …"
+msgstr "Creating …"
+
+#: src/components/admin/AdminStatus.tsx
+msgid "Fehler"
+msgstr "Error"
+
+#: src/lib/adminService.ts
+msgid "Fehler beim Aktualisieren der gemeinsamen Liste"
+msgstr "The shared list setting could not be changed"
+
+#: src/lib/adminService.ts
+msgid "Fehler beim Aktualisieren der Modul-Berechtigungen"
+msgstr "The access to modules could not be changed"
+
+#: src/lib/adminService.ts
+msgid "Fehler beim Aktualisieren des Admin-Status"
+msgstr "The admin rights could not be changed"
+
+#: src/lib/adminService.ts
+msgid "Fehler beim Aktualisieren des Benutzers"
+msgstr "The user could not be changed"
+
+#: src/lib/adminService.ts
+msgid "Fehler beim Erstellen der Einladung"
+msgstr "The invitation could not be created"
+
+#: src/lib/adminService.ts
+msgid "Fehler beim Erstellen des Benutzers"
+msgstr "The user could not be created"
+
+#: src/lib/adminService.ts
+msgid "Fehler beim Laden der Benutzer"
+msgstr "The users could not be loaded"
+
+#: src/lib/adminService.ts
+msgid "Fehler beim Laden der Besucherstatistiken"
+msgstr "The visitor statistics could not be loaded"
+
+#: src/lib/adminService.ts
+msgid "Fehler beim Laden der Einladungen"
+msgstr "The invitations could not be loaded"
+
+#: src/lib/adminService.ts
+msgid "Fehler beim Laden der Modulnutzung"
+msgstr "The module usage could not be loaded"
+
+#: src/lib/adminService.ts
+msgid "Fehler beim Laden des Systemstatus"
+msgstr "The system status could not be loaded"
+
+#: src/lib/adminService.ts
+msgid "Fehler beim Löschen des Benutzers"
+msgstr "The user could not be deleted"
+
+#: src/lib/adminService.ts
+msgid "Fehler beim Widerrufen der Einladung"
+msgstr "The invitation could not be revoked"
+
+#: src/components/admin/InviteSheet.tsx
+msgid "Fertig"
+msgstr "Done"
+
+#: src/components/admin/AdminInvites.tsx
+#: src/components/admin/AdminUsers.tsx
+msgid "Filter"
+msgstr "Filter"
+
+#: src/components/admin/AdminApp.tsx
+#: src/lib/adminInsights.ts
+msgid "Finanzplan"
+msgstr "Finance plan"
+
+#: src/components/admin/PlanSheet.tsx
+msgid "Finanzplan bearbeiten"
+msgstr "Edit finance plan"
+
+#: src/components/admin/PlanSheet.tsx
+msgid "Finanzplan gespeichert"
+msgstr "Finance plan saved"
+
+#: src/components/admin/AdminFinancePlans.tsx
+msgid "Finanzplan löschen?"
+msgstr "Delete finance plan?"
+
+#: src/components/admin/AdminFinancePlans.tsx
+msgid "Finanzpläne"
+msgstr "Finance plans"
+
+#: src/components/admin/AdminFinancePlans.tsx
+msgid "Finanzpläne konnten nicht geladen werden"
+msgstr "The finance plans could not be loaded"
+
+#: src/components/admin/AdminInvites.tsx
+msgid "Freie Plätze"
+msgstr "Places left"
+
+#: src/components/admin/PlanSheet.tsx
+msgctxt "name of a finance plan"
+msgid "Gemeinsam"
+msgstr "Shared"
+
+#: src/components/admin/UserSheet.tsx
+msgid "Gemeinsame Einkaufsliste"
+msgstr "Shared shopping list"
+
+#: src/components/admin/AdminUsers.tsx
+msgid "Gemeinsame Liste"
+msgstr "Shared list"
+
+#. placeholder {0}: data.checkedAt.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+#: src/components/admin/AdminStatus.tsx
+msgid "Geprüft um {0} Uhr"
+msgstr "Checked at {0}"
+
+#: src/lib/adminInsights.ts
+msgid "Gerade eben"
+msgstr "Just now"
+
+#: src/components/admin/UsageHeatmap.tsx
+msgid "Gesamt"
+msgstr "Total"
+
+#: src/components/admin/AdminOverview.tsx
+#: src/lib/adminInsights.ts
+msgid "Gestern"
+msgstr "Yesterday"
+
+#: src/components/admin/AdminStatus.tsx
+msgid "Goroutinen"
+msgstr "Goroutines"
+
+#: src/lib/adminInsights.ts
+msgid "Gültig bis {short}"
+msgstr "Valid until {short}"
+
+#: src/components/admin/InviteSheet.tsx
+msgid "Gültigkeit"
+msgstr "Validity"
+
+#: src/components/admin/AdminOverview.tsx
+msgid "Heute"
+msgstr "Today"
+
+#: src/components/admin/AdminOverview.tsx
+msgid "Hinweis"
+msgstr "Note"
+
+#: src/components/admin/AdminFinancePlans.tsx
+msgid "Hinzufügen"
+msgstr "Add"
+
+#: src/components/admin/AdminFinancePlans.tsx
+msgid "Hinzufügen fehlgeschlagen"
+msgstr "Adding failed"
+
+#: src/components/admin/AdminUsers.tsx
+msgid "Inaktiv"
+msgstr "Inactive"
+
+#: src/components/admin/AdminApp.tsx
+msgid "Kein Zugriff"
+msgstr "No access"
+
+#: src/components/admin/parts.tsx
+msgid "Keine"
+msgstr "None"
+
+#: src/components/admin/AdminInvites.tsx
+msgid "Keine aktiven Einladungen."
+msgstr "No active invitations."
+
+#: src/components/admin/UserSheet.tsx
+msgid "Keine Änderungen"
+msgstr "No changes"
+
+#: src/components/admin/AdminOverview.tsx
+msgid "Keine Besucher im gewählten Zeitraum."
+msgstr "No visitors in the chosen period."
+
+#: src/components/admin/AdminOverview.tsx
+msgid "Keine Nutzungsdaten im gewählten Zeitraum."
+msgstr "No usage data in the chosen period."
+
+#: src/lib/adminInsights.ts
+msgid "Keine Verbindung"
+msgstr "No connection"
+
+#: src/components/admin/AdminUsers.tsx
+msgid "Konten, Rechte und Module verwalten"
+msgstr "Manage accounts, rights and modules"
+
+#: src/components/admin/UserSheet.tsx
+msgid "Konto"
+msgstr "Account"
+
+#: src/components/admin/InviteSheet.tsx
+msgid "Kopiert"
+msgstr "Copied"
+
+#: src/lib/adminInsights.ts
+msgid "Kurse"
+msgstr "Prices"
+
+#: src/components/admin/RankCard.tsx
+msgid "Lädt …"
+msgstr "Loading …"
+
+#: src/components/admin/AdminOverview.tsx
+msgid "Länder unbekannt"
+msgstr "Countries unknown"
+
+#: src/components/admin/AdminOverview.tsx
+msgid "Läuft"
+msgstr "Running"
+
+#: src/lib/adminInsights.ts
+msgid "Läuft heute oder morgen ab"
+msgstr "Expires today or tomorrow"
+
+#: src/lib/adminInsights.ts
+msgid "Läuft in {days} Tagen ab"
+msgstr "Expires in {days} days"
+
+#: src/lib/adminInsights.ts
+msgid "Läuft nicht ab"
+msgstr "Does not expire"
+
+#: src/components/admin/AdminStatus.tsx
+msgid "Laufzeit"
+msgstr "Uptime"
+
+#: src/components/admin/InviteSheet.tsx
+msgid "Link erstellen"
+msgstr "Create link"
+
+#: src/components/admin/InviteSheet.tsx
+msgid "Link kopieren"
+msgstr "Copy link"
+
+#: src/components/admin/AdminInvites.tsx
+msgid "Links für neue Benutzer mit festen Modulen"
+msgstr "Links for new users with a fixed set of modules"
+
+#: src/components/admin/AdminFinancePlans.tsx
+msgid "Löschen"
+msgstr "Delete"
+
+#: src/components/admin/AdminFinancePlans.tsx
+#: src/components/admin/AdminUsers.tsx
+msgid "Löschen fehlgeschlagen"
+msgstr "Deleting failed"
+
+#: src/components/admin/InviteSheet.tsx
+msgid "Mehr Nutzungen"
+msgstr "More uses"
+
+#: src/components/admin/AdminFinancePlans.tsx
+msgid "Mitglied entfernen?"
+msgstr "Remove member?"
+
+#: src/components/admin/AdminFinancePlans.tsx
+msgid "Mitglied hinzugefügt"
+msgstr "Member added"
+
+#: src/components/admin/AdminFinancePlans.tsx
+#: src/components/admin/PlanSheet.tsx
+msgid "Mitglieder"
+msgstr "Members"
+
+#: src/components/admin/AdminUsers.tsx
+#: src/components/admin/UserSheet.tsx
+msgid "Module"
+msgstr "Modules"
+
+#. placeholder {0}: modules.length
+#. placeholder {1}: SELECTABLE_MODULES.length
+#: src/components/admin/InviteSheet.tsx
+msgid "Module · {0} von {1}"
+msgstr "Modules · {0} of {1}"
+
+#: src/components/admin/AdminInvites.tsx
+msgid "Module: {names}"
+msgstr "Modules: {names}"
+
+#: src/components/admin/AdminOverview.tsx
+msgid "Modulnutzung"
+msgstr "Module usage"
+
+#: src/components/admin/AdminUsers.tsx
+#: src/components/admin/PlanSheet.tsx
+msgid "Name"
+msgstr "Name"
+
+#: src/components/admin/parts.tsx
+msgid "Neu"
+msgstr "New"
+
+#: src/components/admin/InviteSheet.tsx
+msgid "Neue Einladung"
+msgstr "New invitation"
+
+#: src/components/admin/UserSheet.tsx
+msgid "Neuer Benutzer"
+msgstr "New user"
+
+#: src/components/admin/PlanSheet.tsx
+msgid "Neuer Finanzplan"
+msgstr "New finance plan"
+
+#: src/components/admin/UserSheet.tsx
+msgid "Neues Passwort (leer = unverändert)"
+msgstr "New password (empty = unchanged)"
+
+#: src/components/admin/AdminUsers.tsx
+msgid "Niemand passt zu dieser Auswahl."
+msgstr "Nobody matches this selection."
+
+#: src/components/admin/AdminFinancePlans.tsx
+msgid "Niemand sieht diesen Plan"
+msgstr "Nobody sees this plan"
+
+#: src/components/admin/AdminUsers.tsx
+msgid "Noch keine Benutzer."
+msgstr "No users yet."
+
+#: src/components/admin/AdminInvites.tsx
+msgid "Noch keine Einladungen erstellt."
+msgstr "No invitations created yet."
+
+#: src/components/admin/AdminFinancePlans.tsx
+msgid "Noch keine Finanzpläne. Ein Plan entsteht, sobald jemand das Modul zum ersten Mal öffnet, oder hier mit „Neu“."
+msgstr "No finance plans yet. A plan is created as soon as somebody opens the module for the first time, or here with “New”."
+
+#: src/components/admin/AdminFinancePlans.tsx
+msgid "noch leer"
+msgstr "still empty"
+
+#: src/lib/adminInsights.ts
+msgid "Noch nie"
+msgstr "Never"
+
+#: src/components/admin/UsageHeatmap.tsx
+msgid "Nutzung pro Benutzer"
+msgstr "Usage per user"
+
+#: src/components/admin/InviteSheet.tsx
+msgid "Nutzungen"
+msgstr "Uses"
+
+#: src/components/admin/AdminOverview.tsx
+msgid "Offene Einladungen"
+msgstr "Open invitations"
+
+#: src/components/admin/AdminInvites.tsx
+msgid "Ohne Bezeichnung"
+msgstr "No label"
+
+#: src/components/admin/UserSheet.tsx
+msgid "Passwort"
+msgstr "Password"
+
+#: src/components/admin/AdminFinancePlans.tsx
+msgid "Person hinzufügen"
+msgstr "Add person"
+
+#: src/components/admin/AdminFinancePlans.tsx
+msgid "Person hinzufügen …"
+msgstr "Add person …"
+
+#: src/lib/adminInsights.ts
+msgid "Pollen"
+msgstr "Pollen"
+
+#: src/components/admin/AdminOverview.tsx
+#: src/components/admin/AdminStatus.tsx
+msgid "Prüfen"
+msgstr "Check"
+
+#: src/components/admin/AdminInvites.tsx
+msgid "Registriert"
+msgstr "Registered"
+
+#: src/components/admin/AdminInvites.tsx
+msgid "Registriert:"
+msgstr "Registered:"
+
+#: src/components/admin/AdminStatus.tsx
+msgctxt "one"
+msgid "Server"
+msgstr "Server"
+
+#: src/components/admin/UserSheet.tsx
+msgid "Sieht die geteilte Hauptliste wie ein Admin"
+msgstr "Sees the shared main list, as admins do"
+
+#: src/components/admin/AdminUsers.tsx
+msgid "Sortierung"
+msgstr "Sorting"
+
+#: src/components/admin/AdminStatus.tsx
+msgctxt "RAM"
+msgid "Speicher"
+msgstr "Memory"
+
+#: src/components/admin/AdminStatus.tsx
+#: src/lib/adminInsights.ts
+msgid "Speicher fast voll"
+msgstr "Memory almost full"
+
+#: src/components/admin/PlanSheet.tsx
+#: src/components/admin/UserSheet.tsx
+msgid "Speichern"
+msgstr "Save"
+
+#: src/components/admin/PlanSheet.tsx
+#: src/components/admin/UserSheet.tsx
+msgid "Speichern fehlgeschlagen"
+msgstr "Saving failed"
+
+#: src/components/admin/PlanSheet.tsx
+#: src/components/admin/UserSheet.tsx
+msgid "Speichert …"
+msgstr "Saving …"
+
+#: src/components/admin/AdminStatus.tsx
+msgid "Status"
+msgstr "Status"
+
+#: src/components/admin/AdminOverview.tsx
+#: src/components/admin/AdminStatus.tsx
+msgid "Störung"
+msgstr "Problem"
+
+#: src/components/admin/PlanSheet.tsx
+msgid "Symbol"
+msgstr "Icon"
+
+#: src/components/admin/PlanSheet.tsx
+msgid "Symbol {option}"
+msgstr "Icon {option}"
+
+#: src/components/admin/InviteSheet.tsx
+msgid "Teilen"
+msgstr "Share"
+
+#: src/components/admin/AdminApp.tsx
+#: src/components/admin/AdminOverview.tsx
+msgid "Übersicht"
+msgstr "Overview"
+
+#: src/components/admin/InviteSheet.tsx
+msgid "Unbegrenzt"
+msgstr "Unlimited"
+
+#: src/lib/adminInsights.ts
+msgid "Unbekannt"
+msgstr "Unknown"
+
+#: src/lib/financePlanService.ts
+msgid "Unbekannter Fehler"
+msgstr "Unknown error"
+
+#: src/lib/adminInsights.ts
+msgid "unter 1 Min."
+msgstr "less than 1 min"
+
+#: src/components/admin/AdminStatus.tsx
+msgid "Verbunden"
+msgstr "Connected"
+
+#: src/components/admin/UsageHeatmap.tsx
+msgid "viel"
+msgstr "high"
+
+#: src/components/admin/UserSheet.tsx
+msgid "Voller Zugriff auf diesen Bereich"
+msgstr "Full access to this area"
+
+#: src/components/admin/UserSheet.tsx
+msgid "Vom Admin erlaubte Module"
+msgstr "Modules allowed by the admin"
+
+#: src/components/admin/AdminStatus.tsx
+msgid "Vom System belegt"
+msgstr "Taken from the system"
+
+#: src/lib/adminInsights.ts
+msgid "vor {days} Tagen"
+msgstr "{days} days ago"
+
+#: src/lib/adminInsights.ts
+msgid "vor {hours} Std."
+msgstr "{hours} h ago"
+
+#: src/lib/adminInsights.ts
+msgid "vor {minutes} Min."
+msgstr "{minutes} min ago"
+
+#: src/components/admin/InviteSheet.tsx
+msgid "Wähle mindestens ein Modul aus."
+msgstr "Choose at least one module."
+
+#: src/components/admin/AdminOverview.tsx
+msgid "Was gerade in Fulmio passiert"
+msgstr "What is happening in Fulmio right now"
+
+#: src/components/admin/UsageHeatmap.tsx
+msgid "wenig"
+msgstr "low"
+
+#: src/components/admin/InviteSheet.tsx
+msgid "Weniger Nutzungen"
+msgstr "Fewer uses"
+
+#: src/components/admin/AdminFinancePlans.tsx
+msgid "Wer welchen Finanzplan teilt. Die Pläne sind verschlüsselt, du siehst nur Namen, Mitglieder und Größe. Wer neu dazukommt, braucht das Finanzplan-Passwort der anderen."
+msgstr "Who shares which finance plan. The plans are encrypted, you only see names, members and size. Anyone who joins needs the finance plan password of the others."
+
+#: src/lib/adminInsights.ts
+msgid "Wetter"
+msgstr "Weather"
+
+#: src/components/admin/AdminInvites.tsx
+msgid "Widerrufen"
+msgstr "Revoke"
+
+#: src/components/admin/AdminInvites.tsx
+msgctxt "status"
+msgid "Widerrufen"
+msgstr "Revoked"
+
+#: src/components/admin/AdminInvites.tsx
+msgid "Widerrufen fehlgeschlagen"
+msgstr "Revoking failed"
+
+#: src/components/admin/InviteSheet.tsx
+msgid "z. B. für Max"
+msgstr "e.g. for Max"
+
+#: src/components/admin/AdminOverview.tsx
+msgid "Zeitraum der Besucher"
+msgstr "Period for visitors"
+
+#: src/components/admin/AdminOverview.tsx
+msgid "Zeitraum der Modulnutzung"
+msgstr "Period for module usage"
+
+#: src/components/admin/AdminUsers.tsx
+msgid "Zuletzt aktiv"
+msgstr "Last active"
+
+#: src/components/admin/AdminFinancePlans.tsx
+msgid "zuletzt gespeichert {day} · {kb} KB verschlüsselt"
+msgstr "last saved {day} · {kb} KB encrypted"
+
+#: src/components/admin/ConfirmSheet.tsx
+msgid "Zum Bestätigen „{typeToConfirm}“ eintippen"
+msgstr "Type “{typeToConfirm}” to confirm"
+
+#: src/components/admin/AdminApp.tsx
+msgid "Zurück zur App"
+msgstr "Back to the app"

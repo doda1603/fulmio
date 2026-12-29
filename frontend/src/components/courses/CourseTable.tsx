@@ -1,5 +1,6 @@
+import { t } from '@lingui/core/macro';
 import type { CoinCourse } from '$lib/coursesService';
-import { changeClass, formatNumber, formatPercent, formatPrice, iconPath } from './format';
+import { changeClass, formatDollars, formatPercent, formatPrice, iconPath } from './format';
 
 interface Props {
 	courses: CoinCourse[];
@@ -11,14 +12,14 @@ interface Props {
 
 const COLUMNS: [title: string, width: string][] = [
 	['#', 'w-16'],
-	['Name', 'w-48'],
-	['Preis', 'w-32'],
+	[t`Name`, 'w-48'],
+	[t`Preis`, 'w-32'],
 	['1h', 'w-24'],
 	['24h', 'w-24'],
 	['7d', 'w-24'],
-	['Marktkapitalisierung', 'w-40'],
-	['Volumen (24h)', 'w-40'],
-	['Aktion', 'w-40']
+	[t`Marktkapitalisierung`, 'w-40'],
+	[t`Volumen (24h)`, 'w-40'],
+	[t`Aktion`, 'w-40']
 ];
 
 export function CourseTable({ courses, favoriteIds, loading, busy, onToggle }: Props) {
@@ -26,17 +27,17 @@ export function CourseTable({ courses, favoriteIds, loading, busy, onToggle }: P
 		<section className="rounded-3xl border border-white/40 dark:border-gray-800 bg-white/80 dark:bg-gray-900/80 shadow-lg backdrop-blur">
 			<header className="flex flex-col gap-2 border-b border-gray-200/70 px-6 py-6 dark:border-gray-800 md:flex-row md:items-center md:justify-between">
 				<div>
-					<h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-100">Aktuelle Kurse</h2>
-					<p className="text-sm text-gray-500 dark:text-gray-400">Klicke auf einen Kurs, um ihn zu deinen Favoriten hinzuzufügen oder zu entfernen.</p>
+					<h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-100">{t`Aktuelle Kurse`}</h2>
+					<p className="text-sm text-gray-500 dark:text-gray-400">{t`Klicke auf einen Kurs, um ihn zu deinen Favoriten hinzuzufügen oder zu entfernen.`}</p>
 				</div>
 				<div className="inline-flex items-center gap-2 rounded-full bg-gray-100/80 px-4 py-2 text-xs font-semibold text-gray-500 dark:bg-gray-800/60 dark:text-gray-300">
 					<div className="flex items-center gap-1">
 						<span className="h-3 w-3 rounded-full bg-emerald-400" />
-						Favorit
+						{t`Favorit`}
 					</div>
 					<div className="flex items-center gap-1">
 						<span className="h-3 w-3 rounded-full bg-gray-400" />
-						Nicht ausgewählt
+						{t`Nicht ausgewählt`}
 					</div>
 				</div>
 			</header>
@@ -65,12 +66,12 @@ export function CourseTable({ courses, favoriteIds, loading, busy, onToggle }: P
 			) : loading ? (
 				<div className="flex flex-col items-center gap-4 px-6 py-16 text-gray-500">
 					<div className="h-12 w-12 animate-spin rounded-full border-4 border-emerald-200 border-t-emerald-500" />
-					<p className="text-sm">Lade Kurse…</p>
+					<p className="text-sm">{t`Lade Kurse…`}</p>
 				</div>
 			) : (
 				<div className="px-6 py-16 text-center text-gray-500 dark:text-gray-400">
-					<p className="text-lg font-medium">Keine Kurse gefunden.</p>
-					<p className="mt-2 text-sm">Passe deine Suche oder Filter an.</p>
+					<p className="text-lg font-medium">{t`Keine Kurse gefunden.`}</p>
+					<p className="mt-2 text-sm">{t`Passe deine Suche oder Filter an.`}</p>
 				</div>
 			)}
 		</section>
@@ -98,8 +99,8 @@ function Row({ course, favorite, busy, onToggle }: { course: CoinCourse; favorit
 					{formatPercent(change)}
 				</td>
 			))}
-			<td className="px-6 py-4 text-sm text-gray-700 dark:text-gray-200">{formatNumber(course.market_cap_usd)} $</td>
-			<td className="px-6 py-4 text-sm text-gray-700 dark:text-gray-200">{formatNumber(course.volume24_usd)} $</td>
+			<td className="px-6 py-4 text-sm text-gray-700 dark:text-gray-200">{formatDollars(course.market_cap_usd)}</td>
+			<td className="px-6 py-4 text-sm text-gray-700 dark:text-gray-200">{formatDollars(course.volume24_usd)}</td>
 			<td className="px-6 py-4">
 				<button
 					type="button"
@@ -112,7 +113,7 @@ function Row({ course, favorite, busy, onToggle }: { course: CoinCourse; favorit
 					disabled={busy}
 				>
 					{iconPath('h-4 w-4', favorite ? 'M5 13l4 4L19 7' : 'M12 4v16m8-8H4')}
-					{favorite ? 'Entfernen' : 'Hinzufügen'}
+					{favorite ? t`Entfernen` : t`Hinzufügen`}
 				</button>
 			</td>
 		</tr>

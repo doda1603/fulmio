@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro';
 import type { FpUi } from '../ui';
 import { Zeichen } from '../Zeichen';
 
@@ -13,14 +14,14 @@ export function Pruefen({ ui }: { ui: FpUi }) {
 	if (!d || !(d.offen.length || d.gruen.length || d.weg.length)) return null;
 	const rot = d.offen.filter((p) => p.ampel === 'rot').length;
 	const gelb = d.offen.filter((p) => p.ampel === 'gelb').length;
-	const kopf = rot || gelb ? [rot ? `${rot} kritisch` : '', gelb ? `${gelb} ${gelb === 1 ? 'Hinweis' : 'Hinweise'}` : ''].filter(Boolean).join(', ') : 'Nichts aufgefallen';
+	const kopf = rot || gelb ? [rot ? t`${rot} kritisch` : '', gelb ? plural(gelb, { one: '# Hinweis', other: '# Hinweise' }) : ''].filter(Boolean).join(', ') : t`Nichts aufgefallen`;
 	const viele = d.offen.length > ZEIGEN + 1;
 	const zu = ui.App.zu.pruefen ?? true;
 	const sichtbar = zu && viele ? d.offen.slice(0, ZEIGEN) : d.offen;
 	return (
 		<section className="block sa-pr" aria-labelledby="saPrKopf">
 			<div className="block-head">
-				<h2 id="saPrKopf">Plan prüfen</h2>
+				<h2 id="saPrKopf">{t`Plan prüfen`}</h2>
 				<p className={rot ? 'sa-pr-rot' : ''}>{kopf}</p>
 			</div>
 			{d.offen.length > 0 && (
@@ -30,7 +31,7 @@ export function Pruefen({ ui }: { ui: FpUi }) {
 							<li key={p.id} className={`sa-pr-punkt ${p.ampel}`}>
 								<span className="sa-pr-ampel">
 									<Zeichen name="warn" className="sa-pr-symbol" />
-									<span className="visually-hidden">{p.ampel === 'rot' ? 'Kritisch:' : 'Hinweis:'}</span>
+									<span className="visually-hidden">{p.ampel === 'rot' ? t`Kritisch:` : t`Hinweis:`}</span>
 								</span>{' '}
 								<div className="sa-pr-text">
 									<b>{p.titel}</b>
@@ -41,8 +42,8 @@ export function Pruefen({ ui }: { ui: FpUi }) {
 												{p.ziel.text}
 											</button>
 										)}
-										<button className="btn sm quiet" type="button" title={`Für „${ui.S().name}“ auf diesem Gerät nicht mehr zeigen`} onClick={() => tun.pruefAusblenden(p.id)}>
-											Passt so
+										<button className="btn sm quiet" type="button" title={t`Für „${ui.S().name}“ auf diesem Gerät nicht mehr zeigen`} onClick={() => tun.pruefAusblenden(p.id)}>
+											{t`Passt so`}
 										</button>
 									</div>
 								</div>
@@ -51,7 +52,7 @@ export function Pruefen({ ui }: { ui: FpUi }) {
 					</ul>{' '}
 					{viele && (
 						<button className="btn sm quiet sa-pr-mehr" type="button" aria-expanded={!zu} onClick={() => tun.klappen('pruefen', !zu)}>
-							{zu ? `${d.offen.length - ZEIGEN} weitere Hinweise zeigen` : 'Weniger zeigen'}
+							{zu ? t`${d.offen.length - ZEIGEN} weitere Hinweise zeigen` : t`Weniger zeigen`}
 						</button>
 					)}
 				</>
@@ -60,12 +61,12 @@ export function Pruefen({ ui }: { ui: FpUi }) {
 				<p className="sa-pr-gruen">
 					<Zeichen name="ok" className="sa-pr-symbol" />
 					<span>
-						{d.offen.length ? 'Außerdem geprüft' : 'Geprüft'}: {d.gruen.map((p) => p.titel).join(' · ')}
+						{d.offen.length ? t`Außerdem geprüft:` : t`Geprüft:`} {d.gruen.map((p) => p.titel).join(' · ')}
 						{d.weg.length > 0 && (
 							<>
 								{d.gruen.length ? ' · ' : ''}
 								<button className="sa-link" type="button" onClick={tun.pruefZeigen}>
-									{d.weg.length} ausgeblendet, wieder zeigen
+									{t`${d.weg.length} ausgeblendet, wieder zeigen`}
 								</button>
 							</>
 						)}

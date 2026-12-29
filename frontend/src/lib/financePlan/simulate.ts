@@ -2,6 +2,7 @@
  * Finance plan: calculation month by month, goals and retirement. Taken over from the
  * standalone finance plan app, calculation unchanged (reference values in financePlan.test.ts).
  */
+import { t } from '@lingui/core/macro';
 import { clamp, idxToYm, monthLong, nowIdx, yearOf, ymToIdx } from './format';
 import { defaultRente, SCHWANKUNG_STANDARD, SPAR, SPARKONTO, validYm, type Art, type Buchung, type Depot, type Etappe, type FinanzDaten, type Posten, type RentePerson, type RenteSz, type Szenario } from './model';
 import { gesetzlicheRente, type GesetzlichErgebnis } from './gesetzlicheRente';
@@ -442,7 +443,13 @@ export function giltNoch(p: Pick<Posten, 'art' | 'person' | 'rhythmus'>, mi: num
 /** An item rises every twelve months: factor for a payment in month `mi` */
 export const steigerungsFaktor = (satz: number, start: number, mi: number): number => Math.pow(1 + satz / 100, Math.floor((mi - start) / 12));
 
-const defaultPersonName = (w: number) => `Person ${w}`;
+const defaultPersonName = (w: number) => t`Person ${w}`;
+
+/* Categories the calculation makes up itself. They are keys and stay German, `anzeigeName` (namen.ts) shows them translated. */
+/* eslint-disable lingui/no-unlocalized-strings */
+export const KAT_RUHESTAND = 'Lebenshaltung im Ruhestand';
+const KAT_OHNE = 'Ohne Kategorie';
+/* eslint-enable lingui/no-unlocalized-strings */
 
 /* rg = data.rente (birth months, life expectancy). opts.shift shifts the start of retirement by months,
    opts.light omits the single items (for the search for the earliest start of retirement). */
@@ -458,13 +465,14 @@ export function simulate(
 	const heute = opts.heute ?? nowIdx();
 	const rp = rentePlan(sz, rg, opts.shift || 0, { heute, voll: opts.renteVoll });
 	const personName = opts.personName || defaultPersonName;
+	const renten = new Map(rp?.pers.map((x) => [x.w, t`Rente ${personName(x.w)}`]));
 	let n = Math.max(1, Math.round(g.jahre * 12));
 	// With retirement the plan ends with the end of life at the latest, on request exactly there
 	if (rp) n = Math.max(1, g.bisLebensende ? rp.ende - start + 1 : Math.min(n, rp.ende - start + 1));
 	let last = start + n - 1;
 	for (const e of sz.etappen) {
-		const t = ymToIdx(e.monat);
-		if (t > last) last = t;
+		const ziel = ymToIdx(e.monat);
+		if (ziel > last) last = ziel;
 	}
 	if (rp && rp.ende > last) last = rp.ende;
 	last = Math.min(last, start + 12 * 100 - 1);
@@ -489,7 +497,7 @@ export function simulate(
 		if (b.von === SPAR) umbM[mk] = (umbM[mk] || 0) - b.betrag;
 	}
 	// Loans: payout in the start month (if it goes to the savings account), then installments and extra repayments
-	const kredite = (sz.kredite || []).filter((k) => k.aktiv !== false).map((k) => ({ k, plan: kreditPlan(k, last) }));
+	const kredite = (sz.kredite || []).filter((k) => k.aktiv !== false).map((k) => ({ k, plan: kreditPlan(k, last), sonder: t`Sondertilgung ${k.name}` }));
 	// Assets (property, car): value per month, optionally a sale
 	const werte = (sz.werte || []).filter((w) => w.aktiv !== false).map((w) => ({ w, verkauf: verkaufVon(w) }));
 	// Investment account: share of the savings rate per period (the later-starting one applies), own return, in retirement that of retirement
@@ -526,7 +534,7 @@ export function simulate(
 			if (rp && !giltNoch(p, mi, rp)) continue;
 			const f = p.r === 0 ? 1 : steigerungsFaktor(p.st, p.s, mi);
 			const amt = (+p.betrag || 0) * f;
-			const cat = p.kategorie || 'Ohne Kategorie';
+			const cat = p.kategorie || KAT_OHNE;
 			if (p.art === 'einnahme') {
 				ein += amt;
 				catsIn[cat] = (catsIn[cat] || 0) + amt;
@@ -544,23 +552,23 @@ export function simulate(
 				const amt = x.rente * inf;
 				ein += amt;
 				catsIn['Rente'] = (catsIn['Rente'] || 0) + amt;
-				if (!light) items.push({ id: 'rente-' + x.w, name: `Rente ${personName(x.w)}`, art: 'einnahme', betrag: amt, r: 1, person: String(x.w), auto: true });
+				if (!light) items.push({ id: 'rente-' + x.w, name: renten.get(x.w)!, art: 'einnahme', betrag: amt, r: 1, person: String(x.w), auto: true });
 			}
 			if (eigeneAusgaben && mi <= rp.ende && (rp.ausgaben as number) > 0) {
 				const amt = (rp.ausgaben as number) * inf;
 				aus += amt;
-				cats['Lebenshaltung im Ruhestand'] = (cats['Lebenshaltung im Ruhestand'] || 0) + amt;
-				if (!light) items.push({ id: 'ruhestand', name: 'Lebenshaltung im Ruhestand', art: 'ausgabe', betrag: amt, r: 1, auto: true });
+				cats[KAT_RUHESTAND] = (cats[KAT_RUHESTAND] || 0) + amt;
+				if (!light) items.push({ id: 'ruhestand', name: t`Lebenshaltung im Ruhestand`, art: 'ausgabe', betrag: amt, r: 1, auto: true });
 			}
 		}
 		let schuld = 0,
 			schlussraten = 0;
-		for (const { k: kr, plan } of kredite) {
+		for (const { k: kr, plan, sonder } of kredite) {
 			if (mi === plan.start && kr.aufsKonto && kr.betrag > 0) {
 				ein += kr.betrag;
 				einKredit += kr.betrag;
 				catsIn['Kredit'] = (catsIn['Kredit'] || 0) + kr.betrag;
-				if (!light) items.push({ id: kr.id + ':auszahlung', name: `Auszahlung ${kr.name}`, art: 'einnahme', betrag: kr.betrag, r: 0 });
+				if (!light) items.push({ id: kr.id + ':auszahlung', name: t`Auszahlung ${kr.name}`, art: 'einnahme', betrag: kr.betrag, r: 0 });
 			}
 			const m = plan.monate.get(mi);
 			if (m) {
@@ -572,8 +580,8 @@ export function simulate(
 				cats['Kredite'] = (cats['Kredite'] || 0) + m.rate + ausErspartem;
 				if (!light) {
 					if (m.rate) items.push({ id: kr.id, name: kr.name, art: 'ausgabe', betrag: m.rate, r: 1 });
-					if (m.sonder) items.push({ id: kr.id + ':sonder', name: `Sondertilgung ${kr.name}`, art: 'ausgabe', betrag: m.sonder, r: 12 });
-					if (m.schluss) items.push({ id: kr.id + ':schluss', name: `Schlussrate ${kr.name}`, art: 'ausgabe', betrag: m.schluss, r: 0 });
+					if (m.sonder) items.push({ id: kr.id + ':sonder', name: sonder, art: 'ausgabe', betrag: m.sonder, r: 12 });
+					if (m.schluss) items.push({ id: kr.id + ':schluss', name: t`Schlussrate ${kr.name}`, art: 'ausgabe', betrag: m.schluss, r: 0 });
 				}
 			}
 			schuld += plan.restAm(mi);
@@ -585,7 +593,7 @@ export function simulate(
 			if (verkauf && verkauf.mi === mi && verkauf.erloes > 0) {
 				ein += verkauf.erloes;
 				catsIn['Verkauf'] = (catsIn['Verkauf'] || 0) + verkauf.erloes;
-				if (!light) items.push({ id: w.id + ':verkauf', name: `Verkauf ${w.name}`, art: 'einnahme', betrag: verkauf.erloes, r: 0 });
+				if (!light) items.push({ id: w.id + ':verkauf', name: t`Verkauf ${w.name}`, art: 'einnahme', betrag: verkauf.erloes, r: 0 });
 			}
 		}
 		const pausch = (+g.pauschal || 0) * Math.pow(1 + (+g.pauschalSteigerung || 0) / 100, Math.floor(k / 12));
@@ -1031,7 +1039,7 @@ export function renteRechnen(sim: Sim, kurz = false): RenteErgebnis | { rp: Rent
 	}
 	const posten = [...proPosten.values()].map((o) => ({ name: o.name, mtl: o.sum / m, heute: o.heute / m })).sort((a, b) => b.mtl - a.mtl);
 	const rest = (ab - posSum) / m;
-	if (rest >= 1) posten.push({ name: 'Entnahmen und Korrekturen', mtl: rest, heute: rest * (abHeute / Math.max(ab, 1)) });
+	if (rest >= 1) posten.push({ name: t`Entnahmen und Korrekturen`, mtl: rest, heute: rest * (abHeute / Math.max(ab, 1)) });
 	res.erstes = { m, ab: ab / m, abHeute: abHeute / m, ein: zu / m, rente: rente / m, ausKapital: Math.max(0, -ue / m), posten };
 	return res;
 }
@@ -1099,7 +1107,7 @@ export function renteFruehestens(sz: Szenario, sim: Sim, data: Pick<FinanzDaten,
 
 /** Retirement as a goal: this much capital by the end of the last month before the pension */
 export function renteEtappe(R: RenteErgebnis): Etappe {
-	return { id: RENTE_ETAPPE, name: `Rente ab ${monthLong(R.beginnMi)}`, betrag: R.bedarf, monat: idxToYm(R.vorMi), entnahme: false, notiz: '', auto: true };
+	return { id: RENTE_ETAPPE, name: t`Rente ab ${monthLong(R.beginnMi)}`, betrag: R.bedarf, monat: idxToYm(R.vorMi), entnahme: false, notiz: '', auto: true };
 }
 
 /* ───────── Range: fluctuating investment account ───────── */

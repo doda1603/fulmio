@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { locale } from '$lib/i18n/language';
 import type { ChangeEvent } from 'react';
 import { createPortal } from 'react-dom';
 import type { IconName } from '$lib/icons/glyphs';
@@ -25,7 +27,7 @@ interface Props {
 }
 
 function coordinate(value: number, positive: string, negative: string): string {
-  const formatted = Math.abs(value).toLocaleString('de-DE', {
+  const formatted = Math.abs(value).toLocaleString(locale, {
     minimumFractionDigits: 4,
     maximumFractionDigits: 4,
   });
@@ -33,23 +35,23 @@ function coordinate(value: number, positive: string, negative: string): string {
 }
 
 // Weather data in the cache still carries the earlier English labels
-const REGION_LABELS: Record<string, string> = { State: 'Bundesstaat', County: 'Grafschaft' };
+const REGION_LABELS: Record<string, string> = { State: t`Bundesstaat`, County: t`Grafschaft` };
 
 function locationRowsOf(location: WeatherData['location'] | null): [label: string, value: string][] {
   if (!location) return [];
   const rows: [string, string][] = [];
-  if (location.name) rows.push(['Ort', location.name]);
+  if (location.name) rows.push([t`Ort`, location.name]);
   if (location.region && location.regionType) {
     rows.push([REGION_LABELS[location.regionType] ?? location.regionType, location.region]);
   }
-  if (location.country) rows.push(['Land', location.country]);
+  if (location.country) rows.push([t`Land`, location.country]);
   if (Number.isFinite(location.latitude) && Number.isFinite(location.longitude)) {
-    rows.push(['Koordinaten', `${coordinate(location.latitude, 'N', 'S')}, ${coordinate(location.longitude, 'O', 'W')}`]);
+    rows.push([t`Koordinaten`, `${coordinate(location.latitude, 'N', 'S')}, ${coordinate(location.longitude, t({ message: 'O', context: 'east' }), 'W')}`]);
   }
   if (typeof location.elevation === 'number' && Number.isFinite(location.elevation)) {
-    rows.push(['Höhe', `${Math.round(location.elevation)} m ü. NN`]);
+    rows.push([t`Höhe`, t`${Math.round(location.elevation)} m ü. NN`]);
   }
-  if (location.timezone) rows.push(['Zeitzone', location.timezone]);
+  if (location.timezone) rows.push([t`Zeitzone`, location.timezone]);
   return rows;
 }
 
@@ -79,12 +81,12 @@ export function WeatherSettingsSheet({
   return createPortal(
     <div>
       <BottomSheet open={open} onClose={onClose} size="lg" panelClass="font-weather">
-        <SheetHeader title="Einstellungen" />
+        <SheetHeader title={t`Einstellungen`} />
         <SheetBody>
           <div className="space-y-6 pb-2">
             <section>
               <label htmlFor="weather-model-select">
-                <Heading icon="stack" title="Wettermodell" />
+                <Heading icon="stack" title={t`Wettermodell`} />
               </label>
               <select
                 id="weather-model-select"
@@ -99,7 +101,7 @@ export function WeatherSettingsSheet({
                 ))}
               </select>
               <p className="mt-2 text-xs leading-relaxed text-gray-500 dark:text-gray-400">
-                Gilt für die nächsten Stunden, Regen und Wind. Was danach kommt, ist eine Mischung aus mehreren Modellen.
+                {t`Gilt für die nächsten Stunden, Regen und Wind. Was danach kommt, ist eine Mischung aus mehreren Modellen.`}
               </p>
               {selectedModelInfo?.desc && (
                 <p className="mt-1 text-xs leading-relaxed text-gray-500 dark:text-gray-400">{selectedModelInfo.desc}</p>
@@ -117,7 +119,7 @@ export function WeatherSettingsSheet({
 
             {location && (
               <section className="border-t border-gray-100 pt-5 dark:border-white/5">
-                <Heading icon="sliders-horizontal" title="Mischung der Modelle" />
+                <Heading icon="sliders-horizontal" title={t`Mischung der Modelle`} />
                 <ConsensusWeightSettings lat={location.latitude} lon={location.longitude} elevation={location.elevation} />
               </section>
             )}
@@ -132,7 +134,7 @@ export function WeatherSettingsSheet({
 
             {locationRows.length > 0 && (
               <section className="border-t border-gray-100 pt-5 dark:border-white/5">
-                <Heading icon="map-pin" title="Standort" />
+                <Heading icon="map-pin" title={t`Standort`} />
                 <dl className="divide-y divide-gray-100 text-sm dark:divide-white/5">
                   {locationRows.map(([label, value]) => (
                     <div key={label} className="flex justify-between gap-4 py-2">

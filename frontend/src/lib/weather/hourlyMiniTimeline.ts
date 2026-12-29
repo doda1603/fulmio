@@ -1,3 +1,5 @@
+import { locale } from '../i18n/language';
+import { t } from '@lingui/core/macro';
 import type { WeatherData } from './types';
 import { getNowIcon } from './currentConditions';
 import { getHourIcon, getQuarterIcon } from './slotIcons';
@@ -16,8 +18,8 @@ export interface HourlyMiniTimelinePoint {
 }
 
 function getHourLabel(time: Date, timeZone: string, isNow: boolean): string {
-  if (isNow) return 'Jetzt';
-  return new Intl.DateTimeFormat('de-DE', {
+  if (isNow) return t`Jetzt`;
+  return new Intl.DateTimeFormat(locale, {
     timeZone,
     hour: '2-digit',
     minute: '2-digit',

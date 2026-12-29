@@ -2,6 +2,7 @@
  * Finance plan, Überweisungen tab: what has to go to which account in a month and who transfers
  * how much. Calculated the same way as in the standalone app.
  */
+import { t } from '@lingui/core/macro';
 import { sum } from './format';
 import { EIGENES_KONTO, SPARKONTO, type Posten, type PrivatAusgabe, type Szenario } from './model';
 import type { Sim, SimItem, SimRow } from './simulate';
@@ -52,7 +53,7 @@ export function kontenVerteilung(sim: Sim, posten: KontoPosten[], mi: number): K
 		g.sum += it.betrag;
 		g.items.push(it);
 	}
-	for (const e of r.etappen) if (e.entnahme) vomSpar.push({ name: `Zieletappe: ${e.name}`, betrag: +e.betrag || 0, r: 0 });
+	for (const e of r.etappen) if (e.entnahme) vomSpar.push({ name: t`Zieletappe: ${e.name}`, betrag: +e.betrag || 0, r: 0 });
 	const verteilt = sum([...konten.values()], (g) => g.sum);
 	const aufsSpar = r.ein + r.pausch + r.korr - verteilt;
 	return { r, konten, vomSpar, verteilt, aufsSpar, vomSparSum: sum(vomSpar, (i) => i.betrag) };

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useRef, useState } from 'react';
 import { eurC, fmtInput, monthLong, parseNum, uid } from '$lib/financePlan/format';
 import type { Aenderung } from '$lib/financePlan/gilt';
@@ -18,9 +19,9 @@ interface Eingabe {
 function lesen(e: Eingabe, id: string): { fehler: { feld: 'name' | 'betrag'; text: string } | null; item: PrivatAusgabe } {
 	const betrag = parseNum(e.betrag), name = e.name.trim();
 	const fehler = !name
-		? { feld: 'name' as const, text: 'Bitte gib eine Bezeichnung ein.' }
+		? { feld: 'name' as const, text: t`Bitte gib eine Bezeichnung ein.` }
 		: betrag === null || betrag < 0
-			? { feld: 'betrag' as const, text: 'Bitte gib einen Betrag ein, zum Beispiel 25.' }
+			? { feld: 'betrag' as const, text: t`Bitte gib einen Betrag ein, zum Beispiel 25.` }
 			: null;
 	return { fehler, item: { id, person: e.person, name, betrag: betrag ?? 0, rhythmus: e.rhythmus } };
 }
@@ -40,13 +41,12 @@ function useVorschau(x: PrivatAusgabe | null): string {
 	const mi = ui.kontoMonat(), w = x.person === '2' ? 2 : 1, wer = ui.personName(w), monat = monthLong(mi);
 	const eigen = personenVerteilung(App.sim!, kontoPosten(ui.S()), mi)?.P[w].eigenSum ?? 0;
 	const g = privatGeld([...(App.data!.privat ?? []).filter((q) => q.id !== x.id), x], w, eigen);
-	const anteilig = x.rhythmus === 1 ? '' : `Im Monat sind das ${eurC(x.betrag / x.rhythmus)}, so viel legt ${wer} dafür jeden Monat zur Seite. `;
-	return (
-		anteilig +
-		(g.frei >= -0.005
-			? `Damit bleiben ${wer} im ${monat} ${eurC(g.frei)} von ${eurC(g.geld)} frei zum Ausgeben.`
-			: `Damit fehlen ${wer} im ${monat} ${eurC(-g.frei)}: Das persönliche Geld (${eurC(g.geld)}) reicht nicht.`)
-	);
+	const anteilig = x.rhythmus === 1 ? '' : t`Im Monat sind das ${eurC(x.betrag / x.rhythmus)}, so viel legt ${wer} dafür jeden Monat zur Seite.`;
+	const frei =
+		g.frei >= -0.005
+			? t`Damit bleiben ${wer} im ${monat} ${eurC(g.frei)} von ${eurC(g.geld)} frei zum Ausgeben.`
+			: t`Damit fehlen ${wer} im ${monat} ${eurC(-g.frei)}: Das persönliche Geld (${eurC(g.geld)}) reicht nicht.`;
+	return anteilig ? `${anteilig} ${frei}` : frei;
 }
 
 /**
@@ -68,26 +68,25 @@ export function PrivatPanel({ p, who }: { p: PrivatAusgabe | null; who: '1' | '2
 			return;
 		}
 		tun.panelZu();
-		tun.commit(speichern(item), { ziele: [], toast: `„${item.name}“ ${p ? 'gespeichert' : 'hinzugefügt'}.`, undoable: true });
+		tun.commit(speichern(item), { ziele: [], toast: p ? t`„${item.name}“ gespeichert.` : t`„${item.name}“ hinzugefügt.`, undoable: true });
 	}
 	function loeschen() {
 		tun.panelZu();
 		tun.privatLoeschen(id);
 	}
 	return (
-		<Panel titel={p ? 'Private Ausgabe bearbeiten' : 'Neue private Ausgabe'} ok={p ? 'Speichern' : 'Hinzufügen'} onAbsenden={absenden} onLoeschen={p ? loeschen : undefined}>
+		<Panel titel={p ? t`Private Ausgabe bearbeiten` : t`Neue private Ausgabe`} ok={p ? t`Speichern` : t`Hinzufügen`} onAbsenden={absenden} onLoeschen={p ? loeschen : undefined}>
 			<p className="hint" style={{ fontSize: 13.5 }}>
-				Etwas, das eine Person selbst aus ihrem persönlichen Geld bezahlt, etwa Handy, Fitnessstudio oder ein Abo. Es ändert den Plan nicht, denn das persönliche Geld steht dort schon als Ausgabe. Unter
-				„Überweisungen“ siehst du, wie viel davon frei zum Ausgeben bleibt. Gilt in allen Szenarien und ist für alle sichtbar, die den Plan öffnen.
+				{t`Etwas, das eine Person selbst aus ihrem persönlichen Geld bezahlt, etwa Handy, Fitnessstudio oder ein Abo. Es ändert den Plan nicht, denn das persönliche Geld steht dort schon als Ausgabe. Unter „Überweisungen“ siehst du, wie viel davon frei zum Ausgeben bleibt. Gilt in allen Szenarien und ist für alle sichtbar, die den Plan öffnen.`}
 			</p>
-			<Feld label="Bezeichnung">
-				<input className="input" name="name" ref={name} value={e.name} placeholder="z. B. Handy" autoComplete="off" onChange={(ev) => setze({ name: ev.target.value })} />
+			<Feld label={t`Bezeichnung`}>
+				<input className="input" name="name" ref={name} value={e.name} placeholder={t`z. B. Handy`} autoComplete="off" onChange={(ev) => setze({ name: ev.target.value })} />
 			</Feld>
 			<div className="pair">
-				<Feld label="Betrag">
+				<Feld label={t`Betrag`}>
 					<ZahlFeld einheit="€" name="betrag" ref={betrag} value={e.betrag} placeholder="0" onWert={(text) => setze({ betrag: text })} />
 				</Feld>
-				<Feld label="Rhythmus">
+				<Feld label={t`Rhythmus`}>
 					<select className="input" name="rhythmus" value={e.rhythmus} onChange={(ev) => setze({ rhythmus: +ev.target.value })}>
 						{RHYTHMEN.filter((r) => PRIVAT_RHYTHMEN.includes(r.v)).map((r) => (
 							<option key={r.v} value={r.v}>
@@ -97,7 +96,7 @@ export function PrivatPanel({ p, who }: { p: PrivatAusgabe | null; who: '1' | '2
 					</select>
 				</Feld>
 			</div>
-			<Feld label="Bezahlt von">
+			<Feld label={t`Bezahlt von`}>
 				<select className="input" name="person" value={e.person} onChange={(ev) => setze({ person: ev.target.value as PersonW })}>
 					{(['1', '2'] as const).map((w) => (
 						<option key={w} value={w}>

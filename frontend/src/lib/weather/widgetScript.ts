@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+
 /** Script for the iOS app Scriptable: shows the weather of the default place as a widget. */
 export function buildWidgetScript(apiBaseUrl: string, token: string): string {
   return `// Fulmio weather widget for Scriptable
@@ -9,7 +11,7 @@ const widget = new ListWidget();
 widget.backgroundColor = new Color("#0f172a");
 widget.refreshAfterDate = new Date(Date.now() + 30 * 60 * 1000);
 
-const place = widget.addText(data.place ?? "Wetter");
+const place = widget.addText(data.place ?? ${JSON.stringify(t`Wetter`)});
 place.font = Font.semiboldSystemFont(13);
 place.textColor = Color.white();
 place.lineLimit = 1;

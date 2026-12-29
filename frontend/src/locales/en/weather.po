@@ -1,0 +1,3639 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-29 16:01+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#: src/components/weather/PwaInstallBanner.tsx
+msgid "— Wetter mit einem Tipp öffnen."
+msgstr "— open the weather with one tap."
+
+#: src/components/weather/WeatherHead.tsx
+msgid ", Ort suchen"
+msgstr ", search for a place"
+
+#: src/components/FavoritesFullscreen.tsx
+msgid "„{name}“ aus deinen Orten entfernen?"
+msgstr "Remove “{name}” from your places?"
+
+#: src/components/weather/TideSection.tsx
+msgid "(MSL)"
+msgstr "(MSL)"
+
+#. placeholder {0}: depthCm ?? 0
+#: src/lib/weather/winter.ts
+msgid "{0, plural, one {# cm Schnee liegt, neuer ist kaum in Sicht} other {# cm Schnee liegen, neuer ist kaum in Sicht}}"
+msgstr "{0, plural, one {# cm of snow on the ground, hardly any more in sight} other {# cm of snow on the ground, hardly any more in sight}}"
+
+#. placeholder {0}: favorites.length
+#: src/components/FavoritesFullscreen.tsx
+msgid "{0, plural, one {# Ort} other {# Orte}}"
+msgstr "{0, plural, one {# place} other {# places}}"
+
+#. placeholder {0}: view.dayCounts[key]
+#: src/components/weather/ShareSheet.tsx
+msgid "{0, plural, one {Die Daten reichen nur für # Tag.} other {Die Daten reichen nur für # Tage.}}"
+msgstr "{0, plural, one {There is only enough data for # day.} other {There is only enough data for # days.}}"
+
+#. placeholder {0}: formatTime(onset)
+#. placeholder {1}: formatTime(expires)
+#: src/components/weather/WeatherWarningsPanel.tsx
+msgid "{0} – {1} Uhr"
+msgstr "{0} – {1}"
+
+#. placeholder {0}: capitalize(outlook.noun ?? t`Niederschlag`)
+#: src/components/weather/simple/SimpleRainCard.tsx
+msgid "{0} · nächste 2 Stunden"
+msgstr "{0} · next 2 hours"
+
+#. placeholder {0}: Math.round(details.humidity)
+#: src/components/weather/world/WeatherHero.tsx
+msgid "{0} % Luftfeuchte"
+msgstr "{0}% humidity"
+
+#. placeholder {0}: warnings.length
+#: src/components/weather/WeatherWarningsPanel.tsx
+msgid "{0} aktiv"
+msgstr "{0} active"
+
+#. placeholder {0}: current.images.length
+#: src/components/weather/ShareSheet.tsx
+msgctxt "pictures to share"
+msgid "{0} Bilder"
+msgstr "{0} pictures"
+
+#. placeholder {0}: dayClock(start, now, tz)
+#. placeholder {1}: dayClock(end, now, tz)
+#: src/lib/weather/winter.ts
+msgid "{0} bis {1}"
+msgstr "{0} to {1}"
+
+#. placeholder {0}: dayName(days[0])
+#: src/lib/weather/shareForecast.ts
+msgid "{0} bleibt es trocken."
+msgstr "{0} it stays dry."
+
+#. placeholder {0}: formatDecimal(snow)
+#: src/lib/weather/dayHours.ts
+msgid "{0} cm Neuschnee"
+msgstr "{0} cm of new snow"
+
+#. placeholder {0}: capitalize(problems[0]!)
+#. placeholder {1}: hours.length
+#: src/lib/weather/everydayTips.ts
+msgid "{0} die nächsten {1} Stunden"
+msgstr "{0} for the next {1} hours"
+
+#. placeholder {0}: dayWord(icy.time, now, tz)
+#: src/lib/weather/homeTips.ts
+msgid "{0} früh vereist möglich, fünf Minuten einplanen"
+msgstr "{0}: may be iced over early, allow five minutes"
+
+#. placeholder {0}: location.name
+#: src/components/FavoritesFullscreen.tsx
+msgid "{0} gemerkt"
+msgstr "{0} saved"
+
+#. placeholder {0}: Math.round(current.temperature)
+#. placeholder {0}: Math.round(hour.temperature)
+#. placeholder {0}: Math.round(point.temperature)
+#: src/components/weather/simple/DayHours.tsx
+#: src/components/weather/simple/SimpleDailyList.tsx
+#: src/components/weather/world/TimeStrip.tsx
+#: src/components/weather/world/WeatherHero.tsx
+msgid "{0} Grad"
+msgstr "{0} degrees"
+
+#. placeholder {0}: ice.start
+#: src/lib/weather/winter.ts
+msgid "{0} ist Glatteis möglich"
+msgstr "{0} black ice is possible"
+
+#. placeholder {0}: location.name
+#: src/components/FavoritesFullscreen.tsx
+msgid "{0} ist schon gemerkt"
+msgstr "{0} is already saved"
+
+#. placeholder {0}: ice.start
+#: src/lib/weather/winter.ts
+msgid "{0} kann es glatt sein"
+msgstr "{0} it may be slippery"
+
+#. placeholder {0}: ice.start
+#: src/lib/weather/winter.ts
+msgid "{0} kann es glatt werden"
+msgstr "{0} it may get slippery"
+
+#. placeholder {0}: Math.round(d.windSpeed)
+#. placeholder {0}: Math.round(row.windSpeedMax)
+#. placeholder {1}: getWindDirection(d.windDirection)
+#. placeholder {1}: getWindDirection(row.windDirection)
+#: src/components/weather/simple/SimpleDailyList.tsx
+#: src/lib/weather/dayHours.ts
+msgid "{0} km/h aus {1}"
+msgstr "{0} km/h from {1}"
+
+#. placeholder {0}: poll.val !== null ? formatDecimal(poll.val, 1) : '–'
+#: src/components/AirQuality.tsx
+msgid "{0} Körner/m³"
+msgstr "{0} grains/m³"
+
+#. placeholder {0}: plume.members.length
+#: src/components/EnsemblePlume.tsx
+msgid "{0} Läufe"
+msgstr "{0} runs"
+
+#. placeholder {0}: Math.round(location.elevation)
+#: src/components/weather/WeatherSettingsSheet.tsx
+msgid "{0} m ü. NN"
+msgstr "{0} m above sea level"
+
+#. placeholder {0}: Math.round(sun / 60)
+#: src/lib/weather/dayHours.ts
+msgid "{0} Min."
+msgstr "{0} min"
+
+#. placeholder {0}: ice.label
+#. placeholder {1}: ice.when
+#: src/components/weather/WinterCard.tsx
+msgid "{0} möglich: {1}."
+msgstr "{0} possible: {1}."
+
+#. placeholder {0}: comfort.humidity
+#: src/components/weather/simple/SimpleTodayTiles.tsx
+msgid "{0} Prozent"
+msgstr "{0} percent"
+
+#. placeholder {0}: formatDecimal(row.sunshineHours)
+#. placeholder {0}: formatDecimal(sun)
+#. placeholder {0}: oneDecimal(row.sunshineHours)
+#: src/components/weather/simple/SimpleDailyList.tsx
+#: src/lib/weather/shareDay.ts
+#: src/lib/weather/todayDetails.ts
+msgid "{0} Std."
+msgstr "{0} h"
+
+#. placeholder {0}: Math.round(best.sunshineHours)
+#. placeholder {0}: Math.round(row.sunshineHours)
+#: src/components/weather/simple/SimpleDailyList.tsx
+#: src/lib/weather/shareForecast.ts
+msgid "{0} Std. Sonne"
+msgstr "{0} h of sun"
+
+#. placeholder {0}: dayRef(days[0])
+#. placeholder {1}: dayName(days[1])
+#: src/lib/weather/shareForecast.ts
+msgid "{0} und {1}"
+msgstr "{0} and {1}"
+
+#. placeholder {0}: new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone }).format(date)
+#: src/components/weather/simple/SimpleDailyList.tsx
+msgid "{0} wird der schönste Tag"
+msgstr "{0} will be the nicest day"
+
+#. placeholder {0}: capitalize(problems[0]!)
+#. placeholder {1}: hourLabel(hours[firstGood].time, now, tz)
+#: src/lib/weather/everydayTips.ts
+msgid "{0}, ab {1} wieder gut"
+msgstr "{0}, good again from {1}"
+
+#. placeholder {0}: getModelAgreementLabel(row.agreement)
+#: src/components/weather/simple/SimpleDailyList.tsx
+msgid "{0}, alle Läufe im Diagramm"
+msgstr "{0}, all runs in the chart"
+
+#. placeholder {0}: startOf(ice)
+#: src/lib/weather/everydayTips.ts
+msgid "{0}, es wird glatt"
+msgstr "{0}, it gets slippery"
+
+#. placeholder {0}: sourceLabel(consensus, consensusStatus)
+#: src/components/weather/simple/SimpleDailyList.tsx
+msgid "{0}, Tag antippen für Details"
+msgstr "{0}, tap a day for details"
+
+#. placeholder {0}: active.label
+#: src/components/EnsemblePlume.tsx
+msgid "{0}: keine Werte"
+msgstr "{0}: no values"
+
+#. placeholder {0}: formatDecimal(population / 1000, 0)
+#: src/components/LocationSearch.tsx
+msgid "{0}k Einw."
+msgstr "{0}k inhabitants"
+
+#: src/lib/weather/shareForecast.ts
+msgid "{count, plural, one {# Tag} other {# Tage}}"
+msgstr "{count, plural, one {# day} other {# days}}"
+
+#: src/components/EnsemblePlume.tsx
+msgid "{d} Tage"
+msgstr "{d} days"
+
+#: src/lib/weather/winter.ts
+msgid "{day} kommen rund {amount} Schnee"
+msgstr "{day} about {amount} of snow is expected"
+
+#: src/lib/weather/winter.ts
+msgid "{day} kommt rund {amount} Schnee"
+msgstr "{day} about {amount} of snow is expected"
+
+#: src/lib/weather/forecastSkill.ts
+msgid "{days, plural, one {{hits} von # Tag} other {{hits} von # Tagen}}"
+msgstr "{days, plural, one {{hits} of # day} other {{hits} of # days}}"
+
+#: src/components/weather/ShareSheet.tsx
+msgid "{days} Tage"
+msgstr "{days} days"
+
+#: src/lib/weather/everydayTips.ts
+msgid "{dayWord} {from}–{to} Uhr trocken"
+msgstr "{dayWord} {from}:00–{to}:00 dry"
+
+#: src/lib/weather/everydayTips.ts
+msgid "{dayWord} {reason}"
+msgstr "{dayWord}: {reason}"
+
+#: src/lib/weather/yesterdayCompare.ts
+msgid "{degrees, plural, one {# Grad kälter als gestern} other {# Grad kälter als gestern}}"
+msgstr "{degrees, plural, one {# degree colder than yesterday} other {# degrees colder than yesterday}}"
+
+#: src/lib/weather/yesterdayCompare.ts
+msgid "{degrees, plural, one {# Grad kälter als heute} other {# Grad kälter als heute}}"
+msgstr "{degrees, plural, one {# degree colder than today} other {# degrees colder than today}}"
+
+#: src/lib/weather/yesterdayCompare.ts
+msgid "{degrees, plural, one {# Grad wärmer als gestern} other {# Grad wärmer als gestern}}"
+msgstr "{degrees, plural, one {# degree warmer than yesterday} other {# degrees warmer than yesterday}}"
+
+#: src/lib/weather/yesterdayCompare.ts
+msgid "{degrees, plural, one {# Grad wärmer als heute} other {# Grad wärmer als heute}}"
+msgstr "{degrees, plural, one {# degree warmer than today} other {# degrees warmer than today}}"
+
+#. placeholder {0}: degrees(feels)
+#: src/lib/weather/shareCard.ts
+msgid "{description}, gefühlt {0}"
+msgstr "{description}, feels like {0}"
+
+#: src/components/FavoritesFullscreen.tsx
+msgid "{displayName} als Standard-Ort setzen"
+msgstr "Make {displayName} the default place"
+
+#: src/components/FavoritesFullscreen.tsx
+msgid "{displayName} anzeigen"
+msgstr "Show {displayName}"
+
+#: src/components/FavoritesFullscreen.tsx
+msgid "{displayName} anzeigen (Standard-Ort)"
+msgstr "Show {displayName} (default place)"
+
+#: src/components/FavoritesFullscreen.tsx
+msgid "{displayName} entfernen"
+msgstr "Remove {displayName}"
+
+#: src/components/FavoritesFullscreen.tsx
+msgid "{displayName} ist der Standard-Ort"
+msgstr "{displayName} is the default place"
+
+#: src/components/FavoritesFullscreen.tsx
+msgid "{displayName} verschieben, auch mit den Pfeiltasten hoch und runter"
+msgstr "Move {displayName}, also with the up and down arrow keys"
+
+#: src/lib/weather/shareForecast.ts
+msgid "{dry}, {wetPart}, danach wieder trockener."
+msgstr "{dry}, {wetPart}, then drier again."
+
+#. placeholder {0}: percent(Math.round(risk))
+#: src/components/weather/world/WeatherHero.tsx
+msgid "{falls}, {0} Risiko"
+msgstr "{falls}, {0} chance"
+
+#: src/lib/weather/shareForecast.ts
+msgid "{first} meist trocken"
+msgstr "mostly dry {first}"
+
+#: src/lib/weather/shareForecast.ts
+msgid "{first} trocken"
+msgstr "dry {first}"
+
+#. placeholder {0}: date(lastKey, 'long')
+#: src/lib/weather/shareForecast.ts
+msgid "{firstDay}.–{0}"
+msgstr "{firstDay}–{0}"
+
+#: src/lib/weather/winter.ts
+msgid "{from} bis {to} Uhr"
+msgstr "{from}:00 to {to}:00"
+
+#: src/components/EnsemblePlume.tsx
+msgid "{from}–{to} Uhr"
+msgstr "{from}:00–{to}:00"
+
+#: src/lib/weather/dayOverview.ts
+msgid "{h} Std."
+msgstr "{h} h"
+
+#: src/lib/weather/dayOverview.ts
+msgid "{h} Std. {m} Min."
+msgstr "{h} h {m} min"
+
+#: src/components/weather/WeatherWarningsPanel.tsx
+msgid "{hidden, plural, one {+ # weitere Warnung für diesen Ort} other {+ # weitere Warnungen für diesen Ort}}"
+msgstr "{hidden, plural, one {+ # more warning for this place} other {+ # more warnings for this place}}"
+
+#: src/components/weather/world/WeatherHero.tsx
+msgid "{hourLabel}, in {position} Std."
+msgstr "{hourLabel}, in {position} h"
+
+#. placeholder {0}: formatDecimal(marker.heightM, 2)
+#: src/components/weather/TideSection.tsx
+msgid "{label}, {0} Meter MSL"
+msgstr "{label}, {0} metres MSL"
+
+#: src/components/weather/simple/SimpleDailyList.tsx
+msgid "{low} bis {high} Grad"
+msgstr "{low} to {high} degrees"
+
+#: src/lib/weather/dayOverview.ts
+msgid "{m} Min."
+msgstr "{m} min"
+
+#: src/components/Minutely15Forecast.tsx
+msgid "{minutes} min Sonne"
+msgstr "{minutes} min of sun"
+
+#: src/components/Minutely15Forecast.tsx
+msgid "{minutes} min Sonne (gemessen)"
+msgstr "{minutes} min of sun (measured)"
+
+#. placeholder {0}: hourLabel(h.time, now, tz)
+#: src/lib/weather/everydayTips.ts
+msgid "{noun} ab {0}"
+msgstr "{noun} from {0}"
+
+#: src/lib/weather/everydayTips.ts
+msgid "{noun} schon jetzt"
+msgstr "{noun} already"
+
+#: src/lib/weather/shareForecastCanvas.ts
+msgid "{rain} · nur Tageswerte"
+msgstr "{rain} · daily values only"
+
+#: src/components/weather/simple/DayHours.tsx
+msgid "{rain}, Wind in km/h"
+msgstr "{rain}, wind in km/h"
+
+#. placeholder {0}: dayName(days[runEnd + 1])
+#: src/lib/weather/shareForecast.ts
+msgid "{span} {noun}, ab {0} trockener."
+msgstr "{span}: {noun}, drier from {0}."
+
+#. placeholder {0}: getWindDirection(row.windDirection)
+#: src/lib/weather/shareDay.ts
+msgid "{speed} km/h aus {0}"
+msgstr "{speed} km/h from {0}"
+
+#. placeholder {0}: formatDecimal(total)
+#: src/lib/weather/precipOutlook.ts
+msgid "{start} · {0} mm in 2 Std."
+msgstr "{start} · {0} mm in 2 h"
+
+#: src/lib/weather/activityWindows.ts
+msgid "{start}–{end} Uhr"
+msgstr "{start}–{end}"
+
+#: src/components/weather/NowcastRadarMap.tsx
+#: src/components/weather/StationReading.tsx
+msgid "{timeLabel} Uhr"
+msgstr "{timeLabel}"
+
+#: src/components/weather/NowcastRadarMap.tsx
+msgid "{timeLabel} Uhr, {offsetLabel}"
+msgstr "{timeLabel}, {offsetLabel}"
+
+#. placeholder {0}: d.toLocaleDateString(locale, { day: 'numeric', timeZone: tz })
+#: src/components/EnsemblePlume.tsx
+msgid "{weekday} {0}."
+msgstr "{weekday} {0}"
+
+#: src/lib/weather/shareForecast.ts
+msgid "{when} {noun}"
+msgstr "{noun} {when}"
+
+#: src/lib/weather/shareForecast.ts
+msgid "{when} {noun}."
+msgstr "{noun} {when}."
+
+#. placeholder {0}: hourLabel(later.time, now, tz)
+#. placeholder {1}: precipNoun(hours, hours.indexOf(later))
+#: src/lib/weather/everydayTips.ts
+msgid "{when}, ab {0} {1}"
+msgstr "{when}, {1} from {0}"
+
+#. placeholder {0}: Math.round(maxGust)
+#: src/lib/weather/everydayTips.ts
+msgid "{when}, Böen bis {0} km/h"
+msgstr "{when}, gusts up to {0} km/h"
+
+#. placeholder {0}: getWindDirection(windDirection)
+#: src/components/weather/world/WeatherHero.tsx
+msgid "{wind} aus {0}"
+msgstr "{wind} from {0}"
+
+#. placeholder {0}: Math.round(gusts)
+#: src/lib/weather/shareDay.ts
+msgid "{wind}, Böen {0}"
+msgstr "{wind}, gusts {0}"
+
+#. placeholder {0}: dayRef(hits[0])
+#: src/lib/weather/shareForecast.ts
+msgid "{word} {0}"
+msgstr "{word} {0}"
+
+#. placeholder {0}: formatTime(firstWet.time, tz)
+#: src/lib/weather/precipOutlook.ts
+msgid "{word} ab {0} Uhr"
+msgstr "{word} from {0}"
+
+#. placeholder {0}: hits.length
+#: src/lib/weather/shareForecast.ts
+msgid "{word} an {0} Tagen"
+msgstr "{word} on {0} days"
+
+#: src/lib/weather/precipOutlook.ts
+msgid "{word} jetzt"
+msgstr "{word} now"
+
+#: src/components/weather/simple/SimpleRainCard.tsx
+msgid "+1 Std."
+msgstr "+1 h"
+
+#: src/components/weather/simple/SimpleRainCard.tsx
+msgid "+2 Std."
+msgstr "+2 h"
+
+#: src/components/weather/simple/SimpleTodayTiles.tsx
+msgid "+6 Std."
+msgstr "+6 h"
+
+#: src/components/weather/simple/SimpleTodayTiles.tsx
+msgid "−6 Std."
+msgstr "−6 h"
+
+#: src/components/Minutely15Forecast.tsx
+msgid "15-Minuten-Werte, zum Blättern seitlich wischen"
+msgstr "15-minute values, swipe sideways to browse"
+
+#: src/components/AirQuality.tsx
+msgid "3-Tage-Trend"
+msgstr "3-day trend"
+
+#. placeholder {0}: dayClock(start, now, tz)
+#: src/lib/weather/winter.ts
+msgid "ab {0}"
+msgstr "from {0}"
+
+#. placeholder {0}: dayName(days[firstWet])
+#: src/lib/weather/shareForecast.ts
+msgid "ab {0} {noun}"
+msgstr "{noun} from {0}"
+
+#. placeholder {0}: formatTime(onset)
+#: src/components/weather/WeatherWarningsPanel.tsx
+msgid "ab {0} Uhr"
+msgstr "from {0}"
+
+#: src/lib/weather/shareForecastCanvas.ts
+msgid "Ab hier sind sich die Wettermodelle uneinig"
+msgstr "From here on the weather models disagree"
+
+#: src/components/weather/AddFavoriteDialog.tsx
+msgid "Abbrechen"
+msgstr "Cancel"
+
+#: src/lib/weather/homeTips.ts
+msgctxt "when to water"
+msgid "Abends"
+msgstr "In the evening"
+
+#: src/components/weather/NowcastRadarMap.tsx
+msgid "Abspielen"
+msgstr "Play"
+
+#: src/lib/weather/everydayTips.ts
+msgid "Achtung"
+msgstr "Watch out"
+
+#: src/lib/weather/yesterdayCompare.ts
+msgid "ähnlich warm wie gestern"
+msgstr "about as warm as yesterday"
+
+#: src/lib/weather/yesterdayCompare.ts
+msgid "ähnlich warm wie heute"
+msgstr "about as warm as today"
+
+#: src/components/weather/ActivityFinder.tsx
+msgid "Aktivität wählen"
+msgstr "Choose an activity"
+
+#: src/components/weather/WeatherHead.tsx
+msgid "Aktualisieren"
+msgstr "Refresh"
+
+#: src/components/weather/WeatherHead.tsx
+msgid "Aktualisieren (R)"
+msgstr "Refresh (R)"
+
+#: src/components/weather/WeatherHead.tsx
+msgid "Aktualisierung fehlgeschlagen"
+msgstr "Update failed"
+
+#. placeholder {0}: age.time
+#: src/components/weather/WeatherHead.tsx
+msgid "Aktualisierung fehlgeschlagen – Stand {0}"
+msgstr "Update failed – data from {0}"
+
+#: src/components/AirQuality.tsx
+msgid "Aktuell keine Pollenbelastung"
+msgstr "No pollen at the moment"
+
+#: src/components/weather/WeatherHead.tsx
+#: src/components/weather/WeatherWaiting.tsx
+msgid "Aktuellen Standort verwenden"
+msgstr "Use current location"
+
+#: src/lib/weather/levels.ts
+msgctxt "air quality"
+msgid "Akzeptabel"
+msgstr "Fair"
+
+#. placeholder {0}: rows.length
+#: src/components/weather/simple/SimpleDailyList.tsx
+msgid "Alle {0} Tage anzeigen"
+msgstr "Show all {0} days"
+
+#: src/components/weather/simple/SimpleRainCard.tsx
+msgid "Alle 15 Minuten"
+msgstr "Every 15 minutes"
+
+#: src/components/weather/simple/SimpleWeatherView.tsx
+msgid "Alle Rechnungen für die nächsten 15 Tage in einem Diagramm"
+msgstr "All runs for the next 15 days in one chart"
+
+#: src/components/weather/PwaInstallBanner.tsx
+msgid "Als App installieren"
+msgstr "Install as an app"
+
+#: src/components/weather/PwaInstallBanner.tsx
+msgid "Als App:"
+msgstr "As an app:"
+
+#: src/components/weather/WeatherHead.tsx
+msgid "Als Bild oder Text"
+msgstr "As a picture or text"
+
+#: src/components/weather/AddFavoriteDialog.tsx
+msgid "Als Favorit gespeichert"
+msgstr "Saved as a favourite"
+
+#: src/components/weather/WeatherHead.tsx
+msgid "Als Favorit speichern"
+msgstr "Save as a favourite"
+
+#: src/components/weather/TideSection.tsx
+msgid "Als Nächstes"
+msgstr "Up next"
+
+#: src/components/FavoritesFullscreen.tsx
+msgid "Als Standard-Ort gesetzt"
+msgstr "Set as the default place"
+
+#: src/components/weather/ShareSheet.tsx
+msgid "Als Text geht es trotzdem."
+msgstr "It still works as text."
+
+#: src/components/weather/ShareSheet.tsx
+msgid "Als Text teilen"
+msgstr "Share as text"
+
+#. placeholder {0}: dayName(day)
+#: src/lib/weather/shareForecast.ts
+msgid "am {0}"
+msgstr "on {0}"
+
+#: src/lib/weather/winter.ts
+msgid "Am {weekday}"
+msgstr "On {weekday}"
+
+#: src/components/FavoritesFullscreen.tsx
+msgid "am Griff ziehen zum Ordnen"
+msgstr "drag the handle to sort"
+
+#: src/components/weather/WeatherWarningsPanel.tsx
+msgid "Amtliche Unwetterwarnungen"
+msgstr "Official severe weather warnings"
+
+#: src/components/weather/WeatherWarningsPanel.tsx
+msgid "Amtliche Warnung"
+msgstr "Official warning"
+
+#: src/components/weather/WeatherWarningsPanel.tsx
+msgid "Amtliche Warnungen konnten nicht geladen werden."
+msgstr "The official warnings could not be loaded."
+
+#: src/components/weather/WeatherWarningsPanel.tsx
+msgid "Amtliche Warnungen werden geladen…"
+msgstr "Loading official warnings…"
+
+#: src/lib/weather/shareForecast.ts
+msgid "An allen {n} Tagen {noun}."
+msgstr "{noun} on all {n} days."
+
+#: src/lib/weather/outlookNote.ts
+msgid "Anfang {month}"
+msgstr "in early {month}"
+
+#: src/components/weather/WeatherWarningsPanel.tsx
+msgid "angekündigt"
+msgstr "announced"
+
+#: src/lib/weather/todayInstruments.ts
+msgid "Angenehm"
+msgstr "Comfortable"
+
+#: src/components/weather/NowcastRadarMap.tsx
+#: src/components/weather/world/WeatherHero.tsx
+msgid "Anhalten"
+msgstr "Pause"
+
+#: src/components/weather/NowcastRadarMap.tsx
+msgid "Animation abspielen"
+msgstr "Play the animation"
+
+#: src/components/weather/NowcastRadarMap.tsx
+msgid "Animation anhalten"
+msgstr "Pause the animation"
+
+#: src/components/weather/PwaInstallBanner.tsx
+msgid "App installieren"
+msgstr "Install app"
+
+#. placeholder {0}: formatDecimal(skill.hit_degrees, 0)
+#: src/lib/weather/forecastSkill.ts
+msgid "Auf {0}° genau"
+msgstr "Within {0}°"
+
+#: src/components/weather/simple/SimpleDayCard.tsx
+msgid "Aufgang"
+msgstr "Sunrise"
+
+#. placeholder {0}: WIND_NAMES[Math.round(bearing / 22.5) % 16]
+#: src/lib/weather/todayInstruments.ts
+msgid "aus {0}"
+msgstr "from the {0}"
+
+#: src/components/weather/TideSection.tsx
+msgid "Aus einem Modell berechnet, nur zur Orientierung und nicht für die Navigation."
+msgstr "Calculated by a model, for orientation only and not for navigation."
+
+#: src/components/weather/simple/SimpleDailyList.tsx
+#: src/lib/weather/shareForecast.ts
+msgid "Aus einem Wettermodell"
+msgstr "From one weather model"
+
+#: src/components/weather/ConsensusWeightSettings.tsx
+msgid "Auto"
+msgstr "Auto"
+
+#: src/lib/weather/homeTips.ts
+msgid "Autoscheibe"
+msgstr "Windscreen"
+
+#: src/lib/weather/activityWindows.ts
+msgid "Baden"
+msgstr "Swimming"
+
+#: src/components/FavoritesFullscreen.tsx
+msgid "Bearbeiten"
+msgstr "Edit"
+
+#: src/lib/weather/todayDetails.ts
+msgid "bedeckt"
+msgstr "overcast"
+
+#: src/components/FavoritesFullscreen.tsx
+msgid "Bedeckt"
+msgstr "Overcast"
+
+#: src/lib/weather/world/shows.ts
+msgid "Bei Sturm rollt an der Küste eine Welle nach der anderen auf den Leuchtturm zu."
+msgstr "In a storm, wave after wave rolls towards the lighthouse on the coast."
+
+#: src/components/weather/ShareSheet.tsx
+msgid "Beide speichern"
+msgstr "Save both"
+
+#: src/components/weather/ShareSheet.tsx
+msgid "Beide teilen"
+msgstr "Share both"
+
+#: src/components/weather/ConsensusWeightSettings.tsx
+msgid "Bereich entfernen"
+msgstr "Remove the range"
+
+#: src/components/weather/ActivityFinder.tsx
+msgid "Beste Zeit"
+msgstr "Best time"
+
+#: src/components/FavoritesFullscreen.tsx
+msgid "Bewölkt"
+msgstr "Cloudy"
+
+#: src/lib/weather/dayHours.ts
+#: src/lib/weather/todayDetails.ts
+msgid "Bewölkung"
+msgstr "Cloud cover"
+
+#. placeholder {0}: i + 1
+#. placeholder {1}: current.images.length
+#: src/components/weather/ShareSheet.tsx
+msgid "Bild {0} von {1}"
+msgstr "Picture {0} of {1}"
+
+#: src/components/weather/ShareSheet.tsx
+msgid "Bild gespeichert"
+msgstr "Picture saved"
+
+#: src/lib/weather/shareCanvasKit.ts
+msgid "Bild konnte nicht erzeugt werden"
+msgstr "The picture could not be created"
+
+#: src/components/weather/ShareSheet.tsx
+msgid "Bild speichern"
+msgstr "Save picture"
+
+#: src/components/weather/ShareSheet.tsx
+msgid "Bild teilen"
+msgstr "Share picture"
+
+#: src/components/weather/ShareSheet.tsx
+msgid "Bild wird erstellt …"
+msgstr "Creating the picture …"
+
+#: src/components/weather/ShareSheet.tsx
+msgid "Bilder gespeichert"
+msgstr "Pictures saved"
+
+#: src/components/weather/ConsensusWeightSettings.tsx
+msgctxt "day range"
+msgid "Bis"
+msgstr "To"
+
+#. placeholder {0}: dayName(days[runEnd])
+#: src/lib/weather/shareForecast.ts
+msgid "Bis {0}"
+msgstr "until {0}"
+
+#. placeholder {0}: fmt(coldest.temperature)
+#: src/lib/weather/homeTips.ts
+msgid "Bis {0} °C: Empfindliches reinholen"
+msgstr "Down to {0} °C: bring delicate plants inside"
+
+#. placeholder {0}: Math.round(gust)
+#: src/lib/weather/shareForecast.ts
+msgid "bis {0} km/h"
+msgstr "up to {0} km/h"
+
+#. placeholder {0}: formatDecimal(day.rainScale)
+#: src/lib/weather/shareDayCanvas.ts
+msgid "bis {0} mm/h"
+msgstr "up to {0} mm/h"
+
+#. placeholder {0}: formatTime(expires)
+#: src/components/weather/WeatherWarningsPanel.tsx
+msgid "bis {0} Uhr"
+msgstr "until {0}"
+
+#: src/lib/weather/shareForecast.ts
+msgid "Bis {last} meist trocken"
+msgstr "mostly dry until {last}"
+
+#: src/lib/weather/shareForecast.ts
+msgid "Bis {last} trocken"
+msgstr "dry until {last}"
+
+#. placeholder {0}: formatDecimal(measured / 3600)
+#: src/lib/weather/todayDetails.ts
+msgid "bisher {0} gemessen"
+msgstr "{0} measured so far"
+
+#: src/components/weather/WeatherWarningsPanel.tsx
+msgid "Bitte später erneut versuchen."
+msgstr "Please try again later."
+
+#: src/components/weather/simple/SimpleDayCard.tsx
+msgid "Blaue Stunde"
+msgstr "Blue hour"
+
+#: src/lib/weather/winter.ts
+msgid "bleibt etwa gleich"
+msgstr "stays about the same"
+
+#: src/lib/weather/everydayTips.ts
+msgctxt "in a sentence"
+msgid "Böen"
+msgstr "gusts"
+
+#. placeholder {0}: Math.round(cell.maxGustKmh)
+#. placeholder {0}: Math.round(d.windGusts)
+#. placeholder {0}: Math.round(gusts)
+#: src/lib/weather/dayHours.ts
+#: src/lib/weather/radarOverlays.ts
+#: src/lib/weather/todayInstruments.ts
+msgid "Böen {0} km/h"
+msgstr "Gusts {0} km/h"
+
+#. placeholder {0}: Math.round(row.windGustsMax)
+#. placeholder {0}: Math.round(windGusts)
+#: src/components/weather/simple/SimpleDailyList.tsx
+#: src/components/weather/world/WeatherHero.tsx
+#: src/lib/weather/shareForecast.ts
+msgid "Böen bis {0} km/h"
+msgstr "Gusts up to {0} km/h"
+
+#: src/components/weather/WeatherSettingsSheet.tsx
+msgid "Bundesstaat"
+msgstr "State"
+
+#: src/lib/bathymetryService.ts
+msgid "ca. {depth} m Tiefe"
+msgstr "about {depth} m deep"
+
+#: src/lib/weather/dayOverview.ts
+msgid "Dämmerung"
+msgstr "Twilight"
+
+#: src/components/weather/WeatherHead.tsx
+msgid "Danach gilt wieder dein Standard-Favorit"
+msgstr "After that your default favourite applies again"
+
+#: src/components/Minutely15Forecast.tsx
+msgid "danach Modell"
+msgstr "then model"
+
+#: src/components/weather/WinterCard.tsx
+msgid "darüber fällt Schnee"
+msgstr "snow falls above it"
+
+#: src/components/weather/ShareSheet.tsx
+msgid "Das Bild ließ sich nicht erstellen."
+msgstr "The picture could not be created."
+
+#: src/components/EnsembleChartSection.tsx
+msgid "Das ECMWF-Ensemble liefert hier gerade keine Temperaturverläufe."
+msgstr "The ECMWF ensemble has no temperature curves for here at the moment."
+
+#: src/components/weather/WidgetSettings.tsx
+msgid "Das Skript enthält deinen Zugang und wird nur jetzt angezeigt. Ein neues Skript macht das alte ungültig."
+msgstr "The script contains your access and is only shown now. A new script makes the old one invalid."
+
+#: src/components/weather/ShareSheet.tsx
+msgid "Das Wetter von jetzt als Bild"
+msgstr "The weather right now as a picture"
+
+#: src/components/weather/TideSection.tsx
+msgid "Daten: Open-Meteo Marine (MeteoFrance SMOC, ~8 km). In Buchten und Fjorden können Abweichungen groß sein. Kein Ersatz für amtliche Gezeitentafeln."
+msgstr "Data: Open-Meteo Marine (MeteoFrance SMOC, ~8 km). In bays and fjords it can be far off. No substitute for official tide tables."
+
+#. placeholder {0}: age.time
+#: src/components/weather/WeatherHead.tsx
+msgid "Datenstand {0}"
+msgstr "Data from {0}"
+
+#: src/components/weather/WeatherHead.tsx
+msgid "Dein GPS-Standort"
+msgstr "Your GPS location"
+
+#: src/components/weather/WinterCard.tsx
+msgid "dein Ort"
+msgstr "your place"
+
+#. placeholder {0}: formatHeight(elevation, 10)
+#: src/components/weather/WinterCard.tsx
+msgid "Dein Ort auf {0} Höhe"
+msgstr "Your place is at {0}"
+
+#: src/components/weather/WeatherHead.tsx
+msgid "Dein Standard-Favorit"
+msgstr "Your default favourite"
+
+#: src/components/weather/simple/SimpleDayCard.tsx
+#: src/components/weather/world/WeatherHero.tsx
+msgid "Dein Tag"
+msgstr "Your day"
+
+#: src/components/weather/ConsensusWeightSettings.tsx
+msgid "Deine Gewichtung gilt nur hier, Tage ohne eigenen Bereich nehmen den Standard."
+msgstr "Your weights only apply here, days without a range of their own use the default."
+
+#: src/components/EnsembleChartSection.tsx
+msgid "Der Dienst ist vielleicht kurz nicht erreichbar."
+msgstr "The service may be briefly unavailable."
+
+#: src/components/weather/ShareSheet.tsx
+msgid "Der Konsens ließ sich nicht laden, die Werte kommen aus einem Wettermodell."
+msgstr "The consensus could not be loaded, the values come from one weather model."
+
+#: src/components/AirQuality.tsx
+#: src/components/weather/WeatherWarningsPanel.tsx
+msgid "Details anzeigen"
+msgstr "Show details"
+
+#: src/components/AirQuality.tsx
+msgid "Details ausblenden"
+msgstr "Hide details"
+
+#: src/lib/weather/world/shows.ts
+msgid "Diamantstaub"
+msgstr "Diamond dust"
+
+#: src/components/weather/ActivityFinder.tsx
+msgid "Die besten Zeiten der nächsten 7 Tage"
+msgstr "The best times in the next 7 days"
+
+#: src/components/EnsembleChartSection.tsx
+msgid "Die Ensemble-Daten konnten nicht geladen werden."
+msgstr "The ensemble data could not be loaded."
+
+#: src/components/weather/WinterCard.tsx
+msgid "Die Grenze ist hier aus der Nullgradgrenze geschätzt."
+msgstr "Here the snow line is estimated from the freezing level."
+
+#: src/components/weather/ForecastSkillCard.tsx
+msgid "Die Modelle einzeln, Fehler für den Folgetag"
+msgstr "The models one by one, error for the next day"
+
+#. placeholder {0}: rows.length
+#: src/components/weather/simple/SimpleDailyList.tsx
+msgid "Die nächsten {0} Tage"
+msgstr "The next {0} days"
+
+#: src/lib/weather/shareForecast.ts
+msgid "Die nächsten {n} Tage bleibt es trocken."
+msgstr "It stays dry for the next {n} days."
+
+#: src/lib/weather/precipOutlook.ts
+msgid "Die nächsten 2 Stunden trocken"
+msgstr "Dry for the next 2 hours"
+
+#: src/components/weather/simple/SimpleDailyList.tsx
+msgid "Die nächsten Tage"
+msgstr "The next few days"
+
+#: src/components/weather/ShareSheet.tsx
+msgid "Die nächsten Tage als Bild"
+msgstr "The next few days as a picture"
+
+#: src/lib/weather/outlookNote.ts
+msgid "Die Prognose für heute wurde um {degrees} Grad angehoben."
+msgstr "The forecast for today has been raised by {degrees} degrees."
+
+#: src/lib/weather/outlookNote.ts
+msgid "Die Prognose für heute wurde um {degrees} Grad gesenkt."
+msgstr "The forecast for today has been lowered by {degrees} degrees."
+
+#: src/lib/weather/outlookNote.ts
+msgid "Die Prognose für morgen wurde um {degrees} Grad angehoben."
+msgstr "The forecast for tomorrow has been raised by {degrees} degrees."
+
+#: src/lib/weather/outlookNote.ts
+msgid "Die Prognose für morgen wurde um {degrees} Grad gesenkt."
+msgstr "The forecast for tomorrow has been lowered by {degrees} degrees."
+
+#: src/lib/weather/weatherSession.ts
+msgid "diesen Ort"
+msgstr "this place"
+
+#: src/lib/weather/homeTips.ts
+msgid "Draußen ist die Luft feuchter als drinnen"
+msgstr "The air outside is damper than inside"
+
+#: src/lib/weather/homeTips.ts
+msgid "Draußen ist es zu warm"
+msgstr "It is too warm outside"
+
+#: src/lib/weather/world/shows.ts
+msgid "Draußen schneit es, drinnen leuchtet das Eis. Blau ist die einzige Farbe, die es durchlässt."
+msgstr "It is snowing outside, and in here the ice glows. Blue is the only colour it lets through."
+
+#: src/lib/weather/homeTips.ts
+msgid "Draußen trockenere Luft, Feuchte zieht ab"
+msgstr "Drier air outside carries the moisture away"
+
+#: src/lib/weather/todayInstruments.ts
+msgid "Drückend schwül"
+msgstr "Oppressively muggy"
+
+#: src/components/weather/WeatherWaiting.tsx
+msgid "Du hast noch keinen Standard-Favoriten. Suche nach deinem Ort und speichere ihn als Favorit, um Wetterdaten zu sehen. Oder aktiviere GPS um deinen aktuellen Standort zu verwenden."
+msgstr "You have no default favourite yet. Search for your place and save it as a favourite to see its weather. Or turn on GPS to use your current location."
+
+#: src/lib/weather/todayDetails.ts
+msgid "dunstig"
+msgstr "hazy"
+
+#: src/lib/weather/precipOutlook.ts
+msgid "DWD-Radar"
+msgstr "DWD radar"
+
+#: src/lib/weather/levels.ts
+msgid "Eher einig"
+msgstr "Fairly agreed"
+
+#: src/components/weather/ConsensusWeightSettings.tsx
+msgctxt "own weights"
+msgid "Eigene"
+msgstr "Custom"
+
+#: src/components/weather/ShareSheet.tsx
+msgid "Ein Tag"
+msgstr "One day"
+
+#: src/components/weather/ShareSheet.tsx
+msgid "Ein Tag genau als Bild"
+msgstr "One day in detail as a picture"
+
+#: src/components/weather/WidgetSettings.tsx
+msgid "Eine Web-App kann selbst kein Widget anlegen. Mit der kostenlosen iOS-App Scriptable klappt es trotzdem: Skript erzeugen, dort einfügen und als Widget auf den Home-Bildschirm legen. Es zeigt den Standardort."
+msgstr "A web app cannot add a widget itself. It still works with the free iOS app Scriptable: create the script, paste it there and put it on the Home Screen as a widget. It shows the default place."
+
+#. placeholder {0}: Math.round(row.agreement)
+#: src/components/weather/simple/SimpleDailyList.tsx
+msgid "Einigkeit der Modelle {0} von 100"
+msgstr "agreement of the models {0} out of 100"
+
+#: src/components/weather/WeatherHead.tsx
+#: src/components/weather/WeatherSettingsSheet.tsx
+msgid "Einstellungen"
+msgstr "Settings"
+
+#. placeholder {0}: plume.ensembleMembers.length
+#: src/components/EnsemblePlume.tsx
+msgid "Einzelläufe ({0})"
+msgstr "Single runs ({0})"
+
+#: src/lib/weather/todayDetails.ts
+msgid "einzelne Wolken"
+msgstr "a few clouds"
+
+#: src/lib/weather/world/shows.ts
+msgid "Eishöhle"
+msgstr "Ice cave"
+
+#: src/lib/weather/outlookNote.ts
+msgid "Ende {month}"
+msgstr "in late {month}"
+
+#: src/components/EnsemblePlume.tsx
+msgid "Ensemble-Fahne, mit Pfeiltasten Zeitpunkt wählen"
+msgstr "Ensemble plume, choose a time with the arrow keys"
+
+#: src/components/EnsembleChartSection.tsx
+msgid "Ensemble-Läufe werden geladen …"
+msgstr "Loading the ensemble runs …"
+
+#: src/components/weather/WinterCard.tsx
+msgid "Er fällt bei Temperaturen über null und bleibt kaum liegen."
+msgstr "It falls at temperatures above zero and hardly settles."
+
+#: src/components/EnsembleChartSection.tsx
+#: src/components/weather/WeatherHead.tsx
+#: src/components/weather/WeatherWaiting.tsx
+msgid "Erneut versuchen"
+msgstr "Try again"
+
+#. placeholder {0}: hourTime(getHourInTimezone(cooler.time, tz))
+#: src/lib/weather/homeTips.ts
+msgid "Erst ab {0}, draußen ist es zu warm"
+msgstr "Not before {0}, it is too warm outside"
+
+#: src/lib/weather/todayInstruments.ts
+msgid "Es beruhigt sich deutlich"
+msgstr "It is calming down a lot"
+
+#: src/lib/weather/todayInstruments.ts
+msgid "Es wird ruhiger"
+msgstr "It is calming down"
+
+#: src/lib/weather/todayInstruments.ts
+msgid "Es wird wechselhafter"
+msgstr "It is getting more changeable"
+
+#: src/lib/dwdPollenService.ts
+msgid "Esche"
+msgstr "Ash"
+
+#. placeholder {0}: formatHeight(line.now)
+#: src/components/weather/WinterCard.tsx
+msgid "etwa {0}"
+msgstr "about {0}"
+
+#: src/lib/weather/winter.ts
+msgid "Etwas Neuschnee in den nächsten 24 Stunden, unter 1 cm"
+msgstr "A little new snow in the next 24 hours, less than 1 cm"
+
+#: src/lib/weather/levels.ts
+msgid "Etwas uneinig"
+msgstr "Some disagreement"
+
+#: src/lib/weather/levels.ts
+msgctxt "UV index"
+msgid "extrem"
+msgstr "extreme"
+
+#: src/components/AirQuality.tsx
+msgid "extrem schlecht"
+msgstr "extremely poor"
+
+#: src/lib/weather/levels.ts
+msgctxt "air quality"
+msgid "Extrem schlecht"
+msgstr "Extremely poor"
+
+#: src/components/weather/WeatherWarningsPanel.tsx
+msgid "Extremes Unwetter"
+msgstr "Extreme weather"
+
+#: src/components/AirQuality.tsx
+msgid "fallend"
+msgstr "falling"
+
+#: src/lib/marineService.ts
+msgid "Fallend"
+msgstr "Falling"
+
+#: src/lib/weather/todayInstruments.ts
+msgid "fällt"
+msgstr "falling"
+
+#: src/lib/weather/todayInstruments.ts
+msgid "fällt stark"
+msgstr "falling fast"
+
+#: src/components/weather/NowcastRadarMap.tsx
+msgid "Farbskala des DWD von 0,1 mm/h (hellblau) über grün, gelb und rot bis über 150 mm/h (blau)."
+msgstr "Colour scale of the DWD from 0.1 mm/h (light blue) through green, yellow and red to more than 150 mm/h (blue)."
+
+#: src/lib/weather/weatherSession.ts
+msgid "Fehler beim Hinzufügen"
+msgstr "Adding failed"
+
+#: src/components/FavoritesFullscreen.tsx
+#: src/components/weather/WeatherWaiting.tsx
+msgid "Fehler beim Laden"
+msgstr "Loading failed"
+
+#: src/components/FavoritesFullscreen.tsx
+msgid "Fehler beim Setzen des Standard-Orts"
+msgstr "The default place could not be set"
+
+#: src/lib/weather/weatherSession.ts
+msgid "Fehler beim Speichern des Wettermodells"
+msgstr "The weather model could not be saved"
+
+#: src/lib/weather/forecastSkill.ts
+msgid "Fehler je Vorlauf"
+msgstr "Error by days ahead"
+
+#: src/components/AirQuality.tsx
+msgid "Feinstaub PM10"
+msgstr "Fine dust PM10"
+
+#: src/components/AirQuality.tsx
+msgid "Feinstaub PM2,5"
+msgstr "Fine dust PM2.5"
+
+#: src/components/FavoritesFullscreen.tsx
+msgid "Fertig"
+msgstr "Done"
+
+#: src/lib/weather/todayInstruments.ts
+msgid "Feuchte Luft"
+msgstr "Humid air"
+
+#: src/lib/weather/winter.ts
+msgid "Feuchte Luft setzt sich auf kaltem Boden als Reif ab."
+msgstr "Humid air settles as frost on cold ground."
+
+#: src/lib/bathymetryService.ts
+msgid "Fjord (Modell, ca. {depth} m – grobe Näherung)"
+msgstr "Fjord (model, about {depth} m – rough estimate)"
+
+#: src/lib/weather/everydayTips.ts
+msgid "Freie Fahrt"
+msgstr "All clear"
+
+#: src/components/weather/simple/SimpleTodayTiles.tsx
+msgid "frisch"
+msgstr "cool"
+
+#: src/lib/weather/todayInstruments.ts
+msgid "Frisch"
+msgstr "Cool"
+
+#: src/lib/weather/homeTips.ts
+msgid "Frost"
+msgstr "Frost"
+
+#. placeholder {0}: frost.length
+#. placeholder {1}: degrees(coldest)
+#: src/lib/weather/shareForecast.ts
+msgid "Frost an {0} Tagen, bis {1}"
+msgstr "Frost on {0} days, down to {1}"
+
+#. placeholder {0}: degrees(coldest)
+#. placeholder {1}: dayRef(frost[0])
+#: src/lib/weather/shareForecast.ts
+msgid "Frost bis {0} {1}"
+msgstr "Frost down to {0} {1}"
+
+#: src/components/weather/world/TimeStrip.tsx
+msgid "Frühere Stunden"
+msgstr "Earlier hours"
+
+#: src/lib/weather/world/shows.ts
+msgid "Frühling bis zum Horizont. Der Wind läuft als Welle durch die Reihen."
+msgstr "Spring as far as the eye can see. The wind runs through the rows like a wave."
+
+#: src/routes/weather.tsx
+msgid "Fulmio - Wetter"
+msgstr "Fulmio - Weather"
+
+#: src/lib/weather/shareCanvasKit.ts
+msgid "Fulmio Wetter"
+msgstr "Fulmio Weather"
+
+#: src/lib/weather/homeTips.ts
+msgid "Fünf Minuten Stoßlüften reichen"
+msgstr "Five minutes with the windows wide open are enough"
+
+#. placeholder {0}: formatDecimal(skill.temp_mae)
+#: src/lib/weather/forecastSkill.ts
+msgid "Für den nächsten Tag lag sie im Schnitt {0}° daneben."
+msgstr "For the next day it was off by {0}° on average."
+
+#: src/lib/weather/shareSession.ts
+msgid "Für den Tag gibt es keine Daten"
+msgstr "There is no data for this day"
+
+#: src/components/weather/simple/SimpleTipsCard.tsx
+msgid "Für die nächsten Stunden"
+msgstr "For the next few hours"
+
+#: src/components/EnsembleChartSection.tsx
+msgid "Für diesen Ort gibt es keine Ensemble-Läufe."
+msgstr "There are no ensemble runs for this place."
+
+#: src/lib/weather/activityWindows.ts
+msgid "Garten"
+msgstr "Gardening"
+
+#: src/lib/weather/shareForecast.ts
+msgctxt "in a sentence"
+msgid "gefrierender Regen"
+msgstr "freezing rain"
+
+#: src/components/weather/simple/SimpleRainCard.tsx
+#: src/lib/weather/shareDayCanvas.ts
+msgid "Gefrierender Regen"
+msgstr "Freezing rain"
+
+#: src/components/weather/ActivityFinder.tsx
+#: src/components/weather/world/WeatherHero.tsx
+#: src/lib/weather/dayHours.ts
+msgid "Gefühlt"
+msgstr "Feels like"
+
+#. placeholder {0}: Math.round(minFeels)
+#. placeholder {1}: Math.round(maxFeels ?? minFeels)
+#: src/lib/weather/everydayTips.ts
+msgid "Gefühlt {0} bis {1}°"
+msgstr "Feels like {0} to {1}°"
+
+#. placeholder {0}: Math.round(maxFeels ?? 20)
+#. placeholder {0}: Math.round(minFeels)
+#: src/lib/weather/everydayTips.ts
+msgid "Gefühlt bis {0}°"
+msgstr "Feels like up to {0}°"
+
+#: src/lib/weather/everydayTips.ts
+#: src/lib/weather/homeTips.ts
+msgid "Geht"
+msgstr "OK"
+
+#: src/components/weather/simple/SimpleDayCard.tsx
+msgid "geht die Sonne auf"
+msgstr "until sunrise"
+
+#: src/components/Minutely15Forecast.tsx
+msgid "gemessen"
+msgstr "measured"
+
+#: src/components/weather/ForecastSkillCard.tsx
+msgid "gemessen (Höchstwert)"
+msgstr "measured (daily high)"
+
+#. placeholder {0}: degrees(pickedValues.measured)
+#: src/components/weather/ForecastSkillCard.tsx
+msgid "gemessen {0}"
+msgstr "measured {0}"
+
+#: src/components/weather/StationReading.tsx
+msgid "Gemessen:"
+msgstr "Measured:"
+
+#: src/lib/weather/shareDay.ts
+msgid "Gemischt"
+msgstr "Mixed"
+
+#: src/components/weather/simple/SimpleDayCard.tsx
+msgid "gepunktet unter dem Bogen: Regen"
+msgstr "dotted under the arc: rain"
+
+#: src/lib/weather/dataAge.ts
+msgid "gerade eben"
+msgstr "just now"
+
+#: src/lib/dwdPollenService.ts
+msgid "Gering"
+msgstr "Low"
+
+#: src/lib/dwdPollenService.ts
+msgid "Gering–mittel"
+msgstr "Low to medium"
+
+#: src/lib/weather/forecastSkill.ts
+msgid "gestern"
+msgstr "yesterday"
+
+#: src/lib/weather/dataAge.ts
+msgid "gestern, {time}"
+msgstr "yesterday, {time}"
+
+#: src/components/weather/ConsensusWeightSettings.tsx
+msgid "Gewichtung der Modelle"
+msgstr "Weights of the models"
+
+#: src/components/weather/NowcastRadarMap.tsx
+#: src/components/weather/simple/SimpleRainCard.tsx
+#: src/lib/weather/dayHours.ts
+#: src/lib/weather/dayOverview.ts
+#: src/lib/weather/shareDayCanvas.ts
+#: src/lib/weather/shareForecast.ts
+msgid "Gewitter"
+msgstr "Thunderstorms"
+
+#: src/lib/weather/shareForecast.ts
+msgctxt "in a sentence"
+msgid "Gewitter"
+msgstr "thunderstorms"
+
+#. placeholder {0}: hourLabel(thunder.time, now, tz)
+#: src/lib/weather/everydayTips.ts
+msgid "Gewitter ab {0}"
+msgstr "Thunderstorms from {0}"
+
+#: src/lib/weather/todayDetails.ts
+msgid "Gewitterrisiko"
+msgstr "Risk of thunderstorms"
+
+#: src/components/weather/NowcastRadarMap.tsx
+#: src/components/weather/simple/SimpleRainCard.tsx
+#: src/lib/weather/radarOverlays.ts
+msgid "Gewitterzelle"
+msgstr "thunderstorm cell"
+
+#: src/components/weather/simple/SimpleWeatherView.tsx
+msgid "Gezeiten"
+msgstr "Tides"
+
+#: src/lib/marineService.ts
+msgid "Gezeitendaten konnten nicht geladen werden"
+msgstr "The tide data could not be loaded"
+
+#: src/components/weather/TideSection.tsx
+msgid "Gezeitendaten werden geladen…"
+msgstr "Loading the tide data…"
+
+#: src/components/weather/TideSection.tsx
+msgid "Gezeitenprognose – ziehen oder tippen für Stundenwerte"
+msgstr "Tide forecast – drag or tap for hourly values"
+
+#: src/lib/weather/homeTips.ts
+msgid "Gießen"
+msgstr "Watering"
+
+#: src/components/weather/WeatherSettingsSheet.tsx
+msgid "Gilt für die nächsten Stunden, Regen und Wind. Was danach kommt, ist eine Mischung aus mehreren Modellen."
+msgstr "Applies to the next few hours, rain and wind. What comes after that is a mix of several models."
+
+#: src/lib/weather/everydayTips.ts
+msgctxt "in a sentence"
+msgid "Glätte"
+msgstr "slippery surfaces"
+
+#: src/lib/weather/shareForecast.ts
+msgid "Glätte durch gefrierenden Regen"
+msgstr "Ice from freezing rain"
+
+#. placeholder {0}: hourLabel(icy.time, now, tz)
+#: src/lib/weather/everydayTips.ts
+msgid "Glätte möglich ab {0}"
+msgstr "May get slippery from {0}"
+
+#: src/lib/weather/winter.ts
+msgid "Glatteis"
+msgstr "Black ice"
+
+#: src/components/weather/simple/SimpleDayCard.tsx
+msgid "Goldene Stunde"
+msgstr "Golden hour"
+
+#: src/lib/weather/weatherSession.ts
+msgid "GPS ist in diesem Browser nicht verfügbar"
+msgstr "GPS is not available in this browser"
+
+#: src/lib/weather/weatherSession.ts
+msgid "GPS-Fehler"
+msgstr "GPS error"
+
+#: src/components/weather/WeatherHead.tsx
+msgid "GPS-Standort"
+msgstr "GPS location"
+
+#: src/components/weather/WeatherHead.tsx
+msgid "GPS-Standort ausschalten"
+msgstr "Turn off GPS location"
+
+#: src/components/weather/WeatherSettingsSheet.tsx
+msgid "Grafschaft"
+msgstr "County"
+
+#: src/lib/weather/activityWindows.ts
+msgid "Grillen"
+msgstr "Barbecue"
+
+#: src/components/AirQuality.tsx
+msgid "gut"
+msgstr "good"
+
+#: src/lib/weather/homeTips.ts
+msgctxt "a good time"
+msgid "Gut"
+msgstr "Good"
+
+#: src/lib/weather/levels.ts
+msgctxt "air quality"
+msgid "Gut"
+msgstr "Good"
+
+#. placeholder {0}: hourLabel(hours[firstBad].time, now, tz)
+#. placeholder {1}: problems[firstBad]
+#: src/lib/weather/everydayTips.ts
+msgid "Gut bis {0}, dann {1}"
+msgstr "Good until {0}, then {1}"
+
+#: src/lib/weather/todayDetails.ts
+msgid "gute Sicht"
+msgstr "good visibility"
+
+#: src/lib/weather/radarOverlays.ts
+msgid "Hagel"
+msgstr "Hail"
+
+#: src/lib/dwdPollenService.ts
+msgid "Hasel"
+msgstr "Hazel"
+
+#: src/components/EnsemblePlume.tsx
+msgid "Hauptlauf"
+msgstr "Main run"
+
+#. placeholder {0}: formatNum(active.control)
+#: src/components/EnsemblePlume.tsx
+msgid "Hauptlauf {0} °C"
+msgstr "Main run {0} °C"
+
+#. placeholder {0}: degrees(hottest)
+#. placeholder {1}: dayRef(heat[0])
+#: src/lib/weather/shareForecast.ts
+msgid "Heiß bis {0} {1}"
+msgstr "Hot, up to {0} {1}"
+
+#: src/lib/weather/world/shows.ts
+msgid "Heißer Boden bricht das Licht: Die Luft flimmert, und die Ferne verschwimmt."
+msgstr "Hot ground bends the light: the air shimmers, and the distance blurs."
+
+#: src/lib/weather/dayOverview.ts
+msgid "Heiter"
+msgstr "Bright"
+
+#: src/lib/weather/radarMap.ts
+msgid "Herauszoomen"
+msgstr "Zoom out"
+
+#: src/lib/weather/forecastSkill.ts
+#: src/lib/weather/shareForecast.ts
+msgid "heute"
+msgstr "today"
+
+#: src/components/AirQuality.tsx
+#: src/lib/marineService.ts
+#: src/lib/weather/activityWindows.ts
+#: src/lib/weather/everydayTips.ts
+#: src/lib/weather/homeTips.ts
+msgid "Heute"
+msgstr "Today"
+
+#. placeholder {0}: difference(highs.today, highs.yesterday, 'today')
+#: src/lib/weather/yesterdayCompare.ts
+msgid "Heute {0}"
+msgstr "Today {0}"
+
+#. placeholder {0}: Math.round(low)
+#. placeholder {1}: Math.round(high)
+#: src/lib/weather/shareWeather.ts
+msgid "heute {0} bis {1} °C"
+msgstr "today {0} to {1} °C"
+
+#: src/components/weather/simple/SimpleDayCard.tsx
+msgid "Heute {daylight} Tageslicht"
+msgstr "Today {daylight} of daylight"
+
+#. placeholder {0}: hourTime(startHour)
+#: src/lib/weather/winter.ts
+msgid "Heute ab {0}"
+msgstr "Today from {0}"
+
+#: src/lib/weather/winter.ts
+msgid "Heute früh"
+msgstr "Early today"
+
+#: src/components/weather/simple/SimpleTodayTiles.tsx
+msgid "Heute im Überblick"
+msgstr "Today at a glance"
+
+#: src/components/weather/simple/SimpleDailyList.tsx
+msgid "Heute ist der schönste Tag der Woche"
+msgstr "Today is the nicest day of the week"
+
+#: src/lib/weather/outlookNote.ts
+msgid "Heute ist es {degrees} Grad kälter, als es hier {season} üblich ist."
+msgstr "Today is {degrees} degrees colder than usual here {season}."
+
+#: src/lib/weather/outlookNote.ts
+msgid "Heute ist es {degrees} Grad wärmer, als es hier {season} üblich ist."
+msgstr "Today is {degrees} degrees warmer than usual here {season}."
+
+#: src/lib/weather/shareWeather.ts
+msgid "hier"
+msgstr "here"
+
+#: src/lib/weather/world/shows.ts
+msgid "Hier unten ist es dunkel. Ein paar Kilometer höher liegt die Wolkendecke im Sternenlicht."
+msgstr "It is dark down here. A few kilometres up, the clouds lie in the starlight."
+
+#: src/lib/weather/world/shows.ts
+msgid "Hier unten ist es grau. Ein paar Kilometer höher scheint die Sonne auf die Wolken."
+msgstr "It is grey down here. A few kilometres up, the sun shines on the clouds."
+
+#: src/lib/weather/radarMap.ts
+msgid "Hineinzoomen"
+msgstr "Zoom in"
+
+#: src/components/weather/WeatherWarningsPanel.tsx
+msgid "Hinweis"
+msgstr "Note"
+
+#: src/components/weather/NowcastRadarMap.tsx
+msgid "Hinweis schließen"
+msgstr "Close the notice"
+
+#: src/components/weather/PlaceNotices.tsx
+msgid "Hinweise zum Wetter"
+msgstr "Notes on the weather"
+
+#: src/components/weather/AddFavoriteDialog.tsx
+msgid "Hinzufügen"
+msgstr "Add"
+
+#. placeholder {0}: heat.length
+#. placeholder {1}: degrees(hottest)
+#: src/lib/weather/shareForecast.ts
+msgid "Hitze an {0} Tagen, bis {1}"
+msgstr "Heat on {0} days, up to {1}"
+
+#: src/lib/weather/levels.ts
+msgctxt "UV index"
+msgid "hoch"
+msgstr "high"
+
+#: src/components/weather/world/WeatherHero.tsx
+#: src/lib/dwdPollenService.ts
+msgid "Hoch"
+msgstr "High"
+
+#: src/components/weather/TideSection.tsx
+msgid "Hoch- & Niedrigwasser"
+msgstr "High & low tide"
+
+#: src/components/weather/simple/SimpleWeatherView.tsx
+msgid "Hoch- und Niedrigwasser"
+msgstr "High and low tide"
+
+#: src/components/weather/TideSection.tsx
+msgid "Hoch- und Niedrigwasser der nächsten 7 Tage"
+msgstr "High and low tide for the next 7 days"
+
+#: src/components/weather/TideSection.tsx
+msgid "Hoch- und Niedrigwasser heute"
+msgstr "High and low tide today"
+
+#. placeholder {0}: uv.value
+#: src/components/weather/simple/SimpleTodayTiles.tsx
+msgid "Höchstwert heute {0}"
+msgstr "Today’s peak {0}"
+
+#. placeholder {0}: days.length
+#. placeholder {1}: formatDecimal(gap)
+#. placeholder {2}: shortDate(worst.date)
+#: src/lib/weather/forecastSkill.ts
+msgid "Höchstwerte der letzten {0} Tage, vorhergesagt und gemessen. Größter Abstand {1}° am {2}"
+msgstr "Highs of the last {0} days, forecast and measured. Largest gap {1}° on {2}"
+
+#: src/lib/marineService.ts
+msgid "Hochwasser"
+msgstr "High tide"
+
+#: src/components/weather/WeatherSettingsSheet.tsx
+msgid "Höhe"
+msgstr "Elevation"
+
+#: src/components/weather/NowcastRadarMap.tsx
+#: src/components/weather/simple/SimpleRainCard.tsx
+msgid "Höhenwind"
+msgstr "upper wind"
+
+#: src/components/weather/DepthSection.tsx
+msgid "Höhere Datenqualität"
+msgstr "Higher data quality"
+
+#: src/components/weather/WidgetSettings.tsx
+msgid "Homescreen-Widget"
+msgstr "Home Screen widget"
+
+#: src/components/weather/TideSection.tsx
+msgid "Im Diagramm ziehen oder tippen: Uhrzeit & Pegel ablesen"
+msgstr "Drag or tap in the chart to read off time & level"
+
+#. placeholder {0}: formatDecimal(data.proxy.distanceKm, 0)
+#: src/components/weather/TideSection.tsx
+msgid "Im Fjord keine eigenen Modellzellen – Kurve vom nächsten Meerespunkt ca. {0} km entfernt (Näherung)."
+msgstr "No model cells of its own in the fjord – curve of the nearest point at sea about {0} km away (approximation)."
+
+#. placeholder {0}: formatDecimal(depthData.depth_avg_m, 0)
+#: src/components/weather/DepthSection.tsx
+msgid "Im Mittel ca. {0} m"
+msgstr "About {0} m on average"
+
+#. placeholder {0}: formatDuration(arc.untilSunriseMinutes ?? 0)
+#: src/components/weather/simple/SimpleDayCard.tsx
+msgid "in {0}"
+msgstr "in {0}"
+
+#. placeholder {0}: l.lead
+#: src/lib/weather/forecastSkill.ts
+msgid "In {0} Tagen"
+msgstr "In {0} days"
+
+#: src/components/weather/ActivityFinder.tsx
+msgid "In den nächsten 7 Tagen passt das Wetter dafür nicht."
+msgstr "The weather is not right for it in the next 7 days."
+
+#: src/lib/weather/winter.ts
+msgid "In der Nacht"
+msgstr "During the night"
+
+#: src/lib/weather/world/shows.ts
+msgid "In klarer Kälte schweben Eiskristalle in der Luft und malen Ringe um die Sonne."
+msgstr "In clear cold, ice crystals float in the air and paint rings around the sun."
+
+#. placeholder {0}: formatDecimal(parseDWDValue(dwd.today), 1)
+#: src/components/AirQuality.tsx
+msgid "Index {0} / 3"
+msgstr "Index {0} / 3"
+
+#: src/components/weather/WeatherWarningsPanel.tsx
+msgid "Info"
+msgstr "Info"
+
+#: src/components/EnsemblePlume.tsx
+msgid "Ins Diagramm tippen oder darüber ziehen, um die Werte eines Zeitpunkts zu sehen."
+msgstr "Tap the chart or drag across it to see the values at one point in time."
+
+#: src/components/weather/PwaInstallBanner.tsx
+msgid "Installieren"
+msgstr "Install"
+
+#: src/lib/weather/world/shows.ts
+msgid "Je mehr es regnet, desto breiter stürzt das Wasser über die Basaltsäulen ins Tal."
+msgstr "The more it rains, the wider the water plunges over the basalt columns into the valley."
+
+#: src/lib/weather/forecastSkill.ts
+msgid "Je weiter voraus, desto ungenauer"
+msgstr "The further ahead, the less accurate"
+
+#: src/components/EnsembleChartSection.tsx
+msgid "Jede dünne Linie ist eine Rechnung des europäischen Modells mit leicht veränderten Startwerten. Eng beieinander heißt recht sicher, weit auseinander unsicher. Gestrichelt: was hier 1991 bis 2020 üblich war."
+msgstr "Every thin line is one run of the European model with slightly changed starting values. Close together means fairly certain, far apart uncertain. Dashed: what was usual here from 1991 to 2020."
+
+#: src/components/weather/simple/SimpleRainCard.tsx
+#: src/components/weather/simple/SimpleTodayTiles.tsx
+#: src/lib/weather/winterChart.ts
+msgid "jetzt"
+msgstr "now"
+
+#: src/components/Minutely15Forecast.tsx
+#: src/components/weather/NowcastRadarMap.tsx
+#: src/components/weather/ShareSheet.tsx
+#: src/components/weather/TideSection.tsx
+#: src/components/weather/world/TimeStrip.tsx
+#: src/components/weather/world/WeatherHero.tsx
+#: src/lib/weather/shareCard.ts
+#: src/lib/weather/winter.ts
+msgid "Jetzt"
+msgstr "Now"
+
+#. placeholder {0}: Math.round(temperature)
+#: src/lib/weather/shareWeather.ts
+msgid "jetzt {0} °C"
+msgstr "now {0} °C"
+
+#. placeholder {0}: dayClock(end, now, tz)
+#: src/lib/weather/winter.ts
+msgid "jetzt bis {0}"
+msgstr "now until {0}"
+
+#. placeholder {0}: dayClock(end, now, tz)
+#: src/lib/weather/winter.ts
+msgid "jetzt bis mindestens {0}"
+msgstr "now until at least {0}"
+
+#. placeholder {0}: clockTime(now, tz)
+#: src/components/weather/world/WeatherHero.tsx
+msgid "Jetzt, {0}"
+msgstr "Now, {0}"
+
+#: src/lib/weather/activityWindows.ts
+msgid "Joggen"
+msgstr "Jogging"
+
+#: src/components/weather/simple/SimpleRainCard.tsx
+msgid "Karte ausblenden"
+msgstr "Hide map"
+
+#: src/components/weather/NowcastRadarMap.tsx
+msgid "Kartenebenen"
+msgstr "Map layers"
+
+#: src/lib/weather/shareForecast.ts
+msgid "kaum Sonne"
+msgstr "hardly any sun"
+
+#: src/lib/bathymetryService.ts
+msgid "Kein Gewässer an dieser Position (Land)"
+msgstr "No water at this position (land)"
+
+#: src/lib/weather/homeTips.ts
+msgid "Kein nennenswerter Regen in Sicht"
+msgstr "No rain worth mentioning in sight"
+
+#: src/lib/weather/shareDayCanvas.ts
+msgid "Kein Niederschlag erwartet"
+msgstr "No precipitation expected"
+
+#: src/components/weather/WinterCard.tsx
+msgid "kein Schnee"
+msgstr "no snow"
+
+#: src/components/weather/WinterCard.tsx
+msgid "Kein Schnee"
+msgstr "No snow"
+
+#: src/lib/weather/todayInstruments.ts
+msgid "Kein Schutz nötig"
+msgstr "No protection needed"
+
+#: src/lib/weather/everydayTips.ts
+msgid "Kein Tageslicht in Sicht"
+msgstr "No daylight in sight"
+
+#: src/components/EnsemblePlume.tsx
+msgid "Kein Zeitpunkt gewählt"
+msgstr "No time chosen"
+
+#: src/lib/dwdPollenService.ts
+msgid "Keine"
+msgstr "None"
+
+#: src/components/weather/WeatherWarningsPanel.tsx
+msgid "Keine amtlichen Warnungen für diesen Ort"
+msgstr "No official warnings for this place"
+
+#: src/components/AirQuality.tsx
+msgid "keine Daten"
+msgstr "no data"
+
+#: src/components/AirQuality.tsx
+#: src/components/FavoritesFullscreen.tsx
+msgid "Keine Daten"
+msgstr "No data"
+
+#: src/lib/marineService.ts
+msgid "Keine Gezeiten (kein Küstengebiet)"
+msgstr "No tides (not on the coast)"
+
+#: src/lib/marineService.ts
+msgid "Keine Gezeitendaten für diesen Fjord – Modell erreicht die Bucht nicht"
+msgstr "No tide data for this fjord – the model does not reach the bay"
+
+#: src/lib/weather/everydayTips.ts
+msgid "Keine Glätte, kein Nebel"
+msgstr "No ice, no fog"
+
+#: src/components/LocationSearch.tsx
+msgid "Keine Orte gefunden"
+msgstr "No places found"
+
+#: src/components/Minutely15Forecast.tsx
+msgid "Keine Sonne möglich"
+msgstr "No sun possible"
+
+#: src/components/Minutely15Forecast.tsx
+msgid "Keine Temperaturprognose"
+msgstr "No temperature forecast"
+
+#: src/lib/bathymetryService.ts
+msgid "Keine Tiefendaten für diese Position"
+msgstr "No depth data for this position"
+
+#: src/components/weather/WinterCard.tsx
+msgid "Keiner"
+msgstr "None"
+
+#: src/components/FavoritesFullscreen.tsx
+msgid "Klar"
+msgstr "Clear"
+
+#: src/lib/weather/world/shows.ts
+msgid "Klare Luft und eine tiefe Sonne: Die Strahlen fallen schräg durch das Laub."
+msgstr "Clear air and a low sun: the rays fall through the leaves at an angle."
+
+#: src/lib/weather/todayDetails.ts
+msgid "klarer Himmel"
+msgstr "clear sky"
+
+#. placeholder {0}: CLIMATE_PERIOD.label
+#: src/components/EnsemblePlume.tsx
+msgid "Klimamittel {0}"
+msgstr "Climate mean {0}"
+
+#. placeholder {0}: formatNum(active.climate)
+#: src/components/EnsemblePlume.tsx
+msgid "Klimamittel {0} °C"
+msgstr "Climate mean {0} °C"
+
+#: src/lib/weather/shareForecast.ts
+msgid "Konsens aus {models} Wettermodellen und ihren Ensembles"
+msgstr "Consensus of {models} weather models and their ensembles"
+
+#: src/components/weather/ShareSheet.tsx
+msgid "Konsens aus drei Wettermodellen wird berechnet …"
+msgstr "Calculating the consensus of three weather models …"
+
+#: src/components/weather/WeatherSettingsSheet.tsx
+msgid "Koordinaten"
+msgstr "Coordinates"
+
+#: src/components/weather/WidgetSettings.tsx
+msgid "Kopieren hat nicht geklappt"
+msgstr "Copying did not work"
+
+#. placeholder {0}: Math.round(maxGust)
+#: src/lib/weather/everydayTips.ts
+msgid "Kräftige Böen bis {0} km/h"
+msgstr "Strong gusts up to {0} km/h"
+
+#: src/lib/weather/homeTips.ts
+msgid "Kratzen"
+msgstr "Scrape it"
+
+#: src/lib/weather/todayInstruments.ts
+msgid "Kühl und klamm"
+msgstr "Chilly and damp"
+
+#: src/lib/weather/homeTips.ts
+msgid "Kurz"
+msgstr "Briefly"
+
+#: src/components/weather/WeatherWaiting.tsx
+msgid "Lade Wetterdaten…"
+msgstr "Loading the weather…"
+
+#: src/components/weather/WeatherHead.tsx
+msgid "Laden…"
+msgstr "Loading…"
+
+#: src/components/weather/WeatherHead.tsx
+msgid "lädt neu…"
+msgstr "reloading…"
+
+#: src/components/weather/WeatherSettingsSheet.tsx
+msgid "Land"
+msgstr "Country"
+
+#: src/lib/weather/world/shows.ts
+msgid "Lavendelfelder"
+msgstr "Lavender fields"
+
+#: src/components/FavoritesFullscreen.tsx
+msgid "Leicht bewölkt"
+msgstr "Partly cloudy"
+
+#: src/components/AirQuality.tsx
+msgid "leicht fallend"
+msgstr "falling slightly"
+
+#: src/components/AirQuality.tsx
+msgid "leicht steigend"
+msgstr "rising slightly"
+
+#: src/lib/weather/everydayTips.ts
+msgid "Leichte Jacke reicht"
+msgstr "A light jacket will do"
+
+#: src/components/FavoritesFullscreen.tsx
+msgid "Leichter Regen"
+msgstr "Light rain"
+
+#: src/lib/weather/forecastSkill.ts
+msgid "Letzte {days} Tage · {source}"
+msgstr "Last {days} days · {source}"
+
+#: src/components/weather/WeatherHead.tsx
+msgid "Letzter Versuch fehlgeschlagen"
+msgstr "Last attempt failed"
+
+#: src/components/Minutely15Forecast.tsx
+msgid "LF"
+msgstr "RH"
+
+#: src/lib/weather/world/shows.ts
+msgid "Lichtwald"
+msgstr "Forest of light"
+
+#: src/lib/weather/everydayTips.ts
+#: src/lib/weather/homeTips.ts
+msgid "Lieber nicht"
+msgstr "Better not"
+
+#: src/components/weather/simple/SimpleTodayTiles.tsx
+#: src/lib/weather/dayHours.ts
+msgid "Luftdruck"
+msgstr "Air pressure"
+
+#: src/lib/weather/homeTips.ts
+msgid "Lüften"
+msgstr "Airing"
+
+#: src/components/weather/simple/SimpleTodayTiles.tsx
+#: src/lib/weather/dayHours.ts
+msgid "Luftfeuchte"
+msgstr "Humidity"
+
+#: src/components/AirQuality.tsx
+msgid "Luftqualität"
+msgstr "Air quality"
+
+#: src/components/AirQuality.tsx
+msgid "Luftqualität & Pollen"
+msgstr "Air quality & pollen"
+
+#: src/components/AirQuality.tsx
+msgid "Luftqualitätsdaten werden geladen oder sind gerade nicht verfügbar."
+msgstr "The air quality data is loading or not available at the moment."
+
+#: src/lib/weather/world/shows.ts
+msgid "Manche Gewitter drehen sich als Ganzes. Sie sind selten, aber mächtiger als alle anderen."
+msgstr "Some thunderstorms rotate as a whole. They are rare, but mightier than all the others."
+
+#: src/components/weather/WeatherWarningsPanel.tsx
+msgid "Markantes Wetter"
+msgstr "Significant weather"
+
+#: src/lib/weather/levels.ts
+msgctxt "UV index"
+msgid "mäßig"
+msgstr "moderate"
+
+#: src/lib/weather/levels.ts
+msgctxt "air quality"
+msgid "Mäßig"
+msgstr "Moderate"
+
+#: src/lib/bathymetryService.ts
+msgid "Max. See-Tiefe (Datenbank): ca. {depth} m"
+msgstr "Max. depth of the lake (database): about {depth} m"
+
+#: src/components/weather/WeatherMenu.tsx
+msgid "Mehr"
+msgstr "More"
+
+#: src/components/Minutely15Forecast.tsx
+#: src/components/weather/simple/SimpleTodayTiles.tsx
+msgid "Mehr Werte"
+msgstr "More values"
+
+#: src/components/FavoritesFullscreen.tsx
+#: src/components/weather/WeatherHead.tsx
+msgid "Meine Orte"
+msgstr "My places"
+
+#: src/components/FavoritesFullscreen.tsx
+msgid "Meine Orte schließen"
+msgstr "Close my places"
+
+#: src/lib/weather/shareForecast.ts
+msgid "meist trocken"
+msgstr "mostly dry"
+
+#: src/lib/weather/shareForecast.ts
+msgid "Meist trocken, nur vereinzelt Schauer möglich."
+msgstr "Mostly dry, only a few showers possible."
+
+#. placeholder {0}: station.name
+#: src/lib/weather/forecastSkill.ts
+msgid "Messstation {0}, {distance}"
+msgstr "Weather station {0}, {distance}"
+
+#: src/lib/weather/world/shows.ts
+msgid "Millionen feiner Tropfen verschlucken alles, was weiter weg ist. Bleib still, dann siehst du ihn."
+msgstr "Millions of fine droplets swallow everything further away. Keep still, then you will see it."
+
+#: src/components/weather/simple/SimpleRainCard.tsx
+msgid "Min"
+msgstr "min"
+
+#: src/components/weather/WeatherSettingsSheet.tsx
+msgid "Mischung der Modelle"
+msgstr "Mix of the models"
+
+#: src/lib/weather/todayInstruments.ts
+msgid "Mittags Sonnenschutz"
+msgstr "Sun protection around midday"
+
+#: src/lib/weather/outlookNote.ts
+msgid "Mitte {month}"
+msgstr "in mid-{month}"
+
+#: src/lib/dwdPollenService.ts
+msgid "Mittel"
+msgstr "Medium"
+
+#: src/components/EnsemblePlume.tsx
+msgctxt "mean of the runs"
+msgid "Mittel"
+msgstr "Mean"
+
+#. placeholder {0}: formatNum(active.mean)
+#: src/components/EnsemblePlume.tsx
+msgid "Mittel {0} °C"
+msgstr "Mean {0} °C"
+
+#. placeholder {0}: consensus.modelsUsed.length
+#: src/components/weather/simple/SimpleDailyList.tsx
+msgid "Mittel aus {0} Wettermodellen"
+msgstr "Average of {0} weather models"
+
+#: src/lib/dwdPollenService.ts
+msgid "Mittel–hoch"
+msgstr "Medium to high"
+
+#: src/lib/weather/everydayTips.ts
+msgid "Mitternacht"
+msgstr "midnight"
+
+#: src/components/Minutely15Forecast.tsx
+#: src/components/weather/ForecastSkillCard.tsx
+#: src/lib/weather/precipOutlook.ts
+msgid "Modell"
+msgstr "Model"
+
+#: src/components/weather/WeatherHead.tsx
+msgid "Modell, Push, Widget"
+msgstr "Model, push, widget"
+
+#: src/lib/weather/levels.ts
+msgid "Modelle sehr einig"
+msgstr "Models agree well"
+
+#: src/lib/bathymetryService.ts
+msgid "Modellierte Wassertiefe: ca. {depth} m"
+msgstr "Modelled water depth: about {depth} m"
+
+#: src/components/weather/simple/SimpleDayCard.tsx
+msgid "Mond und schönes Licht"
+msgstr "Moon and beautiful light"
+
+#: src/lib/weather/shareForecast.ts
+msgid "morgen"
+msgstr "tomorrow"
+
+#: src/components/AirQuality.tsx
+#: src/lib/marineService.ts
+#: src/lib/weather/activityWindows.ts
+#: src/lib/weather/everydayTips.ts
+#: src/lib/weather/forecastSkill.ts
+#: src/lib/weather/homeTips.ts
+msgid "Morgen"
+msgstr "Tomorrow"
+
+#. placeholder {0}: difference(highs.tomorrow, highs.today, 'tomorrow')
+#. placeholder {0}: hourTime(hour)
+#: src/lib/weather/everydayTips.ts
+#: src/lib/weather/yesterdayCompare.ts
+msgid "morgen {0}"
+msgstr "tomorrow {0}"
+
+#. placeholder {0}: formatTime(arc.sunrise, tz)
+#: src/components/weather/simple/SimpleDayCard.tsx
+msgid "Morgen {0}"
+msgstr "Tomorrow {0}"
+
+#: src/lib/weather/winter.ts
+msgid "morgen {clock}"
+msgstr "tomorrow {clock}"
+
+#: src/components/weather/simple/SimpleDayCard.tsx
+msgid "Morgen {daylight} Tageslicht"
+msgstr "Tomorrow {daylight} of daylight"
+
+#: src/lib/weather/winter.ts
+msgid "Morgen früh"
+msgstr "Early tomorrow"
+
+#: src/components/weather/simple/SimpleDailyList.tsx
+msgid "Morgen wird der schönste Tag"
+msgstr "Tomorrow will be the nicest day"
+
+#: src/lib/weather/outlookNote.ts
+msgid "Morgen wird es {degrees} Grad kälter, als es hier {season} üblich ist."
+msgstr "Tomorrow will be {degrees} degrees colder than usual here {season}."
+
+#: src/lib/weather/outlookNote.ts
+msgid "Morgen wird es {degrees} Grad wärmer, als es hier {season} üblich ist."
+msgstr "Tomorrow will be {degrees} degrees warmer than usual here {season}."
+
+#: src/components/weather/ShareSheet.tsx
+msgid "Morgens, mittags, abends, nachts"
+msgstr "Morning, midday, evening, night"
+
+#: src/components/weather/NowcastRadarMap.tsx
+msgid "Nächste 2 Stunden · DWD-Radar"
+msgstr "Next 2 hours · DWD radar"
+
+#: src/components/weather/NowcastRadarMap.tsx
+msgid "Nächste 2 Stunden · DWD-Radar · Satellit"
+msgstr "Next 2 hours · DWD radar · satellite"
+
+#: src/lib/weather/precipOutlook.ts
+msgid "Nächste 2 Stunden wohl trocken · {risk} {prob} %"
+msgstr "Probably dry for the next 2 hours · {risk} {prob}%"
+
+#: src/components/Minutely15Forecast.tsx
+msgid "Nächste 6 Stunden, Modell"
+msgstr "Next 6 hours, model"
+
+#: src/lib/weather/dayOverview.ts
+msgid "Nacht"
+msgstr "Night"
+
+#: src/components/weather/DepthSection.tsx
+msgid "Näherung, Raster etwa 1 km"
+msgstr "Approximation, grid of about 1 km"
+
+#: src/lib/weather/winter.ts
+msgid "Nasse Wege können gefrieren."
+msgstr "Wet paths can freeze."
+
+#: src/components/Minutely15Forecast.tsx
+#: src/lib/weather/todayDetails.ts
+msgid "Nebel"
+msgstr "Fog"
+
+#: src/lib/weather/everydayTips.ts
+msgid "Nebel, Sicht zeitweise unter 1 km"
+msgstr "Fog, visibility below 1 km at times"
+
+#: src/lib/weather/world/shows.ts
+msgid "Nebelwald"
+msgstr "Misty forest"
+
+#: src/components/weather/WidgetSettings.tsx
+msgid "Neues Skript erzeugen"
+msgstr "Create a new script"
+
+#: src/components/weather/WinterCard.tsx
+msgid "Neuschnee in 24 Std."
+msgstr "New snow in 24 h"
+
+#: src/components/weather/WinterCard.tsx
+msgid "Neuschnee je Tag in cm"
+msgstr "New snow per day in cm"
+
+#: src/lib/weather/homeTips.ts
+msgid "Nicht nötig"
+msgstr "Not needed"
+
+#: src/components/weather/AddFavoriteDialog.tsx
+msgid "Nickname (optional)"
+msgstr "Nickname (optional)"
+
+#: src/components/weather/NowcastRadarMap.tsx
+#: src/components/weather/simple/SimpleDailyList.tsx
+#: src/components/weather/simple/SimpleRainCard.tsx
+#: src/components/weather/WinterCard.tsx
+#: src/lib/weather/dayHours.ts
+#: src/lib/weather/shareDay.ts
+msgid "Niederschlag"
+msgstr "Precipitation"
+
+#. placeholder {0}: percent(prob)
+#: src/lib/weather/shareDay.ts
+msgid "Niederschlag · {0}"
+msgstr "Precipitation · {0}"
+
+#. placeholder {0}: active.precipRange
+#. placeholder {1}: formatNum(active.precip.mean)
+#. placeholder {2}: formatNum(active.precip.max)
+#: src/components/EnsemblePlume.tsx
+msgid "Niederschlag {0}: Ø {1} · max {2} mm"
+msgstr "Precipitation {0}: Ø {1} · max {2} mm"
+
+#: src/lib/weather/shareWeather.ts
+msgid "Niederschlag {amount}"
+msgstr "precipitation {amount}"
+
+#: src/lib/weather/precipOutlook.ts
+msgid "Niederschlag der nächsten 2 Stunden"
+msgstr "Precipitation in the next 2 hours"
+
+#: src/components/EnsemblePlume.tsx
+msgid "Niederschlag in mm je 6 Std."
+msgstr "Precipitation in mm per 6 h"
+
+#: src/components/weather/NowcastRadarMap.tsx
+msgid "Niederschlagsradar"
+msgstr "Precipitation radar"
+
+#: src/lib/weather/shareWeather.ts
+msgctxt "in a sentence"
+msgid "Niederschlagsrisiko"
+msgstr "chance of precipitation"
+
+#: src/lib/weather/levels.ts
+msgctxt "UV index"
+msgid "niedrig"
+msgstr "low"
+
+#: src/lib/marineService.ts
+msgid "Niedrigwasser"
+msgstr "Low tide"
+
+#: src/components/FavoritesFullscreen.tsx
+msgid "Noch keine Orte gemerkt"
+msgstr "No places saved yet"
+
+#: src/lib/weather/todayInstruments.ts
+msgctxt "wind"
+msgid "Nord"
+msgstr "north"
+
+#: src/lib/weather/precipMotion.ts
+msgid "Norden"
+msgstr "the north"
+
+#: src/lib/weather/todayInstruments.ts
+msgctxt "wind"
+msgid "Nordnordost"
+msgstr "north-north-east"
+
+#: src/lib/weather/todayInstruments.ts
+msgctxt "wind"
+msgid "Nordnordwest"
+msgstr "north-north-west"
+
+#: src/lib/weather/todayInstruments.ts
+msgctxt "wind"
+msgid "Nordost"
+msgstr "north-east"
+
+#: src/lib/weather/precipMotion.ts
+msgid "Nordosten"
+msgstr "the north-east"
+
+#: src/lib/weather/todayInstruments.ts
+msgctxt "wind"
+msgid "Nordwest"
+msgstr "north-west"
+
+#: src/lib/weather/precipMotion.ts
+msgid "Nordwesten"
+msgstr "the north-west"
+
+#: src/components/weather/TideSection.tsx
+msgid "Nur heute anzeigen"
+msgstr "Show today only"
+
+#: src/components/weather/simple/SimpleTodayTiles.tsx
+#: src/components/weather/WeatherSettingsSheet.tsx
+msgctxt "east"
+msgid "O"
+msgstr "E"
+
+#: src/components/AirQuality.tsx
+msgid "Open-Meteo in Körnern pro m³ Luft, DWD als Index 0–3."
+msgstr "Open-Meteo in grains per m³ of air, DWD as an index from 0 to 3."
+
+#: src/components/AirQuality.tsx
+msgid "Open-Meteo in Körnern pro m³ Luft."
+msgstr "Open-Meteo in grains per m³ of air."
+
+#: src/components/weather/WeatherSettingsSheet.tsx
+msgid "Ort"
+msgstr "Place"
+
+#. placeholder {0}: current + 1
+#. placeholder {1}: pages.length
+#: src/components/weather/WeatherHead.tsx
+msgid "Ort {0} von {1}, wischen oder Pfeiltasten wechseln den Ort"
+msgstr "Place {0} of {1}, swipe or use the arrow keys to change the place"
+
+#: src/components/weather/WeatherHead.tsx
+msgid "Ort als Favorit speichern"
+msgstr "Save place as a favourite"
+
+#: src/components/weather/WeatherHead.tsx
+msgid "Ort auswählen…"
+msgstr "Choose a place…"
+
+#: src/components/FavoritesFullscreen.tsx
+msgid "Ort entfernt"
+msgstr "Place removed"
+
+#: src/components/FavoritesFullscreen.tsx
+msgid "Ort hinzufügen"
+msgstr "Add a place"
+
+#: src/components/FavoritesFullscreen.tsx
+msgid "Ort konnte nicht entfernt werden"
+msgstr "The place could not be removed"
+
+#: src/components/FavoritesFullscreen.tsx
+msgid "Ort konnte nicht gemerkt werden"
+msgstr "The place could not be saved"
+
+#: src/components/weather/WeatherWaiting.tsx
+msgid "Ort suchen"
+msgstr "Search for a place"
+
+#: src/components/weather/WeatherHead.tsx
+msgid "Ort suchen (/)"
+msgstr "Search for a place (/)"
+
+#: src/components/weather/AddFavoriteDialog.tsx
+msgid "Ort:"
+msgstr "Place:"
+
+#: src/lib/bathymetryService.ts
+msgid "OSM-Tiefe: ca. {depth} m"
+msgstr "OSM depth: about {depth} m"
+
+#: src/lib/weather/todayInstruments.ts
+msgctxt "wind"
+msgid "Ost"
+msgstr "east"
+
+#: src/lib/weather/precipMotion.ts
+msgid "Osten"
+msgstr "the east"
+
+#: src/lib/weather/todayInstruments.ts
+msgctxt "wind"
+msgid "Ostnordost"
+msgstr "east-north-east"
+
+#: src/lib/weather/todayInstruments.ts
+msgctxt "wind"
+msgid "Ostsüdost"
+msgstr "east-south-east"
+
+#: src/components/weather/WeatherHead.tsx
+msgid "Per GPS, wird als Startort gemerkt"
+msgstr "By GPS, remembered as the starting place"
+
+#: src/lib/weather/homeTips.ts
+msgid "Pflanzen"
+msgstr "Plants"
+
+#: src/lib/weather/world/shows.ts
+msgid "Polarlicht"
+msgstr "Northern lights"
+
+#: src/components/AirQuality.tsx
+msgid "Pollen:"
+msgstr "Pollen:"
+
+#: src/components/AirQuality.tsx
+msgid "Pollenbelastung"
+msgstr "Pollen levels"
+
+#: src/components/weather/DepthSection.tsx
+msgid "Quelle: {source}"
+msgstr "Source: {source}"
+
+#: src/components/weather/simple/SimpleRainCard.tsx
+msgid "Quelle: DWD-Regenradar"
+msgstr "Source: DWD rain radar"
+
+#: src/components/weather/simple/SimpleRainCard.tsx
+msgid "Quelle: Wettermodell"
+msgstr "Source: weather model"
+
+#: src/lib/weather/everydayTips.ts
+msgid "Rad fahren"
+msgstr "Cycling"
+
+#: src/components/Minutely15Forecast.tsx
+msgid "Radar"
+msgstr "Radar"
+
+#. placeholder {0}: formatTime(radarUntil, tz)
+#: src/components/Minutely15Forecast.tsx
+msgid "Radar (DWD) bis {0}"
+msgstr "Radar (DWD) until {0}"
+
+#: src/lib/weather/radarMap.ts
+msgid "Radar © DWD · Satellit © EUMETSAT · © OpenStreetMap © CARTO"
+msgstr "Radar © DWD · Satellite © EUMETSAT · © OpenStreetMap © CARTO"
+
+#: src/components/weather/NowcastRadarMap.tsx
+msgid "Radar für diesen Standort nicht verfügbar"
+msgstr "No radar available for this place"
+
+#: src/components/weather/NowcastRadarMap.tsx
+msgid "Radarbild konnte nicht erzeugt werden"
+msgstr "The radar picture could not be created"
+
+#: src/components/weather/NowcastRadarMap.tsx
+msgid "Radarbild teilen"
+msgstr "Share radar picture"
+
+#: src/components/Minutely15Forecast.tsx
+msgid "Radardaten: Deutscher Wetterdienst"
+msgstr "Radar data: Deutscher Wetterdienst"
+
+#: src/components/weather/simple/SimpleRainCard.tsx
+msgid "Radarkarte"
+msgstr "Radar map"
+
+#: src/components/weather/NowcastRadarMap.tsx
+msgid "Radarzeit"
+msgstr "Radar time"
+
+#: src/lib/weather/activityWindows.ts
+msgid "Radtour"
+msgstr "Bike ride"
+
+#: src/components/FavoritesFullscreen.tsx
+#: src/components/weather/NowcastRadarMap.tsx
+#: src/components/weather/simple/SimpleRainCard.tsx
+#: src/lib/weather/dayOverview.ts
+#: src/lib/weather/shareDayCanvas.ts
+msgid "Regen"
+msgstr "Rain"
+
+#: src/lib/weather/winter.ts
+msgid "Regen gefriert auf Straßen und Wegen."
+msgstr "Rain freezes on roads and paths."
+
+#: src/lib/weather/forecastSkill.ts
+msgid "Regen ja oder nein"
+msgstr "Rain or no rain"
+
+#: src/components/weather/ForecastSkillCard.tsx
+msgid "Regen pro Tag"
+msgstr "Rain per day"
+
+#: src/lib/weather/shareForecast.ts
+msgid "Regen, teils mit Schnee"
+msgstr "rain, snow at times"
+
+#: src/lib/weather/shareForecast.ts
+msgid "Regen, teils mit Schneeregen"
+msgstr "rain, sleet at times"
+
+#: src/lib/weather/everydayTips.ts
+msgid "Regenjacke statt Schirm"
+msgstr "Rain jacket instead of an umbrella"
+
+#: src/lib/weather/everydayTips.ts
+msgid "Regenjacke und feste Schuhe"
+msgstr "Rain jacket and sturdy shoes"
+
+#: src/components/weather/ActivityFinder.tsx
+#: src/lib/weather/precipOutlook.ts
+msgid "Regenrisiko"
+msgstr "Chance of rain"
+
+#: src/components/weather/simple/SimpleDailyList.tsx
+#: src/lib/weather/shareWeather.ts
+msgctxt "in a sentence"
+msgid "Regenrisiko"
+msgstr "chance of rain"
+
+#: src/components/weather/simple/DayHours.tsx
+msgid "Regenrisiko in %"
+msgstr "Chance of rain in %"
+
+#: src/components/weather/simple/DayHours.tsx
+msgid "Regenrisiko und Menge"
+msgstr "Chance and amount of rain"
+
+#: src/lib/weather/winter.ts
+msgid "Reifglätte"
+msgstr "Hoar frost"
+
+#. placeholder {0}: hourLabel(rime.time, now, tz)
+#: src/lib/weather/everydayTips.ts
+msgid "Reifglätte möglich ab {0}"
+msgstr "Hoar frost possible from {0}"
+
+#. placeholder {0}: percent(Math.round(d.precipProbability))
+#. placeholder {0}: percent(prob)
+#: src/components/weather/simple/SimpleDailyList.tsx
+#: src/lib/weather/dayHours.ts
+msgid "Risiko {0}"
+msgstr "{0} chance"
+
+#. placeholder {0}: precip.label
+#: src/lib/weather/shareWeather.ts
+msgid "Risiko für {0}"
+msgstr "chance of {0}"
+
+#: src/lib/dwdPollenService.ts
+msgid "Roggen"
+msgstr "Rye"
+
+#: src/lib/weather/radarOverlays.ts
+msgid "Rotation"
+msgstr "Rotation"
+
+#. placeholder {0}: fmt(rain)
+#: src/lib/weather/homeTips.ts
+msgid "Rund {0} mm Regen kommen"
+msgstr "About {0} mm of rain on the way"
+
+#. placeholder {0}: formatSnowCm(snow.next24)
+#: src/lib/weather/winter.ts
+msgid "Rund {0} Neuschnee in den nächsten 24 Stunden"
+msgstr "About {0} of new snow in the next 24 hours"
+
+#: src/lib/weather/world/shows.ts
+msgid "Sandmeer"
+msgstr "Sea of sand"
+
+#: src/lib/weather/everydayTips.ts
+msgid "Schirm einpacken"
+msgstr "Take an umbrella"
+
+#: src/lib/weather/levels.ts
+msgctxt "air quality"
+msgid "Schlecht"
+msgstr "Poor"
+
+#: src/components/weather/simple/SimpleRainCard.tsx
+#: src/lib/weather/dayOverview.ts
+#: src/lib/weather/shareDayCanvas.ts
+msgid "Schnee"
+msgstr "Snow"
+
+#: src/lib/weather/winter.ts
+msgid "Schnee bleibt auf Straßen und Wegen liegen."
+msgstr "Snow settles on roads and paths."
+
+#: src/components/weather/WinterCard.tsx
+msgid "Schnee und Glätte"
+msgstr "Snow and ice"
+
+#: src/lib/weather/shareForecast.ts
+msgid "Schnee und Schneeregen"
+msgstr "snow and sleet"
+
+#. placeholder {0}: line.trend
+#: src/components/weather/WinterCard.tsx
+msgid "Schneefallgrenze {0}"
+msgstr "Snow line {0}"
+
+#: src/components/weather/WinterCard.tsx
+msgid "Schneefallgrenze jetzt"
+msgstr "Snow line now"
+
+#. placeholder {0}: formatHeight(line.now)
+#. placeholder {1}: line.trend
+#. placeholder {2}: formatHeight(line.elevation, 10)
+#: src/lib/weather/winterChart.ts
+msgid "Schneefallgrenze jetzt {0}, {1}. Dein Ort liegt auf {2}."
+msgstr "Snow line now at {0}, {1}. Your place is at {2}."
+
+#: src/lib/weather/winter.ts
+msgid "Schneeglätte"
+msgstr "Slippery snow"
+
+#: src/components/weather/WinterCard.tsx
+msgid "Schneehöhe aus dem Wettermodell, nicht gemessen."
+msgstr "Snow depth from the weather model, not measured."
+
+#: src/components/weather/WinterCard.tsx
+msgid "Schneehöhe jetzt"
+msgstr "Snow depth now"
+
+#: src/components/weather/WinterCard.tsx
+msgid "Schneehöhe und Schneefallgrenze aus dem Wettermodell, nicht gemessen."
+msgstr "Snow depth and snow line from the weather model, not measured."
+
+#: src/components/weather/simple/SimpleRainCard.tsx
+#: src/lib/weather/shareDayCanvas.ts
+msgid "Schneeregen"
+msgstr "Sleet"
+
+#: src/components/weather/simple/SimpleDailyList.tsx
+msgid "schönster Tag"
+msgstr "nicest day"
+
+#. placeholder {0}: capitalize(dayName(day))
+#: src/lib/weather/shareForecast.ts
+msgid "Schönster Tag: {0}"
+msgstr "Nicest day: {0}"
+
+#: src/lib/weather/everydayTips.ts
+msgid "Schuhe mit Profil"
+msgstr "Shoes with a good grip"
+
+#: src/lib/weather/world/shows.ts
+msgid "Schwere See"
+msgstr "Heavy seas"
+
+#: src/components/weather/simple/SimpleTodayTiles.tsx
+msgid "schwül"
+msgstr "muggy"
+
+#: src/lib/weather/todayInstruments.ts
+msgid "Schwül"
+msgstr "Muggy"
+
+#: src/components/weather/DepthSection.tsx
+msgid "See-Übersichtsdaten, nicht exakt am Pin"
+msgstr "Overview data of the lake, not exact at the pin"
+
+#: src/lib/dwdPollenService.ts
+msgid "Sehr gering"
+msgstr "Very low"
+
+#: src/lib/weather/levels.ts
+msgctxt "UV index"
+msgid "sehr hoch"
+msgstr "very high"
+
+#: src/lib/weather/todayDetails.ts
+msgid "sehr klare Luft"
+msgstr "very clear air"
+
+#: src/lib/weather/levels.ts
+msgctxt "air quality"
+msgid "Sehr schlecht"
+msgstr "Very poor"
+
+#: src/components/Minutely15Forecast.tsx
+msgid "Sehr stürmisch"
+msgstr "Very stormy"
+
+#: src/lib/weather/levels.ts
+msgid "Sehr uneinig"
+msgstr "Strong disagreement"
+
+#: src/lib/weather/dayHours.ts
+#: src/lib/weather/todayDetails.ts
+msgid "Sicht"
+msgstr "Visibility"
+
+#: src/lib/weather/winter.ts
+msgid "sinkt bis {when} auf {height}"
+msgstr "falls to {height} by {when}"
+
+#: src/lib/weather/winter.ts
+msgid "sinkt dann auf {height}"
+msgstr "then falls to {height}"
+
+#: src/components/weather/WidgetSettings.tsx
+msgid "Skript erzeugen"
+msgstr "Create script"
+
+#: src/components/weather/WidgetSettings.tsx
+msgid "Skript für Scriptable"
+msgstr "Script for Scriptable"
+
+#: src/components/weather/WidgetSettings.tsx
+msgid "Skript kopieren"
+msgstr "Copy script"
+
+#: src/components/weather/WidgetSettings.tsx
+msgid "Skript kopiert"
+msgstr "Script copied"
+
+#: src/lib/weather/world/shows.ts
+msgid "So klare, kalte Nächte gehören hoch im Norden dem Polarlicht über dem Eis."
+msgstr "High up in the north, clear, cold nights like this belong to the northern lights above the ice."
+
+#: src/lib/weather/world/shows.ts
+msgid "Sommer bis zum Horizont. Der Wind läuft als Welle durch die Blüten."
+msgstr "Summer as far as the eye can see. The wind runs through the blossoms like a wave."
+
+#: src/lib/weather/dayHours.ts
+#: src/lib/weather/dayOverview.ts
+#: src/lib/weather/shareDay.ts
+msgid "Sonne"
+msgstr "Sun"
+
+#: src/components/weather/simple/SimpleDailyList.tsx
+#: src/lib/weather/shareDay.ts
+msgid "Sonne auf / unter"
+msgstr "Sunrise / sunset"
+
+#: src/lib/weather/todayDetails.ts
+msgid "Sonne heute"
+msgstr "Sun today"
+
+#: src/components/Minutely15Forecast.tsx
+msgid "Sonne in Minuten"
+msgstr "Sun in minutes"
+
+#. placeholder {0}: formatTime(sunMeasuredUntil, tz)
+#: src/components/Minutely15Forecast.tsx
+msgid "Sonne in Minuten, bis {0} per Satellit gemessen"
+msgstr "Sun in minutes, measured by satellite until {0}"
+
+#: src/lib/weather/everydayTips.ts
+msgid "Sonnenschutz nicht vergessen"
+msgstr "Remember sun protection"
+
+#: src/lib/weather/todayInstruments.ts
+msgid "Sonnenschutz wichtig"
+msgstr "Sun protection important"
+
+#: src/components/weather/world/WeatherHero.tsx
+msgid "Sonnenstand und Tageslicht in „Dein Tag“ zeigen"
+msgstr "Show the position of the sun and the daylight in “Your day”"
+
+#: src/components/weather/simple/SimpleDailyList.tsx
+msgid "Sonnenstunden"
+msgstr "Hours of sun"
+
+#: src/components/FavoritesFullscreen.tsx
+msgid "Sonnig"
+msgstr "Sunny"
+
+#: src/components/FavoritesFullscreen.tsx
+msgid "Sortierung"
+msgstr "Sorting"
+
+#: src/components/FavoritesFullscreen.tsx
+msgid "Sortierung:"
+msgstr "Sorted by:"
+
+#. placeholder {0}: formatNum(active.lo)
+#. placeholder {1}: formatNum(active.hi)
+#: src/components/EnsemblePlume.tsx
+msgid "Spanne {0} … {1} °C"
+msgstr "Range {0} … {1} °C"
+
+#. placeholder {0}: formatNum(active.lo)
+#. placeholder {1}: formatNum(active.hi)
+#: src/components/EnsemblePlume.tsx
+msgid "Spanne {0} bis {1} °C"
+msgstr "range {0} to {1} °C"
+
+#: src/components/weather/PwaInstallBanner.tsx
+#: src/lib/weather/everydayTips.ts
+#: src/lib/weather/homeTips.ts
+msgid "Später"
+msgstr "Later"
+
+#: src/components/weather/world/TimeStrip.tsx
+msgid "Spätere Stunden"
+msgstr "Later hours"
+
+#: src/lib/weather/activityWindows.ts
+msgid "Spaziergang"
+msgstr "Walk"
+
+#: src/components/weather/AddFavoriteDialog.tsx
+msgid "Speichern…"
+msgstr "Saving…"
+
+#: src/components/AirQuality.tsx
+#: src/lib/weather/todayInstruments.ts
+msgid "stabil"
+msgstr "stable"
+
+#: src/components/weather/WeatherHead.tsx
+msgid "Stadt oder Ort suchen..."
+msgstr "Search for a town or place..."
+
+#: src/components/LocationSearch.tsx
+msgid "Stadt suchen..."
+msgstr "Search for a town..."
+
+#: src/components/weather/WeatherHead.tsx
+msgctxt "of the weather"
+msgid "Stand"
+msgstr "Updated"
+
+#: src/components/weather/WeatherHead.tsx
+msgctxt "of the weather"
+msgid "Stand {ageLabel}"
+msgstr "Updated {ageLabel}"
+
+#: src/components/weather/ConsensusWeightSettings.tsx
+msgctxt "default weights"
+msgid "Standard"
+msgstr "Default"
+
+#: src/components/weather/WeatherHead.tsx
+msgid "Standard-Favorit"
+msgstr "Default favourite"
+
+#: src/components/FavoritesFullscreen.tsx
+msgid "Standard-Ort"
+msgstr "Default place"
+
+#: src/lib/weather/weatherSession.ts
+msgid "Standardort konnte nicht geladen werden"
+msgstr "The default place could not be loaded"
+
+#: src/components/weather/WeatherSettingsSheet.tsx
+msgid "Standort"
+msgstr "Location"
+
+#: src/components/weather/WeatherWaiting.tsx
+msgid "Standort wird ermittelt…"
+msgstr "Finding your location…"
+
+#: src/lib/weather/levels.ts
+msgid "Stark uneinig"
+msgstr "Much disagreement"
+
+#: src/components/FavoritesFullscreen.tsx
+msgid "Starker Regen"
+msgstr "Heavy rain"
+
+#: src/lib/weather/radarOverlays.ts
+msgid "Starkregen"
+msgstr "Torrential rain"
+
+#: src/components/AirQuality.tsx
+msgid "steigend"
+msgstr "rising"
+
+#: src/lib/marineService.ts
+msgid "Steigend"
+msgstr "Rising"
+
+#: src/lib/weather/todayInstruments.ts
+msgid "steigt"
+msgstr "rising"
+
+#: src/lib/weather/winter.ts
+msgid "steigt bis {when} auf {height}"
+msgstr "rises to {height} by {when}"
+
+#: src/lib/weather/winter.ts
+msgid "steigt dann auf {height}"
+msgstr "then rises to {height}"
+
+#: src/lib/weather/todayInstruments.ts
+msgid "steigt stark"
+msgstr "rising fast"
+
+#: src/lib/weather/world/shows.ts
+msgid "Sternspuren"
+msgstr "Star trails"
+
+#: src/lib/weather/homeTips.ts
+msgid "Stoßlüften bringt frische Luft"
+msgstr "Opening the windows wide brings fresh air"
+
+#. placeholder {0}: sev.level
+#: src/components/weather/WeatherWarningsPanel.tsx
+msgid "Stufe {0}"
+msgstr "Level {0}"
+
+#: src/components/weather/simple/DayHours.tsx
+msgid "Stunde antippen für alle Werte."
+msgstr "Tap an hour for all values."
+
+#: src/components/weather/simple/DayHours.tsx
+msgid "Stunde für Stunde"
+msgstr "Hour by hour"
+
+#: src/components/weather/world/TimeStrip.tsx
+msgid "Stunde wählen"
+msgstr "Choose an hour"
+
+#: src/components/weather/world/TimeStrip.tsx
+msgid "Stunden"
+msgstr "Hours"
+
+#: src/components/weather/simple/DayHours.tsx
+msgid "Stunden, {dayLabel}"
+msgstr "Hours, {dayLabel}"
+
+#: src/lib/weather/shareForecast.ts
+msgid "Sturm"
+msgstr "Storm"
+
+#: src/lib/weather/radarOverlays.ts
+#: src/lib/weather/shareForecast.ts
+msgid "Sturmböen"
+msgstr "Gale-force gusts"
+
+#. placeholder {0}: Math.round(day.peakGusts)
+#. placeholder {0}: Math.round(maxGust)
+#: src/lib/weather/everydayTips.ts
+#: src/lib/weather/shareForecast.ts
+msgid "Sturmböen bis {0} km/h"
+msgstr "Gale-force gusts up to {0} km/h"
+
+#: src/components/Minutely15Forecast.tsx
+msgid "Stürmisch"
+msgstr "Stormy"
+
+#: src/components/FavoritesFullscreen.tsx
+msgid "Such oben nach einem Ort, dann erscheint er hier mit seinem Himmel."
+msgstr "Search for a place above, then it appears here with its sky."
+
+#: src/components/LocationSearch.tsx
+msgid "Suche fehlgeschlagen"
+msgstr "Search failed"
+
+#: src/components/LocationSearch.tsx
+msgid "Suche löschen"
+msgstr "Clear the search"
+
+#: src/lib/weather/todayInstruments.ts
+msgctxt "wind"
+msgid "Süd"
+msgstr "south"
+
+#: src/lib/weather/precipMotion.ts
+msgid "Süden"
+msgstr "the south"
+
+#: src/lib/weather/todayInstruments.ts
+msgctxt "wind"
+msgid "Südost"
+msgstr "south-east"
+
+#: src/lib/weather/precipMotion.ts
+msgid "Südosten"
+msgstr "the south-east"
+
+#: src/lib/weather/todayInstruments.ts
+msgctxt "wind"
+msgid "Südsüdost"
+msgstr "south-south-east"
+
+#: src/lib/weather/todayInstruments.ts
+msgctxt "wind"
+msgid "Südsüdwest"
+msgstr "south-south-west"
+
+#: src/lib/weather/todayInstruments.ts
+msgctxt "wind"
+msgid "Südwest"
+msgstr "south-west"
+
+#: src/lib/weather/precipMotion.ts
+msgid "Südwesten"
+msgstr "the south-west"
+
+#: src/lib/weather/world/shows.ts
+msgid "Superzelle"
+msgstr "Supercell"
+
+#: src/lib/weather/everydayTips.ts
+msgid "T-Shirt-Wetter"
+msgstr "T-shirt weather"
+
+#: src/components/weather/ShareSheet.tsx
+msgid "Tag"
+msgstr "Day"
+
+#: src/components/weather/ConsensusWeightSettings.tsx
+msgid "Tag {n}"
+msgstr "Day {n}"
+
+#: src/components/weather/ConsensusWeightSettings.tsx
+msgid "Tag 1 (heute)"
+msgstr "Day 1 (today)"
+
+#: src/components/weather/world/WeatherHero.tsx
+msgid "Tag abspielen"
+msgstr "Play the day"
+
+#: src/lib/weather/shareForecast.ts
+msgctxt "file name"
+msgid "tage"
+msgstr "days"
+
+#. placeholder {0}: getConsensusTerrainLabel(defaults.terrainType)
+#. placeholder {1}: formatConsensusModelWeights(defaults.weights)
+#: src/components/weather/ConsensusWeightSettings.tsx
+msgid "Tage und Stunden sind eine Mischung aus drei Wettermodellen. Standard für diesen Ort ({0}): {1}."
+msgstr "Days and hours are a mix of three weather models. Default for this place ({0}): {1}."
+
+#: src/components/weather/ShareSheet.tsx
+msgid "Tage werden geladen …"
+msgstr "Loading the days …"
+
+#: src/components/weather/simple/SimpleDailyList.tsx
+msgid "Tagesabschnitte"
+msgstr "Parts of the day"
+
+#: src/components/weather/simple/SimpleDayCard.tsx
+msgid "Tageslicht übrig"
+msgstr "of daylight left"
+
+#: src/lib/weather/shareForecast.ts
+msgid "Tageswerte aus {models} Wettermodellen"
+msgstr "Daily values from {models} weather models"
+
+#: src/components/weather/ShareSheet.tsx
+msgid "Tageszeiten"
+msgstr "Times of day"
+
+#. placeholder {0}: Math.round(dewPoint)
+#: src/lib/weather/dayHours.ts
+#: src/lib/weather/todayInstruments.ts
+msgid "Taupunkt {0}°"
+msgstr "Dew point {0}°"
+
+#: src/components/weather/NowcastRadarMap.tsx
+#: src/components/weather/WeatherHead.tsx
+msgid "Teilen"
+msgstr "Share"
+
+#: src/components/weather/PwaInstallBanner.tsx
+msgid "Teilen → „Zum Home-Bildschirm“"
+msgstr "Share → “Add to Home Screen”"
+
+#: src/components/weather/ShareSheet.tsx
+msgid "Teilen hat nicht geklappt"
+msgstr "Sharing did not work"
+
+#: src/components/weather/ForecastSkillCard.tsx
+msgid "Temperatur"
+msgstr "Temperature"
+
+#: src/components/weather/WeatherWarningsPanel.tsx
+msgid "Text des Deutschen Wetterdiensts, nur auf Deutsch:"
+msgstr "Text of the German weather service, in German only:"
+
+#: src/components/weather/world/WeatherHero.tsx
+msgid "Tief"
+msgstr "Low"
+
+#: src/lib/bathymetryService.ts
+msgid "Tiefendaten konnten nicht geladen werden"
+msgstr "The depth data could not be loaded"
+
+#: src/lib/bathymetryService.ts
+msgid "Tiefendaten nicht verfügbar"
+msgstr "No depth data available"
+
+#: src/lib/weather/everydayTips.ts
+msgid "Tipp"
+msgstr "Tip"
+
+#: src/components/AirQuality.tsx
+msgid "Tipp:"
+msgstr "Tip:"
+
+#: src/components/FavoritesFullscreen.tsx
+msgid "Tippen zum Anzeigen"
+msgstr "Tap to show"
+
+#: src/lib/weather/everydayTips.ts
+msgid "Top"
+msgstr "Great"
+
+#: src/components/Minutely15Forecast.tsx
+msgid "TP"
+msgstr "DP"
+
+#: src/components/weather/simple/SimpleDailyList.tsx
+#: src/lib/weather/shareDay.ts
+#: src/lib/weather/shareForecast.ts
+#: src/lib/weather/shareForecastCanvas.ts
+msgid "trocken"
+msgstr "dry"
+
+#: src/components/weather/world/WeatherHero.tsx
+msgid "Trocken"
+msgstr "Dry"
+
+#. placeholder {0}: endLabel(hours[hours.length - 1], now, tz)
+#: src/lib/weather/everydayTips.ts
+msgid "Trocken bis {0}"
+msgstr "Dry until {0}"
+
+#: src/lib/weather/todayInstruments.ts
+msgid "Trockene Luft"
+msgstr "Dry air"
+
+#: src/lib/weather/world/shows.ts
+msgid "Tulpenfelder"
+msgstr "Tulip fields"
+
+#: src/lib/weather/winter.ts
+msgid "Überfrierende Nässe"
+msgstr "Freezing wet surfaces"
+
+#: src/components/AirQuality.tsx
+msgid "Überm."
+msgstr "In 2 days"
+
+#: src/lib/weather/winter.ts
+msgid "übermorgen {clock}"
+msgstr "the day after tomorrow {clock}"
+
+#: src/lib/weather/winter.ts
+msgid "unter 1 cm"
+msgstr "less than 1 cm"
+
+#: src/lib/weather/forecastSkill.ts
+msgid "unter 1 km"
+msgstr "less than 1 km"
+
+#: src/components/weather/simple/SimpleDayCard.tsx
+msgid "Untergang"
+msgstr "Sunset"
+
+#: src/lib/weather/everydayTips.ts
+msgid "Unterwegs"
+msgstr "On the road"
+
+#: src/components/weather/WeatherWarningsPanel.tsx
+msgid "Unwetter"
+msgstr "Severe weather"
+
+#: src/components/weather/simple/SimpleDailyList.tsx
+#: src/components/weather/simple/SimpleTodayTiles.tsx
+#: src/lib/weather/shareDay.ts
+msgid "UV-Index"
+msgstr "UV index"
+
+#. placeholder {0}: Math.round(uv)
+#: src/lib/weather/everydayTips.ts
+msgid "UV-Index bis {0}"
+msgstr "UV index up to {0}"
+
+#: src/components/weather/WeatherHead.tsx
+msgid "veraltet"
+msgstr "out of date"
+
+#: src/components/weather/ForecastSkillCard.tsx
+msgid "Verglichen wird die Mischung aus drei Wettermodellen mit den Messungen der Station. Was die App zusätzlich einrechnet (weitere Modelle, bekannte Abweichungen vor Ort, eigene Gewichte), steckt hier nicht drin."
+msgstr "What is compared is the mix of three weather models with the measurements of the station. What the app also takes into account (more models, known deviations at this place, your own weights) is not included here."
+
+#: src/components/weather/WeatherWarningsPanel.tsx
+msgid "Verhaltenshinweis:"
+msgstr "What to do:"
+
+#: src/lib/weather/todayDetails.ts
+msgid "viele Wolken"
+msgstr "many clouds"
+
+#: src/components/weather/ConsensusWeightSettings.tsx
+msgctxt "day range"
+msgid "Von"
+msgstr "From"
+
+#: src/lib/weather/forecastSkill.ts
+msgid "vor {ago} Tagen"
+msgstr "{ago} days ago"
+
+#: src/lib/weather/dataAge.ts
+msgid "vor {minutes} Min."
+msgstr "{minutes} min ago"
+
+#: src/components/weather/WeatherWarningsPanel.tsx
+msgid "Vorabinformation"
+msgstr "Advance notice"
+
+#: src/components/weather/ForecastSkillCard.tsx
+msgid "vorhergesagt"
+msgstr "forecast"
+
+#. placeholder {0}: degrees(pickedValues.forecast)
+#: src/components/weather/ForecastSkillCard.tsx
+msgid "vorhergesagt {0}"
+msgstr "forecast {0}"
+
+#: src/components/weather/ShareSheet.tsx
+#: src/lib/weather/shareDay.ts
+msgid "Vorhersage"
+msgstr "Forecast"
+
+#: src/components/weather/simple/SimpleDailyList.tsx
+msgid "Vorläufig aus einem Wettermodell"
+msgstr "Provisional, from one weather model"
+
+#: src/lib/weather/everydayTips.ts
+msgid "Vorsicht"
+msgstr "Careful"
+
+#: src/components/weather/WeatherWaiting.tsx
+msgid "Wähle deinen ersten Favoriten"
+msgstr "Choose your first favourite"
+
+#: src/components/weather/ActivityFinder.tsx
+msgid "Wann passt es?"
+msgstr "When is a good time?"
+
+#: src/lib/weather/everydayTips.ts
+msgid "Warme Jacke"
+msgstr "Warm jacket"
+
+#: src/components/weather/NowcastRadarMap.tsx
+msgid "Warnungen"
+msgstr "Warnings"
+
+#: src/components/weather/simple/SimpleTipsCard.tsx
+msgid "Was heißt das für dich?"
+msgstr "What does that mean for you?"
+
+#: src/components/weather/ShareSheet.tsx
+msgid "Was teilen"
+msgstr "What to share"
+
+#: src/lib/weather/everydayTips.ts
+msgid "Wäsche draußen"
+msgstr "Laundry outside"
+
+#: src/lib/weather/world/shows.ts
+msgid "Wasserfall"
+msgstr "Waterfall"
+
+#: src/components/weather/DepthSection.tsx
+msgid "Wassertiefe"
+msgstr "Water depth"
+
+#: src/lib/weather/world/shows.ts
+msgid "Weil sich die Erde dreht, wandern die Sterne im Kreis. Scroll weiter und sieh ihnen zu."
+msgstr "Because the Earth turns, the stars move in circles. Scroll on and watch them."
+
+#. placeholder {0}: days.length - 1
+#: src/components/weather/TideSection.tsx
+msgid "Weitere Tage anzeigen (+{0})"
+msgstr "Show more days (+{0})"
+
+#. placeholder {0}: elsewhere.length
+#: src/components/weather/WeatherWarningsPanel.tsx
+msgid "Weitere Warnungen in diesem Land ({0})"
+msgstr "More warnings in this country ({0})"
+
+#: src/components/weather/ConsensusWeightSettings.tsx
+msgid "Weiteren Zeitraum anlegen"
+msgstr "Add another range"
+
+#: src/components/weather/WeatherWarningsPanel.tsx
+msgid "Weniger anzeigen"
+msgstr "Show less"
+
+#: src/components/weather/simple/SimpleDailyList.tsx
+msgid "Weniger Tage anzeigen"
+msgstr "Show fewer days"
+
+#: src/components/Minutely15Forecast.tsx
+#: src/components/weather/simple/SimpleTodayTiles.tsx
+msgid "Weniger Werte"
+msgstr "Fewer values"
+
+#: src/lib/weather/todayInstruments.ts
+msgctxt "wind"
+msgid "West"
+msgstr "west"
+
+#: src/lib/weather/precipMotion.ts
+msgid "Westen"
+msgstr "the west"
+
+#: src/lib/weather/todayInstruments.ts
+msgctxt "wind"
+msgid "Westnordwest"
+msgstr "west-north-west"
+
+#: src/lib/weather/todayInstruments.ts
+msgctxt "wind"
+msgid "Westsüdwest"
+msgstr "west-south-west"
+
+#: src/lib/weather/shareCard.ts
+msgctxt "file name"
+msgid "wetter"
+msgstr "weather"
+
+#: src/lib/weather/shareCard.ts
+#: src/lib/weather/shareDay.ts
+#: src/lib/weather/shareForecast.ts
+msgid "Wetter"
+msgstr "Weather"
+
+#: src/components/weather/WeatherHead.tsx
+msgid "Wetter aktualisieren"
+msgstr "Refresh the weather"
+
+#. placeholder {0}: location.name || t`diesen Ort`
+#: src/lib/weather/weatherSession.ts
+msgid "Wetter für {0} konnte nicht geladen werden"
+msgstr "The weather for {0} could not be loaded"
+
+#: src/lib/weather/shareDay.ts
+msgid "Wetter für {place}, {dateLine}: {range}. {summary}"
+msgstr "Weather for {place}, {dateLine}: {range}. {summary}"
+
+#: src/lib/weather/shareWeather.ts
+msgid "Wetter in {place}"
+msgstr "Weather in {place}"
+
+#. placeholder {0}: relative ? `${relative}, ${date}` : date
+#: src/lib/weather/shareDay.ts
+msgid "Wetter in {place}, {0}:"
+msgstr "Weather in {place}, {0}:"
+
+#: src/lib/weather/shareForecast.ts
+msgid "Wetter in {place}, {title} ({period}):"
+msgstr "Weather in {place}, {title} ({period}):"
+
+#: src/lib/weather/shareForecast.ts
+msgid "Wetter in {place}, {title}:"
+msgstr "Weather in {place}, {title}:"
+
+#. placeholder {0}: parts.join(', ')
+#: src/lib/weather/shareWeather.ts
+msgid "Wetter in {place}: {0}."
+msgstr "Weather in {place}: {0}."
+
+#: src/components/weather/world/WeatherHero.tsx
+msgid "Wetter jetzt"
+msgstr "Weather now"
+
+#: src/components/FavoritesFullscreen.tsx
+msgid "Wetter nicht verfügbar"
+msgstr "Weather not available"
+
+#: src/components/weather/ShareSheet.tsx
+#: src/components/weather/WeatherHead.tsx
+msgid "Wetter teilen"
+msgstr "Share weather"
+
+#: src/components/weather/WeatherPullToRefresh.tsx
+msgid "Wetter wird aktualisiert"
+msgstr "The weather is being refreshed"
+
+#: src/lib/weather/shareCard.ts
+msgid "Wetterbild für {place}: {temperature} Grad, {description}, gefühlt {feels} Grad"
+msgstr "Weather picture for {place}: {temperature} degrees, {description}, feels like {feels} degrees"
+
+#: src/lib/weather/todayInstruments.ts
+msgid "Wetterlage bleibt stabil"
+msgstr "The weather stays settled"
+
+#: src/components/weather/WeatherSettingsSheet.tsx
+msgid "Wettermodell"
+msgstr "Weather model"
+
+#: src/components/weather/ShareSheet.tsx
+msgid "Wettertext kopiert"
+msgstr "Weather text copied"
+
+#: src/lib/weather/todayInstruments.ts
+msgid "Wetterumschwung möglich"
+msgstr "A change in the weather is possible"
+
+#: src/lib/weather/shareForecast.ts
+msgid "Wettervorhersage für {place}, {line}: {sentence}"
+msgstr "Weather forecast for {place}, {line}: {sentence}"
+
+#: src/components/weather/WeatherWarningsPanel.tsx
+msgid "Wetterwarnung"
+msgstr "Weather warning"
+
+#: src/components/weather/WeatherWarningsPanel.tsx
+msgid "Wetterwarnungen"
+msgstr "Weather warnings"
+
+#: src/components/weather/ForecastSkillCard.tsx
+msgid "Wie gut war die Vorhersage?"
+msgstr "How good was the forecast?"
+
+#: src/components/weather/simple/SimpleDailyList.tsx
+#: src/components/weather/simple/SimpleWeatherView.tsx
+msgid "Wie sicher ist das?"
+msgstr "How certain is this?"
+
+#: src/components/weather/simple/SimpleDailyList.tsx
+#: src/components/weather/simple/SimpleTodayTiles.tsx
+#: src/lib/weather/dayHours.ts
+#: src/lib/weather/shareDay.ts
+msgid "Wind"
+msgstr "Wind"
+
+#. placeholder {0}: Math.round(row.windSpeedMax)
+#. placeholder {0}: Math.round(windSpeed)
+#: src/components/weather/world/WeatherHero.tsx
+#: src/lib/weather/shareForecast.ts
+msgid "Wind {0} km/h"
+msgstr "Wind {0} km/h"
+
+#. placeholder {0}: s.windSpeed
+#. placeholder {1}: s.windGusts
+#: src/components/Minutely15Forecast.tsx
+msgid "Wind {0} km/h, Böen {1} km/h"
+msgstr "Wind {0} km/h, gusts {1} km/h"
+
+#: src/components/Minutely15Forecast.tsx
+msgid "Wind in km/h"
+msgstr "Wind in km/h"
+
+#: src/lib/weather/shareDay.ts
+msgid "Wind, Sturmböen"
+msgstr "Wind, gale-force gusts"
+
+#: src/components/Minutely15Forecast.tsx
+msgid "Windig"
+msgstr "Windy"
+
+#: src/lib/weather/everydayTips.ts
+msgid "Winterjacke und feste Schuhe"
+msgstr "Winter jacket and sturdy shoes"
+
+#: src/lib/weather/everydayTips.ts
+msgid "Winterjacke, Mütze, Handschuhe"
+msgstr "Winter jacket, hat, gloves"
+
+#: src/components/weather/WeatherHead.tsx
+msgid "Wird aktualisiert…"
+msgstr "Updating…"
+
+#. placeholder {0}: p + 1
+#. placeholder {1}: formatPeriod(chunk[0].key, chunk[chunk.length - 1].key)
+#: src/lib/weather/shareForecast.ts
+msgid "Woche {0} von {pageCount} · {1}"
+msgstr "Week {0} of {pageCount} · {1}"
+
+#: src/components/weather/NowcastRadarMap.tsx
+#: src/lib/weather/dayOverview.ts
+msgid "Wolken"
+msgstr "Clouds"
+
+#: src/components/weather/NowcastRadarMap.tsx
+msgid "Wolken · Satellit {cloudTimeLabel} Uhr"
+msgstr "Clouds · satellite {cloudTimeLabel}"
+
+#: src/lib/weather/world/shows.ts
+msgid "Wolkenmeer"
+msgstr "Sea of clouds"
+
+#: src/components/weather/AddFavoriteDialog.tsx
+msgid "z.B. Zuhause, Arbeit, ..."
+msgstr "e.g. home, work, ..."
+
+#: src/components/weather/simple/SimpleDailyList.tsx
+msgid "Zahl im Ring: Konsens-Score, so einig sind sich die Wettermodelle (100 = völlig einig)."
+msgstr "Number in the ring: consensus score, how much the weather models agree (100 = fully agreed)."
+
+#: src/components/EnsemblePlume.tsx
+#: src/components/weather/ShareSheet.tsx
+msgid "Zeitraum"
+msgstr "Period"
+
+#: src/components/weather/WeatherWarningsPanel.tsx
+msgid "Zeitraum nicht angegeben"
+msgstr "Period not given"
+
+#: src/components/weather/WeatherSettingsSheet.tsx
+msgid "Zeitzone"
+msgstr "Time zone"
+
+#. placeholder {0}: Math.round(cell.speedKmh)
+#: src/lib/weather/radarOverlays.ts
+msgid "zieht mit {0} km/h"
+msgstr "moving at {0} km/h"
+
+#. placeholder {0}: compassWord(motion.headingDeg + 180)
+#. placeholder {1}: compassWord(motion.headingDeg)
+#: src/lib/weather/precipMotion.ts
+msgid "Zieht von {0} nach {1}"
+msgstr "Moving from {0} to {1}"
+
+#. placeholder {0}: moon.illumination
+#: src/components/weather/simple/SimpleDayCard.tsx
+msgid "zu {0} % beleuchtet"
+msgstr "{0}% illuminated"
+
+#: src/components/weather/AddFavoriteDialog.tsx
+msgid "Zu Favoriten hinzufügen"
+msgstr "Add to favourites"
+
+#: src/lib/weather/everydayTips.ts
+msgid "zu feucht"
+msgstr "too damp"
+
+#: src/lib/weather/everydayTips.ts
+msgid "zu kalt"
+msgstr "too cold"
+
+#: src/components/weather/WidgetSettings.tsx
+msgid "Zugang gelöscht"
+msgstr "Access deleted"
+
+#: src/components/weather/WidgetSettings.tsx
+msgid "Zugang konnte nicht angelegt werden"
+msgstr "The access could not be created"
+
+#: src/components/weather/WidgetSettings.tsx
+msgid "Zugang konnte nicht gelöscht werden"
+msgstr "The access could not be deleted"
+
+#: src/components/weather/WidgetSettings.tsx
+msgid "Zugang löschen"
+msgstr "Delete access"
+
+#. placeholder {0}: Math.round(-change)
+#: src/lib/weather/shareForecast.ts
+msgid "Zum Ende {0}° kühler"
+msgstr "{0}° cooler towards the end"
+
+#. placeholder {0}: Math.round(change)
+#: src/lib/weather/shareForecast.ts
+msgid "Zum Ende {0}° wärmer"
+msgstr "{0}° warmer towards the end"
+
+#: src/lib/weather/radarMap.ts
+msgid "Zum Verschieben der Karte zwei Finger verwenden"
+msgstr "Use two fingers to move the map"
+
+#: src/lib/weather/radarMap.ts
+msgid "Zum Zoomen ⌘ + Scrollen verwenden"
+msgstr "Use ⌘ + scroll to zoom"
+
+#: src/lib/weather/radarMap.ts
+msgid "Zum Zoomen Strg + Scrollen verwenden"
+msgstr "Use Ctrl + scroll to zoom"
+
+#: src/components/weather/world/WeatherHero.tsx
+msgid "Zurück zu jetzt"
+msgstr "Back to now"
+
+#: src/components/weather/WeatherHead.tsx
+msgid "Zurück zum Startort"
+msgstr "Back to the starting place"
+
+#: src/components/weather/ShareSheet.tsx
+msgid "Zwei Bilder, je eine Woche"
+msgstr "Two pictures, one week each"

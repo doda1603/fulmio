@@ -1,3 +1,6 @@
+import { percent } from '$lib/i18n/format';
+import { locale } from '$lib/i18n/language';
+import { t } from '@lingui/core/macro';
 import { useState } from 'react';
 import { useStore } from '$lib/react/useStore';
 import { formatPrecipSourceCaption } from '$lib/weather/applyRadarNowcast';
@@ -52,9 +55,9 @@ const ENSP_DOT = '\u2002·\u2002';
 
 /** Wind warning by speed and gusts, null below 40 km/h */
 function windWarning(maxWind: number): { word: string; bgColor: string } | null {
-  if (maxWind >= 80) return { word: 'Sehr stürmisch', bgColor: 'bg-red-500/90' };
-  if (maxWind >= STORM_GUST_KMH) return { word: 'Stürmisch', bgColor: 'bg-orange-500/90' };
-  if (maxWind >= 40) return { word: 'Windig', bgColor: 'bg-yellow-500/90' };
+  if (maxWind >= 80) return { word: t`Sehr stürmisch`, bgColor: 'bg-red-500/90' };
+  if (maxWind >= STORM_GUST_KMH) return { word: t`Stürmisch`, bgColor: 'bg-orange-500/90' };
+  if (maxWind >= 40) return { word: t`Windig`, bgColor: 'bg-yellow-500/90' };
   return null;
 }
 
@@ -164,12 +167,12 @@ function isMidnight(t: Date, tz: string): boolean {
 }
 
 function getDayLabel(t: Date, timeZone: string): string {
-  return new Intl.DateTimeFormat('de-DE', { timeZone, weekday: 'short', day: 'numeric', month: 'numeric' }).format(t);
+  return new Intl.DateTimeFormat(locale, { timeZone, weekday: 'short', day: 'numeric', month: 'numeric' }).format(t);
 }
 
 function formatMm(mm: number): string {
   if (!(mm > 0)) return '0';
-  return mm.toFixed(1).replace('.', ',');
+  return formatDecimal(mm, 1);
 }
 
 function formatFogDistance(meters: number): string {
@@ -207,15 +210,15 @@ export function Minutely15Forecast({ weatherData }: Props) {
           >
             <span className="inline-flex items-center gap-1.5">
               <span className={`${css['mf-bar-radar']} inline-block h-3 w-2 rounded-sm`} aria-hidden="true" />
-              Radar (DWD) bis {formatTime(radarUntil, tz)}
+              {t`Radar (DWD) bis ${formatTime(radarUntil, tz)}`}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className={`${css['mf-bar-model']} inline-block h-3 w-2 rounded-sm`} aria-hidden="true" />
-              danach Modell
+              {t`danach Modell`}
             </span>
           </div>
         ) : (
-          <p className="text-xs text-gray-500 dark:text-gray-400">Nächste 6 Stunden, Modell</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400">{t`Nächste 6 Stunden, Modell`}</p>
         )}
         <button
           type="button"
@@ -223,14 +226,14 @@ export function Minutely15Forecast({ weatherData }: Props) {
           aria-expanded={showDetails}
           onClick={() => setShowDetails(!showDetails)}
         >
-          {showDetails ? 'Weniger Werte' : 'Mehr Werte'}
+          {showDetails ? t`Weniger Werte` : t`Mehr Werte`}
           <Icon name="caret-down" className={`h-3.5 w-3.5 transition-transform ${showDetails ? 'rotate-180' : ''}`} />
         </button>
       </div>
 
       <div
         className={`${css['mf-strip']} -mx-1 snap-x snap-mandatory overflow-x-auto px-1 pb-2 scroll-px-1`}
-        aria-label="15-Minuten-Werte, zum Blättern seitlich wischen"
+        aria-label={t`15-Minuten-Werte, zum Blättern seitlich wischen`}
       >
         <div className="flex" style={{ gap: CARD_GAP, width: 'max-content' }}>
           {slots.map((slot, i) => {
@@ -241,7 +244,7 @@ export function Minutely15Forecast({ weatherData }: Props) {
                 slot={slot}
                 tz={tz}
                 isNow={i === 0}
-                source={precipSourceCaption ? (radar ? 'Radar' : 'Modell') : null}
+                source={precipSourceCaption ? (radar ? t`Radar` : t`Modell`) : null}
                 modelStart={!radar && i > 0 && isRadarSlot(slots[i - 1].time)}
                 dayStart={i > 0 && isMidnight(slot.time, tz)}
                 barHeight={precipBarHeight(slot.precipitation, scaleMax)}
@@ -254,15 +257,15 @@ export function Minutely15Forecast({ weatherData }: Props) {
       </div>
 
       <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-        Wind in km/h
+        {t`Wind in km/h`}
         {rows.sunshine && (
           <>
             {ENSP_DOT}
-            <Icon name="sun" className="inline h-3.5 w-3.5 align-text-bottom" /> Sonne in Minuten
-            {sunMeasuredUntil && `, bis ${formatTime(sunMeasuredUntil, tz)} per Satellit gemessen`}
+            <Icon name="sun" className="inline h-3.5 w-3.5 align-text-bottom" />{' '}
+            {sunMeasuredUntil ? t`Sonne in Minuten, bis ${formatTime(sunMeasuredUntil, tz)} per Satellit gemessen` : t`Sonne in Minuten`}
           </>
         )}
-        {precipSourceCaption && `${ENSP_DOT}Radardaten: Deutscher Wetterdienst`}
+        {precipSourceCaption && `${ENSP_DOT}${t`Radardaten: Deutscher Wetterdienst`}`}
       </p>
     </div>
   );
@@ -273,7 +276,7 @@ interface CardProps {
   tz: string;
   isNow: boolean;
   /** Where the precipitation comes from, null without radar */
-  source: 'Radar' | 'Modell' | null;
+  source: string | null;
   /** First slot after the radar, first slot of a day */
   modelStart: boolean;
   dayStart: boolean;
@@ -308,11 +311,11 @@ function Card({ slot: s, tz, isNow, source, modelStart, dayStart, barHeight, row
       <div className="flex h-5 items-center justify-center">
         {isNow ? (
           <span className="rounded-full bg-blue-600 px-1.5 text-xs leading-4 font-bold tracking-wide text-white uppercase">
-            Jetzt
+            {t`Jetzt`}
           </span>
         ) : modelStart ? (
           <span className="mf-model-pill rounded-full bg-blue-100 px-1.5 text-xs leading-4 font-bold text-blue-800 dark:bg-blue-500/20 dark:text-blue-200">
-            Modell
+            {t`Modell`}
           </span>
         ) : (
           dayStart && (
@@ -342,7 +345,7 @@ function Card({ slot: s, tz, isNow, source, modelStart, dayStart, barHeight, row
           {formatTemperature(s.temperature, 1)}°
         </div>
       ) : (
-        <div className="text-sm font-bold tracking-tight tabular-nums text-gray-400 dark:text-gray-500" title="Keine Temperaturprognose">
+        <div className="text-sm font-bold tracking-tight tabular-nums text-gray-400 dark:text-gray-500" title={t`Keine Temperaturprognose`}>
           –°
         </div>
       )}
@@ -351,7 +354,7 @@ function Card({ slot: s, tz, isNow, source, modelStart, dayStart, barHeight, row
         <div
           className="mf-track mt-1 flex w-5 items-end justify-center overflow-hidden rounded-md bg-gray-200/70 dark:bg-white/5"
           style={{ height: PRECIP_BAR_HEIGHT }}
-          title={`${formatMm(s.precipitation)} mm · ${source ?? 'Modell'}`}
+          title={`${formatMm(s.precipitation)} mm · ${source ?? t`Modell`}`}
         >
           {barHeight > 0 && (
             <span
@@ -366,7 +369,7 @@ function Card({ slot: s, tz, isNow, source, modelStart, dayStart, barHeight, row
           s.precipitation > 0 ? 'mf-accent-blue text-blue-700 dark:text-blue-300' : 'text-gray-500 dark:text-gray-400'
         }`}
       >
-        {formatMm(s.precipitation)} mm {source && <span className="sr-only">({source})</span>}
+        {formatMm(s.precipitation)} mm{' '}{source && <span className="sr-only">({source})</span>}
       </div>
       {rows.sunshine && <Sunshine minutes={s.sunshine} measured={s.sunshineMeasured} />}
       {rows.precipProb && (
@@ -380,7 +383,7 @@ function Card({ slot: s, tz, isNow, source, modelStart, dayStart, barHeight, row
           {s.precipitationProbability != null ? (
             <span className="inline-flex items-center gap-0.5">
               <Icon name="umbrella" className="h-3.5 w-3.5" />
-              {Math.round(s.precipitationProbability)} %
+              {percent(Math.round(s.precipitationProbability))}
             </span>
           ) : (
             '–'
@@ -390,7 +393,7 @@ function Card({ slot: s, tz, isNow, source, modelStart, dayStart, barHeight, row
 
       <div
         className="mt-1.5 flex items-center justify-center gap-0.5 text-xs font-semibold tabular-nums text-gray-700 dark:text-gray-200"
-        title={`Wind ${s.windSpeed} km/h, Böen ${s.windGusts} km/h`}
+        title={t`Wind ${s.windSpeed} km/h, Böen ${s.windGusts} km/h`}
       >
         <svg
           className="h-3 w-3 shrink-0"
@@ -415,12 +418,12 @@ function Sunshine({ minutes, measured }: { minutes: number | null; measured: boo
       className={`text-xs leading-4 tabular-nums ${
         (minutes ?? 0) > 0 ? 'font-semibold text-amber-700 dark:text-amber-300' : 'text-gray-500 dark:text-gray-400'
       }`}
-      title={minutes != null ? `${minutes} min Sonne${measured ? ' (gemessen)' : ''}` : 'Keine Sonne möglich'}
+      title={minutes != null ? measured ? t`${minutes} min Sonne (gemessen)` : t`${minutes} min Sonne` : t`Keine Sonne möglich`}
     >
       {minutes != null ? (
         <span className="inline-flex items-center gap-0.5">
           <Icon name="sun" className="h-3.5 w-3.5" />
-          {minutes}′{measured && <span className="sr-only"> gemessen</span>}
+          {minutes}′{measured && <span className="sr-only">{' '}{t`gemessen`}</span>}
         </span>
       ) : (
         '–'
@@ -436,22 +439,22 @@ function CardDetails({ slot: s, rows }: { slot: Slot; rows: Rows }) {
       {rows.pressure && (
         <div className="tabular-nums">
           {s.surfacePressure ?? '–'}
-          <span className="opacity-70"> hPa</span>
+          <span className="opacity-70">{' '}hPa</span>
         </div>
       )}
       {rows.humidity && (
         <div className="tabular-nums">
-          <span className="opacity-70">LF</span> {s.humidity != null ? `${s.humidity}%` : '–'}
+          <span className="opacity-70">{t`LF`}</span> {s.humidity != null ? `${s.humidity}%` : '–'}
         </div>
       )}
       {rows.dewPoint && (
         <div className="tabular-nums">
-          <span className="opacity-70">TP</span> {s.dewPoint != null ? `${formatDecimal(s.dewPoint, 1)}°` : '–'}
+          <span className="opacity-70">{t`TP`}</span> {s.dewPoint != null ? `${formatDecimal(s.dewPoint, 1)}°` : '–'}
         </div>
       )}
       {fog && (fog.hasFog || fog.hasMist) && (
         <div className="flex items-center justify-center gap-0.5">
-          <Icon name="cloud-fog" label="Nebel" className="h-3.5 w-3.5" />
+          <Icon name="cloud-fog" label={t`Nebel`} className="h-3.5 w-3.5" />
           {fog.visibility != null && formatFogDistance(fog.visibility)}
         </div>
       )}

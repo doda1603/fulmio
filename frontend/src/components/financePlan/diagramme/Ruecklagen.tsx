@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useRef } from 'react';
 import { clamp, eur, monthLong, nowIdx, yearOf } from '$lib/financePlan/format';
 import { buchungArt, type Buchung } from '$lib/financePlan/model';
@@ -66,9 +67,9 @@ function Bild({ g }: { g: Geometrie }) {
 
 function BuchungZeile({ b, topfName }: { b: Buchung; topfName: (id: string) => string }) {
 	const { wort, vorzeichen, wer } = {
-		ausgabe: { wort: 'Ausgabe', vorzeichen: '−', wer: topfName(b.von) },
-		einzahlung: { wort: 'Einzahlung', vorzeichen: '+', wer: topfName(b.nach) },
-		umbuchung: { wort: 'Umbuchung', vorzeichen: '', wer: `${topfName(b.von)} → ${topfName(b.nach)}` },
+		ausgabe: { wort: t`Ausgabe`, vorzeichen: '−', wer: topfName(b.von) },
+		einzahlung: { wort: t`Einzahlung`, vorzeichen: '+', wer: topfName(b.nach) },
+		umbuchung: { wort: t`Umbuchung`, vorzeichen: '', wer: `${topfName(b.von)} → ${topfName(b.nach)}` },
 	}[buchungArt(b)];
 	return (
 		<div className="tt-ev">
@@ -82,20 +83,20 @@ function Hinweis({ ui, k }: { ui: FpUi; k: number }) {
 	const R = ui.App.rl!, mi = R.first + k, ein = R.rate[k] + R.ein[k], buchungen = R.proMonat.get(k) ?? [];
 	return (
 		<>
-			<h4>Ende {monthLong(mi)}</h4>
-			<TippZeile label="Rücklagenkonto" wert={eur(R.total[k])} klasse="main" />
-			{ein >= 0.5 && <TippZeile label="Einzahlungen" wert={eur(ein, { sign: true })} />}
-			{R.aus[k] >= 0.5 && <TippZeile label="Ausgaben" wert={`−${eur(R.aus[k])}`} />}
-			{Math.abs(R.spar[k]) >= 0.5 && <TippZeile label="Mit dem Sparkonto" wert={eur(-R.spar[k], { sign: true })} />}
+			<h4>{t`Ende ${monthLong(mi)}`}</h4>
+			<TippZeile label={t`Rücklagenkonto`} wert={eur(R.total[k])} klasse="main" />
+			{ein >= 0.5 && <TippZeile label={t`Einzahlungen`} wert={eur(ein, { sign: true })} />}
+			{R.aus[k] >= 0.5 && <TippZeile label={t`Ausgaben`} wert={`−${eur(R.aus[k])}`} />}
+			{Math.abs(R.spar[k]) >= 0.5 && <TippZeile label={t`Mit dem Sparkonto`} wert={eur(-R.spar[k], { sign: true })} />}
 			{buchungen.length > 0 && <div className="tt-sep" />}
 			{buchungen.slice(0, MAX_BUCHUNGEN).map((b) => (
 				<BuchungZeile key={b.id} b={b} topfName={ui.topfName} />
 			))}
-			{buchungen.length > MAX_BUCHUNGEN && <div className="tt-ev faint">und {buchungen.length - MAX_BUCHUNGEN} weitere</div>}
+			{buchungen.length > MAX_BUCHUNGEN && <div className="tt-ev faint">{t`und ${buchungen.length - MAX_BUCHUNGEN} weitere`}</div>}
 			{mi > nowIdx() && (
 				<>
 					<div className="tt-sep" />
-					<div className="tt-ev faint">Plan: Daueraufträge und eingetragene Buchungen</div>
+					<div className="tt-ev faint">{t`Plan: Daueraufträge und eingetragene Buchungen`}</div>
 				</>
 			)}
 		</>

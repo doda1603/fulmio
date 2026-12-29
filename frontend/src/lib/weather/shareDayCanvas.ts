@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { curveMonotoneX, line as d3Line } from 'd3';
 import type { PrecipFamily } from './precipKind';
 import type { ShareDay, ShareDayHour } from './shareDay';
@@ -36,11 +37,11 @@ const GLASS = 'rgba(255, 255, 255, 0.11)';
 const RAIN_TEXT = '#bae6fd';
 /** Bar color and name per type in the legend */
 const PRECIP_STYLE: Record<PrecipFamily, { color: string; name: string }> = {
-  liquid: { color: '#7dd3fc', name: 'Regen' },
-  sleet: { color: '#c4b5fd', name: 'Schneeregen' },
-  snow: { color: '#f1f5f9', name: 'Schnee' },
-  freezing: { color: '#f9a8d4', name: 'Gefrierender Regen' },
-  thunder: { color: '#fde047', name: 'Gewitter' },
+  liquid: { color: '#7dd3fc', name: t`Regen` },
+  sleet: { color: '#c4b5fd', name: t`Schneeregen` },
+  snow: { color: '#f1f5f9', name: t`Schnee` },
+  freezing: { color: '#f9a8d4', name: t`Gefrierender Regen` },
+  thunder: { color: '#fde047', name: t`Gewitter` },
 };
 const CLOUD_BAND = 460;
 
@@ -150,13 +151,13 @@ function drawCurve(ctx: Ctx, day: ShareDay, top: number, bottom: number) {
     ctx.textAlign = 'right';
     ctx.fillStyle = RAIN_TEXT;
     setFont(ctx, 500, 24);
-    ctx.fillText(`bis ${formatDecimal(day.rainScale)} mm/h`, right, barsTop - 6);
+    ctx.fillText(t`bis ${formatDecimal(day.rainScale)} mm/h`, right, barsTop - 6);
     drawLegend(ctx, day.precipKinds, left, barsTop - 6);
   } else {
     ctx.textAlign = 'center';
     ctx.fillStyle = DIM;
     setFont(ctx, 500, 26);
-    ctx.fillText('Kein Niederschlag erwartet', (left + right) / 2, barsTop + CURVE.bars / 2 + 10);
+    ctx.fillText(t`Kein Niederschlag erwartet`, (left + right) / 2, barsTop + CURVE.bars / 2 + 10);
   }
 
   ctx.textAlign = 'center';
@@ -253,7 +254,7 @@ export async function renderShareDay(day: ShareDay): Promise<{ blob: Blob; width
   canvas.width = W;
   canvas.height = MIN_HEIGHT;
   const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('Canvas nicht verfügbar');
+  if (!ctx) throw new Error('no canvas');
 
   const sources = [day.icon, ...day.parts.flatMap((p) => (p ? [p.icon] : []))];
   const [loaded] = await Promise.all([

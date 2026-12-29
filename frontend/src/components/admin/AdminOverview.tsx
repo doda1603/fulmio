@@ -1,5 +1,6 @@
+import { plural, t } from '@lingui/core/macro';
 import { useState } from 'react';
-import { activeInvites, attentionItems, countryFlag, countryName, foldRanking, memoryShare, summarizeUsers, usageByUser, type AttentionItem, type AttentionTone, type RankRow } from '$lib/adminInsights';
+import { activeInvites, attentionItems, countryFlag, countryName, foldRanking, memoryShare, summarizeUsers, usageByUser, usageName, type AttentionItem, type AttentionTone, type RankRow } from '$lib/adminInsights';
 import { adminService, type ModuleUsageStats, type VisitorStats } from '$lib/adminService';
 import { useLoaded } from '$lib/react/useLoaded';
 import { PageLink } from '../ui/PageLink';
@@ -12,24 +13,24 @@ type UsagePeriod = 'today' | 'yesterday' | '7days' | '30days';
 type VisitorPeriod = 'today' | 'yesterday' | '7days';
 
 const USAGE_PERIODS: { value: UsagePeriod; label: string }[] = [
-	{ value: 'today', label: 'Heute' },
-	{ value: 'yesterday', label: 'Gestern' },
-	{ value: '7days', label: '7 Tage' },
-	{ value: '30days', label: '30 Tage' }
+	{ value: 'today', label: t`Heute` },
+	{ value: 'yesterday', label: t`Gestern` },
+	{ value: '7days', label: t`7 Tage` },
+	{ value: '30days', label: t`30 Tage` }
 ];
 const VISITOR_PERIODS: { value: VisitorPeriod; label: string }[] = [
-	{ value: 'today', label: 'Heute' },
-	{ value: 'yesterday', label: 'Gestern' },
-	{ value: '7days', label: '7 Tage' }
+	{ value: 'today', label: t`Heute` },
+	{ value: 'yesterday', label: t`Gestern` },
+	{ value: '7days', label: t`7 Tage` }
 ];
 const SHOWN_MODULES = 9;
 const SHOWN_COUNTRIES = 7;
 
-const ATTENTION_LABEL: Record<AttentionTone, string> = { critical: 'Störung', warning: 'Prüfen', info: 'Hinweis' };
+const ATTENTION_LABEL: Record<AttentionTone, string> = { critical: t`Störung`, warning: t`Prüfen`, info: t`Hinweis` };
 
 function moduleRanking(stats: ModuleUsageStats): RankRow[] {
 	return foldRanking(
-		(stats.totals ?? []).map((t) => ({ key: t.module, label: t.module, value: t.calls })),
+		(stats.totals ?? []).map((row) => ({ key: row.module, label: usageName(row.module), value: row.calls })),
 		SHOWN_MODULES
 	);
 }
@@ -75,23 +76,24 @@ export function AdminOverview() {
 
 	const usageStats = usage.error ? null : usage.data;
 	const usageRows = usageByUser(usageStats);
-	const calls = usageStats?.totals?.reduce((sum, t) => sum + t.calls, 0) ?? 0;
+	const calls = usageStats?.totals?.reduce((sum, row) => sum + row.calls, 0) ?? 0;
+	const visits = visitors.data?.total ?? 0;
 
 	return (
 		<div className="space-y-4 sm:space-y-5">
-			<PageHeader title="Übersicht" subtitle="Was gerade in Fulmio passiert">
-				<ReloadButton loading={loading} onClick={() => setRound(round + 1)} aria-label="Aktualisieren">
-					<span className="hidden sm:inline">Aktualisieren</span>
+			<PageHeader title={t`Übersicht`} subtitle={t`Was gerade in Fulmio passiert`}>
+				<ReloadButton loading={loading} onClick={() => setRound(round + 1)} aria-label={t`Aktualisieren`}>
+					<span className="hidden sm:inline">{t`Aktualisieren`}</span>
 				</ReloadButton>
 			</PageHeader>
 
 			<div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-				<StatTile label="System" href="/admin/status" loading={loading} detail={databaseOk ? 'Datenbank verbunden' : 'Datenbank prüfen'}>
-					{healthy ? <StatusPill tone="good" label="Läuft" /> : <StatusPill tone="critical" label="Prüfen" />}
+				<StatTile label="System" href="/admin/status" loading={loading} detail={databaseOk ? t`Datenbank verbunden` : t`Datenbank prüfen`}>
+					{healthy ? <StatusPill tone="good" label={t`Läuft`} /> : <StatusPill tone="critical" label={t`Prüfen`} />}
 				</StatTile>
-				<StatTile label="Benutzer" href="/admin/users" value={summary.total} detail={`${summary.activeToday} aktiv in 24 Std.`} loading={loading} />
-				<StatTile label="Besucher heute" value={visitorsToday?.total ?? 0} detail={countries > 0 ? `${countries} ${countries === 1 ? 'Land' : 'Länder'}` : 'Länder unbekannt'} loading={visitors.pending && !visitorsToday} />
-				<StatTile label="Offene Einladungen" href="/admin/invites" value={activeInvites(allInvites).length} detail={`${registrations} registriert`} loading={loading} />
+				<StatTile label={t({ message: 'Benutzer', context: 'several' })} href="/admin/users" value={summary.total} detail={t`${summary.activeToday} aktiv in 24 Std.`} loading={loading} />
+				<StatTile label={t`Besucher heute`} value={visitorsToday?.total ?? 0} detail={countries > 0 ? plural(countries, { one: '# Land', other: '# Länder' }) : t`Länder unbekannt`} loading={visitors.pending && !visitorsToday} />
+				<StatTile label={t`Offene Einladungen`} href="/admin/invites" value={activeInvites(allInvites).length} detail={t`${registrations} registriert`} loading={loading} />
 			</div>
 
 			{attention.length > 0 && <Attention items={attention} />}
@@ -99,36 +101,38 @@ export function AdminOverview() {
 			<div className="grid gap-4 xl:grid-cols-[3fr_2fr]">
 				<RankCard
 					id="admin-usage"
-					title="Modulnutzung"
-					total={`${calls.toLocaleString('de-DE')} Aufrufe`}
+					title={t`Modulnutzung`}
+					total={plural(calls, { one: '# Aufrufe', other: '# Aufrufe' })}
 					periods={USAGE_PERIODS}
 					period={usagePeriod}
+					periodLabel={t`Zeitraum der Modulnutzung`}
 					onPeriod={setUsagePeriod}
 					rows={usageStats && moduleRanking(usageStats)}
 					pending={usage.pending}
 					error={usage.error}
-					label="Aufrufe je Modul"
-					empty="Keine Nutzungsdaten im gewählten Zeitraum."
+					label={t`Aufrufe je Modul`}
+					empty={t`Keine Nutzungsdaten im gewählten Zeitraum.`}
 					lines={6}
 				/>
 				<RankCard
 					id="admin-visitors"
-					title="Besucher"
+					title={t`Besucher`}
 					// Two days cannot be told to have had the same visitor, see TrackVisit on the server
-					total={`${(visitors.data?.total ?? 0).toLocaleString('de-DE')} Besucher${visitorPeriod === '7days' ? ', je Tag gezählt' : ''}`}
+					total={visitorPeriod === '7days' ? plural(visits, { one: '# Besucher, je Tag gezählt', other: '# Besucher, je Tag gezählt' }) : plural(visits, { one: '# Besucher', other: '# Besucher' })}
 					periods={VISITOR_PERIODS}
 					period={visitorPeriod}
+					periodLabel={t`Zeitraum der Besucher`}
 					onPeriod={setVisitorPeriod}
 					rows={visitors.data && countryRanking(visitors.data)}
 					pending={visitors.pending}
 					error={visitors.error}
-					label="Besucher je Land"
-					empty="Keine Besucher im gewählten Zeitraum."
+					label={t`Besucher je Land`}
+					empty={t`Keine Besucher im gewählten Zeitraum.`}
 					lines={4}
 				/>
 			</div>
 
-			{usageRows.length > 0 && <UsageHeatmap rows={usageRows} modules={usageStats?.totals?.map((t) => t.module) ?? []} />}
+			{usageRows.length > 0 && <UsageHeatmap rows={usageRows} modules={usageStats?.totals?.map((row) => row.module) ?? []} />}
 		</div>
 	);
 }
@@ -137,7 +141,7 @@ function Attention({ items }: { items: AttentionItem[] }) {
 	return (
 		<section className={`${card} p-1.5`} aria-labelledby="admin-attention">
 			<h2 id="admin-attention" className={`${cardTitle} px-2.5 pb-1 pt-2`}>
-				Braucht Aufmerksamkeit
+				{t`Braucht Aufmerksamkeit`}
 			</h2>
 			<ul className="m-0 list-none p-0">
 				{items.map((item) => (

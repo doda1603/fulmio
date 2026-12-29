@@ -2,7 +2,7 @@
 
 A private all-in-one app: weather, group chat, shopping lists, a finance plan and a tracker for electricity, gas and water, behind one login. No ads, no tracking, no e-mail address needed.
 
-It runs in the browser, as an installed web app, and as an app for iOS and Android. **The interface is German only.** Code and comments are English.
+It runs in the browser, as an installed web app, and as an app for iOS and Android. **The interface is in German and English.** For now only admins can switch, `OPEN_TO_ALL` in `frontend/src/lib/i18n/languages.ts` opens it to everybody. Code and comments are English.
 
 | Module | What it does |
 |---|---|

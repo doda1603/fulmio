@@ -324,7 +324,7 @@ export async function renderShareCard(card: ShareCard): Promise<Blob> {
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('Canvas nicht verfügbar');
+  if (!ctx) throw new Error('no canvas');
 
   // Load font and icons; without them the image is drawn with a fallback font and without the icon
   const [icon, dayIcons] = await Promise.all([

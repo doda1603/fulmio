@@ -10,6 +10,8 @@
  *   merged (merge.ts).
  * - Questions go through `SpeicherFragen` (components/financePlan/dialoge), changes through `PlanZugang` (sitzung.ts).
  */
+import { t } from '@lingui/core/macro';
+import { locale } from '../i18n/language';
 import { DEVICE_CACHE_PREFIX, DEVICE_CODE_HINT_PREFIX, DEVICE_META_PREFIX } from '../financePlanDevice';
 import { aenderungen, type Aenderung } from './aenderungen';
 import { ApiFehler, type Anfrage } from './anfrage';
@@ -298,12 +300,12 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 	 */
 	async function datenschluessel(): Promise<{ dek: CryptoKey; raw: Uint8Array<ArrayBuffer> }> {
 		if (!dek || !dekRaw) {
-			if (!key) throw new Error('Der Finanzplan braucht das Passwort neu. Lade die Seite neu.');
+			if (!key) throw new Error(t`Der Finanzplan braucht das Passwort neu. Lade die Seite neu.`);
 			if (format === 2) {
 				// Switched over, but the data key is missing here (started without a network): key slots from the server
 				const p = await planHolen(), env = p?.data ? (JSON.parse(p.data) as AnyEnvelope) : null;
 				const slot = env?.v === 2 ? env.keys.find((k) => k.type === 'password' && k.salt === salt) : undefined;
-				if (env?.v !== 2 || !slot) throw new Error('Der Finanzplan braucht das Passwort neu. Lade die Seite neu.');
+				if (env?.v !== 2 || !slot) throw new Error(t`Der Finanzplan braucht das Passwort neu. Lade die Seite neu.`);
 				await nimmV2(env.keys, await envelope.unwrapSlot(slot, key), key, slot);
 			} else {
 				const neu = await envelope.newDataKey();
@@ -373,7 +375,7 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 	/* ───────── Opening ───────── */
 
 	const entsperrText = (why: string): Absatz[] => [
-		{ text: `${why ? why + ' ' : ''}Euer Plan ist verschlüsselt. Gib das Finanzplan-Passwort ein, das beim Einrichten festgelegt wurde. Dieses Gerät fragt danach nicht mehr.` },
+		{ text: (why ? why + ' ' : '') + t`Euer Plan ist verschlüsselt. Gib das Finanzplan-Passwort ein, das beim Einrichten festgelegt wurde. Dieses Gerät fragt danach nicht mehr.` },
 	];
 
 	/**
@@ -396,9 +398,9 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 			}
 		}
 		const antwort = await fragen.passwort({
-			titel: 'Finanzplan entsperren',
+			titel: t`Finanzplan entsperren`,
 			text: entsperrText(why),
-			ok: 'Entsperren',
+			ok: t`Entsperren`,
 			async pruefen(pass) {
 				const k = await envelope.deriveKey(pass, env.salt, env.iter), d = await envelope.tryKey(env, k);
 				await schluesselMerken(k, env.salt);
@@ -434,9 +436,9 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 			}
 		}
 		const antwort = await fragen.passwort<unknown>({
-			titel: 'Finanzplan entsperren',
+			titel: t`Finanzplan entsperren`,
 			text: entsperrText(why),
-			ok: 'Entsperren',
+			ok: t`Entsperren`,
 			async pruefen(pass) {
 				const o = await envelope.openSlot(env, pass, 'password');
 				await schluesselMerken(o.kek, o.slot.salt);
@@ -444,10 +446,10 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 			},
 			...(env.keys.some((k) => k.type === 'recovery') && {
 				code: {
-					link: 'Passwort vergessen? Mit dem Wiederherstellungscode öffnen',
-					titel: 'Mit Wiederherstellungscode öffnen',
-					text: [{ text: 'Gib den Wiederherstellungscode ein, den ihr beim Einrichten notiert habt (PLAN-…). Danach legst du ein neues Finanzplan-Passwort fest.' }],
-					ok: 'Öffnen',
+					link: t`Passwort vergessen? Mit dem Wiederherstellungscode öffnen`,
+					titel: t`Mit Wiederherstellungscode öffnen`,
+					text: [{ text: t`Gib den Wiederherstellungscode ein, den ihr beim Einrichten notiert habt (PLAN-…). Danach legst du ein neues Finanzplan-Passwort fest.` }],
+					ok: t`Öffnen`,
 					async pruefen(code: string) {
 						return oeffneV2(env, (await envelope.openSlot(env, code, 'recovery')).raw, null, null);
 					},
@@ -457,8 +459,8 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 		if (!antwort?.mitCode) return antwort?.wert ?? null;
 		// Opened with the code: the password slot is replaced, the code stays valid
 		await neuesPasswort({
-			titel: 'Neues Finanzplan-Passwort',
-			text: [{ text: 'Der Plan ist offen. Leg jetzt ein neues Finanzplan-Passwort fest. Wer den Plan mit dir teilt, braucht danach dieses Passwort.' }],
+			titel: t`Neues Finanzplan-Passwort`,
+			text: [{ text: t`Der Plan ist offen. Leg jetzt ein neues Finanzplan-Passwort fest. Wer den Plan mit dir teilt, braucht danach dieses Passwort.` }],
 			abbrechen: false,
 		});
 		zugaengeNeu = true;
@@ -472,7 +474,7 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 	async function neuesPasswort(frage: { titel: string; text: Absatz[]; abbrechen: boolean }): Promise<boolean> {
 		const antwort = await fragen.passwort({
 			...frage,
-			ok: 'Festlegen',
+			ok: t`Festlegen`,
 			neu: true,
 			async pruefen(pass) {
 				const s = envelope.newSalt();
@@ -497,12 +499,12 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 
 	async function einrichten(): Promise<void> {
 		await fragen.passwort({
-			titel: 'Finanzplan-Passwort festlegen',
+			titel: t`Finanzplan-Passwort festlegen`,
 			text: [
-				{ text: 'Dein Plan wird auf diesem Gerät verschlüsselt, bevor er in Fulmio gespeichert wird. Lesen kann ihn nur, wer dieses Passwort kennt, auch kein Admin. Wer den Plan mit dir teilt, braucht dasselbe Passwort.' },
-				{ text: 'Gleich danach bekommst du einen Wiederherstellungscode für den Fall, dass das Passwort verloren geht.', klein: true },
+				{ text: t`Dein Plan wird auf diesem Gerät verschlüsselt, bevor er in Fulmio gespeichert wird. Lesen kann ihn nur, wer dieses Passwort kennt, auch kein Admin. Wer den Plan mit dir teilt, braucht dasselbe Passwort.` },
+				{ text: t`Gleich danach bekommst du einen Wiederherstellungscode für den Fall, dass das Passwort verloren geht.`, klein: true },
 			],
-			ok: 'Festlegen',
+			ok: t`Festlegen`,
 			neu: true,
 			async pruefen(pass) {
 				const s = envelope.newSalt(), k = await envelope.deriveKey(pass, s, ITER);
@@ -562,7 +564,7 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 		}
 		zeigen();
 	}
-	const nichtGespeichert = (): string => fehler ?? 'Fulmio ist gerade nicht erreichbar. Der Finanzplan versucht es weiter, solange er offen ist.';
+	const nichtGespeichert = (): string => fehler ?? t`Fulmio ist gerade nicht erreichbar. Der Finanzplan versucht es weiter, solange er offen ist.`;
 
 	async function codeErstellen(): Promise<void> {
 		const ersetzt = hatCode();
@@ -570,39 +572,40 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 		await zugaengeSpeichern();
 		fragen.melde(
 			neueZugaenge.has('recovery')
-				? 'Code angelegt, aber noch nicht gespeichert: ' + nichtGespeichert()
+				? t`Code angelegt, aber noch nicht gespeichert: ${nichtGespeichert()}`
 				: ersetzt
-					? 'Neuer Wiederherstellungscode gespeichert. Der bisherige öffnet den Plan nicht mehr direkt.'
-					: 'Wiederherstellungscode gespeichert.'
+					? t`Neuer Wiederherstellungscode gespeichert. Der bisherige öffnet den Plan nicht mehr direkt.`
+					: t`Wiederherstellungscode gespeichert.`
 		);
 	}
 	async function passwortAendern(): Promise<void> {
-		const namen = andere();
+		const namen = andere().join(', ');
+		const satz = namen ? t`Deine anderen Geräte und ${namen} fragen beim nächsten Öffnen nach dem neuen Passwort.` : t`Deine anderen Geräte fragen beim nächsten Öffnen nach dem neuen Passwort.`;
 		const ok = await neuesPasswort({
-			titel: 'Finanzplan-Passwort ändern',
+			titel: t`Finanzplan-Passwort ändern`,
 			text: [
-				{ text: `Deine anderen Geräte${namen.length ? ' und ' + namen.join(', ') : ''} fragen beim nächsten Öffnen nach dem neuen Passwort.${hatCode() ? ' Der Wiederherstellungscode bleibt gültig.' : ''}` },
-				{ text: 'Frühere Stände lassen sich weiter zurückholen, auch die aus der Zeit vor dem neuen Passwort.', klein: true },
+				{ text: hatCode() ? `${satz} ${t`Der Wiederherstellungscode bleibt gültig.`}` : satz },
+				{ text: t`Frühere Stände lassen sich weiter zurückholen, auch die aus der Zeit vor dem neuen Passwort.`, klein: true },
 			],
 			abbrechen: true,
 		});
 		if (!ok) return;
 		await zugaengeSpeichern();
-		fragen.melde(neueZugaenge.has('password') ? 'Neues Passwort gesetzt, aber noch nicht gespeichert: ' + nichtGespeichert() : 'Finanzplan-Passwort geändert.');
+		fragen.melde(neueZugaenge.has('password') ? t`Neues Passwort gesetzt, aber noch nicht gespeichert: ${nichtGespeichert()}` : t`Finanzplan-Passwort geändert.`);
 	}
 	/** This device forgets keys and local copy */
 	async function geraetSperren(): Promise<void> {
 		const ok = await fragen.bestaetigen({
-			titel: 'Auf diesem Gerät sperren?',
-			text: 'Dieses Gerät vergisst den Schlüssel und den zwischengespeicherten Stand. Beim nächsten Öffnen fragt der Finanzplan wieder nach dem Passwort. In Fulmio bleibt alles erhalten.',
-			ok: 'Sperren',
+			titel: t`Auf diesem Gerät sperren?`,
+			text: t`Dieses Gerät vergisst den Schlüssel und den zwischengespeicherten Stand. Beim nächsten Öffnen fragt der Finanzplan wieder nach dem Passwort. In Fulmio bleibt alles erhalten.`,
+			ok: t`Sperren`,
 		});
 		if (!ok) return;
 		// First finish saving (also wait for a running save), otherwise changes would be lost
 		const fertig = () => !offen && !speichert && !neueZugaenge.size;
 		if (!fertig()) await zugaengeSpeichern();
 		if (!fertig()) {
-			fragen.melde('Es gibt noch ungespeicherte Änderungen. Sperren geht erst, wenn Fulmio wieder erreichbar ist.');
+			fragen.melde(t`Es gibt noch ungespeicherte Änderungen. Sperren geht erst, wenn Fulmio wieder erreichbar ist.`);
 			return;
 		}
 		// All remembered keys of this account, including those of earlier passwords
@@ -618,11 +621,12 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 	}
 	/** Empties the plan. The replaced version stays among the earlier ones */
 	async function zuruecksetzen(): Promise<void> {
-		const namen = andere();
+		const namen = andere().join(', ');
+		const was = namen ? t`Alle Szenarien, Posten, Zieletappen und Ist-Stände werden gelöscht, auch für ${namen}.` : t`Alle Szenarien, Posten, Zieletappen und Ist-Stände werden gelöscht.`;
 		const ok = await fragen.bestaetigen({
-			titel: 'Wirklich alles zurücksetzen?',
-			text: `Alle Szenarien, Posten, Zieletappen und Ist-Stände werden gelöscht${namen.length ? ', auch für ' + namen.join(', ') : ''}. Der jetzige Stand bleibt 30 Tage lang unter „Früheren Stand zurückholen“.`,
-			ok: 'Alles löschen',
+			titel: t`Wirklich alles zurücksetzen?`,
+			text: `${was} ${t`Der jetzige Stand bleibt 30 Tage lang unter „Früheren Stand zurückholen“.`}`,
+			ok: t`Alles löschen`,
 			gefahr: true,
 		});
 		if (!ok) return;
@@ -631,11 +635,11 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 		try {
 			await sichern(null, 0, true);
 		} catch (e) {
-			fragen.melde('Der Plan in Fulmio konnte nicht geleert werden: ' + meldung(e));
+			fragen.melde(t`Der Plan in Fulmio konnte nicht geleert werden: ${meldung(e)}`);
 		}
 		offen = false;
 		zeigen();
-		fragen.melde('Alles zurückgesetzt.');
+		fragen.melde(t`Alles zurückgesetzt.`);
 	}
 
 	/**
@@ -643,10 +647,10 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 	 * December 2026 only know the day on which they were replaced.
 	 */
 	function versionLabel(v: VersionEintrag): string {
-		const text = (s: string, o: Intl.DateTimeFormatOptions) => new Date(s).toLocaleString('de-DE', o);
-		if (!v.saved_at) return 'Stand vor dem ' + text(v.replaced_at, { day: 'numeric', month: 'long', year: 'numeric' });
+		const text = (s: string, o: Intl.DateTimeFormatOptions) => new Date(s).toLocaleString(locale, o);
+		if (!v.saved_at) return t`Stand vor dem ${text(v.replaced_at, { day: 'numeric', month: 'long', year: 'numeric' })}`;
 		const wann = text(v.saved_at, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-		return andere().length ? `${wann} · ${v.saved_by === userId ? 'du' : v.saved_by_name || 'jemand'}` : wann;
+		return andere().length ? `${wann} · ${v.saved_by === userId ? t`du` : v.saved_by_name || t`jemand`}` : wann;
 	}
 	/**
 	 * Restore an earlier version: the server keeps the version from before every session and before every change by
@@ -657,11 +661,11 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 		try {
 			liste = (await api('/finance-plan/versions')).body.versions ?? [];
 		} catch (e) {
-			fragen.melde('Die früheren Stände konnten nicht geladen werden: ' + meldung(e));
+			fragen.melde(t`Die früheren Stände konnten nicht geladen werden: ${meldung(e)}`);
 			return;
 		}
 		if (!liste.length) {
-			fragen.melde('Noch kein früherer Stand da. Er entsteht mit der nächsten Änderung.');
+			fragen.melde(t`Noch kein früherer Stand da. Er entsteht mit der nächsten Änderung.`);
 			return;
 		}
 		const wahl = await fragen.version(liste.map((v) => ({ wert: String(v.version), label: versionLabel(v) })));
@@ -672,12 +676,12 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 			const offenGelegt = await oeffneFrueheren(env);
 			if (!offenGelegt) return; // canceled
 			if (!offenGelegt.d) {
-				fragen.melde('Dieser Stand ist leer.');
+				fragen.melde(t`Dieser Stand ist leer.`);
 				return;
 			}
-			einsetzen(mitSzenario(normalize(offenGelegt.d), plan.daten()?.aktivesSzenario), `Früheren Stand zurückgeholt (${versionLabel(v)}).`);
+			einsetzen(mitSzenario(normalize(offenGelegt.d), plan.daten()?.aktivesSzenario), t`Früheren Stand zurückgeholt (${versionLabel(v)}).`);
 		} catch (e) {
-			fragen.melde('Der frühere Stand konnte nicht geöffnet werden: ' + meldung(e));
+			fragen.melde(t`Der frühere Stand konnte nicht geöffnet werden: ${meldung(e)}`);
 		}
 	}
 	/** Another state instead of the current one (restored, imported): the server keeps the current one */
@@ -701,9 +705,9 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 				}
 			}
 			const antwort = await fragen.passwort({
-				titel: 'Früheres Finanzplan-Passwort',
-				text: [{ text: 'Dieser Stand stammt von vor einer Passwortänderung. Gib das Passwort ein, das damals galt.' }],
-				ok: 'Öffnen',
+				titel: t`Früheres Finanzplan-Passwort`,
+				text: [{ text: t`Dieser Stand stammt von vor einer Passwortänderung. Gib das Passwort ein, das damals galt.` }],
+				ok: t`Öffnen`,
 				abbrechen: true,
 				pruefen: async (pass) => ({ d: await envelope.tryKey(env, await envelope.deriveKey(pass, env.salt, env.iter)) }),
 			});
@@ -727,17 +731,17 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 			}
 		}
 		const antwort = await fragen.passwort({
-			titel: 'Früheres Finanzplan-Passwort',
-			text: [{ text: 'Dieser Stand ist anders verschlüsselt als der jetzige. Gib das Passwort ein, das damals galt.' }],
-			ok: 'Öffnen',
+			titel: t`Früheres Finanzplan-Passwort`,
+			text: [{ text: t`Dieser Stand ist anders verschlüsselt als der jetzige. Gib das Passwort ein, das damals galt.` }],
+			ok: t`Öffnen`,
 			abbrechen: true,
 			pruefen: async (pass) => mit((await envelope.openSlot(env, pass, 'password')).raw),
 			...(env.keys.some((k) => k.type === 'recovery') && {
 				code: {
-					link: 'Mit dem damaligen Wiederherstellungscode öffnen',
-					titel: 'Früheren Stand mit Code öffnen',
-					text: [{ text: 'Gib den Wiederherstellungscode ein, der damals galt.' }],
-					ok: 'Öffnen',
+					link: t`Mit dem damaligen Wiederherstellungscode öffnen`,
+					titel: t`Früheren Stand mit Code öffnen`,
+					text: [{ text: t`Gib den Wiederherstellungscode ein, der damals galt.` }],
+					ok: t`Öffnen`,
 					pruefen: async (code: string) => mit((await envelope.openSlot(env, code, 'recovery')).raw),
 				},
 			}),
@@ -747,8 +751,9 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 
 	/* ───────── Loading ───────── */
 
-	/** Who saved last: another member, or null for yourself on another device */
-	const wer = (id: string | null): string | null => (id && id === userId ? null : (mitglieder.find((x) => x.user_id === id)?.username ?? 'Jemand'));
+	/** Who saved last: another member, or null for yourself on another device. `sonst`: if nobody knows */
+	const wer = (id: string | null, sonst = t({ message: 'Jemand', context: 'in a sentence' })): string | null =>
+		id && id === userId ? null : (mitglieder.find((x) => x.user_id === id)?.username ?? sonst);
 
 	function sperren(grund: Parameters<SpeicherFragen['gesperrt']>[0]): void {
 		modus = 'gesperrt';
@@ -765,15 +770,15 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 		deps.neuLaden();
 	}
 
-	const alsDatei = (d: FinanzDaten): void => deps.download(`finanzplan-nicht-gespeichert-${heuteDatum()}.js`, serialize(d), 'text/javascript');
+	const alsDatei = (d: FinanzDaten): void => deps.download(t`finanzplan-nicht-gespeichert-${heuteDatum()}.js`, serialize(d), 'text/javascript');
 	/** Unsaved changes that no longer fit into any plan: saving is no longer possible, keeping them as a file is */
 	async function verwaist(d: FinanzDaten, titel: string, text: string): Promise<void> {
-		if (await fragen.bestaetigen({ titel, text, ok: 'Als Datei sichern', abbrechen: 'Verwerfen' })) alsDatei(d);
+		if (await fragen.bestaetigen({ titel, text, ok: t`Als Datei sichern`, abbrechen: t`Verwerfen` })) alsDatei(d);
 	}
 	const ANDERER_PLAN =
-		'Du gehörst inzwischen zu einem anderen Finanzplan oder zu keinem mehr. Deine letzten Änderungen am bisherigen Plan ließen sich deshalb nicht mehr speichern. Als Datei kannst du sie aufheben und später über „Daten importieren“ einlesen. Die Datei ist nicht verschlüsselt.';
+		t`Du gehörst inzwischen zu einem anderen Finanzplan oder zu keinem mehr. Deine letzten Änderungen am bisherigen Plan ließen sich deshalb nicht mehr speichern. Als Datei kannst du sie aufheben und später über „Daten importieren“ einlesen. Die Datei ist nicht verschlüsselt.`;
 	const NICHT_ZUSAMMEN =
-		'Deine ungespeicherten Änderungen von diesem Gerät ließen sich nicht mit dem Stand in Fulmio zusammenführen. Als Datei kannst du sie aufheben und über „Daten importieren“ vergleichen oder übernehmen. Die Datei ist nicht verschlüsselt.';
+		t`Deine ungespeicherten Änderungen von diesem Gerät ließen sich nicht mit dem Stand in Fulmio zusammenführen. Als Datei kannst du sie aufheben und über „Daten importieren“ vergleichen oder übernehmen. Die Datei ist nicht verschlüsselt.`;
 
 	/** Opens the plan: from the server, without a network from the device. After that it is in the session */
 	async function start(): Promise<void> {
@@ -789,8 +794,8 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 		} catch (e) {
 			const code = e instanceof ApiFehler ? e.status : 0;
 			if (code === 401) return; // The sign-in is coming anyway
-			if (code === 403) sperren({ titel: 'Nicht freigeschaltet', text: meldung(e), erneut: false });
-			else if (!(await ohneNetz(cache, meta))) sperren({ titel: 'Keine Verbindung', text: 'Fulmio ist gerade nicht erreichbar. Prüfe die Internetverbindung und versuche es noch einmal.', erneut: true });
+			if (code === 403) sperren({ titel: t`Nicht freigeschaltet`, text: meldung(e), erneut: false });
+			else if (!(await ohneNetz(cache, meta))) sperren({ titel: t`Keine Verbindung`, text: t`Fulmio ist gerade nicht erreichbar. Prüfe die Internetverbindung und versuche es noch einmal.`, erneut: true });
 			else codeHinweis();
 			return;
 		}
@@ -819,9 +824,9 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 					}
 				} catch {
 					// The server's state applies, the changes from here are available as a file
-					uebrig = { d: cache.data, titel: 'Ungespeicherte Änderungen', text: NICHT_ZUSAMMEN };
+					uebrig = { d: cache.data, titel: t`Ungespeicherte Änderungen`, text: NICHT_ZUSAMMEN };
 				}
-			} else uebrig = { d: cache.data, titel: 'Änderungen am bisherigen Plan', text: ANDERER_PLAN };
+			} else uebrig = { d: cache.data, titel: t`Änderungen am bisherigen Plan`, text: ANDERER_PLAN };
 		}
 		// The scenario this device showed last
 		if (!nachgeholt && data && cache?.data) data = mitSzenario(data, cache.data.aktivesSzenario);
@@ -830,13 +835,13 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 		// What was added since it was last opened: the local copy is the state of the version the device knew last
 		if (!nachgeholt && data && cache?.data && !cache.unsynced && cachePlan === planId && meta && Number(meta.version) < version) {
 			const who = wer(p!.data_updated_by), liste = aenderungen(cache.data, data);
-			if (liste.length) hinweis = { satz: `Neu seit dem letzten Öffnen${who ? ', zuletzt gespeichert von ' + who : ''}`, liste };
+			if (liste.length) hinweis = { satz: who ? t`Neu seit dem letzten Öffnen, zuletzt gespeichert von ${who}` : t`Neu seit dem letzten Öffnen`, liste };
 		}
 		let daten: FinanzDaten | null = null;
 		try {
 			daten = data ? normalize(data) : null;
 		} catch (e) {
-			fragen.melde('Der Plan konnte nicht gelesen werden: ' + meldung(e));
+			fragen.melde(t`Der Plan konnte nicht gelesen werden: ${meldung(e)}`);
 		}
 		modus = 'offen';
 		offen = !!(nachgeholt && daten);
@@ -846,14 +851,7 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 		if (daten && nachgeholt) {
 			const who = nachgeholt.fremd && p ? wer(p.data_updated_by) : null;
 			const liste = nachgeholt.fremd ? aenderungen(cache!.base, base) : [];
-			const satz =
-				'Ungesicherte Änderungen von diesem Gerät wiederhergestellt' +
-				(!nachgeholt.fremd
-					? ''
-					: liste.length
-						? ` und mit dem neueren Stand zusammengeführt. Neu ${who ? 'von ' + who : 'vom anderen Gerät'}`
-						: ` und mit dem neueren Stand${who ? ' von ' + who : ''} zusammengeführt`);
-			hinweis = { satz, liste, nachsatz: konfliktSatz(nachgeholt.konflikte) };
+			hinweis = { satz: nachgeholtSatz(nachgeholt.fremd, who, liste.length > 0), liste, nachsatz: konfliktSatz(nachgeholt.konflikte) };
 			await flush();
 		} else if (daten) zwischenspeichern(daten, false);
 		else {
@@ -879,6 +877,18 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 		if (hinweis) fragen.aenderungen(hinweis.satz, hinweis.liste, hinweis.nachsatz);
 		else codeHinweis();
 		if (uebrig) await verwaist(uebrig.d, uebrig.titel, uebrig.text);
+	}
+	/** Unsaved changes are back. `fremd`: something was new on the server too, by `who` (null: another device), `mitListe`: the sentence leads over to what */
+	function nachgeholtSatz(fremd: boolean, who: string | null, mitListe: boolean): string {
+		if (!fremd) return t`Ungesicherte Änderungen von diesem Gerät wiederhergestellt`;
+		if (mitListe) {
+			return who
+				? t`Ungesicherte Änderungen von diesem Gerät wiederhergestellt und mit dem neueren Stand zusammengeführt. Neu von ${who}`
+				: t`Ungesicherte Änderungen von diesem Gerät wiederhergestellt und mit dem neueren Stand zusammengeführt. Neu vom anderen Gerät`;
+		}
+		return who
+			? t`Ungesicherte Änderungen von diesem Gerät wiederhergestellt und mit dem neueren Stand von ${who} zusammengeführt`
+			: t`Ungesicherte Änderungen von diesem Gerät wiederhergestellt und mit dem neueren Stand zusammengeführt`;
 	}
 	/** No connection: keep working with the state on this device, if there is one */
 	async function ohneNetz(cache: Zwischenstand | null, meta: Meta | null): Promise<boolean> {
@@ -911,7 +921,7 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 		}
 		modus = 'offen';
 		offen = cache.unsynced;
-		fehler = 'Keine Verbindung zu Fulmio.';
+		fehler = t`Keine Verbindung zu Fulmio.`;
 		plan.ersetzen(normalize(cache.data));
 		zeigen();
 		return true;
@@ -925,8 +935,8 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 		} catch {
 			return;
 		}
-		fragen.melde('Neu: Mit einem Wiederherstellungscode öffnet ihr den Plan auch ohne Passwort. Ohne ihn ist er verloren, wenn das Passwort vergessen ist.', {
-			label: 'Jetzt anlegen',
+		fragen.melde(t`Neu: Mit einem Wiederherstellungscode öffnet ihr den Plan auch ohne Passwort. Ohne ihn ist er verloren, wenn das Passwort vergessen ist.`, {
+			label: t`Jetzt anlegen`,
 			fn: () => void codeErstellen(),
 		});
 	}
@@ -974,7 +984,7 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 			checkpoint ||= aufheben;
 			const d = plan.daten();
 			if (d) zwischenspeichern(d, true);
-			fehler = e instanceof TypeError ? 'Keine Verbindung zu Fulmio.' : meldung(e);
+			fehler = e instanceof TypeError ? t`Keine Verbindung zu Fulmio.` : meldung(e);
 		}
 		speichert = false;
 		zeigen();
@@ -1014,10 +1024,10 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 			if (mitgeschickt.size) await zugaengeMerken();
 			return;
 		}
-		if (versuch >= 2) throw new Error('Der Plan wird gerade gleichzeitig woanders geändert. Lade die Seite neu.');
+		if (versuch >= 2) throw new Error(t`Der Plan wird gerade gleichzeitig woanders geändert. Lade die Seite neu.`);
 		const p = await planHolen();
-		if (!p) throw new Error('Dein Finanzplan wurde nicht gefunden. Lade die Seite neu.');
-		const remote = p.data ? await entsperren(p.data, 'Das Finanzplan-Passwort wurde geändert.') : null;
+		if (!p) throw new Error(t`Dein Finanzplan wurde nicht gefunden. Lade die Seite neu.`);
+		const remote = p.data ? await entsperren(p.data, t`Das Finanzplan-Passwort wurde geändert.`) : null;
 		// The state on the other side is from here, only the response got lost: then everything further builds on it.
 		// Measured against the older state, a change taken back since then would silently come back
 		const gemeinsam = envelope.eigeneSpeicherung(p.data, unterwegs) ? remote : base;
@@ -1041,14 +1051,17 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 		const m = mergePlan(gemeinsam, hier, remote);
 		uebernimmVersion(p, remote);
 		plan.uebernehmen(m.data, gemeinsam, remote);
-		const who = wer(p.data_updated_by), subjekt = who ? who + ' hat' : 'Du hast auf einem anderen Gerät';
+		const who = wer(p.data_updated_by, t`Jemand`);
 		const zusammen = plan.daten();
 		if (!zusammen) {
 			vergiss(CACHE_KEY); // nothing was changed here
-			fragen.melde(`${subjekt} den Plan geleert.`);
+			fragen.melde(who ? t`${who} hat den Plan geleert.` : t`Du hast auf einem anderen Gerät den Plan geleert.`);
 			return;
 		}
-		if (m.fremd) fragen.aenderungen(`${subjekt} gleichzeitig geändert`, aenderungen(gemeinsam, remote), ` Beides ist jetzt zusammengeführt.${konfliktSatz(m.konflikte)}`);
+		if (m.fremd) {
+			const satz = who ? t`${who} hat gleichzeitig geändert` : t`Du hast auf einem anderen Gerät gleichzeitig geändert`;
+			fragen.aenderungen(satz, aenderungen(gemeinsam, remote), ` ${t`Beides ist jetzt zusammengeführt.`}${konfliktSatz(m.konflikte)}`);
+		}
 		if (gleicherInhalt(zusammen, remote) && !neueZugaenge.size) return; // nothing more to save, not even new key slots
 		return sichern(zusammen, versuch + 1, aufheben);
 	}
@@ -1070,12 +1083,12 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 		if (body.id) neuOeffnen();
 		else
 			sperren({
-				titel: 'Kein Zugriff mehr',
-				text: 'Du gehörst nicht mehr zu diesem Finanzplan, deine letzten Änderungen ließen sich deshalb nicht speichern. Frag den Admin, wenn das nicht stimmt.',
+				titel: t`Kein Zugriff mehr`,
+				text: t`Du gehörst nicht mehr zu diesem Finanzplan, deine letzten Änderungen ließen sich deshalb nicht speichern. Frag den Admin, wenn das nicht stimmt.`,
 				erneut: true,
-				...(d && { extra: { label: 'Änderungen als Datei sichern', fn: () => alsDatei(d) } }),
+				...(d && { extra: { label: t`Änderungen als Datei sichern`, fn: () => alsDatei(d) } }),
 			});
-		throw new Error('Du gehörst nicht mehr zu diesem Finanzplan.');
+		throw new Error(t`Du gehörst nicht mehr zu diesem Finanzplan.`);
 	}
 
 	/** Has someone else saved? Only asks for the version number, for the plan only after a change */
@@ -1096,7 +1109,7 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 		if (body.version === version && (body.id || null) === planId) return;
 		const p = await planHolen();
 		if (!p) {
-			sperren({ titel: 'Kein Zugriff mehr', text: 'Du gehörst nicht mehr zu diesem Finanzplan. Frag den Admin, wenn das nicht stimmt.', erneut: true });
+			sperren({ titel: t`Kein Zugriff mehr`, text: t`Du gehörst nicht mehr zu diesem Finanzplan. Frag den Admin, wenn das nicht stimmt.`, erneut: true });
 			return;
 		}
 		// Moved into another plan: reopen, which asks for its password. If something is still open here, the
@@ -1105,7 +1118,7 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 			if (!offen && !speichert) neuOeffnen();
 			return;
 		}
-		const remote = p.data ? await entsperren(p.data, 'Das Finanzplan-Passwort wurde geändert.') : null;
+		const remote = p.data ? await entsperren(p.data, t`Das Finanzplan-Passwort wurde geändert.`) : null;
 		if (offen || speichert || version !== v0) return; // changed here in the meantime: saving will merge
 		if (p.version === version) {
 			mitglieder = p.members;
@@ -1126,8 +1139,8 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 		else vergiss(CACHE_KEY);
 		if (gleicherInhalt(vorher, remote)) return; // only saved, nothing changed
 		const who = wer(p.data_updated_by), liste = aenderungen(vorher, remote);
-		if (liste.length) fragen.aenderungen(who ? `Neu von ${who}` : 'Neu von deinem anderen Gerät', liste);
-		else fragen.melde(who ? `Neuer Stand von ${who} geladen.` : 'Neuerer Stand von deinem anderen Gerät geladen.');
+		if (liste.length) fragen.aenderungen(who ? t`Neu von ${who}` : t`Neu von deinem anderen Gerät`, liste);
+		else fragen.melde(who ? t`Neuer Stand von ${who} geladen.` : t`Neuerer Stand von deinem anderen Gerät geladen.`);
 	}
 
 	/* ───────── Triggers from outside ───────── */

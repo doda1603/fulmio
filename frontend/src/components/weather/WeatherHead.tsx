@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { Fragment } from 'react';
 import type { WeatherSession, WeatherView } from '$lib/weather/weatherSession';
 import { canReturnHome, currentPageIndex, isDefaultShown, locationPages } from '$lib/weather/weatherSession';
@@ -44,7 +45,7 @@ export function WeatherHead({ view, session, age, favoritesOpen, onFavorites, on
           aria-expanded={panel === 'search'}
           aria-controls="weather-location-search"
           aria-keyshortcuts="/"
-          title="Ort suchen (/)"
+          title={t`Ort suchen (/)`}
           className="group flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-[1.25rem] px-2 py-1 text-left transition-colors hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-blue-500 dark:hover:bg-white/5"
         >
           <PlaceBadge view={view} />
@@ -55,8 +56,8 @@ export function WeatherHead({ view, session, age, favoritesOpen, onFavorites, on
           <button
             type="button"
             onClick={onSaveFavorite}
-            aria-label="Ort als Favorit speichern"
-            title="Als Favorit speichern"
+            aria-label={t`Ort als Favorit speichern`}
+            title={t`Als Favorit speichern`}
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-amber-50 hover:text-amber-600 dark:text-gray-400 dark:hover:bg-amber-500/10 dark:hover:text-amber-300"
           >
             <Icon name="star" className="h-[22px] w-[22px]" />
@@ -65,7 +66,7 @@ export function WeatherHead({ view, session, age, favoritesOpen, onFavorites, on
 
         {/* Enough room from lg: share and refresh directly */}
         {data && (
-          <button type="button" onClick={onShare} className={`hidden lg:flex ${ROUND_BUTTON}`} title="Wetter teilen" aria-label="Wetter teilen">
+          <button type="button" onClick={onShare} className={`hidden lg:flex ${ROUND_BUTTON}`} title={t`Wetter teilen`} aria-label={t`Wetter teilen`}>
             <Icon name="export" className="h-[22px] w-[22px]" />
           </button>
         )}
@@ -74,8 +75,8 @@ export function WeatherHead({ view, session, age, favoritesOpen, onFavorites, on
           onClick={refresh}
           disabled={busy}
           className={`relative hidden disabled:opacity-50 lg:flex ${ROUND_BUTTON}`}
-          title="Aktualisieren (R)"
-          aria-label="Wetter aktualisieren"
+          title={t`Aktualisieren (R)`}
+          aria-label={t`Wetter aktualisieren`}
           aria-keyshortcuts="R"
         >
           <Icon name="arrows-clockwise" className={`h-[22px] w-[22px] ${loading ? 'animate-spin' : ''}`} />
@@ -85,9 +86,9 @@ export function WeatherHead({ view, session, age, favoritesOpen, onFavorites, on
         <button
           type="button"
           onClick={onFavorites}
-          aria-label="Meine Orte"
+          aria-label={t`Meine Orte`}
           aria-expanded={favoritesOpen}
-          title="Meine Orte"
+          title={t`Meine Orte`}
           className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors ${
             favoritesOpen ? 'bg-gray-900 text-white dark:bg-white dark:text-gray-900' : 'text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/10'
           }`}
@@ -109,7 +110,7 @@ export function WeatherHead({ view, session, age, favoritesOpen, onFavorites, on
         >
           <Icon name="warning" className="h-5 w-5 text-amber-500" />
           <span className="min-w-0 flex-1 leading-snug">
-            <span className="block font-medium">{`Aktualisierung fehlgeschlagen${age.time ? ` – Stand ${age.time}` : ''}`}</span>{' '}
+            <span className="block font-medium">{age.time ? t`Aktualisierung fehlgeschlagen – Stand ${age.time}` : t`Aktualisierung fehlgeschlagen`}</span>{' '}
             <span className="block line-clamp-2 text-xs text-amber-800/80 dark:text-amber-200/70">{refreshError}</span>
           </span>
           <button
@@ -118,7 +119,7 @@ export function WeatherHead({ view, session, age, favoritesOpen, onFavorites, on
             disabled={busy}
             className="min-h-11 shrink-0 rounded-xl px-3 font-semibold text-amber-900 transition-colors hover:bg-amber-100 disabled:opacity-50 dark:text-amber-100 dark:hover:bg-amber-900/40"
           >
-            Erneut versuchen
+            {t`Erneut versuchen`}
           </button>
         </div>
       )}
@@ -126,7 +127,7 @@ export function WeatherHead({ view, session, age, favoritesOpen, onFavorites, on
       {/* Lies over the landscape, so it stays put while searching */}
       {panel === 'search' && (
         <div id="weather-location-search" className="wx-sheet absolute inset-x-0 top-full mt-2 space-y-2 p-3">
-          <LocationSearch placeholder="Stadt oder Ort suchen..." onLocationSelected={session.selectLocation} disabled={loading} />
+          <LocationSearch placeholder={t`Stadt oder Ort suchen...`} onLocationSelected={session.selectLocation} disabled={loading} />
           <GpsAndHome view={view} session={session} />
         </div>
       )}
@@ -176,11 +177,11 @@ function PlaceName({ view, age }: { view: WeatherView; age: DataAge }) {
           <DataStatus view={view} age={age} />
         </>
       ) : checkedStart ? (
-        <span className="block truncate text-gray-500 dark:text-gray-400">Ort auswählen…</span>
+        <span className="block truncate text-gray-500 dark:text-gray-400">{t`Ort auswählen…`}</span>
       ) : (
-        <span className="block truncate text-gray-400">Laden…</span>
+        <span className="block truncate text-gray-400">{t`Laden…`}</span>
       )}
-      <span className="sr-only">, Ort suchen</span>
+      <span className="sr-only">{t`, Ort suchen`}</span>
     </span>
   );
 }
@@ -204,14 +205,14 @@ function DataStatus({ view: { location, loading, data }, age }: { view: WeatherV
           {age.stale && (
             <>
               <span className="shrink-0">
-                <span className="hidden sm:inline">Stand</span> {age.label}
+                <span className="hidden sm:inline">{t({ message: 'Stand', context: 'of the weather' })}</span> {age.label}
               </span>
               {DOT}
             </>
           )}
           {/* On the phone, only the short word fits next to "gestern, 22:10" */}
           <span className="min-w-0 animate-pulse truncate text-blue-600 dark:text-blue-400">
-            <span className={age.stale ? 'sm:hidden' : 'hidden'}>lädt neu…</span> <span className={age.stale ? 'hidden sm:inline' : ''}>Wird aktualisiert…</span>
+            <span className={age.stale ? 'sm:hidden' : 'hidden'}>{t`lädt neu…`}</span> <span className={age.stale ? 'hidden sm:inline' : ''}>{t`Wird aktualisiert…`}</span>
           </span>
         </>
       ) : (
@@ -223,10 +224,10 @@ function DataStatus({ view: { location, loading, data }, age }: { view: WeatherV
                 age.stale ? 'rounded-full bg-amber-100 px-1.5 py-px font-medium text-amber-800 dark:bg-amber-900/50 dark:text-amber-200' : ''
               }`}
               data-stale={age.stale ? 'true' : undefined}
-              title={`Datenstand ${age.time}`}
+              title={t`Datenstand ${age.time}`}
             >
               {age.stale && <Icon name="clock" className="h-3 w-3" />}
-              <span className="hidden sm:inline">Stand</span> {`${age.label}${age.stale ? ' · veraltet' : ''}`}
+              <span className="hidden sm:inline">{t({ message: 'Stand', context: 'of the weather' })}</span> {`${age.label}${age.stale ? ` · ${t`veraltet`}` : ''}`}
             </span>
           </>
         )
@@ -250,7 +251,7 @@ function PageDots({ view }: { view: WeatherView }) {
           />
         ))}
       </div>
-      <p className="sr-only">{`Ort ${current + 1} von ${pages.length}, wischen oder Pfeiltasten wechseln den Ort`}</p>
+      <p className="sr-only">{t`Ort ${current + 1} von ${pages.length}, wischen oder Pfeiltasten wechseln den Ort`}</p>
     </>
   );
 }
@@ -274,16 +275,16 @@ function GpsAndHome({ view, session }: { view: WeatherView; session: WeatherSess
       >
         <Icon name="navigation-arrow" duotone className={`h-5 w-5 ${useGps ? '' : 'text-cyan-600 dark:text-cyan-400'}`} />
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-semibold">{useGps ? 'GPS-Standort ausschalten' : 'Aktuellen Standort verwenden'}</span>{' '}
-          <span className="block text-xs text-gray-500 dark:text-gray-400">{useGps ? 'Danach gilt wieder dein Standard-Favorit' : 'Per GPS, wird als Startort gemerkt'}</span>
+          <span className="block text-sm font-semibold">{useGps ? t`GPS-Standort ausschalten` : t`Aktuellen Standort verwenden`}</span>{' '}
+          <span className="block text-xs text-gray-500 dark:text-gray-400">{useGps ? t`Danach gilt wieder dein Standard-Favorit` : t`Per GPS, wird als Startort gemerkt`}</span>
         </span>
       </button>
       {canReturnHome(view) && (
         <button type="button" onClick={session.returnToHome} className={`${WIDE_BUTTON} ${WIDE_PLAIN}`}>
           <Icon name="house" duotone className="h-5 w-5 text-teal-600 dark:text-teal-400" />
           <span className="min-w-0 flex-1">
-            <span className="block text-sm font-semibold">Zurück zum Startort</span>{' '}
-            <span className="block text-xs text-gray-500 dark:text-gray-400">{useGps ? 'Dein GPS-Standort' : 'Dein Standard-Favorit'}</span>
+            <span className="block text-sm font-semibold">{t`Zurück zum Startort`}</span>{' '}
+            <span className="block text-xs text-gray-500 dark:text-gray-400">{useGps ? t`Dein GPS-Standort` : t`Dein Standard-Favorit`}</span>
           </span>
         </button>
       )}
@@ -301,8 +302,8 @@ function menuItems(
     {
       id: 'refresh',
       icon: 'arrows-clockwise',
-      label: 'Aktualisieren',
-      hint: view.refreshError ? 'Letzter Versuch fehlgeschlagen' : ageLabel ? `Stand ${ageLabel}` : undefined,
+      label: t`Aktualisieren`,
+      hint: view.refreshError ? t`Letzter Versuch fehlgeschlagen` : ageLabel ? t({ message: `Stand ${ageLabel}`, context: 'of the weather' }) : undefined,
       hideFrom: 'lg',
       disabled: view.loading || view.gpsLoading,
       attention: needsRefresh,
@@ -310,17 +311,17 @@ function menuItems(
     },
   ];
   if (view.data) {
-    items.push({ id: 'share', icon: 'export', label: 'Teilen', hint: 'Als Bild oder Text', hideFrom: 'lg', onSelect: onShare });
+    items.push({ id: 'share', icon: 'export', label: t`Teilen`, hint: t`Als Bild oder Text`, hideFrom: 'lg', onSelect: onShare });
   }
   if (canReturnHome(view)) {
     items.push({
       id: 'home',
       icon: 'house',
-      label: 'Zurück zum Startort',
-      hint: view.useGps ? 'GPS-Standort' : 'Standard-Favorit',
+      label: t`Zurück zum Startort`,
+      hint: view.useGps ? t`GPS-Standort` : t`Standard-Favorit`,
       onSelect: () => void session.returnToHome(),
     });
   }
-  items.push({ id: 'settings', icon: 'gear-six', label: 'Einstellungen', hint: 'Modell, Push, Widget', onSelect: session.openSettings });
+  items.push({ id: 'settings', icon: 'gear-six', label: t`Einstellungen`, hint: t`Modell, Push, Widget`, onSelect: session.openSettings });
   return items;
 }

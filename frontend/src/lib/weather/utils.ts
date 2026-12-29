@@ -1,3 +1,6 @@
+import { t } from '@lingui/core/macro';
+import { locale } from '../i18n/language';
+
 export function formatTemperature(temp: number | null | undefined, decimals: number = 1): string {
   if (temp == null || Number.isNaN(temp) || !Number.isFinite(temp)) {
     return '–';
@@ -16,7 +19,7 @@ export function formatTemperature(temp: number | null | undefined, decimals: num
 
 /** Number with a German comma and a fixed number of decimals, e.g. 5,6 or 1015,9 */
 export function formatDecimal(value: number, decimals: number = 1): string {
-  return value.toLocaleString('de-DE', {
+  return value.toLocaleString(locale, {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
     useGrouping: false,
@@ -39,7 +42,7 @@ export function formatTime(date: Date, timezone?: string): string {
     options.timeZone = timezone;
   }
 
-  return date.toLocaleTimeString('de-DE', options);
+  return date.toLocaleTimeString(locale, options);
 }
 
 export function formatDate(date: Date, timeZone?: string): string {
@@ -51,7 +54,7 @@ export function formatDate(date: Date, timeZone?: string): string {
   if (timeZone) {
     options.timeZone = timeZone;
   }
-  return date.toLocaleDateString('de-DE', options);
+  return date.toLocaleDateString(locale, options);
 }
 
 const dateKeyFormatters = new Map<string, Intl.DateTimeFormat>();
@@ -198,10 +201,13 @@ export function getDailyDayRange(
   return { start, end: new Date(next.getTime() - 1) };
 }
 
+export const TODAY = t`Heute`;
+export const TOMORROW = t`Morgen`;
+
 /** "Heute" / "Morgen" for date keys relative to today's key, otherwise null. */
-export function getRelativeDayLabel(dateKey: string, todayKey: string): 'Heute' | 'Morgen' | null {
-  if (dateKey === todayKey) return 'Heute';
-  if (dateKey === addDaysToDateKey(todayKey, 1)) return 'Morgen';
+export function getRelativeDayLabel(dateKey: string, todayKey: string): string | null {
+  if (dateKey === todayKey) return TODAY;
+  if (dateKey === addDaysToDateKey(todayKey, 1)) return TOMORROW;
   return null;
 }
 
@@ -209,7 +215,7 @@ export function getRelativeDayLabel(dateKey: string, todayKey: string): 'Heute' 
 export function formatWeekdayShort(date: Date, timeZone?: string): string {
   const options: Intl.DateTimeFormatOptions = { weekday: 'short' };
   if (timeZone) options.timeZone = timeZone;
-  return date.toLocaleDateString('de-DE', options);
+  return date.toLocaleDateString(locale, options);
 }
 
 /**
@@ -266,10 +272,11 @@ export function getHourInTimezone(date: Date, timezone: string): number {
   return hour === 24 ? 0 : hour;
 }
 
+const DIRECTIONS = t({ message: 'N, NNO, NO, ONO, O, OSO, SO, SSO, S, SSW, SW, WSW, W, WNW, NW, NNW', context: 'compass, in this order' }).split(', ');
+
 export function getWindDirection(degrees: number): string {
-  const directions = ['N', 'NNO', 'NO', 'ONO', 'O', 'OSO', 'SO', 'SSO', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
   const index = Math.round(degrees / 22.5) % 16;
-  return directions[index];
+  return DIRECTIONS[index];
 }
 
 export function getTemperatureColorClass(temp?: number | null): string {
@@ -338,18 +345,18 @@ export function weatherIconSrc(
 }
 
 export function getWindBaseTerm(speed: number): string {
-  if (speed >= 103) return 'Orkanartiger Sturm';
-  if (speed >= 89) return 'Schwerer Sturm';
-  if (speed >= 75) return 'Heftiger Sturm';
-  if (speed >= 62) return 'Sturm';
-  if (speed >= 50) return 'Starker Wind';
-  if (speed >= 39) return 'Frischer Wind';
-  if (speed >= 29) return 'Mäßiger Wind';
-  if (speed >= 21) return 'Spürbarer Wind';
-  if (speed >= 11) return 'Leichter Wind';
-  if (speed >= 5) return 'Leichte Brise';
-  if (speed >= 2) return 'Sehr leichte Brise';
-  return 'fast windstill';
+  if (speed >= 103) return t`Orkanartiger Sturm`;
+  if (speed >= 89) return t`Schwerer Sturm`;
+  if (speed >= 75) return t`Heftiger Sturm`;
+  if (speed >= 62) return t`Sturm`;
+  if (speed >= 50) return t`Starker Wind`;
+  if (speed >= 39) return t`Frischer Wind`;
+  if (speed >= 29) return t`Mäßiger Wind`;
+  if (speed >= 21) return t`Spürbarer Wind`;
+  if (speed >= 11) return t`Leichter Wind`;
+  if (speed >= 5) return t`Leichte Brise`;
+  if (speed >= 2) return t`Sehr leichte Brise`;
+  return t`fast windstill`;
 }
 
 export function getWindPhrase(windSpeed?: number | null, windGusts?: number | null): string {
@@ -357,14 +364,14 @@ export function getWindPhrase(windSpeed?: number | null, windGusts?: number | nu
   const gust = Math.max(speed, Math.round(windGusts ?? 0));
 
   if (speed <= 1 && gust <= 3) {
-    return 'windstill';
+    return t`windstill`;
   }
 
   if (gust >= 118) {
-    return `Orkanböen (bis ${gust} km/h)`;
+    return t`Orkanböen (bis ${gust} km/h)`;
   }
   if (gust >= 90) {
-    return `Sturmböen (bis ${gust} km/h)`;
+    return t`Sturmböen (bis ${gust} km/h)`;
   }
 
   const base = getWindBaseTerm(speed);
@@ -372,111 +379,76 @@ export function getWindPhrase(windSpeed?: number | null, windGusts?: number | nu
 
   if (speed <= 4) {
     if (gust >= 35) {
-      return `fast windstill, Böen bis ${gust} km/h`;
+      return t`fast windstill, Böen bis ${gust} km/h`;
     }
     if (gust >= 20) {
-      return `fast windstill, spürbare Böen bis ${gust} km/h`;
+      return t`fast windstill, spürbare Böen bis ${gust} km/h`;
     }
     if (gust >= 12) {
-      return 'fast windstill mit leichten Böen';
+      return t`fast windstill mit leichten Böen`;
     }
     return base;
   }
 
   let gustDescriptor = '';
   if (gust >= 75 || delta >= 30) {
-    gustDescriptor = `mit schweren Böen bis ${gust} km/h`;
+    gustDescriptor = t`mit schweren Böen bis ${gust} km/h`;
   } else if (gust >= 60 || delta >= 22) {
-    gustDescriptor = `mit starken Böen bis ${gust} km/h`;
+    gustDescriptor = t`mit starken Böen bis ${gust} km/h`;
   } else if (gust >= 45 || delta >= 15) {
-    gustDescriptor = `mit spürbaren Böen bis ${gust} km/h`;
+    gustDescriptor = t`mit spürbaren Böen bis ${gust} km/h`;
   } else if (gust >= 32 || delta >= 8) {
-    gustDescriptor = `mit Böen bis ${gust} km/h`;
+    gustDescriptor = t`mit Böen bis ${gust} km/h`;
   } else if (gust >= 24 || delta >= 5) {
-    gustDescriptor = 'mit leichten Böen';
+    gustDescriptor = t`mit leichten Böen`;
   }
 
   if (!gustDescriptor) {
     return base;
   }
 
-  if (base === 'fast windstill') {
-    if (gustDescriptor.startsWith('mit ')) {
-      return `fast windstill, ${gustDescriptor.slice(4)}`;
-    }
-    return `fast windstill, ${gustDescriptor}`;
-  }
-
-  return `${base} ${gustDescriptor}`;
+  return t`${base} ${gustDescriptor}`;
 }
 
+const DAY_SEGMENTS = ['nachts', 'morgens', 'mittags', 'nachmittags', 'abends'] as const;
+type DaySegment = (typeof DAY_SEGMENTS)[number];
+
+/** On its own: "heute nachmittags" */
+const SEGMENT_WORDS: Record<DaySegment, string> = {
+  nachts: t`nachts`,
+  morgens: t`morgens`,
+  mittags: t`mittags`,
+  nachmittags: t`nachmittags`,
+  abends: t`abends`,
+};
+
+/** Where something begins or ends: "von morgens bis abends" */
+const SEGMENT_EDGES: Record<DaySegment, string> = {
+  nachts: t({ message: 'nachts', context: 'from … to …' }),
+  morgens: t({ message: 'morgens', context: 'from … to …' }),
+  mittags: t({ message: 'mittags', context: 'from … to …' }),
+  nachmittags: t({ message: 'nachmittags', context: 'from … to …' }),
+  abends: t({ message: 'abends', context: 'from … to …' }),
+};
+
 export function buildTodayTimePhraseFromSegments(segments: Set<string>): string {
-  const order = ['nachts', 'morgens', 'mittags', 'nachmittags', 'abends'] as const;
-  const label: Record<string, string> = {
-    nachts: 'nachts',
-    morgens: 'morgens',
-    mittags: 'mittags',
-    nachmittags: 'nachmittags',
-    abends: 'abends',
-  };
+  const present = DAY_SEGMENTS.filter((s) => segments.has(s));
+  if (present.length === 0) return '';
+  if (present.length >= 4) return t`heute den ganzen Tag`;
 
-  const present = order.filter((s) => segments.has(s));
-  if (present.length === 0) {
-    return '';
-  }
-  if (present.length >= 4) {
-    return 'heute den ganzen Tag';
-  }
+  const ranges: { start: DaySegment; end: DaySegment }[] = [];
+  DAY_SEGMENTS.forEach((segment, i) => {
+    if (!segments.has(segment)) return;
+    const last = ranges.at(-1);
+    if (last && segments.has(DAY_SEGMENTS[i - 1])) last.end = segment;
+    else ranges.push({ start: segment, end: segment });
+  });
 
-  type Range = { start: string; end: string };
-  const ranges: Range[] = [];
-  let currentRange: Range | null = null;
-  for (let i = 0; i < order.length; i++) {
-    const seg = order[i];
-    if (!segments.has(seg)) {
-      if (currentRange) {
-        ranges.push(currentRange);
-        currentRange = null;
-      }
-      continue;
-    }
-    if (!currentRange) {
-      currentRange = { start: seg, end: seg };
-    } else {
-      currentRange.end = seg;
-    }
-  }
-  if (currentRange) {
-    ranges.push(currentRange);
-  }
-
-  const rangeToText = (r: Range, withVon: boolean): string => {
-    if (r.start === r.end) {
-      return label[r.start];
-    }
-    if (withVon) {
-      return `von ${label[r.start]} bis ${label[r.end]}`;
-    }
-    return `${label[r.start]} bis ${label[r.end]}`;
-  };
-
-  if (ranges.length === 1) {
-    const r = ranges[0];
-    if (r.start === r.end) {
-      return `heute ${label[r.start]}`;
-    }
-    return `heute von ${label[r.start]} bis ${label[r.end]}`;
-  }
-
-  if (ranges.length === 2) {
-    const first = ranges[0];
-    const second = ranges[1];
-    const firstText = first.start === first.end ? label[first.start] : rangeToText(first, true);
-    const secondText = second.start === second.end ? label[second.start] : rangeToText(second, true);
-    return `heute ${firstText} und dann wieder ${secondText}`;
-  }
-
-  return 'heute';
+  const said = ranges.map(({ start, end }) =>
+    start === end ? SEGMENT_WORDS[start] : t`von ${SEGMENT_EDGES[start]} bis ${SEGMENT_EDGES[end]}`,
+  );
+  if (said.length === 1) return t`heute ${said[0]}`;
+  return said.length === 2 ? t`heute ${said[0]} und dann wieder ${said[1]}` : t`heute`;
 }
 
 /** Index of the hourly time series entry closest to `target`. */

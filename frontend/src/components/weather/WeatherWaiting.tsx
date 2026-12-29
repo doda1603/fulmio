@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { ReactNode } from 'react';
 import type { WeatherSession } from '$lib/weather/weatherSession';
 import type { WorldStage } from '$lib/weather/world/stage';
@@ -12,7 +13,7 @@ export function WeatherLoading({ stage }: { stage: WorldStage }) {
       <div className="wx-wait" role="status" aria-busy="true">
         <p className="flex items-center gap-3 text-lg font-semibold text-white">
           <Icon name="arrows-clockwise" className="h-5 w-5 animate-spin" />
-          Lade Wetterdaten…
+          {t`Lade Wetterdaten…`}
         </p>
         <div className="mt-6 flex gap-3 overflow-hidden" aria-hidden="true">
           {Array.from({ length: 12 }, (_, i) => (
@@ -44,7 +45,7 @@ export function WeatherFailed({ stage, session, gpsLoading, message, startupFail
         <RoundIcon tone="bg-amber-50 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400">
           <Icon name="cloud-warning" duotone className="h-7 w-7" />
         </RoundIcon>
-        <h2 className="text-lg font-semibold tracking-tight text-gray-800 dark:text-gray-100">Fehler beim Laden</h2>
+        <h2 className="text-lg font-semibold tracking-tight text-gray-800 dark:text-gray-100">{t`Fehler beim Laden`}</h2>
         <p className="mt-1.5 text-sm text-gray-600 dark:text-gray-300">{message}</p>
         <div className="mt-5 flex flex-col sm:flex-row sm:flex-wrap sm:justify-center gap-2.5">
           <button
@@ -54,11 +55,11 @@ export function WeatherFailed({ stage, session, gpsLoading, message, startupFail
             className={PRIMARY}
           >
             <Icon name="arrows-clockwise" className="h-4 w-4" />
-            Erneut versuchen
+            {t`Erneut versuchen`}
           </button>
           <button type="button" onClick={session.openSearch} className={SECONDARY}>
             <Icon name="magnifying-glass" className="h-4 w-4" />
-            Ort suchen
+            {t`Ort suchen`}
           </button>
           <GpsButton session={session} loading={gpsLoading} />
         </div>
@@ -76,15 +77,14 @@ export function WeatherWithoutPlace({ stage, session, gpsLoading }: EmptyProps) 
         <RoundIcon tone="bg-cyan-50 text-cyan-600 dark:bg-cyan-900/30 dark:text-cyan-400">
           <Icon name="map-pin" duotone className="h-7 w-7" />
         </RoundIcon>
-        <h2 className="text-lg font-semibold tracking-tight text-gray-800 dark:text-gray-100">Wähle deinen ersten Favoriten</h2>
+        <h2 className="text-lg font-semibold tracking-tight text-gray-800 dark:text-gray-100">{t`Wähle deinen ersten Favoriten`}</h2>
         <p className="mt-1.5 text-sm text-gray-600 dark:text-gray-300">
-          Du hast noch keinen Standard-Favoriten. Suche nach deinem Ort und speichere ihn als Favorit, um Wetterdaten zu sehen. Oder aktiviere GPS um deinen aktuellen
-          Standort zu verwenden.
+          {t`Du hast noch keinen Standard-Favoriten. Suche nach deinem Ort und speichere ihn als Favorit, um Wetterdaten zu sehen. Oder aktiviere GPS um deinen aktuellen Standort zu verwenden.`}
         </p>
         <div className="mt-5 flex flex-col sm:flex-row sm:justify-center gap-2.5">
           <button type="button" onClick={session.openSearch} className={PRIMARY}>
             <Icon name="magnifying-glass" className="h-4 w-4" />
-            Ort suchen
+            {t`Ort suchen`}
           </button>
           <GpsButton session={session} loading={gpsLoading} />
         </div>
@@ -97,7 +97,7 @@ function GpsButton({ session, loading }: { session: WeatherSession; loading: boo
   return (
     <button type="button" onClick={() => void session.activateGps()} disabled={loading} className={SECONDARY}>
       <Icon name="navigation-arrow" className={`h-4 w-4 ${loading ? 'animate-pulse' : ''}`} />
-      {loading ? 'Standort wird ermittelt…' : 'Aktuellen Standort verwenden'}
+      {loading ? t`Standort wird ermittelt…` : t`Aktuellen Standort verwenden`}
     </button>
   );
 }

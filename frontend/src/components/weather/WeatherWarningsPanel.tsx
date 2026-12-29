@@ -1,3 +1,6 @@
+import { plural, t } from '@lingui/core/macro';
+import { locale } from '$lib/i18n/language';
+import { warningTitle, onlyInGerman } from '$lib/weather/warningText';
 import { useState } from 'react';
 import type { OfficialWarningsStatus, OfficialWeatherWarning } from '$lib/weather/officialWarnings';
 import { Icon } from '../ui/Icon';
@@ -25,7 +28,7 @@ function severityStyle(severity: string): SeverityStyle {
     case 'extreme':
       return {
         level: 4,
-        label: 'Extremes Unwetter',
+        label: t`Extremes Unwetter`,
         card: 'bg-purple-50 dark:bg-purple-950/40 border-purple-300 dark:border-purple-700/70',
         bar: 'bg-purple-600 dark:bg-purple-400',
         badge: 'bg-purple-700 text-white',
@@ -33,7 +36,7 @@ function severityStyle(severity: string): SeverityStyle {
     case 'severe':
       return {
         level: 3,
-        label: 'Unwetter',
+        label: t`Unwetter`,
         card: 'bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-700/70',
         bar: 'bg-red-600 dark:bg-red-400',
         badge: 'bg-red-600 text-white',
@@ -41,7 +44,7 @@ function severityStyle(severity: string): SeverityStyle {
     case 'moderate':
       return {
         level: 2,
-        label: 'Markantes Wetter',
+        label: t`Markantes Wetter`,
         card: 'bg-orange-50 dark:bg-orange-950/40 border-orange-300 dark:border-orange-700/70',
         bar: 'bg-orange-500 dark:bg-orange-400',
         badge: 'bg-orange-500 text-white',
@@ -49,7 +52,7 @@ function severityStyle(severity: string): SeverityStyle {
     case 'minor':
       return {
         level: 1,
-        label: 'Wetterwarnung',
+        label: t`Wetterwarnung`,
         card: 'bg-yellow-50 dark:bg-yellow-950/30 border-yellow-300 dark:border-yellow-700/60',
         bar: 'bg-yellow-400 dark:bg-yellow-400',
         badge: 'bg-yellow-300 text-yellow-950',
@@ -57,7 +60,7 @@ function severityStyle(severity: string): SeverityStyle {
     default:
       return {
         level: 0,
-        label: 'Vorabinformation',
+        label: t`Vorabinformation`,
         card: 'bg-sky-50 dark:bg-sky-950/30 border-sky-200 dark:border-sky-800/60',
         bar: 'bg-sky-400 dark:bg-sky-500',
         badge: 'bg-sky-100 text-sky-900 dark:bg-sky-900/60 dark:text-sky-100',
@@ -74,7 +77,7 @@ function parseTime(value: string | undefined): Date | null {
 }
 
 function formatTime(d: Date): string {
-  return d.toLocaleString('de-DE', {
+  return d.toLocaleString(locale, {
     weekday: 'short',
     day: '2-digit',
     month: '2-digit',
@@ -86,10 +89,10 @@ function formatTime(d: Date): string {
 function periodLabel(w: OfficialWeatherWarning): string {
   const onset = parseTime(w.onset);
   const expires = parseTime(w.expires);
-  if (onset && expires) return `${formatTime(onset)} – ${formatTime(expires)} Uhr`;
-  if (onset) return `ab ${formatTime(onset)} Uhr`;
-  if (expires) return `bis ${formatTime(expires)} Uhr`;
-  return 'Zeitraum nicht angegeben';
+  if (onset && expires) return t`${formatTime(onset)} – ${formatTime(expires)} Uhr`;
+  if (onset) return t`ab ${formatTime(onset)} Uhr`;
+  if (expires) return t`bis ${formatTime(expires)} Uhr`;
+  return t`Zeitraum nicht angegeben`;
 }
 
 function isActiveNow(w: OfficialWeatherWarning): boolean {
@@ -130,14 +133,14 @@ export function WeatherWarningsPanel({ warnings: allWarnings, status, compact = 
       {!loading && elsewhere.length > 0 && (
         <details className="wx-card mt-3 px-4 py-3 sm:px-5">
           <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-gray-700 dark:text-gray-200">
-            Weitere Warnungen in diesem Land ({elsewhere.length})
+            {t`Weitere Warnungen in diesem Land (${elsewhere.length})`}
           </summary>
           {/* Without bullets VoiceOver no longer announces a list, the role brings it back */}
           {/* eslint-disable-next-line jsx-a11y/no-redundant-roles */}
           <ul className="mt-2 space-y-2" role="list">
             {elsewhere.slice(0, maxVisible * 3).map((w) => (
               <li key={w.id} className="text-xs leading-snug text-gray-700 dark:text-gray-300">
-                <span className="font-semibold">{w.area || w.event}:</span> {w.headline || w.event} · {severityStyle(w.severity).label}
+                <span className="font-semibold">{w.area || w.event}:</span> {warningTitle(w)} · {severityStyle(w.severity).label}
               </li>
             ))}
           </ul>
@@ -154,7 +157,7 @@ function Loading() {
         className="h-4 w-4 shrink-0 rounded-full border-2 border-gray-300 border-t-transparent animate-spin dark:border-zinc-600 dark:border-t-transparent"
         aria-hidden="true"
       />
-      <p className="text-sm text-gray-500 dark:text-gray-400">Amtliche Warnungen werden geladen…</p>
+      <p className="text-sm text-gray-500 dark:text-gray-400">{t`Amtliche Warnungen werden geladen…`}</p>
     </div>
   );
 }
@@ -166,8 +169,8 @@ function NoWarnings({ failed }: { failed: boolean }) {
         <>
           <Icon name="warning" className="h-5 w-5 text-amber-500 dark:text-amber-400" />
           <p className="text-sm text-gray-600 dark:text-gray-300">
-            Amtliche Warnungen konnten nicht geladen werden.{' '}
-            <span className="text-gray-500 dark:text-gray-400">Bitte später erneut versuchen.</span>
+            {t`Amtliche Warnungen konnten nicht geladen werden.`}{' '}
+            <span className="text-gray-500 dark:text-gray-400">{t`Bitte später erneut versuchen.`}</span>
           </p>
         </>
       ) : (
@@ -178,7 +181,7 @@ function NoWarnings({ failed }: { failed: boolean }) {
           >
             <Icon name="check" className="h-3.5 w-3.5" />
           </span>
-          <p className="text-sm text-gray-600 dark:text-gray-300">Keine amtlichen Warnungen für diesen Ort</p>
+          <p className="text-sm text-gray-600 dark:text-gray-300">{t`Keine amtlichen Warnungen für diesen Ort`}</p>
         </>
       )}
     </div>
@@ -196,14 +199,14 @@ interface LocalWarningsProps {
 function LocalWarnings({ warnings, maxVisible, compact, expandedIds, onToggle }: LocalWarningsProps) {
   const hidden = warnings.length - maxVisible;
   return (
-    <section className="wx-card p-4 sm:p-5" aria-label="Amtliche Unwetterwarnungen">
+    <section className="wx-card p-4 sm:p-5" aria-label={t`Amtliche Unwetterwarnungen`}>
       <div className="flex items-center justify-between gap-3 mb-3">
         <h3 className="text-lg font-semibold tracking-tight text-gray-800 dark:text-gray-100 flex items-center gap-3 min-w-0">
           <IconBadge name="warning" className="bg-amber-50 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400" />
-          <span className="truncate">Wetterwarnungen</span>
+          <span className="truncate">{t`Wetterwarnungen`}</span>
         </h3>
         <span className="shrink-0 rounded-full bg-gray-100 dark:bg-zinc-800 px-2.5 py-1 text-xs font-medium text-gray-600 dark:text-gray-300">
-          {warnings.length} aktiv
+          {t`${warnings.length} aktiv`}
         </span>
       </div>
 
@@ -217,7 +220,7 @@ function LocalWarnings({ warnings, maxVisible, compact, expandedIds, onToggle }:
 
       {hidden > 0 && (
         <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">
-          + {hidden} weitere Warnung{hidden === 1 ? '' : 'en'} für diesen Ort
+          {plural(hidden, { one: '+ # weitere Warnung für diesen Ort', other: '+ # weitere Warnungen für diesen Ort' })}
         </p>
       )}
     </section>
@@ -256,17 +259,17 @@ function Warning({ warning: w, compact, expanded, onToggle }: WarningProps) {
                   />
                 ))}
               </span>
-              Stufe {sev.level}
+              {t`Stufe ${sev.level}`}
             </>
           ) : (
-            'Info'
+            t`Info`
           )}
         </span>
         <span className="text-xs font-semibold text-gray-800 dark:text-gray-100">{sev.label}</span>
-        {!isActiveNow(w) && <span className="text-xs font-medium text-gray-500 dark:text-gray-400">· angekündigt</span>}
+        {!isActiveNow(w) && <span className="text-xs font-medium text-gray-500 dark:text-gray-400">· {t`angekündigt`}</span>}
       </div>
 
-      <p className="text-sm font-semibold leading-snug text-gray-900 dark:text-gray-50 break-words">{w.headline || w.event}</p>
+      <p className="text-sm font-semibold leading-snug text-gray-900 dark:text-gray-50 break-words">{warningTitle(w)}</p>
       {w.area && <p className="mt-0.5 text-xs text-gray-700 dark:text-gray-300">{w.area}</p>}
 
       <p className="mt-1 flex items-start gap-1.5 text-xs text-gray-700 dark:text-gray-300">
@@ -274,22 +277,26 @@ function Warning({ warning: w, compact, expanded, onToggle }: WarningProps) {
         <span className="tabular-nums">{periodLabel(w)}</span>
       </p>
 
+      {onlyInGerman(w) && w.description && (!compact || expanded) && (
+        <p className="mt-2 text-xs font-semibold text-gray-700 dark:text-gray-300">{t`Text des Deutschen Wetterdiensts, nur auf Deutsch:`}</p>
+      )}
       {w.description && (!compact || expanded) && (
         <p
           className={`mt-2 text-xs leading-relaxed text-gray-700 dark:text-gray-300 break-words ${expanded ? '' : 'line-clamp-3'}`}
+          lang={onlyInGerman(w) ? 'de' : undefined}
         >
           {w.description}
         </p>
       )}
       {expanded && w.instruction && (
         <p className="mt-2 text-xs leading-relaxed text-gray-700 dark:text-gray-300 break-words">
-          <span className="font-semibold">Verhaltenshinweis:</span> {w.instruction}
+          <span className="font-semibold">{t`Verhaltenshinweis:`}</span> <span lang={onlyInGerman(w) ? 'de' : undefined}>{w.instruction}</span>
         </p>
       )}
 
       <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3">
         <p className="text-xs text-gray-500 dark:text-gray-400">
-          {w.official ? 'Amtliche Warnung' : 'Hinweis'} · {w.source || 'DWD'}
+          {w.official ? t`Amtliche Warnung` : t`Hinweis`} · {w.source || 'DWD'}
         </p>
         {hasMore && (
           <button
@@ -298,7 +305,7 @@ function Warning({ warning: w, compact, expanded, onToggle }: WarningProps) {
             aria-expanded={expanded}
             onClick={onToggle}
           >
-            {expanded ? 'Weniger anzeigen' : 'Details anzeigen'}
+            {expanded ? t`Weniger anzeigen` : t`Details anzeigen`}
           </button>
         )}
       </div>

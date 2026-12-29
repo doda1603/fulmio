@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro';
 import type { ReactNode } from 'react';
 import { eur, monthLong } from '$lib/financePlan/format';
 import { unterschied, type Unterschied, type Veraenderung } from '$lib/financePlan/veraenderungen';
@@ -6,7 +7,7 @@ import { HeutigTag } from '../views/HeutigTag';
 import { mitFinger } from '../zeiger';
 import type { Kapital } from './Kapital';
 import type { KapitalBild, Linie, Stelle } from './KapitalBild';
-import { betragText, danachText, jeMonat, richtung, weitere } from './KapitalTexte';
+import { betragText, danachText, jeMonat, richtung } from './KapitalTexte';
 
 /** Below the capital chart: what the numbers in it mean, or why the scenarios drift apart */
 export function KapitalListe({ ui, kapital }: { ui: FpUi; kapital: Kapital }) {
@@ -18,7 +19,7 @@ export function KapitalListe({ ui, kapital }: { ui: FpUi; kapital: Kapital }) {
 		return (
 			<div className="sa-was" id="capWas">
 				<h3>
-					Was die Linie verändert
+					{t`Was die Linie verändert`}
 					<HeutigTag ui={ui} />
 				</h3>
 				<ol>
@@ -37,7 +38,7 @@ export function KapitalListe({ ui, kapital }: { ui: FpUi; kapital: Kapital }) {
 	return (
 		<div className="sa-was" id="capWas">
 			<h3>
-				Warum die Linien auseinanderlaufen
+				{t`Warum die Linien auseinanderlaufen`}
 				<HeutigTag ui={ui} />
 			</h3>
 			<Unterschiede kapital={kapital} bild={bild} liste={unterschiede(ui, bild)} />
@@ -76,17 +77,12 @@ function VeraenderungZeile({ v, nr }: { v: Veraenderung; nr: number }) {
 			<span className="sa-was-text">
 				<small>{monthLong(v.mi)}</small>
 				<b>{erster.text}</b>
-				{dazu && (
-					<small>
-						Dazu: {dazu}
-						{andere.length > 2 && ` und ${weitere(andere.length - 2)}`}
-					</small>
-				)}
+				{dazu && <small>{andere.length > 2 ? plural(andere.length - 2, { one: `Dazu: ${dazu} und eine weitere`, other: `Dazu: ${dazu} und # weitere` }) : t`Dazu: ${dazu}`}</small>}
 				{monatlich && <small>{danachText(v)}</small>}
 			</span>
 			<span className={`sa-was-wert ${ton}`}>
-				{monatlich ? eur(v.proMonat, { sign: true }) : Math.abs(v.einmalig) < 1 ? '±0 €' : eur(v.einmalig, { sign: true })}
-				<small>{monatlich ? 'im Monat' : Math.abs(v.einmalig) < 1 ? 'gleicht sich aus' : 'einmalig'}</small>
+				{monatlich ? eur(v.proMonat, { sign: true }) : Math.abs(v.einmalig) < 1 ? t`±0 €` : eur(v.einmalig, { sign: true })}
+				<small>{monatlich ? t`im Monat` : Math.abs(v.einmalig) < 1 ? t`gleicht sich aus` : t`einmalig`}</small>
 			</span>
 		</>
 	);
@@ -95,9 +91,12 @@ function VeraenderungZeile({ v, nr }: { v: Veraenderung; nr: number }) {
 /** Changes that have no room next to the most important ones */
 function OhneNummer({ n }: { n: number }) {
 	if (n <= 0) return null;
+	const wo = mitFinger()
+		? plural(n, { one: 'Eine weitere Veränderung steht im Hinweis, wenn du auf die Linie tippst.', other: '# weitere Veränderungen stehen im Hinweis, wenn du auf die Linie tippst.' })
+		: plural(n, { one: 'Eine weitere Veränderung steht im Hinweis, wenn du über die Linie fährst.', other: '# weitere Veränderungen stehen im Hinweis, wenn du über die Linie fährst.' });
 	return (
 		<p className="faint">
-			{n === 1 ? 'Eine weitere Veränderung steht' : `${n} weitere Veränderungen stehen`} im Hinweis, wenn du {mitFinger() ? 'auf die Linie tippst' : 'über die Linie fährst'}. Ein kürzerer Zeitraum zeigt mehr davon.
+			{wo} {t`Ein kürzerer Zeitraum zeigt mehr davon.`}
 		</p>
 	);
 }
@@ -115,7 +114,7 @@ function Unterschiede({ kapital, bild, liste }: { kapital: Kapital; bild: Kapita
 	return (
 		<>
 			<p className="faint">
-				Kapital Ende {monthLong(bild.rows[letzter].mi)}, verglichen mit „{bild.linien[0].sim.sz.name}“. {mitFinger() ? 'Tippe auf eine Linie' : 'Fahr über eine Linie'}, um den Stand in jedem Monat zu sehen.
+				{t`Kapital Ende ${monthLong(bild.rows[letzter].mi)}, verglichen mit „${bild.linien[0].sim.sz.name}“.`} {mitFinger() ? t`Tippe auf eine Linie, um den Stand in jedem Monat zu sehen.` : t`Fahr über eine Linie, um den Stand in jedem Monat zu sehen.`}
 			</p>
 			<ul>
 				{liste.map(({ l, linie, u }) => (
@@ -144,10 +143,10 @@ function UnterschiedZeile({ l, u }: { l: Linie; u: Unterschied }) {
 						))}
 					</span>
 				) : (
-					<small>Kein Unterschied.</small>
+					<small>{t`Kein Unterschied.`}</small>
 				)}
 			</span>
-			<span className={`sa-was-wert ${u.diff > 1 ? 'plus' : u.diff < -1 ? 'minus' : 'gleich'}`}>{Math.abs(u.diff) < 1 ? 'gleich' : eur(u.diff, { sign: true })}</span>
+			<span className={`sa-was-wert ${u.diff > 1 ? 'plus' : u.diff < -1 ? 'minus' : 'gleich'}`}>{Math.abs(u.diff) < 1 ? t`gleich` : eur(u.diff, { sign: true })}</span>
 		</>
 	);
 }

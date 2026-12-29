@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { eur, monthLong, monthShort, NF0, nowIdx } from '$lib/financePlan/format';
 import { bisDahin, type Meilensteine as MeilensteinDaten } from '$lib/financePlan/meilensteine';
 import { useErstmals } from '../diagramm';
@@ -24,46 +25,46 @@ export function Meilensteine({ ui, m }: { ui: FpUi; m: MeilensteinDaten }) {
 		<section className="block sa-ms" aria-labelledby="saMsKopf">
 			<div className="block-head">
 				<h2 id="saMsKopf">
-					Meilensteine
+					{t`Meilensteine`}
 					<HeutigTag ui={ui} />
 				</h2>
 				{m.naechster ? (
-					<p>
-						Als Nächstes: {m.naechster.titel}, {bisDahin(m.naechster.mi!, heute)}
-					</p>
+					<p>{t`Als Nächstes: ${m.naechster.titel}, ${bisDahin(m.naechster.mi!, heute)}`}</p>
 				) : (
-					m.liste.some((x) => x.erreicht) && <p>Alles, was der Plan erreicht, ist geschafft.</p>
+					m.liste.some((x) => x.erreicht) && <p>{t`Alles, was der Plan erreicht, ist geschafft.`}</p>
 				)}
 			</div>
 			<div className="grid-2 sa-ms-raster">
 				<div className="sa-ms-teil">
-					<h3>Gespart oder verdient?</h3>
-					<p className="sa-br-satz">{kreuz ? kreuz.satz : 'Wie viel ihr im Jahr spart und wie viel das Ersparte im selben Jahr einbringt, nach Steuern.'}</p>
+					<h3>{t`Gespart oder verdient?`}</h3>
+					<p className="sa-br-satz">{kreuz ? kreuz.satz : t`Wie viel ihr im Jahr spart und wie viel das Ersparte im selben Jahr einbringt, nach Steuern.`}</p>
 					<div className="legend sa-ms-legende">
 						<span>
 							<i className="bar" style={{ background: 'var(--in)' }} />
-							Gespart
+							{t`Gespart`}
 						</span>
 						{entnommen && (
 							<span>
 								<i className="bar" style={{ background: 'var(--out)' }} />
-								Dem Ersparten entnommen
+								{t`Dem Ersparten entnommen`}
 							</span>
 						)}
 						<span>
 							<i style={{ background: 'var(--brass)' }} />
-							Erträge
+							{t`Erträge`}
 						</span>
 					</div>
 					<ErtraegeDiagramm
 						ui={ui}
-						label={`Je Jahr: gespart und Erträge des Ersparten${m.kreuzung !== null ? `, ab ${m.kreuzung} sind die Erträge höher` : ''}. Mit den Pfeiltasten durch die Jahre gehen.`}
+						label={m.kreuzung !== null
+							? t`Je Jahr: gespart und Erträge des Ersparten, ab ${m.kreuzung} sind die Erträge höher. Mit den Pfeiltasten durch die Jahre gehen.`
+							: t`Je Jahr: gespart und Erträge des Ersparten. Mit den Pfeiltasten durch die Jahre gehen.`}
 					/>
 				</div>
 				<div className="sa-ms-teil">
 					{f && ziel && (
 						<div className="sa-ms-ziel">
-							<div className={`sa-ms-ring ${auf ? 'auf' : ''}`} role="img" aria-label={`${NF0.format(f.anteil * 100)} % des Wegs von ${eur(f.von)} zu ${ziel.titel}`}>
+							<div className={`sa-ms-ring ${auf ? 'auf' : ''}`} role="img" aria-label={t`${NF0.format(f.anteil * 100)} % des Wegs von ${eur(f.von)} zu ${ziel.titel}`}>
 								<svg viewBox="0 0 112 112" aria-hidden="true">
 									<circle className="spur" cx="56" cy="56" r={R} />
 									<circle className="fort" cx="56" cy="56" r={R} transform="rotate(-90 56 56)" strokeDasharray={U} strokeDashoffset={U * (1 - f.anteil)} style={eigene({ '--u': U })} />
@@ -74,10 +75,10 @@ export function Meilensteine({ ui, m }: { ui: FpUi; m: MeilensteinDaten }) {
 								</span>
 							</div>
 							<div className="sa-ms-ziel-text">
-								<p className="stat-label">Auf dem Weg zu</p>
+								<p className="stat-label">{t`Auf dem Weg zu`}</p>
 								<p className="stat-value">{ziel.titel}</p>
 								<p className="stat-sub">
-									{zuBeginn ? 'Zu Beginn' : `Ende ${monthShort(f.mi)}`} {eur(f.jetzt)}, es fehlen {eur(f.bis - f.jetzt)}. Laut Plan im {monthLong(ziel.mi!)}.
+									{zuBeginn ? t`Zu Beginn ${eur(f.jetzt)}, es fehlen ${eur(f.bis - f.jetzt)}.` : t`Ende ${monthShort(f.mi)} ${eur(f.jetzt)}, es fehlen ${eur(f.bis - f.jetzt)}.`} {t`Laut Plan im ${monthLong(ziel.mi!)}.`}
 								</p>
 							</div>
 						</div>
@@ -96,7 +97,7 @@ export function Meilensteine({ ui, m }: { ui: FpUi; m: MeilensteinDaten }) {
 									<div>
 										<b>{x.titel}</b>
 										<small>
-											{x.mi === null ? 'nicht im Plan' : x.erreicht ? `erreicht im ${monthLong(x.mi)}` : `${monthLong(x.mi)}, ${bisDahin(x.mi, heute)}`}
+											{x.mi === null ? t`nicht im Plan` : x.erreicht ? t`erreicht im ${monthLong(x.mi)}` : `${monthLong(x.mi)}, ${bisDahin(x.mi, heute)}`}
 											{x.alter ? ` · ${x.alter}` : ''}
 										</small>
 										{/* For amounts, only if the plan does not reach them; the crossover is already stated above the chart */}
@@ -106,7 +107,7 @@ export function Meilensteine({ ui, m }: { ui: FpUi; m: MeilensteinDaten }) {
 							))}
 						</ol>
 					) : (
-						<p className="empty-note">Sobald das Kapital wächst, erscheinen hier runde Beträge und wann das Ersparte mehr einbringt, als ihr spart.</p>
+						<p className="empty-note">{t`Sobald das Kapital wächst, erscheinen hier runde Beträge und wann das Ersparte mehr einbringt, als ihr spart.`}</p>
 					)}
 				</div>
 			</div>

@@ -201,3 +201,19 @@ func TestFavoriteAbroad(t *testing.T) {
 		t.Fatal("Germany stays with the DWD")
 	}
 }
+
+func TestMeteoalarmSpeaksEnglishIfItCan(t *testing.T) {
+	infos := []meteoalarmInfo{{Language: "en-GB", Event: "Storm", Headline: "Storm warning"}, {Language: "de-DE", Event: "Sturm", Headline: "Sturmwarnung"}}
+	picked, _ := pickMeteoalarmInfo(infos)
+	w := WeatherWarning{Event: picked.Event, Headline: picked.Headline, english: englishText(infos, picked)}
+	if got := w.In("de"); got.Headline != "Sturmwarnung" {
+		t.Errorf("German: %q", got.Headline)
+	}
+	if got := w.In("en"); got.Headline != "Storm warning" || got.Event != "Storm" {
+		t.Errorf("English: %+v", got)
+	}
+	// Without English it stays as it is
+	if got := (WeatherWarning{Headline: "Sturmwarnung", english: englishText(infos[1:], infos[1])}).In("en"); got.Headline != "Sturmwarnung" {
+		t.Errorf("only German: %q", got.Headline)
+	}
+}

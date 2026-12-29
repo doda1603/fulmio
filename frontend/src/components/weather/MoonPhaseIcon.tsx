@@ -1,3 +1,5 @@
+import { percent } from '$lib/i18n/format';
+
 interface Props {
   /** illuminated share in percent (0–100) */
   illumination: number;

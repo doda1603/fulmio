@@ -31,6 +31,7 @@ export interface JahrBlock {
 	schnitt: JahrZahlen | null;
 }
 
+// eslint-disable-next-line lingui/no-unlocalized-strings -- keys
 const FLUSS = ['zu', 'ab', 'ue', 'zins', 'steuer', 'insDepot'] as const;
 /** This many years are shown without steps */
 export const OHNE_SCHRITTE = 8;

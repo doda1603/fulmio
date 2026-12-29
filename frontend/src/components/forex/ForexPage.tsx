@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useEffect, useState } from 'react';
 import { currentUser } from '$lib/authService';
 import { readLastPair, rememberLastPair, type CurrencyPair } from '$lib/currencies';
@@ -86,14 +87,14 @@ function Converter({ userId }: { userId: string | undefined }) {
 			<div className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl border border-white/20 dark:border-gray-700/50 rounded-3xl shadow-xl shadow-indigo-500/5 dark:shadow-black/20 p-5 sm:p-8">
 				<div className="text-center mb-6">
 					<h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-indigo-600 to-cyan-600 dark:from-indigo-400 dark:to-cyan-400 bg-clip-text text-transparent">
-						Währungsrechner
+						{t`Währungsrechner`}
 					</h1>
-					<p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Echtzeit-Wechselkurse</p>
+					<p className="text-sm text-slate-500 dark:text-slate-400 mt-1">{t`Echtzeit-Wechselkurse`}</p>
 				</div>
 
 				<div className="space-y-4">
 					<CurrencyPicker
-						label="Von"
+						label={t`Von`}
 						value={base}
 						open={open === 'base'}
 						onOpen={(show) => setOpen(show ? 'base' : null)}
@@ -110,7 +111,7 @@ function Converter({ userId }: { userId: string | undefined }) {
 							value={amount}
 							onChange={(event) => setAmount(event.target.value)}
 							placeholder="0.00"
-							aria-label="Betrag"
+							aria-label={t`Betrag`}
 						/>
 					</div>
 
@@ -118,7 +119,7 @@ function Converter({ userId }: { userId: string | undefined }) {
 						<button
 							type="button"
 							className="p-3 rounded-full bg-gradient-to-r from-indigo-500 to-cyan-500 text-white shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/50 hover:scale-110 active:scale-95 transition-all duration-200"
-							title="Währungen tauschen"
+							title={t`Währungen tauschen`}
 							onClick={() => setPair({ base: quote, quote: base })}
 						>
 							<svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -128,7 +129,7 @@ function Converter({ userId }: { userId: string | undefined }) {
 					</div>
 
 					<CurrencyPicker
-						label="Nach"
+						label={t`Nach`}
 						value={quote}
 						open={open === 'quote'}
 						onOpen={(show) => setOpen(show ? 'quote' : null)}

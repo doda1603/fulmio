@@ -4,6 +4,7 @@
  * it exactly like the plan (simulate, retirement, earliest start). "Als Szenario anlegen" takes the
  * same copy, so the new scenario looks exactly like the what-if.
  */
+import { plural, t } from '@lingui/core/macro';
 import { clamp, NF1 } from './format';
 import { defaultRente, renteOptionen, type FinanzDaten, type Szenario } from './model';
 import { renteFruehestens, renteRechnen, simulate, type RenteErgebnis, type RenteFrueh, type RentePlan, type Sim, type SimOptions } from './simulate';
@@ -71,16 +72,16 @@ export function probeSzenario(sz: Szenario, w: ProbeWerte): Szenario {
 /** What differs from the plan, as short parts: "Rendite −1 Punkt", "Rente 2 Jahre später". Empty: nothing changed */
 export function probeTeile(sz: Szenario, w: ProbeWerte, name: (w: number) => string, rp: RentePlan | null = null): string[] {
 	const out: string[] = [];
-	if (w.rendite) out.push(`Rendite ${vz(w.rendite)} ${Math.abs(w.rendite) === 1 ? 'Punkt' : 'Punkte'}`);
+	if (w.rendite) out.push(plural(Math.abs(w.rendite), { one: `Rendite ${vz(w.rendite)} Punkt`, other: `Rendite ${vz(w.rendite)} Punkte` }));
 	const infl = +sz.grund.inflation || 0;
-	if (w.inflation && Math.max(0, infl + w.inflation) !== infl) out.push(`Inflation ${zahl(Math.max(0, infl + w.inflation))} %`);
-	if (w.ausgaben) out.push(`Ausgaben ${vz(w.ausgaben)} %`);
-	if (w.einnahmen) out.push(`Einnahmen ${vz(w.einnahmen)} %`);
-	if (w.rente && rp) out.push(`Rente ${Math.abs(w.rente)} ${Math.abs(w.rente) === 1 ? 'Jahr' : 'Jahre'} ${w.rente > 0 ? 'später' : 'früher'}`);
+	if (w.inflation && Math.max(0, infl + w.inflation) !== infl) out.push(t`Inflation ${zahl(Math.max(0, infl + w.inflation))} %`);
+	if (w.ausgaben) out.push(t`Ausgaben ${vz(w.ausgaben)} %`);
+	if (w.einnahmen) out.push(t`Einnahmen ${vz(w.einnahmen)} %`);
+	if (w.rente && rp) out.push(w.rente > 0 ? plural(w.rente, { one: 'Rente # Jahr später', other: 'Rente # Jahre später' }) : plural(-w.rente, { one: 'Rente # Jahr früher', other: 'Rente # Jahre früher' }));
 	for (const i of [0, 1]) {
 		const v = w.lang45[i];
 		if (v === null || v === !!sz.rente?.lang45?.[i] || !mitGesetzlich(sz, i) || !rp?.byW[String(i + 1)]) continue;
-		out.push(`${name(i + 1)} ${v ? 'mit' : 'ohne'} 45 Beitragsjahre${v ? 'n' : ''}`);
+		out.push(v ? t`${name(i + 1)} mit 45 Beitragsjahren` : t`${name(i + 1)} ohne 45 Beitragsjahre`);
 	}
 	return out;
 }

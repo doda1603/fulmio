@@ -34,28 +34,33 @@ const reactFiles = ['src/**/*.tsx', 'src/components/**/*.ts', 'src/lib/react/**/
 const translated = [
 	'src/components/*.tsx',
 	'src/components/{account,auth,consent,consumption,crew,dashboard,modules,navbar,push,settings,shopping,ui}/**/*.{ts,tsx}',
-	'src/components/legal/LegalLinks.tsx',
+	'src/{components,lib}/legal/*.{ts,tsx}',
 	'src/routes/*.tsx',
 	'src/lib/{accountDeletion,aiConsent,authForm,authService,dashboardInsights,dashboardService,moduleCatalog,moduleSaver,moduleSelection,navItems,pushService}.ts',
 	'src/lib/{consumption,shopping,solar}*.ts',
 	'src/lib/{crew,i18n,push,react}/*.ts',
-	'src/components/weather/{PushPreferencesForm,WeatherPush}.tsx',
-	'src/lib/weather/pushPreferences.ts'
+	'src/{components,lib}/{financePlan,weather}/**/*.{ts,tsx}',
+	'src/components/{admin,courses,forex}/**/*.{ts,tsx}',
+	'src/lib/{adminInsights,adminService,coursesService,currencies,forexService,financePlanPush,financePlanService}.ts',
+	'src/lib/{bathymetry,consensusWeights,dwdPollen,favorites,geocoding,geolocation,marine,weather}Service.ts'
 ];
 
-/** Still German: the weather in the general folder, and what only admins see */
+/** Not texts, although they look like it */
 const later = [
-	'src/components/{AirQuality,EnsembleChartSection,EnsemblePlume,FavoritesFullscreen,LocationSearch,Minutely15Forecast,WeatherApp}.tsx',
-	'src/routes/admin.tsx',
+	// Names of regions and code for the graphics card
+	'src/lib/weather/{consensusTerrain,widgetScript}.ts',
+	'src/lib/weather/world/{renderer,shaders,showRenderer,shows/*}.ts',
+	'src/lib/weather/__tests__/*.ts',
+	'src/lib/financePlan/__tests__/*.ts',
 	// Words to understand what is typed, one set per language
 	'src/lib/shoppingAmounts.ts',
 	'src/**/testData.ts',
-	'src/**/*.test.ts'
+	'src/**/*.test.{ts,tsx}'
 ];
 
 // A string counts as a text if it has an umlaut, a German quote, a common German word or starts like a
 // sentence. Everything else is class names, addresses and keys. Names are the same in every language.
-const NAMES = 'Deutsch|English|Crew|Fulmio|Dashboard|System|Online|Offline|Phosphor|Mona Sans|Made with|Chrome|Safari|Firefox|Edge|Browser|Google Chrome|Microsoft Edge|Samsung Internet|Service Worker|Open Source|GitHub|Authorization|Content-Disposition|Failed to fetch|Files|Offer|Web|Bearer|Minor|Moderate|Severe|Extreme';
+const NAMES = 'Deutsch|English|Crew|Fulmio|Dashboard|System|Online|Offline|Phosphor|Mona Sans|Made with|Chrome|Safari|Firefox|Edge|Browser|Google Chrome|Microsoft Edge|Samsung Internet|Service Worker|Open Source|GitHub|Authorization|Content-Disposition|Failed to fetch|DWD|Point|Files|Offer|Web|Bearer|Minor|Moderate|Severe|Extreme';
 const WORDS = 'der|die|das|und|nicht|ein|eine|ist|für|mit|von|zu|auf|im|bei|noch|kein|keine|wird|du|dein|deine|hier|alle|oder|nur|mehr|am|ab|bis|aus|heute|jetzt|Uhr';
 const NOT_A_TEXT = `^(?![\\s\\S]*[äöüßÄÖÜ„])(?![\\s\\S]*(?:^|[\\s(])(?:${WORDS})(?:[\\s.,:!?)…]|$))(?!\\W*[A-Z][a-z]{2,}(?:[\\s.!?:…-]|$))`;
 
@@ -64,7 +69,7 @@ const NOT_A_TEXT = `^(?![\\s\\S]*[äöüßÄÖÜ„])(?![\\s\\S]*(?:^|[\\s(])(?:
 const SHOWN = [
 	`JSXElement > JSXExpressionContainer > :matches(ConditionalExpression, LogicalExpression) > Literal[value=/[a-zäöü]{3}/i]:not([value=/^(?:${NAMES}|kWh)$/])`,
 	`JSXAttribute[name.name=/^(?:placeholder|title|alt|label|aria-label)$/] > Literal[value=/[a-zäöü]{3}|z\\.B/i]:not([value=/^(?:${NAMES}|SUPER-[X-]+)$/])`,
-	'TemplateLiteral:not(CallExpression[callee.name=/^(?:t|plural)$/] *):not(TaggedTemplateExpression > *):not(JSXAttribute[name.name=/class/i] *):not(Property[key.name=/class/i] *) > TemplateElement[value.raw=/^(?!.*(?:[a-z]-[a-z0-9(]|:\\/|^[a-z]+:?$|^\\s*(?:kWh?|[KMG]B|ms|ct|W\\/m²|Bearer|all|px[, ]*\\S*)\\s*$|scale\\()).*(?:^|[\\s(])[A-Za-zÄÖÜäöüß]{2,}(?:[\\s.,!?…:)]|$)/]'
+	'TemplateLiteral:not(CallExpression[callee.name=/^(?:t|plural)$/] *):not(TaggedTemplateExpression > *):not(JSXAttribute[name.name=/class/i] *):not(Property[key.name=/class/i] *) > TemplateElement[value.raw=/^(?!.*(?:[a-z]-[a-z0-9(]|:\\/|^[a-z]+:?$|^[\\s±°]*(?:kWh?|[KMG]B|ms|min|ct|W\\/m²|[kcm]?m(?:\\/h)?|°?C|hPa|Bearer|all|px[, ]*\\S*)[\\s·]*$|(?:scale|rotate|inset)\\(|base64|HTTP |deg[),]|px round|Failed to)).*(?:^|[\\s(])[A-Za-zÄÖÜäöüß]{2,}(?:[\\s.,!?…:)]|$)/]'
 ];
 
 export default [
@@ -107,7 +112,7 @@ export default [
 		rules: {
 			'lingui/no-unlocalized-strings': [
 				'error',
-				{ ignore: [NOT_A_TEXT, `^\\W*(?:${NAMES})\\W*(?:\\| Fulmio)?$`], ignoreNames: [{ regex: { pattern: 'class', flags: 'i' } }, 'type', 'id', 'key'], ignoreFunctions: ['t', 'plural', 'console.*', 'DOMException'] }
+				{ ignore: [NOT_A_TEXT, `^\\W*(?:${NAMES})\\W*(?:\\| Fulmio)?$`], ignoreNames: [{ regex: { pattern: 'class', flags: 'i' } }, 'type', 'id', 'key', 'FONT', 'feld', 'kategorie', 'konto', 'app'], ignoreFunctions: ['t', 'plural', 'console.*', 'DOMException'] }
 			],
 			'no-restricted-syntax': ['error', ...SHOWN.map((selector) => ({ selector, message: 'A text nobody translates, write it with t`…`' }))]
 		}

@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A1F0000000000000000000B4 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = A1F0000000000000000000A4 /* InfoPlist.strings */; };
 		30752F7789C2D1D5D6F8F30E /* TestViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02D7BC284863E279DF46A0F5 /* TestViewController.swift */; };
 		A1F0000000000000000000B3 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A1F0000000000000000000A3 /* PrivacyInfo.xcprivacy */; };
 		A1F0000000000000000000B2 /* PageViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1F0000000000000000000A2 /* PageViewController.swift */; };
@@ -28,6 +29,8 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		A1F0000000000000000000A5 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		A1F0000000000000000000A6 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		02D7BC284863E279DF46A0F5 /* TestViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TestViewController.swift; path = TestViewController.swift; sourceTree = "<group>"; };
 		A1F0000000000000000000A3 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		A1F0000000000000000000A2 /* PageViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PageViewController.swift; sourceTree = "<group>"; };
@@ -96,6 +99,7 @@
 				504EC30E1FED79650016851F /* Assets.xcassets */,
 				504EC3101FED79650016851F /* LaunchScreen.storyboard */,
 				504EC3131FED79650016851F /* Info.plist */,
+				A1F0000000000000000000A4 /* InfoPlist.strings */,
 				2FAD9762203C412B000D30F8 /* config.xml */,
 				50B271D01FEDC1A000F3C39B /* public */,
 			);
@@ -148,6 +152,7 @@
 			knownRegions = (
 				en,
 				Base,
+				de,
 			);
 			mainGroup = 504EC2FB1FED79650016851F;
 			packageReferences = (
@@ -168,6 +173,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				736A9495B66BA9BA91EE41DF /* probe.js in Resources */,
+				A1F0000000000000000000B4 /* InfoPlist.strings in Resources */,
 				A1F0000000000000000000B3 /* PrivacyInfo.xcprivacy in Resources */,
 				504EC3121FED79650016851F /* LaunchScreen.storyboard in Resources */,
 				50B271D11FEDC1A000F3C39B /* public in Resources */,
@@ -206,6 +212,15 @@
 				504EC3111FED79650016851F /* Base */,
 			);
 			name = LaunchScreen.storyboard;
+			sourceTree = "<group>";
+		};
+		A1F0000000000000000000A4 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				A1F0000000000000000000A5 /* de */,
+				A1F0000000000000000000A6 /* en */,
+			);
+			name = InfoPlist.strings;
 			sourceTree = "<group>";
 		};
 /* End PBXVariantGroup section */

@@ -7,6 +7,7 @@
  * - What needs a window (confirmations, panels) is in components/financePlan/aktionen.tsx, saving and sync
  *   are in speicher.ts.
  */
+import { plural, t } from '@lingui/core/macro';
 import { abschlussMonat, type AbschlussMonat } from './abschluss';
 import { empfindlichkeit, laeufe, masse, type Empfindlichkeit, type EmpfMass, type HebelKey, type Lauf } from './empfindlichkeit';
 import { einstiegAngaben, einstiegPlan } from './einstieg';
@@ -214,13 +215,15 @@ export interface SitzungDeps {
 }
 
 const kopie = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
-export const qn = (s: string): string => `„${s}“`;
+export const qn = (s: string): string => t`„${s}“`;
 
 const RECHNUNG_LEER: Rechnung = { sim: null, sims: {}, rente: null, etappen: [], band: null, rl: null, meilensteine: null, sollIst: null, abschluss: null, rueckblick: null };
 
+// eslint-disable-next-line lingui/no-unlocalized-strings -- the id of "everything" in both selections
+const ALLE = 'alle';
 const wahlAnfang = (): Wahl => ({
 	view: 'ueberblick',
-	range: 'alle',
+	range: ALLE,
 	compare: false,
 	kaufkraft: false,
 	schulden: false,
@@ -231,7 +234,7 @@ const wahlAnfang = (): Wahl => ({
 	rlSuche: '',
 	rlArt: '',
 	planFilter: planFilterLeer(),
-	monthYear: 'alle',
+	monthYear: ALLE,
 	nurEreignisse: false,
 	openYears: null,
 	zu: {},
@@ -287,7 +290,7 @@ export function createSitzung(deps: SitzungDeps) {
 
 	/* ───────── Reading ───────── */
 
-	const personName = (w: number | string): string => App.data?.personen?.[+w - 1] || `Person ${w}`;
+	const personName = (w: number | string): string => App.data?.personen?.[+w - 1] || t`Person ${w}`;
 	const daten = (): FinanzDaten => App.data!;
 	const S = (): Szenario => aktivesSzenario(daten());
 	const szName = (id: string): string => App.data?.szenarien.find((s) => s.id === id)?.name ?? '';
@@ -427,10 +430,14 @@ export function createSitzung(deps: SitzungDeps) {
 	}
 	const rlPhase = (y: number): 'vergangen' | 'jetzt' | 'zukunft' => {
 		const ny = yearOf(nowIdx());
+		// eslint-disable-next-line lingui/no-unlocalized-strings -- ids
 		return y < ny ? 'vergangen' : y === ny ? 'jetzt' : 'zukunft';
 	};
-	/** "noch 2.800 € für 2027", worded to suit the year */
-	const rlRestText = (v: number, y: number): string => `${rlPhase(y) === 'vergangen' ? 'Ende' : 'für'} ${y}${v >= -0.5 ? ' noch' : ''} ${eur(v)}`;
+	/** "für 2027 noch 2.800 €", worded to suit the year. Part of a sentence: "Das Konto hat …" */
+	function rlRestText(v: number, y: number): string {
+		if (rlPhase(y) === 'vergangen') return v >= -0.5 ? t`Ende ${y} noch ${eur(v)}` : t`Ende ${y} ${eur(v)}`;
+		return v >= -0.5 ? t`für ${y} noch ${eur(v)}` : t`für ${y} ${eur(v)}`;
+	}
 
 	/** Expanded years in "Monat für Monat", without a choice the first plan year and the current one */
 	const offeneJahre = (): ReadonlySet<number> => App.openYears ?? new Set([yearOf(App.sim!.horizon[0].mi), yearOf(nowIdx())]);
@@ -518,7 +525,7 @@ export function createSitzung(deps: SitzungDeps) {
 		};
 		hinweise();
 		// A selection that no longer exists falls back to the default
-		if (!zeitraeume(sim, nowIdx()).some((o) => o.v === App.range)) App = { ...App, range: 'alle' };
+		if (!zeitraeume(sim, nowIdx()).some((o) => o.v === App.range)) App = { ...App, range: ALLE };
 		if (!masse(empfBasis()).includes(App.empfMass)) App = { ...App, empfMass: 'kapital' };
 		probeRechnenJetzt();
 	}
@@ -599,7 +606,7 @@ export function createSitzung(deps: SitzungDeps) {
 		// What the change to the shown scenario does: card with the course, the message then appears inside it
 		const w = altAus && bleibt ? wirkung(zeigAus(altAus), zeigAus(auswertung())) : null;
 		if (w && altAus) deps.zeigeWirkung({ w, alt: zeigSim(altAus.sim), neu: zeigSim(App.sim!), heutig: heutigAn(), titel: opts.toast ?? null, rueckgaengig: true });
-		else if (opts.toast) deps.melde(opts.toast, opts.undoable ? { label: 'Rückgängig', fn: undo } : undefined);
+		else if (opts.toast) deps.melde(opts.toast, opts.undoable ? { label: t`Rückgängig`, fn: undo } : undefined);
 	}
 	/** Change to the shown scenario */
 	const imSzenario = (fn: (s: Szenario, d: FinanzDaten) => void, opts?: CommitOptionen): void => commit((d) => fn(aktivesSzenario(d), d), opts);
@@ -607,7 +614,7 @@ export function createSitzung(deps: SitzungDeps) {
 	function undo(): void {
 		const prev = undoListe.at(-1);
 		if (!prev) {
-			deps.melde('Es gibt nichts zum Rückgängigmachen.');
+			deps.melde(t`Es gibt nichts zum Rückgängigmachen.`);
 			return;
 		}
 		undoListe = undoListe.slice(0, -1);
@@ -625,8 +632,8 @@ export function createSitzung(deps: SitzungDeps) {
 		deps.speichern();
 		melden();
 		const w = altAus && altSz === S().id ? wirkung(zeigAus(altAus), zeigAus(auswertung())) : null;
-		if (w && altAus) deps.zeigeWirkung({ w, alt: zeigSim(altAus.sim), neu: zeigSim(App.sim!), heutig: heutigAn(), titel: 'Letzte Änderung rückgängig gemacht.', rueckgaengig: false });
-		else deps.melde('Letzte Änderung rückgängig gemacht.');
+		if (w && altAus) deps.zeigeWirkung({ w, alt: zeigSim(altAus.sim), neu: zeigSim(App.sim!), heutig: heutigAn(), titel: t`Letzte Änderung rückgängig gemacht.`, rueckgaengig: false });
+		else deps.melde(t`Letzte Änderung rückgängig gemacht.`);
 	}
 
 	/** A different plan instead of this one, without history: start, onboarding, a state from elsewhere, everything reset */
@@ -693,11 +700,12 @@ export function createSitzung(deps: SitzungDeps) {
 		const ziele = [...wahl.keys()].filter((id) => wahl.get(id)!.size);
 		if (!ziele.length) {
 			offenSetzen(offen.filter((p) => p !== x.p));
-			deps.melde(`Gilt nur in ${qn(x.src.name)}.`);
+			deps.melde(t`Gilt nur in „${x.src.name}“.`);
 			return;
 		}
 		offen = offen.filter((p) => p !== x.p);
 		const teile = new Set([...wahl.values()].flatMap((s) => [...s]));
+		const wo = ziele.length === 1 ? qn(szName(ziele[0])) : t`${ziele.length} Szenarien`;
 		commit(
 			(d) => {
 				const src = d.szenarien.find((s) => s.id === x.src.id);
@@ -706,7 +714,7 @@ export function createSitzung(deps: SitzungDeps) {
 					if (z && src) uebertragen(z, x.p.vorher, src, wahl.get(id));
 				}
 			},
-			{ ziele: [], toast: `${teile.size === 1 ? 'Übernommen' : teile.size + ' Änderungen übernommen'} in ${ziele.length === 1 ? qn(szName(ziele[0])) : ziele.length + ' Szenarien'}.`, undoable: true }
+			{ ziele: [], toast: plural(teile.size, { one: `Übernommen in ${wo}.`, other: `# Änderungen übernommen in ${wo}.` }), undoable: true }
 		);
 		zurueck = { schritt, p: x.p };
 	}
@@ -773,7 +781,7 @@ export function createSitzung(deps: SitzungDeps) {
 	function pruefAusblenden(id: string): void {
 		merkeAls(prWegKey, JSON.stringify([...pruefWeg().add(`${S().id}:${id}`)]));
 		melden();
-		deps.melde(`Ausgeblendet für „${S().name}“ auf diesem Gerät. Unter „Plan prüfen“ lässt es sich wieder zeigen.`);
+		deps.melde(t`Ausgeblendet für „${S().name}“ auf diesem Gerät. Unter „Plan prüfen“ lässt es sich wieder zeigen.`);
 	}
 	function pruefZeigen(): void {
 		merkeAls(prWegKey, JSON.stringify([...pruefWeg()].filter((x) => !x.startsWith(S().id + ':'))));
@@ -784,14 +792,14 @@ export function createSitzung(deps: SitzungDeps) {
 		merkeAls(absWegKey, App.abschluss.mk);
 		App = { ...App, abschluss: null };
 		melden();
-		deps.melde('Ausgeblendet bis zum nächsten Monat. Abschließen geht weiter über „Monat für Monat“.');
+		deps.melde(t`Ausgeblendet bis zum nächsten Monat. Abschließen geht weiter über „Monat für Monat“.`);
 	}
 	function rueckblickAusblenden(): void {
 		if (App.rueckblick === null) return;
 		merkeAls(rbWegKey, String(App.rueckblick));
 		App = { ...App, rueckblick: null };
 		melden();
-		deps.melde('Ausgeblendet. Der Rückblick bleibt über „Monat für Monat“ erreichbar.');
+		deps.melde(t`Ausgeblendet. Der Rückblick bleibt über „Monat für Monat“ erreichbar.`);
 	}
 
 	/* ───────── Schnell durchspielen ─────────
@@ -857,7 +865,7 @@ export function createSitzung(deps: SitzungDeps) {
 
 	const szenarienVoll = (): boolean => {
 		if (daten().szenarien.length < MAX_SZENARIEN) return false;
-		deps.melde(`Es gehen höchstens ${MAX_SZENARIEN} Szenarien.`);
+		deps.melde(t`Es gehen höchstens ${MAX_SZENARIEN} Szenarien.`);
 		return true;
 	};
 	/** Creates a copy as a new scenario and shows it */
@@ -873,14 +881,14 @@ export function createSitzung(deps: SitzungDeps) {
 	}
 	function szenarioKopieren(name: string): void {
 		const src = S();
-		szenarioAnlegen(name, () => kopie(src), { toast: `Szenario „${name}“ angelegt.` });
+		szenarioAnlegen(name, () => kopie(src), { toast: t`Szenario „${name}“ angelegt.` });
 	}
 	/** The what-if as a new scenario: the same copy that was calculated */
 	function probeAlsSzenario(name: string): void {
 		const src = S(), w = probe.state.werte;
 		// Reset first: the new scenario is shown right away and already has the changes
 		probe.update({ werte: probeLeer() });
-		szenarioAnlegen(name, () => probeSzenario(src, w), { toast: `Szenario „${name}“ angelegt. Mit „Szenarien vergleichen“ seht ihr es neben „${src.name}“.` });
+		szenarioAnlegen(name, () => probeSzenario(src, w), { toast: t`Szenario „${name}“ angelegt. Mit „Szenarien vergleichen“ seht ihr es neben „${src.name}“.` });
 	}
 	/** A way to the goal as a new scenario, then preselected for comparison with the previous one */
 	function zielAlsSzenario(name: string, sz: Szenario): void {
@@ -893,7 +901,7 @@ export function createSitzung(deps: SitzungDeps) {
 				for (const p of neu.posten) if (p.id === 'ziel-sparen') p.id = uid();
 				return neu;
 			},
-			{ ziele: [], toast: `Szenario „${name}“ angelegt. Im Überblick lässt es sich mit „${src.name}“ vergleichen.` }
+			{ ziele: [], toast: t`Szenario „${name}“ angelegt. Im Überblick lässt es sich mit „${src.name}“ vergleichen.` }
 		);
 	}
 	const szenarioUmbenennen = (id: string, name: string): void =>
@@ -902,7 +910,7 @@ export function createSitzung(deps: SitzungDeps) {
 				const s = d.szenarien.find((x) => x.id === id);
 				if (s) s.name = name;
 			},
-			{ toast: 'Szenario umbenannt.' }
+			{ toast: t`Szenario umbenannt.` }
 		);
 	function szenarioLoeschen(id: string): void {
 		const name = szName(id);
@@ -911,7 +919,7 @@ export function createSitzung(deps: SitzungDeps) {
 				d.szenarien = d.szenarien.filter((s) => s.id !== id);
 				d.aktivesSzenario = d.szenarien[0].id;
 			},
-			{ toast: `Szenario „${name}“ gelöscht.`, undoable: true }
+			{ toast: t`Szenario „${name}“ gelöscht.`, undoable: true }
 		);
 	}
 
@@ -931,12 +939,13 @@ export function createSitzung(deps: SitzungDeps) {
 			if (x) x.aktiv = !x.aktiv;
 		});
 	const DUPLIZIERT: Record<ListenArt, string> = {
-		posten: 'Posten dupliziert.',
-		kredit: 'Kredit dupliziert.',
-		wert: 'Vermögenswert dupliziert.',
-		etappe: 'Zieletappe dupliziert.',
-		'depot-plan': 'Zeitraum dupliziert. Zum Ändern anklicken.',
+		posten: t`Posten dupliziert.`,
+		kredit: t`Kredit dupliziert.`,
+		wert: t`Vermögenswert dupliziert.`,
+		etappe: t`Zieletappe dupliziert.`,
+		'depot-plan': t`Zeitraum dupliziert. Zum Ändern anklicken.`,
 	};
+	const kopieName = (name = ''): string => t`${name} (Kopie)`;
 	function duplizieren(art: ListenArt, id: string): void {
 		if (art === 'posten' && istTopf(S().posten.find((p) => p.id === id)) && daten().szenarien.length > 1) {
 			topfDuplizieren(id);
@@ -946,7 +955,7 @@ export function createSitzung(deps: SitzungDeps) {
 			(s) => {
 				const L = liste(s, art), i = L.findIndex((x) => x.id === id);
 				if (i < 0) return;
-				const neu = { ...L[i], id: uid(), ...(art === 'depot-plan' ? {} : { name: L[i].name + ' (Kopie)' }) };
+				const neu = { ...L[i], id: uid(), ...(art === 'depot-plan' ? {} : { name: kopieName(L[i].name) }) };
 				// Goals are ordered by date anyway, the copy goes to the end
 				L.splice(art === 'etappe' ? L.length : i + 1, 0, neu);
 			},
@@ -959,19 +968,20 @@ export function createSitzung(deps: SitzungDeps) {
 			(d) => {
 				const q = aktivesSzenario(d).posten.find((x) => x.id === id);
 				if (!q) return;
-				const neu: Posten = { ...q, id: uid(), name: q.name + ' (Kopie)' };
+				const neu: Posten = { ...q, id: uid(), name: kopieName(q.name) };
 				for (const s of d.szenarien) {
 					const i = s.posten.findIndex((x) => x.id === id);
 					s.posten.splice(i < 0 ? s.posten.length : i + 1, 0, { ...neu });
 				}
 			},
-			{ ziele: [], toast: 'Topf dupliziert, in allen Szenarien.', undoable: true }
+			{ ziele: [], toast: t`Topf dupliziert, in allen Szenarien.`, undoable: true }
 		);
 	/** Deletes in the shown scenario. `ziele`: already decided, otherwise the bar asks about the others */
 	function loeschen(art: ListenArt, id: string, ziele?: string[]): void {
 		const x = liste(kopie(S()), art).find((y) => y.id === id);
 		if (!x) return;
-		const toast = { posten: `„${x.name}“ gelöscht.`, kredit: `Kredit „${x.name}“ gelöscht.`, wert: `Vermögenswert „${x.name}“ gelöscht.`, etappe: `Zieletappe „${x.name}“ gelöscht.`, 'depot-plan': 'Zeitraum gelöscht.' }[art];
+		const { name = '' } = x;
+		const toast = { posten: t`„${name}“ gelöscht.`, kredit: t`Kredit „${name}“ gelöscht.`, wert: t`Vermögenswert „${name}“ gelöscht.`, etappe: t`Zieletappe „${name}“ gelöscht.`, 'depot-plan': t`Zeitraum gelöscht.` }[art];
 		imSzenario(
 			(s) => {
 				const L = liste(s, art), i = L.findIndex((y) => y.id === id);
@@ -985,7 +995,7 @@ export function createSitzung(deps: SitzungDeps) {
 	function topfAufnehmen(id: string): void {
 		const q = daten().szenarien.flatMap((s) => s.posten).find((x) => x.id === id && istTopf(x));
 		if (!q || S().posten.some((x) => x.id === id)) return;
-		imSzenario((s) => s.posten.push({ ...q }), { ziele: [], toast: `„${q.name}“ ist jetzt auch in diesem Szenario.`, undoable: true });
+		imSzenario((s) => s.posten.push({ ...q }), { ziele: [], toast: t`„${q.name}“ ist jetzt auch in diesem Szenario.`, undoable: true });
 	}
 	function buchungDuplizieren(id: string): void {
 		commit(
@@ -993,18 +1003,18 @@ export function createSitzung(deps: SitzungDeps) {
 				const b = d.ruecklagen.buchungen.find((x) => x.id === id);
 				if (b) d.ruecklagen.buchungen.push({ ...b, id: uid() });
 			},
-			{ toast: 'Kopie angelegt. Zum Ändern anklicken.', undoable: true }
+			{ toast: t`Kopie angelegt. Zum Ändern anklicken.`, undoable: true }
 		);
 	}
 	function buchungLoeschen(id: string): void {
 		const b = daten().ruecklagen.buchungen.find((x) => x.id === id);
 		if (!b) return;
-		const art = { ausgabe: 'Ausgabe', einzahlung: 'Einzahlung', umbuchung: 'Umbuchung' }[buchungArt(b)];
+		const name = b.text || { ausgabe: t`Ausgabe`, einzahlung: t`Einzahlung`, umbuchung: t`Umbuchung` }[buchungArt(b)];
 		commit(
 			(d) => {
 				d.ruecklagen.buchungen = d.ruecklagen.buchungen.filter((x) => x.id !== id);
 			},
-			{ toast: `„${b.text || art}“ gelöscht.`, undoable: true }
+			{ toast: t`„${name}“ gelöscht.`, undoable: true }
 		);
 	}
 	function privatLoeschen(id: string): void {
@@ -1015,7 +1025,7 @@ export function createSitzung(deps: SitzungDeps) {
 				d.privat = d.privat?.filter((x) => x.id !== id);
 				if (!d.privat?.length) delete d.privat;
 			},
-			{ ziele: [], toast: `„${p.name}“ gelöscht.`, undoable: true }
+			{ ziele: [], toast: t`„${p.name}“ gelöscht.`, undoable: true }
 		);
 	}
 
@@ -1118,7 +1128,7 @@ export function createSitzung(deps: SitzungDeps) {
 				renteOptionen(s.rente, { ...s.rente, [key]: werte });
 			},
 			key === 'gesetzlich' && wert
-				? { toast: `${personName(i + 1)}: Tragt jetzt die Rente zur Regelaltersgrenze ein, wie in der Renteninformation. Abschläge und Zuschläge rechnet der Plan für den gewählten Beginn.` }
+				? { toast: t`${personName(i + 1)}: Tragt jetzt die Rente zur Regelaltersgrenze ein, wie in der Renteninformation. Abschläge und Zuschläge rechnet der Plan für den gewählten Beginn.` }
 				: {}
 		);
 	}
@@ -1130,7 +1140,7 @@ export function createSitzung(deps: SitzungDeps) {
 				mitRente(d).personen[i].geburt = ym;
 				if (neu) for (const s of d.szenarien) s.grund.bisLebensende = true; // The plan then runs to the end of life
 			},
-			neu ? { toast: 'Ruhestand eingerichtet. Er ist jetzt eine Zieletappe, und der Plan reicht bis zum Lebensende.' } : {}
+			neu ? { toast: t`Ruhestand eingerichtet. Er ist jetzt eine Zieletappe, und der Plan reicht bis zum Lebensende.` } : {}
 		);
 	}
 	/** Spending in retirement: as in the planning or an own amount */
@@ -1143,7 +1153,7 @@ export function createSitzung(deps: SitzungDeps) {
 				mitRente(d);
 				aktivesSzenario(d).rente.ausgaben = betrag;
 			},
-			{ toast: betrag !== null ? `Vorschlag: ${eur(betrag)} pro Monat, so viel wie laut Planung im ersten Rentenjahr (in heutigem Geld). Passt den Betrag an.` : 'Ausgaben im Ruhestand wieder wie in der Planung.' }
+			{ toast: betrag !== null ? t`Vorschlag: ${eur(betrag)} pro Monat, so viel wie laut Planung im ersten Rentenjahr (in heutigem Geld). Passt den Betrag an.` : t`Ausgaben im Ruhestand wieder wie in der Planung.` }
 		);
 	}
 	const renteEntfernen = (): void =>
@@ -1152,13 +1162,13 @@ export function createSitzung(deps: SitzungDeps) {
 				delete d.rente;
 				for (const s of d.szenarien) s.grund.bisLebensende = false;
 			},
-			{ toast: 'Ruhestand entfernt.', undoable: true }
+			{ toast: t`Ruhestand entfernt.`, undoable: true }
 		);
 	function personUmbenennen(w: 1 | 2, name: string): void {
 		if (name === personName(w)) return;
 		const namen = [personName(1), personName(2)];
 		namen[w - 1] = name;
-		commit((d) => void (d.personen = namen), { toast: 'Name gespeichert.' });
+		commit((d) => void (d.personen = namen), { toast: t`Name gespeichert.` });
 	}
 
 	/* ───────── New plan ───────── */
@@ -1167,12 +1177,12 @@ export function createSitzung(deps: SitzungDeps) {
 		if (App.data) return;
 		App = { ...App, view: 'ueberblick' };
 		anlegen(einstiegPlan(einstiegAngaben(roh), nowIdx()), 0);
-		deps.melde('Plan angelegt. In „Planung“ lässt sich alles verfeinern, für Kind, Wohnung, Job oder Auto gibt es dort Vorlagen.');
+		deps.melde(t`Plan angelegt. In „Planung“ lässt sich alles verfeinern, für Kind, Wohnung, Job oder Auto gibt es dort Vorlagen.`);
 	}
 	function beispiel(): void {
 		App = { ...App, view: 'ueberblick' };
 		anlegen(normalize(beispielDaten()), 0);
-		deps.melde('Beispieldaten geladen. Unter „Speicherort und Daten“ kannst du später alles zurücksetzen.');
+		deps.melde(t`Beispieldaten geladen. Unter „Speicherort und Daten“ kannst du später alles zurücksetzen.`);
 	}
 	/** Another state (import, restored) instead of the current one, with one undo step */
 	function standEinsetzen(d: FinanzDaten, toast: string): void {

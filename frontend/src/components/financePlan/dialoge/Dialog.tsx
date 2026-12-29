@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useState, type ReactNode, type SubmitEvent } from 'react';
 import type { Absatz } from '$lib/financePlan/speicher';
 import { zuerst } from '../zeiger';
@@ -33,7 +34,7 @@ export interface Rueckfrage {
 	abbrechen?: string;
 	gefahr?: boolean;
 }
-export function Bestaetigen({ titel, text, ok = 'OK', abbrechen = 'Abbrechen', gefahr = false, antworte }: Rueckfrage & { antworte: (ja: boolean) => void }) {
+export function Bestaetigen({ titel, text, ok = 'OK', abbrechen, gefahr = false, antworte }: Rueckfrage & { antworte: (ja: boolean) => void }) {
 	return (
 		<Dialog
 			titel={titel}
@@ -41,7 +42,7 @@ export function Bestaetigen({ titel, text, ok = 'OK', abbrechen = 'Abbrechen', g
 			fuss={
 				<>
 					<button type="button" className="btn quiet" onClick={() => antworte(false)}>
-						{abbrechen}
+						{abbrechen ?? t`Abbrechen`}
 					</button>
 					{/* Has the focus on opening, so that Enter confirms and Escape cancels */}
 					<button type="submit" className={`btn ${gefahr ? 'danger' : 'primary'}`} ref={zuerst}>
@@ -63,7 +64,7 @@ export interface Textfrage {
 	ok?: string;
 }
 /** Asks for a name. If left empty, the suggestion applies */
-export function TextEingabe({ titel, text, label, wert = '', ok = 'Speichern', antworte }: Textfrage & { antworte: (text: string | null) => void }) {
+export function TextEingabe({ titel, text, label, wert = '', ok, antworte }: Textfrage & { antworte: (text: string | null) => void }) {
 	const [eingabe, setEingabe] = useState(wert);
 	function absenden(form: HTMLFormElement) {
 		// Without a suggestion a name is required
@@ -77,10 +78,10 @@ export function TextEingabe({ titel, text, label, wert = '', ok = 'Speichern', a
 			fuss={
 				<>
 					<button type="button" className="btn quiet" onClick={() => antworte(null)}>
-						Abbrechen
+						{t`Abbrechen`}
 					</button>
 					<button type="submit" className="btn primary">
-						{ok}
+						{ok ?? t`Speichern`}
 					</button>
 				</>
 			}

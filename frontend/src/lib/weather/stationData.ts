@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { locale } from '../i18n/language';
 import { config } from '../config';
 import { afterBackendWake } from '../net/backendWake';
 
@@ -199,18 +201,19 @@ export function correctTemperatures(
   return { tempMax: Math.max(correctedMax, correctedMin), tempMin: Math.min(correctedMax, correctedMin) };
 }
 
-const de = (value: number, digits = 1) =>
-  value.toLocaleString('de-DE', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const oneDecimal = (value: number, digits = 1) =>
+  value.toLocaleString(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
 /** Line for the "Jetzt" card: temperature, wind and rain of the last hour. */
 export function stationReadings(obs: StationObservation): string[] {
   const parts: string[] = [];
-  if (obs.temperature != null) parts.push(`${de(obs.temperature)} °C`);
+  if (obs.temperature != null) parts.push(`${oneDecimal(obs.temperature)} °C`);
   if (obs.wind_speed != null) {
-    const gust = obs.wind_gust != null && obs.wind_gust >= obs.wind_speed + 10 ? `, Böen ${Math.round(obs.wind_gust)}` : '';
-    parts.push(`Wind ${Math.round(obs.wind_speed)}${gust} km/h`);
+    const wind = Math.round(obs.wind_speed);
+    const gusty = obs.wind_gust != null && obs.wind_gust >= obs.wind_speed + 10;
+    parts.push(gusty ? t`Wind ${wind}, Böen ${Math.round(obs.wind_gust!)} km/h` : t`Wind ${wind} km/h`);
   }
-  if (obs.precipitation_60 != null && obs.precipitation_60 > 0) parts.push(`${de(obs.precipitation_60)} mm in 1 h`);
+  if (obs.precipitation_60 != null && obs.precipitation_60 > 0) parts.push(t`${oneDecimal(obs.precipitation_60)} mm in 1 h`);
   return parts;
 }
 
@@ -218,10 +221,10 @@ export function stationTimeLabel(obs: StationObservation, timezone?: string): st
   if (!obs.observed_at) return null;
   const at = new Date(obs.observed_at);
   if (Number.isNaN(at.getTime())) return null;
-  return at.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', timeZone: timezone });
+  return at.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', timeZone: timezone });
 }
 
-const MODEL_LABELS: Record<string, string> = { auto: 'Auto', ecmwf: 'ECMWF', gfs: 'GFS' };
+const MODEL_LABELS: Record<string, string> = { auto: t`Auto`, ecmwf: 'ECMWF', gfs: 'GFS' };
 
 export function modelScoreRows(calibration: CalibrationPayload | null) {
   const scores = calibration?.scores ?? [];
@@ -229,8 +232,8 @@ export function modelScoreRows(calibration: CalibrationPayload | null) {
   const bestRain = Math.min(...scores.map((s) => s.rain_mae));
   return scores.map((s) => ({
     label: MODEL_LABELS[s.model] ?? s.model,
-    temp: `±${de(s.temp_mae)} °C`,
-    rain: `±${de(s.rain_mae)} mm`,
+    temp: `±${oneDecimal(s.temp_mae)} °C`,
+    rain: `±${oneDecimal(s.rain_mae)} mm`,
     bestTemp: s.temp_mae === bestTemp,
     bestRain: s.rain_mae === bestRain,
   }));
@@ -240,9 +243,14 @@ export function modelScoreRows(calibration: CalibrationPayload | null) {
 export function correctionNote(calibration: CalibrationPayload | null): string | null {
   const first = calibration?.segments?.[0];
   if (!first || (first.bias_max === 0 && first.bias_min === 0)) return null;
-  const direction = (bias: number) => (bias > 0 ? 'zu warm' : 'zu kühl');
-  const parts: string[] = [];
-  if (first.bias_max !== 0) parts.push(`Höchstwerte ${de(Math.abs(first.bias_max))} °C ${direction(first.bias_max)}`);
-  if (first.bias_min !== 0) parts.push(`Tiefstwerte ${de(Math.abs(first.bias_min))} °C ${direction(first.bias_min)}`);
-  return `Zuletzt lagen die Modelle hier: ${parts.join(', ')}. Die App gleicht das aus.`;
+    const parts: string[] = [];
+  if (first.bias_max !== 0) {
+    const by = oneDecimal(Math.abs(first.bias_max));
+    parts.push(first.bias_max > 0 ? t`Höchstwerte ${by} °C zu warm` : t`Höchstwerte ${by} °C zu kühl`);
+  }
+  if (first.bias_min !== 0) {
+    const by = oneDecimal(Math.abs(first.bias_min));
+    parts.push(first.bias_min > 0 ? t`Tiefstwerte ${by} °C zu warm` : t`Tiefstwerte ${by} °C zu kühl`);
+  }
+  return t`Zuletzt lagen die Modelle hier: ${parts.join(', ')}. Die App gleicht das aus.`;
 }

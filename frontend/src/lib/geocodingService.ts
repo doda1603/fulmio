@@ -24,6 +24,9 @@ interface MapboxGeocodingResponse {
 
 // --- Open-Meteo Geocoding (city-level, used by Weather module) ---
 
+import { t } from '@lingui/core/macro';
+import { language } from './i18n/language';
+
 export interface Location {
   id: number;
   name: string;
@@ -58,13 +61,13 @@ export class GeocodingService {
    * Searches for places by name
    * @param query Search term (city name, postal code, etc.)
    * @param count Maximum number of results (default: 10)
-   * @param language Language of the results (default: 'de')
+   * @param inLanguage Language of the results (default: the one of the app)
    * @returns Promise with the places found
    */
   static async searchLocations(
     query: string, 
     count: number = 10, 
-    language: string = 'de'
+    inLanguage: string = language
   ): Promise<Location[]> {
     if (!query.trim()) {
       return [];
@@ -74,14 +77,14 @@ export class GeocodingService {
       const params = new URLSearchParams({
         name: query.trim(),
         count: count.toString(),
-        language: language,
+        language: inLanguage,
         format: 'json'
       });
 
       const response = await fetch(`${this.BASE_URL}?${params}`);
       
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        throw new Error(`HTTP ${response.status}`);
       }
 
       const data: GeocodingResponse = await response.json();
@@ -89,7 +92,7 @@ export class GeocodingService {
       return data.results || [];
     } catch (error) {
       console.error('Fehler beim Suchen von Orten:', error);
-      throw new Error('Ortssuche fehlgeschlagen. Bitte versuchen Sie es erneut.');
+      throw new Error(t`Ortssuche fehlgeschlagen. Bitte versuchen Sie es erneut.`);
     }
   }
 
@@ -200,20 +203,20 @@ export class GeocodingService {
    */
   static getRegionalUnitName(location: Location): string {
     switch (location.country_code) {
-      case 'DE': return 'Bundesland';
-      case 'US': return 'Bundesstaat';
+      case 'DE': return t`Bundesland`;
+      case 'US': return t`Bundesstaat`;
       case 'GB':
-      case 'UK': return 'Grafschaft';
-      case 'CA': return 'Provinz';
-      case 'AU': return 'Bundesstaat';
-      case 'FR': return 'Département';
-      case 'IT': return 'Provinz';
-      case 'ES': return 'Provinz';
-      case 'AT': return 'Bundesland';
-      case 'CH': return 'Kanton';
-      case 'NL': return 'Provinz';
-      case 'BE': return 'Provinz';
-      default: return 'Region';
+      case 'UK': return t`Grafschaft`;
+      case 'CA': return t`Provinz`;
+      case 'AU': return t`Bundesstaat`;
+      case 'FR': return t`Département`;
+      case 'IT': return t`Provinz`;
+      case 'ES': return t`Provinz`;
+      case 'AT': return t`Bundesland`;
+      case 'CH': return t`Kanton`;
+      case 'NL': return t`Provinz`;
+      case 'BE': return t`Provinz`;
+      default: return t`Region`;
     }
   }
 
@@ -280,7 +283,7 @@ export class GeocodingService {
       // so we search for the nearest place via a coordinate string
       // Alternative: Nominatim for better reverse geocoding results
       const response = await fetch(
-        `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json&addressdetails=1&accept-language=de`
+        `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json&addressdetails=1&accept-language=${language}`
       );
 
       if (!response.ok) {
@@ -298,7 +301,7 @@ export class GeocodingService {
       const address = data.address || {};
       const location: Location = {
         id: parseInt(data.place_id) || Date.now(),
-        name: address.city || address.town || address.village || address.municipality || address.hamlet || data.name || 'Unbekannt',
+        name: address.city || address.town || address.village || address.municipality || address.hamlet || data.name || t`Unbekannt`,
         latitude: parseFloat(data.lat),
         longitude: parseFloat(data.lon),
         elevation: 0, // Nominatim doesn't provide elevation

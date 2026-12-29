@@ -4,8 +4,11 @@
  * (readDevicePlan in financePlanDevice.ts). The calculation is as in the overview tab: active
  * scenario, retirement as the first goal, capital at the end of the month.
  */
+import { t } from '@lingui/core/macro';
 import type { DevicePlan } from '../financePlanDevice';
-import { MONATE, clamp, sum } from './format';
+import { listOf } from '../i18n/format';
+import { locale } from '../i18n/language';
+import { clamp, sum } from './format';
 import { aktivesSzenario, normalize } from './model';
 import { evalEtappen, naechsteEtappe, renteEtappe, renteRechnen, simulate } from './simulate';
 
@@ -88,7 +91,7 @@ export function planKennzahlen(raw: unknown, jetzt: number): PlanKennzahlen | nu
 	}
 	const sz = aktivesSzenario(data);
 	if (!sz) return null;
-	const personName = (w: number) => data.personen?.[w - 1] || `Person ${w}`;
+	const personName = (w: number) => data.personen?.[w - 1] || t`Person ${w}`;
 	const sim = simulate(sz, data.ist, data.ruecklagen.buchungen, data.rente, { personName, istDepot: data.istDepot });
 	const rows = sim.rows.slice(0, sim.n);
 	if (!rows.length) return null;
@@ -147,15 +150,13 @@ export function geaendertText(iso: string | null | undefined, now: Date): string
 	const tag = (x: Date) => Math.round(Date.UTC(x.getFullYear(), x.getMonth(), x.getDate()) / 86_400_000);
 	const diff = tag(now) - tag(d);
 	const zeit = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
-	if (diff <= 0) return `heute, ${zeit}`;
-	if (diff === 1) return `gestern, ${zeit}`;
-	if (diff < 7) return `vor ${diff} Tagen`;
-	return `am ${d.getDate()}. ${MONATE[d.getMonth()]}${d.getFullYear() === now.getFullYear() ? '' : ' ' + d.getFullYear()}`;
+	if (diff <= 0) return t`heute, ${zeit}`;
+	if (diff === 1) return t`gestern, ${zeit}`;
+	if (diff < 7) return t`vor ${diff} Tagen`;
+	return t`am ${d.toLocaleDateString(locale, { day: 'numeric', month: 'long', ...(d.getFullYear() !== now.getFullYear() && { year: 'numeric' }) })}`;
 }
 
 /** „mit Anna“, „mit Anna und Ben“, „mit Anna, Ben und Cara“ */
 export function partnerText(namen: readonly string[]): string {
-	if (!namen.length) return '';
-	if (namen.length === 1) return `mit ${namen[0]}`;
-	return `mit ${namen.slice(0, -1).join(', ')} und ${namen[namen.length - 1]}`;
+	return namen.length ? t`mit ${listOf(namen)}` : '';
 }

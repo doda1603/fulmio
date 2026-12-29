@@ -13,6 +13,8 @@
  * the same salt. A device that knows it therefore also opens the converted plan.
  */
 
+import { t } from '@lingui/core/macro';
+
 export const KDF_ITER = 600000;
 
 export interface Envelope {
@@ -96,7 +98,7 @@ export async function encryptV2(data: unknown, dataKey: CryptoKey, keys: KeySlot
 export async function decrypt(env: AnyEnvelope, key: CryptoKey): Promise<unknown> {
 	let bytes = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unB64(env.iv) }, key, unB64(env.ct)));
 	if (env.z === 'gzip') {
-		if (typeof DecompressionStream !== 'function') throw new Error('Dieser Browser ist zu alt, um den Plan zu öffnen.');
+		if (typeof DecompressionStream !== 'function') throw new Error(t`Dieser Browser ist zu alt, um den Plan zu öffnen.`);
 		bytes = await pipe(bytes, new DecompressionStream('gzip'));
 	}
 	return JSON.parse(new TextDecoder().decode(bytes));
@@ -123,7 +125,7 @@ export async function tryKey(env: AnyEnvelope, key: CryptoKey): Promise<unknown>
 	try {
 		return await decrypt(env, key);
 	} catch (e) {
-		throw e && (e as Error).name === 'OperationError' ? new Error('Das Passwort passt nicht.') : e;
+		throw e && (e as Error).name === 'OperationError' ? new Error(t`Das Passwort passt nicht.`) : e;
 	}
 }
 
@@ -171,7 +173,7 @@ export async function openSlot(env: EnvelopeV2, secret: string, type: KeySlot['t
 			}
 		}
 	}
-	throw new Error(type === 'recovery' ? 'Der Wiederherstellungscode passt nicht.' : 'Das Passwort passt nicht.');
+	throw new Error(type === 'recovery' ? t`Der Wiederherstellungscode passt nicht.` : t`Das Passwort passt nicht.`);
 }
 
 /** A key slot newly created here and not saved yet: key from password or code, with salt and rounds */

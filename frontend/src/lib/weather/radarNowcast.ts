@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { config } from '../config';
 import { detectHazards, konradCellHazards } from './hazards';
 import type { ThunderstormCellsPayload, WeatherData } from './types';
@@ -96,10 +97,10 @@ const FAR_KM = 30;
 export function radarHint({ precip, km = 160 }: NowcastMapPayload): string | null {
   if (!precip) return null;
   const { nearestKm, peakKm2 } = precip;
-  if (peakKm2 === 0 || nearestKm === undefined) return `Kein Niederschlag im Umkreis von ${km / 2} km in den nächsten 2 Stunden`;
-  const far = nearestKm >= FAR_KM ? `rund ${Math.round(nearestKm / 5) * 5} km entfernt` : null;
-  if (peakKm2 <= SPARSE_KM2) return `Nur vereinzelt Niederschlag${far ? `, der nächste ${far}` : ''}`;
-  return far && `Nächster Niederschlag ${far}`;
+  if (peakKm2 === 0 || nearestKm === undefined) return t`Kein Niederschlag im Umkreis von ${km / 2} km in den nächsten 2 Stunden`;
+  const far = nearestKm >= FAR_KM ? Math.round(nearestKm / 5) * 5 : null;
+  if (peakKm2 <= SPARSE_KM2) return far ? t`Nur vereinzelt Niederschlag, der nächste rund ${far} km entfernt` : t`Nur vereinzelt Niederschlag`;
+  return far ? t`Nächster Niederschlag rund ${far} km entfernt` : null;
 }
 
 export async function fetchNowcastMap(

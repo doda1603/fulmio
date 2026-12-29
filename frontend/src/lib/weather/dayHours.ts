@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { percent } from '../i18n/format';
 import type { WeatherData } from './types';
 import { getHourIcon } from './slotIcons';
 import { describeHour } from './simpleForecast';
@@ -92,34 +94,37 @@ export function hourFacts(weatherData: WeatherData, i: number): HourFact[] {
     if (value !== null) facts.push(sub ? { label, value, sub } : { label, value });
   };
   const whole = (value: number | null, unit: string) => (value === null ? null : `${Math.round(value)}${unit}`);
+  const share = (value: number | null) => (value === null ? null : percent(Math.round(value)));
 
-  add('Gefühlt', whole(d.feelsLike, '°'));
+  add(t`Gefühlt`, whole(d.feelsLike, '°'));
   const snow = at(h.snowfall);
   add(
-    'Niederschlag',
+    t`Niederschlag`,
     formatPrecipAmount(d.precipitation) ?? '0 mm',
     snow !== null && snow >= 0.1
-      ? `${formatDecimal(snow)} cm Neuschnee`
+      ? t`${formatDecimal(snow)} cm Neuschnee`
       : d.precipProbability === null
         ? null
-        : `Risiko ${Math.round(d.precipProbability)} %`,
+        : t`Risiko ${percent(Math.round(d.precipProbability))}`,
   );
   add(
-    'Wind',
+    t`Wind`,
     d.windSpeed === null
       ? null
-      : `${Math.round(d.windSpeed)} km/h${d.windDirection === null ? '' : ` aus ${getWindDirection(d.windDirection)}`}`,
-    d.windGusts === null ? null : `Böen ${Math.round(d.windGusts)} km/h`,
+      : d.windDirection === null
+        ? `${Math.round(d.windSpeed)} km/h`
+        : t`${Math.round(d.windSpeed)} km/h aus ${getWindDirection(d.windDirection)}`,
+    d.windGusts === null ? null : t`Böen ${Math.round(d.windGusts)} km/h`,
   );
   const dewPoint = at(h.dewPoint);
-  add('Luftfeuchte', whole(d.humidity, ' %'), dewPoint === null ? null : `Taupunkt ${Math.round(dewPoint)}°`);
-  if (at(h.cloudCover) !== null) add('Bewölkung', whole(hourSkyCloud(weatherData, i), ' %'));
+  add(t`Luftfeuchte`, share(d.humidity), dewPoint === null ? null : t`Taupunkt ${Math.round(dewPoint)}°`);
+  if (at(h.cloudCover) !== null) add(t`Bewölkung`, share(hourSkyCloud(weatherData, i)));
   const sun = at(h.sunshineDuration);
-  if (sun !== null && at(h.isDay) !== 0) add('Sonne', `${Math.round(sun / 60)} Min.`);
+  if (sun !== null && at(h.isDay) !== 0) add(t`Sonne`, t`${Math.round(sun / 60)} Min.`);
   const visibility = at(h.visibility);
-  add('Sicht', visibility === null ? null : formatVisibility(visibility));
-  add('Luftdruck', whole(at(h.surfacePressure), ' hPa'));
+  add(t`Sicht`, visibility === null ? null : formatVisibility(visibility));
+  add(t`Luftdruck`, whole(at(h.surfacePressure), ' hPa'));
   const thunder = at(h.thunderstormProbability);
-  if (thunder !== null && thunder >= 10) add('Gewitter', `${Math.round(thunder)} %`);
+  if (thunder !== null && thunder >= 10) add(t`Gewitter`, percent(Math.round(thunder)));
   return facts;
 }

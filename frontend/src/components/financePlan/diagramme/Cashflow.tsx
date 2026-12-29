@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { Fragment, useRef } from 'react';
 import { clamp, eur, monthLong, yearOf } from '$lib/financePlan/format';
 import type { SimRow } from '$lib/financePlan/simulate';
@@ -5,6 +6,7 @@ import { Diagramm, roundedBar, useAblesen, ZeitAchse } from '../diagramm';
 import { TippZeile } from '../tipp';
 import type { FpUi } from '../ui';
 import { hoehen, Jahreszahlen, linienzug, Raster, useGeometrie } from './achsen';
+import { jahrTitel } from './KapitalTexte';
 import { Ereignisse } from './KapitalTipp';
 
 const M = { t: 12, r: 10, b: 30, l: 66 };
@@ -95,13 +97,12 @@ function Balken({ bild: { liste, h, links, mitte, breite } }: { bild: Bild }) {
 }
 
 function Hinweis({ g: { y, zu, ab, rows }, jeJahr }: { g: Gruppe; jeJahr: boolean }) {
-	const n = rows.length;
 	return (
 		<>
-			<h4>{jeJahr ? `Jahr ${y}${n < 12 ? ` (${n} ${n === 1 ? 'Monat' : 'Monate'})` : ''}` : monthLong(rows[0].mi)}</h4>
-			<TippZeile label="Einnahmen" wert={eur(zu)} />
-			<TippZeile label="Ausgaben" wert={ab ? '−' + eur(ab) : eur(0)} />
-			<TippZeile label="Überschuss" wert={eur(zu - ab, { sign: true })} klasse="main" />
+			<h4>{jeJahr ? jahrTitel(y, rows.length) : monthLong(rows[0].mi)}</h4>
+			<TippZeile label={t`Einnahmen`} wert={eur(zu)} />
+			<TippZeile label={t`Ausgaben`} wert={ab ? '−' + eur(ab) : eur(0)} />
+			<TippZeile label={t`Überschuss`} wert={eur(zu - ab, { sign: true })} klasse="main" />
 			{!jeJahr && <Ereignisse r={rows[0]} />}
 		</>
 	);

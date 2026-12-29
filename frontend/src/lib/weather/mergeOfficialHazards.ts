@@ -1,3 +1,4 @@
+import { warningTitle } from './warningText';
 import type { WeatherData, WeatherHazard } from '../weatherService';
 import { fetchOfficialWarnings, type OfficialWeatherWarning } from './officialWarnings';
 
@@ -12,7 +13,7 @@ function officialToHazard(w: OfficialWeatherWarning): WeatherHazard {
   return {
     id: `dwd-cap-${w.id}`,
     level: capSeverityToLevel(w.severity),
-    title: w.headline || w.event,
+    title: warningTitle(w),
     description: w.description || w.headline,
     icon: 'warning',
     official: true,

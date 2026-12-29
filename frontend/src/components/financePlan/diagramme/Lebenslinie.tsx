@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro';
 import { Fragment, useRef } from 'react';
 import { clamp, eur, monthShort } from '$lib/financePlan/format';
 import { alterAm, lebenslinie, type LebensZeile, type Phase } from '$lib/financePlan/lebenslinie';
@@ -48,8 +49,8 @@ function lebensBild(personen: LebensZeile[], { W, links, iw, start, n, x }: Achs
 		zeilen.push(zeile);
 		y = unten + (geb === undefined ? 0 : 14) + 10;
 	}
-	const label = `Lebenslinie: ${personen.map((z) => `${z.name}: ${z.phasen.map((p) => `${p.name} ${monthShort(p.von)} bis ${monthShort(p.bis)}`).join(', ')}`).join('; ')}`;
-	return { W, H: y, links, zeilen, baender: zeilen.flatMap((z) => z.baender), label };
+	const alle = personen.map((z) => `${z.name}: ${z.phasen.map((p) => t`${p.name} ${monthShort(p.von)} bis ${monthShort(p.bis)}`).join(', ')}`).join('; ');
+	return { W, H: y, links, zeilen, baender: zeilen.flatMap((z) => z.baender), label: t`Lebenslinie: ${alle}` };
 }
 
 /** Distance from a position to a band, 0 inside it. A finger that slips off while swiping means the next phase */
@@ -121,18 +122,18 @@ function Alter({ a, x, y }: { a: number; x: number; y: number }) {
 
 function dauer({ von, bis }: Phase): string {
 	const monate = bis - von + 1, jahre = Math.floor(monate / 12);
-	if (monate % 12 === 0) return `${jahre} ${jahre === 1 ? 'Jahr' : 'Jahre'}`;
-	return `${jahre ? `${jahre} J. ` : ''}${monate % 12} M.`;
+	if (monate % 12 === 0) return plural(jahre, { one: '# Jahr', other: '# Jahre' });
+	return jahre ? t`${jahre} J. ${monate % 12} M.` : t`${monate} M.`;
 }
 
 function Hinweis({ ui, band: { p, geb } }: { ui: FpUi; band: Band }) {
 	return (
 		<>
 			<h4>{p.name}</h4>
-			<TippZeile label="Zeitraum" wert={`${monthShort(p.von)} – ${monthShort(p.bis)}`} />
-			<TippZeile label="Dauer" wert={dauer(p)} />
-			{geb !== undefined && <TippZeile label="Alter" wert={`${alterAm(geb, p.von)} bis ${alterAm(geb, p.bis)}`} />}
-			{!!p.betrag && (p.art === 'arbeit' || p.art === 'einnahme') && <TippZeile label={ui.heutigAn() ? 'Im Monat, in heutigem Geld' : 'Im Monat'} wert={eur(ui.geld(p.betrag, p.von))} klasse="main" />}
+			<TippZeile label={t`Zeitraum`} wert={`${monthShort(p.von)} – ${monthShort(p.bis)}`} />
+			<TippZeile label={t`Dauer`} wert={dauer(p)} />
+			{geb !== undefined && <TippZeile label={t`Alter`} wert={t`${alterAm(geb, p.von)} bis ${alterAm(geb, p.bis)}`} />}
+			{!!p.betrag && (p.art === 'arbeit' || p.art === 'einnahme') && <TippZeile label={ui.heutigAn() ? t`Im Monat, in heutigem Geld` : t`Im Monat`} wert={eur(ui.geld(p.betrag, p.von))} klasse="main" />}
 			{p.detail && (
 				<>
 					<div className="tt-sep" />

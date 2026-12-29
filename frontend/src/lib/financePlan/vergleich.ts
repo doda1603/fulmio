@@ -8,6 +8,7 @@
  * - `bruecke`: the gap at a month end, step by step from its causes (`unterschied`)
  * - `vergleichSatz`: the result in one sentence
  */
+import { plural, t } from '@lingui/core/macro';
 import { eur, monthLong, monthShort, NF0 } from './format';
 import type { FinanzDaten } from './model';
 import { evalEtappen, renteEtappe, renteFruehestens, renteRechnen, type EtappenErgebnis, type RenteErgebnis, type RenteFrueh, type Sim } from './simulate';
@@ -21,7 +22,6 @@ export type Seite = 'a' | 'b';
 type NameVon = (w: number | string) => string;
 
 const summe = <T>(xs: T[], f: (x: T) => number) => xs.reduce((s, x) => s + f(x), 0);
-const q = (s: string) => `„${s}“`;
 
 /* ───────── Evaluation per scenario ───────── */
 export interface Auswertung {
@@ -56,9 +56,9 @@ function teile(sim: Sim, mi: number): { saldo: number; schuld: number; werte: nu
 
 /** Capital or total wealth at the end of month `mi`, null outside the plan */
 export function vermoegen(sim: Sim, mi: number, mass: Mass): number | null {
-	const t = teile(sim, mi);
-	if (!t) return null;
-	return mass === 'gesamt' ? t.saldo - t.schuld + t.werte : t.saldo;
+	const x = teile(sim, mi);
+	if (!x) return null;
+	return mass === 'gesamt' ? x.saldo - x.schuld + x.werte : x.saldo;
 }
 
 /** Do A or B have loans or assets between `von` (else the plan start) and the end of `bis`? Only then is there a total wealth that differs from the capital */
@@ -135,29 +135,34 @@ export function abstand(a: Sim, b: Sim, von: number, bis: number, mass: Mass): A
 export function vergleichSatz(nameA: string, nameB: string, ab: Abstand, mass: Mass): string {
 	const p = ab.punkte[ab.punkte.length - 1];
 	if (!p) return '';
-	const was = mass === 'gesamt' ? 'Gesamtvermögen' : 'Kapital';
-	const name = (s: Seite) => q(s === 'a' ? nameA : nameB);
+	const name = (s: Seite) => (s === 'a' ? nameA : nameB), ende = monthLong(p.mi);
 	const fuehrend = ab.abschnitte.filter((x) => x.vorn);
-	if (!fuehrend.length) return `${q(nameA)} und ${q(nameB)} verlaufen bis ${monthLong(p.mi)} gleich.`;
-	let satz = Math.abs(p.d) < GLEICH
-		? `Ende ${monthLong(p.mi)} liegen ${q(nameA)} und ${q(nameB)} gleichauf.`
-		: `Ende ${monthLong(p.mi)} hat ${name(p.d > 0 ? 'b' : 'a')} ${eur(Math.abs(p.d))} mehr ${was} als ${name(p.d > 0 ? 'a' : 'b')}.`;
+	if (!fuehrend.length) return t`„${nameA}“ und „${nameB}“ verlaufen bis ${ende} gleich.`;
+	const mehr = eur(Math.abs(p.d)), [vorn, hinten] = p.d > 0 ? [nameB, nameA] : [nameA, nameB];
+	const stand =
+		Math.abs(p.d) < GLEICH
+			? t`Ende ${ende} liegen „${nameA}“ und „${nameB}“ gleichauf.`
+			: mass === 'gesamt'
+				? t`Ende ${ende} hat „${vorn}“ ${mehr} mehr Gesamtvermögen als „${hinten}“.`
+				: t`Ende ${ende} hat „${vorn}“ ${mehr} mehr Kapital als „${hinten}“.`;
 	const w = ab.wechsel;
 	const erster = fuehrend[0];
 	// An equal starting balance doesn't count: ahead from the start means from the first month. If the paths separate later, the sentence says so
-	const gleichBis = erster.von > ab.punkte[Math.min(1, ab.punkte.length - 1)].mi ? `Bis ${monthLong(erster.von - 1)} verlaufen beide gleich, danach liegt` : null;
+	const gleichBis = erster.von > ab.punkte[Math.min(1, ab.punkte.length - 1)].mi ? monthLong(erster.von - 1) : null;
+	let fuehrung: string;
 	if (w.length === 0) {
-		satz += gleichBis ? ` ${gleichBis} ${name(erster.vorn!)} vorn.` : ` ${name(erster.vorn!)} liegt die ganze Zeit vorn.`;
+		const wer = name(erster.vorn!);
+		fuehrung = gleichBis ? t`Bis ${gleichBis} verlaufen beide gleich, danach liegt „${wer}“ vorn.` : t`„${wer}“ liegt die ganze Zeit vorn.`;
 	} else if (w.length === 1) {
-		const vorher = w[0].vorn === 'a' ? 'b' : 'a';
-		satz += gleichBis
-			? ` ${gleichBis} ${name(vorher)} vorn, ab ${monthLong(w[0].mi)} ${name(w[0].vorn)}.`
-			: ` Bis ${monthLong(w[0].mi - 1)} liegt ${name(vorher)} vorn, ab ${monthLong(w[0].mi)} ${name(w[0].vorn)}.`;
+		const wer = name(w[0].vorn === 'a' ? 'b' : 'a'), dann = name(w[0].vorn), wann = monthLong(w[0].mi);
+		fuehrung = gleichBis
+			? t`Bis ${gleichBis} verlaufen beide gleich, danach liegt „${wer}“ vorn, ab ${wann} „${dann}“.`
+			: t`Bis ${monthLong(w[0].mi - 1)} liegt „${wer}“ vorn, ab ${wann} „${dann}“.`;
 	} else {
 		const l = w[w.length - 1];
-		satz += ` Die Führung wechselt ${w.length} Mal, zuletzt im ${monthLong(l.mi)} zu ${name(l.vorn)}.`;
+		fuehrung = t`Die Führung wechselt ${w.length} Mal, zuletzt im ${monthLong(l.mi)} zu „${name(l.vorn)}“.`;
 	}
-	return satz;
+	return `${stand} ${fuehrung}`;
 }
 
 /* ───────── Key figures ───────── */
@@ -182,13 +187,13 @@ const LEER: Zelle = { text: '–' };
 
 /** „3 Monate“, „2 Jahre“, „1 J. 4 M.“ */
 function dauer(n: number): string {
-	if (n < 12) return `${n} ${n === 1 ? 'Monat' : 'Monate'}`;
-	if (n % 12 === 0) return `${n / 12} ${n === 12 ? 'Jahr' : 'Jahre'}`;
-	return `${Math.floor(n / 12)} J. ${n % 12} M.`;
+	if (n < 12) return plural(n, { one: '# Monat', other: '# Monate' });
+	if (n % 12 === 0) return plural(n / 12, { one: '# Jahr', other: '# Jahre' });
+	return t`${Math.floor(n / 12)} J. ${n % 12} M.`;
 }
 /** Difference in months, relative to B */
-const monateDiff = (a: number, b: number) => (a === b ? 'gleich' : `${dauer(Math.abs(b - a))} ${b < a ? 'früher' : 'später'}`);
-const betragDiff = (d: number) => (Math.abs(d) < 0.5 ? 'gleich' : eur(d, { sign: true }));
+const monateDiff = (a: number, b: number) => (a === b ? t`gleich` : b < a ? t`${dauer(a - b)} früher` : t`${dauer(b - a)} später`);
+const betragDiff = (d: number) => (Math.abs(d) < 0.5 ? t`gleich` : eur(d, { sign: true }));
 /** Who is ahead when more is better */
 const hoeher = (a: number, b: number, genau = 0.5): Seite | null => (Math.abs(b - a) < genau ? null : b > a ? 'b' : 'a');
 
@@ -203,12 +208,12 @@ export function kennzahlen(A: Auswertung, B: Auswertung, bis: number, mass: Mass
 	const imZeitraum = (s: Sim) => s.rows.filter((r) => r.mi >= von && r.mi <= bis);
 	const stand = (s: Sim, mass: Mass) => vermoegen(s, bis, mass) ?? 0;
 
-	const kapital = () => zahl('kapital', 'Kapital', (s) => stand(s, 'kapital'), 'hoch', 'Sparkonto und Depot zusammen');
+	const kapital = () => zahl('kapital', t`Kapital`, (s) => stand(s, 'kapital'), 'hoch', t`Sparkonto und Depot zusammen`);
 	if (mass === 'kapital') kapital();
 	if (mitGesamt(A.sim, B.sim, bis, von)) {
-		zahl('gesamt', 'Gesamtvermögen', (s) => stand(s, 'gesamt'), 'hoch', 'Kapital plus Vermögenswerte minus Restschuld der Kredite');
+		zahl('gesamt', t`Gesamtvermögen`, (s) => stand(s, 'gesamt'), 'hoch', t`Kapital plus Vermögenswerte minus Restschuld der Kredite`);
 		if (mass === 'gesamt') kapital();
-		if ([A, B].some((x) => (teile(x.sim, bis)?.schuld ?? 0) > 0.5)) zahl('schuld', 'Restschuld', (s) => teile(s, bis)?.schuld ?? 0, 'tief', 'Was von den Krediten noch offen ist');
+		if ([A, B].some((x) => (teile(x.sim, bis)?.schuld ?? 0) > 0.5)) zahl('schuld', t`Restschuld`, (s) => teile(s, bis)?.schuld ?? 0, 'tief', t`Was von den Krediten noch offen ist`);
 	}
 
 	// Surplus and lowest balance as in the overview's key figures: from today (zeitraum.ts)
@@ -216,36 +221,36 @@ export function kennzahlen(A: Auswertung, B: Auswertung, bis: number, mass: Mass
 	const vorbei = [A, B].some((x) => ab(x.sim) < heute); // the plan has ended: then its beginning counts
 	{
 		const x = ueberschussAb(A.sim.rows, ab(A.sim), bis), y = ueberschussAb(B.sim.rows, ab(B.sim), bis);
-		const zelle = (u: typeof x): Zelle => ({ text: eur(u.proMonat, { sign: true }), sub: u.quote !== null && isFinite(u.quote) ? `Sparquote ${NF0.format(u.quote)} %` : undefined });
-		out.push({ key: 'ueberschuss', label: 'Überschuss pro Monat', titel: `Im Schnitt der ${vorbei ? 'ersten' : 'nächsten'} zwölf Monate`, a: zelle(x), b: zelle(y), diff: betragDiff(y.proMonat - x.proMonat), vorn: hoeher(x.proMonat, y.proMonat) });
+		const zelle = (u: typeof x): Zelle => ({ text: eur(u.proMonat, { sign: true }), sub: u.quote !== null && isFinite(u.quote) ? t`Sparquote ${NF0.format(u.quote)} %` : undefined });
+		out.push({ key: 'ueberschuss', label: t`Überschuss pro Monat`, titel: vorbei ? t`Im Schnitt der ersten zwölf Monate` : t`Im Schnitt der nächsten zwölf Monate`, a: zelle(x), b: zelle(y), diff: betragDiff(y.proMonat - x.proMonat), vorn: hoeher(x.proMonat, y.proMonat) });
 	}
 	{
 		const x = tiefsterStand(A.sim, ab(A.sim), bis), y = tiefsterStand(B.sim, ab(B.sim), bis);
-		const zelle = (t: typeof x, s: Sim): Zelle => ({ text: eur(t.wert), sub: t.mi === null ? (vorbei || ab(s) === s.start ? 'zu Beginn' : 'heute') : t.wert < 0 ? `im Minus, ${monthShort(t.mi)}` : monthShort(t.mi) });
-		out.push({ key: 'tief', label: 'Tiefster Stand', titel: vorbei ? 'Im ganzen Plan' : 'Ab heute bis zum Ende des Zeitraums', a: zelle(x, A.sim), b: zelle(y, B.sim), diff: betragDiff(y.wert - x.wert), vorn: hoeher(x.wert, y.wert) });
+		const zelle = (tief: typeof x, s: Sim): Zelle => ({ text: eur(tief.wert), sub: tief.mi === null ? (vorbei || ab(s) === s.start ? t`zu Beginn` : t`heute`) : tief.wert < 0 ? t`im Minus, ${monthShort(tief.mi)}` : monthShort(tief.mi) });
+		out.push({ key: 'tief', label: t`Tiefster Stand`, titel: vorbei ? t`Im ganzen Plan` : t`Ab heute bis zum Ende des Zeitraums`, a: zelle(x, A.sim), b: zelle(y, B.sim), diff: betragDiff(y.wert - x.wert), vorn: hoeher(x.wert, y.wert) });
 	}
 
 	const mitSteuer = [A, B].some((x) => summe(imZeitraum(x.sim), (r) => r.steuer) >= 1);
-	zahl('ertrag', mitSteuer ? 'Erträge nach Steuern' : 'Zinsen und Erträge', (s) => summe(imZeitraum(s), (r) => r.zins - r.steuer), 'hoch', 'Zinsen auf dem Sparkonto und Gewinne im Depot, bis zum Ende des Zeitraums');
-	if (mitSteuer) zahl('steuer', 'Steuern', (s) => summe(imZeitraum(s), (r) => r.steuer), null, 'Auf Zinsen und auf Gewinne beim Verkauf aus dem Depot');
+	zahl('ertrag', mitSteuer ? t`Erträge nach Steuern` : t`Zinsen und Erträge`, (s) => summe(imZeitraum(s), (r) => r.zins - r.steuer), 'hoch', t`Zinsen auf dem Sparkonto und Gewinne im Depot, bis zum Ende des Zeitraums`);
+	if (mitSteuer) zahl('steuer', t`Steuern`, (s) => summe(imZeitraum(s), (r) => r.steuer), null, t`Auf Zinsen und auf Gewinne beim Verkauf aus dem Depot`);
 
 	// Retirement
 	if ([A, B].some((x) => x.rente || x.renteSpaeter)) {
 		const urteil = (x: Auswertung): Zelle =>
-			x.rente ? (x.rente.ok ? { text: 'reicht', sub: `${eur(x.rente.puffer)} Puffer` } : { text: 'reicht nicht', sub: `es fehlen ${eur(-x.rente.puffer)}` }) : x.renteSpaeter ? { text: 'nach dem Planende' } : LEER;
+			x.rente ? (x.rente.ok ? { text: t`reicht`, sub: t`${eur(x.rente.puffer)} Puffer` } : { text: t`reicht nicht`, sub: t`es fehlen ${eur(-x.rente.puffer)}` }) : x.renteSpaeter ? { text: t`nach dem Planende` } : LEER;
 		const beide = A.rente && B.rente;
-		out.push({ key: 'rente', label: 'Geld im Ruhestand', titel: 'Reicht das Kapital bis zum Lebensende, ohne unter die Reserve zu fallen?', a: urteil(A), b: urteil(B), diff: beide ? betragDiff(B.rente!.puffer - A.rente!.puffer) : '', vorn: beide ? hoeher(A.rente!.puffer, B.rente!.puffer) : null });
+		out.push({ key: 'rente', label: t`Geld im Ruhestand`, titel: t`Reicht das Kapital bis zum Lebensende, ohne unter die Reserve zu fallen?`, a: urteil(A), b: urteil(B), diff: beide ? betragDiff(B.rente!.puffer - A.rente!.puffer) : '', vorn: beide ? hoeher(A.rente!.puffer, B.rente!.puffer) : null });
 		const beginn = (x: Auswertung): Zelle => (x.rente ? { text: monthShort(x.rente.beginnMi) } : LEER);
-		out.push({ key: 'beginn', label: 'Ruhestand ab', a: beginn(A), b: beginn(B), diff: beide ? monateDiff(A.rente!.beginnMi, B.rente!.beginnMi) : '', vorn: null });
+		out.push({ key: 'beginn', label: t`Ruhestand ab`, a: beginn(A), b: beginn(B), diff: beide ? monateDiff(A.rente!.beginnMi, B.rente!.beginnMi) : '', vorn: null });
 	}
 	if ([A, B].some((x) => x.frueh)) {
 		// Earliest start: earlier is better, "nie" the worst
 		const mi = (f: RenteFrueh | null) => (!f ? null : 'nie' in f ? Infinity : f.mi);
-		const zelle = (f: RenteFrueh | null): Zelle => (!f ? LEER : 'nie' in f ? { text: 'nicht möglich', sub: 'reicht nie bis zum Lebensende' } : { text: monthShort(f.mi), sub: f.sofort ? 'ab sofort möglich' : undefined });
+		const zelle = (f: RenteFrueh | null): Zelle => (!f ? LEER : 'nie' in f ? { text: t`nicht möglich`, sub: t`reicht nie bis zum Lebensende` } : { text: monthShort(f.mi), sub: f.sofort ? t`ab sofort möglich` : undefined });
 		const x = mi(A.frueh), y = mi(B.frueh);
 		const beide = x !== null && y !== null;
 		out.push({
-			key: 'frueh', label: 'Frühestens in Rente', titel: 'Frühester Beginn, mit dem das Geld bis zum Lebensende reicht',
+			key: 'frueh', label: t`Frühestens in Rente`, titel: t`Frühester Beginn, mit dem das Geld bis zum Lebensende reicht`,
 			a: zelle(A.frueh), b: zelle(B.frueh),
 			diff: beide && isFinite(x) && isFinite(y) ? monateDiff(x, y) : '',
 			vorn: beide && x !== y ? (y < x ? 'b' : 'a') : null,
@@ -257,15 +262,17 @@ export function kennzahlen(A: Auswertung, B: Auswertung, bis: number, mass: Mass
 	if ([A, B].some((x) => etappen(x).length)) {
 		const zelle = (x: Auswertung): Zelle => {
 			const es = etappen(x), ok = es.filter((e) => e.ok).length;
-			return es.length ? { text: `${ok} von ${es.length}`, sub: ok === es.length ? 'alle auf Kurs' : `${es.length - ok} ${es.length - ok === 1 ? 'braucht' : 'brauchen'} mehr` } : LEER;
+			return es.length ? { text: t`${ok} von ${es.length}`, sub: ok === es.length ? t`alle auf Kurs` : plural(es.length - ok, { one: '# braucht mehr', other: '# brauchen mehr' }) } : LEER;
 		};
 		const fehlen = (x: Auswertung) => etappen(x).filter((e) => !e.ok).length;
-		out.push({ key: 'etappen', label: 'Zieletappen auf Kurs', a: zelle(A), b: zelle(B), diff: '', vorn: hoeher(fehlen(B), fehlen(A), 1) });
+		out.push({ key: 'etappen', label: t`Zieletappen auf Kurs`, a: zelle(A), b: zelle(B), diff: '', vorn: hoeher(fehlen(B), fehlen(A), 1) });
 	}
 	return out;
 }
 
 /* ───────── Bridge from A to B ───────── */
+/** Small causes together */
+export const UEBRIGES = t`Übriges`;
 export interface Schritt {
 	name: string;
 	/** the items behind it, at most two */
@@ -301,15 +308,15 @@ export function bruecke(a: Sim, b: Sim, mi: number, mass: Mass, name: NameVon, m
 			// Which assets these are: the biggest of the scenario that has more
 			const s = dw > 0 ? b : a;
 			const namen = (s.sz.werte ?? []).filter((w) => w.aktiv).map((w) => ({ n: w.name, v: wertAm(w, mi) })).filter((w) => w.v > 0.5).sort((p, r) => r.v - p.v).map((w) => w.n);
-			roh.push({ name: dw > 0 ? 'Vermögenswerte' : 'weniger Vermögenswerte', teile: namen.slice(0, 2), betrag: dw });
+			roh.push({ name: dw > 0 ? t`Vermögenswerte` : t`weniger Vermögenswerte`, teile: namen.slice(0, 2), betrag: dw });
 		}
-		if (Math.abs(ds) >= 1) roh.push({ name: ds > 0 ? 'Restschuld der Kredite' : 'weniger Restschuld', teile: [], betrag: -ds });
+		if (Math.abs(ds) >= 1) roh.push({ name: ds > 0 ? t`Restschuld der Kredite` : t`weniger Restschuld`, teile: [], betrag: -ds });
 	}
 	const nachGroesse = [...roh].sort((p, r) => Math.abs(r.betrag) - Math.abs(p.betrag));
 	const behalten = nachGroesse.length > max ? nachGroesse.slice(0, max - 1) : nachGroesse;
 	const rest = nachGroesse.slice(behalten.length);
 	const reihe = [...behalten.filter((s) => s.betrag > 0), ...behalten.filter((s) => s.betrag <= 0)];
-	if (rest.length) reihe.push({ name: 'Übriges', teile: [], betrag: summe(rest, (s) => s.betrag) });
+	if (rest.length) reihe.push({ name: UEBRIGES, teile: [], betrag: summe(rest, (s) => s.betrag) });
 	let stand = 0;
 	const schritte = reihe.map((s) => {
 		const von = stand;

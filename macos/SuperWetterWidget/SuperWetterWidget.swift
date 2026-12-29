@@ -61,8 +61,8 @@ struct WeatherWidget: Widget {
         StaticConfiguration(kind: "SuperWetter", provider: WeatherProvider()) { entry in
             WeatherEntryView(entry: entry)
         }
-        .configurationDisplayName("Wetter")
-        .description("Das Wetter an deinem Standardort in Fulmio.")
+        .configurationDisplayName(Texts.say("Wetter", "Weather"))
+        .description(Texts.say("Das Wetter an deinem Standardort in Fulmio.", "The weather at your default place in Fulmio."))
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }

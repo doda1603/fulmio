@@ -9,6 +9,7 @@
  * - Outlook: goals of the year and the next, what changes in the next year.
  * Nothing is saved. The display is in components/financePlan/views/Rueckblick.tsx.
  */
+import { t } from '@lingui/core/macro';
 import { MONATE, eur, monthLong, sum, yearOf } from './format';
 import { buchMonat, SPAR, type FinanzDaten } from './model';
 import { rlJahr, type Ruecklagen } from './ruecklagen';
@@ -229,7 +230,7 @@ export function rueckblick(
 		.sort((a, b) => a.mi - b.mi)
 		.map((v) => {
 			const regel = Math.abs(v.proMonat) >= 1;
-			const text = v.gruende.length > 2 ? `${v.gruende[0].text}, ${v.gruende[1].text} und mehr` : v.gruende.map((g) => g.text).join(', ');
+			const text = v.gruende.length > 2 ? t`${v.gruende[0].text}, ${v.gruende[1].text} und mehr` : v.gruende.map((g) => g.text).join(', ');
 			return { mi: v.mi, text, betrag: regel ? v.proMonat : v.einmalig, einmalig: !regel };
 		});
 
@@ -257,38 +258,57 @@ export function rueckblick(
 	};
 }
 
-const lage = (d: number) => (Math.abs(d) < 0.5 ? 'genau wie geplant' : `${eur(Math.abs(d))} ${d > 0 ? 'mehr' : 'weniger'} als geplant`);
+/** Growth of the year against the plan. `ab`: the month before the first actual balance, if it lies further back than the year */
+function imJahrSatz(d: number, ab: { planbeginn: boolean; monat: string } | null): string {
+	const betrag = eur(Math.abs(d)), genau = Math.abs(d) < 0.5;
+	if (!ab) return genau ? t`Im Jahr kamen genau wie geplant dazu.` : d > 0 ? t`Im Jahr kamen ${betrag} mehr als geplant dazu.` : t`Im Jahr kamen ${betrag} weniger als geplant dazu.`;
+	const { monat } = ab;
+	if (ab.planbeginn)
+		return genau
+			? t`Im Jahr kamen genau wie geplant dazu, gerechnet ab Planbeginn im ${monat}.`
+			: d > 0
+				? t`Im Jahr kamen ${betrag} mehr als geplant dazu, gerechnet ab Planbeginn im ${monat}.`
+				: t`Im Jahr kamen ${betrag} weniger als geplant dazu, gerechnet ab Planbeginn im ${monat}.`;
+	return genau
+		? t`Im Jahr kamen genau wie geplant dazu, gerechnet ab dem Ist-Stand Ende ${monat}.`
+		: d > 0
+			? t`Im Jahr kamen ${betrag} mehr als geplant dazu, gerechnet ab dem Ist-Stand Ende ${monat}.`
+			: t`Im Jahr kamen ${betrag} weniger als geplant dazu, gerechnet ab dem Ist-Stand Ende ${monat}.`;
+}
 
 /** The sentence at the top of the review: how the capital developed in the year and how that fits the plan */
 export function rueckblickSatz(rb: Rueckblick): string {
 	const a = rb.anfang.ist ?? rb.anfang.plan;
-	const wann = rb.anfang.planbeginn ? ` (Planbeginn im ${MONATE[rb.von % 12]})` : '';
+	const { y } = rb, von = rb.anfang.planbeginn ? t`${eur(a)} (Planbeginn im ${MONATE[rb.von % 12]})` : eur(a);
 	if (rb.ende.ist === null) {
-		const e = rb.ende.plan;
-		const verb = e >= a ? (rb.laufend ? 'wächst' : 'wuchs') : rb.laufend ? 'sinkt' : 'sank';
-		return `Laut Plan ${verb} das Kapital ${rb.y} von ${eur(a)}${wann} auf ${eur(e)}. Für ${rb.y} ist kein Ist-Stand eingetragen, die Zahlen kommen allein aus dem Plan.`;
+		const e = rb.ende.plan, auf = eur(e);
+		const satz =
+			e >= a
+				? rb.laufend ? t`Laut Plan wächst das Kapital ${y} von ${von} auf ${auf}.` : t`Laut Plan wuchs das Kapital ${y} von ${von} auf ${auf}.`
+				: rb.laufend ? t`Laut Plan sinkt das Kapital ${y} von ${von} auf ${auf}.` : t`Laut Plan sank das Kapital ${y} von ${von} auf ${auf}.`;
+		return `${satz} ${t`Für ${y} ist kein Ist-Stand eingetragen, die Zahlen kommen allein aus dem Plan.`}`;
 	}
-	const e = rb.ende.ist;
-	const bis = rb.ende.mi === rb.bis && !rb.laufend ? '' : ` bis Ende ${MONATE[rb.ende.mi % 12]}`;
+	const e = rb.ende.ist, auf = eur(e), bis = MONATE[rb.ende.mi % 12], ganz = rb.ende.mi === rb.bis && !rb.laufend;
 	// Without an actual balance at the start of the year no "von … auf …": plan and reality would be side by side
-	let satz =
-		rb.anfang.ist !== null
-			? `${rb.y} ist euer Kapital${bis} von ${eur(a)}${wann} auf ${eur(e)} ${e >= a ? 'gewachsen' : 'gesunken'}.`
-			: `Ende ${monthLong(rb.ende.mi)} lag euer Kapital bei ${eur(e)}.`;
+	let satz: string;
+	if (rb.anfang.ist === null) satz = t`Ende ${monthLong(rb.ende.mi)} lag euer Kapital bei ${auf}.`;
+	else if (ganz) satz = e >= a ? t`${y} ist euer Kapital von ${von} auf ${auf} gewachsen.` : t`${y} ist euer Kapital von ${von} auf ${auf} gesunken.`;
+	else satz = e >= a ? t`${y} ist euer Kapital bis Ende ${bis} von ${von} auf ${auf} gewachsen.` : t`${y} ist euer Kapital bis Ende ${bis} von ${von} auf ${auf} gesunken.`;
 	// In the first plan year the distance to the plan is exactly the distance since the plan began (like the tile)
-	if (rb.anfang.planbeginn) satz += ` Das sind ${lage(e - rb.ende.plan)}.`;
-	else if (rb.abweichung) {
-		const vonMi = rb.abweichung.vonMi;
-		const ab = vonMi === rb.von - 1 ? '' : vonMi === rb.planStart - 1 ? `, gerechnet ab Planbeginn im ${monthLong(rb.planStart)}` : `, gerechnet ab dem Ist-Stand Ende ${monthLong(vonMi)}`;
-		satz += ` Im Jahr kamen ${lage(rb.abweichung.summe)} dazu${ab}.`;
+	if (rb.anfang.planbeginn) {
+		const d = e - rb.ende.plan;
+		return `${satz} ${Math.abs(d) < 0.5 ? t`Das sind genau wie geplant.` : d > 0 ? t`Das sind ${eur(d)} mehr als geplant.` : t`Das sind ${eur(-d)} weniger als geplant.`}`;
 	}
-	return satz;
+	if (!rb.abweichung) return satz;
+	const { vonMi, summe } = rb.abweichung, planbeginn = vonMi === rb.planStart - 1;
+	return `${satz} ${imJahrSatz(summe, vonMi === rb.von - 1 ? null : { planbeginn, monat: monthLong(planbeginn ? rb.planStart : vonMi) })}`;
 }
 
 /** "seit Ende Dezember 2025 bis Ende November 2026" for the deviation */
 export function abschnittText(a: { vorMi: number; mi: number }): string {
-	if (a.mi - a.vorMi === 1) return `im ${monthLong(a.mi)}`;
-	return `von ${MONATE[(a.vorMi + 1) % 12]}${yearOf(a.vorMi + 1) !== yearOf(a.mi) ? ' ' + yearOf(a.vorMi + 1) : ''} bis ${monthLong(a.mi)}`;
+	if (a.mi - a.vorMi === 1) return t`im ${monthLong(a.mi)}`;
+	const von = a.vorMi + 1;
+	return t`von ${yearOf(von) !== yearOf(a.mi) ? monthLong(von) : MONATE[von % 12]} bis ${monthLong(a.mi)}`;
 }
 
 /** Change against the previous year as an average per month in %, null without a previous year or without a value there */

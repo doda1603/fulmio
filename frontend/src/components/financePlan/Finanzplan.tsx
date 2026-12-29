@@ -1,5 +1,8 @@
+import { t } from '@lingui/core/macro';
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
 import { KATEGORIEN_STANDARD, KONTEN_STANDARD, type FinanzDaten } from '$lib/financePlan/model';
+import { anzeigeName } from '$lib/financePlan/namen';
+import { locale } from '$lib/i18n/language';
 import { FensterHost } from './fenster';
 import { Kopfzeile, type Darstellung } from './Kopfzeile';
 import { MeldungenBox } from './meldungen';
@@ -39,8 +42,8 @@ export function Finanzplan({ plan, geladen, onDunkel }: { plan: Plan; geladen: b
 			<a
 				className={`sa-home${knopfWeg ? ' sa-weg' : ''}${leisteHoehe ? ' sa-ueb-an' : ''}`}
 				href="/"
-				aria-label="Zu Fulmio"
-				title="Zu Fulmio"
+				aria-label={t`Zu Fulmio`}
+				title={t`Zu Fulmio`}
 				onClick={(ev) => {
 					ev.preventDefault();
 					void tun.zurApp();
@@ -97,7 +100,7 @@ function useDarstellung(onDunkel: (dunkel: boolean) => void, melde: (text: strin
 			// then applies only until closing
 		}
 		setDarstellung(neu);
-		melde({ auto: 'Darstellung folgt jetzt dem System.', hell: 'Helle Darstellung.', dunkel: 'Dunkle Darstellung.' }[neu]);
+		melde({ auto: t`Darstellung folgt jetzt dem System.`, hell: t`Helle Darstellung.`, dunkel: t`Dunkle Darstellung.` }[neu]);
 	}
 	return [darstellung, wechseln];
 }
@@ -134,10 +137,10 @@ function useAbschlussLink({ fenster, tun }: Plan, da: boolean): void {
 	}, [fenster]);
 }
 
-/** Suggestions for category and account: the usual ones and everything that already occurs */
+/** Suggestions for category and account: the usual ones and everything that already occurs, in the words of the page */
 function Vorschlaege({ data }: { data: FinanzDaten }) {
 	const posten = data.szenarien.flatMap((s) => s.posten);
-	const liste = (standard: string[], eigene: (string | undefined)[]) => [...new Set([...standard, ...eigene.filter((x) => !!x)])].sort((a, b) => a!.localeCompare(b!, 'de'));
+	const liste = (standard: string[], eigene: (string | undefined)[]) => [...new Set([...standard, ...eigene.filter((x) => x !== undefined && x !== '')].map((x) => anzeigeName(x!)))].sort((a, b) => a.localeCompare(b, locale));
 	return (
 		<>
 			<datalist id="kategorien">

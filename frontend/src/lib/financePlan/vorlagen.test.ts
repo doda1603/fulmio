@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { i18n } from '@lingui/core';
+import { msg } from '@lingui/core/macro';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DATASET_FULL } from './__tests__/fixtures';
 import { ymToIdx } from './format';
 import { kreditPlan } from './kredit';
@@ -286,5 +288,28 @@ describe('Auto', () => {
 		expect(sz.posten.find((p) => p.name === 'Verkauf des alten Autos')).toMatchObject({ art: 'einnahme', betrag: 4000, rhythmus: 0 });
 		expect(sz.posten.find((p) => p.name === 'Auto: laufende Kosten')!.betrag).toBe(250);
 		expect(vorlageAuto(d.szenarien[0], { ...a, finanziert: true, anzahlung: 30000 })).toMatchObject({ feld: 'anzahlung' });
+	});
+});
+
+describe('in einer anderen Sprache', () => {
+	afterEach(() => {
+		i18n.loadAndActivate({ locale: 'de', messages: {} });
+		vi.resetModules();
+	});
+
+	it('erkennt Gehalt, Miete und Kinder auch am übersetzten Namen, Kategorien bleiben deutsch', async () => {
+		i18n.loadAndActivate({ locale: 'en', messages: { [msg`Gehalt`.id]: 'Salary', [msg`Miete`.id]: 'Rent', [msg`Kind`.id]: 'Child' } });
+		vi.resetModules();
+		const en = await import('./vorlagen');
+		const d = daten(), sz = d.szenarien[0];
+		const p = (id: string, name: string, art: 'einnahme' | 'ausgabe' = 'ausgabe') => ({ ...sz.posten[0], id, name, art, kategorie: '' });
+		expect(['Salary Anna', 'Monatslohn', 'Side job', 'Salaryman'].map((name) => en.istGehalt(p('x', name)))).toEqual([true, true, false, false]);
+
+		sz.posten = [...sz.posten.filter((x) => x.kategorie === 'Gehalt'), p('a', 'Trip with parents'), p('b', 'Rent'), p('c', 'Child: nursery')];
+		expect(en.immoVorschlag(sz, heute).miete).toBe('b');
+		expect(en.kindVorschlag(sz, heute).name).toBe('Kind 2');
+		const neu = mit(d, ok(en.vorlageKind(sz, { ...en.kindVorschlag(sz, heute), name: '' }, namen, zaehler())));
+		expect(new Set(neu.posten.map((x) => x.kategorie))).toEqual(new Set(['Gehalt', '', 'Elterngeld', 'Kindergeld', 'Kind']));
+		expect(neu.posten.some((x) => x.name === 'Child: Kita')).toBe(true);
 	});
 });

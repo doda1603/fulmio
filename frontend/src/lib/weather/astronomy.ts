@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { 
   FeelsLikeResult, 
   PollenAlertResult, 
@@ -30,10 +31,10 @@ export function getFeelsLikeTemperature(
     const windChill = 13.12 + 0.6215 * temperature - 11.37 * Math.pow(windSpeed, 0.16) + 0.3965 * temperature * Math.pow(windSpeed, 0.16);
     const diff = temperature - windChill;
     let description = '';
-    if (diff >= 8) description = 'Sehr kalt durch Wind';
-    else if (diff >= 5) description = 'Deutlich kälter durch Wind';
-    else if (diff >= 2) description = 'Etwas kälter durch Wind';
-    else description = 'Leicht kühler durch Wind';
+    if (diff >= 8) description = t`Sehr kalt durch Wind`;
+    else if (diff >= 5) description = t`Deutlich kälter durch Wind`;
+    else if (diff >= 2) description = t`Etwas kälter durch Wind`;
+    else description = t`Leicht kühler durch Wind`;
     return { feelsLike: Math.round(windChill * 10) / 10, type: 'wind_chill', description };
   }
 
@@ -48,10 +49,10 @@ export function getFeelsLikeTemperature(
     HI = (HI - 32) * 5 / 9;
     const diff = HI - temperature;
     let description = '';
-    if (diff >= 8) description = 'Extreme Schwüle';
-    else if (diff >= 5) description = 'Sehr schwül';
-    else if (diff >= 2) description = 'Schwül';
-    else description = 'Leicht schwül';
+    if (diff >= 8) description = t`Extreme Schwüle`;
+    else if (diff >= 5) description = t`Sehr schwül`;
+    else if (diff >= 2) description = t`Schwül`;
+    else description = t`Leicht schwül`;
     return { feelsLike: Math.round(HI * 10) / 10, type: 'heat_index', description };
   }
 
@@ -64,16 +65,16 @@ export function getFeelsLikeTemperature(
   }
 
   if (diff < 0) {
-    let description = 'Etwas kühler als die Lufttemperatur';
-    if (windSpeed >= 20) description = 'Kühler durch Wind';
-    else if (windSpeed >= 10) description = 'Leicht kühler durch Wind';
-    else if (humidity >= 85) description = 'Unangenehm feucht-kühl';
+    let description = t`Etwas kühler als die Lufttemperatur`;
+    if (windSpeed >= 20) description = t`Kühler durch Wind`;
+    else if (windSpeed >= 10) description = t`Leicht kühler durch Wind`;
+    else if (humidity >= 85) description = t`Unangenehm feucht-kühl`;
     return { feelsLike: feelsRounded, type: 'wind_chill', description };
   }
 
-  let description = 'Etwas wärmer als die Lufttemperatur';
-  if (humidity >= 70 && temperature >= 18) description = 'Etwas schwül';
-  else if (humidity >= 55) description = 'Leicht schwül';
+  let description = t`Etwas wärmer als die Lufttemperatur`;
+  if (humidity >= 70 && temperature >= 18) description = t`Etwas schwül`;
+  else if (humidity >= 55) description = t`Leicht schwül`;
   return { feelsLike: feelsRounded, type: 'heat_index', description };
 }
 
@@ -82,12 +83,12 @@ export function getPollenAlertLevel(
   value: number | null
 ): PollenAlertResult {
   if (value === null || value < 0) {
-    return { level: 0, label: 'Keine Daten', color: 'text-gray-400', advice: '' };
+    return { level: 0, label: t`Keine Daten`, color: 'text-gray-400', advice: '' };
   }
 
   // value === 0 means no pollen load at all
   if (value === 0) {
-    return { level: 0, label: 'Keine Belastung', color: 'text-green-500', advice: 'Keine Einschränkungen' };
+    return { level: 0, label: t`Keine Belastung`, color: 'text-green-500', advice: t`Keine Einschränkungen` };
   }
 
   // New thresholds based on API analysis (grains/m³)
@@ -109,36 +110,36 @@ export function getPollenAlertLevel(
 
   // Level 1: Trace amounts (0.1 - traceMax)
   if (value <= traceMax) {
-    return { level: 1, label: 'Spuren', color: 'text-emerald-500', advice: 'Einzelne Pollen nachweisbar' };
+    return { level: 1, label: t`Spuren`, color: 'text-emerald-500', advice: t`Einzelne Pollen nachweisbar` };
   }
   // Level 2: Very low (traceMax - veryLowMax)
   if (value <= veryLowMax) {
-    return { level: 2, label: 'Sehr niedrig', color: 'text-green-500', advice: 'Kaum Belastung für Allergiker' };
+    return { level: 2, label: t`Sehr niedrig`, color: 'text-green-500', advice: t`Kaum Belastung für Allergiker` };
   }
   // Level 3: Low (veryLowMax - lowMax)
   if (value <= lowMax) {
-    return { level: 3, label: 'Niedrig', color: 'text-lime-500', advice: 'Geringe Belastung möglich' };
+    return { level: 3, label: t`Niedrig`, color: 'text-lime-500', advice: t`Geringe Belastung möglich` };
   }
   // Level 4: Moderate (lowMax - moderateMax)
   if (value <= moderateMax) {
-    return { level: 4, label: 'Mittel', color: 'text-yellow-500', advice: 'Allergiker sollten Medikamente bereithalten' };
+    return { level: 4, label: t`Mittel`, color: 'text-yellow-500', advice: t`Allergiker sollten Medikamente bereithalten` };
   }
   // Level 5: High (moderateMax - highMax)
   if (value <= highMax) {
-    return { level: 5, label: 'Hoch', color: 'text-orange-500', advice: 'Aufenthalt im Freien einschränken' };
+    return { level: 5, label: t`Hoch`, color: 'text-orange-500', advice: t`Aufenthalt im Freien einschränken` };
   }
   // Level 6: Very high (> highMax)
-  return { level: 6, label: 'Sehr hoch', color: 'text-red-500', advice: 'Starke Belastung – draußen meiden' };
+  return { level: 6, label: t`Sehr hoch`, color: 'text-red-500', advice: t`Starke Belastung – draußen meiden` };
 }
 
 export function getPollenTypeName(type: string): string {
   const names: Record<string, string> = {
-    alder: 'Erle',
-    birch: 'Birke',
-    grass: 'Gräser',
-    mugwort: 'Beifuß',
-    olive: 'Olive',
-    ragweed: 'Ambrosia',
+    alder: t`Erle`,
+    birch: t`Birke`,
+    grass: t`Gräser`,
+    mugwort: t`Beifuß`,
+    olive: t`Olive`,
+    ragweed: t`Ambrosia`,
   };
   return names[type] || type;
 }
@@ -154,14 +155,14 @@ export function getMoonPhase(date: Date): MoonPhaseResult {
   const isWaxing = lunarAge < synodicMonth / 2;
   
   const phases: Array<{ name: string; emoji: string }> = [
-    { name: 'Neumond', emoji: '🌑' },
-    { name: 'Zunehmende Sichel', emoji: '🌒' },
-    { name: 'Erstes Viertel', emoji: '🌓' },
-    { name: 'Zunehmender Mond', emoji: '🌔' },
-    { name: 'Vollmond', emoji: '🌕' },
-    { name: 'Abnehmender Mond', emoji: '🌖' },
-    { name: 'Letztes Viertel', emoji: '🌗' },
-    { name: 'Abnehmende Sichel', emoji: '🌘' },
+    { name: t`Neumond`, emoji: '🌑' },
+    { name: t`Zunehmende Sichel`, emoji: '🌒' },
+    { name: t`Erstes Viertel`, emoji: '🌓' },
+    { name: t`Zunehmender Mond`, emoji: '🌔' },
+    { name: t`Vollmond`, emoji: '🌕' },
+    { name: t`Abnehmender Mond`, emoji: '🌖' },
+    { name: t`Letztes Viertel`, emoji: '🌗' },
+    { name: t`Abnehmende Sichel`, emoji: '🌘' },
   ];
   
   return {
@@ -198,9 +199,9 @@ export function getThunderstormRisk(
     else if (thunderProb >= 20) score += 1;
   }
 
-  if (score >= 7) return { risk: 'very_high', label: 'Sehr hoch', color: 'text-purple-500' };
-  if (score >= 5) return { risk: 'high', label: 'Hoch', color: 'text-red-500' };
-  if (score >= 3) return { risk: 'medium', label: 'Mittel', color: 'text-orange-500' };
-  if (score >= 1) return { risk: 'low', label: 'Gering', color: 'text-yellow-500' };
-  return { risk: 'minimal', label: 'Minimal', color: 'text-green-500' };
+  if (score >= 7) return { risk: 'very_high', label: t`Sehr hoch`, color: 'text-purple-500' };
+  if (score >= 5) return { risk: 'high', label: t`Hoch`, color: 'text-red-500' };
+  if (score >= 3) return { risk: 'medium', label: t`Mittel`, color: 'text-orange-500' };
+  if (score >= 1) return { risk: 'low', label: t`Gering`, color: 'text-yellow-500' };
+  return { risk: 'minimal', label: t`Minimal`, color: 'text-green-500' };
 }

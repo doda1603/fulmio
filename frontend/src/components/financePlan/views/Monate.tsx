@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro';
 import type { ComponentProps, KeyboardEvent } from 'react';
 import { MONATE, MON_KURZ, eur, fmtInput, monthLong, nowIdx, parseNum, sum, yearOf } from '$lib/financePlan/format';
 import type { SimRow } from '$lib/financePlan/simulate';
@@ -54,7 +55,7 @@ type Zahlen = ReturnType<typeof zusammenstellen>;
 type Punkt = SollIst['punkte'][number];
 
 const istTitel = (p: Punkt | undefined) =>
-	p ? `Plan ${eur(p.soll)}, Abweichung ${eur(p.diff, { sign: true })}; seit dem Ist-Stand davor ${eur(p.diffAbVorher, { sign: true })}` : '';
+	p ? t`Plan ${eur(p.soll)}, Abweichung ${eur(p.diff, { sign: true })}; seit dem Ist-Stand davor ${eur(p.diffAbVorher, { sign: true })}` : '';
 
 /* Month by month tab: table per year (expandable), correction, actual balance and note per month */
 export function Monate({ ui }: { ui: FpUi }) {
@@ -62,29 +63,29 @@ export function Monate({ ui }: { ui: FpUi }) {
 	return (
 		<>
 			<p className="muted" style={{ fontSize: '13.5px', margin: '-6px 0 16px', maxWidth: '80ch' }}>
-				Korrektur ändert den Überschuss eines einzelnen Monats. Beim Ist-Stand trägst du deinen echten Kontostand am Monatsende ein und vergleichst ihn mit der Prognose.
-				{v.depot && ' „Ins Depot“ zeigt grau, was laut Plan ins Depot geht. Ein eigener Betrag gilt nur für diesen Monat: 0 heißt nichts, ein Minus holt Geld aus dem Depot aufs Sparkonto.'} Alle Felder speichern beim Verlassen.
+				{t`Korrektur ändert den Überschuss eines einzelnen Monats. Beim Ist-Stand trägst du deinen echten Kontostand am Monatsende ein und vergleichst ihn mit der Prognose.`}
+				{v.depot && ' ' + t`„Ins Depot“ zeigt grau, was laut Plan ins Depot geht. Ein eigener Betrag gilt nur für diesen Monat: 0 heißt nichts, ein Minus holt Geld aus dem Depot aufs Sparkonto.`} {t`Alle Felder speichern beim Verlassen.`}
 			</p>
 			<div className="months-wrap">
 				<table className="months">
 					<thead>
 						<tr>
-							<th>Monat</th>
-							<th>Einnahmen</th>
-							<th>Ausgaben</th>
-							{v.hasPausch && <th>Pauschal</th>}
-							<th>Korrektur</th>
-							{v.hasUmb && <th title="Umbuchungen zwischen Sparkonto und Rücklagenkonto">Rücklagen</th>}
-							<th>Überschuss</th>
-							{v.depot && <th>Ins Depot</th>}
-							{v.hasZins && <th>Zinsen</th>}
-							{v.hasSteuer && <th title="Auf Zinsen und auf Gewinne beim Verkauf aus dem Depot">Steuern</th>}
-							<th>Kapital</th>
-							{v.depot && <th title="Stand des Depots, im Kapital enthalten">davon Depot</th>}
-							{v.hasSchuld && <th>Restschuld</th>}
-							<th>{v.istDepot ? 'Ist Sparkonto' : 'Ist-Stand'}</th>
-							{v.istDepot && <th>Ist Depot</th>}
-							<th style={{ textAlign: 'left' }}>Ereignisse und Notizen</th>
+							<th>{t`Monat`}</th>
+							<th>{t`Einnahmen`}</th>
+							<th>{t`Ausgaben`}</th>
+							{v.hasPausch && <th>{t`Pauschal`}</th>}
+							<th>{t`Korrektur`}</th>
+							{v.hasUmb && <th title={t`Umbuchungen zwischen Sparkonto und Rücklagenkonto`}>{t`Rücklagen`}</th>}
+							<th>{t`Überschuss`}</th>
+							{v.depot && <th>{t`Ins Depot`}</th>}
+							{v.hasZins && <th>{t`Zinsen`}</th>}
+							{v.hasSteuer && <th title={t`Auf Zinsen und auf Gewinne beim Verkauf aus dem Depot`}>{t`Steuern`}</th>}
+							<th>{t`Kapital`}</th>
+							{v.depot && <th title={t`Stand des Depots, im Kapital enthalten`}>{t`davon Depot`}</th>}
+							{v.hasSchuld && <th>{t`Restschuld`}</th>}
+							<th>{v.istDepot ? t`Ist Sparkonto` : t`Ist-Stand`}</th>
+							{v.istDepot && <th>{t`Ist Depot`}</th>}
+							<th style={{ textAlign: 'left' }}>{t`Ereignisse und Notizen`}</th>
 						</tr>
 					</thead>
 					{v.jahre.map((j) => (
@@ -99,17 +100,17 @@ export function Monate({ ui }: { ui: FpUi }) {
 												<>
 													{' '}
 													<span className="faint" style={{ fontFamily: 'var(--font-ui)', fontSize: '13px' }}>
-														{j.yr.length} Monate
+														{plural(j.yr.length, { one: '# Monate', other: '# Monate' })}
 													</span>
 												</>
 											)}
 										</span>
 										<span className="ys">
 											<span>
-												Überschuss <b>{eur(j.ue, { sign: true })}</b>
+												{t`Überschuss`} <b>{eur(j.ue, { sign: true })}</b>
 											</span>
 											<span>
-												Kapital Ende {MON_KURZ[j.last.mi % 12]} <b>{eur(j.last.saldo)}</b>
+												{t`Kapital Ende ${MON_KURZ[j.last.mi % 12]}`} <b>{eur(j.last.saldo)}</b>
 											</span>
 										</span>
 									</button>
@@ -146,75 +147,75 @@ function Monat({ ui, v, r }: { ui: FpUi; v: Zahlen; r: SimRow }) {
 	const ev = ereignisse(r);
 	const badges = ev.length + r.etappen.length > 0;
 	const punkt = v.sollIst.get(r.mi);
-	const istSpalte = v.istDepot ? 'Ist Sparkonto' : 'Ist-Stand';
+	const monat = monthLong(r.mi);
 	return (
 		<tr className={r.mi === v.ni ? 'now' : ''}>
 			<td>{MONATE[r.mi % 12]}</td>
-			<td data-l="Einnahmen" className={r.ein ? 'pos' : 'faint'}>
+			<td data-l={t`Einnahmen`} className={r.ein ? 'pos' : 'faint'}>
 				{r.ein ? eur(r.ein) : '–'}
 			</td>
-			<td data-l="Ausgaben" className={r.aus + r.entnahme ? '' : 'faint'}>
+			<td data-l={t`Ausgaben`} className={r.aus + r.entnahme ? '' : 'faint'}>
 				{r.aus + r.entnahme ? '−' + eur(r.aus + r.entnahme) : '–'}
 			</td>
-			{v.hasPausch && <td data-l="Pauschal">{eur(r.pausch, { sign: true })}</td>}
-			<td data-l="Korrektur">
-				<Zelle wert={r.korr ? fmtInput(r.korr) : ''} onFertig={(text) => tun.monat(r.mk, { korrektur: zahl(text) })} placeholder="0" aria-label={`Korrektur ${monthLong(r.mi)}`} />
+			{v.hasPausch && <td data-l={t`Pauschal`}>{eur(r.pausch, { sign: true })}</td>}
+			<td data-l={t`Korrektur`}>
+				<Zelle wert={r.korr ? fmtInput(r.korr) : ''} onFertig={(text) => tun.monat(r.mk, { korrektur: zahl(text) })} placeholder="0" aria-label={t`Korrektur ${monat}`} />
 			</td>
 			{v.hasUmb && (
-				<td data-l="Rücklagen" className={r.umb ? '' : 'faint'}>
+				<td data-l={t`Rücklagen`} className={r.umb ? '' : 'faint'}>
 					{r.umb ? eur(r.umb, { sign: true }) : '–'}
 				</td>
 			)}
-			<td data-l="Überschuss" className={r.ueberschuss < 0 ? 'neg' : ''}>
+			<td data-l={t`Überschuss`} className={r.ueberschuss < 0 ? 'neg' : ''}>
 				{eur(r.ueberschuss, { sign: true })}
 			</td>
 			{v.depot && <InsDepot ui={ui} r={r} fest={v.monate[r.mk]?.depot} />}
 			{v.hasZins && (
-				<td data-l="Zinsen" className="faint">
+				<td data-l={t`Zinsen`} className="faint">
 					{eur(r.zins)}
 				</td>
 			)}
 			{v.hasSteuer && (
-				<td data-l="Steuern" className="faint">
+				<td data-l={t`Steuern`} className="faint">
 					{r.steuer >= 0.5 ? '−' + eur(r.steuer) : '–'}
 				</td>
 			)}
-			<td data-l="Kapital" className={r.saldo < 0 ? 'balance-neg' : ''} style={{ fontWeight: 700 }}>
+			<td data-l={t`Kapital`} className={r.saldo < 0 ? 'balance-neg' : ''} style={{ fontWeight: 700 }}>
 				{eur(r.saldo)}
 			</td>
 			{v.depot && (
-				<td data-l="davon Depot" className={r.depot ? '' : 'faint'}>
+				<td data-l={t`davon Depot`} className={r.depot ? '' : 'faint'}>
 					{r.depot ? eur(r.depot) : '–'}
 				</td>
 			)}
 			{v.hasSchuld && (
-				<td data-l="Restschuld" className={r.schuld > 0.5 ? '' : 'faint'}>
+				<td data-l={t`Restschuld`} className={r.schuld > 0.5 ? '' : 'faint'}>
 					{r.schuld > 0.5 ? '−' + eur(r.schuld) : '–'}
 				</td>
 			)}
-			<td data-l={istSpalte}>
+			<td data-l={v.istDepot ? t`Ist Sparkonto` : t`Ist-Stand`}>
 				<Zelle
 					wert={r.istSpar !== null ? fmtInput(r.istSpar) : ''}
 					onFertig={(text) => tun.istStand(r.mk, 'spar', parseNum(text))}
 					placeholder="–"
 					title={istTitel(punkt)}
-					aria-label={`${istSpalte} ${monthLong(r.mi)}`}
+					aria-label={v.istDepot ? t`Ist Sparkonto ${monat}` : t`Ist-Stand ${monat}`}
 				/>
 				{!v.istDepot && punkt && <Abweichung p={punkt} />}
 			</td>
 			{v.istDepot && (
-				<td data-l="Ist Depot">
+				<td data-l={t`Ist Depot`}>
 					<Zelle
 						wert={r.istDepot !== null ? fmtInput(r.istDepot) : ''}
 						onFertig={(text) => tun.istStand(r.mk, 'depot', parseNum(text))}
 						placeholder="–"
 						title={istTitel(punkt)}
-						aria-label={`Ist Depot ${monthLong(r.mi)}`}
+						aria-label={t`Ist Depot ${monat}`}
 					/>
 					{punkt && <Abweichung p={punkt} />}
 				</td>
 			)}
-			<td className="ev" data-l={badges ? 'Ereignisse und Notiz' : 'Notiz'}>
+			<td className="ev" data-l={badges ? t`Ereignisse und Notiz` : t`Notiz`}>
 				<div className="ev-wrap">
 					{ev.map((i, n) => (
 						<span key={n} className="badge">
@@ -224,7 +225,7 @@ function Monat({ ui, v, r }: { ui: FpUi; v: Zahlen; r: SimRow }) {
 					))}
 					{r.etappen.map((e) => (
 						<span key={e.id} className="badge ms">
-							Zieletappe: {e.name}
+							{t`Zieletappe: ${e.name}`}
 						</span>
 					))}
 					<Eingabe
@@ -233,8 +234,8 @@ function Monat({ ui, v, r }: { ui: FpUi; v: Zahlen; r: SimRow }) {
 						wert={r.notiz}
 						onFertig={(text) => tun.monat(r.mk, { notiz: text.trim() })}
 						onKeyDown={eineZeileWeiter}
-						placeholder="Notiz"
-						aria-label={`Notiz ${monthLong(r.mi)}`}
+						placeholder={t`Notiz`}
+						aria-label={t`Notiz ${monat}`}
 						data-feld={`notiz-${r.mk}`}
 					/>
 				</div>
@@ -246,20 +247,20 @@ function Monat({ ui, v, r }: { ui: FpUi; v: Zahlen; r: SimRow }) {
 /** What goes into the investment account this month: gray according to the plan, otherwise your own amount */
 function InsDepot({ ui, r, fest }: { ui: FpUi; r: SimRow; fest: number | undefined }) {
 	return (
-		<td data-l="Ins Depot">
+		<td data-l={t`Ins Depot`}>
 			<Zelle
 				wert={fest !== undefined ? fmtInput(fest) : ''}
 				onFertig={(text) => ui.tun.monat(r.mk, { depot: parseNum(text) })}
 				placeholder={fmtInput(Math.round(r.depotZu))}
-				title={fest !== undefined ? `Eigener Betrag für diesen Monat. Leeren für den Plan.` : `Laut Plan ${eur(r.depotZu)} (Sparrate ${eur(r.sparrate)})`}
-				aria-label={`Ins Depot ${monthLong(r.mi)}`}
+				title={fest !== undefined ? t`Eigener Betrag für diesen Monat. Leeren für den Plan.` : t`Laut Plan ${eur(r.depotZu)} (Sparrate ${eur(r.sparrate)})`}
+				aria-label={t`Ins Depot ${monthLong(r.mi)}`}
 			/>
-			{fest !== undefined && Math.abs(fest - r.depotZu) > 0.5 && <small className="sa-ist-diff">nur {eur(r.depotZu)} möglich</small>}
-			{r.depotVerkauf > 0.5 && <small className="sa-ist-diff neg">{eur(r.depotVerkauf)} aus dem Depot</small>}
+			{fest !== undefined && Math.abs(fest - r.depotZu) > 0.5 && <small className="sa-ist-diff">{t`nur ${eur(r.depotZu)} möglich`}</small>}
+			{r.depotVerkauf > 0.5 && <small className="sa-ist-diff neg">{t`${eur(r.depotVerkauf)} aus dem Depot`}</small>}
 		</td>
 	);
 }
 
 function Abweichung({ p }: { p: Punkt }) {
-	return <small className={`sa-ist-diff ${p.diff < -0.5 ? 'neg' : p.diff > 0.5 ? 'pos' : ''}`}>{eur(p.diff, { sign: true })} zum Plan</small>;
+	return <small className={`sa-ist-diff ${p.diff < -0.5 ? 'neg' : p.diff > 0.5 ? 'pos' : ''}`}>{t`${eur(p.diff, { sign: true })} zum Plan`}</small>;
 }

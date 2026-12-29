@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useEffect, useRef, useState, type KeyboardEvent, type SubmitEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { sucheAlles, TREFFER_ART, type Treffer } from '$lib/financePlan/suche';
@@ -22,11 +23,11 @@ export function Suche() {
 
 	useEffect(() => feld.current!.focus(), []);
 
-	function oeffnen(t: Treffer | undefined) {
-		if (!t) return;
+	function oeffnen(x: Treffer | undefined) {
+		if (!x) return;
 		// Close first, then open: otherwise the browser returns the focus to the search field after the panel
 		flushSync(tun.dialogZu);
-		tun.trefferOeffnen(t);
+		tun.trefferOeffnen(x);
 	}
 	function tasten(ev: KeyboardEvent) {
 		if (ev.key !== 'ArrowDown' && ev.key !== 'ArrowUp') return;
@@ -43,7 +44,7 @@ export function Suche() {
 	return (
 		<form className="sa-suche" onSubmit={absenden}>
 			<div className="m-body">
-				<h2 className="sr-only">Im Plan suchen</h2>
+				<h2 className="sr-only">{t`Im Plan suchen`}</h2>
 				<label className="sa-suche-feld">
 					<span aria-hidden="true">
 						<Zeichen name="search" />
@@ -54,8 +55,8 @@ export function Suche() {
 						name="q"
 						ref={feld}
 						value={q}
-						placeholder="Posten, Kredit, Ziel, Buchung, Notiz …"
-						aria-label="Im Plan suchen"
+						placeholder={t`Posten, Kredit, Ziel, Buchung, Notiz …`}
+						aria-label={t`Im Plan suchen`}
 						autoComplete="off"
 						enterKeyHint="go"
 						role="combobox"
@@ -70,25 +71,26 @@ export function Suche() {
 						onKeyDown={tasten}
 					/>
 				</label>
-				<ul className="sa-suche-liste" id="sucheListe" role="listbox" aria-label="Treffer" ref={liste}>
-					{treffer.map((t, i) => (
+				<ul className="sa-suche-liste" id="sucheListe" role="listbox" aria-label={t`Treffer`} ref={liste}>
+					{treffer.map((x, i) => (
 						// The keys are handled by the search field (aria-activedescendant)
 						// eslint-disable-next-line jsx-a11y/click-events-have-key-events
-						<li key={`${t.art} ${t.id}`} role="option" id={`st${i}`} data-i={i} aria-selected={i === wahl} onClick={() => oeffnen(t)}>
-							<span className="sa-suche-art">{TREFFER_ART[t.art]}</span>
-							<b>{t.titel}</b>
-							<small>{t.unter}</small>
+						<li key={`${x.art} ${x.id}`} role="option" id={`st${i}`} data-i={i} aria-selected={i === wahl} onClick={() => oeffnen(x)}>
+							<span className="sa-suche-art">{TREFFER_ART[x.art]}</span>
+							<b>{x.titel}</b>
+							<small>{x.unter}</small>
 						</li>
 					))}
-					{!treffer.length && q.trim() && <li className="sa-suche-leer">Nichts gefunden.</li>}
+					{!treffer.length && q.trim() && <li className="sa-suche-leer">{t`Nichts gefunden.`}</li>}
 				</ul>
 				<p className="hint sa-suche-hinweis">
-					{ui.App.data!.szenarien.length > 1 && `Sucht im Szenario „${ui.S().name}“ und in den Buchungen. `}Pfeiltasten wählen, Enter öffnet.
+					{ui.App.data!.szenarien.length > 1 && `${t`Sucht im Szenario „${ui.S().name}“ und in den Buchungen.`} `}
+					{t`Pfeiltasten wählen, Enter öffnet.`}
 				</p>
 			</div>
 			<div className="m-foot">
 				<button type="button" className="btn quiet" onClick={tun.dialogZu}>
-					Schließen
+					{t`Schließen`}
 				</button>
 			</div>
 		</form>

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { FpUi } from '../ui';
 import { ContextRow } from './ContextRow';
 import { Etappen } from './Etappen';
@@ -24,10 +25,10 @@ export function FpView({ ui }: { ui: FpUi }) {
 			{fehler && (
 				<div className="notice" role="alert">
 					<p>
-						<b>Speichern hat nicht geklappt.</b> {fehler} Deine Änderungen sind auf diesem Gerät zwischengespeichert.
+						<b>{t`Speichern hat nicht geklappt.`}</b> {fehler} {t`Deine Änderungen sind auf diesem Gerät zwischengespeichert.`}
 					</p>
 					<button className="btn sm" onClick={ui.tun.erneutSpeichern}>
-						Erneut speichern
+						{t`Erneut speichern`}
 					</button>
 				</div>
 			)}

@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro';
 import type { Ref } from 'react';
 import { qn, type OffeneUebernahme } from '$lib/financePlan/sitzung';
 import { useUi } from './ui';
@@ -6,7 +7,7 @@ import { useUi } from './ui';
 export function UebernahmeLeiste({ ref }: { ref: Ref<HTMLDivElement> }) {
 	const { uebernahmen } = useUi();
 	return (
-		<div className="sa-ueb" id="saUeb" role="region" aria-label="In andere Szenarien übernehmen" hidden={!uebernahmen.length} ref={ref}>
+		<div className="sa-ueb" id="saUeb" role="region" aria-label={t`In andere Szenarien übernehmen`} hidden={!uebernahmen.length} ref={ref}>
 			{uebernahmen.length > 0 && <Inhalt x={uebernahmen[0]} danach={uebernahmen.slice(1)} />}
 		</div>
 	);
@@ -22,29 +23,32 @@ function vorschlag({ es }: OffeneUebernahme) {
 function Inhalt({ x, danach }: { x: OffeneUebernahme; danach: OffeneUebernahme[] }) {
 	const { App, szName, tun } = useUi();
 	const { vor, ueberall, bleiben } = vorschlag(x), andere = App.data!.szenarien.length - 1;
-	const mehr = x.es.length - 1, eins = bleiben.length === 1;
-	const label = !vor.length ? '' : ueberall && vor.length === andere && andere > 1 ? 'In alle übernehmen' : vor.length === 1 ? `In ${qn(szName(vor[0]))} übernehmen` : `In ${vor.length} Szenarien übernehmen`;
+	const mehr = x.es.length - 1;
+	const label = !vor.length ? '' : ueberall && vor.length === andere && andere > 1 ? t`In alle übernehmen` : vor.length === 1 ? t`In „${szName(vor[0])}“ übernehmen` : t`In ${vor.length} Szenarien übernehmen`;
+	const bleibende = bleiben.map((id) => qn(szName(id))).reduce((a, b) => (a ? t`${a} und ${b}` : b), '');
+	const nachher = danach.map((y) => qn(y.src.name)).join(', ');
 	return (
 		<>
 			<p className="sa-ueb-text">
-				<b>Nur in {qn(x.src.name)} geändert:</b> {x.es[0].text}
+				<b>{t`Nur in „${x.src.name}“ geändert:`}</b> {x.es[0].text}
 				{mehr > 0 && (
 					<>
 						{' '}
-						<span className="sa-ueb-mehr">
-							und {mehr} {mehr === 1 ? 'weitere Änderung' : 'weitere Änderungen'}
-						</span>
+						<span className="sa-ueb-mehr">{plural(mehr, { one: 'und # weitere Änderung', other: 'und # weitere Änderungen' })}</span>
 					</>
 				)}
 			</p>
 			{bleiben.length > 0 && (
 				<p className="sa-ueb-sub">
-					{bleiben.map((id) => qn(szName(id))).join(' und ')} {eins ? 'weicht dort ab und bleibt, wie es ist, außer du wählst es aus.' : 'weichen dort ab und bleiben, wie sie sind, außer du wählst sie aus.'}
+					{plural(bleiben.length, {
+						one: `${bleibende} weicht dort ab und bleibt, wie es ist, außer du wählst es aus.`,
+						other: `${bleibende} weichen dort ab und bleiben, wie sie sind, außer du wählst sie aus.`,
+					})}
 				</p>
 			)}
 			{danach.length > 0 && (
 				<p className="sa-ueb-sub">
-					Danach: {danach.length === 1 ? 'eine Änderung' : `${danach.length} Änderungen`} in {danach.map((y) => qn(y.src.name)).join(', ')}.
+					{plural(danach.length, { one: `Danach: eine Änderung in ${nachher}.`, other: `Danach: # Änderungen in ${nachher}.` })}
 				</p>
 			)}
 			<div className="sa-ueb-knoepfe">
@@ -54,10 +58,10 @@ function Inhalt({ x, danach }: { x: OffeneUebernahme; danach: OffeneUebernahme[]
 					</button>
 				)}
 				<button type="button" className={`btn sm${label ? '' : ' primary'}`} onClick={() => tun.uebernahmeWaehlen(x)}>
-					Auswählen …
+					{t`Auswählen …`}
 				</button>
 				<button type="button" className="btn sm quiet" onClick={() => tun.uebernahmeNurHier(x)}>
-					Nur hier
+					{t`Nur hier`}
 				</button>
 			</div>
 		</>

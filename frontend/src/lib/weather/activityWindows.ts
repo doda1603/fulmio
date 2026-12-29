@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { locale } from '../i18n/language';
 import type { WeatherData } from './types';
 import { getFeelsLikeTemperature } from './astronomy';
 import { finiteOrNull, getCurrentSlotIndex, getDateKeyInTimezone, getHourInTimezone } from './utils';
@@ -24,12 +26,12 @@ export interface Activity {
 }
 
 export const ACTIVITIES: Activity[] = [
-  { id: 'jogging', label: 'Joggen', icon: 'person-simple-run', minHours: 1, minFeels: 0, maxFeels: 24, maxGusts: 45, fromHour: 6, toHour: 21 },
-  { id: 'walk', label: 'Spaziergang', icon: 'person-simple-walk', minHours: 2, minFeels: -3, maxFeels: 30, maxGusts: 50, fromHour: 8, toHour: 20 },
-  { id: 'bike', label: 'Radtour', icon: 'bicycle', minHours: 3, minFeels: 8, maxFeels: 30, maxGusts: 35, fromHour: 8, toHour: 20 },
-  { id: 'grill', label: 'Grillen', icon: 'fire', minHours: 3, minFeels: 14, maxFeels: 33, maxGusts: 35, fromHour: 11, toHour: 22 },
-  { id: 'garden', label: 'Garten', icon: 'plant', minHours: 2, minFeels: 8, maxFeels: 30, maxGusts: 40, fromHour: 8, toHour: 20 },
-  { id: 'swim', label: 'Baden', icon: 'person-simple-swim', minHours: 2, minFeels: 23, maxFeels: 38, maxGusts: 35, fromHour: 10, toHour: 20, maxCloud: 60 },
+  { id: 'jogging', label: t`Joggen`, icon: 'person-simple-run', minHours: 1, minFeels: 0, maxFeels: 24, maxGusts: 45, fromHour: 6, toHour: 21 },
+  { id: 'walk', label: t`Spaziergang`, icon: 'person-simple-walk', minHours: 2, minFeels: -3, maxFeels: 30, maxGusts: 50, fromHour: 8, toHour: 20 },
+  { id: 'bike', label: t`Radtour`, icon: 'bicycle', minHours: 3, minFeels: 8, maxFeels: 30, maxGusts: 35, fromHour: 8, toHour: 20 },
+  { id: 'grill', label: t`Grillen`, icon: 'fire', minHours: 3, minFeels: 14, maxFeels: 33, maxGusts: 35, fromHour: 11, toHour: 22 },
+  { id: 'garden', label: t`Garten`, icon: 'plant', minHours: 2, minFeels: 8, maxFeels: 30, maxGusts: 40, fromHour: 8, toHour: 20 },
+  { id: 'swim', label: t`Baden`, icon: 'person-simple-swim', minHours: 2, minFeels: 23, maxFeels: 38, maxGusts: 35, fromHour: 10, toHour: 20, maxCloud: 60 },
 ];
 
 const SEARCH_DAYS = 7;
@@ -138,12 +140,14 @@ export function findActivityWindows(weatherData: WeatherData, activity: Activity
 /** "Heute", "Morgen" or the weekday. */
 export function windowDayLabel(window: ActivityWindow, now: Date, tz: string): string {
   const today = getDateKeyInTimezone(now, tz);
-  if (window.dateKey === today) return 'Heute';
-  if (window.dateKey === getDateKeyInTimezone(new Date(now.getTime() + 86_400_000), tz)) return 'Morgen';
-  return new Intl.DateTimeFormat('de-DE', { weekday: 'long', timeZone: tz }).format(window.start);
+  if (window.dateKey === today) return t`Heute`;
+  if (window.dateKey === getDateKeyInTimezone(new Date(now.getTime() + 86_400_000), tz)) return t`Morgen`;
+  return new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: tz }).format(window.start);
 }
 
 export function windowTimeLabel(window: ActivityWindow, tz: string): string {
-  const format = (date: Date) => new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit', timeZone: tz }).format(date);
-  return `${format(window.start)}–${format(window.end)} Uhr`;
+  const format = (date: Date) => new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', timeZone: tz }).format(date);
+  const start = format(window.start);
+  const end = format(window.end);
+  return t`${start}–${end} Uhr`;
 }

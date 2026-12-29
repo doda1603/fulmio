@@ -1,3 +1,5 @@
+import { percent } from '$lib/i18n/format';
+import { t } from '@lingui/core/macro';
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import type { IconName } from '$lib/icons/glyphs';
 import { StillWhenClosed } from '$lib/react/StillWhenClosed';
@@ -88,7 +90,7 @@ export function SimpleTodayTiles({ weatherData }: Props) {
   return (
     <section aria-labelledby="simple-tiles-title" className="@container">
       <h2 id="simple-tiles-title" className="wx-h mb-3">
-        Heute im Überblick
+        {t`Heute im Überblick`}
       </h2>
       {/* Air quality and pollen are in their own card below;
           a leftover tile in the two-column row takes the full width.
@@ -110,7 +112,7 @@ export function SimpleTodayTiles({ weatherData }: Props) {
             aria-expanded={showMore}
             onClick={() => setShowMore(!showMore)}
           >
-            {showMore ? 'Weniger Werte' : 'Mehr Werte'}
+            {showMore ? t`Weniger Werte` : t`Mehr Werte`}
             <Icon name="caret-down" className={`h-4 w-4 transition-transform ${showMore ? 'rotate-180' : ''}`} />
           </button>
           <Details open={showMore} details={details} />
@@ -155,12 +157,12 @@ function Tile({ icon, label, tint, spoken, title, detail, backdrop, children }: 
 /** Wind rose: the marker sits where the wind comes from and points in its direction */
 function WindTile({ wind }: { wind: WindInstrument }) {
   return (
-    <Tile icon="wind" label="Wind" tint="94 234 212" spoken={`${wind.speed} km/h`} title={wind.title} detail={wind.detail}>
+    <Tile icon="wind" label={t`Wind`} tint="94 234 212" spoken={`${wind.speed} km/h`} title={wind.title} detail={wind.detail}>
       <svg className={`${css['ti-art']} mx-auto mt-2 h-32 w-32`} viewBox="0 0 96 96" aria-hidden="true">
         <circle cx="48" cy="48" r="30" fill="none" strokeWidth="2" className={css['ti-track']} />
         <circle cx="48" cy="48" r="26" fill="none" strokeWidth="4" strokeDasharray="1 12.61" className={css['ti-track']} />
         <text x="48" y="11" textAnchor="middle" className={css['ti-label']}>N</text>
-        <text x="90" y="52" textAnchor="middle" className={css['ti-label']}>O</text>
+        <text x="90" y="52" textAnchor="middle" className={css['ti-label']}>{t({ message: 'O', context: 'east' })}</text>
         <text x="48" y="94" textAnchor="middle" className={css['ti-label']}>S</text>
         <text x="6" y="52" textAnchor="middle" className={css['ti-label']}>W</text>
         {wind.bearing !== null && (
@@ -181,7 +183,7 @@ function WindTile({ wind }: { wind: WindInstrument }) {
 
 function UvTile({ uv }: { uv: UvInstrument }) {
   return (
-    <Tile icon="sunglasses" label="UV-Index" tint="253 186 116" spoken={`Höchstwert heute ${uv.value}`} title={uv.title} detail={uv.detail}>
+    <Tile icon="sunglasses" label={t`UV-Index`} tint="253 186 116" spoken={t`Höchstwert heute ${uv.value}`} title={uv.title} detail={uv.detail}>
       <svg className={`${css['ti-art']} mx-auto mt-2 h-32 w-32`} viewBox="0 0 96 96" aria-hidden="true">
         {UV_ARCS.map((arc, i) => (
           <path
@@ -208,9 +210,9 @@ function ComfortTile({ comfort }: { comfort: ComfortInstrument }) {
   return (
     <Tile
       icon="drop"
-      label="Luftfeuchte"
+      label={t`Luftfeuchte`}
       tint="56 189 248"
-      spoken={`${comfort.humidity} Prozent`}
+      spoken={t`${comfort.humidity} Prozent`}
       title={comfort.title}
       detail={comfort.detail}
       backdrop={
@@ -223,14 +225,14 @@ function ComfortTile({ comfort }: { comfort: ComfortInstrument }) {
     >
       <svg className={`${css['ti-art']} mx-auto mt-2 block w-full max-w-[10.5rem]`} viewBox="0 0 132 96" aria-hidden="true">
         <text x="66" y="36" textAnchor="middle" className={`${css['ti-number']} ${css['ti-number-lg']}`}>
-          {comfort.humidity} %
+          {percent(comfort.humidity)}
         </text>
         {COMFORT_FILLS.map((fill, i) => (
           <rect key={fill} x={6 + i * 41} y="54" width="38" height="8" rx="4" className={fill} />
         ))}
         {/* Label only the ends: three words do not fit side by side, the middle is "angenehm" */}
-        <text x="6" y="80" className={css['ti-label']}>frisch</text>
-        <text x="126" y="80" textAnchor="end" className={css['ti-label']}>schwül</text>
+        <text x="6" y="80" className={css['ti-label']}>{t`frisch`}</text>
+        <text x="126" y="80" textAnchor="end" className={css['ti-label']}>{t`schwül`}</text>
         {comfort.marker !== null && (
           <circle cx={6 + comfort.marker * 120} cy="58" r="7" strokeWidth="3" className={css['ti-marker']} />
         )}
@@ -242,7 +244,7 @@ function ComfortTile({ comfort }: { comfort: ComfortInstrument }) {
 /** Course: six hours back (solid) and six ahead (dashed) */
 function PressureTile({ pressure }: { pressure: PressureInstrument }) {
   return (
-    <Tile icon="gauge" label="Luftdruck" tint="196 181 253" spoken="Luftdruck" title={pressure.title} detail={pressure.detail}>
+    <Tile icon="gauge" label={t`Luftdruck`} tint="196 181 253" spoken={t`Luftdruck`} title={pressure.title} detail={pressure.detail}>
       <svg
         className={`${css['ti-art']} mx-auto mt-2 block w-full max-w-[10.5rem]`}
         viewBox={`0 -6 ${PRESSURE_BOX.width} 96`}
@@ -259,9 +261,9 @@ function PressureTile({ pressure }: { pressure: PressureInstrument }) {
           className={css['ti-pressure']}
         />
         <circle cx={pressure.now.x} cy={pressure.now.y} r="5" strokeWidth="2" className={css['ti-pressure-dot']} />
-        <text x={PRESSURE_BOX.padX} y="84" className={css['ti-label']}>−6 Std.</text>
-        <text x={pressure.now.x} y="84" textAnchor="middle" className={css['ti-label']}>jetzt</text>
-        <text x={PRESSURE_BOX.width - PRESSURE_BOX.padX} y="84" textAnchor="end" className={css['ti-label']}>+6 Std.</text>
+        <text x={PRESSURE_BOX.padX} y="84" className={css['ti-label']}>{t`−6 Std.`}</text>
+        <text x={pressure.now.x} y="84" textAnchor="middle" className={css['ti-label']}>{t`jetzt`}</text>
+        <text x={PRESSURE_BOX.width - PRESSURE_BOX.padX} y="84" textAnchor="end" className={css['ti-label']}>{t`+6 Std.`}</text>
       </svg>
     </Tile>
   );

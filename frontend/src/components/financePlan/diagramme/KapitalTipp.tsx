@@ -1,11 +1,12 @@
+import { plural, t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { eur, monthLong, monthShort, nowIdx, sum } from '$lib/financePlan/format';
-import { RUECKLAGENKONTO } from '$lib/financePlan/model';
 import type { Sim, SimRow } from '$lib/financePlan/simulate';
 import { unterschied, veraenderungen, zuletzt } from '$lib/financePlan/veraenderungen';
 import { TippZeile } from '../tipp';
 import { szColor, type FpUi } from '../ui';
 import { zeileVon, type KapitalBild, type Stelle } from './KapitalBild';
-import { betragText, danachText, jeMonat, weitere } from './KapitalTexte';
+import { betragText, danachText, jeMonat } from './KapitalTexte';
 
 /** Tooltip at the pointer in the capital chart: the balance at the end of a month and what happens in it */
 export function KapitalTipp({ ui, bild, k, linie }: { ui: FpUi; bild: KapitalBild } & Stelle) {
@@ -13,8 +14,8 @@ export function KapitalTipp({ ui, bild, k, linie }: { ui: FpUi; bild: KapitalBil
 	return (
 		<>
 			<h4>
-				Ende {monthLong(r.mi)}
-				{bild.heutig && <small>in heutigem Geld</small>}
+				{t`Ende ${monthLong(r.mi)}`}
+				{bild.heutig && <small>{t`in heutigem Geld`}</small>}
 			</h4>
 			{bild.vergleich ? <Szenarien ui={ui} bild={bild} mi={r.mi} linie={linie} /> : <Stand ui={ui} probe={bild.probe} r={r} />}
 			<Geaendert sim={sim} mi={r.mi} />
@@ -22,6 +23,12 @@ export function KapitalTipp({ ui, bild, k, linie }: { ui: FpUi; bild: KapitalBil
 			{!bild.vergleich && <Ereignisse r={r} ohneEinmalige={veraenderungen(sim).some((v) => v.mi === r.mi)} />}
 		</>
 	);
+}
+
+function gegenueber(a: string, b: string, diff: number): string {
+	const betrag = eur(Math.abs(diff));
+	if (Math.abs(diff) < 1) return t`„${a}“ liegt gleichauf mit „${b}“`;
+	return diff > 0 ? t`„${a}“ hat ${betrag} mehr als „${b}“` : t`„${a}“ hat ${betrag} weniger als „${b}“`;
 }
 
 /** In the comparison: every visible scenario, and why the line at the pointer is higher or lower than the shown one */
@@ -46,13 +53,11 @@ function Szenarien({ ui, bild, mi, linie }: { ui: FpUi; bild: KapitalBild; mi: n
 			{u && (
 				<>
 					<div className="tt-sep" />
-					<div className="tt-ev sa-tt-kopf">
-						„{amZeiger.sz.name}“ {Math.abs(u.diff) < 1 ? 'liegt gleichauf mit' : `hat ${eur(Math.abs(u.diff))} ${u.diff > 0 ? 'mehr' : 'weniger'} als`} „{sim.sz.name}“
-					</div>
+					<div className="tt-ev sa-tt-kopf">{gegenueber(amZeiger.sz.name, sim.sz.name, u.diff)}</div>
 					{u.ursachen.slice(0, 4).map((x, i) => (
 						<GrundZeile key={i} name={x.name} wert={eur(x.betrag, { sign: true })} ton={x.betrag < 0 ? 'neg' : 'pos'} />
 					))}
-					{Math.abs(rest) >= 1 && <TippZeile label="Übriges" wert={eur(rest, { sign: true })} klasse="sa-grund faint" />}
+					{Math.abs(rest) >= 1 && <TippZeile label={t`Übriges`} wert={eur(rest, { sign: true })} klasse="sa-grund faint" />}
 				</>
 			)}
 		</>
@@ -75,14 +80,14 @@ function Stand({ ui, probe, r }: { ui: FpUi; probe: Sim | null; r: SimRow }) {
 	const { depot } = sim.sz;
 	return (
 		<>
-			<TippZeile label="Kapital" wert={eur(r.saldo)} klasse="main" />
+			<TippZeile label={t`Kapital`} wert={eur(r.saldo)} klasse="main" />
 			{/* The respective other kind of money right below: what the number is worth today, or what will then be in the account */}
-			{heutig ? <TippZeile label="Auf dem Konto steht dann" wert={eur(zeileVon(nominal, r.mi)!.saldo)} /> : !!sim.iM && r.mi >= nowIdx() && <TippZeile label="In heutigem Geld" wert={eur(r.real)} />}
+			{heutig ? <TippZeile label={t`Auf dem Konto steht dann`} wert={eur(zeileVon(nominal, r.mi)!.saldo)} /> : !!sim.iM && r.mi >= nowIdx() && <TippZeile label={t`In heutigem Geld`} wert={eur(r.real)} />}
 			{meilensteine?.liste
 				.filter((m) => m.mi === r.mi)
 				.map((m) => (
 					<div key={m.key} className="tt-ev sa-tt-ms">
-						Meilenstein: {m.titel}
+						{t`Meilenstein: ${m.titel}`}
 					</div>
 				))}
 			{durchgespielt && (
@@ -90,7 +95,7 @@ function Stand({ ui, probe, r }: { ui: FpUi; probe: Sim | null; r: SimRow }) {
 					label={
 						<>
 							<span className="sw sa-probe" />
-							Durchgespielt
+							{t`Durchgespielt`}
 						</>
 					}
 					wert={
@@ -103,20 +108,20 @@ function Stand({ ui, probe, r }: { ui: FpUi; probe: Sim | null; r: SimRow }) {
 			<Bandzeile ui={ui} k={r.mi - sim.start} mi={r.mi} />
 			{depot && (
 				<>
-					<TippZeile label="davon Depot" wert={eur(r.depot)} />
-					<TippZeile label="davon Sparkonto" wert={eur(r.spar)} />
+					<TippZeile label={t`davon Depot`} wert={eur(r.depot)} />
+					<TippZeile label={t`davon Sparkonto`} wert={eur(r.spar)} />
 				</>
 			)}
-			<TippZeile label="Überschuss im Monat" wert={eur(r.ueberschuss, { sign: true })} />
-			<TippZeile label="Einnahmen" wert={eur(r.zu)} />
-			<TippZeile label="Ausgaben" wert={r.ab ? '−' + eur(r.ab) : eur(0)} />
-			{r.zins >= 1 && <TippZeile label="Zinsen" wert={eur(r.zins, { sign: true })} />}
-			{r.steuer >= 1 && <TippZeile label="Steuern auf Zinsen und Gewinne" wert={'−' + eur(r.steuer)} />}
-			{Math.abs(r.depotZu) >= 0.5 && <TippZeile label={r.depotZu > 0 ? 'Ins Depot' : 'Aus dem Depot zurück'} wert={eur(Math.abs(r.depotZu))} />}
-			{r.depotVerkauf >= 0.5 && <TippZeile label={depot?.halten ? 'Aus dem Depot, das Sparkonto bleibt' : 'Aus dem Depot, weil das Sparkonto nicht reicht'} wert={eur(r.depotVerkauf)} />}
-			{r.werte > 0.5 && <TippZeile label="Vermögenswerte" wert={eur(r.werte)} />}
-			{r.schuld > 0.5 && <TippZeile label="Restschuld Kredite" wert={'−' + eur(r.schuld)} />}
-			{(r.schuld > 0.5 || r.werte > 0.5) && <TippZeile label={r.werte > 0.5 ? 'Gesamtvermögen' : 'Nach Abzug der Schulden'} wert={eur(r.saldo - r.schuld + r.werte)} />}
+			<TippZeile label={t`Überschuss im Monat`} wert={eur(r.ueberschuss, { sign: true })} />
+			<TippZeile label={t`Einnahmen`} wert={eur(r.zu)} />
+			<TippZeile label={t`Ausgaben`} wert={r.ab ? '−' + eur(r.ab) : eur(0)} />
+			{r.zins >= 1 && <TippZeile label={t`Zinsen`} wert={eur(r.zins, { sign: true })} />}
+			{r.steuer >= 1 && <TippZeile label={t`Steuern auf Zinsen und Gewinne`} wert={'−' + eur(r.steuer)} />}
+			{Math.abs(r.depotZu) >= 0.5 && <TippZeile label={r.depotZu > 0 ? t`Ins Depot` : t`Aus dem Depot zurück`} wert={eur(Math.abs(r.depotZu))} />}
+			{r.depotVerkauf >= 0.5 && <TippZeile label={depot?.halten ? t`Aus dem Depot, das Sparkonto bleibt` : t`Aus dem Depot, weil das Sparkonto nicht reicht`} wert={eur(r.depotVerkauf)} />}
+			{r.werte > 0.5 && <TippZeile label={t`Vermögenswerte`} wert={eur(r.werte)} />}
+			{r.schuld > 0.5 && <TippZeile label={t`Restschuld Kredite`} wert={'−' + eur(r.schuld)} />}
+			{(r.schuld > 0.5 || r.werte > 0.5) && <TippZeile label={r.werte > 0.5 ? t`Gesamtvermögen` : t`Nach Abzug der Schulden`} wert={eur(r.saldo - r.schuld + r.werte)} />}
 			{r.ist !== null && <Istzeilen r={r} diff={App.sollIst?.punkte.find((p) => p.mi === r.mi)?.diff} geld={ui.geld} />}
 		</>
 	);
@@ -128,18 +133,19 @@ function Bandzeile({ ui, k, mi }: { ui: FpUi; k: number; mi: number }) {
 	if (!bandZeigen || !band || k < band.ab || k >= band.p10.length) return null;
 	const name = (
 		<>
-			<span className="sw sa-band" style={{ background: szColor(sim!.sz) }} />8 von 10 Verläufen
+			<span className="sw sa-band" style={{ background: szColor(sim!.sz) }} />
+			{t`8 von 10 Verläufen`}
 		</>
 	);
-	return <TippZeile label={name} wert={`${eur(ui.geld(band.p10[k], mi))} bis ${eur(ui.geld(band.p90[k], mi))}`} />;
+	return <TippZeile label={name} wert={t`${eur(ui.geld(band.p10[k], mi))} bis ${eur(ui.geld(band.p90[k], mi))}`} />;
 }
 
 function Istzeilen({ r, diff, geld }: { r: SimRow; diff: number | undefined; geld: FpUi['geld'] }) {
 	return (
 		<>
-			<TippZeile label="Ist-Stand" wert={eur(r.ist)} />
-			{r.istDepot !== null && r.istSpar !== null && <TippZeile label="davon Depot" wert={eur(r.istDepot)} />}
-			{diff !== undefined && <TippZeile label="Abweichung zum Plan" wert={eur(geld(diff, r.mi), { sign: true })} klasse={diff < 0 ? 'neg' : ''} />}
+			<TippZeile label={t`Ist-Stand`} wert={eur(r.ist)} />
+			{r.istDepot !== null && r.istSpar !== null && <TippZeile label={t`davon Depot`} wert={eur(r.istDepot)} />}
+			{diff !== undefined && <TippZeile label={t`Abweichung zum Plan`} wert={eur(geld(diff, r.mi), { sign: true })} klasse={diff < 0 ? 'neg' : ''} />}
 		</>
 	);
 }
@@ -152,11 +158,11 @@ function Geaendert({ sim, mi }: { sim: Sim; mi: number }) {
 		return (
 			<>
 				<div className="tt-sep" />
-				<div className="tt-ev sa-tt-kopf">Das ändert sich</div>
+				<div className="tt-ev sa-tt-kopf">{t`Das ändert sich`}</div>
 				{v.gruende.slice(0, 4).map((g, i) => (
 					<GrundZeile key={i} name={g.text} wert={betragText(g)} ton={g.betrag < -1 ? 'neg' : g.betrag > 1 ? 'pos' : ''} />
 				))}
-				{mehr > 0 && <div className="tt-ev faint">und {weitere(mehr)}</div>}
+				{mehr > 0 && <div className="tt-ev faint">{plural(mehr, { one: 'und eine weitere', other: 'und # weitere' })}</div>}
 				{jeMonat(v) && <div className="tt-ev faint">{danachText(v)}</div>}
 			</>
 		);
@@ -166,9 +172,7 @@ function Geaendert({ sim, mi }: { sim: Sim; mi: number }) {
 	return (
 		<>
 			<div className="tt-sep" />
-			<div className="tt-ev faint">
-				Zuletzt im {monthShort(z.mi)}: {z.gruende.find((g) => !g.einmalig)?.text} ({eur(z.proMonat, { sign: true })} im Monat)
-			</div>
+			<div className="tt-ev faint">{t`Zuletzt im ${monthShort(z.mi)}: ${z.gruende.find((g) => !g.einmalig)?.text ?? ''} (${eur(z.proMonat, { sign: true })} im Monat)`}</div>
 		</>
 	);
 }
@@ -186,17 +190,16 @@ export function Ereignisse({ r, ohneEinmalige = false }: { r: SimRow; ohneEinmal
 					{eur(p.betrag)}
 				</div>
 			))}
-			{zahlungen.length > 5 && <div className="tt-ev faint">und {zahlungen.length - 5} weitere</div>}
+			{zahlungen.length > 5 && <div className="tt-ev faint">{t`und ${zahlungen.length - 5} weitere`}</div>}
 			{r.etappen.map((e) => (
 				<div key={e.id} className="tt-ev">
-					Zieletappe: {e.name}, {eur(e.betrag)}
-					{e.entnahme && ' (wird ausgegeben)'}
+					{e.entnahme ? t`Zieletappe: ${e.name}, ${eur(e.betrag)} (wird ausgegeben)` : t`Zieletappe: ${e.name}, ${eur(e.betrag)}`}
 				</div>
 			))}
-			{!!korrektur && <div className="tt-ev">Korrektur: {eur(korrektur, { sign: true })}</div>}
+			{!!korrektur && <div className="tt-ev">{t`Korrektur: ${eur(korrektur, { sign: true })}`}</div>}
 			{!!r.umb && (
 				<div className="tt-ev">
-					{r.umb > 0 ? 'Vom' : 'Ans'} {RUECKLAGENKONTO} umgebucht: {eur(r.umb, { sign: true })}
+					{r.umb > 0 ? t`Vom Rücklagenkonto umgebucht: ${eur(r.umb, { sign: true })}` : t`Ans Rücklagenkonto umgebucht: ${eur(r.umb, { sign: true })}`}
 				</div>
 			)}
 			{r.notiz && <div className="tt-ev faint">{r.notiz}</div>}

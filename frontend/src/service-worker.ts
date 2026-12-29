@@ -2,6 +2,7 @@
 /// <reference path="./env.d.ts" />
 declare const self: ServiceWorkerGlobalScope;
 
+import { OPEN_TO_ALL } from './lib/i18n/languages';
 import { clientsClaim } from 'workbox-core';
 import { PrecacheController, PrecacheRoute } from 'workbox-precaching';
 import { registerRoute, NavigationRoute, setCatchHandler } from 'workbox-routing';
@@ -134,9 +135,10 @@ registerRoute(
       if (cachedResponse) {
         return cachedResponse;
       }
-      // Ultimate fallback: minimal offline page
+      // Ultimate fallback: minimal offline page. Nothing here knows the language of the app, only that of the browser
+      const german = !OPEN_TO_ALL || self.navigator.language.startsWith('de');
       return new Response(
-        '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Fulmio Offline</title></head><body style="font-family:system-ui;display:flex;justify-content:center;align-items:center;height:100vh;margin:0;background:#1e293b;color:white"><div style="text-align:center"><h1>Fulmio</h1><p>Offline - Bitte prüfe deine Internetverbindung</p><button onclick="location.reload()" style="margin-top:20px;padding:10px 20px;background:#3b82f6;color:white;border:none;border-radius:8px;cursor:pointer">Erneut versuchen</button></div></body></html>',
+        `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Fulmio Offline</title></head><body style="font-family:system-ui;display:flex;justify-content:center;align-items:center;height:100vh;margin:0;background:#1e293b;color:white"><div style="text-align:center"><h1>Fulmio</h1><p>${german ? 'Offline - Bitte prüfe deine Internetverbindung' : 'Offline - Please check your internet connection'}</p><button onclick="location.reload()" style="margin-top:20px;padding:10px 20px;background:#3b82f6;color:white;border:none;border-radius:8px;cursor:pointer">${german ? 'Erneut versuchen' : 'Try again'}</button></div></body></html>`,
         { headers: { 'Content-Type': 'text/html; charset=utf-8' } }
       );
     }

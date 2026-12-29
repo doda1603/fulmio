@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { percent } from '../i18n/format';
 import { describeDayPrecip, formatPrecipAmount } from './precipKind';
 import { saveFile } from '../ui/saveFile';
 import type { WeatherData } from './types';
@@ -6,29 +8,33 @@ import { finiteOrNull, getCurrentSlotIndex } from './utils';
 /** "Regenrisiko", "Risiko für Schnee" or "Niederschlagsrisiko", based on today's wet hours */
 function riskWord(weatherData: WeatherData): string {
   const precip = weatherData.hourly?.time?.length ? describeDayPrecip(weatherData, 0) : null;
-  if (!precip || (precip.families.length === 1 && precip.families[0] === 'liquid')) return 'Regenrisiko';
-  return precip.families.length === 1 ? `Risiko für ${precip.label}` : 'Niederschlagsrisiko';
+  if (!precip || (precip.families.length === 1 && precip.families[0] === 'liquid')) return t({ message: 'Regenrisiko', context: 'in a sentence' });
+  return precip.families.length === 1
+    ? t`Risiko für ${precip.label}`
+    : t({ message: 'Niederschlagsrisiko', context: 'in a sentence' });
 }
 
 /** Short weather text for messengers and notes. */
 export function buildShareText(weatherData: WeatherData, now: Date = new Date()): string {
-  const place = weatherData.location.name?.trim() || 'hier';
+  const place = weatherData.location.name?.trim() || t`hier`;
   const parts: string[] = [];
 
   const index = getCurrentSlotIndex(weatherData.hourly?.time ?? [], now);
   const temperature = index >= 0 ? finiteOrNull(weatherData.hourly?.temperature?.[index]) : null;
-  if (temperature !== null) parts.push(`jetzt ${Math.round(temperature)} °C`);
+  if (temperature !== null) parts.push(t`jetzt ${Math.round(temperature)} °C`);
 
   const high = finiteOrNull(weatherData.daily?.temperatureMax?.[0]);
   const low = finiteOrNull(weatherData.daily?.temperatureMin?.[0]);
-  if (high !== null && low !== null) parts.push(`heute ${Math.round(low)} bis ${Math.round(high)} °C`);
+  if (high !== null && low !== null) parts.push(t`heute ${Math.round(low)} bis ${Math.round(high)} °C`);
 
   const rain = finiteOrNull(weatherData.daily?.precipitationProbabilityMax?.[0]);
   const amount = formatPrecipAmount(finiteOrNull(weatherData.daily?.precipitationSum?.[0]));
-  if (rain !== null) parts.push(`${riskWord(weatherData)} ${Math.round(rain)} %${amount ? ` (${amount})` : ''}`);
-  else if (amount) parts.push(`Niederschlag ${amount}`);
+  if (rain !== null) {
+    const risk = `${riskWord(weatherData)} ${percent(Math.round(rain))}`;
+    parts.push(amount ? `${risk} (${amount})` : risk);
+  } else if (amount) parts.push(t`Niederschlag ${amount}`);
 
-  return parts.length > 0 ? `Wetter in ${place}: ${parts.join(', ')}.` : `Wetter in ${place}`;
+  return parts.length > 0 ? t`Wetter in ${place}: ${parts.join(', ')}.` : t`Wetter in ${place}`;
 }
 
 export type ShareResult = 'shared' | 'copied' | 'downloaded' | 'cancelled' | 'failed';

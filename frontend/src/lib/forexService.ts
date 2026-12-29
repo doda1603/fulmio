@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { config } from './config';
 import { authService } from './authService';
 
@@ -77,11 +78,11 @@ export const forexService = {
       }
     });
     if (!resp.ok) {
-      throw new Error(`Forex API error: ${resp.status}`);
+      throw new Error(t`Forex API error: ${resp.status}`);
     }
     const data = await resp.json() as any;
     if (typeof data?.code === 'number' && data.code !== 200) {
-      const msg = data?.message || 'Forex upstream error';
+      const msg = data?.message || t`Forex upstream error`;
       throw new Error(msg);
     }
     const ratesObj = data?.rates || {};
@@ -95,7 +96,7 @@ export const forexService = {
       }
     }
     if (results.length === 0) {
-      throw new Error('Rate not available');
+      throw new Error(t`Rate not available`);
     }
     return results;
   },
@@ -105,7 +106,7 @@ export const forexService = {
     const res = await this.getLive([direct], forceRefresh);
     const d = res.find(r => r.pair === direct);
     if (d) return { rate: d.rate, timestamp: d.timestamp, pair: direct };
-    throw new Error('Rate not available');
+    throw new Error(t`Rate not available`);
   },
 
   async getRate(base: string, quote: string, forceRefresh = false): Promise<number> {
@@ -113,7 +114,7 @@ export const forexService = {
     const res = await this.getLive([direct], forceRefresh);
     const d = res.find(r => r.pair === direct);
     if (d) return d.rate;
-    throw new Error('Rate not available');
+    throw new Error(t`Rate not available`);
   }
 };
 

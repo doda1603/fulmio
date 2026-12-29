@@ -1,0 +1,162 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-29 16:18+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: de\n"
+
+#: src/components/forex/RateBox.tsx
+msgid "Aktualisieren"
+msgstr "Aktualisieren"
+
+#. placeholder {0}: new Date(timestamp * 1000).toLocaleString(locale)
+#: src/components/forex/RateBox.tsx
+msgid "Aktualisiert: {0}"
+msgstr "Aktualisiert: {0}"
+
+#: src/lib/currencies.ts
+msgid "Australischer Dollar"
+msgstr "Australischer Dollar"
+
+#: src/components/forex/ForexPage.tsx
+msgid "Betrag"
+msgstr "Betrag"
+
+#: src/lib/currencies.ts
+msgid "Britisches Pfund"
+msgstr "Britisches Pfund"
+
+#: src/lib/currencies.ts
+msgid "Dänische Krone"
+msgstr "Dänische Krone"
+
+#: src/components/forex/ForexPage.tsx
+msgid "Echtzeit-Wechselkurse"
+msgstr "Echtzeit-Wechselkurse"
+
+#: src/components/forex/Favorites.tsx
+msgid "Entfernen"
+msgstr "Entfernen"
+
+#: src/lib/currencies.ts
+msgid "Euro"
+msgstr "Euro"
+
+#: src/components/forex/Favorites.tsx
+msgid "Favoriten"
+msgstr "Favoriten"
+
+#: src/components/forex/useRate.ts
+msgid "Fehler beim Laden"
+msgstr "Fehler beim Laden"
+
+#. placeholder {0}: resp.status
+#: src/lib/forexService.ts
+msgid "Forex API error: {0}"
+msgstr "Forex API error: {0}"
+
+#: src/lib/forexService.ts
+msgid "Forex upstream error"
+msgstr "Forex upstream error"
+
+#: src/routes/forex.tsx
+msgid "Fulmio - Währungsrechner"
+msgstr "Fulmio - Währungsrechner"
+
+#: src/components/forex/Favorites.tsx
+msgid "Gespeichert"
+msgstr "Gespeichert"
+
+#: src/lib/currencies.ts
+msgid "Isländische Krone"
+msgstr "Isländische Krone"
+
+#: src/lib/currencies.ts
+msgid "Japanischer Yen"
+msgstr "Japanischer Yen"
+
+#: src/lib/currencies.ts
+msgid "Kanadischer Dollar"
+msgstr "Kanadischer Dollar"
+
+#: src/components/forex/RateBox.tsx
+msgid "Lade Kurs..."
+msgstr "Lade Kurs..."
+
+#: src/components/forex/ForexPage.tsx
+msgid "Nach"
+msgstr "Nach"
+
+#: src/components/forex/Favorites.tsx
+msgid "Neueste"
+msgstr "Neueste"
+
+#: src/lib/currencies.ts
+msgid "Neuseeland-Dollar"
+msgstr "Neuseeland-Dollar"
+
+#: src/lib/currencies.ts
+msgid "Norwegische Krone"
+msgstr "Norwegische Krone"
+
+#: src/lib/currencies.ts
+msgid "Polnischer Złoty"
+msgstr "Polnischer Złoty"
+
+#: src/lib/forexService.ts
+msgid "Rate not available"
+msgstr "Rate not available"
+
+#: src/components/forex/Favorites.tsx
+msgid "Reihenfolge"
+msgstr "Reihenfolge"
+
+#: src/lib/currencies.ts
+msgid "Schwedische Krone"
+msgstr "Schwedische Krone"
+
+#: src/lib/currencies.ts
+msgid "Schweizer Franken"
+msgstr "Schweizer Franken"
+
+#: src/components/forex/Favorites.tsx
+msgid "Speichere häufig genutzte Währungspaare als Favoriten"
+msgstr "Speichere häufig genutzte Währungspaare als Favoriten"
+
+#: src/components/forex/Favorites.tsx
+msgid "Speichern"
+msgstr "Speichern"
+
+#: src/lib/currencies.ts
+msgid "Türkische Lira"
+msgstr "Türkische Lira"
+
+#: src/lib/currencies.ts
+msgid "US-Dollar"
+msgstr "US-Dollar"
+
+#: src/components/forex/ForexPage.tsx
+msgid "Von"
+msgstr "Von"
+
+#: src/components/forex/RateBox.tsx
+msgid "Wähle Währungen aus"
+msgstr "Wähle Währungen aus"
+
+#: src/components/forex/CurrencyPicker.tsx
+msgid "Währung suchen"
+msgstr "Währung suchen"
+
+#: src/components/forex/CurrencyPicker.tsx
+msgid "Währung suchen..."
+msgstr "Währung suchen..."
+
+#: src/components/forex/ForexPage.tsx
+msgid "Währungen tauschen"
+msgstr "Währungen tauschen"
+
+#: src/components/forex/ForexPage.tsx
+msgid "Währungsrechner"
+msgstr "Währungsrechner"

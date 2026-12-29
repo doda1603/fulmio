@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro';
 import { useRef } from 'react';
 import { clamp, eur } from '$lib/financePlan/format';
 import { alterText } from '$lib/financePlan/meilensteine';
@@ -36,17 +37,14 @@ function Hinweis({ ui, j }: { ui: FpUi; j: QuellenJahr }) {
 	const depot = !!ui.App.sim!.sz.depot, alter = alterText(ui.App.rente!.rp, j.last, ui.personName);
 	return (
 		<>
-			<h4>
-				{j.y}
-				{j.n < 12 && ` (${j.n} ${j.n === 1 ? 'Monat' : 'Monate'})`}
-			</h4>
+			<h4>{j.n < 12 ? plural(j.n, { one: `${j.y} (# Monat)`, other: `${j.y} (# Monate)` }) : j.y}</h4>
 			{alter && (
 				<>
 					<div className="tt-ev faint">{alter}</div>
 					<div className="tt-sep" />
 				</>
 			)}
-			<TippZeile label="Ausgaben im Monat" wert={eur(j.ausgaben / j.n)} klasse="main" />
+			<TippZeile label={t`Ausgaben im Monat`} wert={eur(j.ausgaben / j.n)} klasse="main" />
 			{QUELLEN.filter((q) => j[q] >= 0.5).map((q) => (
 				<TippZeile
 					key={q}
@@ -60,9 +58,9 @@ function Hinweis({ ui, j }: { ui: FpUi; j: QuellenJahr }) {
 				/>
 			))}
 			<div className="tt-sep" />
-			{j.uebrig >= 0.5 && <TippZeile label="Übrig, aufs Konto" wert={eur(j.uebrig / j.n)} />}
-			{j.ertrag >= 0.5 && <TippZeile label="Erträge des Ersparten" wert={eur(j.ertrag / j.n)} />}
-			<TippZeile label="Kapital am Jahresende" wert={eur(j.kapital)} />
+			{j.uebrig >= 0.5 && <TippZeile label={t`Übrig, aufs Konto`} wert={eur(j.uebrig / j.n)} />}
+			{j.ertrag >= 0.5 && <TippZeile label={t`Erträge des Ersparten`} wert={eur(j.ertrag / j.n)} />}
+			<TippZeile label={t`Kapital am Jahresende`} wert={eur(j.kapital)} />
 		</>
 	);
 }

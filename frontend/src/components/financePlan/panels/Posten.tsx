@@ -1,14 +1,16 @@
+import { plural, t } from '@lingui/core/macro';
 import { useRef, useState } from 'react';
 import { eur, fmtInput, fmtSatz, idxToYm, nowIdx, parseNum, pctSatz, sum, uid, ymToIdx } from '$lib/financePlan/format';
 import type { Aenderung } from '$lib/financePlan/gilt';
 import { defaultRente, istTopf, RHYTHMEN, RUECKLAGENKONTO, type Art, type FinanzDaten, type PersonNr, type Posten, type Szenario } from '$lib/financePlan/model';
+import { anzeigeName, gespeicherterName } from '$lib/financePlan/namen';
 import { simulate } from '$lib/financePlan/simulate';
 import type { PostenVorgabe } from '../aktionen';
 import { useGiltAuchFuer } from '../GiltAuchFuer';
 import { Feld, Haken, Panel, Segmente } from '../Panel';
 import { useUi } from '../ui';
 import { insFeld, MonatFeld, useAnfangsfokus, useFormular, Vorschau, ZahlFeld } from './formular';
-import { auchIn } from './meldung';
+import { mitZielen } from './meldung';
 
 interface Eingabe {
 	art: Art;
@@ -20,6 +22,7 @@ interface Eingabe {
 	/** own rate; it is kept while "wie Inflation" applies */
 	steigerung: string;
 	wieInflation: boolean;
+	/** category and account as shown, `lesen` turns them into the stored names */
 	kategorie: string;
 	konto: string;
 	/** only for a new pot: already saved up */
@@ -31,10 +34,10 @@ interface Eingabe {
 
 function anfangswerte(p: Posten | null, vorgabe: PostenVorgabe, startmonat: string): Eingabe {
 	const topf = !!vorgabe.topf;
-	const fest = topf ? { art: 'ausgabe' as const, konto: RUECKLAGENKONTO } : {};
+	const fest = topf ? { art: 'ausgabe' as const, konto: anzeigeName(RUECKLAGENKONTO) } : {};
 	if (p) {
 		const { art, name, rhythmus, start, ende, wieInflation, kategorie, konto = '', person = '', notiz, aktiv } = p;
-		return { art, name, betrag: fmtInput(p.betrag), rhythmus: +rhythmus, start, ende, steigerung: fmtSatz(p.steigerung), wieInflation: !!wieInflation, kategorie, konto, anfang: '', person, notiz, aktiv, ...fest };
+		return { art, name, betrag: fmtInput(p.betrag), rhythmus: +rhythmus, start, ende, steigerung: fmtSatz(p.steigerung), wieInflation: !!wieInflation, kategorie: anzeigeName(kategorie), konto: anzeigeName(konto), anfang: '', person, notiz, aktiv, ...fest };
 	}
 	return {
 		art: vorgabe.art ?? 'ausgabe',
@@ -46,7 +49,7 @@ function anfangswerte(p: Posten | null, vorgabe: PostenVorgabe, startmonat: stri
 		steigerung: fmtSatz(0),
 		wieInflation: false,
 		kategorie: '',
-		konto: vorgabe.konto ?? '',
+		konto: anzeigeName(vorgabe.konto ?? ''),
 		anfang: '',
 		person: vorgabe.person ?? '',
 		notiz: '',
@@ -67,9 +70,9 @@ interface Gelesen {
 function lesen(e: Eingabe, id: string, inflation: number): Gelesen {
 	const betrag = parseNum(e.betrag), einmalig = e.rhythmus === 0, ende = einmalig ? null : e.ende;
 	const fehler: Gelesen['fehler'] = [];
-	if (!e.name.trim()) fehler.push({ feld: 'name', text: 'Bitte gib eine Bezeichnung ein.' });
-	if (betrag === null || betrag < 0) fehler.push({ feld: 'betrag', text: 'Bitte gib einen Betrag ein, zum Beispiel 1.250.' });
-	if (ende && ymToIdx(ende) < ymToIdx(e.start)) fehler.push({ feld: 'ende', text: 'Das Ende liegt vor dem Beginn.' });
+	if (!e.name.trim()) fehler.push({ feld: 'name', text: t`Bitte gib eine Bezeichnung ein.` });
+	if (betrag === null || betrag < 0) fehler.push({ feld: 'betrag', text: t`Bitte gib einen Betrag ein, zum Beispiel 1.250.` });
+	if (ende && ymToIdx(ende) < ymToIdx(e.start)) fehler.push({ feld: 'ende', text: t`Das Ende liegt vor dem Beginn.` });
 	return {
 		fehler,
 		item: {
@@ -82,8 +85,8 @@ function lesen(e: Eingabe, id: string, inflation: number): Gelesen {
 			ende,
 			steigerung: einmalig ? 0 : e.wieInflation ? inflation : (parseNum(e.steigerung) ?? 0),
 			wieInflation: !einmalig && e.wieInflation,
-			kategorie: e.kategorie.trim(),
-			konto: e.art === 'ausgabe' ? e.konto.trim() : '',
+			kategorie: gespeicherterName(e.kategorie),
+			konto: e.art === 'ausgabe' ? gespeicherterName(e.konto) : '',
 			person: e.person,
 			notiz: e.notiz.trim(),
 			aktiv: e.aktiv,
@@ -109,7 +112,7 @@ const speichern =
 				else if (istTopf(s.posten[i])) s.posten[i].name = item.name;
 			}
 		}
-		if (anfang > 0) d.ruecklagen.buchungen.push({ id: uid(), art: 'einzahlung', datum: `${item.start}-01`, betrag: Math.round(anfang * 100) / 100, von: '', nach: item.id, text: 'Anfangsbestand' });
+		if (anfang > 0) d.ruecklagen.buchungen.push({ id: uid(), art: 'einzahlung', datum: `${item.start}-01`, betrag: Math.round(anfang * 100) / 100, von: '', nach: item.id, text: t`Anfangsbestand` });
 	};
 
 /**
@@ -148,8 +151,9 @@ function vorschau(e: Eingabe, sz: Szenario, data: FinanzDaten, personName: (w: n
 		rente: { ...(sz.rente ?? defaultRente()), netto: [0, 0] },
 	};
 	const faellig = simulate(nur, {}, [], data.rente, { personName }).horizon.flatMap((r) => r.items.filter((x) => x.id === 'x'));
-	if (!faellig.length) return 'Fällt in den Planungszeitraum nicht an.';
-	return `Im Planungszeitraum ${faellig.length === 1 ? 'einmal' : faellig.length + '-mal'} fällig, zusammen ${eur(sum(faellig, (x) => x.betrag))}.`;
+	if (!faellig.length) return t`Fällt in den Planungszeitraum nicht an.`;
+	const summe = eur(sum(faellig, (x) => x.betrag));
+	return plural(faellig.length, { one: `Im Planungszeitraum einmal fällig, zusammen ${summe}.`, other: `Im Planungszeitraum #-mal fällig, zusammen ${summe}.` });
 }
 function useVorschau(e: Eingabe): string {
 	const ui = useUi();
@@ -157,7 +161,7 @@ function useVorschau(e: Eingabe): string {
 }
 
 const titelVon = (e: Eingabe, topf: boolean, neu: boolean): string =>
-	topf ? (neu ? 'Neuer Topf im Rücklagenkonto' : 'Topf bearbeiten') : !neu ? 'Posten bearbeiten' : e.rhythmus === 0 ? 'Einmaliger Posten' : e.art === 'einnahme' ? 'Neue Einnahme' : 'Neue Ausgabe';
+	topf ? (neu ? t`Neuer Topf im Rücklagenkonto` : t`Topf bearbeiten`) : !neu ? t`Posten bearbeiten` : e.rhythmus === 0 ? t`Einmaliger Posten` : e.art === 'einnahme' ? t`Neue Einnahme` : t`Neue Ausgabe`;
 
 /** An item of the planning or, with `vorgabe.topf`, a pot in the reserve account: an expense with a fixed account */
 export function PostenPanel({ p, vorgabe }: { p: Posten | null; vorgabe: PostenVorgabe }) {
@@ -191,54 +195,60 @@ export function PostenPanel({ p, vorgabe }: { p: Posten | null; vorgabe: PostenV
 		const ziele = neuerTopf ? [] : gilt.ziele, n = x.item.name;
 		const was =
 			neu && istTopf(x.item) && anzahl > 1
-				? `Topf „${n}“ in allen ${anzahl} Szenarien angelegt`
+				? t`Topf „${n}“ in allen ${anzahl} Szenarien angelegt`
 				: topf
-					? `Topf „${n}“ ${neu ? 'angelegt' : 'gespeichert'}`
-					: `„${n}“ ${neu ? 'hinzugefügt' : 'gespeichert'}`;
+					? neu
+						? t`Topf „${n}“ angelegt`
+						: t`Topf „${n}“ gespeichert`
+					: neu
+						? t`„${n}“ hinzugefügt`
+						: t`„${n}“ gespeichert`;
 		tun.panelZu();
-		tun.commit(aendern, { ziele, toast: `${was}${auchIn(ziele, ui.szName)}.`, undoable: true });
+		tun.commit(aendern, { ziele, toast: mitZielen(was, ziele, ui.szName), undoable: true });
 	}
 	function loeschen() {
 		tun.panelZu();
 		tun.loeschen('posten', id);
 	}
 	return (
-		<Panel titel={titelVon(e, topf, neu)} ok={neu ? 'Hinzufügen' : 'Speichern'} onAbsenden={absenden} onLoeschen={neu ? undefined : loeschen}>
+		<Panel titel={titelVon(e, topf, neu)} ok={neu ? t`Hinzufügen` : t`Speichern`} onAbsenden={absenden} onLoeschen={neu ? undefined : loeschen}>
 			{topf ? (
 				<p className="hint" style={{ fontSize: 13.5 }}>
-					Die Sparrate geht per Dauerauftrag aufs {RUECKLAGENKONTO} und zählt in der Planung als Ausgabe. Was ihr später aus dem Topf bezahlt, tragt ihr unter „Rücklagen“ ein.
+					{t`Die Sparrate geht per Dauerauftrag aufs Rücklagenkonto und zählt in der Planung als Ausgabe. Was ihr später aus dem Topf bezahlt, tragt ihr unter „Rücklagen“ ein.`}
 					{anzahl > 1 &&
-						(neu
-							? ' Der neue Topf kommt in alle Szenarien. Sparrate und Zeitraum könnt ihr danach je Szenario anders einstellen.'
-							: ' Der Name gilt in allen Szenarien. Ob Sparrate und Zeitraum auch in anderen gelten, wählst du unten.')}
+						` ${
+							neu
+								? t`Der neue Topf kommt in alle Szenarien. Sparrate und Zeitraum könnt ihr danach je Szenario anders einstellen.`
+								: t`Der Name gilt in allen Szenarien. Ob Sparrate und Zeitraum auch in anderen gelten, wählst du unten.`
+						}`}
 				</p>
 			) : (
 				<Segmente
-					label="Art"
+					label={t`Art`}
 					wahl={e.art}
 					onWahl={(art) => setze({ art })}
 					optionen={[
-						{ v: 'einnahme', label: 'Einnahme' },
-						{ v: 'ausgabe', label: 'Ausgabe' },
+						{ v: 'einnahme', label: t`Einnahme` },
+						{ v: 'ausgabe', label: t`Ausgabe` },
 					]}
 				/>
 			)}
-			<Feld label={topf ? 'Name des Topfs' : 'Bezeichnung'}>
+			<Feld label={topf ? t`Name des Topfs` : t`Bezeichnung`}>
 				<input
 					className="input"
 					name="name"
 					ref={name}
 					value={e.name}
-					placeholder={topf ? 'z. B. Urlaub, Geschenke, Auto-Reparaturen' : e.art === 'einnahme' ? 'z. B. Gehalt' : 'z. B. Miete'}
+					placeholder={topf ? t`z. B. Urlaub, Geschenke, Auto-Reparaturen` : e.art === 'einnahme' ? t`z. B. Gehalt` : t`z. B. Miete`}
 					autoComplete="off"
 					onChange={(ev) => setze({ name: ev.target.value })}
 				/>
 			</Feld>
 			<div className="pair">
-				<Feld label={topf ? 'Sparrate' : 'Betrag'}>
+				<Feld label={topf ? t`Sparrate` : t`Betrag`}>
 					<ZahlFeld einheit="€" name="betrag" ref={betrag} value={e.betrag} placeholder="0" onWert={(text) => setze({ betrag: text })} />
 				</Feld>
-				<Feld label="Rhythmus">
+				<Feld label={t`Rhythmus`}>
 					<select className="input" name="rhythmus" value={e.rhythmus} onChange={(ev) => setze({ rhythmus: +ev.target.value })}>
 						{RHYTHMEN.map((r) => (
 							<option key={r.v} value={r.v}>
@@ -249,40 +259,40 @@ export function PostenPanel({ p, vorgabe }: { p: Posten | null; vorgabe: PostenV
 				</Feld>
 			</div>
 			<div className="pair">
-				<MonatFeld label={wiederholt ? 'Ab' : 'Im Monat'} wert={e.start} onWahl={(ym) => ym && setze({ start: ym })} />
-				{wiederholt && <MonatFeld label="Bis einschließlich" ref={ende} wert={e.ende} onWahl={(ym) => setze({ ende: ym })} optional />}
+				<MonatFeld label={wiederholt ? t`Ab` : t({ message: 'Im Monat', context: 'one-off item' })} wert={e.start} onWahl={(ym) => ym && setze({ start: ym })} />
+				{wiederholt && <MonatFeld label={t`Bis einschließlich`} ref={ende} wert={e.ende} onWahl={(ym) => setze({ ende: ym })} optional />}
 			</div>
 			{wiederholt && <Steigerung e={e} setze={setze} inflation={inflation} />}
-			<Feld label="Kategorie">
-				<input className="input" name="kategorie" list="kategorien" value={e.kategorie} placeholder="z. B. Wohnen" autoComplete="off" onChange={(ev) => setze({ kategorie: ev.target.value })} />
+			<Feld label={t`Kategorie`}>
+				<input className="input" name="kategorie" list="kategorien" value={e.kategorie} placeholder={t`z. B. Wohnen`} autoComplete="off" onChange={(ev) => setze({ kategorie: ev.target.value })} />
 			</Feld>
 			{neuerTopf && (
-				<Feld label="Schon angespart" hinweis={`Falls für diesen Zweck schon Geld auf dem ${RUECKLAGENKONTO} liegt. Wird als Einzahlung zum Start gebucht.`}>
+				<Feld label={t`Schon angespart`} hinweis={t`Falls für diesen Zweck schon Geld auf dem Rücklagenkonto liegt. Wird als Einzahlung zum Start gebucht.`}>
 					<ZahlFeld einheit="€" breite={180} name="anfang" value={e.anfang} placeholder="0" onWert={(text) => setze({ anfang: text })} />
 				</Feld>
 			)}
 			{!topf && e.art === 'ausgabe' && (
 				<Feld
-					label="Konto"
-					hinweis={`Von welchem Konto der Betrag abgeht. Daraus entsteht die Ansicht „Überweisungen“. Ausgaben vom „Sparkonto“ werden aus dem Ersparten bezahlt. Mit „${RUECKLAGENKONTO}“ wird der Posten ein Topf unter „Rücklagen“.`}
+					label={t`Konto`}
+					hinweis={t`Von welchem Konto der Betrag abgeht. Daraus entsteht die Ansicht „Überweisungen“. Ausgaben vom „Sparkonto“ werden aus dem Ersparten bezahlt. Mit „Rücklagenkonto“ wird der Posten ein Topf unter „Rücklagen“.`}
 				>
-					<input className="input" name="konto" list="konten" value={e.konto} placeholder="z. B. Fixkostenkonto" autoComplete="off" onChange={(ev) => setze({ konto: ev.target.value })} />
+					<input className="input" name="konto" list="konten" value={e.konto} placeholder={t`z. B. Fixkostenkonto`} autoComplete="off" onChange={(ev) => setze({ konto: ev.target.value })} />
 				</Feld>
 			)}
-			<Feld label="Gehört zu" hinweis="Bei Einnahmen: wessen Gehalt. Bei Ausgaben nur, wenn eine Person sie allein zahlt, etwa ihr persönliches Geld. Gemeinsame Ausgaben werden nach Gehalt aufgeteilt.">
+			<Feld label={t`Gehört zu`} hinweis={t`Bei Einnahmen: wessen Gehalt. Bei Ausgaben nur, wenn eine Person sie allein zahlt, etwa ihr persönliches Geld. Gemeinsame Ausgaben werden nach Gehalt aufgeteilt.`}>
 				<select className="input" name="person" value={e.person} onChange={(ev) => setze({ person: ev.target.value as PersonNr })}>
 					{(['', '1', '2'] as const).map((w) => (
 						<option key={w} value={w}>
-							{w ? ui.personName(w) : 'Gemeinsam'}
+							{w ? ui.personName(w) : t`Gemeinsam`}
 						</option>
 					))}
 				</select>
 			</Feld>
-			<Feld label="Notiz">
+			<Feld label={t`Notiz`}>
 				<textarea className="input" name="notiz" rows={2} value={e.notiz} onChange={(ev) => setze({ notiz: ev.target.value })} />
 			</Feld>
-			<Haken an={e.aktiv} onAn={(aktiv) => setze({ aktiv })} hinweis="Ausgeschaltete Posten bleiben gespeichert, zählen aber nicht mit. Praktisch zum Durchspielen.">
-				In der Berechnung berücksichtigen
+			<Haken an={e.aktiv} onAn={(aktiv) => setze({ aktiv })} hinweis={t`Ausgeschaltete Posten bleiben gespeichert, zählen aber nicht mit. Praktisch zum Durchspielen.`}>
+				{t`In der Berechnung berücksichtigen`}
 			</Haken>
 			<Vorschau fehler={fehler}>{vorschauText}</Vorschau>
 			{!neuerTopf && gilt.feld}
@@ -294,7 +304,7 @@ export function PostenPanel({ p, vorgabe }: { p: Posten | null; vorgabe: PostenV
 function Steigerung({ e, setze, inflation }: { e: Eingabe; setze: (change: Partial<Eingabe>) => void; inflation: number }) {
 	return (
 		<div className="field">
-			<span className="field-label">Steigerung pro Jahr</span>
+			<span className="field-label">{t`Steigerung pro Jahr`}</span>
 			<div className="stg-row">
 				<ZahlFeld
 					einheit="%"
@@ -302,16 +312,16 @@ function Steigerung({ e, setze, inflation }: { e: Eingabe; setze: (change: Parti
 					name="steigerung"
 					value={e.wieInflation ? fmtSatz(inflation) : e.steigerung}
 					placeholder="0"
-					aria-label="Steigerung pro Jahr"
+					aria-label={t`Steigerung pro Jahr`}
 					disabled={e.wieInflation}
 					onWert={(text) => setze({ steigerung: text })}
 				/>
 				<Haken an={e.wieInflation} onAn={(wieInflation) => setze({ wieInflation })}>
-					wie Inflation
+					{t`wie Inflation`}
 				</Haken>
 			</div>
 			<span className="hint">
-				Etwa eine Gehaltserhöhung oder Mietsteigerung. Der Betrag steigt jeweils nach zwölf Monaten. „Wie Inflation“ nimmt die Inflation aus den Grundlagen ({pctSatz(inflation)}) und ändert sich mit ihr.
+				{t`Etwa eine Gehaltserhöhung oder Mietsteigerung. Der Betrag steigt jeweils nach zwölf Monaten. „Wie Inflation“ nimmt die Inflation aus den Grundlagen (${pctSatz(inflation)}) und ändert sich mit ihr.`}
 			</span>
 		</div>
 	);

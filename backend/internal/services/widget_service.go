@@ -14,6 +14,7 @@ import (
 	"sync"
 	"time"
 
+	"fulmio/backend/internal/i18n"
 	"fulmio/backend/internal/models"
 	"fulmio/backend/internal/repository"
 	"fulmio/backend/internal/safe"
@@ -45,6 +46,8 @@ type WidgetData struct {
 	Hours       []WidgetHour `json:"hours"`
 	Days        []WidgetDay  `json:"days"`
 	UpdatedAt   string       `json:"updated_at"`
+
+	warning *WeatherWarning // the one behind Warning, before it has a language
 }
 
 // WidgetHour is one hour of the preview, Time is local to the place.
@@ -120,39 +123,50 @@ func NewWidgetService(favorites widgetFavorites, users widgetUsers, weights widg
 // ForUser returns the summary. A user without a favorite gets a hint instead
 // of an error, so the widget can show it.
 func (s *WidgetService) ForUser(userID string) (WidgetData, error) {
+	model, say := s.preferences(userID)
 	fav, err := s.favorites.GetPrimaryFavorite(userID)
 	if err != nil {
 		return WidgetData{}, err
 	}
 	if fav == nil {
-		return WidgetData{Place: "Kein Standardort", Summary: "Bitte in der App einen Favoriten speichern."}, nil
+		return WidgetData{Place: say("Kein Standardort"), Summary: say("Bitte in der App einen Favoriten speichern.")}, nil
 	}
-	model := s.weatherModel(userID)
 	key := pointCacheKey(fav.Latitude, fav.Longitude) + "|" + model
 	data, err := s.cache.get(key, s.now, func() (WidgetData, error) { return s.buildWithFallback(fav, model) })
 	if err != nil {
 		return WidgetData{}, err
 	}
-	// The cache is shared per point, weights and the name of a favorite belong to one user.
+	// The cache is shared per point; weights, the name of a favorite and the language belong to one user.
 	data = s.withConsensus(data, userID, fav)
-	data.Summary = widgetSummary(data)
+	if data.Condition != "" {
+		data.Condition = say(data.Condition)
+	}
+	if data.warning != nil {
+		data.Warning = widgetWarning(say, *data.warning)
+	}
+	data.Summary = widgetSummary(say, data)
 	data.Place = fav.GetDisplayName()
 	return data, nil
 }
 
-func (s *WidgetService) weatherModel(userID string) string {
+// preferences are the weather model and the language of a user, the usual ones if they are unknown.
+func (s *WidgetService) preferences(userID string) (string, i18n.Say) {
+	model, say := widgetDefaultModel, i18n.In(models.DefaultLanguage)
 	if s.users == nil {
-		return widgetDefaultModel
+		return model, say
 	}
 	user, err := s.users.GetUserByID(userID)
 	if err != nil {
 		log.Printf("widget user: %v", err)
-		return widgetDefaultModel
+		return model, say
 	}
-	if user == nil || user.WeatherModel == "" {
-		return widgetDefaultModel
+	if user == nil {
+		return model, say
 	}
-	return user.WeatherModel
+	if user.WeatherModel != "" {
+		model = user.WeatherModel
+	}
+	return model, i18n.In(user.Language)
 }
 
 // buildWithFallback keeps the widget alive when a stored model is not offered anymore.
@@ -258,10 +272,7 @@ func (s *WidgetService) build(fav *models.Favorite, model string) (WidgetData, e
 		log.Printf("widget warnings: %v", err)
 	} else if len(warnings) > 0 {
 		w := mostSevereWarning(warnings)
-		data.Warning = strings.TrimSpace(w.Event)
-		if data.Warning == "" {
-			data.Warning = w.Headline
-		}
+		data.warning = &w
 	}
 	return data, nil
 }
@@ -409,41 +420,54 @@ func widgetIsDay(value *float64) bool {
 	return value != nil && *value != 0
 }
 
-func widgetSummary(d WidgetData) string {
+func widgetSummary(say i18n.Say, d WidgetData) string {
 	parts := make([]string, 0, 3)
 	if d.Condition != "" {
 		parts = append(parts, d.Condition)
 	}
 	if d.Low != nil && d.High != nil {
-		parts = append(parts, fmt.Sprintf("%.0f bis %.0f°", *d.Low, *d.High))
+		parts = append(parts, say("%.0f bis %.0f°", *d.Low, *d.High))
 	}
 	if d.RainChance != nil {
-		parts = append(parts, fmt.Sprintf("Regen %.0f %%", *d.RainChance))
+		parts = append(parts, say("Regen %.0f %%", *d.RainChance))
 	}
 	return strings.Join(parts, " · ")
+}
+
+// widgetWarning names a warning in few words. The DWD writes German only, its hazards have a name in
+// every language.
+func widgetWarning(say i18n.Say, w WeatherWarning) string {
+	w = w.spoken(say)
+	if hazard := warningHazard(w); hazard != "" && warningOnlyGerman(say, w) {
+		return say(hazard)
+	}
+	if event := strings.TrimSpace(w.Event); event != "" {
+		return event
+	}
+	return w.Headline
 }
 
 // weatherCodeText names the WMO codes Open-Meteo uses.
 func weatherCodeText(code int) string {
 	switch {
 	case code == 0:
-		return "klar"
+		return i18n.Mark("klar")
 	case code <= 2:
-		return "heiter bis wolkig"
+		return i18n.Mark("heiter bis wolkig")
 	case code == 3:
-		return "bedeckt"
+		return i18n.Mark("bedeckt")
 	case code <= 48:
-		return "Nebel"
+		return i18n.Mark("Nebel")
 	case code <= 57:
-		return "Nieselregen"
+		return i18n.Mark("Nieselregen")
 	case code <= 67:
-		return "Regen"
+		return i18n.Mark("Regen")
 	case code <= 77:
-		return "Schnee"
+		return i18n.Mark("Schnee")
 	case code <= 82:
-		return "Regenschauer"
+		return i18n.Mark("Regenschauer")
 	case code <= 86:
-		return "Schneeschauer"
+		return i18n.Mark("Schneeschauer")
 	}
-	return "Gewitter"
+	return i18n.Mark("Gewitter")
 }

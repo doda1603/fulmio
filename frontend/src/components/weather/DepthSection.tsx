@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useEffect, useState } from 'react';
 import { depthDisplayLabel, fetchBathymetry, type BathymetryResult } from '$lib/bathymetryService';
 import { formatDecimal } from '$lib/weather/utils';
@@ -12,11 +13,11 @@ interface Props {
 function confidenceHint(data: BathymetryResult): string {
   switch (data.confidence) {
     case 'high':
-      return 'Höhere Datenqualität';
+      return t`Höhere Datenqualität`;
     case 'medium':
-      return 'Näherung, Raster etwa 1 km';
+      return t`Näherung, Raster etwa 1 km`;
     case 'low':
-      return 'See-Übersichtsdaten, nicht exakt am Pin';
+      return t`See-Übersichtsdaten, nicht exakt am Pin`;
     default:
       return '';
   }
@@ -61,7 +62,7 @@ export function DepthSection({ weatherData }: Props) {
 
   return (
     <WeatherCollapsibleSection
-      title="Wassertiefe"
+      title={t`Wassertiefe`}
       subtitle={summary}
       icon="anchor"
       iconClass="bg-cyan-50 text-cyan-600 dark:bg-cyan-900/30 dark:text-cyan-400"
@@ -74,10 +75,10 @@ export function DepthSection({ weatherData }: Props) {
       </p>
       <p className="mt-1 text-sm font-medium text-gray-700 dark:text-gray-200">{depthDisplayLabel(depthData)}</p>
       {depthData.depth_avg_m != null && depthData.source === 'hydrolakes' && (
-        <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">Im Mittel ca. {formatDecimal(depthData.depth_avg_m, 0)} m</p>
+        <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">{t`Im Mittel ca. ${formatDecimal(depthData.depth_avg_m, 0)} m`}</p>
       )}
       <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">
-        {[confidenceHint(depthData), source ? `Quelle: ${source}` : ''].filter(Boolean).join(' · ')}
+        {[confidenceHint(depthData), source ? t`Quelle: ${source}` : ''].filter(Boolean).join(' · ')}
       </p>
     </WeatherCollapsibleSection>
   );

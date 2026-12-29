@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { getHourIcon, SLOT_WET_MM } from './slotIcons';
 import type { WeatherData } from './types';
 import { finiteOrNull, formatDecimal, getDailyDayRange, getHourInTimezone } from './utils';
@@ -90,8 +91,8 @@ export function spokenPrecip(
   from = 10,
 ): string {
   const risk = typeof probability === 'number' && Number.isFinite(probability) ? Math.round(probability) : Number.NaN;
-  const amount = formatPrecipAmount(mm)?.replace(' mm', ' Millimeter');
-  return `${risk >= from ? `, Regenrisiko ${risk} Prozent` : ''}${amount ? `, ${amount}` : ''}`;
+  const amount = formatPrecipAmount(mm)?.replace(' mm', '');
+  return `${risk >= from ? `, ${t`Regenrisiko ${risk} Prozent`}` : ''}${amount ? `, ${t`${amount} Millimeter`}` : ''}`;
 }
 
 /** Type of precipitation from the name of a weather icon, null for dry */
@@ -134,19 +135,38 @@ export function dayPrecipHours(weatherData: WeatherData, dayIndex: number): Prec
   return hours;
 }
 
+// The words for precipitation inside of a sentence. In other languages than German they begin small, on
+// their own ("Regen" in a legend) they are texts without this context.
+export const LIQUID_NOUNS = {
+  drizzle: t({ message: 'Nieselregen', context: 'in a sentence' }),
+  showers: t({ message: 'Schauer', context: 'in a sentence' }),
+  rain: t({ message: 'Regen', context: 'in a sentence' }),
+};
+
+/** What the radar of the DWD tells apart, in the words of a sentence */
+export const RADAR_NOUNS = {
+  rain: LIQUID_NOUNS.rain,
+  drizzle: t({ message: 'Sprühregen', context: 'in a sentence' }),
+  snow: t({ message: 'Schnee', context: 'in a sentence' }),
+  sleet: t({ message: 'Schneeregen', context: 'in a sentence' }),
+  graupel: t({ message: 'Graupel', context: 'in a sentence' }),
+  hail: t({ message: 'Hagel', context: 'in a sentence' }),
+  freezing: t({ message: 'Gefrierender Regen', context: 'in a sentence' }),
+};
+
 /** Word for a liquid phase: only drizzle, mostly showers or rain */
 function liquidNoun(hours: PrecipHour[]): string {
-  if (hours.every((h) => h.kind === 'drizzle')) return 'Nieselregen';
+  if (hours.every((h) => h.kind === 'drizzle')) return LIQUID_NOUNS.drizzle;
   const total = hours.reduce((sum, h) => sum + h.amount, 0);
   const showers = hours.filter((h) => h.kind === 'showers').reduce((sum, h) => sum + h.amount, 0);
-  return total > 0 && showers / total >= 0.6 ? 'Schauer' : 'Regen';
+  return total > 0 && showers / total >= 0.6 ? LIQUID_NOUNS.showers : LIQUID_NOUNS.rain;
 }
 
-const NOUN: Record<Exclude<PrecipFamily, 'liquid'>, string> = {
-  sleet: 'Schneeregen',
-  snow: 'Schnee',
-  freezing: 'gefrierender Regen',
-  thunder: 'Gewitter',
+export const NOUN: Record<Exclude<PrecipFamily, 'liquid'>, string> = {
+  sleet: RADAR_NOUNS.sleet,
+  snow: RADAR_NOUNS.snow,
+  freezing: t({ message: 'gefrierender Regen', context: 'in a sentence' }),
+  thunder: t({ message: 'Gewitter', context: 'in a sentence' }),
 };
 
 interface TimeWords {
@@ -159,17 +179,17 @@ interface TimeWords {
 /** Time of day of an hour: "am Nachmittag", "ab dem Nachmittag", "vom Nachmittag", "bis in den Nachmittag" */
 export function timeWords(hour: number): TimeWords {
   if (hour < 5 || hour >= 22) {
-    return { at: 'in der Nacht', from: 'in der Nacht', since: 'von der Nacht', until: 'bis in die Nacht' };
+    return { at: t`in der Nacht`, from: t`in der Nacht`, since: t`von der Nacht`, until: t`bis in die Nacht` };
   }
-  if (hour < 10) return { at: 'am Morgen', from: 'ab dem Morgen', since: 'vom Morgen', until: 'bis in den Morgen' };
+  if (hour < 10) return { at: t`am Morgen`, from: t`ab dem Morgen`, since: t`vom Morgen`, until: t`bis in den Morgen` };
   if (hour < 12) {
-    return { at: 'am Vormittag', from: 'ab dem Vormittag', since: 'vom Vormittag', until: 'bis in den Vormittag' };
+    return { at: t`am Vormittag`, from: t`ab dem Vormittag`, since: t`vom Vormittag`, until: t`bis in den Vormittag` };
   }
-  if (hour < 14) return { at: 'am Mittag', from: 'ab Mittag', since: 'von Mittag', until: 'bis zum Mittag' };
+  if (hour < 14) return { at: t`am Mittag`, from: t`ab Mittag`, since: t`von Mittag`, until: t`bis zum Mittag` };
   if (hour < 18) {
-    return { at: 'am Nachmittag', from: 'ab dem Nachmittag', since: 'vom Nachmittag', until: 'bis in den Nachmittag' };
+    return { at: t`am Nachmittag`, from: t`ab dem Nachmittag`, since: t`vom Nachmittag`, until: t`bis in den Nachmittag` };
   }
-  return { at: 'am Abend', from: 'ab dem Abend', since: 'vom Abend', until: 'bis in den Abend' };
+  return { at: t`am Abend`, from: t`ab dem Abend`, since: t`vom Abend`, until: t`bis in den Abend` };
 }
 
 /** When a single phase falls; empty if it lasts almost the whole day */
@@ -183,7 +203,7 @@ function phaseTiming(phase: PrecipPhase): string {
   if (toDayEnd) return timeWords(first).from;
   const start = timeWords(first);
   const end = timeWords(last);
-  return start.at === end.at ? start.at : `${start.since} ${end.until}`;
+  return start.at === end.at ? start.at : t`${start.since} ${end.until}`;
 }
 
 /** Word for consecutive hours of one type: "Regen", "Schauer", "Nieselregen", "Schnee" … */
@@ -205,8 +225,8 @@ export function kindForTemperature(temperature: number | null): HourPrecipKind {
  */
 export function coldRiskWord(temperature: number | null): string | null {
   if (temperature === null) return null;
-  if (temperature < 0) return 'Schneerisiko';
-  return temperature <= 2 ? 'Niederschlagsrisiko' : null;
+  if (temperature < 0) return t`Schneerisiko`;
+  return temperature <= 2 ? t`Niederschlagsrisiko` : null;
 }
 
 /** Phases from the hours: same family joined across short breaks, small outliers removed */
@@ -278,19 +298,19 @@ export function describeDayPrecip(weatherData: WeatherData, dayIndex: number): D
   let timing = '';
   if (alternating) {
     const nouns = families.slice(0, 2).map(nounOf);
-    label = `${nouns.join(' und ')} im Wechsel`;
+    label = t`${nouns[0]} und ${nouns[1]} im Wechsel`;
     phrase = label;
   } else if (phases.length === 1) {
     label = phases[0].noun;
     timing = phaseTiming(phases[0]);
-    phrase = timing ? `${label} ${timing}` : label;
+    phrase = timing ? t`${label} ${timing}` : label;
   } else {
-    label = phases.map((p) => p.noun).join(', dann ');
-    const steps = [`erst ${phases[0].noun}`];
+    label = phases.map((p) => p.noun).reduce((before, noun) => t`${before}, dann ${noun}`);
+    const steps = [t`erst ${phases[0].noun}`];
     for (let i = 1; i < phases.length; i++) {
       const when = timeWords(phases[i].from).from;
       const previous = timeWords(phases[i - 1].from).from;
-      steps.push(`${when === previous ? 'dann' : when} ${phases[i].noun}`);
+      steps.push(when === previous ? t`dann ${phases[i].noun}` : t`${when} ${phases[i].noun}`);
     }
     phrase = steps.join(', ');
   }

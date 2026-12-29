@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { locale } from '$lib/i18n/language';
 import { Fragment, useEffect, useState, type PointerEvent } from 'react';
 import { useStore } from '$lib/react/useStore';
 import { minuteClock } from '$lib/weather/clock';
@@ -69,7 +71,7 @@ export function ForecastSkillCard({ lat, lon, timezone }: Props) {
       <WxCardHeader
         icon="target"
         tone={badgeTone.emerald}
-        title="Wie gut war die Vorhersage?"
+        title={t`Wie gut war die Vorhersage?`}
         titleId="forecast-skill-title"
         subtitle={skillSubtitle(calibration.days, calibration.station)}
       />
@@ -116,13 +118,13 @@ export function ForecastSkillCard({ lat, lon, timezone }: Props) {
 
           {models.length > 0 && (
             <>
-              <h3 className="mt-4 text-xs text-gray-600 dark:text-gray-300">Die Modelle einzeln, Fehler für den Folgetag</h3>
+              <h3 className="mt-4 text-xs text-gray-600 dark:text-gray-300">{t`Die Modelle einzeln, Fehler für den Folgetag`}</h3>
               <table className="mt-1 w-full text-left text-xs tabular-nums text-gray-700 dark:text-gray-200">
                 <thead className="text-gray-500 dark:text-gray-400">
                   <tr>
-                    <th className="py-0.5 font-medium">Modell</th>
-                    <th className="py-0.5 font-medium">Temperatur</th>
-                    <th className="py-0.5 font-medium">Regen pro Tag</th>
+                    <th className="py-0.5 font-medium">{t`Modell`}</th>
+                    <th className="py-0.5 font-medium">{t`Temperatur`}</th>
+                    <th className="py-0.5 font-medium">{t`Regen pro Tag`}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -142,8 +144,7 @@ export function ForecastSkillCard({ lat, lon, timezone }: Props) {
       </div>
 
       <p className="mt-4 text-xs leading-relaxed text-gray-500 dark:text-gray-400">
-        Verglichen wird die Mischung aus drei Wettermodellen mit den Messungen der Station. Was die App
-        zusätzlich einrechnet (weitere Modelle, bekannte Abweichungen vor Ort, eigene Gewichte), steckt hier nicht drin.
+        {t`Verglichen wird die Mischung aus drei Wettermodellen mit den Messungen der Station. Was die App zusätzlich einrechnet (weitere Modelle, bekannte Abweichungen vor Ort, eigene Gewichte), steckt hier nicht drin.`}
       </p>
     </section>
   );
@@ -229,15 +230,15 @@ function RecentDays({ chart, recent }: { chart: SkillChart; recent: CalibrationS
       <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-600 dark:text-gray-300">
         <span className="inline-flex items-center gap-1.5">
           <span className={css['fs-key-ring']} aria-hidden="true" />
-          vorhergesagt{pickedValues ? ` ${degrees(pickedValues.forecast)}` : ''}
+          {pickedValues ? t`vorhergesagt ${degrees(pickedValues.forecast)}` : t`vorhergesagt`}
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className={css['fs-key-dot']} aria-hidden="true" />
-          gemessen{pickedValues ? ` ${degrees(pickedValues.measured)}` : ' (Höchstwert)'}
+          {pickedValues ? t`gemessen ${degrees(pickedValues.measured)}` : t`gemessen (Höchstwert)`}
         </span>
         {pickedDay && (
           <span className="text-gray-500 dark:text-gray-400">
-            {new Date(`${pickedDay.date}T12:00:00Z`).toLocaleDateString('de-DE', {
+            {new Date(`${pickedDay.date}T12:00:00Z`).toLocaleDateString(locale, {
               weekday: 'short',
               day: 'numeric',
               month: 'numeric',

@@ -1,0 +1,593 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-29 16:18+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: de\n"
+
+#: src/components/legal/Imprint.tsx
+msgid "<0/>, Anschrift wie oben"
+msgstr "<0/>, Anschrift wie oben"
+
+#: src/components/legal/Terms.tsx
+msgid "<0>Begründung und Einspruch:</0> Wen es trifft, der erfährt den Grund in der App. Hältst du eine Entscheidung für falsch, schreib innerhalb von sechs Monaten an {mail}. Sie wird dann noch einmal geprüft."
+msgstr "<0>Begründung und Einspruch:</0> Wen es trifft, der erfährt den Grund in der App. Hältst du eine Entscheidung für falsch, schreib innerhalb von sechs Monaten an {mail}. Sie wird dann noch einmal geprüft."
+
+#: src/components/legal/Privacy.tsx
+msgid "<0>Der Betreiber sieht in der App nur, was jemand meldet:</0> diese eine Nachricht samt Bildern und Dateien, solange die Meldung offen ist. Kanäle und Unterhaltungen anderer kann er dort nicht öffnen. Technisch liegen die Nachrichten aber lesbar in der Datenbank."
+msgstr "<0>Der Betreiber sieht in der App nur, was jemand meldet:</0> diese eine Nachricht samt Bildern und Dateien, solange die Meldung offen ist. Kanäle und Unterhaltungen anderer kann er dort nicht öffnen. Technisch liegen die Nachrichten aber lesbar in der Datenbank."
+
+#: src/components/legal/Terms.tsx
+msgid "<0>Filter:</0> Er verdeckt anstößige Texte automatisch anhand einer Wortliste. Namen und erste Nachrichten an Fremde lehnt er ab, auf Wunsch des Besitzers auch Nachrichten auf einem Server."
+msgstr "<0>Filter:</0> Er verdeckt anstößige Texte automatisch anhand einer Wortliste. Namen und erste Nachrichten an Fremde lehnt er ab, auf Wunsch des Besitzers auch Nachrichten auf einem Server."
+
+#: src/components/legal/Terms.tsx
+msgid "<0>Finanzplan, Kryptokurse und Währungen:</0> Das sind Rechnungen und Anzeigen, keine Anlage-, Steuer- oder Rechtsberatung."
+msgstr "<0>Finanzplan, Kryptokurse und Währungen:</0> Das sind Rechnungen und Anzeigen, keine Anlage-, Steuer- oder Rechtsberatung."
+
+#: src/components/legal/Terms.tsx
+msgid "<0>Folgen:</0> Der Betreiber kann Nachrichten, Kanäle und Server löschen und Leute aus Crew ausschließen, in schweren Fällen das Konto löschen. Maßgeblich ist, wie schwer der Verstoß ist und ob es schon andere gab."
+msgstr "<0>Folgen:</0> Der Betreiber kann Nachrichten, Kanäle und Server löschen und Leute aus Crew ausschließen, in schweren Fällen das Konto löschen. Maßgeblich ist, wie schwer der Verstoß ist und ob es schon andere gab."
+
+#: src/components/legal/Terms.tsx
+msgid "<0>Für anstößige Inhalte und für Leute, die andere belästigen, gibt es hier keine Toleranz.</0> Verboten sind insbesondere:"
+msgstr "<0>Für anstößige Inhalte und für Leute, die andere belästigen, gibt es hier keine Toleranz.</0> Verboten sind insbesondere:"
+
+#: src/components/legal/Terms.tsx
+msgid "<0>KI-Agenten:</0> Sie irren sich und erfinden manchmal etwas. Prüf nach, was dir wichtig ist."
+msgstr "<0>KI-Agenten:</0> Sie irren sich und erfinden manchmal etwas. Prüf nach, was dir wichtig ist."
+
+#: src/components/legal/Terms.tsx
+msgid "<0>Melden:</0> Jede Nachricht, Person und Anfrage lässt sich in der App melden. Darüber entscheidet ein Mensch, in der Regel innerhalb von 24 Stunden."
+msgstr "<0>Melden:</0> Jede Nachricht, Person und Anfrage lässt sich in der App melden. Darüber entscheidet ein Mensch, in der Regel innerhalb von 24 Stunden."
+
+#: src/components/legal/Terms.tsx
+msgid "<0>Wetter:</0> Vorhersagen, Warnungen, Gezeiten und Wassertiefen können falsch sein oder zu spät kommen. Verlass dich bei Gefahr auf amtliche Stellen und nutze sie nicht zum Navigieren."
+msgstr "<0>Wetter:</0> Vorhersagen, Warnungen, Gezeiten und Wassertiefen können falsch sein oder zu spät kommen. Verlass dich bei Gefahr auf amtliche Stellen und nutze sie nicht zum Navigieren."
+
+#: src/components/legal/Privacy.tsx
+msgid "Agenten sind Sprachmodelle anderer Firmen. Deine Nachrichten bekommen sie nur, wenn du zustimmst (Art. 6 Abs. 1 Buchst. a DSGVO). Was genau wohin geht, steht unter <0>„KI und deine Daten“</0>. Dort nimmst du die Zustimmung auch wieder zurück. Was bis dahin geschehen ist, bleibt rechtmäßig."
+msgstr "Agenten sind Sprachmodelle anderer Firmen. Deine Nachrichten bekommen sie nur, wenn du zustimmst (Art. 6 Abs. 1 Buchst. a DSGVO). Was genau wohin geht, steht unter <0>„KI und deine Daten“</0>. Dort nimmst du die Zustimmung auch wieder zurück. Was bis dahin geschehen ist, bleibt rechtmäßig."
+
+#: src/components/legal/Licenses.tsx
+msgid "Alle unter der SIL Open Font License 1.1:"
+msgstr "Alle unter der SIL Open Font License 1.1:"
+
+#: src/components/legal/Privacy.tsx
+msgid "Alles, was die App für dich speichert"
+msgstr "Alles, was die App für dich speichert"
+
+#: src/components/legal/Terms.tsx
+msgid "Alles, was Kinder gefährdet oder sexualisiert"
+msgstr "Alles, was Kinder gefährdet oder sexualisiert"
+
+#: src/components/legal/Privacy.tsx
+msgid "Alles, was zwischen App und Server läuft, samt IP-Adresse"
+msgstr "Alles, was zwischen App und Server läuft, samt IP-Adresse"
+
+#: src/components/legal/Privacy.tsx
+msgid "Alter"
+msgstr "Alter"
+
+#: src/components/legal/Privacy.tsx
+msgid "An eine KI geht von dir nur etwas, wenn du vorher zustimmst."
+msgstr "An eine KI geht von dir nur etwas, wenn du vorher zustimmst."
+
+#: src/components/legal/Terms.tsx
+msgid "Ändern sich diese Bedingungen wesentlich, erfährst du das vorher in der App. Bist du nicht einverstanden, kannst du dein Konto löschen."
+msgstr "Ändern sich diese Bedingungen wesentlich, erfährst du das vorher in der App. Bist du nicht einverstanden, kannst du dein Konto löschen."
+
+#: src/components/legal/Imprint.tsx
+msgid "Angaben nach § 5 DDG"
+msgstr "Angaben nach § 5 DDG"
+
+#: src/components/legal/Terms.tsx
+msgid "Auch dein Finanzplan hat ein eigenes Passwort und einen eigenen Code. Gehen beide verloren, kann ihn niemand mehr öffnen."
+msgstr "Auch dein Finanzplan hat ein eigenes Passwort und einen eigenen Code. Gehen beide verloren, kann ihn niemand mehr öffnen."
+
+#: src/components/legal/Terms.tsx
+msgid "Aufrufe zu Gewalt oder Selbstverletzung"
+msgstr "Aufrufe zu Gewalt oder Selbstverletzung"
+
+#: src/components/legal/Privacy.tsx
+msgid "Backblaze (USA, Speicherort EU)"
+msgstr "Backblaze (USA, Speicherort EU)"
+
+#: src/components/legal/Licenses.tsx
+msgid "Bausteine"
+msgstr "Bausteine"
+
+#: src/components/legal/Terms.tsx
+msgid "Beleidigungen, Belästigung, Drohungen und Hass"
+msgstr "Beleidigungen, Belästigung, Drohungen und Hass"
+
+#: src/components/legal/Terms.tsx
+msgid "Besitzer und Moderatoren eines Servers können dort selbst Nachrichten löschen und Leute entfernen."
+msgstr "Besitzer und Moderatoren eines Servers können dort selbst Nachrichten löschen und Leute entfernen."
+
+#: src/components/legal/Privacy.tsx
+msgid "Besucherstatistik"
+msgstr "Besucherstatistik"
+
+#: src/components/legal/Privacy.tsx
+msgid "Betreibt den Server, davor steht Cloudflare"
+msgstr "Betreibt den Server, davor steht Cloudflare"
+
+#: src/components/legal/Privacy.tsx
+msgid "Bilder und Dateien aus Crew, verschlüsselt abgelegt"
+msgstr "Bilder und Dateien aus Crew, verschlüsselt abgelegt"
+
+#: src/components/legal/Privacy.tsx
+msgid "Bilder und Dateien bleiben, bis jemand sie löscht oder die eingestellte Frist des Kanals abläuft."
+msgstr "Bilder und Dateien bleiben, bis jemand sie löscht oder die eingestellte Frist des Kanals abläuft."
+
+#: src/components/legal/Privacy.tsx
+msgid "Bis du es löschst oder dein Konto löschst. Dann verschwindet alles sofort, was dir gehört, auch deine Nachrichten bei anderen. In den Sicherungen der Datenbank steht es noch, bis sie überschrieben sind: <0/>."
+msgstr "Bis du es löschst oder dein Konto löschst. Dann verschwindet alles sofort, was dir gehört, auch deine Nachrichten bei anderen. In den Sicherungen der Datenbank steht es noch, bis sie überschrieben sind: <0/>."
+
+#: src/components/legal/Privacy.tsx
+msgid "Crew"
+msgstr "Crew"
+
+#: src/components/legal/Imprint.tsx
+msgid "Das ist auch die Kontaktstelle für Nutzer und Behörden nach Art. 11 und 12 des Digital Services Act, auf Deutsch oder Englisch."
+msgstr "Das ist auch die Kontaktstelle für Nutzer und Behörden nach Art. 11 und 12 des Digital Services Act, auf Deutsch oder Englisch."
+
+#: src/components/legal/LegalPage.tsx
+msgid "Das ist eine Übersetzung. Weicht sie von der deutschen Fassung ab, gilt die deutsche."
+msgstr "Das ist eine Übersetzung. Weicht sie von der deutschen Fassung ab, gilt die deutsche."
+
+#: src/components/legal/Terms.tsx
+msgid "Das Konto ist für dich, gib dein Passwort nicht weiter."
+msgstr "Das Konto ist für dich, gib dein Passwort nicht weiter."
+
+#: src/components/legal/Privacy.tsx
+msgid "Das Wichtigste zuerst"
+msgstr "Das Wichtigste zuerst"
+
+#: src/components/legal/Privacy.tsx
+msgid "Dateispeicher"
+msgstr "Dateispeicher"
+
+#: src/components/legal/Licenses.tsx
+msgid "Daten"
+msgstr "Daten"
+
+#: src/components/legal/Privacy.tsx
+msgid "Datenbank"
+msgstr "Datenbank"
+
+#: src/components/legal/Privacy.tsx
+msgid "Datenschutzerklärung"
+msgstr "Datenschutzerklärung"
+
+#: src/routes/privacy.tsx
+msgid "Datenschutzerklärung | Fulmio"
+msgstr "Datenschutzerklärung | Fulmio"
+
+#: src/components/legal/Privacy.tsx
+msgid "Dein Finanzplan ist Ende-zu-Ende verschlüsselt, der Betreiber kann ihn nicht lesen. Nachrichten in Crew sind das nicht."
+msgstr "Dein Finanzplan ist Ende-zu-Ende verschlüsselt, der Betreiber kann ihn nicht lesen. Nachrichten in Crew sind das nicht."
+
+#: src/components/legal/Privacy.tsx
+#: src/components/legal/Terms.tsx
+msgid "Dein Konto"
+msgstr "Dein Konto"
+
+#: src/components/legal/Privacy.tsx
+msgid "Dein Konto löschst du jederzeit selbst, <0>hier</0>."
+msgstr "Dein Konto löschst du jederzeit selbst, <0>hier</0>."
+
+#: src/components/legal/Privacy.tsx
+msgid "Dein Plan wird auf deinem Gerät verschlüsselt. Der Server kennt nur, wer ihn teilt und wann er gespeichert wurde. Frühere Stände bleiben 30 Tage, ebenfalls verschlüsselt. Auf Geräten, auf denen du angemeldet bist, liegt eine lesbare Kopie."
+msgstr "Dein Plan wird auf deinem Gerät verschlüsselt. Der Server kennt nur, wer ihn teilt und wann er gespeichert wurde. Frühere Stände bleiben 30 Tage, ebenfalls verschlüsselt. Auf Geräten, auf denen du angemeldet bist, liegt eine lesbare Kopie."
+
+#: src/components/legal/Terms.tsx
+msgid "Deine Inhalte"
+msgstr "Deine Inhalte"
+
+#: src/components/legal/Privacy.tsx
+msgid "Deine Rechte"
+msgstr "Deine Rechte"
+
+#: src/components/legal/Terms.tsx
+msgid "Der Betreiber haftet unbeschränkt bei Vorsatz und grober Fahrlässigkeit, bei Schäden an Leben, Körper und Gesundheit und nach dem Produkthaftungsgesetz. Bei leichter Fahrlässigkeit haftet er nur, wenn er eine Pflicht verletzt, ohne die der Vertrag keinen Sinn hätte, und nur für den Schaden, der dabei typisch und vorhersehbar ist. Sonst haftet er nicht. Das gilt auch, wenn Daten verloren gehen."
+msgstr "Der Betreiber haftet unbeschränkt bei Vorsatz und grober Fahrlässigkeit, bei Schäden an Leben, Körper und Gesundheit und nach dem Produkthaftungsgesetz. Bei leichter Fahrlässigkeit haftet er nur, wenn er eine Pflicht verletzt, ohne die der Vertrag keinen Sinn hätte, und nur für den Schaden, der dabei typisch und vorhersehbar ist. Sonst haftet er nicht. Das gilt auch, wenn Daten verloren gehen."
+
+#: src/components/legal/Imprint.tsx
+msgid "Der Betreiber nimmt nicht an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teil und ist dazu nicht verpflichtet."
+msgstr "Der Betreiber nimmt nicht an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teil und ist dazu nicht verpflichtet."
+
+#: src/components/legal/Privacy.tsx
+msgid "Der Betreiber sieht, wie viele Besucher die App am Tag hat und aus welchen Ländern, soweit Cloudflare das Land mitteilt. Damit niemand doppelt zählt, macht der Server aus deiner IP-Adresse eine Prüfsumme. Darin steckt ein Zufallswert, der nur an diesem Tag gilt und dann gelöscht wird. Danach lässt sie sich keiner Adresse mehr zuordnen, und niemand kann sehen, ob du an zwei Tagen da warst. Die IP-Adresse selbst wird dafür nicht gespeichert und geht an niemanden. Bei angemeldeten Konten zählt der Server außerdem, welches Modul an welchem Tag wie oft benutzt wurde. Beides verschwindet nach 90 Tagen. Rechtsgrundlage ist das berechtigte Interesse, die App zu verbessern (Art. 6 Abs. 1 Buchst. f DSGVO). Du kannst dem widersprechen, eine E-Mail genügt."
+msgstr "Der Betreiber sieht, wie viele Besucher die App am Tag hat und aus welchen Ländern, soweit Cloudflare das Land mitteilt. Damit niemand doppelt zählt, macht der Server aus deiner IP-Adresse eine Prüfsumme. Darin steckt ein Zufallswert, der nur an diesem Tag gilt und dann gelöscht wird. Danach lässt sie sich keiner Adresse mehr zuordnen, und niemand kann sehen, ob du an zwei Tagen da warst. Die IP-Adresse selbst wird dafür nicht gespeichert und geht an niemanden. Bei angemeldeten Konten zählt der Server außerdem, welches Modul an welchem Tag wie oft benutzt wurde. Beides verschwindet nach 90 Tagen. Rechtsgrundlage ist das berechtigte Interesse, die App zu verbessern (Art. 6 Abs. 1 Buchst. f DSGVO). Du kannst dem widersprechen, eine E-Mail genügt."
+
+#: src/components/legal/Privacy.tsx
+msgid "Der Server bekommt dabei deine IP-Adresse, die Uhrzeit und die aufgerufene Adresse, beim Wetter samt den Koordinaten des Orts. Ohne das käme keine Antwort bei dir an. Er steht bei Render, Standort <0/>. Die Protokolle dort verschwinden nach höchstens 30 Tagen. Gegen Angriffe zählt der Server außerdem für kurze Zeit mit, wie oft von einer IP-Adresse Anmeldungen kommen. Rechtsgrundlage ist das berechtigte Interesse an einem sicheren Betrieb (Art. 6 Abs. 1 Buchst. f DSGVO)."
+msgstr "Der Server bekommt dabei deine IP-Adresse, die Uhrzeit und die aufgerufene Adresse, beim Wetter samt den Koordinaten des Orts. Ohne das käme keine Antwort bei dir an. Er steht bei Render, Standort <0/>. Die Protokolle dort verschwinden nach höchstens 30 Tagen. Gegen Angriffe zählt der Server außerdem für kurze Zeit mit, wie oft von einer IP-Adresse Anmeldungen kommen. Rechtsgrundlage ist das berechtigte Interesse an einem sicheren Betrieb (Art. 6 Abs. 1 Buchst. f DSGVO)."
+
+#: src/components/legal/Terms.tsx
+msgid "Die App kann ausfallen, sich ändern oder eingestellt werden, ein Anspruch auf bestimmte Funktionen besteht nicht. Vor dem Ende sagt der Betreiber in der App mindestens 30 Tage vorher Bescheid, damit du deine Daten sichern kannst. Du kannst jederzeit aufhören und <0>dein Konto löschen</0>. Der Betreiber kann ein Konto mit 14 Tagen Frist kündigen, bei schweren Verstößen sofort."
+msgstr "Die App kann ausfallen, sich ändern oder eingestellt werden, ein Anspruch auf bestimmte Funktionen besteht nicht. Vor dem Ende sagt der Betreiber in der App mindestens 30 Tage vorher Bescheid, damit du deine Daten sichern kannst. Du kannst jederzeit aufhören und <0>dein Konto löschen</0>. Der Betreiber kann ein Konto mit 14 Tagen Frist kündigen, bei schweren Verstößen sofort."
+
+#: src/components/legal/Privacy.tsx
+msgid "Die App selbst setzt keine Cookies. Sie legt im Speicher des Browsers ab, was sie braucht: deine Anmeldung (28 Tage gültig), Einstellungen und Kopien deiner Daten, damit sie auch ohne Netz funktioniert. Das ist für die App unbedingt nötig (§ 25 Abs. 2 Nr. 2 TDDDG). Beim Abmelden räumt sie deine Daten weg. Liegen bleiben Einstellungen und Änderungen, die noch nicht beim Server angekommen sind."
+msgstr "Die App selbst setzt keine Cookies. Sie legt im Speicher des Browsers ab, was sie braucht: deine Anmeldung (28 Tage gültig), Einstellungen und Kopien deiner Daten, damit sie auch ohne Netz funktioniert. Das ist für die App unbedingt nötig (§ 25 Abs. 2 Nr. 2 TDDDG). Beim Abmelden räumt sie deine Daten weg. Liegen bleiben Einstellungen und Änderungen, die noch nicht beim Server angekommen sind."
+
+#: src/components/legal/Privacy.tsx
+msgid "Die App zeigt keine Werbung und verkauft keine Daten. Dienste, die dich über andere Seiten hinweg verfolgen, gibt es nicht."
+msgstr "Die App zeigt keine Werbung und verkauft keine Daten. Dienste, die dich über andere Seiten hinweg verfolgen, gibt es nicht."
+
+#: src/components/legal/Privacy.tsx
+msgid "Die einzelnen Module"
+msgstr "Die einzelnen Module"
+
+#: src/components/legal/Terms.tsx
+msgid "Du bist mindestens {MIN_AGE} Jahre alt."
+msgstr "Du bist mindestens {MIN_AGE} Jahre alt."
+
+#: src/components/legal/Privacy.tsx
+msgid "Du kannst Auskunft über deine Daten verlangen, sie berichtigen, löschen, einschränken oder dir herausgeben lassen (Art. 15 bis 20 DSGVO). Was auf berechtigtem Interesse beruht, dem kannst du widersprechen (Art. 21 DSGVO). Einwilligungen kannst du jederzeit zurücknehmen. Schreib dafür an {mail}. Du kannst dich auch bei einer Datenschutzbehörde beschweren, zum Beispiel an deinem Wohnort (Art. 77 DSGVO)."
+msgstr "Du kannst Auskunft über deine Daten verlangen, sie berichtigen, löschen, einschränken oder dir herausgeben lassen (Art. 15 bis 20 DSGVO). Was auf berechtigtem Interesse beruht, dem kannst du widersprechen (Art. 21 DSGVO). Einwilligungen kannst du jederzeit zurücknehmen. Schreib dafür an {mail}. Du kannst dich auch bei einer Datenschutzbehörde beschweren, zum Beispiel an deinem Wohnort (Art. 77 DSGVO)."
+
+#: src/components/legal/Privacy.tsx
+msgid "E-Mail: {mail}"
+msgstr "E-Mail: {mail}"
+
+#. placeholder {0}: operator.phone && ( <> <br /> Telefon: <a href={`tel:${operator.phone.replace(/[^+\d]/g, '')}`}>{operator.phone}</a> </> )
+#: src/components/legal/Imprint.tsx
+msgid "E-Mail: {mail}{0}"
+msgstr "E-Mail: {mail}{0}"
+
+#: src/components/legal/Privacy.tsx
+msgid "Ein Filter prüft Texte automatisch auf anstößige Wörter. Das passiert auf dem eigenen Server."
+msgstr "Ein Filter prüft Texte automatisch auf anstößige Wörter. Das passiert auf dem eigenen Server."
+
+#: src/components/legal/Privacy.tsx
+msgid "Ein Konto braucht nur einen Benutzernamen und ein Passwort, keine E-Mail-Adresse und keinen echten Namen."
+msgstr "Ein Konto braucht nur einen Benutzernamen und ein Passwort, keine E-Mail-Adresse und keinen echten Namen."
+
+#: src/components/legal/Privacy.tsx
+msgid "Ein Konto ist ab {MIN_AGE} Jahren gedacht. Erfährt der Betreiber von einem Konto jüngerer Kinder, löscht er es."
+msgstr "Ein Konto ist ab {MIN_AGE} Jahren gedacht. Erfährt der Betreiber von einem Konto jüngerer Kinder, löscht er es."
+
+#: src/components/legal/Privacy.tsx
+msgid "Einige dieser Firmen sitzen in den USA. Grundlage dafür ist der Angemessenheitsbeschluss der EU-Kommission (EU-US Data Privacy Framework), soweit die Firma danach zertifiziert ist, sonst sind es Standardvertragsklauseln. An Behörden gehen Daten nur, wenn ein Gesetz es verlangt."
+msgstr "Einige dieser Firmen sitzen in den USA. Grundlage dafür ist der Angemessenheitsbeschluss der EU-Kommission (EU-US Data Privacy Framework), soweit die Firma danach zertifiziert ist, sonst sind es Standardvertragsklauseln. An Behörden gehen Daten nur, wenn ein Gesetz es verlangt."
+
+#: src/components/legal/Privacy.tsx
+msgid "Einkaufsliste"
+msgstr "Einkaufsliste"
+
+#: src/components/legal/Privacy.tsx
+msgid "Entscheidungen mit rechtlichen Folgen trifft hier keine Maschine. Du musst nichts angeben, ohne Benutzername und Passwort gibt es aber kein Konto."
+msgstr "Entscheidungen mit rechtlichen Folgen trifft hier keine Maschine. Du musst nichts angeben, ohne Benutzername und Passwort gibt es aber kein Konto."
+
+#: src/components/legal/LegalPage.tsx
+msgid "Entwurf, gilt noch nicht."
+msgstr "Entwurf, gilt noch nicht."
+
+#. placeholder {0}: missing.join(', ')
+#: src/components/legal/LegalPage.tsx
+msgid "Es fehlt: {0}. Solange das so ist, führt in der App kein Link hierher."
+msgstr "Es fehlt: {0}. Solange das so ist, führt in der App kein Link hierher."
+
+#: src/components/legal/Terms.tsx
+msgid "Es gilt deutsches Recht. Wohnst du in einem anderen Land, bleiben dir die Rechte, die dort zum Schutz von Verbrauchern zwingend gelten."
+msgstr "Es gilt deutsches Recht. Wohnst du in einem anderen Land, bleiben dir die Rechte, die dort zum Schutz von Verbrauchern zwingend gelten."
+
+#: src/components/legal/Privacy.tsx
+msgid "Finanzplan"
+msgstr "Finanzplan"
+
+#: src/components/legal/Privacy.tsx
+msgid "Findet den Ortsnamen zu deinem Standort"
+msgstr "Findet den Ortsnamen zu deinem Standort"
+
+#: src/components/legal/Licenses.tsx
+msgid "Fulmio baut auf der Arbeit vieler anderer auf. <0>Alle Pakete mit ihren Lizenzen</0> stehen in einer eigenen Datei, dazu kommen <1>Workbox</1> (MIT) und die Symbole von <2>Phosphor</2> (MIT)."
+msgstr "Fulmio baut auf der Arbeit vieler anderer auf. <0>Alle Pakete mit ihren Lizenzen</0> stehen in einer eigenen Datei, dazu kommen <1>Workbox</1> (MIT) und die Symbole von <2>Phosphor</2> (MIT)."
+
+#: src/components/legal/Terms.tsx
+msgid "Fulmio ist ein kostenloses Angebot von <0/>, die Anschrift steht im <1>Impressum</1>. Mit deinem Konto stimmst du diesen Bedingungen zu."
+msgstr "Fulmio ist ein kostenloses Angebot von <0/>, die Anschrift steht im <1>Impressum</1>. Mit deinem Konto stimmst du diesen Bedingungen zu."
+
+#: src/components/legal/Licenses.tsx
+msgid "Fulmio ist freie Software unter der GNU Affero General Public License, Version 3 oder später. Du darfst sie benutzen, ansehen, ändern und weitergeben, solange andere dieselben Rechte behalten. Es gibt keine Gewährleistung."
+msgstr "Fulmio ist freie Software unter der GNU Affero General Public License, Version 3 oder später. Du darfst sie benutzen, ansehen, ändern und weitergeben, solange andere dieselben Rechte behalten. Es gibt keine Gewährleistung."
+
+#: src/components/legal/Privacy.tsx
+msgid "Für Kosten und Grenzen der KI-Agenten sieht er, welche Konten, Server und offenen Kanäle sie nutzen, private Kanäle ohne Namen. Die Aufgabe eines selbst angelegten Agenten kann er lesen."
+msgstr "Für Kosten und Grenzen der KI-Agenten sieht er, welche Konten, Server und offenen Kanäle sie nutzen, private Kanäle ohne Namen. Die Aufgabe eines selbst angelegten Agenten kann er lesen."
+
+#: src/components/legal/Privacy.tsx
+msgid "Fürs Moderieren gilt das berechtigte Interesse an einem sicheren Ort für alle (Art. 6 Abs. 1 Buchst. f DSGVO) und die Pflicht, Meldungen zu bearbeiten (Buchst. c in Verbindung mit dem Digital Services Act)."
+msgstr "Fürs Moderieren gilt das berechtigte Interesse an einem sicheren Ort für alle (Art. 6 Abs. 1 Buchst. f DSGVO) und die Pflicht, Meldungen zu bearbeiten (Buchst. c in Verbindung mit dem Digital Services Act)."
+
+#: src/components/legal/Privacy.tsx
+msgid "Gespeichert werden dein Benutzername, dein Passwort und dein Wiederherstellungscode (beide nur als Hash, also nicht lesbar), deine Einstellungen, deine Module und wann du zuletzt aktiv warst. Das ist nötig, damit du die App nutzen kannst (Art. 6 Abs. 1 Buchst. b DSGVO). Es bleibt, bis du das Konto löschst."
+msgstr "Gespeichert werden dein Benutzername, dein Passwort und dein Wiederherstellungscode (beide nur als Hash, also nicht lesbar), deine Einstellungen, deine Module und wann du zuletzt aktiv warst. Das ist nötig, damit du die App nutzen kannst (Art. 6 Abs. 1 Buchst. b DSGVO). Es bleibt, bis du das Konto löschst."
+
+#: src/components/legal/Privacy.tsx
+msgid "Gespeichert werden deine Orte mit Koordinaten. Deinen Standort fragt die App nur ab, wenn du es erlaubst, merken tut sie ihn sich nur auf deinem Gerät. Die Vorhersage holt dein Gerät direkt bei Open-Meteo, dabei gehen Koordinaten und IP-Adresse dorthin. Für Radar, Warnungen und Messwerte gehen die Koordinaten an den Server. Der fragt weitere Wetterdienste, ohne ihnen etwas über dich zu sagen. Open-Meteo löscht seine Protokolle nach eigenen Angaben nach 90 Tagen."
+msgstr "Gespeichert werden deine Orte mit Koordinaten. Deinen Standort fragt die App nur ab, wenn du es erlaubst, merken tut sie ihn sich nur auf deinem Gerät. Die Vorhersage holt dein Gerät direkt bei Open-Meteo, dabei gehen Koordinaten und IP-Adresse dorthin. Für Radar, Warnungen und Messwerte gehen die Koordinaten an den Server. Der fragt weitere Wetterdienste, ohne ihnen etwas über dich zu sagen. Open-Meteo löscht seine Protokolle nach eigenen Angaben nach 90 Tagen."
+
+#: src/components/legal/Privacy.tsx
+msgid "Gespeichert werden deine Zähler, Stände und Preise, deine ausgewählten Coins und Währungen. Die Kurse holt der Server, der Anbieter erfährt nichts über dich."
+msgstr "Gespeichert werden deine Zähler, Stände und Preise, deine ausgewählten Coins und Währungen. Die Kurse holt der Server, der Anbieter erfährt nichts über dich."
+
+#: src/components/legal/Privacy.tsx
+msgid "Gespeichert werden Listen, Artikel, Vorlagen und wer wann was abgehakt hat, daraus entstehen Statistik und Vorschläge. Wer eine geteilte Liste mitbenutzt, sieht das auch. Den QR-Code zu einem Einladungslink zeichnet dein Gerät selbst."
+msgstr "Gespeichert werden Listen, Artikel, Vorlagen und wer wann was abgehakt hat, daraus entstehen Statistik und Vorschläge. Wer eine geteilte Liste mitbenutzt, sieht das auch. Den QR-Code zu einem Einladungslink zeichnet dein Gerät selbst."
+
+#: src/components/legal/Privacy.tsx
+msgid "Gespeichert werden Nachrichten, Reaktionen, Bilder, Dateien und in welchen Kanälen du bist. Lesen können es die Mitglieder des Kanals."
+msgstr "Gespeichert werden Nachrichten, Reaktionen, Bilder, Dateien und in welchen Kanälen du bist. Lesen können es die Mitglieder des Kanals."
+
+#: src/components/legal/Privacy.tsx
+msgid "Gespräche gehen verschlüsselt über Cloudflare und werden nicht aufgezeichnet. Der Server weiß nur, wer gerade dabei ist."
+msgstr "Gespräche gehen verschlüsselt über Cloudflare und werden nicht aufgezeichnet. Der Server weiß nur, wer gerade dabei ist."
+
+#: src/components/legal/Terms.tsx
+msgid "Haftung"
+msgstr "Haftung"
+
+#: src/components/legal/Terms.tsx
+msgid "Heb deinen Wiederherstellungscode gut auf. Ohne ihn und ohne Passwort kommst du nicht mehr hinein, denn die App kennt keine E-Mail-Adresse von dir."
+msgstr "Heb deinen Wiederherstellungscode gut auf. Ohne ihn und ohne Passwort kommst du nicht mehr hinein, denn die App kennt keine E-Mail-Adresse von dir."
+
+#: src/components/legal/Privacy.tsx
+msgid "Hier entsteht nur etwas, wenn du ein Modul benutzt. Rechtsgrundlage ist die Nutzung der App (Art. 6 Abs. 1 Buchst. b DSGVO), beim Standort deine Einwilligung im Browser (Buchst. a)."
+msgstr "Hier entsteht nur etwas, wenn du ein Modul benutzt. Rechtsgrundlage ist die Nutzung der App (Art. 6 Abs. 1 Buchst. b DSGVO), beim Standort deine Einwilligung im Browser (Buchst. a)."
+
+#: src/components/legal/Licenses.tsx
+msgid "Höhen für die Berge auf der Wetterseite"
+msgstr "Höhen für die Berge auf der Wetterseite"
+
+#: src/components/legal/Privacy.tsx
+msgid "Höhendaten für die Berge auf der Wetterseite"
+msgstr "Höhendaten für die Berge auf der Wetterseite"
+
+#: src/components/legal/Imprint.tsx
+msgid "Impressum"
+msgstr "Impressum"
+
+#: src/routes/imprint.tsx
+msgid "Impressum | Fulmio"
+msgstr "Impressum | Fulmio"
+
+#: src/components/legal/Imprint.tsx
+msgid "In der App geht das an jeder Nachricht, Person und Anfrage über „Melden“. Ohne Konto schreib an {mail}: worum es geht, wo es steht und warum es rechtswidrig ist. Wie danach entschieden wird, steht in den <0>Nutzungsbedingungen</0>."
+msgstr "In der App geht das an jeder Nachricht, Person und Anfrage über „Melden“. Ohne Konto schreib an {mail}: worum es geht, wo es steht und warum es rechtswidrig ist. Wie danach entschieden wird, steht in den <0>Nutzungsbedingungen</0>."
+
+#: src/components/legal/Terms.tsx
+msgid "Inhalte, an denen du keine Rechte hast, und alles andere, was gegen Gesetze verstößt"
+msgstr "Inhalte, an denen du keine Rechte hast, und alles andere, was gegen Gesetze verstößt"
+
+#: src/components/legal/Privacy.tsx
+msgid "IP-Adresse und Kartenausschnitt"
+msgstr "IP-Adresse und Kartenausschnitt"
+
+#: src/components/legal/Privacy.tsx
+msgid "IP-Adresse und Koordinaten"
+msgstr "IP-Adresse und Koordinaten"
+
+#: src/components/legal/Privacy.tsx
+msgid "IP-Adresse und Koordinaten des Orts"
+msgstr "IP-Adresse und Koordinaten des Orts"
+
+#: src/components/legal/Privacy.tsx
+msgid "IP-Adresse, Ton und Bild verschlüsselt"
+msgstr "IP-Adresse, Ton und Bild verschlüsselt"
+
+#: src/components/legal/Privacy.tsx
+msgid "Je nach Browser, nur wenn du Meldungen einschaltest"
+msgstr "Je nach Browser, nur wenn du Meldungen einschaltest"
+
+#: src/components/legal/Licenses.tsx
+#: src/components/legal/Privacy.tsx
+msgid "Karte unter dem Regenradar"
+msgstr "Karte unter dem Regenradar"
+
+#: src/components/legal/Licenses.tsx
+msgid "Karten und Ortsnamen, ODbL"
+msgstr "Karten und Ortsnamen, ODbL"
+
+#: src/components/legal/Privacy.tsx
+msgid "KI-Agenten in Crew"
+msgstr "KI-Agenten in Crew"
+
+#: src/components/legal/Imprint.tsx
+msgid "Kontakt"
+msgstr "Kontakt"
+
+#: src/components/legal/Licenses.tsx
+msgid "Mapzen und AWS"
+msgstr "Mapzen und AWS"
+
+#: src/components/legal/Privacy.tsx
+msgid "Meldungen enthalten eine Kopie des gemeldeten Texts und verschwinden 90 Tage nach der Entscheidung."
+msgstr "Meldungen enthalten eine Kopie des gemeldeten Texts und verschwinden 90 Tage nach der Entscheidung."
+
+#: src/components/legal/Privacy.tsx
+msgid "Nachrichten für Agenten in Crew"
+msgstr "Nachrichten für Agenten in Crew"
+
+#: src/components/legal/Privacy.tsx
+msgid "Nur mit deiner Einwilligung"
+msgstr "Nur mit deiner Einwilligung"
+
+#: src/components/legal/Terms.tsx
+msgid "Nutzungsbedingungen"
+msgstr "Nutzungsbedingungen"
+
+#: src/routes/terms.tsx
+msgid "Nutzungsbedingungen | Fulmio"
+msgstr "Nutzungsbedingungen | Fulmio"
+
+#: src/components/legal/Privacy.tsx
+msgid "OpenRouter (USA) und Anbieter der KI-Modelle"
+msgstr "OpenRouter (USA) und Anbieter der KI-Modelle"
+
+#: src/components/legal/Privacy.tsx
+msgid "Push-Meldungen"
+msgstr "Push-Meldungen"
+
+#: src/components/legal/Licenses.tsx
+msgid "Quellcode dieser Fassung"
+msgstr "Quellcode dieser Fassung"
+
+#: src/components/legal/Licenses.tsx
+msgid "Radar, Warnungen, Gewitterzellen, Pollen und Messwerte (über Bright Sky)"
+msgstr "Radar, Warnungen, Gewitterzellen, Pollen und Messwerte (über Bright Sky)"
+
+#: src/components/legal/Terms.tsx
+msgid "Recht"
+msgstr "Recht"
+
+#: src/components/legal/LegalPage.tsx
+msgid "Rechtliches"
+msgstr "Rechtliches"
+
+#: src/components/legal/Imprint.tsx
+msgid "Rechtswidrige Inhalte melden"
+msgstr "Rechtswidrige Inhalte melden"
+
+#: src/components/legal/Licenses.tsx
+msgid "Satellitenbilder der Wolken"
+msgstr "Satellitenbilder der Wolken"
+
+#: src/components/legal/Privacy.tsx
+msgid "Schaltest du sie ein, speichert der Server die Kennung deines Geräts beim Push-Dienst deines Browsers und schickt Meldungen darüber, verschlüsselt. Ausschalten kannst du sie jederzeit unter <0>Benachrichtigungen</0>. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 Buchst. a DSGVO)."
+msgstr "Schaltest du sie ein, speichert der Server die Kennung deines Geräts beim Push-Dienst deines Browsers und schickt Meldungen darüber, verschlüsselt. Ausschalten kannst du sie jederzeit unter <0>Benachrichtigungen</0>. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 Buchst. a DSGVO)."
+
+#: src/components/legal/Licenses.tsx
+msgid "Schriften"
+msgstr "Schriften"
+
+#: src/components/legal/Terms.tsx
+msgid "Sexuelle Inhalte ohne Einverständnis, auch mit KI erzeugte Bilder echter Menschen"
+msgstr "Sexuelle Inhalte ohne Einverständnis, auch mit KI erzeugte Bilder echter Menschen"
+
+#: src/components/legal/Terms.tsx
+msgid "Spam, Betrug und Schadprogramme"
+msgstr "Spam, Betrug und Schadprogramme"
+
+#: src/components/legal/LegalPage.tsx
+msgid "Stand: {LEGAL_DATE}"
+msgstr "Stand: {LEGAL_DATE}"
+
+#: src/components/legal/Imprint.tsx
+msgid "Streitbeilegung"
+msgstr "Streitbeilegung"
+
+#: src/components/legal/Imprint.tsx
+msgid "Verantwortlich für den Inhalt"
+msgstr "Verantwortlich für den Inhalt"
+
+#: src/components/legal/Privacy.tsx
+msgid "Verbrauchstracker, Kryptokurse und Währungsrechner"
+msgstr "Verbrauchstracker, Kryptokurse und Währungsrechner"
+
+#: src/components/legal/Terms.tsx
+msgid "Verfügbarkeit und Ende"
+msgstr "Verfügbarkeit und Ende"
+
+#: src/components/legal/Privacy.tsx
+msgid "Vermittelt Gespräche in Crew, damit sich Teilnehmer nicht gegenseitig die IP-Adresse zeigen"
+msgstr "Vermittelt Gespräche in Crew, damit sich Teilnehmer nicht gegenseitig die IP-Adresse zeigen"
+
+#: src/components/legal/Privacy.tsx
+msgid "Verschlüsselte Push-Meldungen und die Kennung deines Geräts beim Push-Dienst"
+msgstr "Verschlüsselte Push-Meldungen und die Kennung deines Geräts beim Push-Dienst"
+
+#: src/components/legal/Terms.tsx
+msgid "Versuche, die App zu stören, Grenzen zu umgehen oder fremde Konten zu öffnen"
+msgstr "Versuche, die App zu stören, Grenzen zu umgehen oder fremde Konten zu öffnen"
+
+#: src/components/legal/Licenses.tsx
+msgid "Vorhersage, Ensembles, Klima und Meer, CC BY 4.0"
+msgstr "Vorhersage, Ensembles, Klima und Meer, CC BY 4.0"
+
+#: src/components/legal/Licenses.tsx
+msgid "Warnungen außerhalb Deutschlands"
+msgstr "Warnungen außerhalb Deutschlands"
+
+#: src/components/legal/Privacy.tsx
+msgid "Was"
+msgstr "Was"
+
+#: src/components/legal/Privacy.tsx
+msgid "Was auf deinem Gerät liegt"
+msgstr "Was auf deinem Gerät liegt"
+
+#: src/components/legal/Terms.tsx
+msgid "Was du schreibst und hochlädst, gehört dir. Du erlaubst dem Betreiber nur, es zu speichern, zu übertragen und denen zu zeigen, für die du es bestimmt hast, soweit die App das braucht. Mit dem Löschen endet das."
+msgstr "Was du schreibst und hochlädst, gehört dir. Du erlaubst dem Betreiber nur, es zu speichern, zu übertragen und denen zu zeigen, für die du es bestimmt hast, soweit die App das braucht. Mit dem Löschen endet das."
+
+#: src/components/legal/Terms.tsx
+msgid "Was in Crew nicht geht"
+msgstr "Was in Crew nicht geht"
+
+#: src/components/legal/Licenses.tsx
+msgid "Wassertiefen"
+msgstr "Wassertiefen"
+
+#: src/components/legal/Licenses.tsx
+msgid "Weiter"
+msgstr "Weiter"
+
+#: src/components/legal/Privacy.tsx
+msgid "Wenn du die App öffnest"
+msgstr "Wenn du die App öffnest"
+
+#: src/components/legal/Terms.tsx
+msgid "Wenn sich etwas ändert"
+msgstr "Wenn sich etwas ändert"
+
+#: src/components/legal/Privacy.tsx
+msgid "Wer"
+msgstr "Wer"
+
+#: src/components/legal/Privacy.tsx
+msgid "Wer Daten bekommt"
+msgstr "Wer Daten bekommt"
+
+#: src/components/legal/Privacy.tsx
+msgid "Wer verantwortlich ist"
+msgstr "Wer verantwortlich ist"
+
+#: src/components/legal/Privacy.tsx
+msgid "Wetter"
+msgstr "Wetter"
+
+#: src/components/legal/Privacy.tsx
+msgid "Wettervorhersage, direkt von deinem Gerät"
+msgstr "Wettervorhersage, direkt von deinem Gerät"
+
+#: src/components/legal/Privacy.tsx
+msgid "Wie lange etwas bleibt"
+msgstr "Wie lange etwas bleibt"
+
+#: src/components/legal/Terms.tsx
+msgid "Wie moderiert wird"
+msgstr "Wie moderiert wird"
+
+#: src/components/legal/Privacy.tsx
+msgid "Wofür"
+msgstr "Wofür"
+
+#: src/components/legal/Terms.tsx
+msgid "Worauf du dich nicht verlassen darfst"
+msgstr "Worauf du dich nicht verlassen darfst"
+
+#: src/components/legal/Terms.tsx
+msgid "Worum es geht"
+msgstr "Worum es geht"
+
+#: src/components/legal/LegalPage.tsx
+#: src/components/legal/Licenses.tsx
+msgid "Zur App"
+msgstr "Zur App"

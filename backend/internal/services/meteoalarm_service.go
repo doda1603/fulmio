@@ -312,6 +312,16 @@ func pickMeteoalarmInfo(infos []meteoalarmInfo) (meteoalarmInfo, bool) {
 	return infos[0], true
 }
 
+// englishText is the English block next to the picked one, nil without one.
+func englishText(infos []meteoalarmInfo, picked meteoalarmInfo) *warningText {
+	for _, info := range infos {
+		if strings.HasPrefix(strings.ToLower(info.Language), "en") && info.Language != picked.Language && info.Event+info.Headline != "" {
+			return &warningText{info.Event, info.Headline, info.Description, info.Instruction}
+		}
+	}
+	return nil
+}
+
 // isGreenAwareness skips "no warning" entries some services publish.
 func isGreenAwareness(info meteoalarmInfo) bool {
 	for _, p := range info.Parameter {
@@ -366,6 +376,7 @@ func (s *MeteoalarmService) fetchFeed(feed string) ([]meteoalarmEntry, error) {
 			Expires:     expires,
 			Source:      "Meteoalarm",
 			Official:    true,
+			english:     englishText(item.Alert.Info, info),
 		}
 		entry := meteoalarmEntry{}
 		labels := make([]string, 0, len(info.Area))

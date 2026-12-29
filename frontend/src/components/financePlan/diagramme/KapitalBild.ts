@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { clamp, monthShort, nowIdx, yearOf } from '$lib/financePlan/format';
 import { fahnen, type Platz } from '$lib/financePlan/faehnchen';
 import type { Meilenstein } from '$lib/financePlan/meilensteine';
@@ -169,9 +170,9 @@ export function kapitalBild(ui: FpUi, W: number, durchgespielt: ProbeErgebnis | 
 
 function flaggenVon(ui: FpUi, ziele: EtappenErgebnis[], achse: Achse, eng: boolean): Flagge[] {
 	const R = ui.App.rente, ni = nowIdx();
-	const name = (e: EtappenErgebnis) => (!e.auto || !R || istLeer(R) ? e.e.name : eng ? `Rente ${yearOf(R.beginnMi)}` : `Rente ab ${monthShort(R.beginnMi)}`);
+	const name = (e: EtappenErgebnis) => (!e.auto || !R || istLeer(R) ? e.e.name : eng ? t({ message: `Rente ${yearOf(R.beginnMi)}`, context: 'year' }) : t`Rente ab ${monthShort(R.beginnMi)}`);
 	const alle: Omit<Flagge, 'platz'>[] = ziele.map((e) => ({ etappe: e, mi: e.t, x: achse.x(e.t + 1), text: kuerzen(name(e), eng ? 16 : 24) })).sort((a, b) => a.x - b.x);
-	if (ni >= achse.start && ni < achse.start + achse.n) alle.unshift({ etappe: null, mi: ni, x: achse.x(heuteStelle()), text: 'heute' });
+	if (ni >= achse.start && ni < achse.start + achse.n) alle.unshift({ etappe: null, mi: ni, x: achse.x(heuteStelle()), text: t`heute` });
 	const verteilt = (liste: typeof alle) => {
 		const plaetze = fahnen(liste.map((f) => ({ x: f.x, w: textBreite(f.text) + (f.etappe ? 28 : 16) })), achse.links - 1, achse.W - 2, 4);
 		return new Map(liste.map((f, i) => [f, plaetze[i]]));
@@ -287,7 +288,7 @@ function gleitEndeVon(punkte: Punkt[], vorher: number[], achse: Achse, Y: (v: nu
 
 /* ───────── Reading values ───────── */
 
-const naechste = <T>(liste: T[], abstand: (x: T) => number): T | undefined => liste.toSorted((a, b) => abstand(a) - abstand(b))[0];
+const naechste = <T,>(liste: T[], abstand: (x: T) => number): T | undefined => liste.toSorted((a, b) => abstand(a) - abstand(b))[0];
 
 /**
  * What is meant at a position of the chart. Closer than `weit` to a number or a mast, or on a flag, the pointer

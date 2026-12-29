@@ -10,6 +10,7 @@ import (
 	"sync/atomic"
 	"testing"
 
+	"fulmio/backend/internal/i18n"
 	"fulmio/backend/internal/models"
 )
 
@@ -54,6 +55,38 @@ func TestWidgetSummary(t *testing.T) {
 	}
 	if hits.Load() != before {
 		t.Fatalf("the summary must be cached, got %d more requests", hits.Load()-before)
+	}
+}
+
+type fakeWidgetLanguage string
+
+func (language fakeWidgetLanguage) GetUserByID(string) (*models.User, error) {
+	return &models.User{Language: string(language)}, nil
+}
+
+func TestWidgetSpeaksTheLanguageOfTheAccount(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprint(w, `{"current": {"temperature_2m": 9.6, "weather_code": 3},
+			"daily": {"temperature_2m_max": [12.4], "temperature_2m_min": [4.6], "precipitation_probability_max": [70]}}`)
+	}))
+	defer srv.Close()
+	s := NewWidgetService(fakeWidgetFavorites{fav: &models.Favorite{Name: "Hamburg", Latitude: 53.5, Longitude: 10}}, nil, nil, NewWeatherWarningsService(), nil, nil)
+	s.forecastURL, s.ensembleURL, s.warnings.atomURL = srv.URL, srv.URL, srv.URL+"/feed"
+
+	// One after the other from the same cache
+	for language, want := range map[string]string{"en": "overcast · 5 to 12° · Rain 70%", "de": "bedeckt · 5 bis 12° · Regen 70 %"} {
+		s.users = fakeWidgetLanguage(language)
+		if got, err := s.ForUser("u"); err != nil || got.Summary != want {
+			t.Errorf("%s: got %q, %v", language, got.Summary, err)
+		}
+	}
+
+	dwd := WeatherWarning{Event: "SCHWERES GEWITTER mit ORKANBÖEN"}
+	if got := widgetWarning(i18n.In("en"), dwd); got != "severe thunderstorms" {
+		t.Errorf("warning of the DWD in English: %q", got)
+	}
+	if got := widgetWarning(i18n.In("de"), dwd); got != dwd.Event {
+		t.Errorf("warning of the DWD in German: %q", got)
 	}
 }
 
@@ -129,7 +162,7 @@ func TestWidgetListsAreNeverNull(t *testing.T) {
 }
 
 func TestWidgetSummaryWithMissingValues(t *testing.T) {
-	if got := widgetSummary(WidgetData{}); got != "" {
+	if got := widgetSummary(i18n.In("de"), WidgetData{}); got != "" {
 		t.Fatalf("got %q", got)
 	}
 }

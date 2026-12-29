@@ -1,3 +1,4 @@
+import { warningTitle } from '$lib/weather/warningText';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import type { WeatherNow } from '$lib/dashboardWeather';
@@ -89,7 +90,7 @@ export function DashboardHero({ greeting, username, now, scene, celestial, weath
 				{warnings.length > 0 && (
 					<PageLink href="/weather" className={`${css.warn} relative z-10`}>
 						<Icon name="warning" className="h-5 w-5 shrink-0" />
-						<span className="min-w-0 truncate">{warnings[0].headline || warnings[0].event}</span>
+						<span className="min-w-0 truncate">{warningTitle(warnings[0])}</span>
 						{warnings.length > 1 && <span className={css.warnCount}>+{warnings.length - 1}</span>}
 					</PageLink>
 				)}

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useEffect, useState } from 'react';
 import type { CurrencyPair } from '$lib/currencies';
 import { forexService } from '$lib/forexService';
@@ -27,7 +28,7 @@ async function load({ base, quote }: CurrencyPair, fresh: boolean): Promise<Omit
 		const { rate, timestamp } = await forexService.getRateWithMeta(base, quote, fresh);
 		return { rate, timestamp, error: null };
 	} catch (error) {
-		return { rate: null, error: errorText(error, 'Fehler beim Laden') };
+		return { rate: null, error: errorText(error, t`Fehler beim Laden`) };
 	}
 }
 

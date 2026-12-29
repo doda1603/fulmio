@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { Fragment, useEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
 import { clamp, eur, monthLong } from '$lib/financePlan/format';
 import type { ProbeErgebnis } from '$lib/financePlan/probe';
@@ -136,9 +137,9 @@ function useAnteil(vorher: Vorher | null): number {
 		if (!vorher) return;
 		const t0 = performance.now();
 		const schritt = (jetzt: number) => {
-			const t = clamp((jetzt - t0) / 750, 0, 1);
-			setLauf({ vorher, anteil: 1 - Math.pow(1 - t, 3) });
-			if (t < 1) raf = requestAnimationFrame(schritt);
+			const x = clamp((jetzt - t0) / 750, 0, 1);
+			setLauf({ vorher, anteil: 1 - Math.pow(1 - x, 3) });
+			if (x < 1) raf = requestAnimationFrame(schritt);
 		};
 		let raf = requestAnimationFrame(schritt);
 		return () => cancelAnimationFrame(raf);
@@ -255,7 +256,7 @@ function Beschriftung({ bild, aenderung }: { bild: KapitalBild; aenderung: numbe
 			))}
 			{bild.istPunkte.map((p) => (
 				<circle key={p.mi} className="ist-dot" cx={p.x} cy={p.y} r="4.5">
-					<title>{`Ist-Stand ${monthLong(p.mi)}: ${eur(p.v)}`}</title>
+					<title>{t`Ist-Stand ${monthLong(p.mi)}: ${eur(p.v)}`}</title>
 				</circle>
 			))}
 			{bild.rauten.map((r, i) => (

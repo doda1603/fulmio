@@ -1,3 +1,6 @@
+import { t } from '@lingui/core/macro';
+import { hourTime } from '../i18n/format';
+import { locale } from '../i18n/language';
 import { getDateKeyInTimezone, getHourInTimezone } from './utils';
 import { formatHeight, type SnowLine } from './winter';
 
@@ -60,14 +63,14 @@ export function snowLineChart(line: SnowLine, timezone: string): LineChart {
   const ticks: LineChart['ticks'] = [];
   for (let m = Math.ceil(min / gap) * gap; m <= max; m += gap) ticks.push({ y: y(m), label: formatHeight(m) });
 
-  const hours: LineChart['hours'] = [{ x: left, label: 'jetzt' }];
+  const hours: LineChart['hours'] = [{ x: left, label: t`jetzt` }];
   line.points.forEach((p, i) => {
     const hour = getHourInTimezone(p.time, timezone);
     if (hour % 12 !== 0 || x(i) - left < NOW_LABEL_WIDTH || right - x(i) < 12) return;
     // At midnight the new day is shown, that is shorter and clearer than "0 Uhr"
     const day = new Date(`${getDateKeyInTimezone(p.time, timezone)}T12:00:00Z`);
-    const weekday = day.toLocaleDateString('de-DE', { weekday: 'short', timeZone: 'UTC' }).replace('.', '');
-    hours.push({ x: x(i), label: hour === 0 ? weekday : '12 Uhr' });
+    const weekday = day.toLocaleDateString(locale, { weekday: 'short', timeZone: 'UTC' }).replace('.', '');
+    hours.push({ x: x(i), label: hour === 0 ? weekday : hourTime(12) });
   });
 
   const wet: LineChart['wet'] = [];
@@ -88,6 +91,6 @@ export function snowLineChart(line: SnowLine, timezone: string): LineChart {
     ticks,
     hours,
     wet,
-    summary: `Schneefallgrenze jetzt ${formatHeight(line.now)}, ${line.trend}. Dein Ort liegt auf ${formatHeight(line.elevation, 10)}.`,
+    summary: t`Schneefallgrenze jetzt ${formatHeight(line.now)}, ${line.trend}. Dein Ort liegt auf ${formatHeight(line.elevation, 10)}.`,
   };
 }

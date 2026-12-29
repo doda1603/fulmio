@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+
 export interface GeoPosition {
   latitude: number;
   longitude: number;
@@ -80,7 +82,7 @@ export class GeolocationService {
     maximumAge?: number;
   }): Promise<GeoPosition> {
     if (!this.isAvailable()) {
-      throw new Error('Geolocation ist in diesem Browser nicht verfügbar');
+      throw new Error(t`Geolocation ist in diesem Browser nicht verfügbar`);
     }
 
     // Check cache first (unless force refresh)
@@ -141,13 +143,13 @@ export class GeolocationService {
   private static mapGeolocationError(error: GeolocationPositionError): Error {
     switch (error.code) {
       case error.PERMISSION_DENIED:
-        return new Error('Standortzugriff wurde verweigert. Bitte erlauben Sie den Zugriff in den Browser-Einstellungen.');
+        return new Error(t`Standortzugriff wurde verweigert. Bitte erlauben Sie den Zugriff in den Browser-Einstellungen.`);
       case error.POSITION_UNAVAILABLE:
-        return new Error('Standort konnte nicht ermittelt werden. Bitte prüfen Sie Ihre GPS-Einstellungen.');
+        return new Error(t`Standort konnte nicht ermittelt werden. Bitte prüfen Sie Ihre GPS-Einstellungen.`);
       case error.TIMEOUT:
-        return new Error('Standortabfrage hat zu lange gedauert. Bitte versuchen Sie es erneut.');
+        return new Error(t`Standortabfrage hat zu lange gedauert. Bitte versuchen Sie es erneut.`);
       default:
-        return new Error('Unbekannter Fehler bei der Standortermittlung.');
+        return new Error(t`Unbekannter Fehler bei der Standortermittlung.`);
     }
   }
 }

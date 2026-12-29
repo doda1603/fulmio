@@ -1,3 +1,5 @@
+import { plural, t } from '@lingui/core/macro';
+import { locale } from '../i18n/language';
 import type { CalibrationPayload, CalibrationSkill, StationInfo } from './stationData';
 import { formatDecimal } from './utils';
 
@@ -5,17 +7,15 @@ import { formatDecimal } from './utils';
 // with the weather station (calSkillOf in calibration_math.go). Here it is turned into sentences, bars
 // and the points of the history.
 
-const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
-
 /** „Letzte 45 Tage · Messstation Hamm, 7 km“ */
 export function skillSubtitle(days: number | undefined, station: StationInfo): string {
-  const distance = station.distance_km < 1 ? 'unter 1 km' : `${Math.round(station.distance_km)} km`;
-  const span = days ? `Letzte ${days} Tage · ` : '';
-  return `${span}Messstation ${station.name}, ${distance}`;
+  const distance = station.distance_km < 1 ? t`unter 1 km` : `${Math.round(station.distance_km)} km`;
+  const source = t`Messstation ${station.name}, ${distance}`;
+  return days ? t`Letzte ${days} Tage · ${source}` : source;
 }
 
 export function skillHeadline(skill: CalibrationSkill): string {
-  return `Für den nächsten Tag lag sie im Schnitt ${formatDecimal(skill.temp_mae)}° daneben.`;
+  return t`Für den nächsten Tag lag sie im Schnitt ${formatDecimal(skill.temp_mae)}° daneben.`;
 }
 
 export interface SkillMetric {
@@ -25,16 +25,16 @@ export interface SkillMetric {
 
 /** Hit rates in days instead of percent: "38 von 45 Tagen" */
 export function skillMetrics(skill: CalibrationSkill): SkillMetric[] {
-  const of = (hits: number, days: number) => `${hits} von ${days} ${plural(days, 'Tag', 'Tagen')}`;
+  const of = (hits: number, days: number) => plural(days, { one: `${hits} von # Tag`, other: `${hits} von # Tagen` });
   const metrics: SkillMetric[] = [];
   if (skill.high_days > 0) {
     metrics.push({
-      label: `Auf ${formatDecimal(skill.hit_degrees, 0)}° genau`,
+      label: t`Auf ${formatDecimal(skill.hit_degrees, 0)}° genau`,
       value: of(skill.high_hits, skill.high_days),
     });
   }
   if (skill.rain_days > 0) {
-    metrics.push({ label: 'Regen ja oder nein', value: of(skill.rain_hits, skill.rain_days) });
+    metrics.push({ label: t`Regen ja oder nein`, value: of(skill.rain_hits, skill.rain_days) });
   }
   return metrics;
 }
@@ -70,14 +70,14 @@ export function skillLeads(skill: CalibrationSkill): SkillLeads | null {
   const scale = Math.max(LEAD_SCALE_MIN, Math.max(...found.map((l) => l.temp_mae)) * LEAD_SCALE_HEADROOM);
   const rows = found.map((l) => ({
     lead: l.lead,
-    label: l.lead === 1 ? 'Morgen' : `In ${l.lead} Tagen`,
+    label: l.lead === 1 ? t`Morgen` : t`In ${l.lead} Tagen`,
     value: `±${formatDecimal(l.temp_mae)}°`,
     fraction: Math.min(1, l.temp_mae / scale),
   }));
   // The heading only claims what the numbers show
   const grows = found.every((l, i) => i === 0 || l.temp_mae >= found[i - 1].temp_mae);
   const differs = found[found.length - 1].temp_mae > found[0].temp_mae;
-  return { title: grows && differs ? 'Je weiter voraus, desto ungenauer' : 'Fehler je Vorlauf', rows };
+  return { title: grows && differs ? t`Je weiter voraus, desto ungenauer` : t`Fehler je Vorlauf`, rows };
 }
 
 // ---- History of the last days ----
@@ -124,14 +124,12 @@ const dayNumber = (key: string): number => {
 /** "gestern", "vor 14 Tagen"; `todayKey` is the day at the place (YYYY-MM-DD) */
 export function daysAgoLabel(dateKey: string, todayKey: string): string {
   const ago = dayNumber(todayKey) - dayNumber(dateKey);
-  if (!Number.isFinite(ago) || ago <= 0) return 'heute';
-  return ago === 1 ? 'gestern' : `vor ${ago} Tagen`;
+  if (!Number.isFinite(ago) || ago <= 0) return t`heute`;
+  return ago === 1 ? t`gestern` : t`vor ${ago} Tagen`;
 }
 
-const shortDate = (key: string): string => {
-  const [, m, d] = key.split('-').map(Number);
-  return `${d}.${m}.`;
-};
+const shortDate = (key: string): string =>
+  new Date(`${key}T12:00:00Z`).toLocaleDateString(locale, { day: 'numeric', month: 'numeric', timeZone: 'UTC' });
 
 const round1 = (v: number) => Math.round(v * 10) / 10;
 
@@ -177,9 +175,7 @@ export function skillChart(recent: CalibrationSkill['recent'], todayKey: string)
     ticks: ticks.map((t) => ({ y: y(t), label: `${t}°` })),
     firstLabel: daysAgoLabel(days[0].date, todayKey),
     lastLabel: daysAgoLabel(days[days.length - 1].date, todayKey),
-    summary:
-      `Höchstwerte der letzten ${days.length} Tage, vorhergesagt und gemessen. ` +
-      `Größter Abstand ${formatDecimal(gap)}° am ${shortDate(worst.date)}`,
+    summary: t`Höchstwerte der letzten ${days.length} Tage, vorhergesagt und gemessen. Größter Abstand ${formatDecimal(gap)}° am ${shortDate(worst.date)}`,
   };
 }
 

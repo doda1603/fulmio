@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { clamp, monthLong, nowIdx } from '$lib/financePlan/format';
@@ -11,7 +12,7 @@ import { Kopf, NurMeldung, Rahmen, Schliessen } from './Rahmen';
 /** Year in review from the scenario shown, with year selection and printing */
 export function RueckblickPanel({ jahr }: { jahr?: number }) {
 	const sim = useUi().App.sim!, jahre = rueckblickJahre(sim, nowIdx());
-	if (!jahre) return <NurMeldung text={`Der Plan beginnt im ${monthLong(sim.start)}. Einen Rückblick gibt es, sobald das erste Jahr läuft.`} />;
+	if (!jahre) return <NurMeldung text={t`Der Plan beginnt im ${monthLong(sim.start)}. Einen Rückblick gibt es, sobald das erste Jahr läuft.`} />;
 	return <Blaettern von={jahre.von} bis={jahre.bis} anfang={clamp(jahr ?? rueckblickStandardJahr(sim, nowIdx())!, jahre.von, jahre.bis)} />;
 }
 
@@ -31,21 +32,21 @@ function Blaettern({ von, bis, anfang }: { von: number; bis: number; anfang: num
 		setY(neu);
 		mitte.current!.scrollTop = 0;
 	}
-	const inhalt = rb ? <Rueckblick rb={rb} szenario={szenario} /> : <p className="hint">Für dieses Jahr hat der Plan keine Monate.</p>;
+	const inhalt = rb ? <Rueckblick rb={rb} szenario={szenario} /> : <p className="hint">{t`Für dieses Jahr hat der Plan keine Monate.`}</p>;
 	return (
 		<Rahmen
 			mitte={mitte}
 			className="body sa-rb"
 			kopf={
 				<>
-					<Kopf titel={`Jahresrückblick ${y}`}>{szenario ? `Szenario „${szenario}“` : 'Wie das Jahr lief und was kommt'}</Kopf>
+					<Kopf titel={t`Jahresrückblick ${y}`}>{szenario ? t`Szenario „${szenario}“` : t`Wie das Jahr lief und was kommt`}</Kopf>
 					<div className="sa-rb-kopf">
 						<div className="ue-month rl-jahr">
-							<button type="button" className="icon-btn sm prev" aria-label="Vorjahr" disabled={y <= von} onClick={() => blaettern(y - 1)}>
+							<button type="button" className="icon-btn sm prev" aria-label={t({ message: 'Vorjahr', context: 'button' })} disabled={y <= von} onClick={() => blaettern(y - 1)}>
 								<Zeichen name="chev" />
 							</button>
 							<b>{y}</b>
-							<button type="button" className="icon-btn sm" aria-label="Folgejahr" disabled={y >= bis} onClick={() => blaettern(y + 1)}>
+							<button type="button" className="icon-btn sm" aria-label={t`Folgejahr`} disabled={y >= bis} onClick={() => blaettern(y + 1)}>
 								<Zeichen name="chev" />
 							</button>
 						</div>
@@ -58,11 +59,11 @@ function Blaettern({ von, bis, anfang }: { von: number; bis: number; anfang: num
 					{/* The apps cannot print a page */}
 					{!inApp && (
 						<button type="button" className="btn quiet" style={{ marginRight: 'auto' }} onClick={() => drucken(mitte.current!)}>
-							Drucken
+							{t`Drucken`}
 						</button>
 					)}
 					<button type="button" className="btn primary" onClick={ui.tun.panelZu}>
-						Schließen
+						{t`Schließen`}
 					</button>
 				</>
 			}
@@ -71,8 +72,8 @@ function Blaettern({ von, bis, anfang }: { von: number; bis: number; anfang: num
 			{druck &&
 				createPortal(
 					<div className="sa-druck">
-						<h1>Jahresrückblick {y}</h1>
-						{szenario && <p className="sa-druck-sz">Szenario „{szenario}“</p>}
+						<h1>{t`Jahresrückblick ${y}`}</h1>
+						{szenario && <p className="sa-druck-sz">{t`Szenario „${szenario}“`}</p>}
 						{inhalt}
 					</div>,
 					druck

@@ -13,10 +13,12 @@
  * as here. Where it differs or is missing, the note says what is there; if selected, the
  * new value from here then applies.
  */
+import { plural, t } from '@lingui/core/macro';
 import { textTeile } from './aenderungen';
 import { eur, monthLong, pctSatz, ymToIdx } from './format';
 import { gleich } from './merge';
 import { defaultRente, istTopf, renteOptionen, rhythmusLabel, SCHWANKUNG_STANDARD, type Szenario } from './model';
+import { anzeigeName } from './namen';
 
 type Obj = Record<string, unknown>;
 type Liste = 'posten' | 'etappen' | 'kredite' | 'werte' | 'plaene';
@@ -70,7 +72,7 @@ const ohneId = (x: Obj | undefined): Obj | undefined => {
 	delete out.id;
 	return out;
 };
-const q = (s: string) => `„${s}“`;
+const q = (s: string) => t`„${s}“`;
 const kurz = (s: string, n = 28) => (s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s);
 const monat = (ym: string) => monthLong(ymToIdx(ym));
 const norm = (s: unknown) => (typeof s === 'string' ? s.trim().toLocaleLowerCase('de') : '');
@@ -123,80 +125,82 @@ const monatsWert = (s: Szenario, mk: string, f: MonatsFeld): unknown => {
 
 const GELD = new Set(['betrag', 'startkapital', 'pauschal', 'rate', 'sonder', 'schluss', 'frei', 'reserve', 'netto', 'ausgaben', 'anschlussRate', 'wert']);
 const SATZ = new Set(['rendite', 'inflation', 'steigerung', 'pauschalSteigerung', 'zins', 'satz', 'teilfrei', 'anteil', 'anschlussZins', 'kosten']);
+// eslint-disable-next-line lingui/no-unlocalized-strings -- names of fields
 const MONATE = new Set(['start', 'ende', 'monat', 'startmonat', 'von', 'bis', 'zinsbindung', 'schlussMonat', 'verkauf']);
-/** For entries, some values are preceded by what they are */
-const LABEL: Record<string, string> = {
-	name: 'heißt',
-	steigerung: 'Steigerung',
-	kategorie: 'Kategorie',
-	konto: 'Konto',
-	notiz: 'Notiz',
-	start: 'ab',
-	von: 'ab',
-	ende: 'bis',
-	bis: 'bis',
-	monat: 'bis',
-	zins: 'Zins',
-	rate: 'Rate',
-	sonder: 'Sondertilgung',
-	schluss: 'Schlussrate',
-	schlussMonat: 'Schlussrate im',
-	zinsbindung: 'Zinsbindung bis',
-	anschlussZins: 'Zins danach',
-	anschlussRate: 'Rate danach',
-	wert: 'Wert',
-	verkauf: 'Verkauf im',
-	kosten: 'Kosten',
+/** For entries, some values come with what they are */
+const MIT_LABEL: Record<string, (wert: string) => string> = {
+	name: (w) => t`heißt ${w}`,
+	steigerung: (w) => t({ message: `Steigerung ${w}`, context: 'in a sentence' }),
+	kategorie: (w) => t`Kategorie ${w}`,
+	konto: (w) => t`Konto ${w}`,
+	notiz: (w) => t`Notiz ${w}`,
+	start: (w) => t`ab ${w}`,
+	von: (w) => t`ab ${w}`,
+	ende: (w) => t({ message: `bis ${w}`, context: 'end date' }),
+	bis: (w) => t({ message: `bis ${w}`, context: 'end date' }),
+	monat: (w) => t({ message: `bis ${w}`, context: 'due date' }),
+	zins: (w) => t({ message: `Zins ${w}`, context: 'loan' }),
+	rate: (w) => t({ message: `Rate ${w}`, context: 'loan' }),
+	sonder: (w) => t`Sondertilgung ${w}`,
+	schluss: (w) => t`Schlussrate ${w}`,
+	schlussMonat: (w) => t`Schlussrate im ${w}`,
+	zinsbindung: (w) => t`Zinsbindung bis ${w}`,
+	anschlussZins: (w) => t`Zins danach ${w}`,
+	anschlussRate: (w) => t`Rate danach ${w}`,
+	wert: (w) => t({ message: `Wert ${w}`, context: 'in a sentence' }),
+	verkauf: (w) => t`Verkauf im ${w}`,
+	kosten: (w) => t`Kosten ${w}`,
 };
+const LISTEN: readonly string[] = ['posten', 'etappen', 'kredite', 'werte', 'plaene'] satisfies Liste[];
 
 /** A value as part of a sentence: "1.400 €", "ab März 2027", "jährlich" */
 function wertText(kontext: Liste | Bereich | 'monat', feld: string, v: unknown, o: Optionen): string {
 	const basis = feld.split('.')[0];
-	if (basis === 'aktiv') return v ? 'eingeschaltet' : 'ausgeschaltet';
-	if (basis === 'wieInflation') return v ? 'steigt wie die Inflation' : 'eigene Steigerung';
-	if (basis === 'entnahme') return v ? 'wird im Zielmonat ausgegeben' : 'wird nicht ausgegeben';
-	if (basis === 'aufsKonto') return v ? 'Auszahlung aufs Sparkonto' : 'Auszahlung direkt in den Kauf';
-	if (basis === 'istAnpassen') return v ? 'Prognose nach den Ist-Ständen' : 'Prognose ohne die Ist-Stände';
-	if (basis === 'bisLebensende') return v ? 'bis Lebensende' : 'feste Laufzeit';
-	if (basis === 'art') return v === 'einnahme' ? 'als Einnahme' : 'als Ausgabe';
+	if (basis === 'aktiv') return v ? t`eingeschaltet` : t`ausgeschaltet`;
+	if (basis === 'wieInflation') return v ? t`steigt wie die Inflation` : t`eigene Steigerung`;
+	if (basis === 'entnahme') return v ? t`wird im Zielmonat ausgegeben` : t`wird nicht ausgegeben`;
+	if (basis === 'aufsKonto') return v ? t`Auszahlung aufs Sparkonto` : t`Auszahlung direkt in den Kauf`;
+	if (basis === 'istAnpassen') return v ? t`Prognose nach den Ist-Ständen` : t`Prognose ohne die Ist-Stände`;
+	if (basis === 'bisLebensende') return v ? t`bis Lebensende` : t`feste Laufzeit`;
+	if (basis === 'art') return v === 'einnahme' ? t`als Einnahme` : t`als Ausgabe`;
 	if (basis === 'rhythmus') return rhythmusLabel(v as number);
-	if (basis === 'person') return v ? o.personName?.(+(v as string)) ?? `Person ${v}` : 'gemeinsam';
-	if (basis === 'jahre') return `${v} ${v === 1 ? 'Jahr' : 'Jahre'}`;
-	if (basis === 'alter') return `mit ${v}`;
-	if (basis === 'gesetzlich') return v ? 'gesetzliche Rente' : 'ohne Abschläge';
-	if (basis === 'lang45') return v ? 'mit 45 Beitragsjahren' : 'ohne 45 Beitragsjahre';
-	if (basis === 'erreicht') return v ? `${eur(v as number)} schon erreicht` : 'ohne erreichte Rente';
-	if (basis === 'notgroschen') return v ? `Notgroschen ${eur(v as number)}` : 'ohne Notgroschen';
-	if (basis === 'halten') return v ? 'Sparkonto wird nicht angetastet' : 'Fehlendes erst vom Sparkonto';
-	if (basis === 'schwankung') return `Schwankung ${pctSatz(typeof v === 'number' ? v : SCHWANKUNG_STANDARD)}${typeof v === 'number' ? '' : ' (Vorschlag)'}`;
+	if (basis === 'person') return v ? o.personName?.(+(v as string)) ?? t`Person ${v as string}` : t({ message: 'gemeinsam', context: 'item' });
+	if (basis === 'jahre') return plural(v as number, { one: '# Jahr', other: '# Jahre' });
+	if (basis === 'alter') return t({ message: `mit ${v as number}`, context: 'age' });
+	if (basis === 'gesetzlich') return v ? t`gesetzliche Rente` : t`ohne Abschläge`;
+	if (basis === 'lang45') return v ? t`mit 45 Beitragsjahren` : t`ohne 45 Beitragsjahre`;
+	if (basis === 'erreicht') return v ? t`${eur(v as number)} schon erreicht` : t`ohne erreichte Rente`;
+	if (basis === 'notgroschen') return v ? t({ message: `Notgroschen ${eur(v as number)}`, context: 'in a sentence' }) : t`ohne Notgroschen`;
+	if (basis === 'halten') return v ? t`Sparkonto wird nicht angetastet` : t`Fehlendes erst vom Sparkonto`;
+	if (basis === 'schwankung') return typeof v === 'number' ? t`Schwankung ${pctSatz(v)}` : t`Schwankung ${pctSatz(SCHWANKUNG_STANDARD)} (Vorschlag)`;
 	if (kontext === 'monat') {
-		if (basis === 'korrektur') return v ? eur(v as number, { sign: true }) : 'keine Korrektur';
-		if (basis === 'depot') return v === undefined || v === null ? 'nach Plan' : eur(v as number);
-		return v ? q(kurz(String(v))) : 'ohne Notiz';
+		if (basis === 'korrektur') return v ? eur(v as number, { sign: true }) : t`keine Korrektur`;
+		if (basis === 'depot') return v === undefined || v === null ? t`nach Plan` : eur(v as number);
+		return v ? q(kurz(String(v))) : t`ohne Notiz`;
 	}
-	if (kontext === 'rente' && basis === 'ausgaben' && v === null) return 'wie in der Planung';
-	if (kontext === 'rente' && basis === 'rendite' && v === null) return 'wie in den Grundlagen';
-	if ((basis === 'ende' || basis === 'bis') && !v) return 'ohne Ende';
-	if (basis === 'zinsbindung' && !v) return 'ohne Zinsbindung';
-	if ((basis === 'schluss' || basis === 'schlussMonat') && (v === undefined || v === null)) return 'ohne Schlussrate';
-	if (basis === 'anschlussZins' && (v === undefined || v === null)) return 'ohne Anschlusszins';
-	if (basis === 'anschlussRate' && (v === undefined || v === null)) return 'Rate danach wie bisher';
-	if ((basis === 'verkauf' || basis === 'kosten') && (v === undefined || v === null)) return 'ohne Verkauf';
-	const label = kontext === 'kredite' && basis === 'betrag' ? 'Summe' : ['posten', 'etappen', 'kredite', 'werte', 'plaene'].includes(kontext) ? LABEL[basis] : '';
+	if (kontext === 'rente' && basis === 'ausgaben' && v === null) return t`wie in der Planung`;
+	if (kontext === 'rente' && basis === 'rendite' && v === null) return t`wie in den Grundlagen`;
+	if ((basis === 'ende' || basis === 'bis') && !v) return t`ohne Ende`;
+	if (basis === 'zinsbindung' && !v) return t`ohne Zinsbindung`;
+	if ((basis === 'schluss' || basis === 'schlussMonat') && (v === undefined || v === null)) return t`ohne Schlussrate`;
+	if (basis === 'anschlussZins' && (v === undefined || v === null)) return t`ohne Anschlusszins`;
+	if (basis === 'anschlussRate' && (v === undefined || v === null)) return t`Rate danach wie bisher`;
+	if ((basis === 'verkauf' || basis === 'kosten') && (v === undefined || v === null)) return t`ohne Verkauf`;
 	let w: string;
 	if (MONATE.has(basis) && !(kontext === 'depot' && basis === 'start')) w = typeof v === 'string' && v ? monat(v) : '–';
 	else if (GELD.has(basis) || (kontext === 'depot' && basis === 'start')) w = typeof v === 'number' ? eur(v) : '–';
 	else if (SATZ.has(basis)) w = typeof v === 'number' ? pctSatz(v) : '–';
-	else if (typeof v === 'string') w = v ? q(kurz(v)) : 'leer';
+	else if (typeof v === 'string') w = v ? q(kurz(basis === 'kategorie' || basis === 'konto' ? anzeigeName(v) : v)) : t`leer`;
 	else w = String(v);
-	return label ? `${label} ${w}` : w;
+	if (kontext === 'kredite' && basis === 'betrag') return t({ message: `Summe ${w}`, context: 'loan' });
+	return (LISTEN.includes(kontext) && MIT_LABEL[basis]?.(w)) || w;
 }
 
 /** "dort 1.400 €, ab März 2027": what is in the other scenario where it differs from here */
 function dort(kontext: Liste | Bereich | 'monat', felder: string[], werte: (f: string) => unknown, o: Optionen): string {
 	const teile = felder.map((f) => wertText(kontext, f, werte(f), o));
-	const n = 2;
-	return 'dort ' + teile.slice(0, n).join(', ') + (teile.length > n ? ' …' : '');
+	const n = 2, liste = teile.slice(0, n).join(', ') + (teile.length > n ? ' …' : '');
+	return t`dort ${liste}`;
 }
 
 /* ───────── Parts of the change ───────── */
@@ -240,32 +244,32 @@ function mit(a: Obj, b: Obj | undefined, felder: string[]): Obj {
 
 function teile(V: Szenario, N: Szenario, o: Optionen): Teil[] {
 	const out: Teil[] = [];
-	const name = (w: number) => o.personName?.(w) ?? `Person ${w}`;
+	const name = (w: number) => o.personName?.(w) ?? t`Person ${w}`;
 	const T = textTeile;
 	const erste = (xs: string[], sonst: string) => xs[0] ?? sonst;
 
 	// Basics
 	for (const g of geaenderteGruppen(V.grund as unknown as Obj, N.grund as unknown as Obj, GRUND_GRUPPEN)) {
 		const b = mit(V.grund as unknown as Obj, N.grund as unknown as Obj, g);
-		out.push({ key: 'grund:' + g.join('+'), text: erste(T.grundlagen(V.grund, b as never, !!N.depot), 'Grundlagen geändert'), ort: { typ: 'feld', bereich: 'grund', felder: g } });
+		out.push({ key: 'grund:' + g.join('+'), text: erste(T.grundlagen(V.grund, b as never, !!N.depot), t`Grundlagen geändert`), ort: { typ: 'feld', bereich: 'grund', felder: g } });
 	}
 
 	// Investment account and taxes: created or removed as a whole, otherwise field by field
-	if (!V.depot !== !N.depot) out.push({ key: 'depot', text: erste(T.depot(V.depot, N.depot), 'Depot geändert'), ort: { typ: 'objekt', bereich: 'depot' } });
+	if (!V.depot !== !N.depot) out.push({ key: 'depot', text: erste(T.depot(V.depot, N.depot), t`Depot geändert`), ort: { typ: 'objekt', bereich: 'depot' } });
 	else if (V.depot && N.depot) {
 		const a = V.depot as unknown as Obj,
 			b = N.depot as unknown as Obj;
 		for (const g of geaenderteGruppen(a, b, [['start'], ['rendite'], ['schwankung'], ['notgroschen'], ['halten'], ['plaene']])) {
 			if (g[0] === 'plaene') continue;
-			out.push({ key: 'depot:' + g.join('+'), text: erste(T.depot(V.depot, mit(a, b, g) as never), 'Depot geändert'), ort: { typ: 'feld', bereich: 'depot', felder: g } });
+			out.push({ key: 'depot:' + g.join('+'), text: erste(T.depot(V.depot, mit(a, b, g) as never), t`Depot geändert`), ort: { typ: 'feld', bereich: 'depot', felder: g } });
 		}
 	}
-	if (!V.steuer !== !N.steuer) out.push({ key: 'steuer', text: erste(T.steuer(V.steuer, N.steuer), 'Steuern geändert'), ort: { typ: 'objekt', bereich: 'steuer' } });
+	if (!V.steuer !== !N.steuer) out.push({ key: 'steuer', text: erste(T.steuer(V.steuer, N.steuer), t`Steuern geändert`), ort: { typ: 'objekt', bereich: 'steuer' } });
 	else if (V.steuer && N.steuer) {
 		const a = V.steuer as unknown as Obj,
 			b = N.steuer as unknown as Obj;
 		for (const g of geaenderteGruppen(a, b, [['satz'], ['frei'], ['teilfrei']])) {
-			out.push({ key: 'steuer:' + g.join('+'), text: erste(T.steuer(V.steuer, mit(a, b, g) as never), 'Steuern geändert'), ort: { typ: 'feld', bereich: 'steuer', felder: g } });
+			out.push({ key: 'steuer:' + g.join('+'), text: erste(T.steuer(V.steuer, mit(a, b, g) as never), t`Steuern geändert`), ort: { typ: 'feld', bereich: 'steuer', felder: g } });
 		}
 	}
 	// Periods for the investment account, only if the investment account exists before and after (else part of the whole)
@@ -275,27 +279,27 @@ function teile(V: Szenario, N: Szenario, o: Optionen): Teil[] {
 			const id = (b ?? a)!.id as string;
 			out.push({
 				key: 'plaene:' + id,
-				text: erste(T.depotPlaene(a ? [a as never] : [], b ? [b as never] : []), 'Zeitraum fürs Depot geändert'),
+				text: erste(T.depotPlaene(a ? [a as never] : [], b ? [b as never] : []), t`Zeitraum fürs Depot geändert`),
 				ort: { typ: 'eintrag', liste: 'plaene', id, felder: a && b ? geaenderteFelder(a, b) : null },
 			});
 		}
 	}
 
 	// Items, goals, loans
-	const listen: [Liste, (a: never, b: never) => string | null, string][] = [
-		['posten', T.posten as never, 'Posten'],
-		['etappen', T.etappe as never, 'Zieletappe'],
-		['kredite', T.kredit as never, 'Kredit'],
-		['werte', T.vermoegenswert as never, 'Vermögenswert'],
+	const listen: [Liste, (a: never, b: never) => string | null, (name: string) => string][] = [
+		['posten', T.posten as never, (n) => t`Posten „${n}“ geändert`],
+		['etappen', T.etappe as never, (n) => t`Zieletappe „${n}“ geändert`],
+		['kredite', T.kredit as never, (n) => t`Kredit „${n}“ geändert`],
+		['werte', T.vermoegenswert as never, (n) => t`Vermögenswert „${n}“ geändert`],
 	];
-	for (const [l, text, wort] of listen) {
+	for (const [l, text, sonst] of listen) {
 		for (const [a, b] of paare(listeVon(V, l) ?? [], listeVon(N, l) ?? [])) {
 			if (a && b && gleich(a, b)) continue;
 			const id = (b ?? a)!.id as string;
 			const nm = ((b ?? a)!.name as string) || '';
 			out.push({
 				key: `${l}:${id}`,
-				text: text(a as never, b as never) ?? `${wort} ${q(nm)} geändert`,
+				text: text(a as never, b as never) ?? sonst(nm),
 				ort: { typ: 'eintrag', liste: l, id, felder: a && b ? geaenderteFelder(a, b) : null },
 			});
 		}
@@ -310,7 +314,7 @@ function teile(V: Szenario, N: Szenario, o: Optionen): Teil[] {
 			if (gleich(x, y)) continue;
 			const a = { ...LEER_MONAT, ...(V.monate[mk] ?? {}) } as Obj;
 			const b = mit(a, { ...LEER_MONAT, ...(N.monate[mk] ?? {}) }, [f]);
-			out.push({ key: `monat:${mk}:${f}`, text: erste(T.monate({ [mk]: a as never }, { [mk]: b as never }), `${monat(mk)} geändert`), ort: { typ: 'monat', mk, feld: f } });
+			out.push({ key: `monat:${mk}:${f}`, text: erste(T.monate({ [mk]: a as never }, { [mk]: b as never }), t`${monat(mk)} geändert`), ort: { typ: 'monat', mk, feld: f } });
 		}
 	}
 
@@ -318,7 +322,7 @@ function teile(V: Szenario, N: Szenario, o: Optionen): Teil[] {
 	const ra = (V.rente ?? defaultRente()) as unknown as Obj,
 		rb = (N.rente ?? defaultRente()) as unknown as Obj;
 	for (const g of geaenderteGruppen(ra, rb, RENTE_FELDER.map((f) => [f]))) {
-		out.push({ key: 'rente:' + g.join('+'), text: erste(T.ruhestand(ra as never, mit(ra, rb, g) as never, name), 'Ruhestand geändert'), ort: { typ: 'feld', bereich: 'rente', felder: g } });
+		out.push({ key: 'rente:' + g.join('+'), text: erste(T.ruhestand(ra as never, mit(ra, rb, g) as never, name), t`Ruhestand geändert`), ort: { typ: 'feld', bereich: 'rente', felder: g } });
 	}
 	return out;
 }
@@ -347,21 +351,20 @@ function gegenstueck(l: Liste, id: string, V: Szenario, N: Szenario, Z: Szenario
 	return null;
 }
 
-const FEHLT_DORT: Record<Liste, string> = { posten: 'fehlt dort', etappen: 'fehlt dort', kredite: 'fehlt dort', werte: 'fehlt dort', plaene: 'dort ohne Depot' };
+const fehltDort = (l: Liste): string => (l === 'plaene' ? t`dort ohne Depot` : t`fehlt dort`);
 
-function stand(t: Teil, V: Szenario, N: Szenario, Z: Szenario, o: Optionen): { stand: Stand; hinweis: string } {
-	const ort = t.ort;
+function stand({ ort }: Teil, V: Szenario, N: Szenario, Z: Szenario, o: Optionen): { stand: Stand; hinweis: string } {
 	if (ort.typ === 'feld') {
 		const c = behaelter(Z, ort.bereich);
-		if (!c) return { stand: 'fehlt', hinweis: ort.bereich === 'steuer' ? 'dort ohne Steuern' : 'dort ohne Depot' };
+		if (!c) return { stand: 'fehlt', hinweis: ort.bereich === 'steuer' ? t`dort ohne Steuern` : t`dort ohne Depot` };
 		const a = behaelter(V, ort.bereich),
 			b = behaelter(N, ort.bereich);
-		if (ort.felder.every((f) => gleich(lies(c, f), lies(b, f)))) return { stand: 'schon', hinweis: 'schon so' };
+		if (ort.felder.every((f) => gleich(lies(c, f), lies(b, f)))) return { stand: 'schon', hinweis: t`schon so` };
 		const anders = ort.felder.filter((f) => !gleich(lies(c, f), lies(a, f)) && !gleich(lies(c, f), lies(b, f)));
 		if (!anders.length) return { stand: 'gleich', hinweis: '' };
 		// Period: one sentence for years and "bis Lebensende"
 		if (ort.bereich === 'grund' && ort.felder.includes('bisLebensende')) {
-			return { stand: 'anders', hinweis: 'dort ' + (c.bisLebensende ? 'bis Lebensende' : wertText('grund', 'jahre', c.jahre, o)) };
+			return { stand: 'anders', hinweis: dort('grund', [c.bisLebensende ? 'bisLebensende' : 'jahre'], (f) => c[f], o) };
 		}
 		return { stand: 'anders', hinweis: dort(ort.bereich, anders, (f) => lies(c, f), o) };
 	}
@@ -369,37 +372,37 @@ function stand(t: Teil, V: Szenario, N: Szenario, Z: Szenario, o: Optionen): { s
 		const c = Z[ort.bereich],
 			a = V[ort.bereich],
 			b = N[ort.bereich];
-		if (gleich(c, b)) return { stand: 'schon', hinweis: 'schon so' };
+		if (gleich(c, b)) return { stand: 'schon', hinweis: t`schon so` };
 		if (gleich(c, a)) return { stand: 'gleich', hinweis: '' };
-		return { stand: 'anders', hinweis: b ? 'dort schon mit eigenen Werten' : 'dort mit eigenen Werten' };
+		return { stand: 'anders', hinweis: b ? t`dort schon mit eigenen Werten` : t`dort mit eigenen Werten` };
 	}
 	if (ort.typ === 'monat') {
 		const c = monatsWert(Z, ort.mk, ort.feld);
-		if (gleich(c, monatsWert(N, ort.mk, ort.feld))) return { stand: 'schon', hinweis: 'schon so' };
+		if (gleich(c, monatsWert(N, ort.mk, ort.feld))) return { stand: 'schon', hinweis: t`schon so` };
 		if (gleich(c, monatsWert(V, ort.mk, ort.feld))) return { stand: 'gleich', hinweis: '' };
 		return { stand: 'anders', hinweis: dort('monat', [ort.feld], () => c, o) };
 	}
 	const a = (listeVon(V, ort.liste) ?? []).find((x) => x.id === ort.id);
 	const b = (listeVon(N, ort.liste) ?? []).find((x) => x.id === ort.id);
 	const g = gegenstueck(ort.liste, ort.id, V, N, Z);
-	if (!listeVon(Z, ort.liste)) return b ? { stand: 'fehlt', hinweis: FEHLT_DORT[ort.liste] } : { stand: 'schon', hinweis: 'schon so' };
+	if (!listeVon(Z, ort.liste)) return b ? { stand: 'fehlt', hinweis: fehltDort(ort.liste) } : { stand: 'schon', hinweis: t`schon so` };
 	if (!a && b) {
 		// new here
 		if (!g) return { stand: 'gleich', hinweis: '' };
-		if (gleich(ohneId(g.e), ohneId(b))) return { stand: 'schon', hinweis: 'schon so' };
-		if (g.perName) return { stand: 'doppelt', hinweis: `dort gibt es schon ${q(String(g.e.name))}` };
+		if (gleich(ohneId(g.e), ohneId(b))) return { stand: 'schon', hinweis: t`schon so` };
+		if (g.perName) return { stand: 'doppelt', hinweis: t`dort gibt es schon „${String(g.e.name)}“` };
 		return { stand: 'anders', hinweis: dort(ort.liste, geaenderteFelder(b, g.e), (f) => g.e[f], o) };
 	}
 	if (a && !b) {
 		// deleted here
-		if (!g) return { stand: 'schon', hinweis: 'schon weg' };
+		if (!g) return { stand: 'schon', hinweis: t`schon weg` };
 		if (gleich(ohneId(g.e), ohneId(a))) return { stand: 'gleich', hinweis: '' };
 		return { stand: 'anders', hinweis: dort(ort.liste, geaenderteFelder(a, g.e), (f) => g.e[f], o) };
 	}
-	if (!a || !b) return { stand: 'schon', hinweis: 'schon so' };
-	if (!g) return { stand: 'fehlt', hinweis: FEHLT_DORT[ort.liste] };
+	if (!a || !b) return { stand: 'schon', hinweis: t`schon so` };
+	if (!g) return { stand: 'fehlt', hinweis: fehltDort(ort.liste) };
 	const felder = ort.felder ?? geaenderteFelder(a, b);
-	if (felder.every((f) => gleich(g.e[f], b[f]))) return { stand: 'schon', hinweis: 'schon so' };
+	if (felder.every((f) => gleich(g.e[f], b[f]))) return { stand: 'schon', hinweis: t`schon so` };
 	const anders = felder.filter((f) => !gleich(g.e[f], a[f]) && !gleich(g.e[f], b[f]));
 	if (!anders.length) return { stand: 'gleich', hinweis: '' };
 	return { stand: 'anders', hinweis: dort(ort.liste, anders, (f) => g.e[f], o) };

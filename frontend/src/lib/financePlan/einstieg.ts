@@ -4,21 +4,26 @@
  * The inputs are held as text in `views/einstiegStand.ts` (so while typing they stay as they
  * are), `einstiegAngaben` reads them, `einstiegPlan` builds the plan. Shown in views/Welcome.tsx.
  */
-import { MONATE, idxToYm, monthLong, parseNum, uid, ymToIdx } from './format';
+import { t } from '@lingui/core/macro';
+import { idxToYm, monthLong, parseNum, uid, ymToIdx } from './format';
 import { RENTE_ALTER, RENTE_BIS, defaultGrund, defaultRente, normalize, steuerStandard, validYm, type Depot, type Etappe, type FinanzDaten, type Posten, type Szenario } from './model';
 import { simulate } from './simulate';
 
+/* eslint-disable no-restricted-syntax -- `p1Name`, `z2Betrag` … are the keys of the fields */
+
+ 
 /** Common expenses: key, label, category, hint; `jaehrlich` is paid once a year */
 export const AUSGABEN = [
-	{ k: 'wohnen', name: 'Miete oder Wohnen', kategorie: 'Wohnen', hint: 'Warmmiete bzw. Hausgeld, Kreditraten später unter Kredite' },
-	{ k: 'energie', name: 'Strom und Heizung', kategorie: 'Energie', hint: 'soweit nicht in der Warmmiete' },
-	{ k: 'lebensmittel', name: 'Lebensmittel und Haushalt', kategorie: 'Lebensmittel', hint: '' },
-	{ k: 'versicherungen', name: 'Versicherungen', kategorie: 'Versicherungen', hint: 'jährliche Beiträge durch 12 geteilt' },
-	{ k: 'mobilitaet', name: 'Auto und Mobilität', kategorie: 'Mobilität', hint: 'Sprit, Tickets, Werkstatt' },
-	{ k: 'abos', name: 'Handy, Internet, Abos', kategorie: 'Abos & Verträge', hint: '' },
-	{ k: 'freizeit', name: 'Freizeit und Sonstiges', kategorie: 'Freizeit', hint: 'Essen gehen, Hobbys, Kleidung' },
-	{ k: 'urlaub', name: 'Urlaub im Jahr', kategorie: 'Urlaub', hint: 'einmal im Jahr, im Juli', jaehrlich: true },
+	{ k: 'wohnen', name: t`Miete oder Wohnen`, kategorie: 'Wohnen', hint: t`Warmmiete bzw. Hausgeld, Kreditraten später unter Kredite` },
+	{ k: 'energie', name: t`Strom und Heizung`, kategorie: 'Energie', hint: t`soweit nicht in der Warmmiete` },
+	{ k: 'lebensmittel', name: t`Lebensmittel und Haushalt`, kategorie: 'Lebensmittel', hint: '' },
+	{ k: 'versicherungen', name: t`Versicherungen`, kategorie: 'Versicherungen', hint: t`jährliche Beiträge durch 12 geteilt` },
+	{ k: 'mobilitaet', name: t`Auto und Mobilität`, kategorie: 'Mobilität', hint: t`Sprit, Tickets, Werkstatt` },
+	{ k: 'abos', name: t`Handy, Internet, Abos`, kategorie: 'Abos & Verträge', hint: '' },
+	{ k: 'freizeit', name: t`Freizeit und Sonstiges`, kategorie: 'Freizeit', hint: t`Essen gehen, Hobbys, Kleidung` },
+	{ k: 'urlaub', name: t`Urlaub im Jahr`, kategorie: 'Urlaub', hint: t`einmal im Jahr, im Juli`, jaehrlich: true },
 ] as const;
+ 
 export type AusgabeKey = (typeof AUSGABEN)[number]['k'];
 
 export interface EinstiegPerson {
@@ -84,7 +89,7 @@ export function einstiegAngaben(roh: Record<string, string>): EinstiegAngaben {
 		const betrag = zahl(roh[`z${i}Betrag`]);
 		const monat = roh[`z${i}Monat`];
 		// "wird dann ausgegeben" is preselected: empty means deselected
-		if (betrag > 0 && validYm(monat)) ziele.push({ name: (roh[`z${i}Name`] ?? '').trim() || `Ziel ${i}`, betrag, monat, weg: roh[`z${i}Weg`] !== '' });
+		if (betrag > 0 && validYm(monat)) ziele.push({ name: (roh[`z${i}Name`] ?? '').trim() || t`Ziel ${i}`, betrag, monat, weg: roh[`z${i}Weg`] !== '' });
 	}
 	return {
 		zuZweit: ja(roh.zuZweit),
@@ -106,8 +111,8 @@ export function zielFehler(roh: Record<string, string>, i: 1 | 2): string | null
 		name = roh[`z${i}Name`]?.trim(),
 		monat = roh[`z${i}Monat`];
 	if (!betrag && !name) return null;
-	if (!(zahl(betrag) > 0)) return `Ziel ${i}: Bitte einen Betrag eintragen.`;
-	if (!validYm(monat)) return `Ziel ${i}: Bitte den Monat wählen.`;
+	if (!(zahl(betrag) > 0)) return t`Ziel ${i}: Bitte einen Betrag eintragen.`;
+	if (!validYm(monat)) return t`Ziel ${i}: Bitte den Monat wählen.`;
 	return null;
 }
 
@@ -115,16 +120,18 @@ export function zielFehler(roh: Record<string, string>, i: 1 | 2): string | null
 export function einstiegPlan(a: EinstiegAngaben, heute: number, id: () => string = uid): FinanzDaten {
 	const start = idxToYm(heute);
 	const pers = a.zuZweit ? [0, 1] : [0];
-	const namen = pers.map((i) => a.personen[i].name || `Person ${i + 1}`);
+	const namen = pers.map((i) => a.personen[i].name || t`Person ${i + 1}`);
 	const mitGeburt = pers.some((i) => a.personen[i].geburt);
 	const grund = { ...defaultGrund(), startkapital: a.spar, startmonat: start, rendite: a.zins, inflation: 2, jahre: 30, bisLebensende: mitGeburt };
 	const posten: Posten[] = [];
 	const p = (x: Partial<Posten> & Pick<Posten, 'art' | 'name' | 'betrag' | 'kategorie'>): Posten => ({ id: id(), rhythmus: 1, start, ende: null, steigerung: 0, wieInflation: false, konto: '', person: '', notiz: '', aktiv: true, ...x });
 	pers.forEach((i, n) => {
 		const x = a.personen[i];
-		if (x.netto > 0) posten.push(p({ art: 'einnahme', name: `Gehalt ${namen[n]}`, betrag: x.netto, kategorie: 'Gehalt', steigerung: a.steigerung, person: String(i + 1) as Posten['person'] }));
+		 
+		if (x.netto > 0) posten.push(p({ art: 'einnahme', name: t`Gehalt ${namen[n]}`, betrag: x.netto, kategorie: 'Gehalt', steigerung: a.steigerung, person: String(i + 1) as Posten['person'] }));
 	});
-	if (a.weitere > 0) posten.push(p({ art: 'einnahme', name: 'Weitere Einnahmen', betrag: a.weitere, kategorie: 'Nebeneinkommen' }));
+	 
+	if (a.weitere > 0) posten.push(p({ art: 'einnahme', name: t`Weitere Einnahmen`, betrag: a.weitere, kategorie: 'Nebeneinkommen' }));
 	for (const x of AUSGABEN) {
 		const betrag = a.ausgaben[x.k];
 		if (!(betrag > 0)) continue;
@@ -141,7 +148,7 @@ export function einstiegPlan(a: EinstiegAngaben, heute: number, id: () => string
 		depot = { start: a.depot.start, rendite: a.depot.rendite, plaene: [{ id: id(), von: start, bis: null, anteil: a.depot.anteil }] };
 		// With an investment account the emergency fund keeps money in savings instead of standing as a goal
 		if (notgroschen > 0) depot.notgroschen = notgroschen;
-	} else if (notgroschen > 0) etappen.push({ id: id(), name: 'Notgroschen', betrag: notgroschen, monat: idxToYm(heute + 12), entnahme: false, notiz: '' });
+	} else if (notgroschen > 0) etappen.push({ id: id(), name: t`Notgroschen`, betrag: notgroschen, monat: idxToYm(heute + 12), entnahme: false, notiz: '' });
 	for (const z of a.ziele) etappen.push({ id: id(), name: z.name, betrag: z.betrag, monat: z.monat, entnahme: z.weg, notiz: '' });
 
 	const rente = defaultRente();
@@ -153,13 +160,14 @@ export function einstiegPlan(a: EinstiegAngaben, heute: number, id: () => string
 	if (pers.some((i) => a.personen[i].rente > 0 && a.personen[i].geburt)) rente.gesetzlich = [0, 1].map((i) => pers.includes(i) && a.personen[i].rente > 0 && !!a.personen[i].geburt);
 
 	// Taxes on interest and gains from the start (tax allowance per person), can be switched off in the basics
-	const sz: Szenario = { id: id(), name: 'Basis', farbe: 0, grund, posten, etappen, monate: {}, rente, ...(depot ? { depot } : {}), steuer: steuerStandard(pers.length) };
+	const sz: Szenario = { id: id(), name: t`Basis`, farbe: 0, grund, posten, etappen, monate: {}, rente, ...(depot ? { depot } : {}), steuer: steuerStandard(pers.length) };
 	const data: FinanzDaten = {
+		 
 		app: 'Finanzplan',
 		version: 1,
 		geaendert: new Date().toISOString(),
 		aktivesSzenario: sz.id,
-		personen: [namen[0], a.zuZweit ? namen[1] : 'Person 2'],
+		personen: [namen[0], a.zuZweit ? namen[1] : t`Person 2`],
 		szenarien: [sz],
 		ist: {},
 		ruecklagen: { buchungen: [] },
@@ -187,8 +195,8 @@ export function einstiegVorschau(a: EinstiegAngaben, heute: number): EinstiegVor
 
 /** „In zehn Jahren (Dezember 2036) etwa 84.000 €, am Ende des Plans (Mai 2071) 312.000 €.“ */
 export function vorschauSatz(v: EinstiegVorschau, eur: (x: number) => string): string {
-	const ende = `am Ende des Plans (${monthLong(v.endeMi)}) ${eur(v.ende)}`;
-	return v.in10 ? `Kapital in zehn Jahren (${MONATE[v.in10.mi % 12]} ${Math.floor(v.in10.mi / 12)}) etwa ${eur(v.in10.v)}, ${ende}.` : `Kapital ${ende}.`;
+	const monat = monthLong(v.endeMi), ende = eur(v.ende);
+	return v.in10 ? t`Kapital in zehn Jahren (${monthLong(v.in10.mi)}) etwa ${eur(v.in10.v)}, am Ende des Plans (${monat}) ${ende}.` : t`Kapital am Ende des Plans (${monat}) ${ende}.`;
 }
 
 /** Birth month from the age today (for inputs like "38 Jahre"), in the current month */

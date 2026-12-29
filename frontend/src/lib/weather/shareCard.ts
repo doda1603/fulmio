@@ -1,3 +1,6 @@
+import { t } from '@lingui/core/macro';
+import { locale } from '../i18n/language';
+import { percent, hourTime } from '../i18n/format';
 import type { IconName } from '../icons/glyphs';
 import type { ConsensusData } from '../weatherService';
 import { overlayNowcastOnSnapshot } from './applyRadarNowcast';
@@ -82,7 +85,7 @@ export function shareFileName(place: string): string {
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
-  return slug ? `wetter-${slug}.jpg` : 'wetter.jpg';
+  return slug ? `${t({ message: 'wetter', context: 'file name' })}-${slug}.jpg` : `${t({ message: 'wetter', context: 'file name' })}.jpg`;
 }
 
 function buildHours(weatherData: WeatherData, now: Date, currentTemperature: number): ShareCardHour[] {
@@ -103,7 +106,7 @@ function buildHours(weatherData: WeatherData, now: Date, currentTemperature: num
     return {
       x: offset / CURVE_HOURS,
       y: 0.5 - (temps[i] - mid) / range,
-      label: !labelled ? null : i === 0 ? 'Jetzt' : `${getHourInTimezone(p.time, tz)} Uhr`,
+      label: !labelled ? null : i === 0 ? t`Jetzt` : hourTime(getHourInTimezone(p.time, tz)),
       temperature: Math.round(temps[i]),
     };
   });
@@ -121,7 +124,7 @@ export function buildShareCard(
   consensusHourly: WeatherData | null = null,
 ): ShareCard {
   const tz = weatherData.location.timezone;
-  const place = weatherData.location.name?.trim() || 'Wetter';
+  const place = weatherData.location.name?.trim() || t`Wetter`;
   const dailyData = mergeConsensusDaily(weatherData, consensus);
 
   const hourIndex = resolveHourIndexForSlot(weatherData, null, now);
@@ -143,7 +146,7 @@ export function buildShareCard(
   if (low !== null) facts.push({ icon: 'arrow-down', text: degrees(low) });
   // Rain risk and, if there is any, the amount for the day
   const amount = formatPrecipAmount(finiteOrNull(dailyData.daily.precipitationSum?.[dayIndex]));
-  if (rain !== null) facts.push({ icon: 'drop', text: amount ? `${Math.round(rain)} % · ${amount}` : `${Math.round(rain)} %` });
+  if (rain !== null) facts.push({ icon: 'drop', text: amount ? `${percent(Math.round(rain))} · ${amount}` : percent(Math.round(rain)) });
   else if (amount) facts.push({ icon: 'drop', text: amount });
   if (wind !== null) facts.push({ icon: 'wind', text: `${Math.round(wind)} km/h` });
 
@@ -160,7 +163,7 @@ export function buildShareCard(
     }));
 
   const moonPhase = getMoonPhase(now);
-  const dateLine = `${now.toLocaleDateString('de-DE', {
+  const dateLine = `${now.toLocaleDateString(locale, {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -172,7 +175,7 @@ export function buildShareCard(
     dateLine,
     temperature,
     icon: weatherIconSrc(conditions.icon, 'sky'),
-    conditionLine: `${description}, gefühlt ${degrees(feels)}`,
+    conditionLine: t`${description}, gefühlt ${degrees(feels)}`,
     facts,
     hours: buildHours(withConsensusHours(weatherData, consensusHourly, hourIndex), now, current.temperature),
     days,
@@ -184,7 +187,7 @@ export function buildShareCard(
       conditions.isDay,
     ),
     moon: { illumination: moonPhase.illumination, waxing: moonPhase.isWaxing },
-    alt: `Wetterbild für ${place}: ${temperature} Grad, ${description}, gefühlt ${feels} Grad`,
+    alt: t`Wetterbild für ${place}: ${temperature} Grad, ${description}, gefühlt ${feels} Grad`,
     fileName: shareFileName(weatherData.location.name?.trim() ?? ''),
   };
 }

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { GLYPHS, type IconName } from '../icons/glyphs';
 import { SKY_CLOUD_RGB, SKY_STOPS, type SkySceneKey } from './skyScene';
 
@@ -7,7 +8,7 @@ import { SKY_CLOUD_RGB, SKY_STOPS, type SkySceneKey } from './skyScene';
 export const FONT = '"Mona Sans", "Outfit", ui-sans-serif, system-ui, sans-serif';
 export const WHITE = '#ffffff';
 export const DIM = 'rgba(255, 255, 255, 0.76)';
-export const BRAND = 'Fulmio Wetter';
+export const BRAND = t`Fulmio Wetter`;
 
 export type Ctx = CanvasRenderingContext2D;
 
@@ -247,7 +248,7 @@ export function loadShareFonts(): Promise<unknown> {
 export function canvasToJpeg(canvas: HTMLCanvasElement): Promise<Blob> {
   return new Promise((resolve, reject) => {
     canvas.toBlob(
-      (blob) => (blob ? resolve(blob) : reject(new Error('Bild konnte nicht erzeugt werden'))),
+      (blob) => (blob ? resolve(blob) : reject(new Error(t`Bild konnte nicht erzeugt werden`))),
       'image/jpeg',
       0.92,
     );

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { ReactNode, SubmitEvent } from 'react';
 import { useUi } from './ui';
 import { Zeichen } from './Zeichen';
@@ -22,7 +23,7 @@ export function Panel({ titel, ok, onAbsenden, onLoeschen, fuss, children }: {
 		<form noValidate onSubmit={absenden}>
 			<header>
 				<h2>{titel}</h2>
-				<button type="button" className="icon-btn" aria-label="Schließen" onClick={tun.panelZu}>
+				<button type="button" className="icon-btn" aria-label={t`Schließen`} onClick={tun.panelZu}>
 					<Zeichen name="x" />
 				</button>
 			</header>
@@ -32,11 +33,11 @@ export function Panel({ titel, ok, onAbsenden, onLoeschen, fuss, children }: {
 					<>
 						{onLoeschen && (
 							<button type="button" className="btn quiet" style={{ marginRight: 'auto', color: 'var(--gap)' }} onClick={onLoeschen}>
-								Löschen
+								{t`Löschen`}
 							</button>
 						)}
 						<button type="button" className="btn quiet" onClick={tun.panelZu}>
-							Abbrechen
+							{t`Abbrechen`}
 						</button>
 						<button type="submit" className="btn primary">
 							{ok}

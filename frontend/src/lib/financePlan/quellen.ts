@@ -7,7 +7,9 @@
  * Returns on the savings stand alongside: they are not a source of their own but make the savings last longer.
  * Nothing is saved; everything comes from the monthly calculation that also judges the pension.
  */
-import { eur, monthLong, NF0, yearOf } from './format';
+import { t } from '@lingui/core/macro';
+import { listOf } from '../i18n/format';
+import { eur, monthLong, pct, yearOf } from './format';
 import type { RenteErgebnis, Sim } from './simulate';
 
 export type QuelleKey = 'rente' | 'einnahmen' | 'spar' | 'depot' | 'luecke';
@@ -17,7 +19,7 @@ export type Betraege = Record<QuelleKey, number>;
 
 /** Name of a source; without an investment account the savings account is all the savings */
 export const quelleName = (k: QuelleKey, depot: boolean): string =>
-	({ rente: 'Rente', einnahmen: 'Weitere Einnahmen', spar: depot ? 'Aus dem Sparkonto' : 'Aus dem Ersparten', depot: 'Aus dem Depot', luecke: 'Fehlt' })[k];
+	({ rente: t`Rente`, einnahmen: t`Weitere Einnahmen`, spar: depot ? t`Aus dem Sparkonto` : t`Aus dem Ersparten`, depot: t`Aus dem Depot`, luecke: t`Fehlt` })[k];
 
 export interface QuellenJahr extends Betraege {
 	y: number;
@@ -46,7 +48,7 @@ export interface Quellen {
 }
 
 const leer = (): Betraege => ({ rente: 0, einnahmen: 0, spar: 0, depot: 0, luecke: 0 });
-const prozent = (x: number) => `${NF0.format(Math.round(x * 100))}\u00a0%`;
+const prozent = (x: number) => pct(Math.round(x * 100));
 
 /** The sources of one month's expenses */
 export function monatsQuellen(r: Sim['rows'][number], depot: boolean): Betraege & { ausgaben: number; uebrig: number } {
@@ -95,21 +97,19 @@ export function ruhestandQuellen(sim: Sim, R: RenteErgebnis): Quellen {
 	return { jahre, summe, anteil, sparLeer, satz: satz(summe, anteil, depot, sparLeer, R) };
 }
 
-/** „a“, „a und b“, „a, b und c“ */
-const liste = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} und ${xs[xs.length - 1]}`);
-
 function satz(summe: Quellen['summe'], a: Betraege, depot: boolean, sparLeer: number | null, R: RenteErgebnis): string {
-	if (summe.ausgaben < 1) return 'Im Ruhestand stehen keine Ausgaben im Plan.';
+	if (summe.ausgaben < 1) return t`Im Ruhestand stehen keine Ausgaben im Plan.`;
 	const ersparnis = a.spar + a.depot;
 	const teile = [
-		...(a.rente >= 0.005 ? [`die Rente ${prozent(a.rente)}`] : []),
-		...(a.einnahmen >= 0.005 ? [`weitere Einnahmen ${prozent(a.einnahmen)}`] : []),
-		...(ersparnis >= 0.005 ? [`das Ersparte ${prozent(ersparnis)}`] : []),
+		...(a.rente >= 0.005 ? [t`die Rente ${prozent(a.rente)}`] : []),
+		...(a.einnahmen >= 0.005 ? [t`weitere Einnahmen ${prozent(a.einnahmen)}`] : []),
+		...(ersparnis >= 0.005 ? [t`das Ersparte ${prozent(ersparnis)}`] : []),
 	];
-	let s = teile.length ? `Von allen Ausgaben im Ruhestand ${teile.length > 1 ? 'bezahlen' : 'bezahlt'} ${liste(teile)}.` : '';
-	if (ersparnis < 0.005 && a.luecke < 0.005) s += ' Das Ersparte müsst ihr dafür nicht angreifen.';
-	if (a.luecke >= 0.005) s += ` Für ${prozent(a.luecke)} reicht das Geld nicht${R.knappMi !== null ? `, ab ${monthLong(R.knappMi)} fehlt es` : ''}.`;
-	if (summe.ertrag >= 1 && ersparnis >= 0.005) s += ` In der Zeit bringt das Ersparte noch ${eur(summe.ertrag)} Erträge, so hält es länger.`;
-	if (depot && sparLeer !== null) s += ` Ab ${monthLong(sparLeer)} ist das Sparkonto leer, dann kommt alles aus dem Depot.`;
-	return s.trim();
+	const saetze: string[] = [];
+	if (teile.length) saetze.push(teile.length > 1 ? t`Von allen Ausgaben im Ruhestand bezahlen ${listOf(teile)}.` : t`Von allen Ausgaben im Ruhestand bezahlt ${teile[0]}.`);
+	if (ersparnis < 0.005 && a.luecke < 0.005) saetze.push(t`Das Ersparte müsst ihr dafür nicht angreifen.`);
+	if (a.luecke >= 0.005) saetze.push(R.knappMi !== null ? t`Für ${prozent(a.luecke)} reicht das Geld nicht, ab ${monthLong(R.knappMi)} fehlt es.` : t`Für ${prozent(a.luecke)} reicht das Geld nicht.`);
+	if (summe.ertrag >= 1 && ersparnis >= 0.005) saetze.push(t`In der Zeit bringt das Ersparte noch ${eur(summe.ertrag)} Erträge, so hält es länger.`);
+	if (depot && sparLeer !== null) saetze.push(t`Ab ${monthLong(sparLeer)} ist das Sparkonto leer, dann kommt alles aus dem Depot.`);
+	return saetze.join(' ');
 }

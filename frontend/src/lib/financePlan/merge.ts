@@ -13,6 +13,8 @@
  * Without a common version (older local copies) the two are combined: nothing is lost, but deleted
  * entries can reappear.
  */
+import { t } from '@lingui/core/macro';
+import { listOf } from '../i18n/format';
 import { MAX_SZENARIEN, normalize, RENTE_BIS, SCHWANKUNG_STANDARD, type FinanzDaten } from './model';
 
 type Obj = Record<string, unknown>;
@@ -66,18 +68,27 @@ export function mitSzenario<T>(d: T, id: unknown): T {
 }
 
 /** Sections of the plan and of a scenario, for the message */
-const BEREICH: Record<string, string> = { grund: 'Grundlagen', ist: 'Ist-Stände', istDepot: 'Ist-Stände des Depots', monate: 'Monatswerte', rente: 'Ruhestand', personen: 'Namen', depot: 'Depot', steuer: 'Steuern auf Zinsen und Gewinne' };
+const BEREICH: Record<string, string> = {
+	grund: t({ message: 'Grundlagen', context: 'in a sentence' }),
+	ist: t({ message: 'Ist-Stände', context: 'in a sentence' }),
+	istDepot: t({ message: 'Ist-Stände des Depots', context: 'in a sentence' }),
+	monate: t({ message: 'Monatswerte', context: 'in a sentence' }),
+	rente: t({ message: 'Ruhestand', context: 'in a sentence' }),
+	personen: t({ message: 'Namen', context: 'in a sentence' }),
+	depot: t({ message: 'Depot', context: 'in a sentence' }),
+	steuer: t({ message: 'Steuern auf Zinsen und Gewinne', context: 'in a sentence' }),
+};
 
 function eintrag(feld: string, x: unknown): string {
 	const o = isObj(x) ? x : {};
 	const name = typeof o.name === 'string' && o.name ? o.name : '';
-	if (feld === 'szenarien') return `Szenario „${name}“`;
-	if (feld === 'buchungen') return typeof o.text === 'string' && o.text ? `„${o.text}“` : 'eine Buchung im Rücklagenkonto';
-	if (feld === 'kredite') return `Kredit „${name}“`;
-	if (feld === 'werte') return `Vermögenswert „${name}“`;
-	if (feld === 'plaene') return 'ein Zeitraum fürs Depot';
-	if (feld === 'privat') return name ? `private Ausgabe „${name}“` : 'eine private Ausgabe';
-	return name ? `„${name}“` : 'ein Eintrag';
+	if (feld === 'szenarien') return t({ message: `Szenario „${name}“`, context: 'in a sentence' });
+	if (feld === 'buchungen') return typeof o.text === 'string' && o.text ? t`„${o.text}“` : t`eine Buchung im Rücklagenkonto`;
+	if (feld === 'kredite') return t({ message: `Kredit „${name}“`, context: 'in a sentence' });
+	if (feld === 'werte') return t({ message: `Vermögenswert „${name}“`, context: 'in a sentence' });
+	if (feld === 'plaene') return t`ein Zeitraum fürs Depot`;
+	if (feld === 'privat') return name ? t`private Ausgabe „${name}“` : t`eine private Ausgabe`;
+	return name ? t`„${name}“` : t`ein Eintrag`;
 }
 
 const mitIds = (a: unknown[]): a is Obj[] => a.every((x) => isObj(x) && typeof x.id === 'string');
@@ -109,7 +120,7 @@ function leerwert(ebene: Ebene, key: string, basis: unknown): unknown {
 	}
 	if (ebene === 'plan') {
 		if (key === 'istDepot') return {};
-		if (key === 'personen') return ['Person 1', 'Person 2'];
+		if (key === 'personen') return [1, 2].map((w) => t`Person ${w}`);
 		if (key === 'privat') return [];
 		if (key === 'rente' && basis === undefined) return { personen: [{ geburt: null, bis: RENTE_BIS }, { geburt: null, bis: RENTE_BIS }] };
 	}
@@ -270,10 +281,10 @@ export function mergePlan(base: unknown, local: unknown, remote: unknown): Merge
 	if (!r) {
 		// Emptied on the other device ("Alles zurücksetzen"): what has been changed here since stays
 		if (b && gleich(b, l)) return { data: null, konflikte: [], fremd };
-		return { data: normalize(local), konflikte: b ? [{ art: 'geloescht', wo: 'der Plan' }] : [], fremd };
+		return { data: normalize(local), konflikte: b ? [{ art: 'geloescht', wo: t`der Plan` }] : [], fremd };
 	}
 	const k: Konflikt[] = [];
-	const out = mergeObj(b ?? {}, l, r, 'der Plan', 'plan', k);
+	const out = mergeObj(b ?? {}, l, r, t`der Plan`, 'plan', k);
 	let szs = Array.isArray(out.szenarien) ? (out.szenarien as Obj[]) : [];
 	// Each side deleted a different scenario: a plan without a scenario is not possible, the ones from this device stay
 	if (!szs.length && Array.isArray(l.szenarien) && l.szenarien.length) {
@@ -319,9 +330,7 @@ export function undoNachziehen(undo: string[], base: unknown, remote: unknown): 
 
 /** '"Miete", Grundlagen und 2 weitere' */
 function liste(xs: string[]): string {
-	if (xs.length > 3) return `${xs.slice(0, 2).join(', ')} und ${xs.length - 2} weitere`;
-	if (xs.length > 1) return `${xs.slice(0, -1).join(', ')} und ${xs[xs.length - 1]}`;
-	return xs[0] ?? '';
+	return xs.length > 3 ? t`${xs.slice(0, 2).join(', ')} und ${xs.length - 2} weitere` : listOf(xs);
 }
 
 /** Sentences about the conflicts, with a leading space, or empty */
@@ -331,8 +340,8 @@ export function konfliktSatz(k: Konflikt[]): string {
 		geloescht = wo('geloescht'),
 		zuviel = wo('zuviel');
 	let s = '';
-	if (feld.length) s += ` Wo beide Seiten dasselbe geändert haben, gilt die Eingabe von diesem Gerät: ${liste(feld)}.`;
-	if (geloescht.length) s += ` Gelöscht und zugleich geändert, deshalb noch da: ${liste(geloescht)}.`;
-	if (zuviel.length) s += ` Mehr als ${MAX_SZENARIEN} Szenarien gehen nicht, deshalb fehlt ${liste(zuviel)}.`;
+	if (feld.length) s += ' ' + t`Wo beide Seiten dasselbe geändert haben, gilt die Eingabe von diesem Gerät: ${liste(feld)}.`;
+	if (geloescht.length) s += ' ' + t`Gelöscht und zugleich geändert, deshalb noch da: ${liste(geloescht)}.`;
+	if (zuviel.length) s += ' ' + t`Mehr als ${MAX_SZENARIEN} Szenarien gehen nicht, deshalb fehlt ${liste(zuviel)}.`;
 	return s;
 }

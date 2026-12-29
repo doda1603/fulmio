@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import type { IconName } from '$lib/icons/glyphs';
 import { StillWhenClosed } from '$lib/react/StillWhenClosed';
@@ -83,8 +84,8 @@ export function WeatherMenu({ items, attention = false }: Props) {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={`${uid}-menu`}
-        aria-label="Mehr"
-        title="Mehr"
+        aria-label={t`Mehr`}
+        title={t`Mehr`}
         className={`relative flex h-11 w-11 items-center justify-center rounded-full transition-colors ${
           open
             ? 'bg-gray-900 text-white dark:bg-white dark:text-gray-900'

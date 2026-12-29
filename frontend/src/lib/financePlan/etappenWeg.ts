@@ -7,6 +7,7 @@
  * - `etappenWeg`: the path up to the target month for the chart in the goals tab.
  * Nothing is recalculated here: forecast, buffer and gap come from `evalEtappen`.
  */
+import { plural, t } from '@lingui/core/macro';
 import { clamp } from './format';
 import type { EtappenErgebnis, Sim } from './simulate';
 import { abHeute, standVor } from './zeitraum';
@@ -23,10 +24,10 @@ export function nachDatum(etappen: EtappenErgebnis[], heute: number): { offen: E
 /** How much longer: "diesen Monat", "in 16 Monaten", from two years on rounded "in rund 5 Jahren" */
 export function wannText(mi: number, heute: number): string {
 	const n = mi - heute;
-	if (n < 0) return 'vorbei';
-	if (n === 0) return 'diesen Monat';
-	if (n < 24) return n === 1 ? 'in 1 Monat' : `in ${n} Monaten`;
-	return n % 12 === 0 ? `in ${n / 12} Jahren` : `in rund ${Math.round(n / 12)} Jahren`;
+	if (n < 0) return t`vorbei`;
+	if (n === 0) return t`diesen Monat`;
+	if (n < 24) return plural(n, { one: 'in # Monat', other: 'in # Monaten' });
+	return n % 12 === 0 ? t`in ${n / 12} Jahren` : t`in rund ${Math.round(n / 12)} Jahren`;
 }
 
 /** The target is here, in percent of the bar width; the rest is room for the buffer, up to 2.5 times the target */

@@ -306,7 +306,7 @@ func main() {
 			c.Header("Cache-Control", "public, max-age=604800")
 		case p == "/favicon.svg" || p == "/apple-touch-icon.png" || p == "/icon-192.png" || p == "/icon-512.png" || p == "/badge-96.png":
 			c.Header("Cache-Control", "public, max-age=86400")
-		case p == "/" || p == "/index.html" || p == "/service-worker.js" || p == "/manifest.webmanifest":
+		case p == "/" || p == "/index.html" || p == "/service-worker.js" || strings.HasSuffix(p, ".webmanifest"):
 			c.Header("Cache-Control", "no-cache")
 		}
 		c.Next()

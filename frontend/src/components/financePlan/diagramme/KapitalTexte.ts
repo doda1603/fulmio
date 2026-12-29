@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro';
 import { eur } from '$lib/financePlan/format';
 import type { Grund, Veraenderung } from '$lib/financePlan/veraenderungen';
 
@@ -9,7 +10,13 @@ export function richtung(v: Veraenderung): 'plus' | 'minus' | 'gleich' {
 	const b = jeMonat(v) ? v.proMonat : v.einmalig;
 	return b > 1 ? 'plus' : b < -1 ? 'minus' : 'gleich';
 }
-export const betragText = (g: Grund): string => (Math.abs(g.betrag) < 1 ? '±0 €' : eur(g.betrag, { sign: true })) + (g.einmalig ? '' : ' / Monat');
+export function betragText(g: Grund): string {
+	const betrag = Math.abs(g.betrag) < 1 ? t`±0 €` : eur(g.betrag, { sign: true });
+	return g.einmalig ? betrag : t`${betrag} / Monat`;
+}
 export const danachText = (v: Veraenderung): string =>
-	Math.abs(v.danach) < 1 ? 'Danach bleibt im Monat nichts übrig.' : `Danach ${v.danach > 0 ? 'bleiben' : 'fehlen'} ${eur(Math.abs(v.danach))} im Monat.`;
-export const weitere = (n: number): string => (n === 1 ? 'eine weitere' : `${n} weitere`);
+	Math.abs(v.danach) < 1 ? t`Danach bleibt im Monat nichts übrig.` : v.danach > 0 ? t`Danach bleiben ${eur(v.danach)} im Monat.` : t`Danach fehlen ${eur(-v.danach)} im Monat.`;
+
+/** Head of the tooltip of a year: "Jahr 2027", "Jahr 2026 (5 Monate)" */
+export const jahrTitel = (y: number, monate: number): string =>
+	monate < 12 ? plural(monate, { one: `Jahr ${y} (# Monat)`, other: `Jahr ${y} (# Monate)` }) : t`Jahr ${y}`;

@@ -6,7 +6,10 @@
  * - `unterschied`: the gap between two scenarios at a month end, broken down into causes. The causes
  *   add up to exactly the gap.
  */
+import { t } from '@lingui/core/macro';
+import { listOf } from '../i18n/format';
 import { eur } from './format';
+import { anzeigeName } from './namen';
 import { teuerung, type Sim, type SimItem, type SimRow } from './simulate';
 
 export interface Grund {
@@ -33,7 +36,7 @@ export interface Veraenderung {
 }
 
 type NameVon = (w: number | string) => string;
-const person = (w: number | string) => `Person ${w}`;
+const person = (w: number | string) => t`Person ${w}`;
 
 /** A regular item from its first month to before `ende` (row index), amounts converted to a month */
 interface Fluss {
@@ -41,7 +44,8 @@ interface Fluss {
 	kat: string;
 	person: string;
 	konto: string;
-	kredit: boolean;
+	/** Name of the loan */
+	kredit: string | undefined;
 	von: number;
 	ende: number;
 	erster: number;
@@ -51,14 +55,18 @@ interface Fluss {
 const vorzeichen = (it: Pick<SimItem, 'art'>) => (it.art === 'einnahme' ? 1 : -1);
 const summe = <T>(xs: T[], f: (x: T) => number) => xs.reduce((s, x) => s + f(x), 0);
 
+// eslint-disable-next-line lingui/no-unlocalized-strings -- stored names, `anzeigeName` shows them translated
+const KAT_KREDITE = 'Kredite', KAT_ETAPPEN = 'Zieletappen';
+
 /** Category, person and account of an item; the monthly calculation only carries ID and name */
 function stammdaten(sim: Sim) {
 	const posten = new Map(sim.sz.posten.map((p) => [p.id, p]));
-	const kredite = new Set((sim.sz.kredite ?? []).map((k) => k.id));
+	const kredite = new Map((sim.sz.kredite ?? []).map((k) => [k.id, k.name]));
 	return (it: SimItem) => {
 		const p = posten.get(it.id);
-		const kredit = !p && kredite.has(it.id.split(':')[0]);
-		return { kat: kredit ? 'Kredite' : (p?.kategorie ?? ''), person: String(p?.person || it.person || ''), konto: p?.konto ?? '', kredit };
+		/** Name of the loan the item belongs to; a payout or a final payment has one of its own */
+		const kredit = p ? undefined : kredite.get(it.id.split(':')[0]);
+		return { kat: kredit !== undefined ? KAT_KREDITE : (p?.kategorie ?? ''), person: String(p?.person || it.person || ''), konto: p?.konto ?? '', kredit };
 	};
 }
 
@@ -76,18 +84,18 @@ function fluesse(sim: Sim): Fluss[] {
 		}
 	});
 	// The last installment of a loan is mostly just a remainder, but what drops away is the full one
-	for (const f of by.values()) if (f.kredit) f.letzter = f.erster;
+	for (const f of by.values()) if (f.kredit !== undefined) f.letzter = f.erster;
 	return [...by.values()];
 }
 
 /* ───────── Texts ───────── */
-const q = (s: string) => `„${s}“`;
+const q = (s: string) => t`„${s}“`;
 const ohneGruppe = (s: string) => s.replace(/^[^:]{1,30}: /, '');
 /** „A“, „A und B“, „A, B und ein weiterer Posten“, „A, B und 3 weitere“ */
 function namen(xs: string[], f: (s: string) => string = (s) => s): string {
-	if (xs.length > 2) return `${xs.slice(0, 2).map(f).join(', ')} und ${xs.length === 3 ? 'ein weiterer Posten' : `${xs.length - 2} weitere`}`;
-	if (xs.length > 1) return `${xs.slice(0, -1).map(f).join(', ')} und ${f(xs[xs.length - 1])}`;
-	return xs.length ? f(xs[0]) : '';
+	if (xs.length < 3) return listOf(xs.map(f));
+	const zwei = xs.slice(0, 2).map(f).join(', ');
+	return xs.length === 3 ? t`${zwei} und ein weiterer Posten` : t`${zwei} und ${xs.length - 2} weitere`;
 }
 
 /** Common start of two names in whole words: "Gehalt 1 neu" and "Gehalt 1 ab August" gives "Gehalt 1" */
@@ -110,13 +118,13 @@ function abloesung(alt: Fluss[], neu: Fluss[]): Grund {
 	const an = alt.map((f) => f.it.name),
 		nn = neu.map((f) => f.it.name);
 	let text: string;
-	if (!alt.length) text = `${liste(nn)} ${nn.length > 1 ? 'beginnen' : 'beginnt'}`;
-	else if (!neu.length) text = `${liste(an)} ${an.length > 1 ? 'enden' : 'endet'}`;
+	if (!alt.length) text = nn.length > 1 ? t`${liste(nn)} beginnen` : t`${liste(nn)} beginnt`;
+	else if (!neu.length) text = an.length > 1 ? t`${liste(an)} enden` : t`${liste(an)} endet`;
 	else {
 		const s = alt.length === 1 && neu.length === 1 ? stamm(an[0], nn[0]) : '';
-		if (s && Math.abs(b - a) < 1) text = `${s} bleibt bei ${eur(b)}`;
-		else if (s) text = `${s} ${b > a ? 'steigt' : 'sinkt'} von ${eur(a)} auf ${eur(b)}`;
-		else text = `${liste(nn)} statt ${liste(an)}`;
+		if (s && Math.abs(b - a) < 1) text = t`${s} bleibt bei ${eur(b)}`;
+		else if (s) text = b > a ? t`${s} steigt von ${eur(a)} auf ${eur(b)}` : t`${s} sinkt von ${eur(a)} auf ${eur(b)}`;
+		else text = t`${liste(nn)} statt ${liste(an)}`;
 	}
 	return { text, betrag: v * (b - a), einmalig: false };
 }
@@ -146,8 +154,8 @@ function regelmaessig(enden: Fluss[], starten: Fluss[]): Grund[] {
 			n = [...neu].filter(passt);
 		if (a.length && n.length) nimm(a, n);
 	}
-	const ka = [...alt].filter((f) => f.kredit),
-		kn = [...neu].filter((f) => f.kredit);
+	const ka = [...alt].filter((f) => f.kredit !== undefined),
+		kn = [...neu].filter((f) => f.kredit !== undefined);
 	if (ka.length && kn.length) nimm(ka, kn);
 	// Items with the same start of the name ("Urlaubskasse" and "Urlaubskasse ab 2029")
 	for (const a of [...alt]) {
@@ -178,7 +186,7 @@ function regelmaessig(enden: Fluss[], starten: Fluss[]): Grund[] {
 }
 
 /** One-time things in a month: items, final payments, payouts, withdrawals for goals, corrections */
-function einmaliges(r: SimRow): { gruende: Grund[]; brutto: number } {
+function einmaliges(r: SimRow, daten: ReturnType<typeof stammdaten>): { gruende: Grund[]; brutto: number } {
 	const gruende: Grund[] = [];
 	const items = r.items.filter((i) => i.r === 0);
 	const schluss = items.filter((i) => i.id.endsWith(':schluss')),
@@ -186,13 +194,13 @@ function einmaliges(r: SimRow): { gruende: Grund[]; brutto: number } {
 	const rest = new Set(items);
 	if (schluss.length && aus.length) {
 		// A new loan pays the final payments of the old ones
-		const n = (xs: SimItem[]) => namen(xs.map((i) => i.name.replace(/^(Schlussrate|Auszahlung) /, '')), q);
-		gruende.push({ text: `${n(aus)} ${aus.length > 1 ? 'lösen' : 'löst'} ${n(schluss)} ab`, betrag: summe(aus, (i) => i.betrag) - summe(schluss, (i) => i.betrag), einmalig: true, brutto: summe(aus, (i) => i.betrag) });
+		const n = (xs: SimItem[]) => namen(xs.map((i) => daten(i).kredit ?? i.name), q);
+		gruende.push({ text: aus.length > 1 ? t`${n(aus)} lösen ${n(schluss)} ab` : t`${n(aus)} löst ${n(schluss)} ab`, betrag: summe(aus, (i) => i.betrag) - summe(schluss, (i) => i.betrag), einmalig: true, brutto: summe(aus, (i) => i.betrag) });
 		for (const i of [...schluss, ...aus]) rest.delete(i);
 	}
 	for (const i of rest) gruende.push({ text: i.name, betrag: vorzeichen(i) * i.betrag, einmalig: true });
-	for (const e of r.etappen) if (e.entnahme && e.betrag) gruende.push({ text: `Zieletappe ${q(e.name)}`, betrag: -e.betrag, einmalig: true });
-	if (r.korr) gruende.push({ text: r.notiz ? `Korrektur: ${r.notiz}` : 'Korrektur', betrag: r.korr, einmalig: true });
+	for (const e of r.etappen) if (e.entnahme && e.betrag) gruende.push({ text: t`Zieletappe „${e.name}“`, betrag: -e.betrag, einmalig: true });
+	if (r.korr) gruende.push({ text: r.notiz ? t`Korrektur: ${r.notiz}` : t`Korrektur`, betrag: r.korr, einmalig: true });
 	return { gruende, brutto: Math.max(0, ...items.map((i) => i.betrag)) };
 }
 
@@ -207,7 +215,7 @@ export function veraenderungen(sim: Sim): Veraenderung[] {
 	if (da) return da;
 	// In today's money: calculated with the amounts that flow, divided by the inflation of the month in which they change.
 	// Otherwise an unchanged salary would "drop" by the inflation from one month to the next
-	const fs = fluesse(sim.nominal ?? sim);
+	const fs = fluesse(sim.nominal ?? sim), daten = stammdaten(sim);
 	const wert = (mi: number) => (sim.nominal ? 1 / teuerung(sim, mi) : 1);
 	const von = new Map<number, Fluss[]>(),
 		bis = new Map<number, Fluss[]>();
@@ -220,7 +228,7 @@ export function veraenderungen(sim: Sim): Veraenderung[] {
 	sim.rows.forEach((r, k) => {
 		const f = wert(r.mi), dann = (xs: Fluss[] | undefined) => (f === 1 ? (xs ?? []) : (xs ?? []).map((x) => ({ ...x, erster: x.erster * f, letzter: x.letzter * f })));
 		const regel = regelmaessig(dann(bis.get(k)), dann(von.get(k)));
-		const einmal = einmaliges(r);
+		const einmal = einmaliges(r, daten);
 		const proMonat = summe(regel, (g) => g.betrag),
 			einmalig = summe(einmal.gruende, (g) => g.betrag);
 		if (Math.abs(proMonat) < 25 && Math.abs(einmalig) < 100 && einmal.brutto < 1000 && !regel.some((g) => Math.abs(g.betrag) >= 100)) return;
@@ -275,7 +283,9 @@ export interface Unterschied {
 	ursachen: Ursache[];
 }
 
-/** Everything paid up to the end of month `mi`, per topic and within it per item */
+const ZINSEN = t`Zinsen`, ZINSEN_NETTO = t`Zinsen nach Steuern`;
+
+/** Everything paid up to the end of month `mi`, per topic and within it per item. A category is a topic by its stored name */
 function bisher(sim: Sim, mi: number, name: NameVon) {
 	const daten = stammdaten(sim);
 	const themen = new Map<string, Map<string, number>>();
@@ -284,20 +294,20 @@ function bisher(sim: Sim, mi: number, name: NameVon) {
 		const m = themen.get(thema) ?? new Map<string, number>();
 		themen.set(thema, m.set(posten, (m.get(posten) ?? 0) + betrag));
 	};
-	plus('Startkapital', '', sim.startkapital);
+	plus(t`Startkapital`, '', sim.startkapital);
 	let saldo = sim.startkapital;
 	for (const r of sim.rows) {
 		if (r.mi > mi) break;
 		for (const it of r.items) {
 			const d = daten(it);
-			const n = d.kredit ? it.name.replace(/^(Auszahlung|Schlussrate|Sondertilgung) /, '') : it.name;
-			plus(it.art === 'einnahme' && d.person ? `Einkommen ${name(d.person)}` : d.kat || n, n, vorzeichen(it) * it.betrag);
+			const n = d.kredit ?? it.name;
+			plus(it.art === 'einnahme' && d.person ? t`Einkommen ${name(d.person)}` : d.kat || n, n, vorzeichen(it) * it.betrag);
 		}
-		plus('Pauschaler Überschuss', '', r.pausch);
-		plus('Korrekturen', '', r.korr);
-		plus('Umbuchungen mit dem Rücklagenkonto', '', r.umb);
-		plus('Zieletappen', '', -r.entnahme);
-		plus(sim.saetze.steuer ? 'Zinsen nach Steuern' : 'Zinsen', '', r.zins - r.steuer);
+		plus(t`Pauschaler Überschuss`, '', r.pausch);
+		plus(t`Korrekturen`, '', r.korr);
+		plus(t`Umbuchungen mit dem Rücklagenkonto`, '', r.umb);
+		plus(KAT_ETAPPEN, '', -r.entnahme);
+		plus(sim.saetze.steuer ? ZINSEN_NETTO : ZINSEN, '', r.zins - r.steuer);
 		saldo = r.saldo;
 	}
 	return { themen, saldo };
@@ -312,26 +322,30 @@ export function unterschied(a: Sim, b: Sim, mi: number, name: NameVon = person):
 	// If only one of the two computes taxes, the interest is still in one row
 	if (!!a.saetze.steuer !== !!b.saetze.steuer)
 		for (const s of [x, y]) {
-			const z = s.themen.get('Zinsen');
-			if (z) s.themen.delete('Zinsen'), s.themen.set('Zinsen nach Steuern', z);
+			const z = s.themen.get(ZINSEN);
+			if (z) s.themen.delete(ZINSEN), s.themen.set(ZINSEN_NETTO, z);
 		}
 	const ursachen: Ursache[] = [];
 	for (const thema of new Set([...x.themen.keys(), ...y.themen.keys()])) {
 		const p = x.themen.get(thema) ?? new Map<string, number>(),
 			r = y.themen.get(thema) ?? new Map<string, number>();
-		const je = [...new Set([...p.keys(), ...r.keys()])].map((n) => ({ n, d: (r.get(n) ?? 0) - (p.get(n) ?? 0) })).filter((t) => Math.abs(t.d) >= 0.5);
-		const betrag = summe(je, (t) => t.d);
+		const je = [...new Set([...p.keys(), ...r.keys()])].map((n) => ({ n, d: (r.get(n) ?? 0) - (p.get(n) ?? 0) })).filter((x) => Math.abs(x.d) >= 0.5);
+		const betrag = summe(je, (x) => x.d), titel = anzeigeName(thema);
 		if (Math.abs(betrag) < 1) continue;
-		const teile = je.filter((t) => t.n && t.n !== thema && Math.sign(t.d) === Math.sign(betrag)).sort((s, t) => Math.abs(t.d) - Math.abs(s.d)).map((t) => (t.n.startsWith(`${thema}: `) ? ohneGruppe(t.n) : t.n));
+		const teile = je
+			.filter((x) => x.n && x.n !== thema && x.n !== titel && Math.sign(x.d) === Math.sign(betrag))
+			.sort((v, w) => Math.abs(w.d) - Math.abs(v.d))
+			.map((x) => (x.n.startsWith(`${thema}: `) || x.n.startsWith(`${titel}: `) ? ohneGruppe(x.n) : x.n));
 		// If there is only one item behind it, its name says more than the category
 		const einer = je.length === 1 && !!je[0].n;
 		const fehlt = p.size > 0 && (r.size === 0 || (einer && !r.has(je[0].n)));
-		ursachen.push({ name: (fehlt ? 'ohne ' : '') + (einer ? je[0].n : thema), betrag, teile: einer || fehlt ? [] : teile.slice(0, 2) });
+		const was = einer ? je[0].n : titel;
+		ursachen.push({ name: fehlt ? t`ohne ${was}` : was, betrag, teile: einer || fehlt ? [] : teile.slice(0, 2) });
 	}
 	// If a scenario takes over actual balances, its capital jumps without a payment
 	const rest = diff - summe(ursachen, (u) => u.betrag);
-	if (Math.abs(rest) >= 5) ursachen.push({ name: 'Ist-Stände', betrag: rest, teile: [] });
-	return { diff, ursachen: ursachen.sort((s, t) => Math.abs(t.betrag) - Math.abs(s.betrag)) };
+	if (Math.abs(rest) >= 5) ursachen.push({ name: t`Ist-Stände`, betrag: rest, teile: [] });
+	return { diff, ursachen: ursachen.sort((v, w) => Math.abs(w.betrag) - Math.abs(v.betrag)) };
 }
 
 /** In today's money: the same causes, divided by the inflation of `a`. If `b` calculates with a different inflation, its
@@ -342,6 +356,6 @@ function heutigerUnterschied(a: Sim, b: Sim, mi: number, name: NameVon): Untersc
 	const ursachen = u.ursachen.map((x) => ({ ...x, betrag: x.betrag * f }));
 	const nb = b.nominal ?? b, r = nb.rows[mi - nb.start];
 	const infl = (r ? r.saldo : nb.startkapital) * (g - f);
-	if (Math.abs(infl) >= 1) ursachen.push({ name: infl > 0 ? 'niedrigere Inflation' : 'höhere Inflation', betrag: infl, teile: [] });
-	return { diff: u.diff * f + infl, ursachen: ursachen.sort((s, t) => Math.abs(t.betrag) - Math.abs(s.betrag)) };
+	if (Math.abs(infl) >= 1) ursachen.push({ name: infl > 0 ? t`niedrigere Inflation` : t`höhere Inflation`, betrag: infl, teile: [] });
+	return { diff: u.diff * f + infl, ursachen: ursachen.sort((v, w) => Math.abs(w.betrag) - Math.abs(v.betrag)) };
 }

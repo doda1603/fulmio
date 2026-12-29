@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { config } from './config';
 
 export interface DWDPollenForecast {
@@ -48,31 +49,36 @@ export function getDWDLevelInfo(val: string): {
 } {
   const num = parseDWDValue(val);
   if (num === 0) {
-    return { label: 'Keine', color: 'text-green-500', bgColor: 'bg-green-400', level: 0 };
+    return { label: t`Keine`, color: 'text-green-500', bgColor: 'bg-green-400', level: 0 };
   }
   if (num <= 0.5) {
-    return { label: 'Sehr gering', color: 'text-emerald-500', bgColor: 'bg-emerald-400', level: 1 };
+    return { label: t`Sehr gering`, color: 'text-emerald-500', bgColor: 'bg-emerald-400', level: 1 };
   }
   if (num <= 1) {
-    return { label: 'Gering', color: 'text-lime-500', bgColor: 'bg-lime-400', level: 2 };
+    return { label: t`Gering`, color: 'text-lime-500', bgColor: 'bg-lime-400', level: 2 };
   }
   if (num <= 1.5) {
-    return { label: 'Gering–mittel', color: 'text-yellow-500', bgColor: 'bg-yellow-400', level: 3 };
+    return { label: t`Gering–mittel`, color: 'text-yellow-500', bgColor: 'bg-yellow-400', level: 3 };
   }
   if (num <= 2) {
-    return { label: 'Mittel', color: 'text-orange-500', bgColor: 'bg-orange-400', level: 4 };
+    return { label: t`Mittel`, color: 'text-orange-500', bgColor: 'bg-orange-400', level: 4 };
   }
   if (num <= 2.5) {
-    return { label: 'Mittel–hoch', color: 'text-orange-600', bgColor: 'bg-orange-500', level: 5 };
+    return { label: t`Mittel–hoch`, color: 'text-orange-600', bgColor: 'bg-orange-500', level: 5 };
   }
-  return { label: 'Hoch', color: 'text-red-500', bgColor: 'bg-red-500', level: 6 };
+  return { label: t`Hoch`, color: 'text-red-500', bgColor: 'bg-red-500', level: 6 };
 }
 
 // Pollen types that Open-Meteo already provides (we skip these from DWD to avoid duplicates)
+// eslint-disable-next-line lingui/no-unlocalized-strings -- keys of the DWD, nobody gets to see them
 const openMeteoCoveredTypes = new Set(['Erle', 'Birke', 'Graeser', 'Beifuss', 'Ambrosia']);
 
 // The DWD-exclusive types we want to show
-export const dwdExclusiveTypes = new Set(['Hasel', 'Esche', 'Roggen']);
+const DWD_ONLY: Record<string, string> = { Hasel: t`Hasel`, Esche: t`Esche`, Roggen: t`Roggen` };
+export const dwdExclusiveTypes = new Set(Object.keys(DWD_ONLY));
+
+/** Name of one of these plants in the language of the app */
+export const dwdPollenName = (key: string): string | undefined => DWD_ONLY[key];
 
 export function isDWDExclusive(key: string): boolean {
   return dwdExclusiveTypes.has(key);

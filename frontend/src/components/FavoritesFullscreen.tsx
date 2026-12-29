@@ -1,3 +1,4 @@
+import { plural, t } from '@lingui/core/macro';
 import {
   useEffect,
   useEffectEvent,
@@ -151,7 +152,7 @@ export function FavoritesFullscreen({
         Math.abs(favorite.location.longitude - location.longitude) < 0.0001,
     );
     if (known) {
-      toast.info(`${location.name} ist schon gemerkt`);
+      toast.info(t`${location.name} ist schon gemerkt`);
       setSearchRound((round) => round + 1);
       return;
     }
@@ -160,8 +161,8 @@ export function FavoritesFullscreen({
       const favorite = await FavoritesService.addFavorite(location);
       await loadFavorites();
       added.current(favorite);
-      toast.success(`${location.name} gemerkt`);
-    }, 'Ort konnte nicht gemerkt werden');
+      toast.success(t`${location.name} gemerkt`);
+    }, t`Ort konnte nicht gemerkt werden`);
     if (failure) toast.error(failure);
     adding.current = false;
     setSearchRound((round) => round + 1);
@@ -170,14 +171,14 @@ export function FavoritesFullscreen({
   /** Reports whether there are places left afterwards */
   async function removeFavorite(favorite: FavoriteLocation): Promise<boolean> {
     const name = FavoritesService.formatFavoriteDisplay(favorite);
-    if (!confirm(`„${name}“ aus deinen Orten entfernen?`)) return true;
+    if (!confirm(t`„${name}“ aus deinen Orten entfernen?`)) return true;
     let left = favorites.length;
     const failure = await failureOf(async () => {
       await FavoritesService.removeFavorite(favorite.id);
       left = (await loadFavorites()).length;
       removed.current(favorite.id);
-      toast.success('Ort entfernt');
-    }, 'Ort konnte nicht entfernt werden');
+      toast.success(t`Ort entfernt`);
+    }, t`Ort konnte nicht entfernt werden`);
     if (failure) toast.error(failure);
     return left > 0;
   }
@@ -187,8 +188,8 @@ export function FavoritesFullscreen({
     const failure = await failureOf(async () => {
       await FavoritesService.setDefaultFavorite(favorite.id);
       await loadFavorites();
-      toast.success('Als Standard-Ort gesetzt');
-    }, 'Fehler beim Setzen des Standard-Orts');
+      toast.success(t`Als Standard-Ort gesetzt`);
+    }, t`Fehler beim Setzen des Standard-Orts`);
     if (failure) toast.error(failure);
   }
 
@@ -360,11 +361,11 @@ function FavoritesDialog({
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <h2 id="favorites-dialog-title" className="text-2xl font-extrabold tracking-tight text-white">
-                  Meine Orte
+                  {t`Meine Orte`}
                 </h2>
                 {favorites.length > 0 && (
                   <p className="text-xs text-white/70">
-                    {`${favorites.length} ${favorites.length === 1 ? 'Ort' : 'Orte'} · ${editing ? 'am Griff ziehen zum Ordnen' : 'Tippen zum Anzeigen'}`}
+                    {`${plural(favorites.length, { one: '# Ort', other: '# Orte' })} · ${editing ? t`am Griff ziehen zum Ordnen` : t`Tippen zum Anzeigen`}`}
                   </p>
                 )}
               </div>
@@ -382,7 +383,7 @@ function FavoritesDialog({
                       editing ? 'bg-white text-zinc-900 hover:bg-zinc-200' : 'bg-white/10 text-white hover:bg-white/20'
                     }`}
                   >
-                    {editing ? 'Fertig' : 'Bearbeiten'}
+                    {editing ? t`Fertig` : t`Bearbeiten`}
                   </button>
                 )}
                 <button
@@ -390,7 +391,7 @@ function FavoritesDialog({
                   ref={closeButton}
                   onClick={onClose}
                   className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
-                  aria-label="Meine Orte schließen"
+                  aria-label={t`Meine Orte schließen`}
                 >
                   <Icon name="x" className="w-5 h-5 text-white" />
                 </button>
@@ -411,7 +412,7 @@ function FavoritesDialog({
                   />
                 )
               ) : (
-                <LocationSearch key={searchRound} placeholder="Ort hinzufügen" onLocationSelected={onAdd} />
+                <LocationSearch key={searchRound} placeholder={t`Ort hinzufügen`} onLocationSelected={onAdd} />
               )}
             </div>
           </header>
@@ -425,8 +426,8 @@ function FavoritesDialog({
               // Empty state
               <div className="flex flex-col items-center justify-center h-full py-16 text-center">
                 <Icon name="star" duotone className="mb-4 h-15 w-15 text-amber-500" />
-                <h3 className="text-xl font-semibold text-white mb-2">Noch keine Orte gemerkt</h3>
-                <p className="text-white/70 max-w-xs">Such oben nach einem Ort, dann erscheint er hier mit seinem Himmel.</p>
+                <h3 className="text-xl font-semibold text-white mb-2">{t`Noch keine Orte gemerkt`}</h3>
+                <p className="text-white/70 max-w-xs">{t`Such oben nach einem Ort, dann erscheint er hier mit seinem Himmel.`}</p>
               </div>
             ) : (
               favorites.map((favorite, index) => (
@@ -474,7 +475,7 @@ function SortMenu({ open, onOpenChange, value, onValueChange }: SortMenuProps) {
       >
         <Icon name="arrows-down-up" className="h-5 w-5 text-white/70" />
         <span className="min-w-0 flex-1 truncate">
-          Sortierung: <span className="font-semibold">{SORT_OPTIONS.find((option) => option.value === value)?.label ?? ''}</span>
+          {t`Sortierung:`}{' '}<span className="font-semibold">{SORT_OPTIONS.find((option) => option.value === value)?.label ?? ''}</span>
         </span>
         <Icon name="caret-down" className={`h-4 w-4 text-white/70 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
@@ -483,7 +484,7 @@ function SortMenu({ open, onOpenChange, value, onValueChange }: SortMenuProps) {
         <div
           className="absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-2xl bg-white py-2 shadow-2xl dark:bg-zinc-800"
           role="menu"
-          aria-label="Sortierung"
+          aria-label={t`Sortierung`}
         >
           {SORT_OPTIONS.map((option) => (
             <button
@@ -622,7 +623,7 @@ function FavoriteCard({
           <button
             type="button"
             className={`${css['fav-grip']} flex h-12 w-10 shrink-0 cursor-grab items-center justify-center rounded-2xl text-white/90 transition-colors hover:bg-white/15 active:cursor-grabbing focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80`}
-            aria-label={`${displayName} verschieben, auch mit den Pfeiltasten hoch und runter`}
+            aria-label={t`${displayName} verschieben, auch mit den Pfeiltasten hoch und runter`}
             onPointerDown={onGripDown}
             onKeyDown={onGripKeyDown}
           >
@@ -630,13 +631,13 @@ function FavoriteCard({
           </button>
           <div className="min-w-0 flex-1">
             <p className="truncate text-base font-semibold leading-tight">{displayName}</p>
-            <p className="truncate text-xs text-white/85">{isDefault ? 'Standard-Ort' : region}</p>
+            <p className="truncate text-xs text-white/85">{isDefault ? t`Standard-Ort` : region}</p>
           </div>
           <button
             type="button"
             onClick={onSetDefault}
             aria-pressed={isDefault}
-            aria-label={isDefault ? `${displayName} ist der Standard-Ort` : `${displayName} als Standard-Ort setzen`}
+            aria-label={isDefault ? t`${displayName} ist der Standard-Ort` : t`${displayName} als Standard-Ort setzen`}
             className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80 ${
               isDefault ? 'bg-yellow-300 text-yellow-950' : 'bg-black/35 text-white hover:bg-black/55'
             }`}
@@ -646,7 +647,7 @@ function FavoriteCard({
           <button
             type="button"
             onClick={onRemove}
-            aria-label={`${displayName} entfernen`}
+            aria-label={t`${displayName} entfernen`}
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-black/35 text-white transition-colors hover:bg-red-500/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
           >
             <Icon name="trash" className="h-5 w-5" />
@@ -659,7 +660,7 @@ function FavoriteCard({
             type="button"
             className="absolute inset-0 z-0 rounded-[1.75rem] cursor-pointer focus:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-white/80"
             onClick={onSelect}
-            aria-label={`${displayName} anzeigen${isDefault ? ' (Standard-Ort)' : ''}`}
+            aria-label={isDefault ? t`${displayName} anzeigen (Standard-Ort)` : t`${displayName} anzeigen`}
           />
 
           {/* Place and location on the left, temperature on the right; room for sun or moon stays in between */}
@@ -676,7 +677,7 @@ function FavoriteCard({
               </div>
               <p className="truncate text-xs tabular-nums text-white/85">
                 {weather?.loading && <span className="inline-block h-3 w-28 animate-pulse rounded-full bg-white/25" />}
-                {!weather?.loading && weather?.error && 'Wetter nicht verfügbar'}
+                {!weather?.loading && weather?.error && t`Wetter nicht verfügbar`}
                 {ready && summaryOf(ready)}
               </p>
             </div>
@@ -747,7 +748,7 @@ const LOADING: FavoriteWeatherInfo = { ...NO_WEATHER, loading: true };
 
 function mapFavoritesDataToWeatherInfo(data: FavoritesWeatherData): FavoriteWeatherInfo {
   if (data.error || !data.current) {
-    return { ...NO_WEATHER, error: data.error || 'Keine Daten' };
+    return { ...NO_WEATHER, error: data.error || t`Keine Daten` };
   }
 
   const { current, daily } = data;
@@ -771,13 +772,13 @@ function mapFavoritesDataToWeatherInfo(data: FavoritesWeatherData): FavoriteWeat
 function getWeatherDescription(isDay: boolean, cloudCover: number, rain: number): string {
   // rain: Open-Meteo `current` rain+showers (interval 900 s) = sum of the previous 15 min, without snow.
   const intensity = classifyRainRate(rateFrom15min(rain));
-  if (intensity === 'heavy') return 'Starker Regen';
-  if (intensity === 'moderate') return 'Regen';
-  if (intensity === 'light') return 'Leichter Regen';
-  if (cloudCover >= 80) return 'Bedeckt';
-  if (cloudCover >= 50) return 'Bewölkt';
-  if (cloudCover >= 20) return 'Leicht bewölkt';
-  return isDay ? 'Sonnig' : 'Klar';
+  if (intensity === 'heavy') return t`Starker Regen`;
+  if (intensity === 'moderate') return t`Regen`;
+  if (intensity === 'light') return t`Leichter Regen`;
+  if (cloudCover >= 80) return t`Bedeckt`;
+  if (cloudCover >= 50) return t`Bewölkt`;
+  if (cloudCover >= 20) return t`Leicht bewölkt`;
+  return isDay ? t`Sonnig` : t`Klar`;
 }
 
 /** Lightweight batch fetch: a single request for all favorites */
@@ -788,7 +789,7 @@ async function fetchWeatherOf(favorites: FavoriteLocation[]): Promise<Record<str
   return Object.fromEntries(
     favorites.map(({ id, location }) => {
       const data = batch.get(`${location.latitude.toFixed(4)}_${location.longitude.toFixed(4)}`);
-      return [id, data ? mapFavoritesDataToWeatherInfo(data) : { ...NO_WEATHER, error: 'Fehler beim Laden' }];
+      return [id, data ? mapFavoritesDataToWeatherInfo(data) : { ...NO_WEATHER, error: t`Fehler beim Laden` }];
     }),
   );
 }

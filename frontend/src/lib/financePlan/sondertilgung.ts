@@ -9,6 +9,7 @@
  * partial exemption), on the savings account on the interest as it accrues; the tax allowance does not count, it is
  * usually already used up by the rest of the capital.
  */
+import { t } from '@lingui/core/macro';
 import { eur, monthLong, pctSatz, ymToIdx } from './format';
 import { kreditPlan, type KreditPlan } from './kredit';
 import type { Kredit, Szenario } from './model';
@@ -108,36 +109,41 @@ export function anlageAus(sz: Pick<Szenario, 'depot' | 'steuer' | 'grund'>): Anl
 	return sz.depot ? { art: 'depot', rendite: +sz.depot.rendite || 0, steuer: st } : { art: 'sparkonto', rendite: +sz.grund.rendite || 0, steuer: st };
 }
 
-const anlageName = (a: Anlage) => (a.art === 'depot' ? 'das Depot' : 'das Sparkonto');
-const gross = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-
 /** The comparison as a paragraph for the loan panel (text without HTML) */
 export function sonderSatz(v: SonderVergleich, k: Pick<Kredit, 'zinsbindung' | 'anschlussZins'>): string {
-	const a = v.anlage,
-		name = anlageName(a);
-	const wohin = a.art === 'depot' ? 'ins Depot' : 'aufs Sparkonto';
+	const a = v.anlage, depot = a.art === 'depot', bis = monthLong(v.bis);
+	const rendite = a.steuer ? t`${pctSatz(a.rendite)}, nach Steuern` : pctSatz(a.rendite), betrag = eur(v.mitAnlage);
 	const teile = [
-		`Sondertilgung oder ${name.replace('das ', '')}? Mit der Sondertilgung ist der Kredit im ${monthLong(v.endeMit)} getilgt statt im ${monthLong(v.bis)} und kostet ${eur(v.zinsenGespart)} weniger Zinsen.`,
-		`Im ${monthLong(v.bis)} habt ihr so ${eur(v.mitSonder)}. Geht das Geld stattdessen ${wohin} (${pctSatz(a.rendite)}${a.steuer ? ', nach Steuern' : ''}), sind es ${eur(v.mitAnlage)}.`,
+		depot ? t`Sondertilgung oder Depot?` : t`Sondertilgung oder Sparkonto?`,
+		t`Mit der Sondertilgung ist der Kredit im ${monthLong(v.endeMit)} getilgt statt im ${bis} und kostet ${eur(v.zinsenGespart)} weniger Zinsen.`,
+		t`Im ${bis} habt ihr so ${eur(v.mitSonder)}.`,
+		depot ? t`Geht das Geld stattdessen ins Depot (${rendite}), sind es ${betrag}.` : t`Geht das Geld stattdessen aufs Sparkonto (${rendite}), sind es ${betrag}.`,
 	];
-	if (Math.abs(v.vorsprung) < 1) teile.push('Beides kommt aufs Gleiche hinaus.');
-	else teile.push(v.vorsprung > 0 ? `Die Sondertilgung liegt ${eur(v.vorsprung)} vorn.` : `${gross(name)} liegt ${eur(-v.vorsprung)} vorn.`);
+	const vorn = eur(Math.abs(v.vorsprung));
+	if (Math.abs(v.vorsprung) < 1) teile.push(t`Beides kommt aufs Gleiche hinaus.`);
+	else teile.push(v.vorsprung > 0 ? t`Die Sondertilgung liegt ${vorn} vorn.` : depot ? t`Das Depot liegt ${vorn} vorn.` : t`Das Sparkonto liegt ${vorn} vorn.`);
 	if (v.schwelle !== null) {
+		const schwelle = pctSatz(v.schwelle);
 		teile.push(
-			v.vorsprung >= 0
-				? `${gross(name)} müsste mehr als ${pctSatz(v.schwelle)} im Jahr bringen.`
-				: `Das gilt, solange es mehr als ${pctSatz(v.schwelle)} im Jahr bringt. Die Sondertilgung ist dafür sicher.`,
+			v.vorsprung < 0
+				? t`Das gilt, solange es mehr als ${schwelle} im Jahr bringt. Die Sondertilgung ist dafür sicher.`
+				: depot
+					? t`Das Depot müsste mehr als ${schwelle} im Jahr bringen.`
+					: t`Das Sparkonto müsste mehr als ${schwelle} im Jahr bringen.`,
 		);
 	}
-	if (k.zinsbindung && k.anschlussZins === undefined && ymToIdx(k.zinsbindung) < v.bis) teile.push('Nach der Zinsbindung ist mit dem bisherigen Zins gerechnet.');
+	if (k.zinsbindung && k.anschlussZins === undefined && ymToIdx(k.zinsbindung) < v.bis) teile.push(t`Nach der Zinsbindung ist mit dem bisherigen Zins gerechnet.`);
 	return teile.join(' ');
 }
 
 /** Short version for the hint on the loan row */
 export function sonderKurz(v: SonderVergleich): string {
-	const name = anlageName(v.anlage);
-	if (Math.abs(v.vorsprung) < 1) return `Sondertilgung und ${name.replace('das ', '')} kommen aufs Gleiche hinaus`;
-	return v.vorsprung > 0
-		? `Sondertilgung lohnt sich mehr als ${name}: ${eur(v.vorsprung)} bis ${monthLong(v.bis)}`
-		: `${gross(name)} lohnt sich mehr als die Sondertilgung: ${eur(-v.vorsprung)} bis ${monthLong(v.bis)}${v.schwelle !== null ? `, solange es über ${pctSatz(v.schwelle)} bringt` : ''}`;
+	const depot = v.anlage.art === 'depot', vorn = eur(Math.abs(v.vorsprung)), bis = monthLong(v.bis);
+	if (Math.abs(v.vorsprung) < 1) return depot ? t`Sondertilgung und Depot kommen aufs Gleiche hinaus` : t`Sondertilgung und Sparkonto kommen aufs Gleiche hinaus`;
+	if (v.vorsprung > 0) return depot ? t`Sondertilgung lohnt sich mehr als das Depot: ${vorn} bis ${bis}` : t`Sondertilgung lohnt sich mehr als das Sparkonto: ${vorn} bis ${bis}`;
+	if (v.schwelle === null) return depot ? t`Das Depot lohnt sich mehr als die Sondertilgung: ${vorn} bis ${bis}` : t`Das Sparkonto lohnt sich mehr als die Sondertilgung: ${vorn} bis ${bis}`;
+	const schwelle = pctSatz(v.schwelle);
+	return depot
+		? t`Das Depot lohnt sich mehr als die Sondertilgung: ${vorn} bis ${bis}, solange es über ${schwelle} bringt`
+		: t`Das Sparkonto lohnt sich mehr als die Sondertilgung: ${vorn} bis ${bis}, solange es über ${schwelle} bringt`;
 }

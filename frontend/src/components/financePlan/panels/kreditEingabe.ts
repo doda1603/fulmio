@@ -1,6 +1,8 @@
+import { plural, t } from '@lingui/core/macro';
 import { eur, eurC, fmtInput, fmtSatz, idxToYm, monthLong, nowIdx, parseNum, pctSatz, ymToIdx } from '$lib/financePlan/format';
 import { anfangsTilgung, kreditPlan, rateFuerTilgung, schlussBetrag, schlussMonatFuer, type Anschluss, type Schlussrate } from '$lib/financePlan/kredit';
 import type { Kredit } from '$lib/financePlan/model';
+import { anzeigeName, gespeicherterName } from '$lib/financePlan/namen';
 import { zahl } from '../felder';
 
 /* The loan panel without an interface: fields that complete each other, what is in it, what is missing and the preview */
@@ -24,6 +26,7 @@ export interface KreditEingabe {
 	zinsbindung: string | null;
 	anschlussZins: string;
 	anschlussRate: string;
+	/** as shown, `kreditLesen` turns it into the stored name */
 	konto: string;
 	notiz: string;
 	aktiv: boolean;
@@ -37,8 +40,10 @@ const oderLeer = (v: number | undefined): string => (v ? fmtInput(v) : '');
 
 export function kreditAnfang(k: Kredit | null, startmonat: string): KreditEingabe {
 	const leer = { tilgung: '', schluss: '', schlussMonat: null, selbst: { schluss: false, monat: false }, monatNr: 0, sonder: '', zinsbindung: null, anschlussZins: '', anschlussRate: '' };
-	if (!k) return { ...leer, name: '', betrag: '', zins: '', rate: '', start: idxToYm(Math.max(nowIdx(), ymToIdx(startmonat))), aufsKonto: false, konto: 'Fixkostenkonto', notiz: '', aktiv: true };
-	const { name, start, aufsKonto, schlussMonat = null, zinsbindung, konto, notiz, aktiv } = k;
+	// eslint-disable-next-line lingui/no-unlocalized-strings -- stored name
+	const konto = anzeigeName('Fixkostenkonto');
+	if (!k) return { ...leer, name: '', betrag: '', zins: '', rate: '', start: idxToYm(Math.max(nowIdx(), ymToIdx(startmonat))), aufsKonto: false, konto, notiz: '', aktiv: true };
+	const { name, start, aufsKonto, schlussMonat = null, zinsbindung, notiz, aktiv } = k;
 	return {
 		...leer,
 		name,
@@ -55,7 +60,7 @@ export function kreditAnfang(k: Kredit | null, startmonat: string): KreditEingab
 		zinsbindung,
 		anschlussZins: fmtSatz(k.anschlussZins),
 		anschlussRate: oderLeer(k.anschlussRate),
-		konto,
+		konto: anzeigeName(k.konto),
 		notiz,
 		aktiv,
 	};
@@ -124,7 +129,7 @@ export function kreditLesen(e: KreditEingabe): KreditAngaben {
 		zinsbindung: e.zinsbindung,
 		sonder: Math.max(0, zahl(e.sonder)),
 		aufsKonto: e.aufsKonto,
-		konto: e.konto.trim(),
+		konto: gespeicherterName(e.konto),
 		notiz: e.notiz.trim(),
 		aktiv: e.aktiv,
 	};
@@ -133,23 +138,23 @@ export const kreditAus = (k: KreditAngaben, id: string): Kredit => ({ id, ...k, 
 
 /** What still stands in the way of saving */
 export function kreditFehler(k: KreditAngaben, e: KreditEingabe): { feld: KreditFeld; text: string } | null {
-	if (!k.name) return { feld: 'name', text: 'Bitte gib eine Bezeichnung ein.' };
-	if (!(k.betrag > 0)) return { feld: 'betrag', text: 'Bitte gib die Summe ein, zum Beispiel 250.000.' };
-	if (!(k.rate > 0)) return { feld: 'rate', text: 'Bitte gib die Rate oder die anfängliche Tilgung ein.' };
+	if (!k.name) return { feld: 'name', text: t`Bitte gib eine Bezeichnung ein.` };
+	if (!(k.betrag > 0)) return { feld: 'betrag', text: t`Bitte gib die Summe ein, zum Beispiel 250.000.` };
+	if (!(k.rate > 0)) return { feld: 'rate', text: t`Bitte gib die Rate oder die anfängliche Tilgung ein.` };
 	const schluss = zahl(e.schluss);
-	if (schluss < 0) return { feld: 'schluss', text: 'Bitte gib die Schlussrate als positiven Betrag ein.' };
-	if (schluss && !k.schlussMonat) return { feld: 'schlussMonat', text: 'Bitte wähle, in welchem Monat die Schlussrate fällig ist.' };
-	if (k.schlussMonat && ymToIdx(k.schlussMonat) <= ymToIdx(k.start)) return { feld: 'schlussMonat', text: 'Die Schlussrate muss nach der Auszahlung fällig sein.' };
+	if (schluss < 0) return { feld: 'schluss', text: t`Bitte gib die Schlussrate als positiven Betrag ein.` };
+	if (schluss && !k.schlussMonat) return { feld: 'schlussMonat', text: t`Bitte wähle, in welchem Monat die Schlussrate fällig ist.` };
+	if (k.schlussMonat && ymToIdx(k.schlussMonat) <= ymToIdx(k.start)) return { feld: 'schlussMonat', text: t`Die Schlussrate muss nach der Auszahlung fällig sein.` };
 	// With a final payment, the installment may cover just the interest (bullet loan)
 	const zinsen = (k.betrag * k.zins) / 1200;
-	if (!k.schlussMonat && k.rate <= zinsen) return { feld: 'rate', text: `Die Rate muss höher sein als die Zinsen im ersten Monat (${eurC(zinsen)}), sonst wird der Kredit nie getilgt.` };
-	if (zahl(e.anschlussZins) < 0) return { feld: 'anschlussZins', text: 'Bitte gib den Zins nach der Zinsbindung als positive Zahl ein.' };
-	if (zahl(e.anschlussRate) < 0) return { feld: 'anschlussRate', text: 'Bitte gib die Rate nach der Zinsbindung als positiven Betrag ein.' };
+	if (!k.schlussMonat && k.rate <= zinsen) return { feld: 'rate', text: t`Die Rate muss höher sein als die Zinsen im ersten Monat (${eurC(zinsen)}), sonst wird der Kredit nie getilgt.` };
+	if (zahl(e.anschlussZins) < 0) return { feld: 'anschlussZins', text: t`Bitte gib den Zins nach der Zinsbindung als positive Zahl ein.` };
+	if (zahl(e.anschlussRate) < 0) return { feld: 'anschlussRate', text: t`Bitte gib die Rate nach der Zinsbindung als positiven Betrag ein.` };
 	const danach = k.anschlussZins === undefined ? null : kreditPlan(k).anschluss;
 	if (danach?.waechst) {
 		return {
 			feld: k.anschlussRate ? 'anschlussRate' : 'anschlussZins',
-			text: `Nach der Zinsbindung deckt die Rate (${eurC(danach.rate)}) nicht einmal die Zinsen (${eurC((danach.rest * danach.zins) / 1200)}), der Kredit würde nie getilgt. Tragt eine höhere Rate danach ein.`,
+			text: t`Nach der Zinsbindung deckt die Rate (${eurC(danach.rate)}) nicht einmal die Zinsen (${eurC((danach.rest * danach.zins) / 1200)}), der Kredit würde nie getilgt. Tragt eine höhere Rate danach ein.`,
 		};
 	}
 	return null;
@@ -157,39 +162,46 @@ export function kreditFehler(k: KreditAngaben, e: KreditEingabe): { feld: Kredit
 
 /* ───────── Preview ───────── */
 
-function dauer(n: number): string {
-	const j = Math.floor(n / 12), m = n % 12;
-	if (n < 24) return n === 1 ? 'einem Monat' : `${n} Monaten`;
-	return `${j} Jahren${m ? ` und ${m === 1 ? 'einem Monat' : m + ' Monaten'}` : ''}`;
+function nachDauer(n: number): string {
+	const jahre = Math.floor(n / 12), monate = n % 12;
+	if (n < 24) return plural(n, { one: 'nach einem Monat', other: 'nach # Monaten' });
+	if (!monate) return plural(jahre, { one: 'nach # Jahr', other: 'nach # Jahren' });
+	return plural(monate, { one: `nach ${jahre} Jahren und einem Monat`, other: `nach ${jahre} Jahren und # Monaten` });
 }
 function schlussText(q: Schlussrate, k: KreditAngaben, zinsen: number): string {
-	const wann = `Im ${monthLong(q.mi)}, nach ${dauer(q.mi - ymToIdx(k.start))},`;
-	const was = q.rate > 0.005 ? `gehen die letzte Rate (${eur(q.rate)}) und die Schlussrate von ${eur(q.betrag)} ab.` : `geht statt der Rate die Schlussrate von ${eur(q.betrag)} ab.`;
-	const text = `${wann} ${was} Zinsen insgesamt ${eur(zinsen)}.`;
+	const monat = monthLong(q.mi), dauer = nachDauer(q.mi - ymToIdx(k.start)), betrag = eur(q.betrag);
+	const wann = q.rate > 0.005
+		? t`Im ${monat}, ${dauer}, gehen die letzte Rate (${eur(q.rate)}) und die Schlussrate von ${betrag} ab.`
+		: t`Im ${monat}, ${dauer}, geht statt der Rate die Schlussrate von ${betrag} ab.`;
+	const text = `${wann} ${t`Zinsen insgesamt ${eur(zinsen)}.`}`;
 	if (q.passt) return text;
+	const eingetragen = eur(k.schluss);
 	return k.sonder > 0 && q.betrag < k.schluss!
-		? `${text} Durch die Sondertilgungen ist das weniger als die eingetragenen ${eur(k.schluss)}.`
-		: `${text} Eingetragen sind ${eur(k.schluss)}, nach Summe, Zins und Rate ist dann aber so viel offen. Der Plan rechnet damit. Prüf die Angaben im Vertrag.`;
+		? `${text} ${t`Durch die Sondertilgungen ist das weniger als die eingetragenen ${eingetragen}.`}`
+		: `${text} ${t`Eingetragen sind ${eingetragen}, nach Summe, Zins und Rate ist dann aber so viel offen. Der Plan rechnet damit. Prüf die Angaben im Vertrag.`}`;
 }
+const offenText = (bis: number, rest: number): string => t`Am Ende der Zinsbindung im ${monthLong(bis)} sind noch ${eur(rest)} offen.`;
 function anschlussText(bis: number, an: Anschluss, neueRate: boolean): string {
 	const tilgung = an.rest > 0 ? ((an.rate * 12) / an.rest) * 100 - an.zins : 0;
-	return `Am Ende der Zinsbindung im ${monthLong(bis)} sind noch ${eur(an.rest)} offen. Danach rechnet der Plan mit ${pctSatz(an.zins)} und ${neueRate ? 'einer Rate von' : 'der bisherigen Rate von'} ${eur(an.rate)}${tilgung > 0 ? `, anfängliche Tilgung ${pctSatz(cent(tilgung))}` : ''}.`;
+	const zins = pctSatz(an.zins), rate = eur(an.rate);
+	const danach = neueRate ? t`Danach rechnet der Plan mit ${zins} und einer Rate von ${rate}` : t`Danach rechnet der Plan mit ${zins} und der bisherigen Rate von ${rate}`;
+	return `${offenText(bis, an.rest)} ${tilgung > 0 ? `${danach}, ${t`anfängliche Tilgung ${pctSatz(cent(tilgung))}`}` : danach}.`;
 }
 
 /** When the loan is paid off and what it costs, or that it is never paid off with this installment */
 export function kreditVorschau(k: KreditAngaben, fehler: string | undefined): { text: string; warnung: string } {
 	if (!rechenbar(k)) return { text: '', warnung: '' };
 	const plan = kreditPlan(k), { schluss, anschluss, ende } = plan;
-	if (plan.waechst && !schluss) return { text: '', warnung: fehler ?? 'Die Rate deckt nicht einmal die Zinsen.' };
+	if (plan.waechst && !schluss) return { text: '', warnung: fehler ?? t`Die Rate deckt nicht einmal die Zinsen.` };
 	const teile: string[] = [];
 	if (schluss) teile.push(schlussText(schluss, k, plan.zinsen));
-	else if (ende === null) teile.push('In 100 Jahren nicht getilgt.');
+	else if (ende === null) teile.push(t`In 100 Jahren nicht getilgt.`);
 	else {
-		teile.push(`Getilgt im ${monthLong(ende)}, nach ${dauer(ende - plan.start)}. Zinsen insgesamt ${eur(plan.zinsen)}.`);
-		if (k.schluss) teile.push('Bis zur Schlussrate ist damit nichts mehr offen, sie entfällt.');
+		teile.push(t`Getilgt im ${monthLong(ende)}, ${nachDauer(ende - plan.start)}.`, t`Zinsen insgesamt ${eur(plan.zinsen)}.`);
+		if (k.schluss) teile.push(t`Bis zur Schlussrate ist damit nichts mehr offen, sie entfällt.`);
 	}
 	const bis = k.zinsbindung ? ymToIdx(k.zinsbindung) : null;
 	if (bis !== null && anschluss) teile.push(anschlussText(bis, anschluss, !!k.anschlussRate));
-	else if (bis !== null && (ende === null || bis < ende)) teile.push(`Am Ende der Zinsbindung im ${monthLong(bis)} sind noch ${eur(plan.restAm(bis))} offen. Ohne Zins danach rechnet der Plan mit dem bisherigen weiter.`);
+	else if (bis !== null && (ende === null || bis < ende)) teile.push(offenText(bis, plan.restAm(bis)), t`Ohne Zins danach rechnet der Plan mit dem bisherigen weiter.`);
 	return { text: teile.join(' '), warnung: '' };
 }

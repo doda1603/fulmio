@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { consensusFetchOptionsFromStore } from '../consensusWeightsService';
 import { WeatherService, type ConsensusData } from '../weatherService';
 import { buildShareCard } from './shareCard';
@@ -114,7 +115,7 @@ async function drawDay(source: Source, wish: ShareWish): Promise<Drawing> {
   const [consensus, hourly] = await Promise.all([source.consensus, source.hourly]);
   source.signal.throwIfAborted();
   const day = wish.dayKey ? buildShareDay(source.data, consensus, wish.dayKey, source.now, hourly) : null;
-  if (!day) throw new Error('Für den Tag gibt es keine Daten');
+  if (!day) throw new Error(t`Für den Tag gibt es keine Daten`);
   return { images: [{ ...(await renderShareDay(day)), fileName: day.fileName }], alt: day.alt, text: day.text };
 }
 

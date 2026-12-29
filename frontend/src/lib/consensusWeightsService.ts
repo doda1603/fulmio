@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { get, writable } from './store';
 import { config } from './config';
 import { authService } from './authService';
@@ -105,7 +106,7 @@ export async function apiGet(lat: number, lon: number): Promise<ConsensusWeights
       signal: controller.signal,
     });
     if (!response.ok) {
-      throw new Error('Konsens-Gewichtung konnte nicht geladen werden');
+      throw new Error(t`Konsens-Gewichtung konnte nicht geladen werden`);
     }
     return await response.json();
   } finally {
@@ -131,7 +132,7 @@ async function apiPut(
   });
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
-    throw new Error(body.error || 'Konsens-Gewichtung konnte nicht gespeichert werden');
+    throw new Error(body.error || t`Konsens-Gewichtung konnte nicht gespeichert werden`);
   }
   return response.json();
 }
@@ -146,7 +147,7 @@ async function apiDelete(lat: number, lon: number): Promise<void> {
     headers: authService.getAuthHeaders(),
   });
   if (!response.ok) {
-    throw new Error('Konsens-Gewichtung konnte nicht zurückgesetzt werden');
+    throw new Error(t`Konsens-Gewichtung konnte nicht zurückgesetzt werden`);
   }
 }
 
@@ -253,7 +254,7 @@ async function persistCustomWeights(state: ConsensusWeightsState) {
     await apiPut(state.lat, state.lon, state.locationName, state.segments);
   } catch (e) {
     console.error('Failed to save consensus weights', e);
-    toast.error('Konsens-Gewichtung konnte nicht gespeichert werden', 4000);
+    toast.error(t`Konsens-Gewichtung konnte nicht gespeichert werden`, 4000);
   } finally {
     setSaving(false);
   }
@@ -340,7 +341,7 @@ export async function resetConsensusWeightsToStandard() {
     await apiDelete(state.lat, state.lon);
   } catch (e) {
     console.error('Failed to reset consensus weights', e);
-    toast.error('Konsens-Gewichtung konnte nicht zurückgesetzt werden', 4000);
+    toast.error(t`Konsens-Gewichtung konnte nicht zurückgesetzt werden`, 4000);
   } finally {
     consensusWeightsStore.update((s) => ({ ...s, saving: false }));
   }

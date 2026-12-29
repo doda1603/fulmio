@@ -1,4 +1,5 @@
 // Derived values of the admin area: wording, filters and what needs attention.
+import { plural, t } from '@lingui/core/macro';
 import type {
 	AdminInvite,
 	AdminUser,
@@ -7,6 +8,7 @@ import type {
 	SystemRuntime,
 	SystemStatus
 } from './adminService';
+import { locale } from './i18n/language';
 import { SELECTABLE_MODULES } from './moduleCatalog';
 
 const MINUTE = 60_000;
@@ -21,17 +23,17 @@ const MEMORY_WARNING_SHARE = 0.85;
 export const MODULE_TOTAL = SELECTABLE_MODULES.length;
 
 export function formatLastActivity(value: string | null | undefined, now: Date = new Date()): string {
-	if (!value) return 'Noch nie';
+	if (!value) return t`Noch nie`;
 	const date = new Date(value);
 	const diff = now.getTime() - date.getTime();
 	const minutes = Math.floor(diff / MINUTE);
-	if (minutes < 1) return 'Gerade eben';
-	if (minutes < 60) return `vor ${minutes} Min.`;
+	if (minutes < 1) return t`Gerade eben`;
+	if (minutes < 60) return t`vor ${minutes} Min.`;
 	const hours = Math.floor(diff / HOUR);
-	if (hours < 24) return `vor ${hours} Std.`;
+	if (hours < 24) return t`vor ${hours} Std.`;
 	const days = Math.floor(diff / DAY);
-	if (days < 7) return days === 1 ? 'Gestern' : `vor ${days} Tagen`;
-	return date.toLocaleDateString('de-DE');
+	if (days < 7) return days === 1 ? t`Gestern` : t`vor ${days} Tagen`;
+	return date.toLocaleDateString(locale);
 }
 
 export function activeModuleCount(perms: ModulePermissions | null | undefined): number {
@@ -82,10 +84,21 @@ export function selectUsers(users: readonly AdminUser[], query: UserQuery, now: 
 		})
 		.sort((a, b) =>
 			query.sort === 'name'
-				? a.username.localeCompare(b.username, 'de')
-				: lastSeen(b) - lastSeen(a) || a.username.localeCompare(b.username, 'de')
+				? a.username.localeCompare(b.username, locale)
+				: lastSeen(b) - lastSeen(a) || a.username.localeCompare(b.username, locale)
 		);
 }
+
+// The server counts under these names. Modules that are gone keep the one they had.
+const USAGE_NAMES: Record<string, string> = {
+	Wetter: t`Wetter`,
+	Kurse: t`Kurse`,
+	Einkaufsliste: t`Einkaufsliste`,
+	Finanzplan: t`Finanzplan`,
+	Pollen: t`Pollen`
+};
+
+export const usageName = (module: string): string => USAGE_NAMES[module] ?? module;
 
 export interface UsageRow {
 	userId: string;
@@ -130,7 +143,7 @@ export function foldRanking(rows: readonly RankRow[], limit: number): RankRow[] 
 	const tail = sorted.slice(limit - 1);
 	return [
 		...sorted.slice(0, limit - 1),
-		{ key: '__rest', label: `${tail.length} weitere`, value: tail.reduce((sum, r) => sum + r.value, 0) }
+		{ key: '__rest', label: t`${tail.length} weitere`, value: tail.reduce((sum, r) => sum + r.value, 0) }
 	];
 }
 
@@ -139,23 +152,23 @@ export function countryFlag(code: string | null | undefined): string {
 	return String.fromCodePoint(...[...code.toUpperCase()].map((c) => c.charCodeAt(0) + 127397));
 }
 
-const REGIONS = new Intl.DisplayNames('de', { type: 'region' });
+const REGIONS = new Intl.DisplayNames(locale, { type: 'region' });
 
 /** Name of a country, "Unbekannt" for XX and for what is none */
 export function countryName(code: string | null | undefined): string {
-	if (!code || !/^[A-Z]{2}$/i.test(code) || code.toUpperCase() === 'XX') return 'Unbekannt';
+	if (!code || !/^[A-Z]{2}$/i.test(code) || code.toUpperCase() === 'XX') return t`Unbekannt`;
 	return REGIONS.of(code.toUpperCase()) ?? code;
 }
 
 /** Compact duration such as "2 Tage 3 Std." or "12 Min.". */
 export function formatDuration(seconds: number): string {
-	if (seconds < 60) return 'unter 1 Min.';
+	if (seconds < 60) return t`unter 1 Min.`;
 	const days = Math.floor(seconds / 86400);
 	const hours = Math.floor((seconds % 86400) / 3600);
 	const minutes = Math.floor((seconds % 3600) / 60);
-	if (days > 0) return `${days} ${days === 1 ? 'Tag' : 'Tage'} ${hours} Std.`;
-	if (hours > 0) return `${hours} Std. ${minutes} Min.`;
-	return `${minutes} Min.`;
+	if (days > 0) return plural(days, { one: `# Tag ${hours} Std.`, other: `# Tage ${hours} Std.` });
+	if (hours > 0) return t`${hours} Std. ${minutes} Min.`;
+	return t`${minutes} Min.`;
 }
 
 /** Heap against the memory limit (0–1), null without a limit. */
@@ -169,14 +182,14 @@ function daysUntil(value: string, now: Date): number {
 }
 
 export function expiryLabel(value: string | null, now: Date = new Date()): string {
-	if (!value) return 'Läuft nicht ab';
+	if (!value) return t`Läuft nicht ab`;
 	const date = new Date(value);
-	const short = date.toLocaleDateString('de-DE');
-	if (date.getTime() <= now.getTime()) return `Abgelaufen am ${short}`;
+	const short = date.toLocaleDateString(locale);
+	if (date.getTime() <= now.getTime()) return t`Abgelaufen am ${short}`;
 	const days = daysUntil(value, now);
-	if (days <= 1) return 'Läuft heute oder morgen ab';
-	if (days <= 14) return `Läuft in ${days} Tagen ab`;
-	return `Gültig bis ${short}`;
+	if (days <= 1) return t`Läuft heute oder morgen ab`;
+	if (days <= 14) return t`Läuft in ${days} Tagen ab`;
+	return t`Gültig bis ${short}`;
 }
 
 export function activeInvites(invites: readonly AdminInvite[]): AdminInvite[] {
@@ -209,8 +222,8 @@ export function attentionItems(
 		items.push({
 			id: 'database',
 			tone: 'critical',
-			title: 'Datenbank nicht erreichbar',
-			detail: input.status.details ?? 'Keine Verbindung',
+			title: t`Datenbank nicht erreichbar`,
+			detail: input.status.details ?? t`Keine Verbindung`,
 			href: '/admin/status'
 		});
 	}
@@ -220,8 +233,8 @@ export function attentionItems(
 		items.push({
 			id: 'memory',
 			tone: 'warning',
-			title: 'Speicher fast voll',
-			detail: `${Math.round(memory * 100)} % des Limits belegt`,
+			title: t`Speicher fast voll`,
+			detail: t`${Math.round(memory * 100)} % des Limits belegt`,
 			href: '/admin/status'
 		});
 	}
@@ -231,7 +244,7 @@ export function attentionItems(
 			items.push({
 				id: `invite-${invite.id}`,
 				tone: 'info',
-				title: `Einladung ${invite.label ? `„${invite.label}“` : 'ohne Bezeichnung'} läuft bald ab`,
+				title: invite.label ? t`Einladung „${invite.label}“ läuft bald ab` : t`Einladung ohne Bezeichnung läuft bald ab`,
 				detail: expiryLabel(invite.expires_at, now),
 				href: '/admin/invites'
 			});

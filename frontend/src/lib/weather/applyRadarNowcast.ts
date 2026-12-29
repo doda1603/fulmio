@@ -1,3 +1,7 @@
+import { plural, t } from '@lingui/core/macro';
+import { locale } from '../i18n/language';
+import { capitalize } from '../i18n/format';
+import { RADAR_NOUNS } from './precipKind';
 import type { NowcastStep, PrecipInsight, WeatherData } from './types';
 import { RAIN_HEAVY_MMH, RAIN_MODERATE_MMH, RAIN_WET_MMH, rateFromSum } from './precipIntensity';
 import type { IconName } from '../icons/glyphs';
@@ -112,46 +116,46 @@ export function resolvePrecipPhase(
       isSnow: heuristicSnow,
       isHail: false,
       isFreezing: false,
-      noun: heuristicSnow ? 'Schnee' : 'Regen',
+      noun: heuristicSnow ? RADAR_NOUNS.snow : RADAR_NOUNS.rain,
     };
   }
   switch (precipType) {
     case 'snow':
-      return { isSnow: true, isHail: false, isFreezing: false, noun: 'Schnee' };
+      return { isSnow: true, isHail: false, isFreezing: false, noun: RADAR_NOUNS.snow };
     case 'graupel':
-      return { isSnow: true, isHail: false, isFreezing: false, noun: 'Graupel' };
+      return { isSnow: true, isHail: false, isFreezing: false, noun: RADAR_NOUNS.graupel };
     case 'sleet':
-      return { isSnow: true, isHail: false, isFreezing: false, noun: 'Schneeregen' };
+      return { isSnow: true, isHail: false, isFreezing: false, noun: RADAR_NOUNS.sleet };
     case 'hail':
-      return { isSnow: false, isHail: true, isFreezing: false, noun: 'Hagel' };
+      return { isSnow: false, isHail: true, isFreezing: false, noun: RADAR_NOUNS.hail };
     case 'freezing_rain':
     case 'freezing_drizzle':
-      return { isSnow: false, isHail: false, isFreezing: true, noun: 'Gefrierender Regen' };
+      return { isSnow: false, isHail: false, isFreezing: true, noun: RADAR_NOUNS.freezing };
     case 'drizzle':
-      return { isSnow: false, isHail: false, isFreezing: false, noun: 'Sprühregen' };
+      return { isSnow: false, isHail: false, isFreezing: false, noun: RADAR_NOUNS.drizzle };
     case 'rain':
     default:
-      return { isSnow: false, isHail: false, isFreezing: false, noun: 'Regen' };
+      return { isSnow: false, isHail: false, isFreezing: false, noun: RADAR_NOUNS.rain };
   }
 }
 
 function classifiedNoun(precipType: string | undefined): string | undefined {
   switch (precipType) {
     case 'graupel':
-      return 'Graupel';
+      return RADAR_NOUNS.graupel;
     case 'hail':
-      return 'Hagel';
+      return RADAR_NOUNS.hail;
     case 'freezing_rain':
     case 'freezing_drizzle':
-      return 'Gefrierender Regen';
+      return RADAR_NOUNS.freezing;
     case 'sleet':
-      return 'Schneeregen';
+      return RADAR_NOUNS.sleet;
     case 'snow':
-      return 'Schnee';
+      return RADAR_NOUNS.snow;
     case 'drizzle':
-      return 'Sprühregen';
+      return RADAR_NOUNS.drizzle;
     case 'rain':
-      return 'Regen';
+      return RADAR_NOUNS.rain;
     default:
       return undefined;
   }
@@ -180,13 +184,13 @@ function precipWeatherCode(rateMmH: number, phase: PrecipPhase): number {
   const mid = rateMmH >= RAIN_MODERATE_MMH;
   if (phase.isHail) return heavy ? 99 : 96;
   if (phase.isFreezing) return mid || heavy ? 67 : 66;
-  if (phase.noun === 'Schneeregen') return mid || heavy ? 69 : 68;
+  if (phase.noun === RADAR_NOUNS.sleet) return mid || heavy ? 69 : 68;
   if (phase.isSnow) {
     if (heavy) return 75;
     if (mid) return 73;
     return 71;
   }
-  if (phase.noun === 'Sprühregen') {
+  if (phase.noun === RADAR_NOUNS.drizzle) {
     if (heavy) return 55;
     if (mid) return 53;
     return 51;
@@ -202,7 +206,7 @@ function tempPhase(tempC: number): PrecipPhase {
     isSnow,
     isHail: false,
     isFreezing: false,
-    noun: isSnow ? 'Schnee' : 'Regen',
+    noun: isSnow ? RADAR_NOUNS.snow : RADAR_NOUNS.rain,
   };
 }
 
@@ -290,7 +294,7 @@ export function buildPrecipInsight(
 ): PrecipInsight {
   const p: PrecipPhase =
     typeof phase === 'boolean'
-      ? { isSnow: phase, isHail: false, isFreezing: false, noun: phase ? 'Schnee' : 'Regen' }
+      ? { isSnow: phase, isHail: false, isFreezing: false, noun: phase ? RADAR_NOUNS.snow : RADAR_NOUNS.rain }
       : phase;
   const flags = {
     isSnow: p.isSnow,
@@ -476,42 +480,42 @@ export function applyRadarNowcast<T extends WeatherData>(
 
 function rainingPhrase(insight: PrecipInsight): string {
   switch (insight.noun) {
-    case 'Hagel':
-      return 'Es hagelt';
-    case 'Graupel':
-      return 'Es graupelt';
-    case 'Schnee':
-      return 'Es schneit';
-    case 'Schneeregen':
-      return 'Es gibt Schneeregen';
-    case 'Gefrierender Regen':
-      return 'Es gibt gefrierenden Regen';
-    case 'Sprühregen':
-      return 'Es nieselt';
+    case RADAR_NOUNS.hail:
+      return t`Es hagelt`;
+    case RADAR_NOUNS.graupel:
+      return t`Es graupelt`;
+    case RADAR_NOUNS.snow:
+      return t`Es schneit`;
+    case RADAR_NOUNS.sleet:
+      return t`Es gibt Schneeregen`;
+    case RADAR_NOUNS.freezing:
+      return t`Es gibt gefrierenden Regen`;
+    case RADAR_NOUNS.drizzle:
+      return t`Es nieselt`;
     default:
-      if (insight.isHail) return 'Es hagelt';
-      if (insight.isFreezing) return 'Es gibt gefrierenden Regen';
-      return insight.isSnow ? 'Es schneit' : 'Es regnet';
+      if (insight.isHail) return t`Es hagelt`;
+      if (insight.isFreezing) return t`Es gibt gefrierenden Regen`;
+      return insight.isSnow ? t`Es schneit` : t`Es regnet`;
   }
 }
 
 export function formatPrecipInsightLabel(insight: PrecipInsight, timezone: string): string {
-  const kindWord = insight.noun ?? (insight.isSnow ? 'Schnee' : 'Regen');
+  const kindWord = capitalize(insight.noun ?? (insight.isSnow ? RADAR_NOUNS.snow : RADAR_NOUNS.rain));
   if (insight.kind === 'dry') {
-    return `Die nächsten 2 Stunden ${insight.isSnow ? 'kein Schnee' : 'trocken'}`;
+    return insight.isSnow ? t`Die nächsten 2 Stunden kein Schnee` : t`Die nächsten 2 Stunden trocken`;
   }
   if (insight.kind === 'rain_in') {
     const mins = insight.minutes ?? 0;
-    return `${kindWord} in ${mins} Minute${mins === 1 ? '' : 'n'}`;
+    return plural(mins, { one: `${kindWord} in # Minute`, other: `${kindWord} in # Minuten` });
   }
   const raining = rainingPhrase(insight);
   if (insight.kind === 'rain_until' && insight.until) {
-    const time = insight.until.toLocaleTimeString('de-DE', {
+    const time = insight.until.toLocaleTimeString(locale, {
       timeZone: timezone,
       hour: '2-digit',
       minute: '2-digit',
     });
-    return `${raining} — lässt gegen ${time} nach`;
+    return t`${raining} — lässt gegen ${time} nach`;
   }
   return raining;
 }
@@ -520,25 +524,25 @@ export function formatPrecipInsightIcon(insight: PrecipInsight): IconName {
   if (
     insight.isHail ||
     insight.isFreezing ||
-    insight.noun === 'Hagel' ||
-    insight.noun === 'Gefrierender Regen'
+    insight.noun === RADAR_NOUNS.hail ||
+    insight.noun === RADAR_NOUNS.freezing
   ) {
     return 'snowflake';
   }
-  if (insight.noun === 'Graupel' || insight.noun === 'Schneeregen') {
+  if (insight.noun === RADAR_NOUNS.graupel || insight.noun === RADAR_NOUNS.sleet) {
     return 'cloud-snow';
   }
-  if (insight.isSnow || insight.noun === 'Schnee') {
+  if (insight.isSnow || insight.noun === RADAR_NOUNS.snow) {
     return 'snowflake';
   }
   return 'cloud-rain';
 }
 
 export function formatPrecipSourceCaption(until: Date, timezone: string): string {
-  const time = until.toLocaleTimeString('de-DE', {
+  const time = until.toLocaleTimeString(locale, {
     timeZone: timezone,
     hour: '2-digit',
     minute: '2-digit',
   });
-  return `Niederschlag bis ${time} Radar (DWD) · danach Modell`;
+  return t`Niederschlag bis ${time} Radar (DWD) · danach Modell`;
 }

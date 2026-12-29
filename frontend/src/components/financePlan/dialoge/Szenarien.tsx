@@ -1,6 +1,7 @@
+import { t } from '@lingui/core/macro';
 import { useState } from 'react';
 import { MAX_SZENARIEN, type Szenario } from '$lib/financePlan/model';
-import { qn, type OffeneUebernahme } from '$lib/financePlan/sitzung';
+import type { OffeneUebernahme } from '$lib/financePlan/sitzung';
 import type { Einheit, ZielStand } from '$lib/financePlan/uebernahme';
 import { Haken } from '../Panel';
 import { useUi } from '../ui';
@@ -20,40 +21,40 @@ export function SzenarioDialog({ sz }: { sz: Szenario }) {
 	}
 	async function loeschen() {
 		const ok = await tun.bestaetigen({
-			titel: `„${sz.name}“ löschen?`,
-			text: 'Das Szenario mit allen Posten, Zieletappen und Monatsanpassungen wird entfernt. Ist-Stände bleiben erhalten.',
-			ok: 'Löschen',
+			titel: t`„${sz.name}“ löschen?`,
+			text: t`Das Szenario mit allen Posten, Zieletappen und Monatsanpassungen wird entfernt. Ist-Stände bleiben erhalten.`,
+			ok: t`Löschen`,
 			gefahr: true,
 		});
 		if (ok) tun.szenarioLoeschen(sz.id);
 	}
 	return (
 		<Dialog
-			titel="Szenario bearbeiten"
+			titel={t`Szenario bearbeiten`}
 			onAbsenden={speichern}
 			fuss={
 				<>
 					{anzahl > 1 && (
 						<button type="button" className="btn quiet left" style={{ color: 'var(--gap)' }} onClick={() => void loeschen()}>
-							<Zeichen name="trash" /> Löschen
+							<Zeichen name="trash" /> {t`Löschen`}
 						</button>
 					)}
 					{anzahl < MAX_SZENARIEN && (
 						<button type="button" className="btn" onClick={() => void tun.szenarioHinzufuegen()}>
-							<Zeichen name="copy" /> Kopie anlegen
+							<Zeichen name="copy" /> {t`Kopie anlegen`}
 						</button>
 					)}
 					<button type="button" className="btn quiet" onClick={tun.dialogZu}>
-						Abbrechen
+						{t`Abbrechen`}
 					</button>
 					<button type="submit" className="btn primary">
-						Speichern
+						{t`Speichern`}
 					</button>
 				</>
 			}
 		>
 			<label className="field">
-				<span>Name</span>
+				<span>{t`Name`}</span>
 				<input className="input" value={name} maxLength={40} ref={zuerst} onFocus={(e) => e.target.select()} onChange={(e) => setName(e.target.value)} />
 			</label>
 		</Dialog>
@@ -83,20 +84,20 @@ export function UebernahmeDialog({ x }: { x: OffeneUebernahme }) {
 	}
 	return (
 		<Dialog
-			titel="In andere Szenarien übernehmen"
+			titel={t`In andere Szenarien übernehmen`}
 			onAbsenden={uebernehmen}
 			fuss={
 				<>
 					<button type="button" className="btn quiet" onClick={tun.dialogZu}>
-						Abbrechen
+						{t`Abbrechen`}
 					</button>
 					<button type="submit" className="btn primary">
-						Übernehmen
+						{t({ message: 'Übernehmen', context: 'in other scenarios' })}
 					</button>
 				</>
 			}
 		>
-			<p>Geändert in {qn(x.src.name)}. Wähle je Änderung, wo sie auch gelten soll. Vorausgewählt ist, wo vorher dasselbe stand.</p>
+			<p>{t`Geändert in „${x.src.name}“. Wähle je Änderung, wo sie auch gelten soll. Vorausgewählt ist, wo vorher dasselbe stand.`}</p>
 			<div className="sa-ueb-liste">
 				{x.es.map((e) => (
 					<fieldset key={e.key} className="sa-ueb-teil">
@@ -112,11 +113,11 @@ export function UebernahmeDialog({ x }: { x: OffeneUebernahme }) {
 			{(App.data!.szenarien.length > 2 || x.es.length > 1) && (
 				<p className="small-print sa-ueb-alle">
 					<button type="button" className="sa-link" onClick={() => setWahl(new Set(paare.map((p) => schluessel(p.e, p.z))))}>
-						Überall
+						{t`Überall`}
 					</button>{' '}
 					·{' '}
 					<button type="button" className="sa-link" onClick={() => setWahl(new Set())}>
-						Nirgends
+						{t`Nirgends`}
 					</button>
 				</p>
 			)}

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { PULL_TRIGGER_PX, dampPull, gestureAxis, type GestureAxis } from '$lib/weather/gestures';
 import { Icon } from '../ui/Icon';
@@ -149,7 +150,7 @@ export function WeatherPullToRefresh({ onRefresh, disabled = false }: Props) {
         </div>
       </div>
       <span className="sr-only" role="status">
-        {refreshing ? 'Wetter wird aktualisiert' : ''}
+        {refreshing ? t`Wetter wird aktualisiert` : ''}
       </span>
     </>
   );

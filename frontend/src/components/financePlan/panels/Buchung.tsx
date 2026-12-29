@@ -1,6 +1,9 @@
+import { t } from '@lingui/core/macro';
+import { Trans } from '@lingui/react/macro';
 import { Fragment, useRef, useState, type ReactNode } from 'react';
 import { clamp, eur, eurC, fmtInput, monthLong, nowIdx, parseNum, uid, yearOf } from '$lib/financePlan/format';
 import type { Aenderung } from '$lib/financePlan/gilt';
+import { anzeigeName } from '$lib/financePlan/namen';
 import { buchMonat, buchungArt, heuteDatum, istTopf, SPAR, SPARKONTO, validDatum, type Buchung, type BuchungsArt } from '$lib/financePlan/model';
 import { rlJahr, ruecklagenRechnen, type RlJahr, type Ruecklagen } from '$lib/financePlan/ruecklagen';
 import type { Ansicht } from '$lib/financePlan/sitzung';
@@ -23,9 +26,9 @@ interface Eingabe {
 }
 
 const ARTEN = [
-	{ v: 'ausgabe', label: 'Ausgabe', titel: 'Ausgabe eintragen', fertig: 'Ausgabe eingetragen.', wofuer: 'z. B. Ferienwohnung, Werkstatt, Geburtstag Oma' },
-	{ v: 'umbuchung', label: 'Umbuchung', titel: 'Umbuchen', fertig: 'Umgebucht.', wofuer: 'z. B. Überschuss zurück, Urlaub aufstocken' },
-	{ v: 'einzahlung', label: 'Einzahlung', titel: 'Einzahlung eintragen', fertig: 'Einzahlung eingetragen.', wofuer: 'z. B. Anfangsbestand, Erstattung der Versicherung' },
+	{ v: 'ausgabe', label: t`Ausgabe`, titel: t`Ausgabe eintragen`, fertig: t`Ausgabe eingetragen.`, wofuer: t`z. B. Ferienwohnung, Werkstatt, Geburtstag Oma` },
+	{ v: 'umbuchung', label: t`Umbuchung`, titel: t`Umbuchen`, fertig: t`Umgebucht.`, wofuer: t`z. B. Überschuss zurück, Urlaub aufstocken` },
+	{ v: 'einzahlung', label: t`Einzahlung`, titel: t`Einzahlung eintragen`, fertig: t`Einzahlung eingetragen.`, wofuer: t`z. B. Anfangsbestand, Erstattung der Versicherung` },
 ] as const;
 
 interface Wahl {
@@ -44,7 +47,7 @@ export function buchbareToepfe(ui: Pick<Ansicht, 'S' | 'topfName'>, b: Buchung |
 const seiten = (art: BuchungsArt, topf: string) => (art === 'ausgabe' ? { von: topf, nach: '' } : art === 'einzahlung' ? { von: '', nach: topf } : { von: topf, nach: SPAR });
 
 function anfangswerte(b: Buchung | null, vorgabe: BuchungVorgabe, toepfe: Wahl[], rlFilter: string, gezeigt: number | null): Eingabe {
-	const topf = [vorgabe.topf, rlFilter].find((id) => toepfe.some((t) => t.id === id)) ?? toepfe[0]?.id ?? '';
+	const topf = [vorgabe.topf, rlFilter].find((id) => toepfe.some((x) => x.id === id)) ?? toepfe[0]?.id ?? '';
 	if (b) return { art: buchungArt(b), von: b.von, nach: b.nach, topf: [b.von, b.nach].find((id) => id && id !== SPAR) ?? topf, betrag: fmtInput(b.betrag), datum: b.datum, text: b.text };
 	const art = vorgabe.art ?? 'ausgabe';
 	// A transfer between pots starts as topping up a pot, unless someone comes from a particular one
@@ -60,11 +63,11 @@ interface Fehler {
 	text: string;
 }
 function fehlerIn(x: Buchung): Fehler | null {
-	if (x.betrag <= 0) return { feld: 'betrag', text: 'Bitte gib einen Betrag ein, zum Beispiel 250.' };
-	if (!validDatum(x.datum)) return { feld: 'datum', text: 'Bitte wähle ein Datum.' };
-	if (x.art === 'umbuchung' && x.von === x.nach) return { feld: 'nach', text: 'Von und Nach müssen verschieden sein.' };
-	if (x.art !== 'einzahlung' && !x.von) return { feld: 'von', text: 'Bitte wähle einen Topf.' };
-	if (x.art !== 'ausgabe' && !x.nach) return { feld: 'nach', text: 'Bitte wähle einen Topf.' };
+	if (x.betrag <= 0) return { feld: 'betrag', text: t`Bitte gib einen Betrag ein, zum Beispiel 250.` };
+	if (!validDatum(x.datum)) return { feld: 'datum', text: t`Bitte wähle ein Datum.` };
+	if (x.art === 'umbuchung' && x.von === x.nach) return { feld: 'nach', text: t`Von und Nach müssen verschieden sein.` };
+	if (x.art !== 'einzahlung' && !x.von) return { feld: 'von', text: t`Bitte wähle einen Topf.` };
+	if (x.art !== 'ausgabe' && !x.nach) return { feld: 'nach', text: t`Bitte wähle einen Topf.` };
 	return null;
 }
 function lesen(e: Eingabe, id: string): { fehler: Fehler | null; item: Buchung } {
@@ -83,39 +86,41 @@ const speichern =
 
 /** "Ganzen Stand umbuchen": what is in the pot at the end of the month, null if there is nothing */
 function ganzerStand(e: Eingabe, R: Ruecklagen): { name: string; stand: number } | null {
-	const t = e.art === 'umbuchung' && validDatum(e.datum) ? R.toepfe.get(e.von) : undefined;
-	if (!t) return null;
-	const stand = Math.round(t.bal[clamp(buchMonat(e) - R.first, 0, R.N - 1)] * 100) / 100;
-	return stand >= 0.01 ? { name: t.name, stand } : null;
+	const topf = e.art === 'umbuchung' && validDatum(e.datum) ? R.toepfe.get(e.von) : undefined;
+	if (!topf) return null;
+	const stand = Math.round(topf.bal[clamp(buchMonat(e) - R.first, 0, R.N - 1)] * 100) / 100;
+	return stand >= 0.01 ? { name: topf.name, stand } : null;
 }
 
 /** What is in the pots after the booking and what changes in the capital, one key per sentence */
 function saetze(x: Buchung, J: RlJahr, rest: Ansicht['rlRestText']): { key: string; satz: ReactNode }[] {
 	const out: { key: string; satz: ReactNode }[] = [];
 	for (const id of [x.von, x.nach]) {
-		const t = J.toepfe.find((q) => q.t.id === id);
-		if (!t) continue;
-		const danach = `„${t.t.name}“ hat danach ${rest(t.ende, J.y)}`, minus = `${eur(-t.ende)} im Minus`, gesamt = `. Das Konto insgesamt: ${rest(J.ges.ende, J.y)}.`;
-		if (t.ende >= -0.5) out.push({ key: danach, satz: `${danach}.` });
-		else
+		const topf = J.toepfe.find((q) => q.t.id === id);
+		if (!topf) continue;
+		const { name } = topf.t, stand = rest(topf.ende, J.y);
+		if (topf.ende >= -0.5) {
+			const satz = t`„${name}“ hat danach ${stand}.`;
+			out.push({ key: satz, satz });
+		} else {
+			const minus = eur(-topf.ende), gesamt = rest(J.ges.ende, J.y);
 			out.push({
-				key: danach + minus + gesamt,
+				key: [name, stand, minus, gesamt].join(),
 				satz: (
-					<>
-						{`${danach}, also `}
-						<b className="neg">{minus}</b>
-						{gesamt}
-					</>
+					<Trans>
+						„{name}“ hat danach {stand}, also <b className="neg">{minus} im Minus</b>. Das Konto insgesamt: {gesamt}.
+					</Trans>
 				),
 			});
+		}
 	}
-	const kapital = x.von === SPAR ? 'niedriger' : x.nach === SPAR ? 'höher' : null;
-	if (kapital) {
-		const satz = `Das Kapital ist ab ${monthLong(buchMonat(x))} um ${eur(x.betrag)} ${kapital}.`;
+	if (x.von === SPAR || x.nach === SPAR) {
+		const monat = monthLong(buchMonat(x)), betrag = eur(x.betrag);
+		const satz = x.von === SPAR ? t`Das Kapital ist ab ${monat} um ${betrag} niedriger.` : t`Das Kapital ist ab ${monat} um ${betrag} höher.`;
 		out.push({ key: satz, satz });
 	}
 	if (J.min && J.min.v < -0.5) {
-		const satz = `Im ${monthLong(J.min.mi)} reicht das Rücklagenkonto dann nicht (${eur(J.min.v)}).`;
+		const satz = t`Im ${monthLong(J.min.mi)} reicht das Rücklagenkonto dann nicht (${eur(J.min.v)}).`;
 		out.push({ key: satz, satz: <span className="status-gap">{satz}</span> });
 	}
 	return out;
@@ -159,8 +164,8 @@ export function BuchungPanel({ b, vorgabe }: { b: Buchung | null; vorgabe: Buchu
 		const topf = danach.toepfe.find((q) => q.t.id === (item.von && item.von !== SPAR ? item.von : item.nach));
 		tun.panelZu();
 		if (jahr !== App.rlJahr) tun.zeige({ rlJahr: jahr });
-		const stand = topf ? ` „${topf.t.name}“: ${rlRestText(topf.ende, danach.y)}.` : '';
-		tun.commit(speichern(item), { toast: (b ? 'Buchung gespeichert.' : art.fertig) + stand, undoable: true });
+		const fertig = b ? t`Buchung gespeichert.` : art.fertig;
+		tun.commit(speichern(item), { toast: topf ? `${fertig} ${t`„${topf.t.name}“: ${rlRestText(topf.ende, danach.y)}.`}` : fertig, undoable: true });
 	}
 	function loeschen() {
 		tun.panelZu();
@@ -168,23 +173,23 @@ export function BuchungPanel({ b, vorgabe }: { b: Buchung | null; vorgabe: Buchu
 	}
 	const optionen = <TopfOptionen R={R} toepfe={toepfe} jahr={validDatum(e.datum) ? +e.datum.slice(0, 4) : yearOf(nowIdx())} mitSparkonto={e.art === 'umbuchung'} />;
 	return (
-		<Panel titel={b ? 'Buchung bearbeiten' : art.titel} ok={b ? 'Speichern' : 'Eintragen'} onAbsenden={absenden} onLoeschen={b ? loeschen : undefined}>
-			<Segmente className="segmented seg-full seg-3" label="Art der Buchung" wahl={e.art} onWahl={(v) => v !== e.art && setze({ art: v, ...seiten(v, e.topf) })} optionen={ARTEN} />
+		<Panel titel={b ? t`Buchung bearbeiten` : art.titel} ok={b ? t`Speichern` : t`Eintragen`} onAbsenden={absenden} onLoeschen={b ? loeschen : undefined}>
+			<Segmente className="segmented seg-full seg-3" label={t`Art der Buchung`} wahl={e.art} onWahl={(v) => v !== e.art && setze({ art: v, ...seiten(v, e.topf) })} optionen={ARTEN} />
 			<div className="rl-fromto" data-art={e.art}>
 				{e.art !== 'einzahlung' && (
-					<Feld label={e.art === 'ausgabe' ? 'Aus dem Topf' : 'Von'}>
+					<Feld label={e.art === 'ausgabe' ? t`Aus dem Topf` : t`Von`}>
 						<select className="input" name="von" ref={von} value={e.von} onChange={(ev) => waehlen({ von: ev.target.value })}>
 							{optionen}
 						</select>
 					</Feld>
 				)}
 				{e.art === 'umbuchung' && (
-					<button type="button" className="icon-btn sm rl-tausch" title="Richtung tauschen" aria-label="Richtung tauschen" onClick={() => setze({ von: e.nach, nach: e.von })}>
+					<button type="button" className="icon-btn sm rl-tausch" title={t`Richtung tauschen`} aria-label={t`Richtung tauschen`} onClick={() => setze({ von: e.nach, nach: e.von })}>
 						<Zeichen name="swap" />
 					</button>
 				)}
 				{e.art !== 'ausgabe' && (
-					<Feld label={e.art === 'einzahlung' ? 'In den Topf' : 'Nach'}>
+					<Feld label={e.art === 'einzahlung' ? t`In den Topf` : t`Nach`}>
 						<select className="input" name="nach" ref={nach} value={e.nach} onChange={(ev) => waehlen({ nach: ev.target.value })}>
 							{optionen}
 						</select>
@@ -192,20 +197,20 @@ export function BuchungPanel({ b, vorgabe }: { b: Buchung | null; vorgabe: Buchu
 				)}
 			</div>
 			<div className="pair">
-				<Feld label="Betrag">
+				<Feld label={t`Betrag`}>
 					<ZahlFeld einheit="€" name="betrag" ref={betrag} value={e.betrag} placeholder="0" autoComplete="off" onWert={(text) => setze({ betrag: text })} />
 				</Feld>
-				<Feld label="Datum">
+				<Feld label={t`Datum`}>
 					{/* The browser reports a half-typed value as empty, so a controlled field could jump back */}
 					<input className="input" type="date" name="datum" ref={datum} defaultValue={e.datum} onChange={(ev) => setze({ datum: ev.target.value })} />
 				</Feld>
 			</div>
 			{alles && (
 				<button type="button" className="rl-alles" onClick={() => setze({ betrag: fmtInput(alles.stand) })}>
-					{`Ganzen Stand von „${alles.name}“ nehmen: ${eurC(alles.stand)}`}
+					{t`Ganzen Stand von „${alles.name}“ nehmen: ${eurC(alles.stand)}`}
 				</button>
 			)}
-			<Feld label={e.art === 'ausgabe' ? 'Wofür' : 'Notiz'}>
+			<Feld label={e.art === 'ausgabe' ? t`Wofür` : t`Notiz`}>
 				<input className="input" name="text" value={e.text} maxLength={80} placeholder={art.wofuer} autoComplete="off" onChange={(ev) => setze({ text: ev.target.value })} />
 			</Feld>
 			<Vorschau fehler={fehler}>
@@ -226,10 +231,10 @@ function TopfOptionen({ R, toepfe, jahr, mitSparkonto }: { R: Ruecklagen; toepfe
 	const rest = new Map(rlJahr(R, jahr).toepfe.map((x) => [x.t.id, x.ende]));
 	return (
 		<>
-			{mitSparkonto && <option value={SPAR}>{SPARKONTO}</option>}
-			{toepfe.map((t) => (
-				<option key={t.id} value={t.id}>
-					{`${t.name} · ${eur(rest.get(t.id) ?? 0)} übrig`}
+			{mitSparkonto && <option value={SPAR}>{anzeigeName(SPARKONTO)}</option>}
+			{toepfe.map(({ id, name }) => (
+				<option key={id} value={id}>
+					{`${name} · ${t`${eur(rest.get(id) ?? 0)} übrig`}`}
 				</option>
 			))}
 		</>

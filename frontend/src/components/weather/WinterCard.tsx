@@ -1,3 +1,6 @@
+import { t } from '@lingui/core/macro';
+import { locale } from '$lib/i18n/language';
+import { hourTime } from '$lib/i18n/format';
 import { Fragment, useId, useState, type CSSProperties, type PointerEvent } from 'react';
 import { getHourInTimezone } from '$lib/weather/utils';
 import { formatHeight, formatSnowCm, type IceKind, type NewSnow, type SnowLine, type WinterOutlook } from '$lib/weather/winter';
@@ -42,9 +45,9 @@ export function WinterCard({ outlook, timezone, elevation }: Props) {
       <WxCardHeader
         icon="snowflake"
         tone={badgeTone.sky}
-        title="Schnee und Glätte"
+        title={t`Schnee und Glätte`}
         titleId={`${uid}-title`}
-        subtitle={`Dein Ort auf ${formatHeight(elevation, 10)} Höhe`}
+        subtitle={t`Dein Ort auf ${formatHeight(elevation, 10)} Höhe`}
       />
 
       <p className="mt-4 text-lg font-semibold leading-snug text-pretty text-gray-900 dark:text-white">{glue(outlook.headline)}</p>
@@ -54,7 +57,7 @@ export function WinterCard({ outlook, timezone, elevation }: Props) {
           <Icon name="warning" duotone className="mt-0.5 h-5 w-5 shrink-0" />
           <p className="min-w-0 text-sm leading-snug">
             <span className="font-semibold">
-              {ice.label} möglich: {glue(ice.when)}.
+              {glue(t`${ice.label} möglich: ${ice.when}.`)}
             </span>{' '}
             {ice.detail}
           </p>
@@ -62,9 +65,9 @@ export function WinterCard({ outlook, timezone, elevation }: Props) {
       )}
 
       <dl className="mt-3 grid grid-cols-2 gap-2 @lg:grid-cols-3 [&>*:last-child:nth-child(odd)]:col-span-2 @lg:[&>*:last-child:nth-child(odd)]:col-span-1">
-        <Tile label="Schneehöhe jetzt" value={outlook.depthCm === null ? 'Kein Schnee' : `${outlook.depthCm} cm`} />
-        <Tile label="Neuschnee in 24 Std." value={snow.next24 >= 0.05 ? formatSnowCm(snow.next24) : 'Keiner'} />
-        {line && <Tile label="Schneefallgrenze jetzt" value={`${line.estimated ? 'etwa ' : ''}${formatHeight(line.now)}`} />}
+        <Tile label={t`Schneehöhe jetzt`} value={outlook.depthCm === null ? t`Kein Schnee` : `${outlook.depthCm} cm`} />
+        <Tile label={t`Neuschnee in 24 Std.`} value={snow.next24 >= 0.05 ? formatSnowCm(snow.next24) : t`Keiner`} />
+        {line && <Tile label={t`Schneefallgrenze jetzt`} value={line.estimated ? t`etwa ${formatHeight(line.now)}` : formatHeight(line.now)} />}
       </dl>
 
       {(showDays || chart) && (
@@ -75,8 +78,8 @@ export function WinterCard({ outlook, timezone, elevation }: Props) {
       )}
 
       <p className="mt-4 text-xs leading-snug text-gray-500 dark:text-gray-400">
-        Schneehöhe{line ? ' und Schneefallgrenze' : ''} aus dem Wettermodell, nicht gemessen.
-        {line?.estimated && ' Die Grenze ist hier aus der Nullgradgrenze geschätzt.'}
+        {line ? t`Schneehöhe und Schneefallgrenze aus dem Wettermodell, nicht gemessen.` : t`Schneehöhe aus dem Wettermodell, nicht gemessen.`}{' '}
+        {line?.estimated && t`Die Grenze ist hier aus der Nullgradgrenze geschätzt.`}
       </p>
     </section>
   );
@@ -96,12 +99,12 @@ function SnowDays({ snow }: { snow: NewSnow }) {
   const barShare = (cm: number) => Math.max(0.06, cm / maxCm).toFixed(3);
   return (
     <div className="flex min-w-0 flex-col">
-      <h3 className={partTitleClass}>Neuschnee je Tag in cm</h3>
+      <h3 className={partTitleClass}>{t`Neuschnee je Tag in cm`}</h3>
       <ul className="mt-3 flex min-h-[7rem] max-w-[26rem] flex-1 gap-1">
         {snow.days.map((day) => (
           <li key={day.dateKey} className="flex min-w-0 flex-1 flex-col items-center text-xs tabular-nums">
             <span className="sr-only">
-              {day.label}: {day.cm >= 0.05 ? formatSnowCm(day.cm) : 'kein Schnee'}
+              {day.label}: {day.cm >= 0.05 ? formatSnowCm(day.cm) : t`kein Schnee`}
             </span>
             <span className="flex w-full flex-1 flex-col items-center justify-end gap-1" aria-hidden="true">
               {day.cm >= VISIBLE_CM && (
@@ -122,7 +125,7 @@ function SnowDays({ snow }: { snow: NewSnow }) {
           </li>
         ))}
       </ul>
-      {snow.melts && <p className={`mt-2 ${noteClass}`}>Er fällt bei Temperaturen über null und bleibt kaum liegen.</p>}
+      {snow.melts && <p className={`mt-2 ${noteClass}`}>{t`Er fällt bei Temperaturen über null und bleibt kaum liegen.`}</p>}
     </div>
   );
 }
@@ -142,7 +145,7 @@ function SnowLineView({ chart, line, timezone }: { chart: LineChart; line: SnowL
 
   return (
     <div className="min-w-0">
-      <h3 className={partTitleClass}>Schneefallgrenze {glue(line.trend)}</h3>
+      <h3 className={partTitleClass}>{glue(t`Schneefallgrenze ${line.trend}`)}</h3>
       <svg
         className="mt-2 block w-full max-w-[26rem] cursor-crosshair touch-pan-y select-none"
         viewBox={`0 0 ${LINE_CHART.width} ${LINE_CHART.height}`}
@@ -209,16 +212,16 @@ function SnowLineView({ chart, line, timezone }: { chart: LineChart; line: SnowL
       <p className={`mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 ${noteClass}`}>
         <span className="inline-flex items-center gap-1.5">
           <span className={css['wc-key-area']} aria-hidden="true" />
-          {pick ? `${pick.label}: ${formatHeight(pick.height)}` : 'darüber fällt Schnee'}
+          {pick ? `${pick.label}: ${formatHeight(pick.height)}` : t`darüber fällt Schnee`}
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className={css['wc-key-place']} aria-hidden="true" />
-          dein Ort
+          {t`dein Ort`}
         </span>
         {chart.wet.length > 0 && (
           <span className="inline-flex items-center gap-1.5">
             <span className={css['wc-key-wet']} aria-hidden="true" />
-            Niederschlag
+            {t`Niederschlag`}
           </span>
         )}
       </p>
@@ -231,6 +234,6 @@ function valueAt(chart: LineChart, line: SnowLine, index: number, timezone: stri
   const point = chart.points[index];
   const value = line.points[index];
   if (!point || !value) return null;
-  const weekday = value.time.toLocaleDateString('de-DE', { weekday: 'short', timeZone: timezone });
-  return { ...point, label: `${weekday} ${getHourInTimezone(value.time, timezone)} Uhr`, height: value.height };
+  const weekday = value.time.toLocaleDateString(locale, { weekday: 'short', timeZone: timezone });
+  return { ...point, label: `${weekday} ${hourTime(getHourInTimezone(value.time, timezone))}`, height: value.height };
 }

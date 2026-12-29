@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { IconName } from '../icons/glyphs';
 import type { ShareForecast, ShareForecastDay, ShareForecastNote, ShareForecastPage } from './shareForecast';
 import {
@@ -133,7 +134,7 @@ function drawFooter(ctx: Ctx, view: View, height: number) {
 
 /** Dashed line with a note, from here on the models disagree; `inset` moves it in from the edge */
 function drawUncertainDivider(ctx: Ctx, y: number, inset = 0) {
-  const label = 'Ab hier sind sich die Wettermodelle uneinig';
+  const label = t`Ab hier sind sich die Wettermodelle uneinig`;
   const left = PAD + inset;
   const right = W - PAD - inset;
   drawGlyph(ctx, 'info', left + 4, y + 16, 30, DIM);
@@ -168,8 +169,8 @@ function drawRainText(ctx: Ctx, text: string, x: number, baseline: number, size:
 
 /** "Regen 40 % · nur Tageswerte" for days on which the hourly values are missing */
 function dailyOnlyText(day: ShareForecastDay): string {
-  const rain = day.rain ? `${day.precipLabel} ${day.rain}` : 'trocken';
-  return `${rain} · nur Tageswerte`;
+  const rain = day.rain ? `${day.precipLabel} ${day.rain}` : t`trocken`;
+  return t`${rain} · nur Tageswerte`;
 }
 
 // ---- 7 days: grid with times of day ----
@@ -216,7 +217,8 @@ function drawGrid(ctx: Ctx, view: View, header: HeaderLayout, icons: Icons) {
     ctx.fillStyle = WHITE;
     // With a daily amount, name and span move up
     const shift = day.amount ? 14 : 0;
-    const label = fitText(ctx, day.label, 600, 40, GRID.label - 70, 28);
+    // Room for the star only where there is one: "Tomorrow" needs all it can get
+    const label = fitText(ctx, day.label, 600, 40, GRID.label - (day.best ? 70 : 36), 24);
     ctx.fillText(label, PAD + 28, mid - 6 - shift);
     if (day.best) drawGlyph(ctx, 'star', PAD + 28 + ctx.measureText(label).width + 10, mid - 40 - shift, 30, STAR);
     ctx.fillStyle = DIM;
@@ -470,7 +472,7 @@ async function renderPage(forecast: ShareForecast, page: ShareForecastPage, icon
   canvas.width = W;
   canvas.height = MIN_HEIGHT[view.layout];
   const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('Canvas nicht verfügbar');
+  if (!ctx) throw new Error('no canvas');
 
   // Measure first, then set the height: setting it resets the state of the context
   const height = contentHeight(ctx, view, layoutHeader(ctx, view));

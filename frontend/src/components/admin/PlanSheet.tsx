@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { startTransition, useActionState, useState } from 'react';
 import type { AdminUser } from '$lib/adminService';
 import { financePlanAdminService, type FinancePlanAdmin } from '$lib/financePlanService';
@@ -27,7 +28,7 @@ export function PlanSheet({ open, ...form }: Props) {
 }
 
 function PlanForm({ plan, users, onClose, onSaved }: Omit<Props, 'open'>) {
-	const [name, setName] = useState(plan?.name ?? 'Gemeinsam');
+	const [name, setName] = useState(plan?.name ?? t({ message: 'Gemeinsam', context: 'name of a finance plan' }));
 	const [icon, setIcon] = useState(plan?.icon || ICONS[0]);
 	const [members, setMembers] = useState<string[]>([]);
 	const canSave = !!name.trim() && (plan !== null || members.length > 0);
@@ -35,36 +36,36 @@ function PlanForm({ plan, users, onClose, onSaved }: Omit<Props, 'open'>) {
 	async function send(): Promise<void> {
 		if (plan) {
 			await financePlanAdminService.updatePlan(plan.id, { name: name.trim(), icon });
-			onSaved('Finanzplan gespeichert');
+			onSaved(t`Finanzplan gespeichert`);
 		} else {
 			await financePlanAdminService.createPlan(name.trim(), icon, members);
-			onSaved(`„${name.trim()}“ angelegt`);
+			onSaved(t`„${name.trim()}“ angelegt`);
 		}
 	}
 
-	const [error, save, saving] = useActionState(() => failureOf(send, 'Speichern fehlgeschlagen'), null);
+	const [error, save, saving] = useActionState(() => failureOf(send, t`Speichern fehlgeschlagen`), null);
 
 	return (
 		<>
-			<SheetHeader title={plan ? 'Finanzplan bearbeiten' : 'Neuer Finanzplan'} />
+			<SheetHeader title={plan ? t`Finanzplan bearbeiten` : t`Neuer Finanzplan`} />
 			<SheetBody>
 				<SheetError message={saving ? null : error} />
 				<div className="space-y-3">
 					<div>
 						<label htmlFor="household-name" className={label}>
-							Name
+							{t`Name`}
 						</label>
 						<input id="household-name" className={input} maxLength={100} value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" />
 					</div>
 					<fieldset className="m-0 border-0 p-0">
-						<legend className={`${label} p-0`}>Symbol</legend>
+						<legend className={`${label} p-0`}>{t`Symbol`}</legend>
 						<div className="flex flex-wrap gap-1.5">
 							{ICONS.map((option) => (
 								<button
 									key={option}
 									type="button"
 									aria-pressed={icon === option}
-									aria-label={`Symbol ${option}`}
+									aria-label={t`Symbol ${option}`}
 									onClick={() => setIcon(option)}
 									className={`flex h-11 w-11 items-center justify-center rounded-xl border text-xl transition ${
 										icon === option ? 'border-blue-500 bg-blue-50 dark:bg-blue-500/15' : 'border-gray-200 hover:border-gray-300 dark:border-gray-700 dark:hover:border-gray-600'
@@ -77,7 +78,7 @@ function PlanForm({ plan, users, onClose, onSaved }: Omit<Props, 'open'>) {
 					</fieldset>
 					{!plan && (
 						<fieldset className="m-0 border-0 p-0">
-							<legend className={`${label} p-0`}>Mitglieder</legend>
+							<legend className={`${label} p-0`}>{t`Mitglieder`}</legend>
 							<div className="flex flex-wrap gap-1.5">
 								{users.map((user) => {
 									const on = members.includes(user.id);
@@ -104,10 +105,10 @@ function PlanForm({ plan, users, onClose, onSaved }: Omit<Props, 'open'>) {
 			</SheetBody>
 			<SheetFooter>
 				<button type="button" className={btnSecondary} onClick={onClose}>
-					Abbrechen
+					{t`Abbrechen`}
 				</button>
 				<button type="button" className={btnPrimary} onClick={() => startTransition(save)} disabled={saving || !canSave}>
-					{saving ? 'Speichert …' : plan ? 'Speichern' : 'Anlegen'}
+					{saving ? t`Speichert …` : plan ? t`Speichern` : t`Anlegen`}
 				</button>
 			</SheetFooter>
 		</>

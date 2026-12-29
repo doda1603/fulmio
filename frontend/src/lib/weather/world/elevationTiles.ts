@@ -116,7 +116,7 @@ async function loadTile(zoom: number, x: number, y: number): Promise<Float32Arra
   const response = await fetch(`${TILE_URL}/${zoom}/${((x % n) + n) % n}/${y}.png`, {
     signal: AbortSignal.timeout(TILE_TIMEOUT_MS),
   });
-  if (!response.ok) throw new Error(`Höhenkachel ${response.status}`);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
   const bitmap = await createImageBitmap(await response.blob(), {
     colorSpaceConversion: 'none',
     premultiplyAlpha: 'none',
@@ -124,7 +124,7 @@ async function loadTile(zoom: number, x: number, y: number): Promise<Float32Arra
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = TILE_SIZE;
   const context = canvas.getContext('2d', { willReadFrequently: true });
-  if (!context) throw new Error('Kein 2D-Canvas');
+  if (!context) throw new Error('no canvas');
   context.drawImage(bitmap, 0, 0);
   bitmap.close();
   const pixels = context.getImageData(0, 0, TILE_SIZE, TILE_SIZE).data;

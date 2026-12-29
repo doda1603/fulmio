@@ -4,6 +4,8 @@
  * capital at the end of the period, buffer in retirement or earliest pension start. The levers are those of
  * "Schnell durchspielen" (probeSzenario), a tap on a bar plays it through there. Nothing is saved.
  */
+import { plural, t } from '@lingui/core/macro';
+import { capitalize, listOf } from '../i18n/format';
 import { eur, monthLong, NF1, pctSatz } from './format';
 import type { FinanzDaten, Szenario } from './model';
 import { probeLeer, probeSzenario } from './probe';
@@ -15,16 +17,15 @@ type Daten = Pick<FinanzDaten, 'ist' | 'istDepot' | 'ruecklagen' | 'rente'>;
 
 /** How far each assumption is shifted in both directions (points, percent, years) */
 export const SCHRITTE: Record<HebelKey, number> = { rendite: 1, inflation: 1, ausgaben: 10, einnahmen: 10, rente: 2 };
-const TITEL: Record<HebelKey, { name: string; dativ: string; nom: string; plural: boolean }> = {
-	rendite: { name: 'Rendite', dativ: 'der Rendite', nom: 'die Rendite', plural: false },
-	inflation: { name: 'Inflation', dativ: 'der Inflation', nom: 'die Inflation', plural: false },
-	ausgaben: { name: 'Ausgaben', dativ: 'den Ausgaben', nom: 'die Ausgaben', plural: true },
-	einnahmen: { name: 'Einnahmen', dativ: 'den Einnahmen', nom: 'die Einnahmen', plural: true },
-	rente: { name: 'Rentenbeginn', dativ: 'dem Rentenbeginn', nom: 'der Rentenbeginn', plural: false },
+/** `nom`: in an enumeration. `staerkster`: the sentence for the strongest lever, `was` hangs on it, `seiten` says how much */
+const TITEL: Record<HebelKey, { name: string; nom: string; plural: boolean; staerkster: (was: string, seiten: string) => string }> = {
+	rendite: { name: t`Rendite`, nom: t`die Rendite`, plural: false, staerkster: (was, seiten) => t`Am stärksten hängt ${was} an der Rendite: ${seiten}.` },
+	inflation: { name: t`Inflation`, nom: t`die Inflation`, plural: false, staerkster: (was, seiten) => t`Am stärksten hängt ${was} an der Inflation: ${seiten}.` },
+	ausgaben: { name: t`Ausgaben`, nom: t`die Ausgaben`, plural: true, staerkster: (was, seiten) => t`Am stärksten hängt ${was} an den Ausgaben: ${seiten}.` },
+	einnahmen: { name: t`Einnahmen`, nom: t`die Einnahmen`, plural: true, staerkster: (was, seiten) => t`Am stärksten hängt ${was} an den Einnahmen: ${seiten}.` },
+	rente: { name: t`Rentenbeginn`, nom: t`der Rentenbeginn`, plural: false, staerkster: (was, seiten) => t`Am stärksten hängt ${was} an dem Rentenbeginn: ${seiten}.` },
 };
 const zahl = (x: number) => NF1.format(x).replace(/,0$/, '');
-/** „a“, „a und b“, „a, b und c“ */
-const liste = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} und ${xs[xs.length - 1]}`);
 
 /** A calculated case: one assumption shifted by `v` */
 export interface Lauf {
@@ -41,9 +42,10 @@ export interface Lauf {
 
 function text(key: HebelKey, v: number): string {
 	const a = Math.abs(v);
-	if (key === 'rendite' || key === 'inflation') return `${zahl(a)} ${a === 1 ? 'Punkt' : 'Punkte'} ${v < 0 ? 'weniger' : 'mehr'}`;
-	if (key === 'rente') return `${a} ${a === 1 ? 'Jahr' : 'Jahre'} ${v < 0 ? 'früher' : 'später'}`;
-	return `${zahl(a)} % ${v < 0 ? 'weniger' : 'mehr'}`;
+	if (key === 'rendite' || key === 'inflation')
+		return v < 0 ? plural(a, { one: `${zahl(a)} Punkt weniger`, other: `${zahl(a)} Punkte weniger` }) : plural(a, { one: `${zahl(a)} Punkt mehr`, other: `${zahl(a)} Punkte mehr` });
+	if (key === 'rente') return v < 0 ? plural(a, { one: '# Jahr früher', other: '# Jahre früher' }) : plural(a, { one: '# Jahr später', other: '# Jahre später' });
+	return v < 0 ? t`${zahl(a)} % weniger` : t`${zahl(a)} % mehr`;
 }
 
 /** Calculate all cases: each lever once down and up. Inflation does not go below 0 %, pension start only with retirement */
@@ -108,7 +110,7 @@ export interface Empfindlichkeit {
 	satz: string;
 }
 
-const dauer = (n: number) => (n < 12 ? `${n} ${n === 1 ? 'Monat' : 'Monate'}` : n % 12 ? `${Math.floor(n / 12)} J. ${n % 12} M.` : `${n / 12} ${n === 12 ? 'Jahr' : 'Jahre'}`);
+const dauer = (n: number) => (n < 12 ? plural(n, { one: '# Monat', other: '# Monate' }) : n % 12 ? t`${Math.floor(n / 12)} J. ${n % 12} M.` : plural(n / 12, { one: '# Jahr', other: '# Jahre' }));
 const fruehMi = (f: RenteFrueh | null | undefined) => (!f ? null : 'nie' in f ? Infinity : f.mi);
 
 /** How much each assumption shifts the chosen result, strongest lever first; `bis` is the month for the capital.
@@ -131,8 +133,8 @@ export function empfindlichkeit(basis: Basis, alle: Lauf[], mass: EmpfMass, bis:
 				const d = w - w0;
 				const besser = mass === 'frueh' ? -d : d;
 				const wirkung = mass === 'frueh'
-					? (d === 0 ? 'gleich' : d === Infinity ? 'nicht mehr möglich' : `${dauer(Math.abs(d))} ${d < 0 ? 'früher' : 'später'}`)
-					: Math.abs(d) < 0.5 ? 'gleich' : eur(d, { sign: true });
+					? (d === 0 ? t`gleich` : d === Infinity ? t`nicht mehr möglich` : d < 0 ? t`${dauer(-d)} früher` : t`${dauer(d)} später`)
+					: Math.abs(d) < 0.5 ? t`gleich` : eur(d, { sign: true });
 				seiten.push({ key, v: l.v, text: l.text, d, besser, wirkung });
 			}
 			if (!seiten.length) continue;
@@ -145,36 +147,44 @@ export function empfindlichkeit(basis: Basis, alle: Lauf[], mass: EmpfMass, bis:
 	let text = satz(zeilen, mass, bis);
 	// If retirement is already possible now, no assumption can make it earlier
 	if (mass === 'frueh' && basis.frueh && !('nie' in basis.frueh) && basis.frueh.sofort && !zeilen.some((z) => z.spanne >= 1))
-		text = `Rechnerisch ginge der Ruhestand schon ab ${monthLong(basis.frueh.mi)}. Daran ändert keine dieser Annahmen etwas.`;
+		text = t`Rechnerisch ginge der Ruhestand schon ab ${monthLong(basis.frueh.mi)}. Daran ändert keine dieser Annahmen etwas.`;
 	return { mass, plan: w0 !== null && isFinite(w0) ? w0 : null, zeilen, max, satz: text };
 }
 
 function hinweis(key: HebelKey, sim: Sim): string {
 	const sz = sim.sz;
-	if (key === 'rendite') return liste([sz.depot ? 'Sparkonto' : 'Kapital', ...(sz.depot ? ['Depot'] : []), ...(sim.rp ? ['Ruhestand'] : [])]);
-	if (key === 'inflation') return `geplant ${pctSatz(+sz.grund.inflation || 0)}`;
-	if (key === 'ausgaben') return 'alle aus der Planung';
-	if (key === 'einnahmen') return 'alle aus der Planung, ohne Rente';
-	return 'für alle';
+	if (key === 'rendite') return sz.depot ? (sim.rp ? t`Sparkonto, Depot und Ruhestand` : t`Sparkonto und Depot`) : sim.rp ? t`Kapital und Ruhestand` : t`Kapital`;
+	if (key === 'inflation') return t`geplant ${pctSatz(+sz.grund.inflation || 0)}`;
+	if (key === 'ausgaben') return t`alle aus der Planung`;
+	if (key === 'einnahmen') return t`alle aus der Planung, ohne Rente`;
+	return t`für alle`;
 }
 
 /** The strongest lever in one sentence, then the next ones, and what hardly counts */
 function satz(zeilen: EmpfZeile[], mass: EmpfMass, bis: number): string {
 	const genug = (x: EmpfZeile) => x.spanne >= 1;
 	const z = zeilen[0];
-	if (!z || !genug(z)) return 'Keine dieser Annahmen verschiebt das Ergebnis spürbar.';
-	const was = mass === 'kapital' ? `das Kapital Ende ${monthLong(bis)}` : mass === 'puffer' ? 'das Geld im Ruhestand' : 'der früheste Rentenbeginn';
-	const seiten = [...z.seiten].sort((a, b) => a.v - b.v).map((s) =>
-		mass === 'frueh' ? `mit ${s.text} ${s.wirkung}` : Math.abs(s.d) < 0.5 ? `${s.text} ändert nichts` : `${s.text} ${s.besser > 0 ? 'bringt' : 'kostet'} ${eur(Math.abs(s.d))}${mass === 'puffer' ? ' Puffer' : ''}`);
-	let out = `Am stärksten hängt ${was} an ${TITEL[z.key].dativ}: ${seiten.join(', ')}.`;
+	if (!z || !genug(z)) return t`Keine dieser Annahmen verschiebt das Ergebnis spürbar.`;
+	const was = mass === 'kapital' ? t`das Kapital Ende ${monthLong(bis)}` : mass === 'puffer' ? t`das Geld im Ruhestand` : t`der früheste Rentenbeginn`;
+	const seiten = [...z.seiten].sort((a, b) => a.v - b.v).map((s) => {
+		const betrag = eur(Math.abs(s.d));
+		if (mass === 'frueh') return t`mit ${s.text} ${s.wirkung}`;
+		if (Math.abs(s.d) < 0.5) return t`${s.text} ändert nichts`;
+		if (mass === 'puffer') return s.besser > 0 ? t`${s.text} bringt ${betrag} Puffer` : t`${s.text} kostet ${betrag} Puffer`;
+		return s.besser > 0 ? t`${s.text} bringt ${betrag}` : t`${s.text} kostet ${betrag}`;
+	});
+	let out = TITEL[z.key].staerkster(was, seiten.join(', '));
 	// What stays below 10 % of the strongest lever hardly counts (if that one is infinite, the largest finite one applies)
 	const ref = isFinite(z.spanne) ? z.spanne : Math.max(0, ...zeilen.map((x) => x.spanne).filter(isFinite));
 	const kaum = zeilen.slice(1).filter((x) => x.spanne < ref * 0.1);
 	const weiter = zeilen.slice(1, 3).filter((x) => genug(x) && !kaum.includes(x)).map((x) => TITEL[x.key]);
-	if (weiter.length) out += ` Danach ${weiter.length > 1 || weiter[0].plural ? 'kommen' : 'kommt'} ${liste(weiter.map((x) => x.nom))}.`;
+	if (weiter.length) {
+		const danach = listOf(weiter.map((x) => x.nom));
+		out += ' ' + (weiter.length > 1 || weiter[0].plural ? t`Danach kommen ${danach}.` : t`Danach kommt ${danach}.`);
+	}
 	if (kaum.length) {
-		const t = kaum.map((x) => TITEL[x.key]);
-		out += ` ${liste(t.map((x) => x.nom)).replace(/^./, (c) => c.toUpperCase())} ${t.length > 1 || t[0].plural ? 'spielen' : 'spielt'} kaum eine Rolle.`;
+		const xs = kaum.map((x) => TITEL[x.key]), annahmen = capitalize(listOf(xs.map((x) => x.nom)));
+		out += ' ' + (xs.length > 1 || xs[0].plural ? t`${annahmen} spielen kaum eine Rolle.` : t`${annahmen} spielt kaum eine Rolle.`);
 	}
 	return out;
 }

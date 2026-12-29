@@ -1,3 +1,6 @@
+import { t } from '@lingui/core/macro';
+import { locale } from '../i18n/language';
+import { percent, hourTime } from '../i18n/format';
 import type { IconName } from '../icons/glyphs';
 import type { ConsensusData } from '../weatherService';
 import { generateDailySummary } from './descriptions';
@@ -20,7 +23,7 @@ import {
 import { DAY_PART_ORDER } from './simpleForecast';
 import type { SkySceneKey } from './skyScene';
 import type { WeatherData } from './types';
-import { finiteOrNull, formatDecimal, formatTime, getDateKeyInTimezone, getHourInTimezone, getWindDirection, weatherIconSrc } from './utils';
+import { finiteOrNull, formatDecimal, formatTime, getDateKeyInTimezone, getHourInTimezone, getWindDirection, weatherIconSrc, TOMORROW } from './utils';
 
 // "Ein Tag im Detail": one image for a chosen day with temperature curve and rain per
 // hour, the four times of day and the values of the day. Drawn in shareDayCanvas.ts.
@@ -140,7 +143,7 @@ function buildHours(
     points.push({
       x: hour / 23,
       temperature,
-      label: hour % LABEL_EVERY === 0 ? `${hour} Uhr` : null,
+      label: hour % LABEL_EVERY === 0 ? hourTime(hour) : null,
       precipitation: Math.max(0, finiteOrNull(hourly.hourly.precipitation?.[i]) ?? 0),
       kind: kindByHour.get(hour) ?? null,
       past: times[i].getTime() + 3600_000 <= now.getTime(),
@@ -170,12 +173,12 @@ export function buildShareDay(
   if (!day) return null;
   const { row } = day;
   const tz = source.hourly.location.timezone;
-  const place = weatherData.location.name?.trim() || 'Wetter';
+  const place = weatherData.location.name?.trim() || t`Wetter`;
 
-  const date = new Intl.DateTimeFormat('de-DE', { weekday: 'long', day: 'numeric', month: 'long', timeZone: tz }).format(
+  const date = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: tz }).format(
     source.dailyData.daily.time[row.index],
   );
-  const relative = row.isToday || row.label === 'Morgen' ? row.label : null;
+  const relative = row.isToday || row.label === TOMORROW ? row.label : null;
   const dateLine = relative ? `${relative} · ${date}` : date;
   const high = row.tempMax ?? 0;
   const range = row.tempMin === null ? degrees(high) : `${degrees(high)} / ${degrees(row.tempMin)}`;
@@ -193,33 +196,34 @@ export function buildShareDay(
   const dry = (prob ?? 0) < 20 && (amount ?? 0) < 0.2;
   const families = familiesOf(day);
   const main = families[0];
-  const kindWord = families.length > 1 ? 'Gemischt' : label;
+  const kindWord = families.length > 1 ? t`Gemischt` : label;
   facts.push({
     icon: dry ? 'drop' : PRECIP_GLYPH[main],
-    label: !dry && prob !== null ? `Niederschlag · ${prob} %` : 'Niederschlag',
+    label: !dry && prob !== null ? t`Niederschlag · ${percent(prob)}` : t`Niederschlag`,
     // The sentence and the bars explain several types, the tile only says "Gemischt"
-    value: dry ? 'trocken' : formatPrecipAmount(amount) ? `${kindWord} · ${formatPrecipAmount(amount)}` : kindWord,
+    value: dry ? t`trocken` : formatPrecipAmount(amount) ? `${kindWord} · ${formatPrecipAmount(amount)}` : kindWord,
   });
   if (row.sunshineHours !== null) {
-    facts.push({ icon: 'sun', label: 'Sonne', value: `${formatDecimal(row.sunshineHours)} Std.` });
+    facts.push({ icon: 'sun', label: t`Sonne`, value: t`${formatDecimal(row.sunshineHours)} Std.` });
   }
   if (row.windSpeedMax !== null) {
-    const dir = row.windDirection !== null ? ` aus ${getWindDirection(row.windDirection)}` : '';
+    const speed = Math.round(row.windSpeedMax);
+    const wind = row.windDirection !== null ? t`${speed} km/h aus ${getWindDirection(row.windDirection)}` : `${speed} km/h`;
     const gusts = day.storm && day.peakGusts !== null ? day.peakGusts : row.windGustsMax;
     facts.push({
       icon: 'wind',
-      label: day.storm ? 'Wind, Sturmböen' : 'Wind',
-      value: `${Math.round(row.windSpeedMax)} km/h${dir}${gusts !== null ? `, Böen ${Math.round(gusts)}` : ''}`,
+      label: day.storm ? t`Wind, Sturmböen` : t`Wind`,
+      value: gusts !== null ? t`${wind}, Böen ${Math.round(gusts)}` : wind,
     });
   }
   if (row.sunrise && row.sunset) {
-    facts.push({ icon: 'sun-horizon', label: 'Sonne auf / unter', value: `${formatTime(row.sunrise, tz)} / ${formatTime(row.sunset, tz)}` });
+    facts.push({ icon: 'sun-horizon', label: t`Sonne auf / unter`, value: `${formatTime(row.sunrise, tz)} / ${formatTime(row.sunset, tz)}` });
   }
   if (row.uvIndexMax !== null) {
-    facts.push({ icon: 'sunglasses', label: 'UV-Index', value: `${Math.round(row.uvIndexMax)} · ${getUvLevel(row.uvIndexMax).label}` });
+    facts.push({ icon: 'sunglasses', label: t`UV-Index`, value: `${Math.round(row.uvIndexMax)} · ${getUvLevel(row.uvIndexMax).label}` });
   }
   if (row.agreement !== null) {
-    facts.push({ icon: 'check-circle', label: 'Vorhersage', value: `${getModelAgreementLabel(row.agreement)} · ${Math.round(row.agreement)}` });
+    facts.push({ icon: 'check-circle', label: t`Vorhersage`, value: `${getModelAgreementLabel(row.agreement)} · ${Math.round(row.agreement)}` });
   }
 
   const summary = generateDailySummary(source.dailyData, row.index);
@@ -230,7 +234,7 @@ export function buildShareDay(
     .map((p) => `${p.label} ${p.temperature}${p.amount ? ` (${p.amount})` : ''}`)
     .join(', ');
   const text = [
-    `Wetter in ${place}, ${relative ? `${relative}, ${date}` : date}:`,
+    t`Wetter in ${place}, ${relative ? `${relative}, ${date}` : date}:`,
     summary,
     '',
     `${range}, ${rainPhrase({ precipProbability: prob, precipitation: amount, precipLabel: label, precipPhrase: day.precip?.phrase ?? null })}`,
@@ -255,7 +259,7 @@ export function buildShareDay(
     source: shareSource(consensus, source.hourlyFromConsensus),
     sceneKey,
     clouds: SCENE_CLOUDS[sceneKey] ?? 0.5,
-    alt: `Wetter für ${place}, ${dateLine}: ${range}. ${summary}`,
+    alt: t`Wetter für ${place}, ${dateLine}: ${range}. ${summary}`,
     fileName: `${slug}-${dateKey}.jpg`,
     text,
   };

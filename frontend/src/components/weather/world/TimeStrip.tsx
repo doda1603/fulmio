@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { hourTime, percent } from '$lib/i18n/format';
 import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { buildHourlyCurve, CURVE_COLUMN, CURVE_HEIGHT, type HourlyCurve } from '$lib/weather/hourlyCurve';
@@ -136,7 +138,7 @@ export function TimeStrip({ points, timeZone, stage, selectedSlot, onSlotSelect,
         onWheel={stop}
         className={`${css['ts-scroller']} ${playing || drag.dragging ? css['ts-free'] : ''} ${drag.dragging ? css['ts-dragging'] : ''}`}
         role="group"
-        aria-label="Stunden"
+        aria-label={t`Stunden`}
       >
         <div className={css['ts-rail']}>
           <div className="relative flex w-max" ref={track} role="list">
@@ -170,7 +172,7 @@ export function TimeStrip({ points, timeZone, stage, selectedSlot, onSlotSelect,
         max={last}
         step="1"
         value={active}
-        aria-label="Stunde wählen"
+        aria-label={t`Stunde wählen`}
         aria-valuetext={valueText}
         onKeyDown={stop}
         onChange={(e) => {
@@ -192,7 +194,7 @@ export function TimeStrip({ points, timeZone, stage, selectedSlot, onSlotSelect,
             goTo(active + direction * PAGE);
           }}
           disabled={direction < 0 ? active === 0 : active === last}
-          aria-label={direction < 0 ? 'Frühere Stunden' : 'Spätere Stunden'}
+          aria-label={direction < 0 ? t`Frühere Stunden` : t`Spätere Stunden`}
           className={`${css['ts-arrow']} ${direction < 0 ? 'left-0' : 'right-0'}`}
         >
           <Icon name={direction < 0 ? 'caret-left' : 'caret-right'} className="h-5 w-5" />
@@ -216,7 +218,7 @@ interface HourProps {
 
 function Hour({ point, timeZone, active, midnight, top, wet, eager, onClick }: HourProps) {
   const prob = Math.round(point.precipitationProbability);
-  const label = point.isNow ? 'Jetzt' : `${getHourInTimezone(point.time, timeZone)} Uhr`;
+  const label = point.isNow ? t`Jetzt` : hourTime(getHourInTimezone(point.time, timeZone));
 
   return (
     <div role="listitem" className={css['ts-column']}>
@@ -227,7 +229,7 @@ function Hour({ point, timeZone, active, midnight, top, wet, eager, onClick }: H
         draggable={false}
         onClick={onClick}
         aria-current={active ? 'true' : undefined}
-        aria-label={`${label}, ${Math.round(point.temperature)} Grad${spokenPrecip(prob, point.precipitation)}`}
+        aria-label={`${label}, ${t`${Math.round(point.temperature)} Grad`}${spokenPrecip(prob, point.precipitation)}`}
         className={`${css['ts-hour']} ${active ? css['ts-active'] : ''}`}
       >
         <span className={`h-4 text-xs leading-4 tabular-nums ${active || midnight ? 'font-bold text-white' : 'font-medium text-white/80'}`}>
@@ -243,7 +245,7 @@ function Hour({ point, timeZone, active, midnight, top, wet, eager, onClick }: H
           </span>
         </span>
         <span className={`mt-1 h-4 text-xs font-semibold leading-4 tabular-nums ${prob >= 50 ? 'text-sky-100' : 'text-sky-200/90'}`}>
-          {prob >= 10 ? `${prob} %` : ''}
+          {prob >= 10 ? percent(prob) : ''}
         </span>
         {wet && (
           <span className="h-4 whitespace-nowrap text-xs font-medium leading-4 tabular-nums text-sky-100">
