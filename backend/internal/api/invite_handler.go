@@ -129,8 +129,7 @@ func (h *InviteHandler) ListInvites(c *gin.Context) {
 	}
 	invites, err := h.inviteRepo.List()
 	if err != nil {
-		log.Printf("[Invite] failed to list invites: %v", err)
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "database error"})
+		internalError(c, err, "")
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"invites": invites})
@@ -143,12 +142,12 @@ func (h *InviteHandler) RevokeInvite(c *gin.Context) {
 	}
 	id := c.Param("id")
 	if id == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "missing id"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	found, err := h.inviteRepo.Revoke(id)
 	if err != nil {
-		fail(c, http.StatusInternalServerError, "Einladung konnte nicht widerrufen werden")
+		internalError(c, err, "Einladung konnte nicht widerrufen werden")
 		return
 	}
 	if !found {

@@ -2,7 +2,6 @@ package api
 
 import (
 	"errors"
-	"log"
 	"net/http"
 
 	"fulmio/backend/internal/models"
@@ -27,24 +26,24 @@ func (h *AdminHandler) UpdateUser(c *gin.Context) {
 		ThemePreference *string `json:"theme_preference"`
 	}
 	if err := c.ShouldBindJSON(&body); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid body"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	if body.Username == nil && body.Password == nil && body.ThemePreference == nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "no fields to update"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	if body.Username != nil {
 		if len(*body.Username) < 3 {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "username min 3 characters"})
+			fail(c, http.StatusBadRequest, "Benutzername muss mindestens 3 Zeichen lang sein")
 			return
 		}
 		if err := h.userRepo.UpdateUsername(id, *body.Username); err != nil {
 			if errors.Is(err, repository.ErrUsernameTaken) {
-				c.JSON(http.StatusConflict, gin.H{"error": "username already exists"})
+				fail(c, http.StatusConflict, "Benutzername ist bereits vergeben")
 				return
 			}
-			c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to update username"})
+			internalError(c, err, "")
 			return
 		}
 	}
@@ -57,8 +56,7 @@ func (h *AdminHandler) UpdateUser(c *gin.Context) {
 		// A password set by an admin ends every session of the account: whoever
 		// was signed in with the old one (a lost phone, say) is out.
 		if err := h.userRepo.ReplacePassword(id, *body.Password); err != nil {
-			log.Printf("[Admin] replace password of user %s: %v", id, err)
-			c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to update password"})
+			internalError(c, err, "")
 			return
 		}
 	}
@@ -68,18 +66,22 @@ func (h *AdminHandler) UpdateUser(c *gin.Context) {
 		case "light", "dark", "system":
 			// valid
 		default:
-			c.JSON(http.StatusBadRequest, gin.H{"error": "invalid theme preference"})
+			fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 			return
 		}
 		if err := h.userRepo.SetThemePreference(id, theme); err != nil {
-			c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to update theme preference"})
+			internalError(c, err, "")
 			return
 		}
 	}
 	// return updated user
 	user, err := h.userRepo.GetUserByID(id)
-	if err != nil || user == nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to load user"})
+	if err != nil {
+		internalError(c, err, "")
+		return
+	}
+	if user == nil {
+		fail(c, http.StatusNotFound, "Benutzer nicht gefunden")
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"user": user})
@@ -92,7 +94,7 @@ func (h *AdminHandler) DeleteUser(c *gin.Context) {
 	}
 	id := c.Param("id")
 	if id == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "missing id"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	if err := h.accounts.erase(id); err != nil {
@@ -109,12 +111,12 @@ func NewAdminHandler(userRepo *repository.UserRepository, accounts *AccountHandl
 func requireAdminSimple(c *gin.Context) bool {
 	u, ok := c.Get("user")
 	if !ok {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "not authenticated"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return false
 	}
 	user, ok := u.(*models.User)
 	if !ok || user == nil || !user.IsAdmin {
-		c.JSON(http.StatusForbidden, gin.H{"error": "admin required"})
+		fail(c, http.StatusForbidden, "Dafür brauchst du Admin-Rechte")
 		return false
 	}
 	return true
@@ -127,7 +129,7 @@ func (h *AdminHandler) GetUsers(c *gin.Context) {
 	}
 	users, err := h.userRepo.ListAuthUsers()
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "database error"})
+		internalError(c, err, "")
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"users": users})
@@ -143,11 +145,11 @@ func (h *AdminHandler) SetUserAdmin(c *gin.Context) {
 		IsAdmin bool `json:"is_admin"`
 	}
 	if err := c.ShouldBindJSON(&body); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid body"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	if err := h.userRepo.SetAdmin(id, body.IsAdmin); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "update failed"})
+		internalError(c, err, "")
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"ok": true})
@@ -163,11 +165,11 @@ func (h *AdminHandler) SetUserSharesDefaultList(c *gin.Context) {
 		SharesDefaultList bool `json:"shares_default_list"`
 	}
 	if err := c.ShouldBindJSON(&body); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid body"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	if err := h.userRepo.SetSharesDefaultList(id, body.SharesDefaultList); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "update failed"})
+		internalError(c, err, "")
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"ok": true})
@@ -181,11 +183,11 @@ func (h *AdminHandler) SetUserPermissions(c *gin.Context) {
 	id := c.Param("id")
 	var body models.ModulePermissions
 	if err := c.ShouldBindJSON(&body); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid body"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	if err := h.userRepo.SetModulePermissions(id, body); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "update failed"})
+		internalError(c, err, "")
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"ok": true, "module_permissions": body})
@@ -204,47 +206,47 @@ func (h *AdminHandler) CreateUser(c *gin.Context) {
 		ModulePermissions *models.ModulePermissions `json:"module_permissions"`
 	}
 	if err := c.ShouldBindJSON(&body); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid body"})
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
-	if body.Username == "" || body.Password == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "username and password required"})
+	if len(body.Username) < 3 {
+		fail(c, http.StatusBadRequest, "Benutzername muss mindestens 3 Zeichen lang sein")
 		return
 	}
-	if len(body.Username) < 3 || len(body.Password) < 8 {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "username min 3, password min 8 characters"})
+	if len(body.Password) < 8 {
+		fail(c, http.StatusBadRequest, "Passwort muss mindestens 8 Zeichen lang sein")
 		return
 	}
 
 	// check duplicate username
 	if existing, err := h.userRepo.GetUserByUsername(body.Username); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "database error"})
+		internalError(c, err, "")
 		return
 	} else if existing != nil {
-		c.JSON(http.StatusConflict, gin.H{"error": "username already exists"})
+		fail(c, http.StatusConflict, "Benutzername ist bereits vergeben")
 		return
 	}
 
 	user, err := h.userRepo.CreateUser(body.Username, body.Password)
 	if errors.Is(err, repository.ErrUsernameTaken) {
-		c.JSON(http.StatusConflict, gin.H{"error": "username already exists"})
+		fail(c, http.StatusConflict, "Benutzername ist bereits vergeben")
 		return
 	}
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to create user"})
+		internalError(c, err, "")
 		return
 	}
 	if body.IsAdmin {
 		// elevate to admin if requested
 		if err := h.userRepo.SetAdmin(user.ID, true); err != nil {
-			c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to set admin"})
+			internalError(c, err, "Das Konto ist angelegt, aber die Admin-Rechte fehlen noch.")
 			return
 		}
 		user.IsAdmin = true
 	}
 	if body.SharesDefaultList {
 		if err := h.userRepo.SetSharesDefaultList(user.ID, true); err != nil {
-			c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to set shares_default_list"})
+			internalError(c, err, "Das Konto ist angelegt, aber die gemeinsame Einkaufsliste fehlt noch.")
 			return
 		}
 		user.SharesDefaultList = true

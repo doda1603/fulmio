@@ -1,8 +1,7 @@
 import { t } from '@lingui/core/macro';
 import { config } from './config';
 import { authService } from './authService';
-import { language } from './i18n/language';
-import { serverText, type Refusal } from './i18n/serverText';
+import { serverText } from './i18n/serverText';
 
 export interface ModulePermissions {
   weather: boolean;
@@ -102,18 +101,9 @@ export interface SystemStatus {
   runtime?: SystemRuntime;
 }
 
-/** The API answers errors as JSON or plain text; both become one readable message. */
+/** What the API says about an error. Anything but JSON comes from something in between and is no text for people. */
 async function readError(res: Response, fallback: string): Promise<string> {
-  const text = await res.text().catch(() => '');
-  if (!text) return fallback;
-  let refusal: Refusal;
-  try {
-    refusal = JSON.parse(text);
-  } catch {
-    return text;
-  }
-  // Without `lang` the admin routes answer in English, whatever the language of the account
-  return serverText({ lang: language, ...refusal }, fallback);
+  return serverText(await res.json().catch(() => null), fallback);
 }
 
 export const adminService = {

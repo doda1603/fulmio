@@ -59,12 +59,12 @@ func NewAdminStatusHandler(userRepo *repository.UserRepository, weatherSvc *serv
 func requireAdminForStatus(c *gin.Context) bool {
 	u, ok := c.Get("user")
 	if !ok {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "not authenticated"})
+		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
 		return false
 	}
 	user, ok := u.(*models.User)
 	if !ok || user == nil || !user.IsAdmin {
-		c.JSON(http.StatusForbidden, gin.H{"error": "admin required"})
+		fail(c, http.StatusForbidden, "Dafür brauchst du Admin-Rechte")
 		return false
 	}
 	return true

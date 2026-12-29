@@ -10,6 +10,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
+	"fulmio/backend/internal/i18n"
 	"fulmio/backend/internal/models"
 	"fulmio/backend/internal/repository"
 )
@@ -180,14 +181,15 @@ func (h *FinancePlanHandler) SaveReminder(c *gin.Context) {
 // --- admin ----------------------------------------------------------------
 // Admins decide who shares a plan. These endpoints never return the plan itself.
 
-func financeFail(c *gin.Context, err error, notFound, fallback string) {
+// financeFail answers for a change that did not work. Without failed it says that it could not be saved.
+func financeFail(c *gin.Context, err error, notFound, failed string) {
 	switch {
 	case errors.Is(err, sql.ErrNoRows):
 		fail(c, http.StatusNotFound, notFound)
 	case errors.Is(err, models.ErrFinancePlanTaken):
 		fail(c, http.StatusConflict, "Diese Person hat schon einen eigenen Finanzplan. Nimm sie dort zuerst heraus.")
 	default:
-		c.JSON(http.StatusInternalServerError, gin.H{"error": fallback})
+		internalError(c, err, failed)
 	}
 }
 
@@ -198,7 +200,7 @@ func (h *FinancePlanHandler) AdminList(c *gin.Context) {
 	}
 	plans, err := h.repo.ListAll()
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to list plans"})
+		internalError(c, err, "")
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"plans": plans})
@@ -212,17 +214,17 @@ func (h *FinancePlanHandler) AdminCreate(c *gin.Context) {
 	admin := c.MustGet("user").(*models.User)
 	var req models.CreateFinancePlanRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		badRequest(c, "invalid request body")
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	if req.Name = clip(req.Name, 100); req.Name == "" {
-		badRequest(c, "name cannot be empty")
+		fail(c, http.StatusBadRequest, "Der Plan braucht einen Namen")
 		return
 	}
 	req.Icon = clip(req.Icon, 16)
 	plan, err := h.repo.Create(admin.ID, &req)
 	if err != nil {
-		financeFail(c, err, "Benutzer nicht gefunden", "failed to create plan")
+		financeFail(c, err, "Benutzer nicht gefunden", "")
 		return
 	}
 	c.JSON(http.StatusCreated, plan)
@@ -235,13 +237,13 @@ func (h *FinancePlanHandler) AdminUpdate(c *gin.Context) {
 	}
 	var req models.UpdateFinancePlanRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		badRequest(c, "invalid request body")
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	if req.Name != nil {
 		name := clip(*req.Name, 100)
 		if name == "" {
-			badRequest(c, "name cannot be empty")
+			fail(c, http.StatusBadRequest, "Der Plan braucht einen Namen")
 			return
 		}
 		req.Name = &name
@@ -252,7 +254,7 @@ func (h *FinancePlanHandler) AdminUpdate(c *gin.Context) {
 	}
 	plan, err := h.repo.Update(c.Param("id"), &req)
 	if err != nil {
-		financeFail(c, err, "Finanzplan nicht gefunden", "failed to update plan")
+		financeFail(c, err, "Finanzplan nicht gefunden", "")
 		return
 	}
 	c.JSON(http.StatusOK, plan)
@@ -264,7 +266,7 @@ func (h *FinancePlanHandler) AdminDelete(c *gin.Context) {
 		return
 	}
 	if err := h.repo.Delete(c.Param("id")); err != nil {
-		financeFail(c, err, "Finanzplan nicht gefunden", "failed to delete plan")
+		financeFail(c, err, "Finanzplan nicht gefunden", i18n.Mark("Der Plan ließ sich nicht löschen"))
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"ok": true})
@@ -277,12 +279,12 @@ func (h *FinancePlanHandler) AdminAddMember(c *gin.Context) {
 	}
 	var req models.AddFinancePlanMemberRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		badRequest(c, "invalid request body")
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
 	plan, err := h.repo.AddMember(c.Param("id"), strings.TrimSpace(req.UserID))
 	if err != nil {
-		financeFail(c, err, "Finanzplan oder Benutzer nicht gefunden", "failed to add member")
+		financeFail(c, err, "Finanzplan oder Benutzer nicht gefunden", "")
 		return
 	}
 	c.JSON(http.StatusOK, plan)
@@ -294,7 +296,7 @@ func (h *FinancePlanHandler) AdminRemoveMember(c *gin.Context) {
 		return
 	}
 	if err := h.repo.RemoveMember(c.Param("id"), c.Param("userId")); err != nil {
-		financeFail(c, err, "Mitglied nicht gefunden", "failed to remove member")
+		financeFail(c, err, "Mitglied nicht gefunden", "")
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"ok": true})

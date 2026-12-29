@@ -2,6 +2,7 @@ import { t } from '@lingui/core/macro';
 import { startTransition, useActionState, useState } from 'react';
 import { formatLastActivity } from '$lib/adminInsights';
 import { adminService, type AdminUser, type ModulePermissions } from '$lib/adminService';
+import { PASSWORD_MIN, USERNAME_MIN } from '$lib/authForm';
 import { SELECTABLE_MODULES } from '$lib/moduleCatalog';
 import { locale } from '$lib/i18n/language';
 import { failureOf } from '$lib/react/errors';
@@ -23,8 +24,6 @@ interface Props {
 
 type Tab = 'account' | 'modules';
 
-const MIN_USERNAME = 3;
-const MIN_PASSWORD = 6;
 const TABS: { value: Tab; label: string }[] = [
 	{ value: 'account', label: t`Konto` },
 	{ value: 'modules', label: t`Module` }
@@ -55,9 +54,9 @@ function fieldsOf(user: AdminUser | null): Fields {
 }
 
 function mistakeIn({ username, password }: Fields, creating: boolean): string | null {
-	if (username.trim().length < MIN_USERNAME) return t`Der Benutzername braucht mindestens ${MIN_USERNAME} Zeichen.`;
+	if (username.trim().length < USERNAME_MIN) return t`Der Benutzername braucht mindestens ${USERNAME_MIN} Zeichen.`;
 	if (creating && !password) return t`Bitte ein Passwort vergeben.`;
-	if (password && password.length < MIN_PASSWORD) return t`Das Passwort braucht mindestens ${MIN_PASSWORD} Zeichen.`;
+	if (password && password.length < PASSWORD_MIN) return t`Das Passwort braucht mindestens ${PASSWORD_MIN} Zeichen.`;
 	return null;
 }
 

@@ -339,8 +339,8 @@ msgid "Dabei seit {0}"
 msgstr "Dabei seit {0}"
 
 #: src/components/admin/UserSheet.tsx
-msgid "Das Passwort braucht mindestens {MIN_PASSWORD} Zeichen."
-msgstr "Das Passwort braucht mindestens {MIN_PASSWORD} Zeichen."
+msgid "Das Passwort braucht mindestens {PASSWORD_MIN} Zeichen."
+msgstr "Das Passwort braucht mindestens {PASSWORD_MIN} Zeichen."
 
 #: src/components/admin/AdminStatus.tsx
 msgid "Datenbank"
@@ -360,8 +360,8 @@ msgid "Datenbank verbunden"
 msgstr "Datenbank verbunden"
 
 #: src/components/admin/UserSheet.tsx
-msgid "Der Benutzername braucht mindestens {MIN_USERNAME} Zeichen."
-msgstr "Der Benutzername braucht mindestens {MIN_USERNAME} Zeichen."
+msgid "Der Benutzername braucht mindestens {USERNAME_MIN} Zeichen."
+msgstr "Der Benutzername braucht mindestens {USERNAME_MIN} Zeichen."
 
 #: src/components/admin/InviteSheet.tsx
 msgid "Der Link gilt nur für die gewählten Module."
