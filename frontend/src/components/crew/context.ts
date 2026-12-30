@@ -18,6 +18,8 @@ export type Sheet =
 	| { kind: 'jobs' | 'memory' | 'skills' | 'files'; channel: CrewChannel }
 	/** What this account has uploaded */
 	| { kind: 'storage' }
+	/** The own account and its settings, on a phone a tab */
+	| { kind: 'you' }
 	| { kind: 'push' }
 	/** The own keys, and comparing them with those of the other person */
 	| { kind: 'keys' }

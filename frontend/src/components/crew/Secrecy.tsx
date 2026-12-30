@@ -83,7 +83,7 @@ function wasAsked(userId: string): boolean {
 	}
 }
 
-/** Whether to say above the text field that conversations can be encrypted. Only until somebody has said no once, it stays in the list of messages. */
+/** Whether to say above the text field that conversations can be encrypted. Only until somebody has said no once, it stays with the settings of the account. */
 export function useKeysOffer(state: Secrecy | null): (() => void) | null {
 	const { me } = useCrew();
 	const [gone, setGone] = useState(() => wasAsked(me.id));

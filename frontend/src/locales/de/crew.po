@@ -67,6 +67,11 @@ msgstr "{0, plural, one {# Erwähnung} other {# Erwähnungen}}"
 msgid "{0, plural, one {# neue Nachricht} other {# neue Nachrichten}}"
 msgstr "{0, plural, one {# neue Nachricht} other {# neue Nachrichten}}"
 
+#. placeholder {0}: view.openReports
+#: src/components/crew/You.tsx
+msgid "{0, plural, one {# offene Meldung} other {# offene Meldungen}}"
+msgstr "{0, plural, one {# offene Meldung} other {# offene Meldungen}}"
+
 #. placeholder {0}: people.length
 #: src/lib/crew/typing.ts
 msgid "{0, plural, one {# Person antwortet gerade…} other {# Leute antworten gerade…}}"
@@ -463,6 +468,18 @@ msgstr "{name} unterbrechen"
 #: src/lib/crew/reports.ts
 msgid "{name} wurde aus Crew ausgeschlossen"
 msgstr "{name} wurde aus Crew ausgeschlossen"
+
+#: src/components/crew/Sidebar.tsx
+msgid "{name}, {hot} für dich"
+msgstr "{name}, {hot} für dich"
+
+#: src/components/crew/Sidebar.tsx
+msgid "{name}, Meldungen sind auf diesem Gerät aus"
+msgstr "{name}, Meldungen sind auf diesem Gerät aus"
+
+#: src/components/crew/Sidebar.tsx
+msgid "{name}, Neues"
+msgstr "{name}, Neues"
 
 #: src/components/crew/Reports.tsx
 msgid "{name}: Bild oder Datei"
@@ -905,7 +922,7 @@ msgstr "Auch keine Anrufe. Die Unterhaltung bleibt in der Liste still."
 msgid "Auch verdecken"
 msgstr "Auch verdecken"
 
-#: src/components/crew/Sidebar.tsx
+#: src/components/crew/You.tsx
 msgid "Auch, dass ich aufnehme. Gilt in beide Richtungen"
 msgstr "Auch, dass ich aufnehme. Gilt in beide Richtungen"
 
@@ -935,6 +952,14 @@ msgstr "Auf dem Server ist kein Speicher eingerichtet, Bilder und Dateien gehen 
 #: src/components/crew/Keys.tsx
 msgid "Auf diesem Gerät als gleich bestätigt"
 msgstr "Auf diesem Gerät als gleich bestätigt"
+
+#: src/components/crew/You.tsx
+msgid "Auf diesem Gerät an"
+msgstr "Auf diesem Gerät an"
+
+#: src/components/crew/You.tsx
+msgid "Auf diesem Gerät aus"
+msgstr "Auf diesem Gerät aus"
 
 #: src/components/crew/Keys.tsx
 msgid "Auf diesem Gerät noch nicht geöffnet"
@@ -1117,12 +1142,17 @@ msgstr "Beleidigung oder Belästigung"
 #: src/components/crew/CrewPage.tsx
 #: src/components/crew/DirectSheets.tsx
 #: src/components/crew/ServerSheets.tsx
+#: src/components/crew/You.tsx
 msgid "Benachrichtigungen"
 msgstr "Benachrichtigungen"
 
 #: src/components/crew/DirectSheets.tsx
 msgid "Benutzername"
 msgstr "Benutzername"
+
+#: src/components/crew/Sidebar.tsx
+msgid "Bereiche"
+msgstr "Bereiche"
 
 #: src/lib/crew/servers.ts
 msgid "Besitzer"
@@ -1214,6 +1244,10 @@ msgstr "Bilder und Dateien"
 msgid "Bilder und Dateien anhängen"
 msgstr "Bilder und Dateien anhängen"
 
+#: src/components/crew/You.tsx
+msgid "Bilder und Dateien, die du geschickt hast"
+msgstr "Bilder und Dateien, die du geschickt hast"
+
 #: src/components/crew/Filter.tsx
 msgid "Bilder von anderen"
 msgstr "Bilder von anderen"
@@ -1290,7 +1324,7 @@ msgid "Blockiert"
 msgstr "Blockiert"
 
 #: src/components/crew/Requests.tsx
-#: src/components/crew/Sidebar.tsx
+#: src/components/crew/You.tsx
 msgid "Blockierte Personen"
 msgstr "Blockierte Personen"
 
@@ -1328,6 +1362,10 @@ msgstr "Chat einblenden"
 #: src/components/crew/Sidebar.tsx
 msgid "Chats"
 msgstr "Chats"
+
+#: src/components/crew/CrewPage.tsx
+msgid "Chats und Server stehen links, am Handy wischst du dorthin."
+msgstr "Chats und Server stehen links, am Handy wischst du dorthin."
 
 #: src/components/crew/CrewPage.tsx
 msgid "Chats, {news} für dich"
@@ -1578,6 +1616,10 @@ msgstr "Dein Gerät schickt sein Bild an jeden einzeln. Je mehr Leute zusehen, d
 msgid "Dein Konto hat Crew noch nicht"
 msgstr "Dein Konto hat Crew noch nicht"
 
+#: src/components/crew/You.tsx
+msgid "Dein Konto in Crew"
+msgstr "Dein Konto in Crew"
+
 #: src/components/crew/Voice.tsx
 msgid "Dein Mikrofon ist gerade unterbrochen, die anderen hören dich nicht."
 msgstr "Dein Mikrofon ist gerade unterbrochen, die anderen hören dich nicht."
@@ -1612,7 +1654,7 @@ msgid "Dein Wiederherstellungscode"
 msgstr "Dein Wiederherstellungscode"
 
 #: src/components/crew/OwnAgents.tsx
-#: src/components/crew/Sidebar.tsx
+#: src/components/crew/You.tsx
 msgid "Deine Agenten"
 msgstr "Deine Agenten"
 
@@ -1625,7 +1667,7 @@ msgid "Deine Aufnahme"
 msgstr "Deine Aufnahme"
 
 #: src/components/crew/Reports.tsx
-#: src/components/crew/Sidebar.tsx
+#: src/components/crew/You.tsx
 msgid "Deine Meldungen"
 msgstr "Deine Meldungen"
 
@@ -1944,6 +1986,11 @@ msgstr "Drohung oder Hass"
 msgid "Du"
 msgstr "Du"
 
+#: src/components/crew/Sidebar.tsx
+msgctxt "the own account"
+msgid "Du"
+msgstr "Du"
+
 #: src/components/crew/AgentFields.tsx
 msgid "Du … (Was soll er tun, worauf achten, was lassen?)"
 msgstr "Du … (Was soll er tun, worauf achten, was lassen?)"
@@ -2191,8 +2238,13 @@ msgid "Einschalten"
 msgstr "Einschalten"
 
 #: src/components/crew/ActionMenus.tsx
+#: src/components/crew/You.tsx
 msgid "Einstellungen"
 msgstr "Einstellungen"
+
+#: src/components/crew/Sidebar.tsx
+msgid "Einstellungen und Speicher"
+msgstr "Einstellungen und Speicher"
 
 #: src/components/crew/CrewPage.tsx
 #: src/components/crew/ManageModels.tsx
@@ -2327,7 +2379,7 @@ msgstr "Feuer"
 
 #: src/components/crew/Filter.tsx
 #: src/components/crew/ServerSheets.tsx
-#: src/components/crew/Sidebar.tsx
+#: src/components/crew/You.tsx
 msgid "Filter"
 msgstr "Filter"
 
@@ -3232,8 +3284,8 @@ msgstr "Mehr zu {0}"
 msgid "Mehr zum Server"
 msgstr "Mehr zum Server"
 
-#: src/components/crew/Sidebar.tsx
 #: src/components/crew/Storage.tsx
+#: src/components/crew/You.tsx
 msgid "Mein Speicher"
 msgstr "Mein Speicher"
 
@@ -3276,6 +3328,7 @@ msgid "Meldungen sind hier ausgegangen"
 msgstr "Meldungen sind hier ausgegangen"
 
 #: src/components/crew/Sidebar.tsx
+#: src/components/crew/You.tsx
 msgid "Meldungen, Agenten, Modelle, Limits und Kosten"
 msgstr "Meldungen, Agenten, Modelle, Limits und Kosten"
 
@@ -4168,6 +4221,11 @@ msgstr "Senden"
 msgid "Server"
 msgstr "Server"
 
+#: src/components/crew/Sidebar.tsx
+msgctxt "all of them"
+msgid "Server"
+msgstr "Server"
+
 #: src/components/crew/CrewPage.tsx
 #: src/components/crew/ServerSheets.tsx
 #: src/components/crew/Sidebar.tsx
@@ -4192,10 +4250,6 @@ msgstr "Server löschen und Person ausschließen"
 msgid "Server und Kanäle"
 msgstr "Server und Kanäle"
 
-#: src/components/crew/CrewPage.tsx
-msgid "Server und Kanäle stehen links, am Handy wischst du dorthin."
-msgstr "Server und Kanäle stehen links, am Handy wischst du dorthin."
-
 #: src/components/crew/ServerSheets.tsx
 msgid "Server verlassen"
 msgstr "Server verlassen"
@@ -4203,6 +4257,10 @@ msgstr "Server verlassen"
 #: src/lib/crew/reports.ts
 msgid "Sexuelle Inhalte"
 msgstr "Sexuelle Inhalte"
+
+#: src/components/crew/You.tsx
+msgid "Sicherheit"
+msgstr "Sicherheit"
 
 #: src/components/crew/Keys.tsx
 msgid "Sicherheitsnummer"
@@ -4737,6 +4795,7 @@ msgstr "Verschlüsselte Unterhaltungen werden auf deinem Gerät durchsucht…"
 
 #: src/components/crew/Keys.tsx
 #: src/components/crew/Secrecy.tsx
+#: src/components/crew/You.tsx
 msgid "Verschlüsselung"
 msgstr "Verschlüsselung"
 
@@ -4744,8 +4803,13 @@ msgstr "Verschlüsselung"
 msgid "Verstanden"
 msgstr "Verstanden"
 
+#: src/components/crew/You.tsx
+msgid "Verwalten"
+msgstr "Verwalten"
+
 #: src/components/crew/Admin.tsx
 #: src/components/crew/Sidebar.tsx
+#: src/components/crew/You.tsx
 msgid "Verwaltung"
 msgstr "Verwaltung"
 
@@ -5175,7 +5239,7 @@ msgstr "Worum geht es? (freiwillig)"
 msgid "wurde entfernt"
 msgstr "wurde entfernt"
 
-#: src/components/crew/Sidebar.tsx
+#: src/components/crew/You.tsx
 msgid "Zeigen, dass ich tippe"
 msgstr "Zeigen, dass ich tippe"
 

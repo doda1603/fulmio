@@ -34,7 +34,8 @@ function useKeyAction<T = void>(act: (input: T) => Promise<unknown>) {
 	);
 }
 
-const STATUS: Record<KeyringView['status'], string> = {
+/** Where the own keys stand, for the entry that leads to them */
+export const KEYS_STATUS: Record<KeyringView['status'], string> = {
 	off: '',
 	loading: t`Wird geladen…`,
 	failed: t`Gerade nicht zu erreichen`,
@@ -43,22 +44,6 @@ const STATUS: Record<KeyringView['status'], string> = {
 	replaced: t`Auf diesem Gerät noch nicht geöffnet`,
 	ready: t`Eingerichtet`
 };
-
-/** In the list of messages, for those who may already use it */
-export function KeysEntry() {
-	const { open } = useCrew();
-	const { status } = useKeyring();
-	if (status === 'off') return null;
-	return (
-		<button type="button" className="cw-item mt-2" onClick={() => open({ kind: 'keys' })}>
-			<Icon name="key" className="h-4 w-4" />
-			<span className="min-w-0 flex-1 text-left">
-				<span className="block">{t`Verschlüsselung`}</span>
-				<span className="cw-label block font-normal">{STATUS[status]}</span>
-			</span>
-		</button>
-	);
-}
 
 /** Nobody but the one who has built it has checked it so far */
 const NOT_YET = t`Im Aufbau: Verschlüsselt wird, sobald ihr beide Schlüssel habt. Von außen geprüft hat das noch niemand.`;

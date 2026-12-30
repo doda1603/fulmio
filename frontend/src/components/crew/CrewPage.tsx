@@ -6,7 +6,8 @@ import type { CrewView } from '$lib/crew/session';
 import { directsOf } from '$lib/crew/directs';
 import { expiresAt } from '$lib/crew/keep';
 import { agentsAt } from '$lib/crew/notes';
-import { badgeOf, entrance, HOME, lastIn, listed, neighbour, partingText, placeOf, rememberChannel } from '$lib/crew/servers';
+import { badgeOf, entrance, HOME, lastIn, lastServer, listed, neighbour, partingText, placeOf, rememberChannel } from '$lib/crew/servers';
+import { placeFrom, tabOf, YOU } from '$lib/crew/tabs';
 import { showsPictures } from '$lib/crew/tiles';
 import type { CrewChannel, CrewMessage, CrewReply, CrewServer } from '$lib/crew/types';
 import { holdUpdate } from '$lib/pwa/appUpdate';
@@ -55,6 +56,7 @@ import { Sidebar } from './Sidebar';
 import { ChannelFiles, LeftBehind, MyStorage, StoredActions } from './Storage';
 import { Tips } from './Tips';
 import { CallBar, Ringing, VoiceStage } from './Voice';
+import { YouSheet } from './You';
 
 const LAST_CHANNEL = 'crew_last_channel';
 
@@ -132,7 +134,7 @@ export function CrewPage({ channelId, inviteCode, toInvitations, toReports, mana
 	const [inviteDone, setInviteDone] = useState(false);
 	const [returnDone, setReturnDone] = useState(false);
 	/** Server chosen at the left. Holds until another channel opens, from then on it is that of the channel. */
-	const [picked, setPicked] = useState<{ place: string; from: string | null } | null>(toInvitations || toReports ? { place: HOME, from: null } : aiServer ? { place: aiServer, from: null } : null);
+	const [picked, setPicked] = useState<{ place: string; from: string | null } | null>(toInvitations ? { place: HOME, from: null } : toReports ? { place: YOU, from: null } : aiServer ? { place: aiServer, from: null } : null);
 	// eslint-disable-next-line lingui/no-unlocalized-strings -- stored like this on the devices
 	const [people, setPeople] = useStoredChoice('crew_people', ['offen', 'zu']);
 	/** With less room the people lie over the chat, and only until somebody has seen enough (crew.css) */
@@ -252,9 +254,10 @@ export function CrewPage({ channelId, inviteCode, toInvitations, toReports, mana
 		rememberChannel(home, openId);
 	}, [openId, home]);
 
-	const chosen = picked?.from === openId ? picked.place : home;
-	const known = chosen === HOME || view.servers.some((s) => s.id === chosen);
-	const place = known && chosen ? chosen : (view.servers[0]?.id ?? HOME);
+	const place = placeFrom({ picked: picked?.from === openId ? picked.place : undefined, home, servers: view.servers, tabs: swiped });
+	/** Where the tab for servers goes back to */
+	const [visited, setVisited] = useState(lastServer);
+	if (tabOf(place) === 'servers' && place !== visited) setVisited(place);
 
 	/** With the list next to the chat the channel changes too, on a phone somebody first looks what there is. */
 	function enter(to: string) {
@@ -303,6 +306,12 @@ export function CrewPage({ channelId, inviteCode, toInvitations, toReports, mana
 		},
 		complain: (problem) => void toast.error(problem, 4500)
 	};
+
+	function manage() {
+		setSheet(null);
+		onShow(`?verwaltung=${view.openReports > 0 ? 'meldungen' : 'agenten'}`);
+		pane('chat');
+	}
 
 	const page = view.me?.superadmin ? adminTab(managing) : null;
 	const ai = view.servers.find((s) => s.id === aiServer && s.role === 'owner');
@@ -355,13 +364,12 @@ export function CrewPage({ channelId, inviteCode, toInvitations, toReports, mana
 					<Sidebar
 						view={view}
 						place={place}
+						lastServer={visited}
+						tabs={swiped}
 						onPlace={enter}
 						managing={!!page}
 						away={inSettings}
-						onManage={() => {
-							onShow(`?verwaltung=${view.openReports > 0 ? 'meldungen' : 'agenten'}`);
-							pane('chat');
-						}}
+						onManage={manage}
 					/>
 					<main className="cw-pane cw-chat" ref={chat}>
 						{!inSettings && <Ringing view={view} />}
@@ -397,7 +405,7 @@ export function CrewPage({ channelId, inviteCode, toInvitations, toReports, mana
 				</div>
 			</div>
 			{/* Escape reaches both, only the upper one may close */}
-			<Sheets view={view} sheet={sheet} at={at} onClose={() => !over && setSheet(null)} onShut={shut} />
+			<Sheets view={view} sheet={sheet} at={at} onClose={() => !over && setSheet(null)} onShut={shut} onManage={manage} />
 			<CrewSheet open={!!over} size={over?.kind === 'stored' && !over.file.name ? 'lg' : 'md'} onClose={() => setOver(null)}>
 				{over?.kind === 'stored' && <Stored key={over.file.id} view={view} sheet={over} onClose={() => setOver(null)} />}
 				{over?.kind === 'ai-consent' && <AiConsent sheet={over} onClose={() => setOver(null)} />}
@@ -436,7 +444,7 @@ function BackToChannels({ news, pair = false, onClick }: { news: number; pair?: 
 	const label = pair ? (news > 0 ? t`Chats, ${news} für dich` : t`Chats`) : news > 0 ? t`Kanäle, ${news} für dich` : t`Kanäle`;
 	return (
 		<button type="button" className="cw-icon cw-only-touch" aria-label={label} onClick={onClick}>
-			<Icon name={pair ? 'caret-left' : 'list'} />
+			<Icon name="caret-left" />
 			{news > 0 && (
 				<span className="cw-count" data-hot="" aria-hidden="true">
 					{news > 99 ? '99+' : news}
@@ -511,7 +519,7 @@ function Chat({ view, channel, reply, editing, marked, elsewhere, onDone, onChan
 							<>
 								<p className="text-lg font-bold">{lost ? t`Diesen Kanal gibt es für dich nicht (mehr)` : lonely ? t`Hier ist noch Platz` : t`Wähl einen Kanal`}</p>
 								<p className="cw-note mt-1">
-									{lonely ? t`Leg einen Server an und lade ein, wen du dabeihaben willst.` : t`Server und Kanäle stehen links, am Handy wischst du dorthin.`}
+									{lonely ? t`Leg einen Server an und lade ein, wen du dabeihaben willst.` : t`Chats und Server stehen links, am Handy wischst du dorthin.`}
 								</p>
 								{lonely && (
 									<button type="button" className="cw-btn mt-4" data-kind="main" onClick={() => open({ kind: 'create-server' })}>
@@ -682,7 +690,7 @@ function Stored({ view, sheet: { file, waits, onGone }, onClose }: { view: CrewV
 /** Nobody pays for the server of somebody else */
 const keyGoes = (server: CrewServer) => (server.role === 'owner' && server.ai_owner ? t`Dein OpenRouter-Schlüssel wird dabei gelöscht, die Agenten laufen dann wieder über die KI des Betreibers.` : '');
 
-function Sheets({ view, sheet, at, onClose, onShut }: { view: CrewView; sheet: Sheet | null; at: MenuPoint | null; onClose: () => void; onShut: () => void }) {
+function Sheets({ view, sheet, at, onClose, onShut, onManage }: { view: CrewView; sheet: Sheet | null; at: MenuPoint | null; onClose: () => void; onShut: () => void; onManage: () => void }) {
 	const { session, me } = useCrew();
 	const spot = useLast(at);
 	/** The newest state of the channel, it may have changed while the sheet was open */
@@ -849,6 +857,8 @@ function Sheets({ view, sheet, at, onClose, onShut }: { view: CrewView; sheet: S
 				return <SafetyNumber channel={fresh(sheet.channel)} />;
 			case 'storage':
 				return <MyStorage view={view} />;
+			case 'you':
+				return <YouSheet view={view} onManage={onManage} />;
 			case 'message': {
 				const channel = view.channels.find((c) => c.id === sheet.message.channel_id);
 				return (

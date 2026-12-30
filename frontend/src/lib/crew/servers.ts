@@ -131,8 +131,13 @@ function lastOnes(): Record<string, string> {
 
 export const lastIn = (place: string): string | undefined => lastOnes()[place];
 
+/** The server somebody was on last */
+export const lastServer = (): string | undefined => Object.keys(lastOnes()).findLast((place) => place !== HOME);
+
 export function rememberChannel(place: string, channel: string): void {
 	try {
-		localStorage.setItem(LAST, JSON.stringify({ ...lastOnes(), [place]: channel }));
+		const { [place]: _, ...others } = lastOnes();
+		// The latest one last, see lastServer
+		localStorage.setItem(LAST, JSON.stringify({ ...others, [place]: channel }));
 	} catch {}
 }

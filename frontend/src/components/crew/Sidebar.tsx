@@ -1,9 +1,9 @@
 import { plural, t } from '@lingui/core/macro';
-import { useActionState, useId, useOptimistic, useRef, type ReactNode, type RefCallback } from 'react';
+import { useId, useRef, type ReactNode, type RefCallback } from 'react';
 import { directsOf, writersOf } from '$lib/crew/directs';
-import { filterLine } from '$lib/crew/filter';
 import { badgeOf, HOME, isQuiet, leads, listed, serverInitials, serverNote, talkersIn } from '$lib/crew/servers';
 import type { CrewView } from '$lib/crew/session';
+import { NO_SERVER, serverFor, tabNews, tabOf, YOU, type Tab } from '$lib/crew/tabs';
 import type { CrewChannel, CrewServer } from '$lib/crew/types';
 import { usePushDevice } from '$lib/push/usePushDevice';
 import { Entries } from '$lib/react/Entries';
@@ -17,12 +17,12 @@ import { Chats } from './Chats';
 import { useCall, useCrew } from './context';
 import { Face, hueStyle } from './Face';
 import type { menuAt } from './Menu';
-import { KeysEntry } from './Keys';
-import { attempt, ChannelIcon, channelTitle, press, Problem, Switch } from './parts';
+import { ChannelIcon, channelTitle } from './parts';
 import { RequestCard, Sent } from './Requests';
 import { Invitations } from './ServerSheets';
 import { useActions, useInSight } from './useEntry';
 import { CallBar } from './Voice';
+import { YouPage } from './You';
 
 /** Who talks in a voice channel, below its name */
 function Talking({ channel, view }: { channel: CrewChannel; view: CrewView }) {
@@ -160,8 +160,8 @@ function Writers({ writers }: { writers: CrewChannel[] }) {
 	);
 }
 
-/** Direct messages and all servers, always there: whatever is new somewhere shows here. */
-function Servers({ view, place, onPlace }: { view: CrewView; place: string; onPlace: (place: string) => void }) {
+/** Direct messages and all servers, always there: whatever is new somewhere shows here. With tabs only the servers, the others have one of their own. */
+function Servers({ view, place, tabs, onPlace }: { view: CrewView; place: string; tabs: boolean; onPlace: (place: string) => void }) {
 	const { open } = useCrew();
 	const list = useRef<HTMLUListElement>(null);
 	const low = useMediaQuery('(height < 44rem)');
@@ -172,13 +172,17 @@ function Servers({ view, place, onPlace }: { view: CrewView; place: string; onPl
 	return (
 		<div className="cw-beyond-frame min-h-0 flex-1">
 			<ul className="cw-rail" aria-label={t`Server`} ref={list}>
-				<Stop label={t`Chats`} note={asked > 0 ? plural(asked, { one: '# Anfrage', other: '# Anfragen' }) : ''} current={place === HOME} unread={home.unread} hot={home.hot + asked} onClick={() => onPlace(HOME)}>
-					<span className="cw-server" data-plain="">
-						<Icon name="chats-circle" className="h-6 w-6" />
-					</span>
-				</Stop>
-				{view.status === 'ready' && <Writers writers={writers} />}
-				<li className="cw-rail-line" aria-hidden="true" />
+				{!tabs && (
+					<>
+						<Stop label={t`Chats`} note={asked > 0 ? plural(asked, { one: '# Anfrage', other: '# Anfragen' }) : ''} current={place === HOME} unread={home.unread} hot={home.hot + asked} onClick={() => onPlace(HOME)}>
+							<span className="cw-server" data-plain="">
+								<Icon name="chats-circle" className="h-6 w-6" />
+							</span>
+						</Stop>
+						{view.status === 'ready' && <Writers writers={writers} />}
+						<li className="cw-rail-line" aria-hidden="true" />
+					</>
+				)}
 				{view.servers.map((server) => {
 					const talkers = talkersIn(view.channels, view.voices, server.id);
 					return (
@@ -290,30 +294,20 @@ function ServerList({ server, view, current }: { server: CrewServer; view: CrewV
 	);
 }
 
-/** One switch for both directions: whoever does not show it does not see it either. */
-function TypingSwitch({ on }: { on: boolean }) {
-	const { session } = useCrew();
-	const [shown, show] = useOptimistic(on);
-	const [problem, save] = useActionState((_: string | null, next: boolean) => {
-		show(next);
-		return attempt(() => session.run((api) => api.setTyping(next)));
-	}, null);
+/** What to do as long as somebody is on no server */
+function NoServer() {
+	const { open } = useCrew();
 	return (
-		<>
-			<div className="cw-item cw-item-still mt-2">
-				<Icon name="keyboard" className="h-4 w-4" />
-				<span className="min-w-0 flex-1 text-left">
-					<span className="block">{t`Zeigen, dass ich tippe`}</span>
-					<span className="cw-label block font-normal">{t`Auch, dass ich aufnehme. Gilt in beide Richtungen`}</span>
-				</span>
-				<Switch on={shown} label={t`Zeigen, dass ich tippe`} onChange={(next) => press(() => save(next))} />
-			</div>
-			<Problem text={problem} />
-		</>
+		<div className="px-2.5 pt-4">
+			<p className="cw-note">{t`Du bist auf keinem Server. Leg einen für deine Leute an, oder öffne einen Einladungslink.`}</p>
+			<button type="button" className="cw-btn mt-3 w-full" data-kind="main" onClick={() => open({ kind: 'create-server' })}>
+				{t`Server anlegen`}
+			</button>
+		</div>
 	);
 }
 
-function HomeList({ view, current }: { view: CrewView; current: string | null }) {
+function HomeList({ view, current, tabs }: { view: CrewView; current: string | null; tabs: boolean }) {
 	const { open } = useCrew();
 	const directs = directsOf(view.channels, view.voices, current);
 	return (
@@ -333,52 +327,77 @@ function HomeList({ view, current }: { view: CrewView; current: string | null })
 				<Chats chats={directs} current={current} view={view} />
 				<Sent requests={view.sentRequests} />
 				{view.status === 'ready' && directs.length + view.sentRequests.length === 0 && <p className="cw-note px-2.5 pt-3">{t`Noch keine Unterhaltung zu zweit. Mit dem Plus schreibst du jemandem.`}</p>}
-				{view.status === 'ready' && view.servers.length === 0 && (
-					<div className="px-2.5 pt-4">
-						<p className="cw-note">{t`Du bist auf keinem Server. Leg einen für deine Leute an, oder öffne einen Einladungslink.`}</p>
-						<button type="button" className="cw-btn mt-3 w-full" data-kind="main" onClick={() => open({ kind: 'create-server' })}>
-							{t`Server anlegen`}
-						</button>
-					</div>
-				)}
-				{view.reports > 0 && (
-					<button type="button" className="cw-item mt-2" onClick={() => open({ kind: 'my-reports' })}>
-						<Icon name="flag" className="h-4 w-4" />
-						<span className="min-w-0 flex-1 truncate">{t`Deine Meldungen`}</span>
-						{view.reportNews > 0 && (
-							<span className="cw-count" data-hot="">
-								{t`${view.reportNews} neu`}
-							</span>
-						)}
-					</button>
-				)}
-				{view.blocked.length > 0 && (
-					<button type="button" className="cw-item mt-2" onClick={() => open({ kind: 'blocked' })}>
-						<Icon name="prohibit" className="h-4 w-4" />
-						<span className="min-w-0 flex-1 truncate">{t`Blockierte Personen`}</span>
-						<span className="cw-count">{view.blocked.length}</span>
-					</button>
-				)}
-				{view.status === 'ready' && (
-					<button type="button" className="cw-item mt-2" onClick={() => open({ kind: 'filter' })}>
-						<Icon name="eye-slash" className="h-4 w-4" />
-						<span className="min-w-0 flex-1 text-left">
-							<span className="block">{t`Filter`}</span>
-							<span className="cw-label block font-normal">{filterLine(view.filter)}</span>
-						</span>
-					</button>
-				)}
-				{view.status === 'ready' && <TypingSwitch on={view.showsTyping} />}
-				<KeysEntry />
+				{!tabs && view.status === 'ready' && view.servers.length === 0 && <NoServer />}
 			</Scroller>
 		</>
 	);
 }
 
+/** Back to the other modules. Stands above the lists, in the bar at the left or on a line of its own. */
+const ToFulmio = ({ className }: { className: string }) => (
+	<PageLink href="/" className={className}>
+		<Icon name="caret-left" />
+		Fulmio
+	</PageLink>
+);
+
+interface TabsProps {
+	view: CrewView;
+	place: string;
+	/** What the tab for servers opens */
+	server: string;
+	pushOff: boolean;
+	onPlace: (place: string) => void;
+}
+
+/** Phones: the three parts of Crew. In an open chat they are gone, it takes the whole screen. */
+function Tabs({ view, place, server, pushOff, onPlace }: TabsProps) {
+	const { me } = useCrew();
+	const news = tabNews(view);
+	const here = tabOf(place);
+	const tabs: { tab: Tab; to: string; name: string; icon: ReactNode }[] = [
+		{ tab: 'chats', to: HOME, name: t`Chats`, icon: <Icon name="chats-circle" /> },
+		{ tab: 'servers', to: server, name: t({ message: 'Server', context: 'all of them' }), icon: <Icon name="squares-four" /> },
+		{ tab: 'you', to: YOU, name: t({ message: 'Du', context: 'the own account' }), icon: <Face id={me.id} name={me.name} size={24} /> }
+	];
+	return (
+		<nav className="cw-dock" aria-label={t`Bereiche`}>
+			{tabs.map(({ tab, to, name, icon }) => {
+				const { hot, unread } = news[tab];
+				const quiet = tab === 'you' && pushOff && hot === 0;
+				const label = hot > 0 ? t`${name}, ${hot} für dich` : unread ? t`${name}, Neues` : quiet ? t`${name}, Meldungen sind auf diesem Gerät aus` : name;
+				return (
+					<button key={tab} type="button" aria-label={label} aria-current={tab === here ? 'page' : undefined} onClick={() => tab !== here && onPlace(to)}>
+						<span className="cw-dock-icon">
+							{icon}
+							{hot > 0 ? (
+								<span className="cw-count" data-hot="" aria-hidden="true">
+									{hot > 99 ? '99+' : hot}
+								</span>
+							) : quiet ? (
+								<span className="cw-dock-off">
+									<Icon name="bell-slash" className="h-2.5 w-2.5" />
+								</span>
+							) : (
+								unread && <i aria-hidden="true" />
+							)}
+						</span>
+						{name}
+					</button>
+				);
+			})}
+		</nav>
+	);
+}
+
 interface SidebarProps {
 	view: CrewView;
-	/** Server whose channels are listed, or HOME */
+	/** Server whose channels are listed, or HOME. On a phone also YOU, or NO_SERVER as long as there is none. */
 	place: string;
+	/** The server somebody was on last */
+	lastServer: string | undefined;
+	/** On a phone tabs lead through Crew instead of the bar at the left */
+	tabs: boolean;
 	onPlace: (place: string) => void;
 	managing: boolean;
 	/** Settings stand in place of the chat, no channel is open to the eye */
@@ -386,62 +405,81 @@ interface SidebarProps {
 	onManage: () => void;
 }
 
-export function Sidebar({ view, place, onPlace, managing, away, onManage }: SidebarProps) {
+export function Sidebar({ view, place, lastServer, tabs, onPlace, managing, away, onManage }: SidebarProps) {
 	const { me, open } = useCrew();
 	const { way } = usePushDevice();
 	const pushOff = way === 'off' || way === 'blocked' || way === 'install';
 	const current = away ? null : view.openId;
 	const server = view.servers.find((s) => s.id === place);
-	return (
-		<nav className="cw-pane cw-side" aria-label={t`Server und Kanäle`}>
-			<div className="flex min-h-0 flex-1">
-				<div className="cw-spine">
-					{/* On one line with the names of the server and the channel next to it */}
-					<PageLink href="/" className="cw-home">
-						<Icon name="caret-left" />
-						Fulmio
-					</PageLink>
-					<Servers view={view} place={place} onPlace={onPlace} />
-				</div>
-				<div className="flex min-w-0 flex-1 flex-col">{server ? <ServerList server={server} view={view} current={current} /> : <HomeList view={view} current={current} />}</div>
+	const list = server ? (
+		<ServerList server={server} view={view} current={current} />
+	) : place === YOU ? (
+		<YouPage view={view} onManage={onManage} />
+	) : place === NO_SERVER ? (
+		<>
+			<div className="cw-list-head">
+				<h1 className="cw-server-name min-w-0 flex-1 truncate">{t({ message: 'Server', context: 'all of them' })}</h1>
 			</div>
+			<NoServer />
+		</>
+	) : (
+		<HomeList view={view} current={current} tabs={tabs} />
+	);
+	/** The bar with the servers takes room from the list, on a phone only where it is needed */
+	const rail = !tabs || !!server;
+	return (
+		<div className="cw-pane cw-side" data-wide={!rail || undefined}>
+			<nav className="flex min-h-0 flex-1" aria-label={t`Server und Kanäle`}>
+				{rail && (
+					<div className="cw-spine">
+						{/* On one line with the names of the server and the channel next to it */}
+						<ToFulmio className="cw-home" />
+						<Servers view={view} place={place} tabs={tabs} onPlace={onPlace} />
+					</div>
+				)}
+				<div className="flex min-w-0 flex-1 flex-col">
+					{!rail && <ToFulmio className="cw-back" />}
+					{list}
+				</div>
+			</nav>
 			<CallBar view={view} />
-			<div className="cw-me">
-				<Face id={me.id} name={me.name} size={32} />
-				<span className="min-w-0 flex-1 truncate pl-1 text-sm font-semibold">{me.name}</span>
-				{pushOff && (
-					<button type="button" className="cw-icon" aria-label={t`Meldungen sind auf diesem Gerät aus`} data-tip={t`Meldungen sind hier aus`} onClick={() => open({ kind: 'push' })}>
-						<Icon name="bell-slash" />
-					</button>
-				)}
-				{view.images && (
-					<button type="button" className="cw-icon" aria-label={t`Mein Speicher`} data-tip={t`Mein Speicher`} onClick={() => open({ kind: 'storage' })}>
-						<Icon name="hard-drives" />
-					</button>
-				)}
-				{view.me && !view.me.superadmin && view.agentsPerUser > 0 && (
-					<button type="button" className="cw-icon" aria-label={t`Deine Agenten`} data-tip={t`Deine Agenten`} onClick={() => open({ kind: 'own-agents' })}>
-						<Icon name="robot" />
-					</button>
-				)}
-				{view.me?.superadmin && (
-					<button
-						type="button"
-						className="cw-icon relative"
-						aria-label={view.openReports > 0 ? plural(view.openReports, { one: 'Verwaltung, eine offene Meldung', other: 'Verwaltung, # offene Meldungen' }) : t`Verwaltung`}
-						data-tip={view.openReports > 0 ? t`Offene Meldungen` : t`Meldungen, Agenten, Modelle, Limits und Kosten`}
-						aria-pressed={managing}
-						onClick={onManage}
-					>
-						<Icon name="gear-six" />
-						{view.openReports > 0 && (
-							<span className="cw-count absolute -right-0.5 top-0" data-hot="" aria-hidden="true">
-								{view.openReports}
+			{tabs ? (
+				<Tabs view={view} place={place} server={serverFor(lastServer, view.servers)} pushOff={pushOff} onPlace={onPlace} />
+			) : (
+				<div className="cw-me">
+					<button type="button" className="cw-me-name" data-tip={t`Einstellungen und Speicher`} onClick={() => open({ kind: 'you' })}>
+						<Face id={me.id} name={me.name} size={32} />
+						<span className="min-w-0 flex-1 truncate text-sm font-semibold">{me.name}</span>
+						{view.reportNews > 0 && (
+							<span className="cw-count" data-hot="" aria-label={t`${view.reportNews} neu`}>
+								{view.reportNews}
 							</span>
 						)}
 					</button>
-				)}
-			</div>
-		</nav>
+					{pushOff && (
+						<button type="button" className="cw-icon" aria-label={t`Meldungen sind auf diesem Gerät aus`} data-tip={t`Meldungen sind hier aus`} onClick={() => open({ kind: 'push' })}>
+							<Icon name="bell-slash" />
+						</button>
+					)}
+					{view.me?.superadmin && (
+						<button
+							type="button"
+							className="cw-icon relative"
+							aria-label={view.openReports > 0 ? plural(view.openReports, { one: 'Verwaltung, eine offene Meldung', other: 'Verwaltung, # offene Meldungen' }) : t`Verwaltung`}
+							data-tip={view.openReports > 0 ? t`Offene Meldungen` : t`Meldungen, Agenten, Modelle, Limits und Kosten`}
+							aria-pressed={managing}
+							onClick={onManage}
+						>
+							<Icon name="gear-six" />
+							{view.openReports > 0 && (
+								<span className="cw-count absolute -right-0.5 top-0" data-hot="" aria-hidden="true">
+									{view.openReports}
+								</span>
+							)}
+						</button>
+					)}
+				</div>
+			)}
+		</div>
 	);
 }

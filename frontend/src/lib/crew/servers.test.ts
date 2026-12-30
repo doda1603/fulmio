@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { badgeOf, entrance, HOME, isQuiet, lastIn, listed, mayRemove, neighbour, partingText, placeOf, rememberChannel, serverInitials, serverNote, talkersIn } from './servers';
+import { badgeOf, entrance, HOME, isQuiet, lastIn, lastServer, listed, mayRemove, neighbour, partingText, placeOf, rememberChannel, serverInitials, serverNote, talkersIn } from './servers';
 import type { CrewChannel } from './types';
 
 const channel = (id: string, part: Partial<CrewChannel> = {}) => ({ id, kind: 'text', server_id: 's1', name: id, notify: 'all', unread: 0, mentions: 0, ...part }) as CrewChannel;
@@ -95,6 +95,12 @@ describe('Zuletzt offener Kanal', () => {
 		rememberChannel(HOME, 'ben');
 		rememberChannel('s1', 'b');
 		expect([lastIn('s1'), lastIn(HOME), lastIn('s2')]).toEqual(['b', 'ben', undefined]);
+		// The tab for servers goes back to the latest one, also after somebody was in a chat
+		rememberChannel('s2', 'c');
+		expect(lastServer()).toBe('s2');
+		rememberChannel('s1', 'a');
+		rememberChannel(HOME, 'eva');
+		expect(lastServer()).toBe('s1');
 		localStorage.setItem('crew_last_channels', '{kaputt');
 		expect(lastIn('s1')).toBeUndefined();
 	});
