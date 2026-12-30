@@ -1,13 +1,18 @@
 package models
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestCleanCrewKey(t *testing.T) {
-	const key = "sk-or-v1-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+	// Invented, and put together here: written out in one piece, scanners take it for a real one
+	digits := strings.Repeat("0123456789abcdef", 4)
+	key := "sk-or-v1-" + digits
 	if got, ok := CleanCrewKey("  " + key + "\n"); !ok || got != key || CrewKeyTail(got) != "cdef" {
 		t.Errorf("%q %v", got, ok)
 	}
-	for _, wrong := range []string{"", "sk-or-", "sk-proj-0123456789abcdef0123456789abcdef", key + " " + key, "Bearer " + key, "sk-or-v1-kurz", key + "\nX: y"} {
+	for _, wrong := range []string{"", "sk-or-", "sk-proj-" + digits[:32], key + " " + key, "Bearer " + key, "sk-or-v1-kurz", key + "\nX: y"} {
 		if _, ok := CleanCrewKey(wrong); ok {
 			t.Errorf("%q is no key of OpenRouter", wrong)
 		}
