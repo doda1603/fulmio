@@ -380,6 +380,8 @@ export interface CrewReply {
 	body: string;
 	has_images: boolean;
 	has_files?: boolean;
+	/** The file is a voice message */
+	has_voice?: boolean;
 	/** The filter has found something in it */
 	veiled?: boolean;
 	/** Only here, for what somebody is about to answer: an agent has written it and will reply */
@@ -429,6 +431,9 @@ export interface CrewFile {
 	mime: string;
 	size: number;
 	gone?: GoneWhy;
+	/** Only voice messages have a length, see recording.ts */
+	length_ms?: number;
+	wave?: string;
 }
 
 /** An attachment in a list, away from its message */
@@ -447,6 +452,8 @@ export interface StoredFile {
 	created_at: string;
 	/** Not in a channel this account has left: it may only be deleted then */
 	readable: boolean;
+	length_ms?: number;
+	wave?: string;
 }
 
 export interface StoredFiles {
@@ -541,8 +548,8 @@ export type CrewEvent =
 	| { t: 'sync'; channel?: string; server?: string }
 	| { t: 'gone'; channel: string }
 	| { t: 'read'; channel: string; read_id: number }
-	/** Somebody is writing, or has stopped without sending anything */
-	| { t: 'typing'; channel: string; user: string; name: string; on: boolean }
+	/** Somebody is writing or records a voice message, or has stopped without sending anything */
+	| { t: 'typing'; channel: string; user: string; name: string; on: boolean; voice?: boolean }
 	| ({ t: 'agent'; channel: string; run: string; agent: string; label?: string; avatar?: string; at?: number; text?: string; problem?: string; problems?: Problems } & {
 			state: 'waiting' | 'writing' | 'done' | 'failed' | 'stopped';
 	  })

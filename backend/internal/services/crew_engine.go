@@ -340,6 +340,10 @@ func (e *CrewEngine) Heard(sent repository.CrewSent) {
 
 func (e *CrewEngine) hear(sent repository.CrewSent) error {
 	message := sent.Message
+	// No agent can listen to it, so there is nothing to answer and nothing to pay for
+	if message.OnlyRecording() {
+		return nil
+	}
 	agents, err := e.repo.Agents(sent.Channel.ServerID)
 	if err != nil {
 		return err

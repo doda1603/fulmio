@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"regexp"
 	"runtime/debug"
 	"strings"
 	"syscall"
@@ -260,12 +261,13 @@ func main() {
 	r.Use(api.RejectEmptyParams())
 
 	// Limit request body size to prevent DoS via huge payloads
-	// 11 MB for multipart uploads (photos), 1 MB for everything else
+	// 11 MB for multipart uploads (photos), 26 MB for files of Crew, 1 MB for everything else
+	crewUploads := regexp.MustCompile(api.CrewUploads)
 	r.Use(func(c *gin.Context) {
 		limit := int64(1 << 20) // 1 MB default
 		if strings.Contains(c.Request.URL.Path, "/photos/upload") {
 			limit = 11 << 20 // 11 MB for photo uploads
-		} else if strings.HasPrefix(c.Request.URL.Path, "/api/crew/") && strings.HasSuffix(c.Request.URL.Path, "/files/upload") {
+		} else if crewUploads.MatchString(c.Request.URL.Path) {
 			limit = models.CrewMaxFileSize + 1<<20
 		}
 		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, limit)
@@ -497,6 +499,8 @@ func main() {
 		crewWrite := api.UserRateLimit(60, time.Minute, "Das waren sehr viele Nachrichten. Bitte kurz warten.")
 		crewUpload := api.UserRateLimit(60, 10*time.Minute, "Das waren sehr viele Bilder. Bitte später noch einmal.")
 		crewFile := api.UserRateLimit(30, 10*time.Minute, "Das waren sehr viele Dateien. Bitte später noch einmal.")
+		// Back and forth in short pieces, more often than anybody sends files
+		crewRecording := api.UserRateLimit(100, 10*time.Minute, "Das waren sehr viele Sprachnachrichten. Bitte später noch einmal.")
 		crewInvite := api.UserRateLimit(30, 10*time.Minute, "Das war gerade sehr oft. Bitte später noch einmal.")
 		crewProtected.GET("/state", crewHandler.State)
 		crewProtected.GET("/digest", crewHandler.Digest)
@@ -569,6 +573,7 @@ func main() {
 		crewProtected.POST("/channels/:id/messages", crewWrite, crewHandler.Send)
 		crewProtected.POST("/channels/:id/photos/upload", crewUpload, crewHandler.UploadImage)
 		crewProtected.POST("/channels/:id/files/upload", crewFile, crewHandler.UploadFile)
+		crewProtected.POST("/channels/:id/recordings/upload", crewRecording, crewHandler.UploadRecording)
 		crewProtected.POST("/invites/:code", crewInvite, crewHandler.JoinByInvite)
 		crewProtected.PUT("/messages/:id", crewWrite, crewHandler.Edit)
 		crewProtected.DELETE("/messages/:id", crewWrite, crewHandler.Delete)

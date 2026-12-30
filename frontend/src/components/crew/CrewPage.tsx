@@ -41,6 +41,7 @@ import { OwnAgents } from './OwnAgents';
 import { attempt, ChannelIcon, channelTitle, CrewSheet, press, Problem } from './parts';
 import { People } from './People';
 import { PushOffer } from './PushOffer';
+import { NowPlaying } from './Recordings';
 import { AiConsent, AiOffer, useAiOffer } from './AiConsent';
 import { FilterSheet, ServerFilter } from './Filter';
 import { MyReports, ReportSheet } from './Reports';
@@ -117,7 +118,7 @@ interface Props {
 export function CrewPage({ channelId, inviteCode, toInvitations, toReports, managing, aiServer, aiTab, returned, onShow }: Props) {
 	const user = useStore(currentUser);
 	const [crew] = useState(crewHost.take);
-	const { session, call, talk, wish } = crew;
+	const { session, call, talk, wish, tape, player } = crew;
 	const view = useSyncExternalStore(session.subscribe, session.getView);
 	const [sheet, setSheet] = useState<Sheet | null>(toReports ? { kind: 'my-reports' } : null);
 	/** Where the menu stands, without one the actions come in a sheet */
@@ -148,7 +149,8 @@ export function CrewPage({ channelId, inviteCode, toInvitations, toReports, mana
 	}, [crew]);
 
 	// A message somebody is writing or that waits for a connection would be lost
-	const holds = view.pending.length > 0;
+	const recording = useSyncExternalStore(tape.subscribe, () => tape.getView().state !== 'idle');
+	const holds = view.pending.length > 0 || recording;
 	useEffect(() => (holds ? holdUpdate() : undefined), [holds]);
 
 	const callProblem = useSyncExternalStore(call.subscribe, () => call.getView().problem);
@@ -263,6 +265,8 @@ export function CrewPage({ channelId, inviteCode, toInvitations, toReports, mana
 		call,
 		talk,
 		wish,
+		tape,
+		player,
 		me: { id: user?.id ?? '', name: user?.username ?? '' },
 		blocked: new Map(view.blocked.map((p) => [p.user_id, p.username])),
 		filter: view.filter,
@@ -354,6 +358,7 @@ export function CrewPage({ channelId, inviteCode, toInvitations, toReports, mana
 					/>
 					<main className="cw-pane cw-chat" ref={chat}>
 						{!inSettings && <Ringing view={view} />}
+						<NowPlaying />
 						{page ? (
 							<Admin tab={page} waiting={view.openReports} back={<BackToChannels news={elsewhere} onClick={() => pane('channels')} />} onTab={(next) => onShow(`?verwaltung=${next}`)} />
 						) : ai ? (
@@ -572,6 +577,7 @@ function Chat({ view, channel, reply, editing, marked, elsewhere, onDone, onChan
 					channelAgents={view.channelAgents}
 					runs={view.runs}
 					canAttach={view.images}
+					take={view.takes[openId]}
 					reply={reply}
 					editing={editing}
 					onSent={() => setWrote(true)}

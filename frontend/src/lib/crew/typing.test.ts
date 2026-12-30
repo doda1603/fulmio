@@ -45,6 +45,24 @@ describe('sagen, dass man tippt', () => {
 		expect(said).toEqual(['a+', 'a+']);
 	});
 
+	it('sagt dazu, wenn jemand spricht, und wechselt gleich', () => {
+		const said: object[] = [];
+		const typer = createTyper((frame) => said.push(frame) > 0);
+		typer.wrote('a', 'Hm');
+		vi.advanceTimersByTime(1000);
+		for (let i = 0; i < 40; i++) {
+			typer.speaks('a');
+			vi.advanceTimersByTime(80);
+		}
+		typer.stop();
+		expect(said).toEqual([
+			{ t: 'typing', channel: 'a', on: true },
+			{ t: 'typing', channel: 'a', on: true, voice: true },
+			{ t: 'typing', channel: 'a', on: true, voice: true },
+			{ t: 'typing', channel: 'a', on: false }
+		]);
+	});
+
 	it('flackert nicht, wenn jemand immer wieder neu beginnt', () => {
 		const { typer, said } = setup();
 		for (let i = 0; i < 10; i++) typer.wrote('a', i % 2 ? '' : 'x');
@@ -117,4 +135,26 @@ it('nennt höchstens zwei Namen', () => {
 	expect(typingLine([ben])).toBe('Ben tippt…');
 	expect(typingLine([ben, mia])).toBe('Ben und Mia tippen…');
 	expect(typingLine([ben, mia, { id: 'c', name: 'Cem' }])).toBe('3 Leute tippen…');
+});
+
+describe('wer gerade spricht', () => {
+	const says = (...people: Typist[]) => typingLine(people);
+	const speaking = (who: Typist): Typist => ({ ...who, voice: true });
+
+	it('unterscheidet Tippen und Aufnehmen', () => {
+		expect(says(speaking(ben))).toBe('Ben nimmt auf…');
+		expect(says(speaking(ben), speaking(mia))).toBe('Ben und Mia nehmen auf…');
+		expect(says(ben, speaking(mia))).toBe('Mia nimmt auf, Ben tippt…');
+		expect(says(ben, speaking(mia), { id: 'e', name: 'Eva' })).toBe('3 Leute antworten gerade…');
+	});
+
+	it('merkt, wenn jemand vom Tippen zum Sprechen wechselt', () => {
+		const seen: (readonly Typist[])[] = [];
+		const typists = createTypists((all) => seen.push(all.a ?? []));
+		typists.writes('a', ben);
+		typists.writes('a', mia);
+		typists.writes('a', speaking(ben));
+		typists.writes('a', speaking(ben));
+		expect(seen.map((people) => people.map((p) => `${p.name}${p.voice ? '!' : ''}`).join(' '))).toEqual(['Ben', 'Ben Mia', 'Ben! Mia']);
+	});
 });

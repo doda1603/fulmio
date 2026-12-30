@@ -437,6 +437,25 @@ func TestCrewEngineTryKeepsTheTaskOfOthers(t *testing.T) {
 	}
 }
 
+// Nobody can listen to a voice message, so nobody is asked about it.
+func TestCrewEngineLeavesVoiceMessagesAlone(t *testing.T) {
+	f := engineTest(t)
+	f.fixed("Alfa", models.CrewModeListen)
+	f.say("@"+f.name("Alfa")+" hallo", 0)
+	f.idle()
+	asked, answers := f.llm.count(), f.written()
+	stored := models.CrewImage{ID: uuid.New().String(), ChannelID: f.channel, UploaderID: f.anna, StorageKey: "crew/" + uuid.New().String(), Mime: models.CrewMimeFile, Size: 7,
+		CreatedAt: time.Now(), Name: "Sprachnachricht.m4a", CrewRecording: models.CrewRecording{LengthMS: 3000, Wave: strings.Repeat("0", 64)}}
+	f.must(f.repo.AddImage(stored))
+	sent, err := f.repo.Send(repository.CrewDraft{ChannelID: f.channel, AuthorID: f.anna, ClientID: uuid.New().String(), ReplyTo: answers[0].ID, FileIDs: []string{stored.ID}})
+	f.must(err)
+	f.must(f.engine.hear(sent))
+	f.idle()
+	if f.llm.count() != asked {
+		t.Errorf("the model was asked %d times more", f.llm.count()-asked)
+	}
+}
+
 // Pictures are large. Whoever has no budget left could still make the server load
 // them for every message, until its memory was gone.
 func TestCrewEngineLoadsPicturesLast(t *testing.T) {

@@ -1502,6 +1502,16 @@ button.cw-server-name:active {
 	background: transparent;
 	color: var(--cw-faint);
 }
+.cw-send[data-mic] {
+	background: transparent;
+	color: var(--cw-dim);
+}
+@media (hover: hover) {
+	.cw-send[data-mic]:hover {
+		background: var(--cw-hover);
+		color: var(--cw-ink);
+	}
+}
 .cw-above {
 	display: flex;
 	min-height: 2.5rem;
@@ -2065,6 +2075,9 @@ html.dark :is(.cw-act[data-danger], .cw-act[data-danger] > svg) {
 		animation: none;
 		opacity: 0.7;
 	}
+	.cw-rec[data-on] {
+		animation: none;
+	}
 	.cw-row[data-found] {
 		animation: none;
 		background: var(--cw-hot-wash);
@@ -2497,6 +2510,183 @@ html.dark :is(.cw-act[data-danger], .cw-act[data-danger] > svg) {
 	background: var(--cw-hot-wash);
 	color: var(--cw-hot);
 }
+
+/* ---- Voice messages */
+.cw-voice {
+	display: grid;
+	width: 20rem;
+	max-width: 100%;
+	grid-template-columns: auto minmax(0, 1fr);
+	column-gap: 0.625rem;
+	border: 1px solid var(--cw-line);
+	border-radius: 0.875rem;
+	background: var(--cw-raise);
+	padding: 0.4375rem 0.875rem 0.3125rem 0.4375rem;
+}
+.cw-play {
+	position: relative;
+	display: grid;
+	width: 2.75rem;
+	height: 2.75rem;
+	grid-row: 1 / 3;
+	place-items: center;
+	align-self: center;
+	border-radius: 999px;
+	background: var(--cw-hot-wash);
+	color: var(--cw-hot);
+	transition: scale 0.15s var(--cw-out);
+}
+.cw-play:active {
+	scale: 0.94;
+}
+/* Nobody has listened to it here yet */
+.cw-voice[data-new] .cw-play {
+	background: var(--cw-hot);
+	color: var(--cw-hot-ink);
+}
+/* How much of it is up, as a ring. Only after a moment: most are gone by then. */
+.cw-play[data-part]::before {
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	background: conic-gradient(var(--cw-hot) var(--part), var(--cw-line) 0);
+	mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+	content: '';
+	animation: cw-appear 0.2s 0.6s ease-out backwards;
+}
+.cw-late {
+	animation: cw-appear 0.2s 1.2s ease-out backwards;
+}
+.cw-spin {
+	width: 1.25rem;
+	height: 1.25rem;
+	border: 2px solid currentcolor;
+	border-right-color: transparent;
+	border-radius: 999px;
+	animation: cw-turn 0.8s linear infinite;
+}
+@keyframes cw-turn {
+	to {
+		rotate: 1turn;
+	}
+}
+.cw-wave {
+	--at: 0%;
+	--bars: 64;
+	container-type: inline-size;
+	position: relative;
+	display: block;
+	min-width: 0;
+	height: 1.75rem;
+	flex: 1;
+	border-radius: 0.25rem;
+	color: var(--cw-dim);
+}
+.cw-wave[role='slider'] {
+	cursor: pointer;
+	/* Sideways it moves the place, up and down it still scrolls */
+	touch-action: pan-y;
+}
+/* The finger may be a little beside it */
+.cw-wave[role='slider']::after {
+	position: absolute;
+	inset: -0.375rem 0;
+	content: '';
+}
+.cw-wave svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+	opacity: 0.5;
+}
+.cw-wave path {
+	fill: none;
+	stroke: currentcolor;
+	stroke-linecap: round;
+	/* On a small phone they get thinner instead of growing together */
+	stroke-width: min(2px, 100cqw / var(--bars) * 0.6);
+	vector-effect: non-scaling-stroke;
+}
+/* What is over lies above it, cut off where it stands */
+.cw-wave > span {
+	position: absolute;
+	inset: 0;
+	color: var(--cw-hot);
+	clip-path: inset(-0.25rem calc(100% - var(--at)) -0.25rem -0.25rem);
+}
+.cw-wave > span svg,
+.cw-wave[data-live] svg {
+	opacity: 1;
+}
+.cw-wave[data-live] {
+	--bars: 40;
+	color: var(--cw-hot);
+}
+.cw-voice-times {
+	display: flex;
+	height: 1.25rem;
+	align-items: center;
+	justify-content: space-between;
+	font-size: 0.75rem;
+	font-variant-numeric: tabular-nums;
+	color: var(--cw-dim);
+}
+.cw-speed {
+	position: relative;
+	min-width: 2.5rem;
+	border-radius: 999px;
+	background: var(--cw-hover);
+	padding: 0.0625rem 0.5rem;
+	font-size: 0.75rem;
+	font-weight: 650;
+	color: var(--cw-ink);
+}
+.cw-speed::after {
+	position: absolute;
+	inset: -0.5rem -0.375rem -0.625rem;
+	content: '';
+}
+.cw-callbar .cw-speed {
+	min-width: 3rem;
+	padding-block: 0.25rem;
+	font-size: 0.8125rem;
+}
+.cw-recorder {
+	display: flex;
+	min-height: 3.25rem;
+	align-items: center;
+	gap: 0.375rem;
+	padding: 0.25rem;
+}
+.cw-recorder > .cw-icon {
+	width: 2.75rem;
+	height: 2.75rem;
+	flex: none;
+}
+.cw-rec {
+	width: 0.625rem;
+	height: 0.625rem;
+	flex: none;
+	border-radius: 999px;
+	background: var(--cw-faint);
+}
+.cw-rec[data-on] {
+	background: var(--cw-hot);
+	animation: cw-think 1.4s ease-in-out infinite;
+}
+.cw-rec-time {
+	min-width: 2.5rem;
+	flex: none;
+	font-size: 0.875rem;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	text-align: center;
+}
+.cw-rec-time[data-last] {
+	color: var(--cw-hot);
+}
+
 /* Where an attachment was */
 .cw-gone {
 	display: inline-flex;

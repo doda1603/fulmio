@@ -1,9 +1,12 @@
 import { plural, t } from '@lingui/core/macro';
-import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from 'react';
+import { attachedTo } from '$lib/crew/attached';
 import { MAX_FILE_BYTES, MAX_FILES, sizeLabel } from '$lib/crew/files';
 import { mentionAt, mentionsName } from '$lib/crew/format';
 import { agentsInReach } from '$lib/crew/notes';
 import { MAX_IMAGES, prepareImage } from '$lib/crew/images';
+import { canRecord, micProblem } from '$lib/crew/microphone';
+import type { Take } from '$lib/crew/recording';
 import type { OutgoingFile, OutgoingImage } from '$lib/crew/session';
 import type { AgentRun, ChannelAgent, CrewAgent, CrewMember, CrewMessage, CrewReply } from '$lib/crew/types';
 import { errorText } from '$lib/react/errors';
@@ -15,12 +18,16 @@ import { useAsked } from './AiConsent';
 import { useVeil } from './Filter';
 import { AgentFace, Face, KiBadge, nameOf } from './Face';
 import { FileLook } from './Files';
+import { Recorder } from './Recordings';
 
 const MAX_LENGTH = 4000;
 
 /** Until the keyboard has been measured. With a hardware keyboard none comes. */
 const LIFT_MS = 1200;
 const TAP_SLOP_PX = 10;
+/** The microphone appears where the button for sending has just been: the second tap of a quick finger means nothing */
+const TWICE_MS = 700;
+const now = () => performance.now();
 
 /**
  * Focuses the field so that the page stays where it is. A field at the lower edge lies where
@@ -56,6 +63,8 @@ interface Props {
 	runs: readonly AgentRun[];
 	/** Whether the server can keep attachments */
 	canAttach: boolean;
+	/** A voice message for this channel that is not sent yet */
+	take: Take | undefined;
 	reply: CrewReply | null;
 	/** Changes this message instead of writing a new one */
 	editing: CrewMessage | null;
@@ -66,8 +75,10 @@ interface Props {
 }
 
 /** The page gives it a new `key` per channel and per edited message. */
-export function Composer({ channelId, channelName, members, agents, channelAgents, runs, canAttach, reply, editing, onSent, onDone, onEditLast }: Props) {
-	const { session, me, complain } = useCrew();
+export function Composer({ channelId, channelName, members, agents, channelAgents, runs, canAttach, take, reply, editing, onSent, onDone, onEditLast }: Props) {
+	const { session, me, call, tape, complain } = useCrew();
+	/** The channel a voice message is being recorded for. The rest of it changes many times a second. */
+	const recorded = useSyncExternalStore(tape.subscribe, () => tape.getView().channel);
 	const veil = useVeil();
 	const asked = useAsked();
 	const draftKey = `${me.id}:${channelId}`;
@@ -86,6 +97,7 @@ export function Composer({ channelId, channelName, members, agents, channelAgent
 	const [frame, width] = useWidth();
 	const files = useRef<HTMLInputElement>(null);
 	const tap = useRef<{ x: number; y: number } | null>(null);
+	const sentAt = useRef(-Infinity);
 
 	const fits = (name: string) => !!mention && name.toLowerCase().startsWith(mention.query);
 	const here = new Set(channelAgents.map((a) => a.agent_id));
@@ -101,6 +113,10 @@ export function Composer({ channelId, channelName, members, agents, channelAgent
 		: [];
 	const working = runs.filter((run) => run.state !== 'failed');
 	const busy = working.map((run) => run.label || t`Agent`).join(', ');
+	/** Somebody records here, or has done so and not sent it */
+	const speaking = !editing && (recorded === channelId || !!take);
+	/** With nothing to send the button is the microphone. Agents cannot listen, so not in an answer to one. */
+	const offersVoice = canAttach && !editing && !reply?.agent && text === '' && images.length + others.length + preparing === 0 && canRecord();
 	const ready = !saving && preparing === 0 && text.length <= MAX_LENGTH && (text.trim() !== '' || images.length + others.length > 0);
 
 	useLayoutEffect(() => {
@@ -124,6 +140,23 @@ export function Composer({ channelId, channelName, members, agents, channelAgent
 	useEffect(() => {
 		if (editing || reply || matchMedia('(hover: hover)').matches) focusField(field.current!);
 	}, [editing, reply]);
+
+	// The field comes back, and whoever works with the keys writes on in it
+	const spoke = useRef(false);
+	useEffect(() => {
+		if (spoke.current && !speaking && document.activeElement === document.body && matchMedia('(hover: hover)').matches) field.current!.focus({ preventScroll: true });
+		spoke.current = speaking;
+	}, [speaking]);
+
+	// Nobody records where the field is gone. What was said so far waits here.
+	useEffect(() => () => void tape.finish(), [tape]);
+
+	async function record() {
+		if (now() - sentAt.current < TWICE_MS) return;
+		setRefused([]);
+		if (call.getView().channel) return refuse(t`Während eines Gesprächs lässt sich nichts aufnehmen.`);
+		await tape.start(channelId).catch((error) => refuse(micProblem(error)));
+	}
 
 	function write(next: string, cursor: number) {
 		setText(next);
@@ -194,7 +227,7 @@ export function Composer({ channelId, channelName, members, agents, channelAgent
 		if (!event.dataTransfer?.types.includes('Files')) return;
 		// Otherwise the browser leaves the page and opens the file
 		event.preventDefault();
-		if (event.type === 'drop' && canAttach && !editing) void attach([...event.dataTransfer.files]);
+		if (event.type === 'drop' && canAttach && !editing && !speaking) void attach([...event.dataTransfer.files]);
 	});
 	useEffect(() => {
 		const listen = (event: DragEvent) => drop(event);
@@ -234,14 +267,19 @@ export function Composer({ channelId, channelName, members, agents, channelAgent
 			setOthers([]);
 			setRefused([]);
 			write('', 0);
-			onSent();
-			onDone();
+			sent();
 			return;
 		}
 		if (text.trim() === editing.body) return onDone();
 		setSaving(true);
 		await session.edit(editing.id, text).then(onDone, (error) => complain(errorText(error, t`Das ließ sich nicht speichern.`)));
 		setSaving(false);
+	}
+
+	function sent() {
+		sentAt.current = now();
+		onSent();
+		onDone();
 	}
 
 	function onKeyDown(event: KeyboardEvent) {
@@ -307,7 +345,7 @@ export function Composer({ channelId, channelName, members, agents, channelAgent
 				{(reply || editing) && (
 					<div className="cw-above">
 						<Icon name={editing ? 'pencil-simple' : 'arrow-bend-up-left'} className="h-4 w-4" />
-						<span className="min-w-0 flex-1 truncate">{editing ? t`Nachricht bearbeiten` : t`Antwort an ${nameOf(reply!.author_name)}: ${veil(reply!) ?? (reply!.body || (reply!.has_files && !reply!.has_images ? t`Datei` : t`Bild`))}`}</span>
+						<span className="min-w-0 flex-1 truncate">{editing ? t`Nachricht bearbeiten` : t`Antwort an ${nameOf(reply!.author_name)}: ${veil(reply!) ?? (reply!.body || attachedTo(reply!))}`}</span>
 						<button type="button" className="cw-icon" aria-label={editing ? t`Bearbeiten abbrechen` : t`Antwort abbrechen`} onClick={onDone}>
 							<Icon name="x" className="h-4 w-4" />
 						</button>
@@ -358,7 +396,8 @@ export function Composer({ channelId, channelName, members, agents, channelAgent
 						</button>
 					</div>
 				)}
-				<div className="cw-field" ref={frame}>
+				{speaking && <Recorder channelId={channelId} take={take} reply={reply} onSend={sent} onShort={() => refuse(t`Das war zu kurz.`)} />}
+				<div className="cw-field" ref={frame} hidden={speaking}>
 					{canAttach && !editing && (
 						<>
 							<input
@@ -409,9 +448,15 @@ export function Composer({ channelId, channelName, members, agents, channelAgent
 						}}
 					/>
 					{/* Keeps the focus in the field, on a phone the keyboard would close with every message */}
-					<button type="button" className="cw-send" aria-label={editing ? t`Änderung speichern` : t`Senden`} disabled={!ready} onMouseDown={(event) => event.preventDefault()} onClick={() => void submit()}>
-						<Icon name={editing ? 'check' : 'paper-plane-tilt'} className="h-5 w-5" />
-					</button>
+					{offersVoice ? (
+						<button type="button" className="cw-send" data-mic="" aria-label={t`Sprachnachricht aufnehmen`} data-tip={t`Sprachnachricht aufnehmen`} onMouseDown={(event) => event.preventDefault()} onClick={() => void record()}>
+							<Icon name="microphone" className="h-5 w-5" />
+						</button>
+					) : (
+						<button type="button" className="cw-send" aria-label={editing ? t`Änderung speichern` : t`Senden`} disabled={!ready} onMouseDown={(event) => event.preventDefault()} onClick={() => void submit()}>
+							<Icon name={editing ? 'check' : 'paper-plane-tilt'} className="h-5 w-5" />
+						</button>
+					)}
 				</div>
 			</div>
 			{text.length > MAX_LENGTH - 200 && (

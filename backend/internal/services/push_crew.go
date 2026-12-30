@@ -86,7 +86,9 @@ func crewPushPayload(say i18n.Say, sent repository.CrewSent, server string, veil
 		if len(sent.Message.Images) > 1 {
 			body = say("Hat Bilder geschickt")
 		}
-		if files := sent.Message.Files; len(files) > 0 && len(sent.Message.Images) == 0 {
+		if files := sent.Message.Files; sent.Message.OnlyRecording() {
+			body = say("Sprachnachricht (%s)", files[0].Clock())
+		} else if len(files) > 0 && len(sent.Message.Images) == 0 {
 			body = say("Hat eine Datei geschickt: %s", files[0].Name)
 			if len(files) > 1 {
 				body = say("Hat %d Dateien geschickt", len(files))

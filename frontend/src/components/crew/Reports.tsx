@@ -116,8 +116,8 @@ function seenBy(subject: Subject): string {
 	const guess = t`${secret}. Löscht er etwas, kann sich die Person das aber denken.`;
 	if (subject.kind === 'message') {
 		return subject.direct
-			? t`Der Betreiber der App sieht dann diese eine Nachricht samt Bildern und Dateien, sonst nichts aus eurer Unterhaltung. ${guess}`
-			: t`Der Betreiber der App sieht dann diese eine Nachricht samt Bildern und Dateien, sonst nichts aus dem Kanal. ${secret}. Die Moderatoren des Servers erfahren nichts davon.`;
+			? t`Der Betreiber der App sieht dann diese eine Nachricht samt Bildern, Dateien und Sprachnachrichten, sonst nichts aus eurer Unterhaltung. ${guess}`
+			: t`Der Betreiber der App sieht dann diese eine Nachricht samt Bildern, Dateien und Sprachnachrichten, sonst nichts aus dem Kanal. ${secret}. Die Moderatoren des Servers erfahren nichts davon.`;
 	}
 	if (subject.kind === 'request') return t`Der Betreiber der App sieht den Text der Anfrage. ${secret}.`;
 	return t`Der Betreiber der App sieht, wen du meldest und was du dazu schreibst. Geht es um eine Nachricht, melde besser diese. ${secret}.`;

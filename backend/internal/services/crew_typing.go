@@ -22,7 +22,9 @@ type CrewTypist struct {
 	store        crewTypingStore
 	userID, name string
 
-	on      bool
+	on bool
+	// voice: they do not write but record a voice message
+	voice   bool
 	channel string
 	// place is the channel a device has to have on screen, empty between two people
 	place    string
@@ -36,6 +38,7 @@ type crewTypingEvent struct {
 	UserID  string `json:"user"`
 	Name    string `json:"name"`
 	On      bool   `json:"on"`
+	Voice   bool   `json:"voice,omitempty"`
 }
 
 func NewCrewTypist(hub *CrewHub, store crewTypingStore, userID, name string) *CrewTypist {
@@ -44,7 +47,7 @@ func NewCrewTypist(hub *CrewHub, store crewTypingStore, userID, name string) *Cr
 
 // Say passes on what the device says. Who may know it is asked every time, so
 // somebody who was removed, blocked or does not want it any more is out at once.
-func (t *CrewTypist) Say(channelID string, on bool, now time.Time) {
+func (t *CrewTypist) Say(channelID string, on, voice bool, now time.Time) {
 	if !on {
 		if channelID == t.channel {
 			t.Stop()
@@ -63,7 +66,7 @@ func (t *CrewTypist) Say(channelID string, on bool, now time.Time) {
 		log.Printf("crew typing: %v", err)
 		return
 	}
-	t.channel, t.place, t.audience, t.on = channelID, channelID, audience, true
+	t.channel, t.place, t.audience, t.on, t.voice = channelID, channelID, audience, true, voice
 	if direct {
 		// Shows in the list too, for the one person it is meant for
 		t.place = ""
@@ -82,5 +85,5 @@ func (t *CrewTypist) Stop() {
 }
 
 func (t *CrewTypist) tell() {
-	t.hub.Offer(t.audience, t.place, crewTypingEvent{Type: "typing", Channel: t.channel, UserID: t.userID, Name: t.name, On: t.on})
+	t.hub.Offer(t.audience, t.place, crewTypingEvent{Type: "typing", Channel: t.channel, UserID: t.userID, Name: t.name, On: t.on, Voice: t.on && t.voice})
 }

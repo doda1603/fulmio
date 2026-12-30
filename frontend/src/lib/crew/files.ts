@@ -1,5 +1,6 @@
 import { locale } from '../i18n/language';
 import type { IconName } from '../icons/glyphs';
+import { isRecording, type Recording } from './recording';
 
 /** Attachments that are not shown as pictures. The same limits as on the server (models/crew.go). */
 export const MAX_FILES = 6;
@@ -31,8 +32,11 @@ export interface Shown {
 	type: string;
 }
 
-/** Only the server says that something is a PDF, it has looked inside. */
-export function shownAs(file: { name: string; mime: string }): Shown {
+type Named = { name: string; mime: string } & Partial<Recording>;
+
+/** Only the server says that something is a PDF, and that a recording is one: it has looked inside. */
+export function shownAs(file: Named): Shown {
+	if (isRecording(file)) return { kind: 'audio', type: endingOf(file.name) === 'webm' ? 'audio/webm' : 'audio/mp4' };
 	if (file.mime === 'application/pdf') return { kind: 'pdf', type: file.mime };
 	const type = PLAYABLE[endingOf(file.name)];
 	return type ? { kind: type.startsWith('video') ? 'video' : 'audio', type } : { kind: 'other', type: 'application/octet-stream' };
@@ -45,7 +49,8 @@ const ICONS: [IconName, string][] = [
 	['file-code', 'js ts json xml html css py go sh sql yml yaml']
 ];
 
-export function iconOf(file: { name: string; mime: string }): IconName {
+export function iconOf(file: Named): IconName {
+	if (isRecording(file)) return 'microphone';
 	const { kind } = shownAs(file);
 	if (kind !== 'other') return `file-${kind}`;
 	const ending = endingOf(file.name);

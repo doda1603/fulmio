@@ -1,5 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { problemOf } from '$lib/crew/api';
+import { recordingIn } from '$lib/crew/player';
 import { leads, memberCount } from '$lib/crew/servers';
 import type { CrewView } from '$lib/crew/session';
 import { momentLabel } from '$lib/crew/time';
@@ -22,6 +23,7 @@ interface MessageProps {
 export function MessageActions({ message, canModerate, operator, direct, onClose }: MessageProps) {
 	const { session, me, blocked, reply, edit, open, complain } = useCrew();
 	const mine = message.author_id === me.id;
+	const recording = recordingIn(message);
 	const person = !mine && message.author_kind === 'user' && !!message.author_name;
 	/** Also what an agent says */
 	const reportable = !mine && message.author_kind !== 'system';
@@ -57,6 +59,11 @@ export function MessageActions({ message, canModerate, operator, direct, onClose
 			{message.body && (
 				<Act icon="copy" onClick={then(() => void navigator.clipboard.writeText(message.body).catch(() => complain(t`Der Text ließ sich nicht kopieren.`)))}>
 					{t`Text kopieren`}
+				</Act>
+			)}
+			{recording && (
+				<Act icon="download-simple" onClick={() => open({ kind: 'file', channelId: message.channel_id, file: recording, sent: message.created_at })}>
+					{t`Sprachnachricht sichern`}
 				</Act>
 			)}
 			{(reportable || mine || canModerate || operator) && <ActLine />}

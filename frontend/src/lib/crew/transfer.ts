@@ -14,10 +14,11 @@ export interface Answer {
 	data: unknown;
 }
 
-export function upload(url: string, token: string, file: Blob, name: string, onProgress: (part: number) => void, signal?: AbortSignal): Promise<Answer> {
+export function upload(url: string, token: string, file: Blob, name: string, onProgress: (part: number) => void, signal?: AbortSignal, fields: Record<string, string> = {}): Promise<Answer> {
 	return new Promise((resolve, reject) => {
 		if (signal?.aborted) return reject(new DOMException('aborted', 'AbortError'));
 		const form = new FormData();
+		for (const [field, value] of Object.entries(fields)) form.append(field, value);
 		form.append('file', file, name);
 		const request = new XMLHttpRequest();
 		request.open('POST', url);

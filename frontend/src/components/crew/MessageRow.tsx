@@ -7,7 +7,9 @@ import { clockOf, momentLabel } from '$lib/crew/time';
 import { REACTIONS, type AgentRun, type CrewMessage, type CrewReply, type CrewSource } from '$lib/crew/types';
 import { VEILED } from '$lib/crew/filter';
 import { mentionsName } from '$lib/crew/format';
+import { attachedTo, titleOf } from '$lib/crew/attached';
 import { sizeLabel } from '$lib/crew/files';
+import { isRecording } from '$lib/crew/recording';
 import { prefersStill } from '$lib/ui/glide';
 import { Icon } from '../ui/Icon';
 import { useCrew, replyTo } from './context';
@@ -19,6 +21,7 @@ import { menuAt } from './Menu';
 import { MessageBody } from './MessageBody';
 import { Dots } from './parts';
 import { Picture } from './Picture';
+import { PendingVoice, VoiceMessage } from './Recordings';
 import { useLongPress } from './useLongPress';
 
 const QUICK = ['thumb', 'heart', 'laugh'];
@@ -40,7 +43,7 @@ function Quote({ reply, onOpen }: { reply?: CrewReply; onOpen?: () => void }) {
 			{reply ? (
 				<>
 					<span className="shrink-0 font-semibold">{nameOf(reply.author_name)}</span>
-					<span className="truncate">{veil(reply) ?? (reply.body || (reply.has_images ? t`Bild` : reply.has_files ? t`Datei` : ''))}</span>
+					<span className="truncate">{veil(reply) ?? (reply.body || attachedTo(reply))}</span>
 				</>
 			) : (
 				<span className="italic">{t`Nachricht nicht verfügbar`}</span>
@@ -121,7 +124,7 @@ function Tools({ message }: { message: CrewMessage }) {
 			<button type="button" data-tip={t`Antworten`} aria-label={t`Antworten`} onClick={() => reply(replyTo(message))}>
 				<Icon name="arrow-bend-up-left" className="h-4 w-4" />
 			</button>
-			{message.author_id === me.id && (
+			{message.author_id === me.id && !(message.body === '' && message.files?.some(isRecording)) && (
 				<button type="button" data-tip={t`Bearbeiten`} aria-label={t`Bearbeiten`} onClick={() => edit(message)}>
 					<Icon name="pencil-simple" className="h-4 w-4" />
 				</button>
@@ -221,7 +224,9 @@ function Attachments({ message }: { message: CrewMessage }) {
 					))}
 					{files.map((file) =>
 						file.gone ? (
-							<Gone key={file.id} what={file.name} why={file.gone} />
+							<Gone key={file.id} what={titleOf(file)} why={file.gone} />
+						) : isRecording(file) ? (
+							<VoiceMessage key={file.id} message={message} />
 						) : (
 							<FileButton key={file.id} file={file} onOpen={() => open({ kind: 'file', channelId: message.channel_id, file, sent: message.created_at })} />
 						)
@@ -386,6 +391,7 @@ export function RunRow({ run }: { run: AgentRun }) {
 /** A message that has not reached the server yet. */
 export function PendingRow({ item, head }: { item: Outgoing; head: boolean }) {
 	const { session, me, reply } = useCrew();
+	const spoken = item.files.some(isRecording);
 	return (
 		<article className="cw-row" data-row={item.client_id} data-head={head || undefined} data-pending={item.state !== 'failed' || undefined}>
 			{head ? <Face id={me.id} name={me.name} /> : <span />}
@@ -402,7 +408,8 @@ export function PendingRow({ item, head }: { item: Outgoing; head: boolean }) {
 						))}
 					</div>
 				)}
-				{item.files.length > 0 && (
+				{spoken && <PendingVoice item={item} />}
+				{item.files.length > 0 && !spoken && (
 					<div className="mt-1 flex flex-wrap gap-1.5">
 						{item.files.map((file, i) => (
 							<span key={`${file.name}-${i}`} className="cw-file">
@@ -411,7 +418,7 @@ export function PendingRow({ item, head }: { item: Outgoing; head: boolean }) {
 						))}
 					</div>
 				)}
-				{item.files.length > 0 && item.state !== 'failed' && (
+				{item.files.length > 0 && !spoken && item.state !== 'failed' && (
 					<div className="mt-1.5 flex max-w-[22rem] items-center gap-3 text-sm">
 						<ProgressBar part={item.progress ?? 0} label={t`Wird hochgeladen`} />
 						<button type="button" className="shrink-0 whitespace-nowrap font-semibold underline" onClick={() => session.discard(item.client_id)}>

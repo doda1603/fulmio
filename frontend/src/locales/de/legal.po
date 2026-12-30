@@ -16,8 +16,8 @@ msgid "<0>Begründung und Einspruch:</0> Wen es trifft, der erfährt den Grund i
 msgstr "<0>Begründung und Einspruch:</0> Wen es trifft, der erfährt den Grund in der App. Hältst du eine Entscheidung für falsch, schreib innerhalb von sechs Monaten an {mail}. Sie wird dann noch einmal geprüft."
 
 #: src/components/legal/Privacy.tsx
-msgid "<0>Der Betreiber sieht in der App nur, was jemand meldet:</0> diese eine Nachricht samt Bildern und Dateien, solange die Meldung offen ist. Kanäle und Unterhaltungen anderer kann er dort nicht öffnen. Technisch liegen die Nachrichten aber lesbar in der Datenbank."
-msgstr "<0>Der Betreiber sieht in der App nur, was jemand meldet:</0> diese eine Nachricht samt Bildern und Dateien, solange die Meldung offen ist. Kanäle und Unterhaltungen anderer kann er dort nicht öffnen. Technisch liegen die Nachrichten aber lesbar in der Datenbank."
+msgid "<0>Der Betreiber sieht in der App nur, was jemand meldet:</0> diese eine Nachricht samt Bildern, Dateien und Sprachnachrichten, solange die Meldung offen ist. Kanäle und Unterhaltungen anderer kann er dort nicht öffnen. Technisch liegen die Nachrichten aber lesbar in der Datenbank."
+msgstr "<0>Der Betreiber sieht in der App nur, was jemand meldet:</0> diese eine Nachricht samt Bildern, Dateien und Sprachnachrichten, solange die Meldung offen ist. Kanäle und Unterhaltungen anderer kann er dort nicht öffnen. Technisch liegen die Nachrichten aber lesbar in der Datenbank."
 
 #: src/components/legal/Terms.tsx
 msgid "<0>Filter:</0> Er verdeckt anstößige Texte automatisch anhand einer Wortliste. Namen und erste Nachrichten an Fremde lehnt er ab, auf Wunsch des Besitzers auch Nachrichten auf einem Server."
@@ -116,12 +116,12 @@ msgid "Betreibt den Server, davor steht Cloudflare"
 msgstr "Betreibt den Server, davor steht Cloudflare"
 
 #: src/components/legal/Privacy.tsx
-msgid "Bilder und Dateien aus Crew, verschlüsselt abgelegt"
-msgstr "Bilder und Dateien aus Crew, verschlüsselt abgelegt"
+msgid "Bilder, Dateien und Sprachnachrichten aus Crew, verschlüsselt abgelegt"
+msgstr "Bilder, Dateien und Sprachnachrichten aus Crew, verschlüsselt abgelegt"
 
 #: src/components/legal/Privacy.tsx
-msgid "Bilder und Dateien bleiben, bis jemand sie löscht oder die eingestellte Frist des Kanals abläuft."
-msgstr "Bilder und Dateien bleiben, bis jemand sie löscht oder die eingestellte Frist des Kanals abläuft."
+msgid "Bilder, Dateien und Sprachnachrichten bleiben, bis jemand sie löscht oder die eingestellte Frist des Kanals abläuft."
+msgstr "Bilder, Dateien und Sprachnachrichten bleiben, bis jemand sie löscht oder die eingestellte Frist des Kanals abläuft."
 
 #: src/components/legal/Privacy.tsx
 msgid "Bis du es löschst oder dein Konto löschst. Dann verschwindet alles sofort, was dir gehört, auch deine Nachrichten bei anderen. In den Sicherungen der Datenbank steht es noch, bis sie überschrieben sind: <0/>."
@@ -142,6 +142,10 @@ msgstr "Das ist eine Übersetzung. Weicht sie von der deutschen Fassung ab, gilt
 #: src/components/legal/Terms.tsx
 msgid "Das Konto ist für dich, gib dein Passwort nicht weiter."
 msgstr "Das Konto ist für dich, gib dein Passwort nicht weiter."
+
+#: src/components/legal/Privacy.tsx
+msgid "Das Mikrofon ist nur an, solange du aufnimmst oder in einem Gespräch bist."
+msgstr "Das Mikrofon ist nur an, solange du aufnimmst oder in einem Gespräch bist."
 
 #: src/components/legal/Privacy.tsx
 msgid "Das Wichtigste zuerst"
@@ -242,8 +246,8 @@ msgid "E-Mail: {mail}{0}"
 msgstr "E-Mail: {mail}{0}"
 
 #: src/components/legal/Privacy.tsx
-msgid "Ein Filter prüft Texte automatisch auf anstößige Wörter. Das passiert auf dem eigenen Server."
-msgstr "Ein Filter prüft Texte automatisch auf anstößige Wörter. Das passiert auf dem eigenen Server."
+msgid "Ein Filter prüft Texte automatisch auf anstößige Wörter. Das passiert auf dem eigenen Server. Sprachnachrichten werden nicht ausgewertet und nicht mitgeschrieben."
+msgstr "Ein Filter prüft Texte automatisch auf anstößige Wörter. Das passiert auf dem eigenen Server. Sprachnachrichten werden nicht ausgewertet und nicht mitgeschrieben."
 
 #: src/components/legal/Privacy.tsx
 msgid "Ein Konto braucht nur einen Benutzernamen und ein Passwort, keine E-Mail-Adresse und keinen echten Namen."
@@ -323,8 +327,8 @@ msgid "Gespeichert werden Listen, Artikel, Vorlagen und wer wann was abgehakt ha
 msgstr "Gespeichert werden Listen, Artikel, Vorlagen und wer wann was abgehakt hat, daraus entstehen Statistik und Vorschläge. Wer eine geteilte Liste mitbenutzt, sieht das auch. Den QR-Code zu einem Einladungslink zeichnet dein Gerät selbst."
 
 #: src/components/legal/Privacy.tsx
-msgid "Gespeichert werden Nachrichten, Reaktionen, Bilder, Dateien und in welchen Kanälen du bist. Lesen können es die Mitglieder des Kanals."
-msgstr "Gespeichert werden Nachrichten, Reaktionen, Bilder, Dateien und in welchen Kanälen du bist. Lesen können es die Mitglieder des Kanals."
+msgid "Gespeichert werden Nachrichten, Reaktionen, Bilder, Dateien, Sprachnachrichten und in welchen Kanälen du bist. Lesen können es die Mitglieder des Kanals."
+msgstr "Gespeichert werden Nachrichten, Reaktionen, Bilder, Dateien, Sprachnachrichten und in welchen Kanälen du bist. Lesen können es die Mitglieder des Kanals."
 
 #: src/components/legal/Privacy.tsx
 msgid "Gespräche gehen verschlüsselt über Cloudflare und werden nicht aufgezeichnet. Der Server weiß nur, wer gerade dabei ist."
@@ -512,8 +516,8 @@ msgid "Vorhersage, Ensembles, Klima und Meer, CC BY 4.0"
 msgstr "Vorhersage, Ensembles, Klima und Meer, CC BY 4.0"
 
 #: src/components/legal/Privacy.tsx
-msgid "Während du schreibst, sehen die anderen „tippt…“. Gespeichert wird das nicht, und du kannst es in Crew unter „Nachrichten“ abschalten."
-msgstr "Während du schreibst, sehen die anderen „tippt…“. Gespeichert wird das nicht, und du kannst es in Crew unter „Nachrichten“ abschalten."
+msgid "Während du schreibst oder eine Sprachnachricht aufnimmst, sehen die anderen „tippt…“ oder „nimmt auf…“. Gespeichert wird das nicht, und du kannst es in Crew unter „Nachrichten“ abschalten."
+msgstr "Während du schreibst oder eine Sprachnachricht aufnimmst, sehen die anderen „tippt…“ oder „nimmt auf…“. Gespeichert wird das nicht, und du kannst es in Crew unter „Nachrichten“ abschalten."
 
 #: src/components/legal/Licenses.tsx
 msgid "Warnungen außerhalb Deutschlands"

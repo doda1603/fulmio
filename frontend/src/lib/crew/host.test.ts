@@ -16,6 +16,8 @@ function fakeCrew() {
 	const crew = {
 		session: { start: vi.fn(async () => {}), stop: vi.fn(), close: vi.fn() },
 		talk: { end: vi.fn() },
+		tape: { finish: vi.fn(async () => null) },
+		player: { stop: vi.fn() },
 		call: {
 			getView: () => view,
 			subscribe: (listener: () => void) => {
@@ -66,6 +68,9 @@ describe('Crew über seine Seite hinaus', () => {
 		s.open();
 		s.host.leave();
 		expect(s.made[0].session.stop).toHaveBeenCalledOnce();
+		// What somebody is saying is kept, and nothing plays on without a surface
+		expect(s.made[0].tape.finish).toHaveBeenCalledOnce();
+		expect(s.made[0].player.stop).toHaveBeenCalledOnce();
 		expect(s.made[0].listeners.size).toBe(0);
 		expect(get(away)).toBeNull();
 		expect(s.follow).toHaveBeenCalledExactlyOnceWith(s.made[0].session, 'anna');

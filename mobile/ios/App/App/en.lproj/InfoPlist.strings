@@ -1,3 +1,3 @@
-NSMicrophoneUsageDescription = "For calls in Crew.";
+NSMicrophoneUsageDescription = "For calls and voice messages in Crew.";
 NSCameraUsageDescription = "For video calls and photos in Crew.";
 NSLocationWhenInUseUsageDescription = "For the weather at your location.";

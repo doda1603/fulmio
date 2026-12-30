@@ -104,7 +104,7 @@ function Channel({ channel, current, view }: { channel: CrewChannel; current: bo
 				<ChannelIcon channel={channel} />
 				<span className="min-w-0 flex-1 truncate">{channel.kind === 'direct' ? channelTitle(channel) : channel.name}</span>
 				{writing && (
-					<span className="flex" role="img" aria-label={t`tippt gerade`}>
+					<span className="flex" role="img" aria-label={view.typing[channel.id].some((p) => p.voice) ? t`nimmt gerade auf` : t`tippt gerade`}>
 						<Dots />
 					</span>
 				)}
@@ -346,7 +346,7 @@ function TypingSwitch({ on }: { on: boolean }) {
 				<Icon name="keyboard" className="h-4 w-4" />
 				<span className="min-w-0 flex-1 text-left">
 					<span className="block">{t`Zeigen, dass ich tippe`}</span>
-					<span className="cw-label block font-normal">{t`Gilt in beide Richtungen`}</span>
+					<span className="cw-label block font-normal">{t`Auch, dass ich aufnehme. Gilt in beide Richtungen`}</span>
 				</span>
 				<Switch on={shown} label={t`Zeigen, dass ich tippe`} onChange={(next) => press(() => save(next))} />
 			</div>

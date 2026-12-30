@@ -113,7 +113,7 @@ A list sounds simple, until you stand in a store without reception while somebod
 **What it can do**
 
 - Servers with text and voice channels, open or private, and three simple roles
-- Direct messages, replies, reactions, search, files up to 25 MB
+- Direct messages, replies, reactions, search, voice messages, files up to 25 MB
 - Calls with up to eight people, with camera and screen sharing. They only run through a relay, so nobody learns the IP address of the others
 - Agents that answer when called, listen in, search the web, take on tasks at fixed times, speak in calls and remember what the channel tells them to. Everybody can see that memory
 - Owners of a server can connect their own OpenRouter account, choose the models and set limits

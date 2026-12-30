@@ -1,11 +1,12 @@
 import { cacheKey } from '../native/shell';
 import { ACCOUNT_PAGE_CACHES } from '../pwa/accountData';
 import { tailOf, type ChannelLog } from './log';
+import type { Take } from './recording';
 import type { CrewState } from './types';
 
 /**
  * What this device keeps of Crew, so that a channel is there before the server answers: the
- * list, the last messages of each channel, its images and messages that are not sent yet.
+ * list, the last messages of each channel, its images and voice messages, and what is not sent yet.
  * Signing out clears all of it (ACCOUNT_PAGE_CACHES), losing a channel clears that channel.
  */
 
@@ -13,8 +14,11 @@ const PATH = '/__crew/';
 const PREFIX = cacheKey(PATH);
 const STATE = `${PREFIX}state`;
 const OUTBOX = `${PREFIX}outbox`;
+const TAKES = `${PREFIX}takes`;
+const UNHEARD = `${PREFIX}unheard`;
 const channelKey = (id: string) => `${PREFIX}channel/${id}`;
 const imageKey = (channel: string, id: string) => `${PREFIX}image/${channel}/${id}`;
+const recordingKey = (id: string) => `${PREFIX}recording/${id}`;
 
 async function store(): Promise<Cache | null> {
 	try {
@@ -56,6 +60,20 @@ async function readOwn<T>(key: string, user: string): Promise<T | null> {
 	return stored?.v === VERSION && stored.user === user ? stored.data : null;
 }
 
+async function readBlob(key: string): Promise<Blob | null> {
+	try {
+		return (await (await (await store())?.match(key))?.blob()) ?? null;
+	} catch {
+		return null;
+	}
+}
+
+async function writeBlob(key: string, blob: Blob): Promise<void> {
+	try {
+		await (await store())?.put(key, new Response(blob, { headers: { 'Content-Type': blob.type } }));
+	} catch {}
+}
+
 export const deviceCache = {
 	state: (user: string) => readOwn<CrewState>(STATE, user),
 	saveState: (user: string, data: CrewState) => write(STATE, { v: VERSION, user, data }),
@@ -66,22 +84,26 @@ export const deviceCache = {
 	},
 	outbox: <T>(user: string) => readOwn<T>(OUTBOX, user),
 	saveOutbox: (user: string, data: unknown) => write(OUTBOX, { v: VERSION, user, data }),
+	/** Voice messages somebody has recorded and not sent. The sound lies next to them until it is sent or thrown away: a file can be chosen again, this would be gone. */
+	takes: (user: string) => readOwn<Omit<Take, 'blob'>[]>(TAKES, user),
+	saveTakes: (user: string, takes: readonly Take[]) => write(TAKES, { v: VERSION, user, data: takes.map(({ blob: _, ...take }) => take) }),
+	recording: (id: string) => readBlob(recordingKey(id)),
+	saveRecording: (id: string, blob: Blob) => writeBlob(recordingKey(id), blob),
+	async dropRecording(id: string): Promise<void> {
+		try {
+			await (await store())?.delete(recordingKey(id));
+		} catch {}
+	},
+	/** Voice messages this device has shown and nobody has played */
+	unheard: (user: string) => readOwn<number[]>(UNHEARD, user),
+	saveUnheard: (user: string, data: readonly number[]) => write(UNHEARD, { v: VERSION, user, data }),
 	/** Pictures of agents belong to no channel, their name is their content */
 	avatar: (id: string) => deviceCache.image('avatars', id),
 	saveAvatar: (id: string, blob: Blob) => deviceCache.saveImage('avatars', id, blob),
-	async image(channel: string, id: string): Promise<Blob | null> {
-		try {
-			return (await (await (await store())?.match(imageKey(channel, id)))?.blob()) ?? null;
-		} catch {
-			return null;
-		}
-	},
-	async saveImage(channel: string, id: string, blob: Blob): Promise<void> {
-		try {
-			await (await store())?.put(imageKey(channel, id), new Response(blob, { headers: { 'Content-Type': blob.type } }));
-		} catch {}
-	},
-	/** Pictures that are deleted on the server do not stay here either. */
+	/** Pictures and voice messages, each by the id of its attachment */
+	image: (channel: string, id: string) => readBlob(imageKey(channel, id)),
+	saveImage: (channel: string, id: string, blob: Blob) => writeBlob(imageKey(channel, id), blob),
+	/** What is deleted on the server does not stay here either. */
 	async dropImages(channel: string, ids: readonly string[]): Promise<void> {
 		try {
 			const cache = await store();

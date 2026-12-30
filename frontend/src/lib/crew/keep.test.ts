@@ -33,10 +33,10 @@ describe('Aufbewahrung', () => {
 	});
 
 	it('macht aus der Zeile im Kanal einen Satz', () => {
-		expect(keepLine('keep:365')).toBe('hat eingestellt: Bilder und Dateien werden nach einem Jahr gelöscht');
-		expect(keepLine('keep:0')).toBe('hat eingestellt: Bilder und Dateien bleiben, bis sie jemand löscht');
+		expect(keepLine('keep:365')).toBe('hat eingestellt: Bilder, Dateien und Sprachnachrichten werden nach einem Jahr gelöscht');
+		expect(keepLine('keep:0')).toBe('hat eingestellt: Bilder, Dateien und Sprachnachrichten bleiben, bis sie jemand löscht');
 		expect(keepLine('joined')).toBeNull();
-		expect(keepSentence(14)).toBe('Bilder und Dateien werden nach 14 Tagen gelöscht.');
+		expect(keepSentence(14)).toBe('Bilder, Dateien und Sprachnachrichten werden nach 14 Tagen gelöscht.');
 	});
 
 	it('lässt entscheiden, wer den Kanal verwaltet, zu zweit beide', () => {

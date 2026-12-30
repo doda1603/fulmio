@@ -4,6 +4,8 @@ import { plural, t } from '@lingui/core/macro';
 export interface Typist {
 	id: string;
 	name: string;
+	/** Records a voice message instead */
+	voice?: boolean;
 }
 
 /** While somebody goes on writing the others hear of it this often */
@@ -17,6 +19,7 @@ const GONE_MS = 7000;
 export function createTyper(say: (frame: object) => boolean, now: () => number = () => Date.now()) {
 	let channel = '';
 	let on = false;
+	let voice = false;
 	let said = -Infinity;
 
 	function stop() {
@@ -24,16 +27,23 @@ export function createTyper(say: (frame: object) => boolean, now: () => number =
 		on = false;
 	}
 
+	function busy(id: string, speaking: boolean) {
+		if (id !== channel) stop();
+		channel = id;
+		if (now() - said < (on && voice === speaking ? AGAIN_MS : PAUSE_MS)) return;
+		said = now();
+		voice = speaking;
+		on = say({ t: 'typing', channel, on: true, ...(voice && { voice }) });
+	}
+
 	return {
 		/** With every change of the text */
 		wrote(id: string, text: string) {
-			if (id !== channel) stop();
-			channel = id;
-			if (text.trim() === '') return stop();
-			if (now() - said < (on ? AGAIN_MS : PAUSE_MS)) return;
-			said = now();
-			on = say({ t: 'typing', channel, on: true });
+			if (text.trim() !== '') return busy(id, false);
+			stop();
 		},
+		/** Again and again as long as somebody records */
+		speaks: (id: string) => busy(id, true),
 		/** The message itself tells the others, saying it before would make the line go a moment too early. */
 		sent() {
 			on = false;
@@ -66,7 +76,9 @@ export function createTypists(onChange: (all: Readonly<Record<string, readonly T
 			clearTimeout(timers.get(key(channel, typist.id)));
 			timers.set(key(channel, typist.id), setTimeout(() => done(channel, typist.id), GONE_MS));
 			const people = all[channel] ?? [];
-			if (!people.some((p) => p.id === typist.id)) set(channel, [...people, typist]);
+			const known = people.find((p) => p.id === typist.id);
+			if (!known) set(channel, [...people, typist]);
+			else if (!known.voice !== !typist.voice) set(channel, people.map((p) => (p === known ? typist : p)));
 		},
 		/** Somebody has stopped, or their message is there */
 		done,
@@ -83,9 +95,14 @@ export function createTypists(onChange: (all: Readonly<Record<string, readonly T
 
 /** From three people on their names would only push each other aside. */
 export function typingLine(people: readonly Typist[]): string {
-	const [first, second] = people.map((p) => p.name);
+	const speaking = people.filter((p) => p.voice);
+	const [first, second] = [...speaking, ...people.filter((p) => !p.voice)].map((p) => p.name);
 	if (people.length === 0) return '';
-	if (people.length === 1) return t`${first} tippt…`;
-	if (people.length === 2) return t`${first} und ${second} tippen…`;
-	return plural(people.length, { one: '# Person tippt…', other: '# Leute tippen…' });
+	if (people.length === 1) return speaking.length > 0 ? t`${first} nimmt auf…` : t`${first} tippt…`;
+	if (people.length > 2) {
+		if (speaking.length > 0) return plural(people.length, { one: '# Person antwortet gerade…', other: '# Leute antworten gerade…' });
+		return plural(people.length, { one: '# Person tippt…', other: '# Leute tippen…' });
+	}
+	if (speaking.length === 1) return t`${first} nimmt auf, ${second} tippt…`;
+	return speaking.length > 0 ? t`${first} und ${second} nehmen auf…` : t`${first} und ${second} tippen…`;
 }

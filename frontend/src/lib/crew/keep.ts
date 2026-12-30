@@ -25,8 +25,8 @@ const dateLabel = (date: Date, now: Date) => (date.getFullYear() === now.getFull
 export const mayKeep = (channel: Pick<CrewChannel, 'kind' | 'manages'>) => channel.kind === 'direct' || channel.manages;
 
 export function keepSentence(days: number): string {
-	if (days === 0) return t`Bilder und Dateien bleiben, bis sie jemand löscht.`;
-	return days === 365 ? t`Bilder und Dateien werden nach einem Jahr gelöscht.` : t`Bilder und Dateien werden nach ${days} Tagen gelöscht.`;
+	if (days === 0) return t`Bilder, Dateien und Sprachnachrichten bleiben, bis sie jemand löscht.`;
+	return days === 365 ? t`Bilder, Dateien und Sprachnachrichten werden nach einem Jahr gelöscht.` : t`Bilder, Dateien und Sprachnachrichten werden nach ${days} Tagen gelöscht.`;
 }
 
 /** The line in the channel after somebody has changed it, without the name in front. Null for other lines. */

@@ -9,6 +9,7 @@ import type { Lockout, OwnReports, Reason, Subject } from './reports';
 import type { CrewDigest } from './digest';
 import { shownAs } from './files';
 import type { Media } from './media';
+import type { Recording } from './recording';
 import { readAll, upload } from './transfer';
 import type { AgentMode, ChannelKind, CrewChanges, CrewChannel, CrewFile, CrewHit, CrewImage, CrewJob, CrewMemory, CrewMessage, CrewPage, CrewPerson, CrewRoster, CrewSkill, CrewState, DirectAnswer, InviteInfo, Kept, NotifyLevel, OwnAgent, OwnAgents, Persona, ServerRole, ServerRoster, SkillText, StoredFiles } from './types';
 
@@ -152,8 +153,10 @@ export const crewApi = {
 		form.append('photo', image, 'bild');
 		return (await (await request(`/channels/${channel}/photos/upload`, { method: 'POST', body: form })).json()) as CrewImage;
 	},
-	uploadFile: async (channel: string, file: Blob, name: string, onProgress: (part: number) => void, signal: AbortSignal) => {
-		const { status, data } = await upload(`${config.apiBaseUrl}/crew/channels/${channel}/files/upload`, authService.getToken() ?? '', file, name, onProgress, signal);
+	/** `recording` for a voice message */
+	uploadFile: async (channel: string, file: Blob, name: string, onProgress: (part: number) => void, signal: AbortSignal, recording?: Recording) => {
+		const url = `${config.apiBaseUrl}/crew/channels/${channel}/${recording ? 'recordings' : 'files'}/upload`;
+		const { status, data } = await upload(url, authService.getToken() ?? '', file, name, onProgress, signal, recording && { length_ms: String(recording.length_ms), wave: recording.wave });
 		if (status !== 200) throw refusal(status, data);
 		return data as CrewFile;
 	},
@@ -164,8 +167,8 @@ export const crewApi = {
 	/** What a shorter time would mean, before somebody chooses it */
 	kept: (channel: string) => json<Kept>(`/channels/${channel}/keep`),
 	setKeep: (channel: string, days: number) => json(`/channels/${channel}/keep`, 'PUT', { days }),
-	channelFiles: (channel: string, pictures: boolean, largest: boolean, skip: number) =>
-		json<StoredFiles>(`/channels/${channel}/files?pictures=${pictures ? 1 : 0}&largest=${largest ? 1 : 0}&skip=${skip}`),
+	channelFiles: (channel: string, what: 'pictures' | 'files' | 'recordings', largest: boolean, skip: number) =>
+		json<StoredFiles>(`/channels/${channel}/files?${what}=1&largest=${largest ? 1 : 0}&skip=${skip}`),
 	/** Everything this account has uploaded, the largest first. `limit` is 0 without one. */
 	myFiles: (skip: number) => json<StoredFiles & { used: number; limit: number }>(`/storage?skip=${skip}`),
 	removeFile: (id: string) => json(`/attachments/${id}`, 'DELETE'),

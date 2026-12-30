@@ -1,10 +1,11 @@
+import { MICROPHONE as SETUP } from './microphone';
 import { loudness } from './recorder';
 // A file of its own, never inlined: the page may only run scripts from its own address, see lib/security/csp.ts
 import tapUrl from './tap.worklet.js?url&no-inline';
 
 /** Microphone and loudspeaker of a conversation. Everything the browser is needed for, call.ts and talk.ts decide. */
 
-const MICROPHONE: MediaStreamConstraints = { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } };
+const MICROPHONE: MediaStreamConstraints = { audio: SETUP };
 
 export function createSound() {
 	let microphone: MediaStream | null = null;

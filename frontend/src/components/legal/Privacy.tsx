@@ -11,7 +11,7 @@ const mail = <a href={`mailto:${CONTACT}`}>{CONTACT}</a>;
 /** Who gets something, what, and why. Whoever adds a service adds a line here. */
 const RECEIVERS: readonly (readonly [string, string, string])[] = [
 	['Render (USA)', t`Alles, was zwischen App und Server läuft, samt IP-Adresse`, t`Betreibt den Server, davor steht Cloudflare`],
-	[t`Backblaze (USA, Speicherort EU)`, t`Bilder und Dateien aus Crew, verschlüsselt abgelegt`, t`Dateispeicher`],
+	[t`Backblaze (USA, Speicherort EU)`, t`Bilder, Dateien und Sprachnachrichten aus Crew, verschlüsselt abgelegt`, t`Dateispeicher`],
 	['Cloudflare (USA)', t`IP-Adresse, Ton und Bild verschlüsselt`, t`Vermittelt Gespräche in Crew, damit sich Teilnehmer nicht gegenseitig die IP-Adresse zeigen`],
 	[t`OpenRouter (USA) und Anbieter der KI-Modelle`, t`Nachrichten für Agenten in Crew`, t`Nur mit deiner Einwilligung`],
 	['Apple, Google, Mozilla, Microsoft', t`Verschlüsselte Push-Meldungen und die Kennung deines Geräts beim Push-Dienst`, t`Je nach Browser, in den Apps Google (Firebase) oder Apple, nur wenn du Meldungen einschaltest`],
@@ -72,17 +72,18 @@ export function Privacy() {
 			<p>{t`Gespeichert werden deine Zähler, Stände und Preise, deine ausgewählten Coins und Währungen. Die Kurse holt der Server, der Anbieter erfährt nichts über dich.`}</p>
 			<h3>{t`Crew`}</h3>
 			<ul>
-				<li>{t`Gespeichert werden Nachrichten, Reaktionen, Bilder, Dateien und in welchen Kanälen du bist. Lesen können es die Mitglieder des Kanals.`}</li>
+				<li>{t`Gespeichert werden Nachrichten, Reaktionen, Bilder, Dateien, Sprachnachrichten und in welchen Kanälen du bist. Lesen können es die Mitglieder des Kanals.`}</li>
 				<li>
 					<Trans>
-						<strong>Der Betreiber sieht in der App nur, was jemand meldet:</strong> diese eine Nachricht samt Bildern und Dateien, solange die Meldung offen ist. Kanäle und Unterhaltungen anderer kann er dort nicht
+						<strong>Der Betreiber sieht in der App nur, was jemand meldet:</strong> diese eine Nachricht samt Bildern, Dateien und Sprachnachrichten, solange die Meldung offen ist. Kanäle und Unterhaltungen anderer kann er dort nicht
 						öffnen. Technisch liegen die Nachrichten aber lesbar in der Datenbank.
 					</Trans>
 				</li>
 				<li>{t`Für Kosten und Grenzen der KI-Agenten sieht er, welche Konten, Server und offenen Kanäle sie nutzen, private Kanäle ohne Namen. Die Aufgabe eines selbst angelegten Agenten kann er lesen.`}</li>
-				<li>{t`Während du schreibst, sehen die anderen „tippt…“. Gespeichert wird das nicht, und du kannst es in Crew unter „Nachrichten“ abschalten.`}</li>
-				<li>{t`Bilder und Dateien bleiben, bis jemand sie löscht oder die eingestellte Frist des Kanals abläuft.`}</li>
-				<li>{t`Ein Filter prüft Texte automatisch auf anstößige Wörter. Das passiert auf dem eigenen Server.`}</li>
+				<li>{t`Während du schreibst oder eine Sprachnachricht aufnimmst, sehen die anderen „tippt…“ oder „nimmt auf…“. Gespeichert wird das nicht, und du kannst es in Crew unter „Nachrichten“ abschalten.`}</li>
+				<li>{t`Bilder, Dateien und Sprachnachrichten bleiben, bis jemand sie löscht oder die eingestellte Frist des Kanals abläuft.`}</li>
+				<li>{t`Ein Filter prüft Texte automatisch auf anstößige Wörter. Das passiert auf dem eigenen Server. Sprachnachrichten werden nicht ausgewertet und nicht mitgeschrieben.`}</li>
+				<li>{t`Das Mikrofon ist nur an, solange du aufnimmst oder in einem Gespräch bist.`}</li>
 				<li>{t`Meldungen enthalten eine Kopie des gemeldeten Texts und verschwinden 90 Tage nach der Entscheidung.`}</li>
 				<li>{t`Gespräche gehen verschlüsselt über Cloudflare und werden nicht aufgezeichnet. Der Server weiß nur, wer gerade dabei ist.`}</li>
 			</ul>

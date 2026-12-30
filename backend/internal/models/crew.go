@@ -342,6 +342,7 @@ type CrewImage struct {
 	Name string `json:"-" db:"name"`
 	// Gone says why it is no longer there, empty as long as it is
 	Gone string `json:"gone,omitempty" db:"gone"`
+	CrewRecording
 }
 
 func (i CrewImage) IsFile() bool { return i.Name != "" }
@@ -353,6 +354,7 @@ type CrewFile struct {
 	Mime string `json:"mime"`
 	Size int64  `json:"size"`
 	Gone string `json:"gone,omitempty"`
+	CrewRecording
 }
 
 // Of all types only PDF is named, and only because its content says so. The
@@ -405,7 +407,9 @@ type CrewReply struct {
 	Body       string `json:"body" db:"body"`
 	HasImages  bool   `json:"has_images" db:"has_images"`
 	HasFiles   bool   `json:"has_files,omitempty" db:"has_files"`
-	Veiled     bool   `json:"veiled,omitempty" db:"-"`
+	// HasVoice: the file is a voice message
+	HasVoice bool `json:"has_voice,omitempty" db:"has_voice"`
+	Veiled   bool `json:"veiled,omitempty" db:"-"`
 }
 
 type CrewMessage struct {
@@ -439,6 +443,11 @@ type CrewMessage struct {
 	Reactions []CrewReaction `json:"reactions" db:"-"`
 	Images    []CrewImage    `json:"images" db:"-"`
 	Files     []CrewFile     `json:"files,omitempty" db:"-"`
+}
+
+// OnlyRecording: a voice message with nothing to read next to it.
+func (m CrewMessage) OnlyRecording() bool {
+	return m.Body == "" && len(m.Files) > 0 && m.Files[0].IsRecording()
 }
 
 // CleanCrewLine makes a name or topic one line without control characters.

@@ -63,7 +63,7 @@ export function plainLine(body: string): string {
 /** Last message of a chat with who wrote it, unless the title of the chat says that already. */
 export function lastLine({ kind, name, last }: Pick<DigestChat, 'kind' | 'name' | 'last'>, me: string): string {
 	if (!last) return t`Noch keine Nachricht für dich`;
-	const text = plainLine(last.body) || (last.has_images ? t`Bild` : last.has_files ? t`Datei` : t`Nachricht`);
+	const text = plainLine(last.body) || (last.has_images ? t`Bild` : last.has_voice ? t`Sprachnachricht` : last.has_files ? t`Datei` : t`Nachricht`);
 	if (last.author_name === me) return t`Du: ${text}`;
 	// The server says so only to those who want it hidden
 	const shown = last.veiled ? VEILED : text;

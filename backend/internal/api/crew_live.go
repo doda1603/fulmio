@@ -42,8 +42,9 @@ type crewFrame struct {
 	Camera bool            `json:"camera"`
 	Screen bool            `json:"screen"`
 	Data   json.RawMessage `json:"data"`
-	// For typing: whether somebody still is
-	On bool `json:"on"`
+	// For typing: whether somebody still is, and whether they speak instead
+	On    bool `json:"on"`
+	Voice bool `json:"voice"`
 }
 
 // An ID of a channel, anything longer is none
@@ -139,7 +140,7 @@ func (h *CrewHandler) Live(c *gin.Context) {
 		case "look":
 			h.hub.Look(client, frame.Channel)
 		case "typing":
-			typist.Say(frame.Channel, frame.On, time.Now())
+			typist.Say(frame.Channel, frame.On, frame.Voice, time.Now())
 		}
 	}
 }

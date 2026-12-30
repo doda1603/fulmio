@@ -4,6 +4,8 @@ import type { DeviceCache } from './deviceCache';
 import { mentionsName } from './format';
 import { addNewer, addOlder, applyChanges, applyLive, findMessage, lastMessage, logFrom, lostPictures, missedIn, placeOf, type ChannelLog, type Mark } from './log';
 import type { Live, LiveOptions, LiveStatus } from './live';
+import { recordingIn, trackOf, type Track } from './player';
+import { isRecording, type Recording, type Take } from './recording';
 import { applyRun, type AgentEvent } from './runs';
 import { createTyper, createTypists, type Typist } from './typing';
 import type { AgentRun, ChannelAgent, CrewAgent, CrewChannel, CrewEvent, CrewMe, CrewInvitation, CrewMember, CrewMessage, CrewPerson, CrewReply, CrewRequest, CrewServer, CrewState, NoteCounts, SentRequest, VoiceEvent, VoicePerson } from './types';
@@ -18,11 +20,13 @@ export interface OutgoingImage {
 	id?: string;
 }
 
-export interface OutgoingFile {
+export interface OutgoingFile extends Partial<Recording> {
 	name: string;
 	size: number;
 	blob: Blob;
 	id?: string;
+	/** Of a voice message: under this its sound lies on this device until it is sent */
+	kept?: string;
 }
 
 export interface Outgoing {
@@ -89,6 +93,8 @@ export interface CrewView {
 	/** Agents at work there right now */
 	runs: readonly AgentRun[];
 	pending: readonly Outgoing[];
+	/** Voice messages that are recorded and not sent, one per channel */
+	takes: Readonly<Record<string, Take>>;
 	/** Who talks where, per channel */
 	voices: Readonly<Record<string, readonly VoicePerson[]>>;
 	/** Who is writing, per channel: in the open one, and between two people everywhere */
@@ -110,6 +116,8 @@ export interface CrewDeps {
 	/** For the conversation this device is in, see call.ts */
 	onVoice?: (event: VoiceEvent | { t: 'ready' }) => void;
 	onRun?: (event: AgentEvent) => void;
+	/** Attachments that are gone, without `files` all of the channel */
+	onLost?: (channel: string, files?: readonly string[]) => void;
 	newId?: () => string;
 }
 
@@ -119,6 +127,7 @@ const SAVE_MS = 1500;
 const SYNC_MS = 120;
 /** Logs kept in memory, the ones opened last */
 const MAX_LOGS = 12;
+const MAX_UNHEARD = 300;
 
 /** The owner released the earlier messages: the log has to start over, they lie before its beginning. */
 const releasesHistory = (messages: readonly CrewMessage[]) => messages.some((m) => m.author_kind === 'system' && m.body === 'history');
@@ -163,6 +172,7 @@ export function createCrewSession(deps: CrewDeps) {
 		notes: NO_NOTES,
 		runs: [],
 		pending: [],
+		takes: {},
 		voices: {},
 		typing: {},
 		jump: null,
@@ -194,6 +204,13 @@ export function createCrewSession(deps: CrewDeps) {
 	let saveTimer: ReturnType<typeof setTimeout> | undefined;
 	let retryTimer: ReturnType<typeof setTimeout> | undefined;
 	const unsaved = new Set<string>();
+	/** Not in the view alone: what ends a recording may be that the page goes away, and that changes no more */
+	let takes: Readonly<Record<string, Take>> = {};
+	/**
+	 * Voice messages somebody has read past here without playing them. What was read on another
+	 * device is not in it: there it was seen, and may have been heard.
+	 */
+	const unheard = new Set<number>();
 	const typer = createTyper((frame) => live?.say(frame) ?? false);
 	const typists = createTypists((typing) => set({ typing }));
 
@@ -249,9 +266,66 @@ export function createCrewSession(deps: CrewDeps) {
 	}
 
 	function saveOutbox() {
-		// Attachments are too large to keep, a message with one has to be sent while the page is open
-		const kept = outbox.filter((o) => o.images.length + o.files.length === 0).map((o) => ({ ...o, state: 'waiting' as const }));
+		// Attachments are too large to keep, a message with one has to be sent while the page is open. A voice message is on the device already.
+		const kept = outbox
+			.filter((o) => o.images.length === 0 && o.files.every((file) => file.kept))
+			.map((o) => ({ ...o, files: o.files.map(({ blob: _, ...file }) => file), state: 'waiting' as const }));
 		if (deps.token() !== null) void cache.saveOutbox(userId, kept);
+	}
+
+	/** What waited when the page was closed, with the sound of its voice messages. */
+	async function loadOutbox(): Promise<Outgoing[]> {
+		// Kept by an app that did not know files yet
+		const waiting = ((await cache.outbox<Outgoing[]>(userId)) ?? []).map((o) => ({ ...o, files: o.files ?? [] }));
+		for (const file of waiting.flatMap((o) => o.files)) file.blob = (await cache.recording(file.kept!))!;
+		return waiting.filter((o) => o.files.every((file) => file.blob));
+	}
+
+	// ---- Voice messages
+
+	function setTakes(next: Readonly<Record<string, Take>>) {
+		takes = next;
+		set({ takes });
+		if (deps.token() !== null) void cache.saveTakes(userId, Object.values(takes));
+	}
+
+	/** Takes it out of its channel. Its sound stays where it is. */
+	function takeOut(channel: string): Take | undefined {
+		const { [channel]: take, ...others } = takes;
+		if (!take) return undefined;
+		setTakes(others);
+		deps.onLost?.(channel, [take.id]);
+		return take;
+	}
+
+	function dropTake(channel: string) {
+		const take = takeOut(channel);
+		if (take) void cache.dropRecording(take.id);
+	}
+
+	async function loadTakes() {
+		const kept: Record<string, Take> = {};
+		for (const take of (await cache.takes(userId)) ?? []) {
+			const blob = await cache.recording(take.id);
+			if (blob) kept[take.channel] = { ...take, blob };
+		}
+		takes = { ...kept, ...takes };
+		set({ takes });
+	}
+
+
+	/** Nobody has played it here so far, and it is new to this account or was when this device showed it. */
+	function isUnheard(message: CrewMessage): boolean {
+		if (message.author_id === userId || !recordingIn(message)) return false;
+		return unheard.has(message.id) || message.id > (channelOf(message.channel_id)?.last_read_id ?? Infinity);
+	}
+
+	function saveUnheard() {
+		for (const id of unheard) {
+			if (unheard.size <= MAX_UNHEARD) break;
+			unheard.delete(id);
+		}
+		if (deps.token() !== null) void cache.saveUnheard(userId, [...unheard]);
 	}
 
 	// ---- Logs
@@ -273,7 +347,9 @@ export function createCrewSession(deps: CrewDeps) {
 	function changeLog(id: string, before: ChannelLog, after: ChannelLog) {
 		setLog(id, after);
 		const lost = lostPictures(before, after);
-		if (lost.length > 0) void cache.dropImages(id, lost);
+		if (lost.length === 0) return;
+		void cache.dropImages(id, lost);
+		deps.onLost?.(id, lost);
 	}
 
 	async function loadNewest(id: string, mine: number) {
@@ -382,6 +458,11 @@ export function createCrewSession(deps: CrewDeps) {
 			return;
 		}
 		lineOpen = false;
+		const passed = view.log!.blocks.flatMap((b) => b.messages).filter((m) => m.id > channel.last_read_id && isUnheard(m) && !unheard.has(m.id));
+		if (passed.length > 0) {
+			for (const { id } of passed) unheard.add(id);
+			saveUnheard();
+		}
 		// What lies above the loaded part nobody has seen: the way back there stays
 		const missed = missedIn(view.log!, channel, view.marks[channel.id]);
 		if (missed > 0) setMark(channel.id, { after: view.marks[channel.id]?.after ?? channel.last_read_id, count: missed });
@@ -402,11 +483,13 @@ export function createCrewSession(deps: CrewDeps) {
 		setMark(id);
 		unsaved.delete(id);
 		void cache.drop(id);
+		deps.onLost?.(id);
 	}
 
 	function lose(id: string) {
 		forget(id);
-		if (outbox.some((o) => o.channel_id === id)) setOutbox(outbox.filter((o) => o.channel_id !== id));
+		for (const item of outbox.filter((o) => o.channel_id === id)) dropOutgoing(item.client_id);
+		dropTake(id);
 		set({ channels: view.channels.filter((c) => c.id !== id) });
 		if (view.openId === id) close();
 	}
@@ -453,7 +536,7 @@ export function createCrewSession(deps: CrewDeps) {
 			}
 			case 'typing':
 				if (!event.on) typists.done(event.channel, event.user);
-				else if (view.showsTyping) typists.writes(event.channel, { id: event.user, name: event.name });
+				else if (view.showsTyping) typists.writes(event.channel, { id: event.user, name: event.name, ...(event.voice && { voice: true }) });
 				break;
 			case 'agent':
 				onAgent(event);
@@ -492,7 +575,7 @@ export function createCrewSession(deps: CrewDeps) {
 			lineOpen = true;
 			if (channel.unread === 0 && !view.marks[id]) set({ unreadAfter: channel.last_read_id });
 		}
-		if (mine) dropOutgoing(message.client_id);
+		if (mine) dropOutgoing(message.client_id, message);
 		saveSoon();
 	}
 
@@ -508,12 +591,26 @@ export function createCrewSession(deps: CrewDeps) {
 
 	const change = (id: string, part: Partial<Outgoing>) => setOutbox(outbox.map((o) => (o.client_id === id ? { ...o, ...part } : o)));
 
-	function dropOutgoing(id: string) {
-		if (outbox.some((o) => o.client_id === id)) setOutbox(outbox.filter((o) => o.client_id !== id));
+	/** It is sent, then `message` is what became of it, or nobody wants to send it any more. */
+	function dropOutgoing(id: string, message?: CrewMessage) {
+		const item = outbox.find((o) => o.client_id === id);
+		if (!item) return;
+		setOutbox(outbox.filter((o) => o !== item));
+		for (const [i, file] of item.files.entries()) {
+			if (!file.kept) continue;
+			// Whoever listens to it again does not have to load it
+			const sent = message?.files?.[i];
+			if (sent) void cache.saveImage(item.channel_id, sent.id, file.blob);
+			void cache.dropRecording(file.kept);
+			deps.onLost?.(item.channel_id, [file.kept]);
+		}
 	}
 
-	/** Messages with files wait in a row of their own: what is written meanwhile must not wait for 25 MB. */
-	const laneOf = (o: Outgoing) => (o.files.length > 0 ? `${o.channel_id}:files` : o.channel_id);
+	/**
+	 * Messages with files wait in a row of their own: what is written meanwhile must not wait for
+	 * 25 MB. A voice message is small and part of what somebody says, it keeps its place.
+	 */
+	const laneOf = (o: Outgoing) => (o.files.some((file) => !isRecording(file)) ? `${o.channel_id}:files` : o.channel_id);
 
 	/** Sends the files of a message, those that are up already do not go again. */
 	async function sendFiles(item: Outgoing): Promise<string[]> {
@@ -536,7 +633,8 @@ export function createCrewSession(deps: CrewDeps) {
 							outbox = outbox.map((o) => (o.client_id === item.client_id ? { ...o, progress } : o));
 							showOutbox();
 						},
-						stop.signal
+						stop.signal,
+						isRecording(file) ? file : undefined
 					)
 				).id;
 				done += file.size;
@@ -588,6 +686,21 @@ export function createCrewSession(deps: CrewDeps) {
 
 	function sendAll() {
 		for (const lane of new Set(outbox.map(laneOf))) void sendNext(lane);
+	}
+
+	function post(id: string, body: string, reply: CrewReply | undefined, images: OutgoingImage[], files: OutgoingFile[]) {
+		const item: Outgoing = { client_id: newId(), channel_id: id, body: body.trim(), reply, images, files, created_at: new Date().toISOString(), state: 'sending' };
+		setOutbox([...outbox, item]);
+		if (id === view.openId) {
+			typer.sent();
+			// Whoever writes has seen what is there
+			markRead();
+			set({ unreadAfter: null });
+		}
+		setMark(id);
+		// Old problems of agents are over with the next question
+		setRuns(id, (runs.get(id) ?? []).filter((r) => r.state !== 'failed'));
+		void sendNext(laneOf(item));
 	}
 
 	// ---- Opening
@@ -658,11 +771,10 @@ export function createCrewSession(deps: CrewDeps) {
 				onStatus: (status) => set({ live: status }),
 				onDenied: deps.onDenied
 			});
-			const [state, waiting] = await Promise.all([cache.state(userId), cache.outbox<Outgoing[]>(userId)]);
-			if (waiting?.length && !stopped) {
-				// Kept by an app that did not know files yet
-				const kept = waiting.map((o) => ({ ...o, files: o.files ?? [] }));
-				outbox = [...kept.filter((o) => !outbox.some((known) => known.client_id === o.client_id)), ...outbox];
+			const [state, waiting, passed] = await Promise.all([cache.state(userId), loadOutbox(), cache.unheard(userId), loadTakes()]);
+			for (const id of passed ?? []) unheard.add(id);
+			if (waiting.length > 0 && !stopped) {
+				outbox = [...waiting.filter((o) => !outbox.some((known) => known.client_id === o.client_id)), ...outbox];
 				set({ pending: outbox.filter((o) => o.channel_id === view.openId) });
 			}
 			// Without servers it is from an app that did not know them yet, its channels would have no place
@@ -792,18 +904,48 @@ export function createCrewSession(deps: CrewDeps) {
 		},
 
 		send(body: string, reply: CrewReply | undefined, images: OutgoingImage[], files: OutgoingFile[] = []) {
-			const id = view.openId;
-			if (!id) return;
-			const item: Outgoing = { client_id: newId(), channel_id: id, body: body.trim(), reply, images, files, created_at: new Date().toISOString(), state: 'sending' };
-			setOutbox([...outbox, item]);
-			typer.sent();
-			// Whoever writes has seen what is there
-			markRead();
-			setMark(id);
-			set({ unreadAfter: null });
-			// Old problems of agents are over with the next question
-			setRuns(id, (runs.get(id) ?? []).filter((r) => r.state !== 'failed'));
-			void sendNext(laneOf(item));
+			if (view.openId) post(view.openId, body, reply, images, files);
+		},
+
+		/** With every moment of a recording. The others see that somebody speaks. */
+		speaks(channel: string) {
+			if (view.showsTyping) typer.speaks(channel);
+		},
+
+		/** Nobody speaks any more, sent or not. */
+		quiet: () => typer.stop(),
+
+		/** Keeps a voice message until it is sent or thrown away, also when the page is closed. */
+		keepTake(take: Take) {
+			dropTake(take.channel);
+			if (deps.token() !== null) void cache.saveRecording(take.id, take.blob);
+			setTakes({ ...takes, [take.channel]: take });
+		},
+
+		dropTake,
+
+		sendTake(channel: string, reply: CrewReply | undefined) {
+			const take = takeOut(channel);
+			if (!take) return;
+			const { id: kept, name, length_ms, wave, blob } = take;
+			post(channel, '', reply, [], [{ name, size: blob.size, blob, kept, length_ms, wave }]);
+		},
+
+		isUnheard,
+
+		/** Somebody listens to it. */
+		heard(channel: string, id: number) {
+			if (!unheard.delete(id)) return;
+			saveUnheard();
+			// Only to have it drawn again
+			if (channel === view.openId) set({});
+		},
+
+		/** The next voice message in a channel that nobody has played yet. */
+		nextUnheard(channel: string, after: number): Track | null {
+			const messages = logs.get(channel)?.blocks.flatMap((b) => b.messages) ?? [];
+			const message = messages.find((m) => m.id > after && isUnheard(m) && !view.blocked.some((p) => p.user_id === m.author_id));
+			return message ? trackOf(message) : null;
 		},
 
 		/** With every change of the message somebody is writing in the open channel */
@@ -821,6 +963,19 @@ export function createCrewSession(deps: CrewDeps) {
 		discard(clientId: string) {
 			dropOutgoing(clientId);
 			uploads.get(clientId)?.abort();
+		},
+
+		/** The same for a voice message, but it lies in the field again and can still be sent. */
+		takeBack(clientId: string) {
+			const item = outbox.find((o) => o.client_id === clientId);
+			const [file] = item?.files ?? [];
+			if (!item || !file || !isRecording(file) || !file.kept) return;
+			// The place is taken by the next one, then the message stays where it is
+			if (takes[item.channel_id]) return;
+			setOutbox(outbox.filter((o) => o !== item));
+			uploads.get(clientId)?.abort();
+			const { name, length_ms, wave, blob, kept } = file;
+			setTakes({ ...takes, [item.channel_id]: { id: kept, channel: item.channel_id, name, length_ms, wave, blob } });
 		},
 
 		/** Ends the work of the agents in the open channel. */

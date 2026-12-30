@@ -1,7 +1,8 @@
 import { plural, t } from '@lingui/core/macro';
 import { useActionState, useState } from 'react';
 import { adminApi } from '$lib/crew/adminApi';
-import { sizeLabel } from '$lib/crew/files';
+import { amountOf, titleOf } from '$lib/crew/attached';
+import { isRecording } from '$lib/crew/recording';
 import { isUrgent, MAX_NOTE, outcome, placeOfCase, reasonLabel, reportTitle, removalsOf, settleLabel, type Removal, type ReportCase } from '$lib/crew/reports';
 import { momentLabel } from '$lib/crew/time';
 import { submitTo } from '$lib/react/submitTo';
@@ -107,8 +108,8 @@ function Case({ report, onSettled }: { report: ReportCase; onSettled: () => void
 			))}
 			{report.files.map((file) => (
 				<button key={file.id} type="button" className="cw-act" disabled={!!file.gone} onClick={() => open({ kind: 'file', channelId: report.channel_id, file, sent: report.created_at, reported: true })}>
-					<Icon name="file" />
-					<span className="min-w-0 truncate">{`${file.name} · ${sizeLabel(file.size)}`}</span>
+					<Icon name={isRecording(file) ? 'microphone' : 'file'} />
+					<span className="min-w-0 truncate">{`${titleOf(file)} · ${amountOf(file)}`}</span>
 				</button>
 			))}
 			{report.gone && <p className="cw-note">{t`Die Nachricht ist inzwischen gelöscht. Hier steht, was sie bei der Meldung sagte.`}</p>}

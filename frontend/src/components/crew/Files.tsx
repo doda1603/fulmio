@@ -2,6 +2,7 @@ import { t } from '@lingui/core/macro';
 import { useEffect, useEffectEvent, useState, type ReactNode } from 'react';
 import { installPlatform } from '$lib/authForm';
 import { crewApi, problemOf } from '$lib/crew/api';
+import { amountOf, titleOf } from '$lib/crew/attached';
 import { iconOf, isRisky, shownAs, sizeLabel, splitName } from '$lib/crew/files';
 import { goesOn } from '$lib/crew/keep';
 import type { CrewFile, GoneWhy } from '$lib/crew/types';
@@ -24,15 +25,15 @@ export function FileName({ name }: { name: string }) {
 }
 
 /** How a file looks, whether it is sent, on its way or only chosen. */
-export function FileLook({ name, mime = '', note, children }: { name: string; mime?: string; note: string; children?: ReactNode }) {
+export function FileLook({ name, mime = '', length_ms, note, children }: { name: string; mime?: string; length_ms?: number; note: string; children?: ReactNode }) {
 	return (
 		<>
 			<span className="cw-file-icon">
-				<Icon name={iconOf({ name, mime })} className="h-5 w-5" />
+				<Icon name={iconOf({ name, mime, length_ms })} className="h-5 w-5" />
 			</span>
 			<span className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] text-left leading-tight">
 				<span className="text-sm font-semibold">
-					<FileName name={name} />
+					<FileName name={titleOf({ name, length_ms })} />
 				</span>
 				<span className="cw-label font-normal">{note}</span>
 			</span>
@@ -135,7 +136,7 @@ export function FileSheet({ file, reported = false, waits = false, children }: F
 
 	return (
 		<>
-			<SheetHeader title={file.name} description={sizeLabel(file.size)} />
+			<SheetHeader title={titleOf(file)} description={amountOf(file)} />
 			<SheetBody>
 				{state && kind === 'video' && (
 					// eslint-disable-next-line jsx-a11y/media-has-caption -- sent by a person, there are no captions for it

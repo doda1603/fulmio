@@ -2,8 +2,10 @@ import { t } from '@lingui/core/macro';
 import { writable } from '../store';
 import type { Call, CallPerson } from './call';
 import type { WishStore } from './media';
+import type { Player } from './player';
 import type { CrewSession } from './session';
 import type { Talk } from './talk';
+import type { Tape } from './tape';
 
 // Every page loads this file for the bar at the top. So only types from the rest of Crew.
 
@@ -16,6 +18,10 @@ export interface Crew {
 	talk: Talk;
 	/** How good voice and pictures of this device should be */
 	wish: WishStore;
+	/** Records voice messages */
+	tape: Tape;
+	/** Plays them */
+	player: Player;
 }
 
 /** A conversation that goes on while another module is on screen, or why it ended there. */

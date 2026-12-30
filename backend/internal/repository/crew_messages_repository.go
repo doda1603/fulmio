@@ -149,7 +149,7 @@ func (r *CrewRepository) fillIn(messages []models.CrewMessage, visibleFrom int64
 		m.Reactions = append(m.Reactions, reaction)
 	}
 	var images []models.CrewImage
-	if err := r.selectIn(&images, `SELECT id, message_id, mime, width, height, size, name, gone FROM crew_images WHERE message_id IN (?) ORDER BY created_at, id`, ids); err != nil {
+	if err := r.selectIn(&images, `SELECT id, message_id, mime, width, height, size, name, gone, length_ms, wave FROM crew_images WHERE message_id IN (?) ORDER BY created_at, id`, ids); err != nil {
 		return err
 	}
 	for _, id := range ids {
@@ -160,7 +160,7 @@ func (r *CrewRepository) fillIn(messages []models.CrewMessage, visibleFrom int64
 		m := &messages[at[image.MessageID.Int64]]
 		if image.IsFile() {
 			m.Veiled = m.Veiled || models.CrewOffends(image.Name)
-			m.Files = append(m.Files, models.CrewFile{ID: image.ID, Name: image.Name, Mime: image.Mime, Size: image.Size, Gone: image.Gone})
+			m.Files = append(m.Files, models.CrewFile{ID: image.ID, Name: image.Name, Mime: image.Mime, Size: image.Size, Gone: image.Gone, CrewRecording: image.CrewRecording})
 			continue
 		}
 		m.Images = append(m.Images, image)
@@ -188,7 +188,8 @@ func (r *CrewRepository) fillIn(messages []models.CrewMessage, visibleFrom int64
 
 const crewReplyQuery = `SELECT m.id, m.author_id, m.author_kind, COALESCE(m.author_label, u.username, '') AS author_name, m.body,
 	EXISTS (SELECT 1 FROM crew_images i WHERE i.message_id = m.id AND i.name = '') AS has_images,
-	EXISTS (SELECT 1 FROM crew_images i WHERE i.message_id = m.id AND i.name <> '') AS has_files` + crewMessageFrom + `WHERE m.deleted_at IS NULL AND `
+	EXISTS (SELECT 1 FROM crew_images i WHERE i.message_id = m.id AND i.name <> '') AS has_files,
+	EXISTS (SELECT 1 FROM crew_images i WHERE i.message_id = m.id AND i.length_ms > 0) AS has_voice` + crewMessageFrom + `WHERE m.deleted_at IS NULL AND `
 
 // LastLines adds the last message somebody may read to each chat of the digest.
 func (r *CrewRepository) LastLines(userID string, chats []models.CrewDigestChat) error {
@@ -576,7 +577,8 @@ const crewFindable = ` AND m.id >= me.visible_from AND m.deleted_at IS NULL AND 
 // Search looks through the channels the account is a member of, newest first.
 // It walks back from the newest message until it has enough. Left to itself the
 // database goes through channel after channel and sorts everything at the end,
-// which took 520 instead of 36 ms with 130,000 messages.
+// which took 520 instead of 36 ms with 130,000 messages. Voice messages all have
+// the same name, that is nothing to find.
 func (r *CrewRepository) Search(userID, text, channelID string) ([]CrewHit, error) {
 	const most = 40
 	hits := []CrewHit{}
@@ -586,13 +588,13 @@ func (r *CrewRepository) Search(userID, text, channelID string) ([]CrewHit, erro
 		index, where, args = `idx_crew_message_channel`, ` AND m.channel_id = ?`, append(args, channelID)
 	}
 	query := `SELECT m.id, m.channel_id, COALESCE(m.author_label, u.username, '') AS author_name, m.body, m.created_at,
-			COALESCE((SELECT i.name FROM crew_images i WHERE i.message_id = m.id AND i.name <> '' AND i.name LIKE ? ESCAPE '!' ORDER BY i.created_at LIMIT 1), '') AS file
+			COALESCE((SELECT i.name FROM crew_images i WHERE i.message_id = m.id AND i.name <> '' AND i.length_ms = 0 AND i.name LIKE ? ESCAPE '!' ORDER BY i.created_at LIMIT 1), '') AS file
 		FROM (
 			(SELECT m.id FROM crew_messages m FORCE INDEX (` + index + `) STRAIGHT_JOIN crew_members me ON me.channel_id = m.channel_id
 				WHERE me.user_id = ? AND m.body LIKE ? ESCAPE '!'` + where + crewFindable + ` ORDER BY m.id DESC LIMIT ?)
 			UNION
 			(SELECT m.id FROM crew_images i JOIN crew_messages m ON m.id = i.message_id JOIN crew_members me ON me.channel_id = m.channel_id
-				WHERE me.user_id = ? AND i.name LIKE ? ESCAPE '!'` + where + crewFindable + ` ORDER BY m.id DESC LIMIT ?)
+				WHERE me.user_id = ? AND i.length_ms = 0 AND i.name LIKE ? ESCAPE '!'` + where + crewFindable + ` ORDER BY m.id DESC LIMIT ?)
 		) found JOIN crew_messages m ON m.id = found.id LEFT JOIN users u ON u.id = m.author_id ORDER BY m.id DESC LIMIT ?`
 	args = append(args, most)
 	if err := r.db.Select(&hits, query, slices.Concat([]any{like}, args, args, []any{most})...); err != nil {

@@ -1,6 +1,7 @@
 import { t } from '@lingui/core/macro';
 import { CrewError, problemOf } from './api';
 import { BEST_WISH, type Wish } from './media';
+import { micProblem } from './microphone';
 import { devicePictures, linesOf, pictureProblem, preferVp9, qualityOf, shapeOf, soundRate, voiceRate, type Facing, type PictureKind, type Pictures, type Shot } from './pictures';
 import { grantedTo, losesVoice, needlesslySmall, qualityBetween, readingOf, ROOM_FOR, roomOf, sentOf, type Quality, type Reading, type Sent } from './quality';
 import { usesRelay } from './relayCheck';
@@ -125,14 +126,6 @@ const IDLE: CallView = { channel: null, state: 'idle', muted: false, micLost: fa
 
 /** Player for what a shared screen plays, next to the voice of the same person */
 const screenPlayer = (id: string) => `${id}:screen`;
-
-function micProblem(error: unknown): string {
-	const name = error instanceof Error ? error.name : '';
-	if (name === 'NotAllowedError' || name === 'SecurityError') return t`Kein Zugriff auf das Mikrofon. Erlaube es für diese Seite in den Einstellungen.`;
-	if (name === 'NotFoundError' || name === 'OverconstrainedError') return t`Kein Mikrofon gefunden.`;
-	if (name === 'NotReadableError' || name === 'AbortError') return t`Das Mikrofon ist gerade von einer anderen App belegt.`;
-	return t`Das Mikrofon ließ sich nicht starten.`;
-}
 
 /**
  * The conversation of this device, without a surface. The sound goes from device to device, but

@@ -57,6 +57,9 @@ var crewNotesDDL = []string{`
 	`ALTER TABLE crew_images ADD INDEX IF NOT EXISTS idx_crew_image_uploader (uploader_id)`,
 	// How long files stay, and what still has to be deleted, see crew_files_repository.go
 	`ALTER TABLE crew_images ADD COLUMN IF NOT EXISTS gone VARCHAR(8) NOT NULL DEFAULT ''`,
+	// Voice messages, see models.CrewRecording
+	`ALTER TABLE crew_images ADD COLUMN IF NOT EXISTS length_ms INT NOT NULL DEFAULT 0`,
+	`ALTER TABLE crew_images ADD COLUMN IF NOT EXISTS wave VARCHAR(64) NOT NULL DEFAULT ''`,
 	`ALTER TABLE crew_channels ADD COLUMN IF NOT EXISTS keep_days INT NOT NULL DEFAULT 0`,
 	`ALTER TABLE crew_channels ADD COLUMN IF NOT EXISTS keep_from DATETIME(3) NULL`,
 	`CREATE TABLE IF NOT EXISTS crew_trash (

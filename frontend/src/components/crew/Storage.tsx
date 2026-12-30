@@ -1,6 +1,7 @@
 import { t } from '@lingui/core/macro';
 import { useActionState, useEffect, useRef, useState, type ReactNode } from 'react';
 import { crewApi } from '$lib/crew/api';
+import { amountOf, titleOf } from '$lib/crew/attached';
 import { sizeLabel } from '$lib/crew/files';
 import { thumbUrl } from '$lib/crew/images';
 import { daysLeft, expiresAt, goesOn, KEEP_CHOICES, keepSentence, mayKeep, shorterNote } from '$lib/crew/keep';
@@ -91,7 +92,7 @@ function StoredRow({ file, note, onOpen }: { file: StoredFile; note: string; onO
 		<li>
 			<button type="button" className="cw-act !px-1 !py-1.5" onClick={onOpen}>
 				{file.name ? (
-					<FileLook name={file.name} mime={file.mime} note={note} />
+					<FileLook name={file.name} mime={file.mime} length_ms={file.length_ms} note={note} />
 				) : (
 					<>
 						<span className="cw-file-icon overflow-hidden">{file.readable ? <Small file={file} /> : <Icon name="image" className="h-5 w-5" />}</span>
@@ -108,7 +109,7 @@ function StoredRow({ file, note, onOpen }: { file: StoredFile; note: string; onO
 
 function Chips<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange: (value: T) => void }) {
 	return (
-		<div className="flex gap-1.5" role="group" aria-label={label}>
+		<div className="flex flex-wrap gap-1.5" role="group" aria-label={label}>
 			{options.map(([id, text]) => (
 				<button key={id} type="button" className="cw-chip cw-pick" aria-pressed={id === value} onClick={() => onChange(id)}>
 					{text}
@@ -148,7 +149,7 @@ function Keeping({ channel }: { channel: CrewChannel }) {
 	return (
 		<div className="space-y-3 rounded-2xl border p-3.5" style={{ borderColor: 'var(--cw-line)' }}>
 			<fieldset>
-				<legend className="cw-label mb-2">{t`Wie lange bleiben Bilder und Dateien hier?`}</legend>
+				<legend className="cw-label mb-2">{t`Wie lange bleibt das hier?`}</legend>
 				<div className="flex flex-wrap gap-1.5">
 					{KEEP_CHOICES.map(({ days, label }) => (
 						<label key={days} className="cw-chip cw-pick">
@@ -180,9 +181,9 @@ function Keeping({ channel }: { channel: CrewChannel }) {
 /** Everything that was sent in a channel and is still there. */
 export function ChannelFiles({ channel }: { channel: CrewChannel }) {
 	const { open } = useCrew();
-	const [what, setWhat] = useState<'pictures' | 'files'>('pictures');
+	const [what, setWhat] = useState<'pictures' | 'files' | 'recordings'>('pictures');
 	const [order, setOrder] = useState<'new' | 'large'>('new');
-	const list = useStored(`${channel.id}-${what}-${order}`, (skip) => crewApi.channelFiles(channel.id, what === 'pictures', order === 'large', skip));
+	const list = useStored(`${channel.id}-${what}-${order}`, (skip) => crewApi.channelFiles(channel.id, what, order === 'large', skip));
 	const show = (file: StoredFile) => open({ kind: 'stored', file, onGone: () => list.drop(file.id) });
 	const left = (file: StoredFile) => daysLeft(expiresAt(channel, file.created_at));
 	return (
@@ -191,7 +192,7 @@ export function ChannelFiles({ channel }: { channel: CrewChannel }) {
 			<SheetBody>
 				<Keeping channel={channel} />
 				<div className="flex flex-wrap justify-between gap-2 pb-3 pt-4">
-					<Chips label={t`Was?`} value={what} options={[['pictures', t`Bilder`], ['files', t`Dateien`]]} onChange={setWhat} />
+					<Chips label={t`Was?`} value={what} options={[['pictures', t`Bilder`], ['files', t`Dateien`], ['recordings', t`Sprachnachrichten`]]} onChange={setWhat} />
 					<Chips label={t`Reihenfolge`} value={order} options={[['new', t`Neueste`], ['large', t`Größte`]]} onChange={setOrder} />
 				</div>
 				<div className="min-h-[40vh]">
@@ -201,7 +202,7 @@ export function ChannelFiles({ channel }: { channel: CrewChannel }) {
 							{t`Wird geladen…`}
 						</p>
 					)}
-					{list.page && list.files.length === 0 && <p className="cw-note">{what === 'pictures' ? t`Hier liegen keine Bilder.` : t`Hier liegen keine Dateien.`}</p>}
+					{list.page && list.files.length === 0 && <p className="cw-note">{what === 'pictures' ? t`Hier liegen keine Bilder.` : what === 'files' ? t`Hier liegen keine Dateien.` : t`Hier liegen keine Sprachnachrichten.`}</p>}
 					{what === 'pictures' ? (
 						<div className="cw-thumbs">
 							{list.files.map((file) => (
@@ -211,7 +212,7 @@ export function ChannelFiles({ channel }: { channel: CrewChannel }) {
 					) : (
 						<ul>
 							{list.files.map((file) => (
-								<StoredRow key={file.id} file={file} note={[sizeLabel(file.size), nameOf(file.uploader_name), momentLabel(file.created_at), left(file)].filter(Boolean).join(' · ')} onOpen={() => show(file)} />
+								<StoredRow key={file.id} file={file} note={[amountOf(file), nameOf(file.uploader_name), momentLabel(file.created_at), left(file)].filter(Boolean).join(' · ')} onOpen={() => show(file)} />
 							))}
 						</ul>
 					)}
@@ -267,7 +268,7 @@ export function MyStorage({ view }: { view: CrewView }) {
 							<StoredRow
 								key={file.id}
 								file={file}
-								note={[sizeLabel(file.size), where(file), momentLabel(file.created_at), left].filter(Boolean).join(' · ')}
+								note={[amountOf(file), where(file), momentLabel(file.created_at), left].filter(Boolean).join(' · ')}
 								onOpen={() =>
 									open({
 										kind: 'stored',
@@ -308,7 +309,7 @@ export function StoredActions({ file, channel, onGone, onClose }: { file: Stored
 			<p className="cw-note">{[t`Von ${nameOf(file.uploader_name)}, ${momentLabel(file.created_at)}.`, goesOn(expiresAt(channel, file.created_at))].filter(Boolean).join(' ')}</p>
 			{asking ? (
 				<div className="mt-3 space-y-3">
-					<p className="font-semibold">{file.name ? t`Datei für alle löschen? Das lässt sich nicht zurücknehmen.` : t`Bild für alle löschen? Das lässt sich nicht zurücknehmen.`}</p>
+					<p className="font-semibold">{file.length_ms ? t`Sprachnachricht für alle löschen? Das lässt sich nicht zurücknehmen.` : file.name ? t`Datei für alle löschen? Das lässt sich nicht zurücknehmen.` : t`Bild für alle löschen? Das lässt sich nicht zurücknehmen.`}</p>
 					<Problem text={problem} />
 					<div className="flex justify-end gap-2">
 						<button type="button" className="cw-btn" data-kind="plain" onClick={() => setAsking(false)}>
@@ -343,7 +344,7 @@ export function StoredActions({ file, channel, onGone, onClose }: { file: Stored
 export function LeftBehind({ file, children }: { file: StoredFile; children: ReactNode }) {
 	return (
 		<>
-			<SheetHeader title={file.name || t`Bild`} description={sizeLabel(file.size)} />
+			<SheetHeader title={titleOf(file) || t`Bild`} description={amountOf(file)} />
 			<SheetBody>
 				<p className="cw-note">{t`Der Kanal ist für dich nicht mehr offen, ansehen geht deshalb nicht. Löschen kannst du es trotzdem.`}</p>
 				{children}

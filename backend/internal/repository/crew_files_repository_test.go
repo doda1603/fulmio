@@ -3,6 +3,7 @@ package repository
 import (
 	"errors"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -166,6 +167,59 @@ func TestCrewRemoveFile(t *testing.T) {
 	f.equal("text stays", []any{after.Message.Deleted, after.Message.Body, after.Message.Images[0].Gone}, []any{false, "Schau mal", "removed"})
 }
 
+func TestCrewVoiceMessages(t *testing.T) {
+	f := crewTest(t, "anna", "ben")
+	id, err := f.repo.OpenDirect(f.users["anna"], f.users["ben"])
+	f.must(err)
+	recording := models.CrewRecording{LengthMS: 42_000, Wave: strings.Repeat("08cf", 16)}
+	speak := func(age time.Duration) (CrewSent, models.CrewImage) {
+		t.Helper()
+		stored := models.CrewImage{ID: uuid.New().String(), ChannelID: id, UploaderID: f.users["anna"], StorageKey: "crew/" + uuid.New().String(),
+			Mime: models.CrewMimeFile, Size: 300_000, CreatedAt: time.Now().Add(-age), Name: "Sprachnachricht.m4a", CrewRecording: recording}
+		f.must(f.repo.AddImage(stored))
+		sent, err := f.repo.Send(CrewDraft{ChannelID: id, AuthorID: f.users["anna"], ClientID: uuid.New().String(), FileIDs: []string{stored.ID}})
+		f.must(err)
+		return sent, stored
+	}
+	sent, stored := speak(0)
+	f.equal("length and wave come along", sent.Message.Files[0].CrewRecording, recording)
+	f.equal("nothing to read", sent.Message.OnlyRecording(), true)
+	again, err := f.repo.Image(stored.ID)
+	f.must(err)
+	f.equal("stored", again.CrewRecording, recording)
+	f.post(id, "ben", "", 0, "Sprachnachricht der Bank.pdf")
+
+	answer, err := f.repo.Send(CrewDraft{ChannelID: id, AuthorID: f.users["ben"], ClientID: uuid.New().String(), Body: "Ja!", ReplyTo: sent.Message.ID})
+	f.must(err)
+	f.equal("an answer says what it was", []bool{answer.Message.Reply.HasVoice, answer.Message.Reply.HasFiles}, []bool{true, true})
+	hits, err := f.repo.Search(f.users["ben"], "sprachnachricht", "")
+	f.must(err)
+	f.equal("they all have the same name, only the file is found", []any{len(hits), hits[0].File}, []any{1, "Sprachnachricht der Bank.pdf"})
+	own, _, err := f.repo.OwnFiles(f.users["anna"], 0)
+	f.must(err)
+	f.equal("in the list of what somebody has uploaded", own[0].CrewRecording, recording)
+	access, err := f.repo.Access(id, f.users["ben"])
+	f.must(err)
+	spoken, _, err := f.repo.ChannelFiles(access, CrewListRecordings, false, 0)
+	f.must(err)
+	files, _, err := f.repo.ChannelFiles(access, CrewListFiles, false, 0)
+	f.must(err)
+	f.equal("apart from the files", []any{len(spoken), spoken[0].ID, len(files), files[0].Name}, []any{1, stored.ID, 1, "Sprachnachricht der Bank.pdf"})
+
+	after, err := f.repo.RemoveFile(stored.ID, f.users["anna"])
+	f.must(err)
+	f.equal("without it nothing is left", []bool{after.Message.Deleted, f.trashed(stored.StorageKey)}, []bool{true, true})
+
+	old, stored := speak(40 * oneDay)
+	f.must(f.repo.SetKeep(id, f.users["ben"], 30))
+	_, err = f.repo.db.Exec(`UPDATE crew_channels SET keep_from = ? WHERE id = ?`, time.Now().Add(-time.Hour), id)
+	f.must(err)
+	_, err = f.repo.ExpireFiles(time.Now())
+	f.must(err)
+	f.equal("only its length is left", f.message(old.Message.ID).Files[0], models.CrewFile{ID: stored.ID, Name: "Sprachnachricht.m4a", Mime: models.CrewMimeFile, Size: 300_000,
+		Gone: "expired", CrewRecording: models.CrewRecording{LengthMS: 42_000}})
+}
+
 func TestCrewChannelFiles(t *testing.T) {
 	f := crewTest(t, "anna", "ben")
 	id := f.channel("anna", false)
@@ -173,11 +227,11 @@ func TestCrewChannelFiles(t *testing.T) {
 	f.must(f.repo.SetVisibility(id, f.users["anna"], true, false))
 	f.post(id, "anna", "", 3*oneDay, "", "a.pdf", "b.pdf")
 	f.post(id, "ben", "", oneDay, "c.pdf")
-	names := func(who string, pictures, largest bool, skip int) []string {
+	names := func(who, what string, largest bool, skip int) []string {
 		t.Helper()
 		access, err := f.repo.Access(id, f.users[who])
 		f.must(err)
-		files, _, err := f.repo.ChannelFiles(access, pictures, largest, skip)
+		files, _, err := f.repo.ChannelFiles(access, what, largest, skip)
 		f.must(err)
 		list := []string{}
 		for _, file := range files {
@@ -185,12 +239,12 @@ func TestCrewChannelFiles(t *testing.T) {
 		}
 		return list
 	}
-	f.equal("newest first, nothing from the private time", len(names("ben", false, false, 0)), 3)
-	f.equal("newest", names("ben", false, false, 0)[0], "c.pdf")
-	f.equal("largest", names("ben", false, true, 0), []string{"b.pdf", "a.pdf", "c.pdf"})
-	f.equal("the rest", names("ben", false, true, 2), []string{"c.pdf"})
-	f.equal("pictures", names("ben", true, false, 0), []string{""})
-	f.equal("members from before see all", len(names("anna", false, false, 0)), 4)
+	f.equal("newest first, nothing from the private time", len(names("ben", CrewListFiles, false, 0)), 3)
+	f.equal("newest", names("ben", CrewListFiles, false, 0)[0], "c.pdf")
+	f.equal("largest", names("ben", CrewListFiles, true, 0), []string{"b.pdf", "a.pdf", "c.pdf"})
+	f.equal("the rest", names("ben", CrewListFiles, true, 2), []string{"c.pdf"})
+	f.equal("pictures", names("ben", CrewListPictures, false, 0), []string{""})
+	f.equal("members from before see all", len(names("anna", CrewListFiles, false, 0)), 4)
 }
 
 func TestCrewFileMoves(t *testing.T) {

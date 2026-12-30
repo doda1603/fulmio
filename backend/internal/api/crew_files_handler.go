@@ -11,6 +11,7 @@ import (
 	"log"
 	"mime"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -98,10 +99,29 @@ func (h *CrewHandler) UploadImage(c *gin.Context) {
 	}
 }
 
-// UploadFile takes any other file. The path ends in /files/upload, which is
-// what the larger limit for request bodies goes by.
+// UploadFile takes any other file. The larger limit for request bodies goes by
+// the path, see CrewUploads.
 // POST /api/crew/channels/:id/files/upload
 func (h *CrewHandler) UploadFile(c *gin.Context) {
+	h.takeFile(c, func(name string, head []byte) (string, models.CrewRecording, bool) {
+		return models.CleanCrewFileName(name), models.CrewRecording{}, true
+	})
+}
+
+// UploadRecording takes a voice message: a file whose length and wave come along.
+// It has a way of its own because people send many of them in a row.
+// POST /api/crew/channels/:id/recordings/upload
+func (h *CrewHandler) UploadRecording(c *gin.Context) {
+	h.takeFile(c, func(name string, head []byte) (string, models.CrewRecording, bool) {
+		length, _ := strconv.Atoi(c.Request.FormValue("length_ms"))
+		recording := models.CrewRecording{LengthMS: length, Wave: c.Request.FormValue("wave")}
+		name = models.CrewRecordingName(name, head)
+		return name, recording, name != "" && recording.Valid()
+	})
+}
+
+// takeFile stores one file. describe says what it is called and whether it is what it says it is.
+func (h *CrewHandler) takeFile(c *gin.Context, describe func(name string, head []byte) (string, models.CrewRecording, bool)) {
 	user, ok := crewUser(c)
 	if !ok {
 		return
@@ -145,12 +165,17 @@ func (h *CrewHandler) UploadFile(c *gin.Context) {
 		crewFail(c, err)
 		return
 	}
+	name, recording, ok := describe(header.Filename, head[:n])
+	if !ok {
+		fail(c, http.StatusBadRequest, "Diese Aufnahme lässt sich nicht verschicken")
+		return
+	}
 	stored := models.CrewImage{
-		ID: uuid.New().String(), ChannelID: access.Channel.ID, UploaderID: user.ID, Name: models.CleanCrewFileName(header.Filename),
-		Mime: models.CrewFileMime(head[:n]), Size: header.Size, CreatedAt: time.Now(),
+		ID: uuid.New().String(), ChannelID: access.Channel.ID, UploaderID: user.ID, Name: name,
+		Mime: models.CrewFileMime(head[:n]), Size: header.Size, CreatedAt: time.Now(), CrewRecording: recording,
 	}
 	if h.store(c, &stored, file, "Die Datei ließ sich nicht hochladen. Bitte noch einmal versuchen.") {
-		c.JSON(http.StatusOK, models.CrewFile{ID: stored.ID, Name: stored.Name, Mime: stored.Mime, Size: stored.Size})
+		c.JSON(http.StatusOK, models.CrewFile{ID: stored.ID, Name: stored.Name, Mime: stored.Mime, Size: stored.Size, CrewRecording: recording})
 	}
 }
 
@@ -329,13 +354,19 @@ func (h *CrewHandler) SetKeep(c *gin.Context) {
 // ---- Lists
 
 // ChannelFiles lists what lies in a channel.
-// GET /api/crew/channels/:id/files?pictures=1&largest=1&skip=
+// GET /api/crew/channels/:id/files?pictures=1&recordings=1&largest=1&skip=
 func (h *CrewHandler) ChannelFiles(c *gin.Context) {
 	access, ok := h.access(c)
 	if !ok {
 		return
 	}
-	files, more, err := h.repo.ChannelFiles(access, c.Query("pictures") == "1", c.Query("largest") == "1", int(crewNumber(c, "skip")))
+	what := repository.CrewListFiles
+	if c.Query("pictures") == "1" {
+		what = repository.CrewListPictures
+	} else if c.Query("recordings") == "1" {
+		what = repository.CrewListRecordings
+	}
+	files, more, err := h.repo.ChannelFiles(access, what, c.Query("largest") == "1", int(crewNumber(c, "skip")))
 	if err != nil {
 		crewFail(c, err)
 		return

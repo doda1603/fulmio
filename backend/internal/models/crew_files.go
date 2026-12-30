@@ -46,6 +46,7 @@ type CrewStoredFile struct {
 	CreatedAt    time.Time `json:"created_at" db:"created_at"`
 	// Readable: the account may still open it. Not in a channel it has left.
 	Readable bool `json:"readable" db:"readable"`
+	CrewRecording
 }
 
 // CrewAmount counts attachments.

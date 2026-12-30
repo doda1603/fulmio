@@ -3,6 +3,7 @@ import { CrewError, type CrewApi } from './api';
 import type { DeviceCache } from './deviceCache';
 import type { LiveOptions } from './live';
 import { createCrewSession, type Outgoing } from './session';
+import type { Recording, Take } from './recording';
 import { message } from './testData';
 import type { CrewChannel, CrewEvent, CrewFile, CrewMessage, CrewRoster } from './types';
 
@@ -26,27 +27,36 @@ function setup() {
 		send: vi.fn(async (id: string, draft: { client_id: string; body: string; images?: string[]; files?: string[] }) =>
 			message(++next, { channel_id: id, client_id: draft.client_id, body: draft.body, author_id: 'ich', rev: 4 })
 		),
-		uploadFile: vi.fn(async (_id: string, _blob: Blob, name: string, _progress: (part: number) => void, _signal: AbortSignal): Promise<CrewFile> => ({ id: `id-${name}`, name, mime: '', size: 1 })),
+		uploadFile: vi.fn(async (_id: string, _blob: Blob, name: string, _progress: (part: number) => void, _signal: AbortSignal, _recording?: Recording): Promise<CrewFile> => ({ id: `id-${name}`, name, mime: '', size: 1 })),
 		react: vi.fn(async (): Promise<CrewMessage> => Promise.reject(new CrewError(404, 'Weg'))),
 		markRead: vi.fn(async () => ({}))
 	};
 	let stored: Outgoing[] | null = null;
+	/** What of voice messages lies on the device */
+	const sounds = new Map<string, Blob>();
+	let takes: Omit<Take, 'blob'>[] | null = null;
+	let unheard: number[] | null = null;
+	const lost = vi.fn();
 	const cache = {
 		state: async () => null, saveState: vi.fn(async () => {}), log: async () => null, saveLog: vi.fn(async () => {}),
-		outbox: async () => stored, saveOutbox: async (_user: string, data: unknown) => void (stored = data as Outgoing[]), drop: vi.fn(async () => {}), dropImages: vi.fn(async () => {})
+		outbox: async () => stored, saveOutbox: async (_user: string, data: unknown) => void (stored = JSON.parse(JSON.stringify(data))), drop: vi.fn(async () => {}), dropImages: vi.fn(async () => {}),
+		saveImage: vi.fn(async (_channel: string, _id: string, _blob: Blob) => {}),
+		recording: async (id: string) => sounds.get(id) ?? null, saveRecording: async (id: string, blob: Blob) => void sounds.set(id, blob), dropRecording: async (id: string) => void sounds.delete(id),
+		takes: async () => takes, saveTakes: async (_user: string, list: readonly Take[]) => void (takes = JSON.parse(JSON.stringify(list))),
+		unheard: async () => unheard, saveUnheard: async (_user: string, list: readonly number[]) => void (unheard = [...list])
 	};
 	let options!: LiveOptions;
 	const said: Record<string, unknown>[] = [];
 	const make = () =>
 		createCrewSession({
-			api: api as unknown as CrewApi, cache: cache as unknown as DeviceCache, userId: 'ich', token: () => 'token', onDenied: () => {},
+			api: api as unknown as CrewApi, cache: cache as unknown as DeviceCache, userId: 'ich', token: () => 'token', onDenied: () => {}, onLost: lost,
 			connect: (given) => {
 				options = given;
 				return { say: (frame) => said.push(frame as Record<string, unknown>) > 0, stop: () => {} };
 			}
 		});
 	const session = make();
-	return { session, make, api, cache, blocked, said, emit: (event: CrewEvent) => options.onEvent(event), setChannels: (list: CrewChannel[]) => (channels = list) };
+	return { session, make, api, cache, blocked, said, sounds, lost, emit: (event: CrewEvent) => options.onEvent(event), setChannels: (list: CrewChannel[]) => (channels = list) };
 }
 
 const bodies = (session: ReturnType<typeof createCrewSession>) => session.getView().log?.blocks.flatMap((b) => b.messages.map((m) => m.body));
@@ -316,6 +326,185 @@ describe('Crew-Sitzung', () => {
 			expect(s.api.markRead).not.toHaveBeenCalled();
 			await asked;
 			expect(s.api.markRead).toHaveBeenCalledWith('voll', 1001);
+		});
+	});
+
+	describe('Sprachnachrichten', () => {
+		const wave = '08cf'.repeat(16);
+		const take = (channel = 'c1', id = 'aufnahme'): Take => ({ id, channel, name: 'Sprachnachricht.m4a', length_ms: 4200, wave, blob: new Blob(['ton']) });
+		const file = (id: string, part: Partial<CrewFile> = {}): CrewFile => ({ id, name: 'Sprachnachricht.m4a', mime: '', size: 3, length_ms: 4200, wave, ...part });
+		const spoken = (id: number, part: Partial<CrewMessage> = {}) => message(id, { channel_id: 'c1', body: '', rev: id, files: [file(`f${id}`)], ...part });
+		const arrives = (m: CrewMessage) => s.emit({ t: 'message', channel: m.channel_id, rev: m.rev, message: m });
+		const loaded = (id: number) => s.session.getView().log!.blocks.flatMap((b) => b.messages).find((m) => m.id === id)!;
+		beforeEach(() => s.session.open('c1'));
+
+		it('behält eine Aufnahme über einen Neustart, bis sie gesendet ist', async () => {
+			s.session.keepTake(take());
+			const later = s.make();
+			await later.start();
+			expect(later.getView().takes.c1).toMatchObject({ id: 'aufnahme', length_ms: 4200, wave });
+			expect(await later.getView().takes.c1.blob.text()).toBe('ton');
+			later.sendTake('c1', undefined);
+			expect(later.getView().takes).toEqual({});
+			await flush();
+			expect(s.api.uploadFile.mock.calls[0]).toMatchObject(['c1', expect.any(Blob), 'Sprachnachricht.m4a', expect.any(Function), expect.any(AbortSignal), { length_ms: 4200, wave }]);
+			expect(s.api.send.mock.calls[0][1]).toMatchObject({ body: '', files: ['id-Sprachnachricht.m4a'] });
+			expect([...s.sounds.keys()]).toEqual([]);
+			const again = s.make();
+			await again.start();
+			expect(again.getView().takes).toEqual({});
+		});
+
+		it('schickt sie nach einem Neustart, wenn die Verbindung gefehlt hat', async () => {
+			s.api.uploadFile.mockRejectedValue(new TypeError('Failed to fetch'));
+			s.session.keepTake(take());
+			s.session.sendTake('c1', undefined);
+			await flush();
+			expect(s.session.getView().pending[0].state).toBe('waiting');
+			const { client_id } = s.session.getView().pending[0];
+			s.session.stop();
+			s.api.uploadFile.mockReset().mockResolvedValue(file('f9'));
+			const later = s.make();
+			await later.start();
+			await flush();
+			expect(await s.api.uploadFile.mock.calls[0][1].text()).toBe('ton');
+			expect(s.api.send.mock.calls[0]).toMatchObject(['c1', { client_id, files: ['f9'] }]);
+			expect(s.sounds.size).toBe(0);
+		});
+
+		it('lässt einen Eintrag weg, zu dem der Ton fehlt', async () => {
+			s.api.uploadFile.mockRejectedValue(new TypeError('Failed to fetch'));
+			s.session.keepTake(take());
+			s.session.sendTake('c1', undefined);
+			await flush();
+			s.session.stop();
+			s.sounds.clear();
+			const later = s.make();
+			await later.start();
+			await later.open('c1');
+			expect(later.getView().pending).toEqual([]);
+		});
+
+		it('legt sie beim Abbrechen zurück, statt sie wegzuwerfen', async () => {
+			s.api.uploadFile.mockImplementation((_id, _blob, _name, _progress, signal) => new Promise((_, reject) => signal.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')))));
+			s.session.keepTake(take());
+			s.session.sendTake('c1', undefined);
+			await flush();
+			s.session.takeBack(s.session.getView().pending[0].client_id);
+			await flush();
+			expect(s.session.getView().pending).toEqual([]);
+			expect(s.session.getView().takes.c1).toMatchObject({ id: 'aufnahme', length_ms: 4200 });
+			expect(s.sounds.has('aufnahme')).toBe(true);
+			expect(s.api.send).not.toHaveBeenCalled();
+			// The place is taken: then it stays on its way
+			s.session.sendTake('c1', undefined);
+			s.session.keepTake(take('c1', 'nächste'));
+			s.session.takeBack(s.session.getView().pending[0].client_id);
+			expect(s.session.getView().pending).toHaveLength(1);
+			expect(s.session.getView().takes.c1.id).toBe('nächste');
+		});
+
+		it('hält ihren Platz zwischen dem Geschriebenen, anders als eine Datei', async () => {
+			let done = () => {};
+			s.api.uploadFile.mockImplementationOnce(() => new Promise((resolve) => (done = () => resolve(file('f9')))));
+			s.session.keepTake(take());
+			s.session.sendTake('c1', undefined);
+			s.session.send('Danach', undefined, []);
+			await flush();
+			expect(s.api.send).not.toHaveBeenCalled();
+			done();
+			await flush();
+			expect(s.api.send.mock.calls.map(([, d]) => d.body)).toEqual(['', 'Danach']);
+		});
+
+		it('behält den Ton des eigenen auf dem Gerät, dann muss es ihn nicht laden', async () => {
+			s.api.send.mockImplementationOnce(async (id, draft) => message(9, { channel_id: id, client_id: draft.client_id, author_id: 'ich', body: '', files: [file('vom-server')] }));
+			s.session.keepTake(take());
+			s.session.sendTake('c1', undefined);
+			await flush();
+			expect(s.cache.saveImage).toHaveBeenCalledExactlyOnceWith('c1', 'vom-server', expect.any(Blob));
+		});
+
+		it('sendet in den Kanal, für den sie ist, auch wenn ein anderer offen ist', async () => {
+			s.session.keepTake(take());
+			await s.session.open('c2');
+			s.session.sendTake('c1', undefined);
+			expect(s.session.getView().pending).toEqual([]);
+			await flush();
+			expect(s.api.send.mock.calls[0][0]).toBe('c1');
+		});
+
+		it('ersetzt und verwirft Aufnahmen samt ihrem Ton', () => {
+			s.session.keepTake(take('c1', 'erste'));
+			s.session.keepTake(take('c1', 'zweite'));
+			s.session.keepTake(take('c2', 'andere'));
+			expect([...s.sounds.keys()]).toEqual(['zweite', 'andere']);
+			s.session.dropTake('c1');
+			expect([...s.sounds.keys()]).toEqual(['andere']);
+			expect(s.lost.mock.calls).toEqual([['c1', ['erste']], ['c1', ['zweite']]]);
+		});
+
+		it('vergisst mit einem Kanal auch, was dort nicht gesendet ist', async () => {
+			s.api.uploadFile.mockRejectedValue(new TypeError('Failed to fetch'));
+			s.session.keepTake(take('c1', 'gesendet'));
+			s.session.sendTake('c1', undefined);
+			await flush();
+			s.session.keepTake(take('c1', 'liegt'));
+			s.emit({ t: 'gone', channel: 'c1' });
+			expect(s.session.getView().takes).toEqual({});
+			expect(s.sounds.size).toBe(0);
+			expect(s.lost).toHaveBeenCalledWith('c1');
+		});
+
+		it('weiß, was hier noch niemand gehört hat, auch nach dem Lesen und einem Neustart', async () => {
+			arrives(spoken(4));
+			arrives(spoken(5, { author_id: 'ich' }));
+			expect([s.session.isUnheard(loaded(4)), s.session.isUnheard(loaded(5))]).toEqual([true, false]);
+			s.session.markRead();
+			expect(s.session.isUnheard(loaded(4))).toBe(true);
+			const later = s.make();
+			await later.start();
+			expect(later.isUnheard(spoken(4))).toBe(true);
+			s.session.heard('c1', 4);
+			expect(s.session.isUnheard(loaded(4))).toBe(false);
+		});
+
+		it('nimmt an, dass gehört ist, was auf einem anderen Gerät gelesen wurde', () => {
+			arrives(spoken(4));
+			s.emit({ t: 'read', channel: 'c1', read_id: 4 });
+			expect(s.session.isUnheard(loaded(4))).toBe(false);
+		});
+
+		it('findet die nächste ungehörte, nicht die von Blockierten und keine gelöschte', async () => {
+			s.blocked.push('max');
+			await s.session.retryStart();
+			arrives(spoken(4));
+			arrives(message(5, { channel_id: 'c1', rev: 5, body: 'Text' }));
+			arrives(spoken(6, { author_id: 'max' }));
+			arrives(spoken(7, { files: [file('f7', { gone: 'expired' })] }));
+			arrives(spoken(8, { author_id: 'ich' }));
+			arrives(spoken(9));
+			expect(s.session.nextUnheard('c1', 3)).toMatchObject({ id: 'f4', channel: 'c1', message: 4, length_ms: 4200 });
+			expect(s.session.nextUnheard('c1', 4)?.message).toBe(9);
+			expect(s.session.nextUnheard('c1', 9)).toBeNull();
+			expect(s.session.nextUnheard('c2', 0)).toBeNull();
+		});
+
+		it('sagt, wenn eine verschwindet, damit sie nicht weiterläuft', () => {
+			arrives(spoken(4));
+			arrives(spoken(4, { rev: 5, deleted: true, files: undefined }));
+			expect(s.lost).toHaveBeenCalledExactlyOnceWith('c1', ['f4']);
+			expect(s.cache.dropImages).toHaveBeenCalledExactlyOnceWith('c1', ['f4']);
+		});
+
+		it('meldet das Aufnehmen, bis es vorbei ist', () => {
+			s.said.length = 0;
+			s.session.speaks('c1');
+			s.session.speaks('c1');
+			s.session.quiet();
+			expect(s.said).toEqual([{ t: 'typing', channel: 'c1', on: true, voice: true }, { t: 'typing', channel: 'c1', on: false }]);
+			s.emit({ t: 'typing', channel: 'c1', user: 'ben', name: 'Ben', on: true, voice: true });
+			expect(s.session.getView().typing.c1).toEqual([{ id: 'ben', name: 'Ben', voice: true }]);
 		});
 	});
 

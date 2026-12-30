@@ -69,6 +69,11 @@ msgstr "{0, plural, one {# new message} other {# new messages}}"
 
 #. placeholder {0}: people.length
 #: src/lib/crew/typing.ts
+msgid "{0, plural, one {# Person antwortet gerade…} other {# Leute antworten gerade…}}"
+msgstr "{0, plural, one {# person is replying…} other {# people are replying…}}"
+
+#. placeholder {0}: people.length
+#: src/lib/crew/typing.ts
 msgid "{0, plural, one {# Person tippt…} other {# Leute tippen…}}"
 msgstr "{0, plural, one {# person is typing…} other {# people are typing…}}"
 
@@ -290,14 +295,22 @@ msgstr "{0} unread"
 msgid "{0} verlassen?"
 msgstr "Leave {0}?"
 
+#. placeholder {0}: lengthLabel(take.length_ms)
+#: src/components/crew/Recordings.tsx
+msgid "{0} verwerfen?"
+msgstr "Discard {0}?"
+
 #. placeholder {0}: sheet.member.username
 #: src/components/crew/CrewPage.tsx
 msgid "{0} vom Server entfernen?"
 msgstr "Remove {0} from the server?"
 
+#. placeholder {0}: placeLabel(here)
 #. placeholder {0}: sizeLabel(part * file.size)
+#. placeholder {1}: lengthLabel(track.length_ms)
 #. placeholder {1}: sizeLabel(file.size)
 #: src/components/crew/Files.tsx
+#: src/components/crew/Recordings.tsx
 msgid "{0} von {1}"
 msgstr "{0} of {1}"
 
@@ -383,8 +396,20 @@ msgid "{error}. Lass dir einen neuen geben."
 msgstr "{error}. Ask for a new one."
 
 #: src/lib/crew/typing.ts
+msgid "{first} nimmt auf, {second} tippt…"
+msgstr "{first} is recording, {second} is typing…"
+
+#: src/lib/crew/typing.ts
+msgid "{first} nimmt auf…"
+msgstr "{first} is recording…"
+
+#: src/lib/crew/typing.ts
 msgid "{first} tippt…"
 msgstr "{first} is typing…"
+
+#: src/lib/crew/typing.ts
+msgid "{first} und {second} nehmen auf…"
+msgstr "{first} and {second} are recording…"
 
 #: src/lib/crew/typing.ts
 msgid "{first} und {second} tippen…"
@@ -487,6 +512,7 @@ msgstr "90 days"
 #: src/components/crew/ChannelSheets.tsx
 #: src/components/crew/MessageRow.tsx
 #: src/components/crew/NoteSheets.tsx
+#: src/components/crew/Recordings.tsx
 #: src/components/crew/Reports.tsx
 #: src/components/crew/Storage.tsx
 msgid "Abbrechen"
@@ -540,6 +566,10 @@ msgstr "Agents may answer here"
 #: src/components/crew/NoteSheets.tsx
 msgid "Agenten dürfen sich hier etwas merken"
 msgstr "Agents may remember things here"
+
+#: src/components/crew/Recordings.tsx
+msgid "Agenten können Sprachnachrichten nicht hören."
+msgstr "Agents cannot listen to voice messages."
 
 #: src/components/crew/AiConsent.tsx
 msgid "Agenten lesen deine Nachrichten"
@@ -724,6 +754,10 @@ msgstr "Attached picture"
 msgid "Angelegt von {0}."
 msgstr "Created by {0}."
 
+#: src/components/crew/Recordings.tsx
+msgid "Anhalten"
+msgstr "Pause"
+
 #: src/components/crew/AgentFields.tsx
 msgid "Anhören"
 msgstr "Listen"
@@ -789,7 +823,7 @@ msgid "Antwort an {0} (freiwillig)"
 msgstr "Answer to {0} (optional)"
 
 #. placeholder {0}: nameOf(reply!.author_name)
-#. placeholder {1}: veil(reply!) ?? (reply!.body || (reply!.has_files && !reply!.has_images ? t`Datei` : t`Bild`))
+#. placeholder {1}: veil(reply!) ?? (reply!.body || attachedTo(reply!))
 #: src/components/crew/Composer.tsx
 msgid "Antwort an {0}: {1}"
 msgstr "Reply to {0}: {1}"
@@ -839,6 +873,10 @@ msgstr "No calls either. The conversation stays silent in the list."
 #: src/components/crew/AdminWords.tsx
 msgid "Auch verdecken"
 msgstr "Cover these too"
+
+#: src/components/crew/Sidebar.tsx
+msgid "Auch, dass ich aufnehme. Gilt in beide Richtungen"
+msgstr "Recording too. Works both ways"
 
 #. placeholder {0}: server.server_name
 #: src/components/crew/ActionMenus.tsx
@@ -890,6 +928,22 @@ msgstr "Role"
 #: src/components/crew/Requests.tsx
 msgid "Aufheben"
 msgstr "Unblock"
+
+#: src/components/crew/Recordings.tsx
+msgid "Aufnahme anhören"
+msgstr "Listen to the recording"
+
+#: src/components/crew/Recordings.tsx
+msgid "Aufnahme beenden und anhören"
+msgstr "Stop recording and listen"
+
+#: src/components/crew/Recordings.tsx
+msgid "Aufnahme läuft"
+msgstr "Recording"
+
+#: src/components/crew/Recordings.tsx
+msgid "Aufnahme verwerfen?"
+msgstr "Discard the recording?"
 
 #: src/components/crew/AgentSheets.tsx
 msgid "Auftrag aktiv"
@@ -963,6 +1017,18 @@ msgstr "Edit"
 msgid "Bearbeiten abbrechen"
 msgstr "Cancel editing"
 
+#: src/components/crew/Recordings.tsx
+msgid "Beenden"
+msgstr "Stop"
+
+#: src/components/crew/Recordings.tsx
+msgid "Beenden und anhören"
+msgstr "Stop and listen"
+
+#: src/components/crew/Recordings.tsx
+msgid "Behalten"
+msgstr "Keep"
+
 #: src/components/crew/AdminStorage.tsx
 msgid "Bei Backblaze einen neuen Bucket anlegen, Einstellung „Private“."
 msgstr "Create a new bucket at Backblaze, set to “Private”."
@@ -1014,10 +1080,9 @@ msgstr "Owner"
 msgid "Bestätige auf der Seite von OpenRouter. Sie zeigt dir danach einen Code, den fügst du hier ein. Er gilt zehn Minuten."
 msgstr "Confirm on the page of OpenRouter. It then shows you a code, which you paste here. It is valid for ten minutes."
 
-#: src/components/crew/Composer.tsx
-#: src/components/crew/MessageRow.tsx
 #: src/components/crew/OtherSheets.tsx
 #: src/components/crew/Storage.tsx
+#: src/lib/crew/attached.ts
 msgid "Bild"
 msgstr "Picture"
 
@@ -1093,18 +1158,6 @@ msgstr "Pictures and files"
 msgid "Bilder und Dateien anhängen"
 msgstr "Attach pictures and files"
 
-#: src/lib/crew/keep.ts
-msgid "Bilder und Dateien bleiben, bis sie jemand löscht."
-msgstr "Pictures and files stay until somebody deletes them."
-
-#: src/lib/crew/keep.ts
-msgid "Bilder und Dateien werden nach {days} Tagen gelöscht."
-msgstr "Pictures and files are deleted after {days} days."
-
-#: src/lib/crew/keep.ts
-msgid "Bilder und Dateien werden nach einem Jahr gelöscht."
-msgstr "Pictures and files are deleted after a year."
-
 #: src/components/crew/Filter.tsx
 msgid "Bilder von anderen"
 msgstr "Pictures from others"
@@ -1112,6 +1165,18 @@ msgstr "Pictures from others"
 #: src/components/crew/Filter.tsx
 msgid "Bilder wieder verdecken"
 msgstr "Cover pictures again"
+
+#: src/lib/crew/keep.ts
+msgid "Bilder, Dateien und Sprachnachrichten bleiben, bis sie jemand löscht."
+msgstr "Pictures, files and voice messages stay until somebody deletes them."
+
+#: src/lib/crew/keep.ts
+msgid "Bilder, Dateien und Sprachnachrichten werden nach {days} Tagen gelöscht."
+msgstr "Pictures, files and voice messages are deleted after {days} days."
+
+#: src/lib/crew/keep.ts
+msgid "Bilder, Dateien und Sprachnachrichten werden nach einem Jahr gelöscht."
+msgstr "Pictures, files and voice messages are deleted after a year."
 
 #: src/components/crew/Media.tsx
 msgid "Bildschirm"
@@ -1287,11 +1352,11 @@ msgstr "That could not be saved."
 msgid "Das Limit des Schlüssels ist aufgebraucht. Erhöhe es bei OpenRouter, sonst antwortet hier kein Agent."
 msgstr "The key’s limit is used up. Raise it at OpenRouter, otherwise no agent answers here."
 
-#: src/lib/crew/call.ts
+#: src/lib/crew/microphone.ts
 msgid "Das Mikrofon ist gerade von einer anderen App belegt."
 msgstr "Another app is using the microphone right now."
 
-#: src/lib/crew/call.ts
+#: src/lib/crew/microphone.ts
 msgid "Das Mikrofon ließ sich nicht starten."
 msgstr "The microphone could not be started."
 
@@ -1311,6 +1376,10 @@ msgstr "The usual one for people’s own agents"
 msgid "Das Verbinden hat nicht geklappt."
 msgstr "Connecting did not work."
 
+#: src/components/crew/Composer.tsx
+msgid "Das war zu kurz."
+msgstr "That was too short."
+
 #: src/components/crew/ServerAi.tsx
 msgid "Das zahlst du über dein OpenRouter-Konto. Private Kanäle ohne dich und Agenten anderer stehen ohne Namen da."
 msgstr "You pay for this through your OpenRouter account. Private channels without you and other people’s agents have no names here."
@@ -1320,8 +1389,7 @@ msgstr "You pay for this through your OpenRouter account. Private channels witho
 msgid "Dasselbe"
 msgstr "The same"
 
-#: src/components/crew/Composer.tsx
-#: src/components/crew/MessageRow.tsx
+#: src/lib/crew/attached.ts
 msgid "Datei"
 msgstr "File"
 
@@ -1425,10 +1493,18 @@ msgstr "Your agents"
 msgid "Deine Anfragen"
 msgstr "Your requests"
 
+#: src/components/crew/Recordings.tsx
+msgid "Deine Aufnahme"
+msgstr "Your recording"
+
 #: src/components/crew/Reports.tsx
 #: src/components/crew/Sidebar.tsx
 msgid "Deine Meldungen"
 msgstr "Your reports"
+
+#: src/components/crew/Recordings.tsx
+msgid "Deine Sprachnachricht, {length}"
+msgstr "Your voice message, {length}"
 
 #: src/components/crew/DirectSheets.tsx
 msgid "Deine Zeilen"
@@ -1452,12 +1528,12 @@ msgid "Der Betreiber der App muss es für dich freischalten. Öffne den Einladun
 msgstr "The operator of the app has to unlock it for you. Then open the invitation link once more."
 
 #: src/components/crew/Reports.tsx
-msgid "Der Betreiber der App sieht dann diese eine Nachricht samt Bildern und Dateien, sonst nichts aus dem Kanal. {secret}. Die Moderatoren des Servers erfahren nichts davon."
-msgstr "The operator of the app then sees this one message with its pictures and files, and nothing else from the channel. {secret}. The moderators of the server do not hear about it."
+msgid "Der Betreiber der App sieht dann diese eine Nachricht samt Bildern, Dateien und Sprachnachrichten, sonst nichts aus dem Kanal. {secret}. Die Moderatoren des Servers erfahren nichts davon."
+msgstr "The operator of the app then sees this one message with its pictures, files and voice messages, and nothing else from the channel. {secret}. The moderators of the server do not hear about it."
 
 #: src/components/crew/Reports.tsx
-msgid "Der Betreiber der App sieht dann diese eine Nachricht samt Bildern und Dateien, sonst nichts aus eurer Unterhaltung. {guess}"
-msgstr "The operator of the app then sees this one message with its pictures and files, and nothing else from your conversation. {guess}"
+msgid "Der Betreiber der App sieht dann diese eine Nachricht samt Bildern, Dateien und Sprachnachrichten, sonst nichts aus eurer Unterhaltung. {guess}"
+msgstr "The operator of the app then sees this one message with its pictures, files and voice messages, and nothing else from your conversation. {guess}"
 
 #: src/components/crew/Reports.tsx
 msgid "Der Betreiber der App sieht den Text der Anfrage. {secret}."
@@ -1646,6 +1722,10 @@ msgstr "This picture cannot be opened"
 #: src/lib/crew/images.ts
 msgid "Dieses Bild lässt sich nicht verkleinern"
 msgstr "This picture cannot be made smaller"
+
+#: src/lib/crew/player.ts
+msgid "Dieses Gerät kann die Aufnahme nicht abspielen. Sichern geht trotzdem."
+msgstr "This device cannot play the recording. You can still save it."
 
 #: src/components/crew/CrewPage.tsx
 msgid "Dieses Konto gibt es nicht mehr. Der Verlauf bleibt dir erhalten."
@@ -2243,10 +2323,6 @@ msgstr "applies now"
 msgid "Gilt in allen Kanälen, vom Betreiber der App."
 msgstr "Applies in all channels, from the operator of the app."
 
-#: src/components/crew/Sidebar.tsx
-msgid "Gilt in beide Richtungen"
-msgstr "Works both ways"
-
 #: src/components/crew/Storage.tsx
 msgid "Größte"
 msgstr "Largest"
@@ -2391,6 +2467,10 @@ msgstr "No pictures here."
 #: src/components/crew/Storage.tsx
 msgid "Hier liegen keine Dateien."
 msgstr "No files here."
+
+#: src/components/crew/Storage.tsx
+msgid "Hier liegen keine Sprachnachrichten."
+msgstr "There are no voice messages here."
 
 #: src/components/crew/Storage.tsx
 msgid "Hier liegt noch nichts von dir."
@@ -2626,7 +2706,7 @@ msgstr "Other people’s channels"
 msgid "Kanäle, {news} für dich"
 msgstr "Channels, {news} for you"
 
-#: src/lib/crew/call.ts
+#: src/lib/crew/microphone.ts
 msgid "Kein Mikrofon gefunden."
 msgstr "No microphone found."
 
@@ -2639,7 +2719,7 @@ msgstr "no sound"
 msgid "Kein Verstoß, schließen"
 msgstr "No violation, close it"
 
-#: src/lib/crew/call.ts
+#: src/lib/crew/microphone.ts
 msgid "Kein Zugriff auf das Mikrofon. Erlaube es für diese Seite in den Einstellungen."
 msgstr "No access to the microphone. Allow it for this page in the settings."
 
@@ -2763,6 +2843,10 @@ msgstr "Run on the OpenRouter account of {0}"
 #: src/components/crew/People.tsx
 msgid "Laufen über dein OpenRouter-Konto"
 msgstr "Run on your OpenRouter account"
+
+#: src/components/crew/Recordings.tsx
+msgid "Laufende Sprachnachricht"
+msgstr "Voice message playing"
 
 #: src/components/crew/ServerSheets.tsx
 msgid "Läuft über dein OpenRouter-Konto"
@@ -2930,6 +3014,10 @@ msgstr "Turn the microphone on"
 msgid "Mikrofon unterbrochen"
 msgstr "Microphone interrupted"
 
+#: src/components/crew/Recordings.tsx
+msgid "Mikrofon wird geöffnet"
+msgstr "Opening the microphone"
+
 #: src/components/crew/ManageModels.tsx
 msgid "Misst, das dauert rund eine halbe Minute…"
 msgstr "Measuring, this takes about half a minute…"
@@ -3091,6 +3179,10 @@ msgstr "Used the skill: {0}"
 #: src/components/crew/Manage.tsx
 msgid "Nach Tag"
 msgstr "By day"
+
+#: src/components/crew/Recordings.tsx
+msgid "Nach zehn Minuten ist Schluss. Sende sie und sprich dann weiter."
+msgstr "Ten minutes is the limit. Send it, then carry on talking."
 
 #: src/lib/crew/types.ts
 msgid "Nachdenklich"
@@ -3300,6 +3392,15 @@ msgstr "Nobody from your servers has this name. With the exact username it works
 msgid "Nimmst du es zurück, lassen Agenten ab der nächsten Antwort alles von dir aus. Was schon hinausgegangen ist, lässt sich nicht zurückholen."
 msgstr "If you take it back, agents leave out everything from you from their next answer on. What has already gone out cannot be fetched back."
 
+#: src/components/crew/Sidebar.tsx
+msgid "nimmt gerade auf"
+msgstr "is recording"
+
+#. placeholder {0}: placeLabel(left)
+#: src/components/crew/Recordings.tsx
+msgid "noch {0}"
+msgstr "{0} left"
+
 #. placeholder {0}: MAX_LENGTH - text.length
 #: src/components/crew/Composer.tsx
 msgid "Noch {0} Zeichen"
@@ -3376,6 +3477,10 @@ msgstr "None yet. You give it a role and, if you like, a personality."
 #: src/components/crew/People.tsx
 msgid "Noch keiner. Mit @ holst du einen für eine einzelne Frage dazu."
 msgstr "None yet. With @ you bring one in for a single question."
+
+#: src/components/crew/Recordings.tsx
+msgid "noch nicht gehört"
+msgstr "not played yet"
 
 #: src/lib/crew/models.ts
 msgid "Noch nicht unabhängig bewertet."
@@ -3681,6 +3786,7 @@ msgid "Selbstständige Nachrichten zählen bei dem, der den Kanal angelegt hat."
 msgstr "Messages of their own count for whoever created the channel."
 
 #: src/components/crew/Composer.tsx
+#: src/components/crew/Recordings.tsx
 msgid "Senden"
 msgstr "Send"
 
@@ -3880,6 +3986,31 @@ msgstr "Voice channel, private"
 msgid "Sprachkanäle"
 msgstr "Voice channels"
 
+#: src/components/crew/Recordings.tsx
+#: src/lib/crew/attached.ts
+msgid "Sprachnachricht"
+msgstr "Voice message"
+
+#: src/components/crew/Composer.tsx
+msgid "Sprachnachricht aufnehmen"
+msgstr "Record a voice message"
+
+#: src/components/crew/Storage.tsx
+msgid "Sprachnachricht für alle löschen? Das lässt sich nicht zurücknehmen."
+msgstr "Delete the voice message for everyone? This cannot be undone."
+
+#: src/components/crew/ActionMenus.tsx
+msgid "Sprachnachricht sichern"
+msgstr "Save voice message"
+
+#: src/components/crew/Recordings.tsx
+msgid "Sprachnachricht von {who}, {length}"
+msgstr "Voice message from {who}, {length}"
+
+#: src/components/crew/Storage.tsx
+msgid "Sprachnachrichten"
+msgstr "Voice messages"
+
 #: src/components/crew/Voice.tsx
 msgid "spricht"
 msgstr "is speaking"
@@ -3964,6 +4095,15 @@ msgstr "Share"
 #: src/components/crew/Sidebar.tsx
 msgid "Teilt den Bildschirm"
 msgstr "Sharing the screen"
+
+#: src/components/crew/Recordings.tsx
+msgid "Tempo"
+msgstr "Speed"
+
+#. placeholder {0}: speedLabel(rate)
+#: src/components/crew/Recordings.tsx
+msgid "Tempo {0}, ändern"
+msgstr "Speed {0}, change"
 
 #: src/components/crew/ManageModels.tsx
 msgid "Tempo jetzt messen"
@@ -4176,6 +4316,7 @@ msgstr "Administration"
 
 #: src/components/crew/MessageRow.tsx
 #: src/components/crew/NoteSheets.tsx
+#: src/components/crew/Recordings.tsx
 msgid "Verwerfen"
 msgstr "Discard"
 
@@ -4265,6 +4406,10 @@ msgstr "Existing files then move by themselves."
 #: src/components/crew/CrewPage.tsx
 msgid "Wähl einen Kanal"
 msgstr "Choose a channel"
+
+#: src/components/crew/Composer.tsx
+msgid "Während eines Gesprächs lässt sich nichts aufnehmen."
+msgstr "You cannot record during a call."
 
 #: src/components/crew/NoteSheets.tsx
 msgid "Wann hilft er? Daran erkennt ein Agent, dass er passt"
@@ -4380,6 +4525,10 @@ msgstr "Next"
 msgid "Weitere Aktionen"
 msgstr "More actions"
 
+#: src/components/crew/Recordings.tsx
+msgid "Weiterspielen"
+msgstr "Resume"
+
 #: src/components/crew/ChannelSheets.tsx
 msgid "Wenn jemand @ und deinen Namen schreibt."
 msgstr "When somebody writes @ and your name."
@@ -4433,8 +4582,8 @@ msgid "Wie eingestellt"
 msgstr "As set"
 
 #: src/components/crew/Storage.tsx
-msgid "Wie lange bleiben Bilder und Dateien hier?"
-msgstr "How long do pictures and files stay here?"
+msgid "Wie lange bleibt das hier?"
+msgstr "How long does it stay here?"
 
 #: src/components/crew/AgentSheets.tsx
 msgid "Wie oft?"

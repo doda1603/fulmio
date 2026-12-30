@@ -25,7 +25,7 @@
 		<string>audio</string>
 	</array>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>For calls in Crew.</string>
+	<string>For calls and voice messages in Crew.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>For video calls and photos in Crew.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

@@ -1,3 +1,4 @@
+import { isRecording } from './recording';
 import type { CrewChanges, CrewChannel, CrewMessage, CrewPage } from './types';
 
 /**
@@ -153,9 +154,9 @@ export function applyChanges(log: ChannelLog, changes: CrewChanges): ChannelLog 
 	return changes.rev > next.rev ? { ...next, rev: changes.rev } : next;
 }
 
-/** Pictures that a change has taken away, with their message or alone. The copies on the device go too. */
+/** Pictures and voice messages that a change has taken away, with their message or alone. The copies on the device go too. */
 export function lostPictures(before: ChannelLog, after: ChannelLog): string[] {
-	const there = (blocks: readonly LogBlock[]) => blocks.flatMap((b) => b.messages.flatMap((m) => m.images.filter((i) => !i.gone).map((i) => i.id)));
+	const there = (blocks: readonly LogBlock[]) => blocks.flatMap((b) => b.messages.flatMap((m) => [...m.images, ...(m.files ?? []).filter(isRecording)].filter((i) => !i.gone).map((i) => i.id)));
 	const kept = new Set(before.blocks);
 	const now = new Set(there(after.blocks.filter((b) => !kept.has(b))));
 	const same = new Set(after.blocks);

@@ -4012,6 +4012,10 @@ msgstr "Saving …"
 msgid "Sprache"
 msgstr "Language"
 
+#: src/lib/crew/digest.ts
+msgid "Sprachnachricht"
+msgstr "Voice message"
+
 #: src/lib/weather/precipKind.ts
 msgctxt "in a sentence"
 msgid "Sprühregen"

@@ -1,5 +1,6 @@
 import { createContext, use, useSyncExternalStore } from 'react';
 import type { Crew } from '$lib/crew/away';
+import { isRecording } from '$lib/crew/recording';
 import type { CrewFilter } from '$lib/crew/filter';
 import type { Subject } from '$lib/crew/reports';
 import type { CrewChannel, CrewFile, CrewImage, CrewMessage, CrewReply, CrewServer, ServerMember, StoredFile } from '$lib/crew/types';
@@ -111,6 +112,11 @@ export function useTalk() {
 	return useSyncExternalStore(talk.subscribe, talk.getView);
 }
 
+export function useTape() {
+	const { tape } = useCrew();
+	return useSyncExternalStore(tape.subscribe, tape.getView);
+}
+
 export function replyTo(message: CrewMessage): CrewReply {
-	return { id: message.id, author_name: message.author_name, body: message.body.replace(/\s+/g, ' ').slice(0, 160), has_images: message.images.length > 0, has_files: !!message.files?.length, veiled: message.veiled, agent: message.author_kind === 'agent' };
+	return { id: message.id, author_name: message.author_name, body: message.body.replace(/\s+/g, ' ').slice(0, 160), has_images: message.images.length > 0, has_files: !!message.files?.length, has_voice: message.files?.some(isRecording), veiled: message.veiled, agent: message.author_kind === 'agent' };
 }

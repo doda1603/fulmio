@@ -139,6 +139,34 @@ func TestCrewPushOfFiles(t *testing.T) {
 	}
 }
 
+func TestCrewPushOfVoiceMessages(t *testing.T) {
+	recording := models.CrewFile{Name: "Sprachnachricht.m4a", CrewRecording: models.CrewRecording{LengthMS: 42_000}}
+	sent := repository.CrewSent{Channel: models.CrewChannel{ID: "c1", Kind: models.CrewKindDirect}, Message: models.CrewMessage{AuthorName: "Anna", Files: []models.CrewFile{recording}}}
+	if p := crewPushPayload(german, sent, "", false); p.Title != "Anna" || p.Body != "Sprachnachricht (0:42)" {
+		t.Errorf("%q %q", p.Title, p.Body)
+	}
+}
+
+func TestCrewAgentsKnowThatTheyCannotListen(t *testing.T) {
+	recording := models.CrewFile{Name: "Sprachnachricht.m4a", CrewRecording: models.CrewRecording{LengthMS: 42_000}}
+	scene := crewScene{Agent: models.CrewAgent{ID: "a", Name: "Assistent"}, Channel: models.CrewChannel{ID: "c", Name: "haus"}, Now: time.Now(),
+		Messages: []models.CrewMessage{{AuthorName: "Anna", AuthorKind: models.CrewAuthorUser, Files: []models.CrewFile{recording}},
+			{AuthorName: "Ben", AuthorKind: models.CrewAuthorUser, Body: "@Assistent was sagt sie?", Reply: &models.CrewReply{AuthorName: "Anna", HasFiles: true, HasVoice: true}}}}
+	prompt := crewPrompt(scene)
+	rules, said := prompt[0].Parts[0].Text, prompt[1].Parts[0].Text
+	if !strings.Contains(rules, "Sprachnachrichten kannst du nicht hören") || strings.Contains(rules, "angehängten Dateien") {
+		t.Error(rules)
+	}
+	for _, want := range []string{"[Anna] (Sprachnachricht, 0:42)", "(antwortet auf eine Sprachnachricht von Anna)"} {
+		if !strings.Contains(said, want) {
+			t.Error(said)
+		}
+	}
+	if strings.Contains(said, "m4a") {
+		t.Error("a name nobody has given it")
+	}
+}
+
 func TestCrewAgentsKnowThatTheyCannotOpenFiles(t *testing.T) {
 	scene := crewScene{Agent: models.CrewAgent{ID: "a", Name: "Assistent"}, Channel: models.CrewChannel{ID: "c", Name: "haus"}, Now: time.Now(),
 		Messages: []models.CrewMessage{{AuthorName: "Anna", AuthorKind: models.CrewAuthorUser, Body: "@Assistent was steht da?", Files: []models.CrewFile{{Name: "plan.pdf"}}}}}

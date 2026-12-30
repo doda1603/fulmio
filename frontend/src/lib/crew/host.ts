@@ -11,9 +11,14 @@ import { deviceCache } from './deviceCache';
 import { forgetImages } from './images';
 import { connectLive } from './live';
 import { createWish, limitsIn, tighter } from './media';
+import { openMicrophone } from './microphone';
+import { createPlayer } from './player';
+import { forgetRecordings, recordingBlob, storedRate } from './recordingBlobs';
 import { createCrewSession } from './session';
 import { createSound } from './sound';
+import { createSpeaker } from './speaker';
 import { createTalk } from './talk';
+import { createTape } from './tape';
 
 function createCrew(userId: string): Crew {
 	const session = createCrewSession({
@@ -27,7 +32,11 @@ function createCrew(userId: string): Crew {
 			call.onEvent(event);
 			if (event.t === 'voice' && event.channel === call.getView().channel) talk.onVoice(event);
 		},
-		onRun: (event) => talk.onRun(event)
+		onRun: (event) => talk.onRun(event),
+		onLost: (channel, files) => {
+			const { track } = player.getView();
+			if (track?.channel === channel && (!files || files.includes(track.id))) player.stop();
+		}
 	});
 	const sound = createSound();
 	const call = createCall({ say: session.say, ice: crewApi.ice, sound, userId });
@@ -37,6 +46,36 @@ function createCrew(userId: string): Crew {
 		const { channel, muted } = call.getView();
 		if (!channel || muted) talk.quiet(!channel);
 	});
+	const tape = createTape({ open: openMicrophone, keep: session.keepTake });
+	const player = createPlayer({
+		load: ({ channel, file }) => recordingBlob(channel, file!),
+		next: ({ channel, message }) => (message > 0 ? session.nextUnheard(channel, message) : null),
+		heard: ({ channel, message }) => session.heard(channel, message),
+		speaker: createSpeaker,
+		rate: storedRate
+	});
+	// Only one of them at a time: a conversation needs the microphone and the ears, and a recording must not have another one in it.
+	// During a conversation somebody may still listen to something, that is up to them.
+	let talking = false;
+	call.subscribe(() => {
+		const now = !!call.getView().channel;
+		if (now && !talking) {
+			void tape.finish();
+			player.pause();
+		}
+		talking = now;
+	});
+	player.subscribe(() => {
+		if (player.getView().state !== 'paused') void tape.finish();
+	});
+	let speaking = false;
+	tape.subscribe(() => {
+		const { state, channel } = tape.getView();
+		if (state !== 'idle') player.pause();
+		if (state === 'on') session.speaks(channel!);
+		else if (speaking) session.quiet();
+		speaking = state === 'on';
+	});
 	const wish = createWish(userId);
 	const hold = () => {
 		const { servers, channels } = session.getView();
@@ -45,7 +84,7 @@ function createCrew(userId: string): Crew {
 		call.allow({ ...wanted, ...tighter(wanted, limitsIn(servers, here)) });
 	};
 	for (const source of [session, call, wish]) source.subscribe(hold);
-	return { session, call, talk, wish };
+	return { session, call, talk, wish, tape, player };
 }
 
 export interface HostDeps {
@@ -116,6 +155,9 @@ export function createCrewHost({ create, user, hold, follow, talking }: HostDeps
 		crew = null;
 		for (const step of undo.splice(0)) step();
 		old.call.leave();
+		old.player.stop();
+		// What was said so far is kept
+		void old.tape.finish();
 		old.session.stop();
 		away.set(null);
 	}
@@ -141,6 +183,7 @@ export function createCrewHost({ create, user, hold, follow, talking }: HostDeps
 		leave() {
 			onPage = false;
 			forgetImages();
+			forgetRecordings();
 			if (!crew) return;
 			if (!crew.call.getView().channel || !allowed()) {
 				end();
@@ -148,6 +191,7 @@ export function createCrewHost({ create, user, hold, follow, talking }: HostDeps
 			}
 			// An agent only listens where everybody can see that it does. What it was asked it still answers.
 			crew.talk.end();
+			crew.player.stop();
 			// Nor does a camera stay on where nobody sees it. A shared screen does, that is what people leave for.
 			crew.call.hide('camera');
 			crew.session.close();

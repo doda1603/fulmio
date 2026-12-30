@@ -53,13 +53,13 @@ func (r *CrewRepository) AddImage(image models.CrewImage) error {
 		if _, err := tx.Exec(`DELETE FROM crew_trash WHERE storage_key = ?`, image.StorageKey); err != nil {
 			return err
 		}
-		_, err := tx.NamedExec(`INSERT INTO crew_images (id, channel_id, uploader_id, storage_key, mime, width, height, size, created_at, name)
-			VALUES (:id, :channel_id, :uploader_id, :storage_key, :mime, :width, :height, :size, :created_at, :name)`, image)
+		_, err := tx.NamedExec(`INSERT INTO crew_images (id, channel_id, uploader_id, storage_key, mime, width, height, size, created_at, name, length_ms, wave)
+			VALUES (:id, :channel_id, :uploader_id, :storage_key, :mime, :width, :height, :size, :created_at, :name, :length_ms, :wave)`, image)
 		return err
 	})
 }
 
-const crewImageColumns = `id, channel_id, uploader_id, message_id, storage_key, mime, width, height, size, created_at, name, gone`
+const crewImageColumns = `id, channel_id, uploader_id, message_id, storage_key, mime, width, height, size, created_at, name, gone, length_ms, wave`
 
 // Image finds an attachment that is still there.
 func (r *CrewRepository) Image(id string) (models.CrewImage, error) {
@@ -223,12 +223,13 @@ func (r *CrewRepository) expireSome(channelID string, now time.Time) (gone int, 
 }
 
 // letGo has the file of an attachment deleted. Its row stays with the message.
-// Whoever removes a file does not want its name to stay either.
+// Whoever removes a file does not want its name to stay either, and of a voice
+// message only its length is left.
 func letGo(tx *sqlx.Tx, id, why string) error {
 	if err := trashFiles(tx, `id = ?`, id); err != nil {
 		return err
 	}
-	_, err := tx.Exec(`UPDATE crew_images SET gone = ?, storage_key = '', name = IF(name <> '' AND ? = 'removed', 'Datei', name) WHERE id = ? AND gone = ''`, why, why, id)
+	_, err := tx.Exec(`UPDATE crew_images SET gone = ?, storage_key = '', wave = '', name = IF(name <> '' AND ? = 'removed', 'Datei', name) WHERE id = ? AND gone = ''`, why, why, id)
 	return err
 }
 
@@ -296,7 +297,7 @@ func (r *CrewRepository) RemoveFile(id, userID string) (CrewSent, error) {
 const CrewFilePage = 60
 
 const crewStoredColumns = `SELECT i.id, i.channel_id, i.message_id, i.uploader_id, COALESCE(u.username, '') AS uploader_name,
-	i.name, i.mime, i.width, i.height, i.size, i.created_at, `
+	i.name, i.mime, i.width, i.height, i.size, i.created_at, i.length_ms, i.wave, `
 
 func (r *CrewRepository) storedFiles(query string, args ...any) (files []models.CrewStoredFile, more bool, err error) {
 	files = []models.CrewStoredFile{}
@@ -309,16 +310,24 @@ func (r *CrewRepository) storedFiles(query string, args ...any) (files []models.
 	return files, false, nil
 }
 
-// ChannelFiles lists the pictures or the other files of a channel, as far as
-// the account may read it. The newest or the largest first.
-func (r *CrewRepository) ChannelFiles(access models.CrewAccess, pictures, largest bool, skip int) ([]models.CrewStoredFile, bool, error) {
+// What ChannelFiles can list. Voice messages stand apart, otherwise nobody would
+// find a document between them.
+const (
+	CrewListPictures   = `i.name = ''`
+	CrewListFiles      = `i.name <> '' AND i.length_ms = 0`
+	CrewListRecordings = `i.length_ms > 0`
+)
+
+// ChannelFiles lists one of these of a channel, as far as the account may read
+// it. The newest or the largest first.
+func (r *CrewRepository) ChannelFiles(access models.CrewAccess, what string, largest bool, skip int) ([]models.CrewStoredFile, bool, error) {
 	order := `i.created_at DESC, i.id`
 	if largest {
 		order = `i.size DESC, i.id`
 	}
 	return r.storedFiles(crewStoredColumns+`TRUE AS readable FROM crew_images i LEFT JOIN users u ON u.id = i.uploader_id
-		WHERE i.channel_id = ? AND i.message_id >= ? AND i.gone = '' AND (i.name = '') = ? ORDER BY `+order+` LIMIT ? OFFSET ?`,
-		access.Channel.ID, access.VisibleFrom, pictures, CrewFilePage+1, skip)
+		WHERE i.channel_id = ? AND i.message_id >= ? AND i.gone = '' AND `+what+` ORDER BY `+order+` LIMIT ? OFFSET ?`,
+		access.Channel.ID, access.VisibleFrom, CrewFilePage+1, skip)
 }
 
 // OwnFiles lists what an account has uploaded, the largest first, also in
