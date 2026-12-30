@@ -60,6 +60,7 @@ func testMeteoalarm(t *testing.T) (*MeteoalarmService, *int) {
 	s := NewMeteoalarmService()
 	s.feedURL = srv.URL + "/feeds-"
 	s.reverseURL = srv.URL + "/reverse"
+	s.reverse = newGate(0, 0)
 	s.now = func() time.Time { return time.Date(2026, 10, 30, 12, 0, 0, 0, time.UTC) }
 	return s, &hits
 }
@@ -215,5 +216,14 @@ func TestMeteoalarmSpeaksEnglishIfItCan(t *testing.T) {
 	// Without English it stays as it is
 	if got := (WeatherWarning{Headline: "Sturmwarnung", english: englishText(infos[1:], infos[1])}).In("en"); got.Headline != "Sturmwarnung" {
 		t.Errorf("only German: %q", got.Headline)
+	}
+}
+
+// The app sends the names Intl.DisplayNames has for a country, in the language of the account.
+func TestMeteoalarmKnowsTheNamesOfTheApp(t *testing.T) {
+	for name, want := range map[string]string{"Österreich": "austria", "Tschechien": "czechia", "Republik Moldau": "moldova", "Bosnia & Herzegovina": "bosnia-herzegovina", "Norway": "norway"} {
+		if got, ok := meteoalarmFeedName(name); !ok || got != want {
+			t.Errorf("%s: got %q %v, want %q", name, got, ok, want)
+		}
 	}
 }

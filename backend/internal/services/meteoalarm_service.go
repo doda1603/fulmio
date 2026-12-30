@@ -46,7 +46,7 @@ const (
 var meteoalarmCountries = map[string]string{
 	"at": "austria", "austria": "austria", "österreich": "austria",
 	"be": "belgium", "belgium": "belgium", "belgien": "belgium",
-	"ba": "bosnia-herzegovina", "bosnia and herzegovina": "bosnia-herzegovina", "bosnien und herzegowina": "bosnia-herzegovina",
+	"ba": "bosnia-herzegovina", "bosnia and herzegovina": "bosnia-herzegovina", "bosnia & herzegovina": "bosnia-herzegovina", "bosnien und herzegowina": "bosnia-herzegovina",
 	"bg": "bulgaria", "bulgaria": "bulgaria", "bulgarien": "bulgaria",
 	"hr": "croatia", "croatia": "croatia", "kroatien": "croatia",
 	"cy": "cyprus", "cyprus": "cyprus", "zypern": "cyprus",
@@ -64,7 +64,7 @@ var meteoalarmCountries = map[string]string{
 	"lt": "lithuania", "lithuania": "lithuania", "litauen": "lithuania",
 	"lu": "luxembourg", "luxembourg": "luxembourg", "luxemburg": "luxembourg",
 	"mt": "malta", "malta": "malta",
-	"md": "moldova", "moldova": "moldova", "moldau": "moldova",
+	"md": "moldova", "republik moldau": "moldova", "moldova": "moldova", "moldau": "moldova",
 	"me": "montenegro", "montenegro": "montenegro",
 	"nl": "netherlands", "netherlands": "netherlands", "niederlande": "netherlands",
 	"no": "norway", "norway": "norway", "norwegen": "norway",
@@ -101,6 +101,7 @@ type MeteoalarmService struct {
 	now        func() time.Time
 	feedURL    string
 	reverseURL string
+	reverse    *gate
 	feeds      *sunCache[[]meteoalarmEntry]
 	localNames *sunCache[[]string]
 }
@@ -112,6 +113,7 @@ func NewMeteoalarmService() *MeteoalarmService {
 		now:        time.Now,
 		feedURL:    meteoalarmFeedURL,
 		reverseURL: meteoalarmReverseURL,
+		reverse:    nominatim,
 		feeds:      newSunCache[[]meteoalarmEntry](meteoalarmTTL, meteoalarmErrorTTL),
 		localNames: newSunCache[[]string](meteoalarmNamesTTL, time.Hour),
 	}
@@ -211,6 +213,9 @@ func (s *MeteoalarmService) fetchRegionNames(lat, lon float64) ([]string, error)
 		return nil, err
 	}
 	req.Header.Set("User-Agent", meteoalarmUserAgent)
+	if err := s.reverse.wait(ctx); err != nil {
+		return nil, err
+	}
 	resp, err := s.client.Do(req)
 	if err != nil {
 		return nil, err

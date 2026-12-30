@@ -684,6 +684,9 @@ func main() {
 	r.GET("/api/weather/warnings", weatherWarningsHandler.GetWarnings)
 	r.GET("/api/weather/warnings/abroad", api.IPRateLimitPerMinute(60), weatherWarningsHandler.GetAbroadWarnings)
 
+	// What the place somebody is at is called, from a list of our own
+	r.GET("/api/weather/place", api.IPRateLimitPerMinute(60), api.GetPlace)
+
 	// DWD RV radar nowcast (point JSON; composite is ingested once on the server)
 	r.GET("/api/weather/nowcast", dwdRadarNowcastHandler.GetNowcast)
 	r.GET("/api/weather/nowcast/map", api.IPRateLimitPerMinute(30), dwdRadarNowcastHandler.GetNowcastMap)

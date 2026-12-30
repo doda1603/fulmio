@@ -3044,6 +3044,10 @@ msgstr "View More"
 msgid "Mehr Vorlagen passen nicht auf diese Liste. Lösche zuerst eine alte."
 msgstr "No more templates fit on this list. Delete an old one first."
 
+#: src/lib/weather/herePlace.ts
+msgid "Mein Standort"
+msgstr "My location"
+
 #: src/components/dashboard/ShoppingPreview.tsx
 msgid "Meine Liste"
 msgstr "My list"
@@ -4429,10 +4433,6 @@ msgstr "Time"
 #: src/lib/weather/astronomy.ts
 msgid "Unangenehm feucht-kühl"
 msgstr "Unpleasantly damp and cool"
-
-#: src/lib/geocodingService.ts
-msgid "Unbekannt"
-msgstr "Unknown"
 
 #: src/lib/coursesService.ts
 #: src/lib/shoppingListService.ts

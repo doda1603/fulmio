@@ -20,7 +20,8 @@ const DATA = [
 	['Deutscher Wetterdienst', 'https://www.dwd.de', t`Radar, Warnungen, Gewitterzellen, Pollen und Messwerte (über Bright Sky)`],
 	['EUMETSAT', 'https://www.eumetsat.int', t`Satellitenbilder der Wolken`],
 	['MeteoAlarm', 'https://meteoalarm.org', t`Warnungen außerhalb Deutschlands`],
-	['OpenStreetMap', 'https://www.openstreetmap.org/copyright', t`Karten und Ortsnamen, ODbL`],
+	['OpenStreetMap', 'https://www.openstreetmap.org/copyright', t`Karten und Namen der Regionen für Warnungen im Ausland, ODbL`],
+	['GeoNames', 'https://www.geonames.org', t`Name zu deinem Standort, CC BY 4.0, Auswahl daraus`],
 	['CARTO', 'https://carto.com/attributions', t`Karte unter dem Regenradar`],
 	[t`Mapzen und AWS`, 'https://registry.opendata.aws/terrain-tiles/', t`Höhen für die Berge auf der Wetterseite`],
 	['NOAA', 'https://www.ncei.noaa.gov/products/etopo-global-relief-model', t`Wassertiefen`]

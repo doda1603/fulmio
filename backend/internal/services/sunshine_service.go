@@ -878,11 +878,12 @@ func newSunCache[T any](ttl, errTTL time.Duration) *sunCache[T] {
 
 // ttlFor is how long a load result stays: a 429 at most sunBusyErrTTL, so a
 // calibration that met a busy Open-Meteo does not keep the defaults for an hour.
+// The same goes for a place that found too many waiting for Nominatim.
 func (c *sunCache[T]) ttlFor(err error) time.Duration {
 	switch {
 	case err == nil:
 		return c.ttl
-	case isOpenMeteoBusy(err):
+	case isOpenMeteoBusy(err), errors.Is(err, errNominatimBusy):
 		return min(c.errTTL, sunBusyErrTTL)
 	default:
 		return c.errTTL

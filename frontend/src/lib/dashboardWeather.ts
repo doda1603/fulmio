@@ -3,13 +3,14 @@
 import { authService, type User } from './authService';
 import { consensusFetchOptionsFromStore, loadConsensusWeightsForLocation } from './consensusWeightsService';
 import { FavoritesService } from './favoritesService';
-import { GeocodingService, type Location } from './geocodingService';
+import type { Location } from './geocodingService';
 import { GeolocationService } from './geolocationService';
 import { overlayNowcastOnSnapshot } from './weather/applyRadarNowcast';
 import { getFeelsLikeTemperature } from './weather/astronomy';
 import { prepareWeatherDataForCache, restoreWeatherDataFromCache } from './weather/cacheSerialization';
 import { buildConditions, type Conditions } from './weather/currentConditions';
 import { buildHourlyOnly, type HourlyMiniTimelinePoint } from './weather/hourlyMiniTimeline';
+import { hereAt, nameOf } from './weather/herePlace';
 import { WEATHER_MODEL_OPTIONS } from './weather/models';
 import { fetchOfficialWarnings, type OfficialWeatherWarning } from './weather/officialWarnings';
 import { withRadarNowcast } from './weather/radarNowcast';
@@ -30,6 +31,8 @@ export interface DashboardWeather {
 const CACHE_KEY = 'dashboard_weather_cache';
 const CACHE_TTL = 15 * 60 * 1000;
 const WARNINGS_TIMEOUT_MS = 8000;
+/** How long the finished weather waits for the name of the place */
+const NAME_PATIENCE_MS = 500;
 /** As on the weather page, so both use the same cache */
 const CONSENSUS_DAYS = 14;
 
@@ -121,8 +124,12 @@ async function loadFresh(): Promise<DashboardWeather | null> {
 	if (user?.use_gps_default && GeolocationService.isAvailable()) {
 		try {
 			const pos = await GeolocationService.getCurrentPosition({ highAccuracy: false, timeout: 3000 });
-			const location = await GeocodingService.createLocationFromCoordinates(pos.latitude, pos.longitude);
-			return { data: await loadMerged(location, model), locationName: location.name };
+			const place = hereAt(pos.latitude, pos.longitude);
+			// Usually there long before the weather. A slow answer must not hold it up
+			const naming = nameOf(place);
+			const data = await loadMerged(place, model);
+			const named = await Promise.race([naming, new Promise<null>((resolve) => setTimeout(resolve, NAME_PATIENCE_MS, null))]);
+			return { data, locationName: (named ?? place).name };
 		} catch (e) {
 			console.warn('[Dashboard] GPS failed, falling back to default favorite:', e);
 		}

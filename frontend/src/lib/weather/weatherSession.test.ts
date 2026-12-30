@@ -21,6 +21,7 @@ const home = favorite('a', place('Freiburg', 48));
 const other = favorite('b', place('Bergen', 60));
 
 const m = vi.hoisted(() => ({
+  nameOf: vi.fn(),
   user: { id: 'u1', use_gps_default: false, weather_model: 'icon_seamless' } as Record<string, unknown> | null,
   fetchWeather: vi.fn(),
   airQuality: vi.fn(),
@@ -55,8 +56,10 @@ vi.mock('../favoritesService', () => ({
   },
 }));
 vi.mock('../geolocationService', () => ({ GeolocationService: { isAvailable: () => true, getCurrentPosition: m.position } }));
-vi.mock('../geocodingService', () => ({
-  GeocodingService: { createLocationFromCoordinates: async (latitude: number, longitude: number) => ({ name: 'Hier', latitude, longitude }) },
+vi.mock('./herePlace', () => ({
+  hereAt: (latitude: number, longitude: number, last?: Location | null) => (last ? { ...last, latitude, longitude } : { name: 'Mein Standort', latitude, longitude, country: '' }),
+  nameOf: m.nameOf,
+  withPlace: (data: WeatherData, place: Location) => ({ ...data, location: { ...data.location, name: place.name, country: place.country } }),
 }));
 vi.mock('../ui/toast', () => ({ toast: { error: m.toastError } }));
 vi.mock('./radarNowcast', () => ({ withRadarNowcast: m.radar }));
@@ -84,6 +87,7 @@ beforeEach(() => {
   m.defaultFavorite.mockResolvedValue(home);
   m.radar.mockImplementation(async (data: WeatherData) => data);
   m.warnings.mockResolvedValue([]);
+  m.nameOf.mockImplementation(async (place: Location) => ({ ...place, name: 'Hier', country: 'Österreich' }));
   m.snapshot.mockResolvedValue(null);
   m.updateModel.mockResolvedValue(undefined);
   vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -220,6 +224,63 @@ describe('GPS', () => {
     expect(s.view()).toMatchObject({ useGps: true, showingGps: true, gpsLoading: false, location: { name: 'Hier', latitude: 50 } });
     expect(locationPages(s.view())[0]).toEqual({ kind: 'gps' });
     expect(currentPageIndex(s.view())).toBe(0);
+    s.stop();
+  });
+
+  it('does not wait for the name of the place, only the warnings do', async () => {
+    const name = held<Location | null>();
+    m.nameOf.mockReturnValue(name.promise);
+    m.position.mockResolvedValue({ latitude: 47, longitude: 11 });
+    const s = open();
+    await settled();
+    m.warnings.mockClear();
+    await s.activateGps();
+    await settled();
+    expect(s.view()).toMatchObject({ loading: false, showingGps: true, location: { name: 'Mein Standort', latitude: 47 }, data: { location: { latitude: 47 } }, warningsStatus: 'loading' });
+    expect(m.warnings).not.toHaveBeenCalled();
+
+    name.resolve({ ...s.view().location!, name: 'Innsbruck', country: 'Österreich' });
+    await settled();
+    expect(s.view()).toMatchObject({ location: { name: 'Innsbruck', latitude: 47 }, data: { location: { name: 'Innsbruck', country: 'Österreich' } }, warningsStatus: 'ok', isFavorite: true });
+    expect(m.warnings.mock.calls[0][0]).toMatchObject({ name: 'Innsbruck', country: 'Österreich', latitude: 47 });
+    s.stop();
+  });
+
+  it('stays without a name when nobody knows one', async () => {
+    m.nameOf.mockResolvedValue(null);
+    m.position.mockResolvedValue({ latitude: 55, longitude: 4 });
+    const s = open();
+    await settled();
+    await s.activateGps();
+    await settled();
+    expect(s.view()).toMatchObject({ location: { name: 'Mein Standort' }, warningsStatus: 'ok' });
+    s.stop();
+  });
+
+  it('forgets a name that arrives after somebody has moved on', async () => {
+    const name = held<Location | null>();
+    m.nameOf.mockReturnValue(name.promise);
+    m.position.mockResolvedValue({ latitude: 47, longitude: 11 });
+    const s = open();
+    await settled();
+    await s.activateGps();
+    s.selectLocation(other.location);
+    await settled();
+    name.resolve({ ...home.location, name: 'Innsbruck' });
+    await settled();
+    expect(s.view()).toMatchObject({ location: other.location, data: { location: { name: other.location.name } } });
+    s.stop();
+  });
+
+  it('keeps the name while refreshing', async () => {
+    m.position.mockResolvedValue({ latitude: 50, longitude: 9 });
+    const s = open();
+    await settled();
+    await s.activateGps();
+    await settled();
+    m.nameOf.mockResolvedValue(null);
+    await s.refreshCurrent({ newGpsFix: true });
+    expect(s.view().location).toMatchObject({ name: 'Hier' });
     s.stop();
   });
 

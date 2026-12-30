@@ -61,7 +61,7 @@ The finance plan and encrypted direct messages are not in the table: they are en
 | App interactions | yes | no | no | Analytics |
 | Device or other IDs | yes | no | yes | App functionality |
 
-- Location is shared because the phone asks weather and map services itself (Open-Meteo, OpenStreetMap, CARTO, Amazon). They get coordinates and the IP address, no account.
+- Location is shared because the phone asks weather and map services itself (Open-Meteo, CARTO, Amazon). They get coordinates and the IP address, no account.
 - Render, Backblaze, Cloudflare, Firebase and the database only work on our behalf, Google does not count that as sharing. The models behind the agents only get something after somebody has agreed.
 - What is end-to-end encrypted does not have to be declared: the finance plan, encrypted direct messages.
 

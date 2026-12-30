@@ -1,7 +1,7 @@
 import { t } from '@lingui/core/macro';
 import { fetchWeatherApi } from 'openmeteo';
 import type { Location } from './geocodingService';
-import { GeocodingService } from './geocodingService';
+import { regionOf } from './geocodingService';
 import { config } from './config';
 import { weatherApiThrottler, ensembleApiThrottler } from './requestThrottler';
 import { afterBackendWake } from './net/backendWake';
@@ -721,10 +721,7 @@ export class WeatherService {
         timezoneAbbreviation: response.timezoneAbbreviation() || 'UTC',
         name: locationInfo?.name,
         country: locationInfo?.country,
-        region: locationInfo && locationInfo.country_code ?
-          GeocodingService.getRegionalInfo(locationInfo as Location) || undefined : undefined,
-        regionType: locationInfo && locationInfo.country_code ?
-          GeocodingService.getRegionalUnitName(locationInfo as Location) : undefined,
+        ...regionOf(locationInfo as Location | undefined),
       },
       current: {
         time: new Date(Number(current.time()) * 1000),

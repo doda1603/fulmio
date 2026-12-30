@@ -16,7 +16,6 @@ const RECEIVERS: readonly (readonly [string, string, string])[] = [
 	[t`OpenRouter (USA) und Anbieter der KI-Modelle`, t`Nachrichten für Agenten in Crew`, t`Nur mit deiner Einwilligung`],
 	['Apple, Google, Mozilla, Microsoft', t`Verschlüsselte Push-Meldungen und die Kennung deines Geräts beim Push-Dienst`, t`Je nach Browser, in den Apps Google (Firebase) oder Apple, nur wenn du Meldungen einschaltest`],
 	['Open-Meteo', t`IP-Adresse und Koordinaten des Orts`, t`Wettervorhersage, direkt von deinem Gerät`],
-	['OpenStreetMap (Nominatim)', t`IP-Adresse und Koordinaten`, t`Findet den Ortsnamen zu deinem Standort`],
 	['CARTO', t`IP-Adresse und Kartenausschnitt`, t`Karte unter dem Regenradar`],
 	['Amazon Web Services (USA)', t`IP-Adresse und Kartenausschnitt`, t`Höhendaten für die Berge auf der Wetterseite`]
 ];
@@ -63,7 +62,7 @@ export function Privacy() {
 			<h2>{t`Die einzelnen Module`}</h2>
 			<p>{t`Hier entsteht nur etwas, wenn du ein Modul benutzt. Rechtsgrundlage ist die Nutzung der App (Art. 6 Abs. 1 Buchst. b DSGVO), beim Standort deine Einwilligung im Browser (Buchst. a).`}</p>
 			<h3>{t`Wetter`}</h3>
-			<p>{t`Gespeichert werden deine Orte mit Koordinaten. Deinen Standort fragt die App nur ab, wenn du es erlaubst, merken tut sie ihn sich nur auf deinem Gerät. Die Vorhersage holt dein Gerät direkt bei Open-Meteo, dabei gehen Koordinaten und IP-Adresse dorthin. Für Radar, Warnungen und Messwerte gehen die Koordinaten an den Server. Der fragt weitere Wetterdienste, ohne ihnen etwas über dich zu sagen. Open-Meteo löscht seine Protokolle nach eigenen Angaben nach 90 Tagen.`}</p>
+			<p>{t`Gespeichert werden deine Orte mit Koordinaten. Deinen Standort fragt die App nur ab, wenn du es erlaubst, merken tut sie ihn sich nur auf deinem Gerät. Die Vorhersage holt dein Gerät direkt bei Open-Meteo, dabei gehen Koordinaten und IP-Adresse dorthin. Für Radar, Warnungen, Messwerte und den Namen zu deinem Standort gehen die Koordinaten an den Server. Den Namen findet er in einer eigenen Liste. Sonst fragt er weitere Wetterdienste, ohne ihnen etwas über dich zu sagen. Für Warnungen außerhalb Deutschlands braucht er den Namen der Region und fragt dafür OpenStreetMap, mit Koordinaten, die auf rund zehn Kilometer gerundet sind. Open-Meteo löscht seine Protokolle nach eigenen Angaben nach 90 Tagen.`}</p>
 			<h3>{t`Einkaufsliste`}</h3>
 			<p>{t`Gespeichert werden Listen, Artikel, Vorlagen und wer wann was abgehakt hat, daraus entstehen Statistik und Vorschläge. Wer eine geteilte Liste mitbenutzt, sieht das auch. Den QR-Code zu einem Einladungslink zeichnet dein Gerät selbst.`}</p>
 			<h3>{t`Finanzplan`}</h3>

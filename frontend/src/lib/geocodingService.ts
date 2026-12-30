@@ -266,97 +266,10 @@ export class GeocodingService {
   private static toRad(degrees: number): number {
     return degrees * (Math.PI / 180);
   }
+}
 
-  /**
-   * Reverse geocoding: determines place information from coordinates
-   * Uses the Open-Meteo geocoding API with a nearest-match search
-   * @param latitude Latitude
-   * @param longitude Longitude
-   * @returns Promise with the nearest place found, or null
-   */
-  static async reverseGeocode(
-    latitude: number,
-    longitude: number
-  ): Promise<Location | null> {
-    try {
-      // Open-Meteo has no real reverse geocoding API,
-      // so we search for the nearest place via a coordinate string
-      // Alternative: Nominatim for better reverse geocoding results
-      const response = await fetch(
-        `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json&addressdetails=1&accept-language=${language}`
-      );
-
-      if (!response.ok) {
-        console.warn('Reverse geocoding failed:', response.status);
-        return null;
-      }
-
-      const data = await response.json();
-
-      if (!data || data.error) {
-        return null;
-      }
-
-      // Map Nominatim response to our Location interface
-      const address = data.address || {};
-      const location: Location = {
-        id: parseInt(data.place_id) || Date.now(),
-        name: address.city || address.town || address.village || address.municipality || address.hamlet || data.name || t`Unbekannt`,
-        latitude: parseFloat(data.lat),
-        longitude: parseFloat(data.lon),
-        elevation: 0, // Nominatim doesn't provide elevation
-        feature_code: data.type || 'PPLA',
-        country_code: address.country_code?.toUpperCase() || '',
-        admin1: address.state || '',
-        admin2: address.county || '',
-        admin3: address.suburb || '',
-        admin4: address.neighbourhood || '',
-        timezone: 'Europe/Berlin', // Default, overwritten later by the weather API
-        population: undefined,
-        postcodes: address.postcode ? [address.postcode] : undefined,
-        country: address.country || '',
-        admin1_name: address.state || '',
-        admin2_name: address.county || '',
-        admin3_name: address.suburb || '',
-        admin4_name: address.neighbourhood || '',
-      };
-
-      return location;
-    } catch (error) {
-      console.error('Fehler beim Reverse Geocoding:', error);
-      return null;
-    }
-  }
-
-  /**
-   * Creates a Location object from GPS coordinates
-   * Tries reverse geocoding but falls back to a coordinate-based object
-   * @param latitude Latitude
-   * @param longitude Longitude
-   * @returns Location object
-   */
-  static async createLocationFromCoordinates(
-    latitude: number,
-    longitude: number
-  ): Promise<Location> {
-    // Try reverse geocoding
-    const reverseResult = await this.reverseGeocode(latitude, longitude);
-
-    if (reverseResult) {
-      return reverseResult;
-    }
-
-    // Fallback: create a minimal Location object
-    return {
-      id: Date.now(),
-      name: `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`,
-      latitude,
-      longitude,
-      elevation: 0,
-      feature_code: 'GPS',
-      country_code: '',
-      timezone: 'Europe/Berlin',
-      country: '',
-    };
-  }
+/** Region and what it is called there, as the forecast carries them */
+export function regionOf(location: Location | undefined): { region?: string; regionType?: string } {
+  if (!location?.country_code) return { region: undefined, regionType: undefined };
+  return { region: GeocodingService.getRegionalInfo(location) || undefined, regionType: GeocodingService.getRegionalUnitName(location) };
 }

@@ -290,10 +290,6 @@ msgstr "German law applies. If you live in another country, you keep the rights 
 msgid "Finanzplan"
 msgstr "Finance plan"
 
-#: src/components/legal/Privacy.tsx
-msgid "Findet den Ortsnamen zu deinem Standort"
-msgstr "Finds the name of the place where you are"
-
 #: src/components/legal/Licenses.tsx
 msgid "Fulmio baut auf der Arbeit vieler anderer auf. <0>Alle Pakete mit ihren Lizenzen</0> stehen in einer eigenen Datei, dazu kommen <1>Workbox</1> (MIT) und die Symbole von <2>Phosphor</2> (MIT)."
 msgstr "Fulmio builds on the work of many others. <0>All packages with their licences</0> are in a file of their own, plus <1>Workbox</1> (MIT) and the icons of <2>Phosphor</2> (MIT)."
@@ -315,8 +311,8 @@ msgid "Fürs Moderieren gilt das berechtigte Interesse an einem sicheren Ort fü
 msgstr "Moderation is based on the legitimate interest in a safe place for everybody (Art. 6(1)(f) GDPR) and the duty to deal with reports (point (c) in conjunction with the Digital Services Act)."
 
 #: src/components/legal/Privacy.tsx
-msgid "Gespeichert werden deine Orte mit Koordinaten. Deinen Standort fragt die App nur ab, wenn du es erlaubst, merken tut sie ihn sich nur auf deinem Gerät. Die Vorhersage holt dein Gerät direkt bei Open-Meteo, dabei gehen Koordinaten und IP-Adresse dorthin. Für Radar, Warnungen und Messwerte gehen die Koordinaten an den Server. Der fragt weitere Wetterdienste, ohne ihnen etwas über dich zu sagen. Open-Meteo löscht seine Protokolle nach eigenen Angaben nach 90 Tagen."
-msgstr "What is stored is your places with their coordinates. The app only asks for your location if you allow it, and remembers it only on your device. Your device gets the forecast directly from Open-Meteo, so the coordinates and your IP address go there. For radar, warnings and measurements the coordinates go to the server. It asks other weather services without telling them anything about you. According to its own information, Open-Meteo deletes its logs after 90 days."
+msgid "Gespeichert werden deine Orte mit Koordinaten. Deinen Standort fragt die App nur ab, wenn du es erlaubst, merken tut sie ihn sich nur auf deinem Gerät. Die Vorhersage holt dein Gerät direkt bei Open-Meteo, dabei gehen Koordinaten und IP-Adresse dorthin. Für Radar, Warnungen, Messwerte und den Namen zu deinem Standort gehen die Koordinaten an den Server. Den Namen findet er in einer eigenen Liste. Sonst fragt er weitere Wetterdienste, ohne ihnen etwas über dich zu sagen. Für Warnungen außerhalb Deutschlands braucht er den Namen der Region und fragt dafür OpenStreetMap, mit Koordinaten, die auf rund zehn Kilometer gerundet sind. Open-Meteo löscht seine Protokolle nach eigenen Angaben nach 90 Tagen."
+msgstr "What is stored is your places with their coordinates. The app only asks for your location if you allow it, and remembers it only on your device. Your device gets the forecast directly from Open-Meteo, so the coordinates and your IP address go there. For radar, warnings, measurements and the name of your location, the coordinates go to the server. It finds the name in a list of its own. Otherwise it asks other weather services without telling them anything about you. For warnings outside Germany it needs the name of the region and asks OpenStreetMap for it, with coordinates rounded to about ten kilometres. According to its own information, Open-Meteo deletes its logs after 90 days."
 
 #: src/components/legal/Privacy.tsx
 msgid "Gespeichert werden deine Zähler, Stände und Preise, deine ausgewählten Coins und Währungen. Die Kurse holt der Server, der Anbieter erfährt nichts über dich."
@@ -387,10 +383,6 @@ msgid "IP-Adresse und Kartenausschnitt"
 msgstr "IP address and map section"
 
 #: src/components/legal/Privacy.tsx
-msgid "IP-Adresse und Koordinaten"
-msgstr "IP address and coordinates"
-
-#: src/components/legal/Privacy.tsx
 msgid "IP-Adresse und Koordinaten des Orts"
 msgstr "IP address and coordinates of the place"
 
@@ -408,8 +400,8 @@ msgid "Karte unter dem Regenradar"
 msgstr "Map below the rain radar"
 
 #: src/components/legal/Licenses.tsx
-msgid "Karten und Ortsnamen, ODbL"
-msgstr "Maps and place names, ODbL"
+msgid "Karten und Namen der Regionen für Warnungen im Ausland, ODbL"
+msgstr "Maps and names of regions for warnings abroad, ODbL"
 
 #: src/components/legal/Privacy.tsx
 msgid "KI-Agenten in Crew"
@@ -434,6 +426,10 @@ msgstr "Reports contain a copy of the reported text and disappear 90 days after 
 #: src/components/legal/Privacy.tsx
 msgid "Nachrichten für Agenten in Crew"
 msgstr "Messages for agents in Crew"
+
+#: src/components/legal/Licenses.tsx
+msgid "Name zu deinem Standort, CC BY 4.0, Auswahl daraus"
+msgstr "Name of your location, CC BY 4.0, a selection of it"
 
 #: src/components/legal/Privacy.tsx
 msgid "Nur mit deiner Einwilligung"

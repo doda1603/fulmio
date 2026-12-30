@@ -42,7 +42,7 @@ Things to know before changing something:
 
 ## Modules
 
-**Weather** asks Open-Meteo directly from the browser. The server adds what is not there: rain radar and thunderstorm cells of the DWD, official warnings, clouds from the satellite, measured sunshine, and how far the models were off at the nearest station. All calculations are in `lib/weather/`. Every hour has one icon, worked out in one place (`slotIcons.ts`), so that all views agree. The landscape and the nature shows are WebGL2, with a still picture as the fallback.
+**Weather** asks Open-Meteo directly from the browser. The server adds what is not there: rain radar and thunderstorm cells of the DWD, official warnings, clouds from the satellite, measured sunshine, and how far the models were off at the nearest station. What the place somebody is at is called comes from a list built into the server (`internal/places`, made from GeoNames with `cmd/place-list`), so that no other service learns about it and nothing limits how many ask. The weather does not wait for the name (`lib/weather/herePlace.ts`). All calculations are in `lib/weather/`. Every hour has one icon, worked out in one place (`slotIcons.ts`), so that all views agree. The landscape and the nature shows are WebGL2, with a still picture as the fallback.
 
 **Accounts** never show the server a password. The device makes two values of it, one to sign in and one that opens the account key, which in turn opens the keys of Crew (`lib/account/`, `account_key_repository.go`). The recovery code works the same way. How exactly: [crew-encryption.md](crew-encryption.md).
 

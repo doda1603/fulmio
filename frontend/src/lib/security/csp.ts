@@ -23,7 +23,6 @@ export const OUTSIDE = [
 	'https://marine-api.open-meteo.com',
 	'https://previous-runs-api.open-meteo.com',
 	'https://satellite-api.open-meteo.com',
-	'https://nominatim.openstreetmap.org',
 	// Map below the radar, and the heights of the mountains
 	'https://basemaps.cartocdn.com',
 	'https://s3.amazonaws.com'

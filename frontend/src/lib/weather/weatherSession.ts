@@ -6,11 +6,12 @@
 import { t } from '@lingui/core/macro';
 import { authService, currentUser } from '../authService';
 import { FavoritesService, type FavoriteLocation } from '../favoritesService';
-import { GeocodingService, type Location } from '../geocodingService';
+import type { Location } from '../geocodingService';
 import { GeolocationService, type GeoPosition } from '../geolocationService';
 import { afterBackendWake } from '../net/backendWake';
 import { toast } from '../ui/toast';
 import { toWeatherErrorMessage, WEATHER_NETWORK_ERROR_MESSAGE, WeatherService, type WeatherData } from '../weatherService';
+import { hereAt, nameOf, withPlace } from './herePlace';
 import { applyOfficialHazards } from './mergeOfficialHazards';
 import { WEATHER_MODEL_OPTIONS } from './models';
 import { fetchWarningsForPlace, type OfficialWarningsStatus, type OfficialWeatherWarning } from './officialWarnings';
@@ -111,6 +112,8 @@ interface FetchOptions {
   gps?: boolean;
   /** The error appears as a note in the header instead of as a message */
   refresh?: boolean;
+  /** The place with its name, on its way from the server. Null if it stays without one. */
+  naming?: Promise<Location | null>;
 }
 
 export type WeatherSession = ReturnType<typeof createWeatherSession>;
@@ -157,6 +160,7 @@ export function createWeatherSession() {
    * The model data is shown immediately (without air quality). Radar, official
    * warnings and air quality then load in parallel and are worked in as they arrive;
    * their errors stay silent. A new request aborts the previous one.
+   * Neither does it wait for the name of the GPS place (`naming`), only the warnings do.
    * The result (`true`) refers only to the model data.
    */
   async function fetchWeather(location: Location, options: FetchOptions = {}): Promise<boolean> {
@@ -169,6 +173,15 @@ export function createWeatherSession() {
     const isCurrent = () => requestId === activeRequestId && !signal.aborted;
     const { model } = view;
 
+    let place = location;
+    /** Shows the place once its weather is there, and again when it gets its name */
+    let show: (() => void) | null = null;
+    const naming = options.naming?.then((named) => {
+      if (!named || !isCurrent()) return;
+      place = named;
+      show?.();
+    });
+
     set({ loading: true });
     let data: WeatherData;
     try {
@@ -180,12 +193,17 @@ export function createWeatherSession() {
     }
     if (!isCurrent()) return false;
 
-    show(data, controller, isCurrent);
-    set({ location, showingGps: !!options.gps, error: null, refreshError: null, startupFailed: false, loading: false });
-    lastLoaded = { data, location, model, gps: !!options.gps };
-    rememberStart();
-    // Asks the backend and must not hold up the finished fetch
-    void updateFavoriteStatus();
+    const publish = showForecast(data, controller, isCurrent, () => place, naming);
+    show = () => {
+      publish();
+      set({ location: place });
+      lastLoaded = { data: withPlace(data, place), location: place, model, gps: !!options.gps };
+      rememberStart();
+      // Asks the backend and must not hold up the finished fetch
+      void updateFavoriteStatus();
+    };
+    set({ showingGps: !!options.gps, error: null, refreshError: null, startupFailed: false, loading: false });
+    show();
     return true;
   }
 
@@ -198,8 +216,8 @@ export function createWeatherSession() {
     else toast.error(t`Wetter für ${location.name || t`diesen Ort`} konnte nicht geladen werden`);
   }
 
-  /** Shows the model data immediately and works in whatever comes afterwards. */
-  function show(data: WeatherData, controller: AbortController, isCurrent: () => boolean) {
+  /** Shows the model data immediately and works in whatever comes afterwards. Returns how to show it once more. */
+  function showForecast(data: WeatherData, controller: AbortController, isCurrent: () => boolean, place: () => Location, naming?: Promise<void>): () => void {
     const { signal } = controller;
     const { latitude, longitude } = data.location;
 
@@ -220,11 +238,10 @@ export function createWeatherSession() {
       if (sunshine) next = applySunshine(next, sunshine);
       if (airQuality) next = { ...next, airQuality };
       if (warnings) next = applyOfficialHazards(next, warnings);
-      set({ data: next });
+      set({ data: withPlace(next, place()) });
     };
 
     if (!before || view.warningsStatus !== 'ok') set({ warnings: [], warningsStatus: 'loading' });
-    publish();
 
     // What comes from our own backend waits at start until it is awake: otherwise the
     // short time limits would run out before it answers, and radar and warnings would be missing
@@ -241,7 +258,11 @@ export function createWeatherSession() {
           publish();
         },
       ),
-      afterBackendWake(() => fetchWarningsForPlace(data.location, signal, WARNINGS_TIMEOUT_MS)).then(
+      // Which service warns depends on the country, and that comes with the name
+      afterBackendWake(async () => {
+        await naming;
+        return fetchWarningsForPlace(withPlace(data, place()).location, signal, WARNINGS_TIMEOUT_MS);
+      }).then(
         (list) => {
           if (!isCurrent()) return;
           // Warnings from other regions of the country are only in the panel, not in the hazards.
@@ -275,6 +296,7 @@ export function createWeatherSession() {
     void Promise.allSettled(tasks).then(() => {
       if (activeController === controller) activeController = null;
     });
+    return publish;
   }
 
   // ---- Start place: the last weather stays on the device and is there immediately on opening ----
@@ -330,9 +352,7 @@ export function createWeatherSession() {
     placeChosen = true;
     set({ panel: null });
     if (view.useGps && view.gpsPosition) {
-      const { latitude, longitude } = view.gpsPosition;
-      const location = await GeocodingService.createLocationFromCoordinates(latitude, longitude);
-      await fetchWeather(location, { gps: true });
+      await fetchHere(view.gpsPosition);
       return;
     }
     await resetToDefault();
@@ -475,6 +495,16 @@ export function createWeatherSession() {
 
   // ---- GPS ----
 
+  /** Last place somebody was at, with its name */
+  let lastHere: Location | null = null;
+
+  /** Weather at the measured spot. The name of the place comes from the server meanwhile. */
+  function fetchHere({ latitude, longitude }: GeoPosition, options: FetchOptions = {}): Promise<boolean> {
+    const place = hereAt(latitude, longitude, lastHere);
+    const naming = nameOf(place).then((named) => (named ? (lastHere = named) : null));
+    return fetchWeather(place, { ...options, gps: true, naming });
+  }
+
   /** false if positioning fails and the caller should fall back to another place. */
   async function activateGps({ forceRefresh = false, saveAsDefault = true, refresh = false } = {}): Promise<boolean> {
     // Only the button remembers GPS as the start place, the start itself does not
@@ -484,7 +514,7 @@ export function createWeatherSession() {
       return false;
     }
 
-    // Positioning and geocoding can take seconds. If the user chooses another place
+    // Positioning can take seconds. If the user chooses another place
     // in that time (new request) or leaves the GPS place, the result must not load anymore.
     const startedAt = requestCounter;
     const wasShowingGps = view.showingGps;
@@ -497,12 +527,9 @@ export function createWeatherSession() {
       // true: nothing left to do, callers should not fall back to another place either
       if (superseded()) return true;
 
-      const location = await GeocodingService.createLocationFromCoordinates(position.latitude, position.longitude);
-      if (superseded()) return true;
-
       set({ useGps: true });
       // If the GPS place is already shown, a failure is only a failed refresh
-      const ok = await fetchWeather(location, { gps: true, refresh: refresh || view.showingGps });
+      const ok = await fetchHere(position, { refresh: refresh || view.showingGps });
       if (saveAsDefault) await saveGpsDefault(true);
       return ok;
     } catch (err) {
@@ -570,6 +597,7 @@ export function createWeatherSession() {
     const snapshot = stored ? await loadStartSnapshot({ userId: stored.id, model, gps }) : null;
     if (thisVisit !== visit) return;
     if (snapshot && !view.data && !placeChosen) {
+      if (gps) lastHere = snapshot.location;
       set({
         data: snapshot.data,
         location: snapshot.location,

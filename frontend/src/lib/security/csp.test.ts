@@ -14,7 +14,7 @@ const ONLY_NAMED = [
 	'https://localhost', // the page in the app for Android
 	'https://app', // only there to read a path with new URL()
 	// Who the data comes from, on /lizenzen
-	'https://open-meteo.com', 'https://www.dwd.de', 'https://www.eumetsat.int', 'https://meteoalarm.org', 'https://www.openstreetmap.org', 'https://carto.com', 'https://registry.opendata.aws', 'https://www.ncei.noaa.gov',
+	'https://open-meteo.com', 'https://www.dwd.de', 'https://www.eumetsat.int', 'https://meteoalarm.org', 'https://www.openstreetmap.org', 'https://www.geonames.org', 'https://carto.com', 'https://registry.opendata.aws', 'https://www.ncei.noaa.gov',
 	'https://api.example.org', // example in a comment
 	'https://github.com', 'https://openrouter.ai', 'https://artificialanalysis.ai', 'https://phosphoricons.com', 'https://schema.org'
 ];
