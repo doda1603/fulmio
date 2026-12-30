@@ -16,6 +16,7 @@ If you build a version of your own, choose your own identifiers.
 ./install.sh          # on the iPhone connected to the Mac by cable
 ./install.sh --push   # the same with messages, only with a paid developer account
 ./install-android.sh  # on an Android device or in the running emulator
+./release-android.sh  # the signed version for Google Play, see below
 node scripts/build.mjs --api http://localhost:8089/api     # for another server, only to test
 FULMIO_API=http://localhost:8089/api ./install-android.sh  # the same, installed at once
 ```
@@ -64,6 +65,26 @@ Stores update most phones by themselves, but not all. The server therefore names
 - `PrivacyInfo.xcprivacy`: what the app collects. Has to match the privacy policy and the App Store entry.
 - `ios/App/App/Probe/`: measures calls, only in the test app ("Test" on the right edge).
 - Icons are drawn by `frontend/scripts/build-app-icon.mjs`.
+
+## Google Play
+
+Google signs what phones install with a key that only Google has. What we sign is the upload, so that nobody else can send a version. That upload key is made once:
+
+```bash
+./release-android.sh --new-key
+```
+
+It lies in `~/.fulmio/upload-key.p12`, outside of the project because that is public, and its password in the keychain under "Fulmio upload key". Keep a copy of both somewhere else than on this Mac. If the key is lost or somebody else gets hold of it, Play Console exchanges it (Play app signing > Request upload key reset), people keep their app.
+
+For every version:
+
+1. Raise `version` in `frontend/package.json`. Google takes every number only once.
+2. Run `./release-android.sh`. It checks the key, the address of the server and `google-services.json`, builds, and says where the `.aab` file lies.
+3. Upload it in Play Console. The first time, leave the app signing key to Google, as it suggests.
+
+An APK for people without Google Play comes from there as well: Play Console, Latest releases and bundles, Downloads, "Signed, universal APK". It carries Google's signature, so they can change over to the store later without losing anything. One we sign ourselves would not.
+
+Without a key, `./gradlew bundleRelease` in `android/` still works for everybody, the result is only unsigned.
 
 ## Messages on Android
 

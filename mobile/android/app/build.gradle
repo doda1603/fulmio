@@ -15,6 +15,10 @@ def firebaseMessagingVersion = rootProject.ext.firebaseMessagingVersion
 def firebaseInstallationsVersion = rootProject.ext.firebaseInstallationsVersion
 def junitVersion = rootProject.ext.junitVersion
 
+// The key for Google Play, set by release-android.sh. Without it the release is built all the same, only unsigned.
+def uploadKey = System.getenv('FULMIO_KEYSTORE')
+def uploadPassword = System.getenv('FULMIO_KEYSTORE_PASSWORD')
+
 android {
     namespace = "app.fulmio"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -30,6 +34,16 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (uploadKey && uploadPassword) {
+            upload {
+                storeFile = file(uploadKey)
+                storePassword = uploadPassword
+                keyAlias = 'upload'
+                keyPassword = uploadPassword
+            }
+        }
+    }
     buildTypes {
         // The test app sits next to the real one and has its own data
         debug {
@@ -37,6 +51,7 @@ android {
             manifestPlaceholders = [appName: "Fulmio Test"]
         }
         release {
+            signingConfig = signingConfigs.findByName('upload')
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

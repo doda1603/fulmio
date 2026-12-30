@@ -11,5 +11,11 @@ node_modules/
 .env.*
 !.env.example
 
+# Keys of the apps. They belong outside of the project, this is only for the day somebody forgets
+*.p8
+*.p12
+*.jks
+*.keystore
+
 # Notes of the maintainer
 docs/crew-plan.md
