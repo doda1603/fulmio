@@ -10,7 +10,9 @@ import { FilesButton } from './ChannelSheets';
 import { useCrew } from './context';
 import { PicturesButton } from './Filter';
 import { Face } from './Face';
+import { NumberButton } from './Keys';
 import { attempt, channelTitle, PAIR_NOTE, press, Problem } from './parts';
+import { secrecyNote, useSecrecy } from './Secrecy';
 
 /** Whom to write to: people from the own servers to choose from, everybody else by their exact name. A stranger is asked first. */
 export function NewDirect({ name: given = '', onClose }: { name?: string; onClose: () => void }) {
@@ -131,6 +133,7 @@ export function NewDirect({ name: given = '', onClose }: { name?: string; onClos
 
 export function DirectDetails({ channel, onShut }: { channel: CrewChannel; onShut: () => void }) {
 	const { session, call, blocked, open } = useCrew();
+	const secrecy = useSecrecy(channel);
 	const [problem, shut, busy] = useActionState(
 		() =>
 			attempt(async () => {
@@ -146,11 +149,12 @@ export function DirectDetails({ channel, onShut }: { channel: CrewChannel; onShu
 			<SheetBody>
 				<p className="cw-note flex gap-2">
 					<Icon name="lock-simple" className="mt-0.5 h-4 w-4" />
-					{PAIR_NOTE}
+					{secrecyNote(channel, secrecy)}
 				</p>
 				<div className="mt-4 border-t pt-2" style={{ borderColor: 'var(--cw-line)' }}>
 					<FilesButton channel={channel} />
 					<PicturesButton channel={channel} />
+					{channel.peer_id && <NumberButton channel={channel} />}
 					<button type="button" className="cw-act" disabled={busy} onClick={() => press(shut)}>
 						<Icon name="x" />
 						<span className="py-2 text-left">

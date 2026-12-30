@@ -115,12 +115,29 @@ func TestCrewPushOfADirectMessage(t *testing.T) {
 	}
 }
 
-func TestCrewPromptBetweenTwoPeople(t *testing.T) {
-	scene := crewScene{Agent: models.CrewAgent{ID: "a", Name: "Assistent"}, Channel: models.CrewChannel{ID: "c", Kind: models.CrewKindDirect},
-		Others: []models.CrewAgent{{ID: "b", Name: "Recherche"}}, People: []string{"anna", "ben"}, Now: time.Now()}
-	text := crewPrompt(scene)[0].Parts[0].Text
-	if !strings.Contains(text, "Unterhaltung zu zweit") || strings.Contains(text, "\n#,") || strings.Contains(text, "Recherche") || !strings.Contains(text, "anna, ben") {
-		t.Error(text)
+// Nobody but the two can read it, so the push message cannot say more either.
+func TestCrewPushOfAnEncryptedMessage(t *testing.T) {
+	sent := repository.CrewSent{Channel: models.CrewChannel{ID: "c1", Kind: models.CrewKindDirect}, Message: models.CrewMessage{AuthorName: "Anna", Body: models.CrewSealedBody, Sealed: &models.CrewEnvelope{V: 1}}}
+	if p := crewPushPayload(german, sent, "", false); p.Title != "Anna" || p.Body != "Neue Nachricht" {
+		t.Errorf("%+v", p)
+	}
+	sent.Message.Images = []models.CrewImage{{}, {}}
+	if p := crewPushPayload(german, sent, "", false); p.Body != "Hat Bilder geschickt" {
+		t.Error(p.Body)
+	}
+	sent.Message.Images, sent.Message.Files = nil, []models.CrewFile{{Name: "Sprachnachricht.m4a", CrewRecording: models.CrewRecording{LengthMS: 42_000}}}
+	if p := crewPushPayload(german, sent, "", false); p.Body != "Sprachnachricht (0:42)" {
+		t.Error(p.Body)
+	}
+}
+
+// Without a database it would fail as soon as it looked for agents.
+func TestCrewNoAgentsBetweenTwoPeople(t *testing.T) {
+	engine := &CrewEngine{}
+	for _, body := range []string{"@Assistent hilf mir", models.CrewSealedBody} {
+		if err := engine.hear(repository.CrewSent{Channel: models.CrewChannel{ID: "c1", Kind: models.CrewKindDirect}, Message: models.CrewMessage{Body: body, AuthorKind: models.CrewAuthorUser}}); err != nil {
+			t.Error(err)
+		}
 	}
 }
 

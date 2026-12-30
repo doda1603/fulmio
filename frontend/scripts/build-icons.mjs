@@ -34,7 +34,7 @@ const NAMES = [
 	'broadcast', 'stack', 'lock-key', 'tray', 'device-mobile', 'palette', 'list', 'play', 'pause',
 	'paper-plane-tilt', 'trash', 'pencil-simple', 'squares-four', 'arrows-out-simple',
 	// Crew
-	'chats-circle', 'hash', 'lock-simple', 'globe-simple', 'smiley', 'arrow-bend-up-left', 'image', 'users-three',
+	'chats-circle', 'hash', 'lock-simple', 'lock-simple-open', 'globe-simple', 'smiley', 'arrow-bend-up-left', 'image', 'users-three',
 	'user-plus', 'at', 'crown-simple', 'arrow-left', 'video-camera', 'video-camera-slash', 'monitor-arrow-up',
 	'camera-rotate', 'arrows-out', 'arrows-in', 'corners-out', 'phone',
 	'paperclip', 'images', 'hard-drives', 'file', 'file-pdf', 'file-zip', 'file-text', 'file-xls', 'file-video', 'file-audio', 'file-code',

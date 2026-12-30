@@ -1,8 +1,10 @@
 import { t } from '@lingui/core/macro';
 import { writable } from '../store';
 import type { Call, CallPerson } from './call';
+import type { Keyring } from './keyring';
 import type { WishStore } from './media';
 import type { Player } from './player';
+import type { Sealer } from './sealer';
 import type { CrewSession } from './session';
 import type { Talk } from './talk';
 import type { Tape } from './tape';
@@ -22,6 +24,10 @@ export interface Crew {
 	tape: Tape;
 	/** Plays them */
 	player: Player;
+	/** Keys for conversations between two people */
+	keyring: Keyring;
+	/** Encrypts and decrypts with them */
+	sealer: Sealer;
 }
 
 /** A conversation that goes on while another module is on screen, or why it ended there. */

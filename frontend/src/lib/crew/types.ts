@@ -3,6 +3,7 @@
 import { t } from '@lingui/core/macro';
 import type { CrewFilter } from './filter';
 import type { Media } from './media';
+import type { Envelope } from './sealing';
 
 export type NotifyLevel = 'all' | 'mentions' | 'none';
 
@@ -128,7 +129,16 @@ export interface CrewChannel {
 	keep_from?: string | null;
 	/** Only in voice channels: the most this one allows, next to its server */
 	media?: Media;
+	/** Only direct channels: the texts are encrypted, and it stays that way */
+	sealed?: boolean;
 }
+
+/**
+ * Why an encrypted text is not to be read. `device`: the keys are not on this one. `old`: it was
+ * encrypted with earlier ones it never had. `wait`: not without a connection. `broken`: damaged, or
+ * somebody has changed something about it.
+ */
+export type Lock = 'device' | 'old' | 'wait' | 'broken';
 
 /** Somebody to write to */
 export interface CrewPerson {
@@ -376,6 +386,9 @@ export interface CrewImage {
 
 export interface CrewReply {
 	id: number;
+	/** Name its device has given it. Missing in copies from before, like the author. */
+	client_id?: string;
+	author_id?: string;
 	author_name: string;
 	body: string;
 	has_images: boolean;
@@ -386,9 +399,11 @@ export interface CrewReply {
 	veiled?: boolean;
 	/** Only here, for what somebody is about to answer: an agent has written it and will reply */
 	agent?: boolean;
+	sealed?: Envelope;
+	lock?: Lock;
 }
 
-export type SystemLine = 'joined' | 'left' | 'removed' | 'public' | 'private' | 'history' | 'moderated' | 'own_key' | 'no_key';
+export type SystemLine = 'joined' | 'left' | 'removed' | 'public' | 'private' | 'history' | 'moderated' | 'own_key' | 'no_key' | 'sealed';
 /** Lines that go on with the name of an agent */
 export type AgentLine = 'agent_in' | 'agent_out';
 
@@ -421,6 +436,23 @@ export interface CrewMessage {
 	reactions: CrewReaction[];
 	images: CrewImage[];
 	files?: CrewFile[];
+	/** Between two people with keys: the text as it was sent. This device has opened it into `body`, or says in `lock` why not. */
+	sealed?: Envelope;
+	lock?: Lock;
+	/** Came readable where only encrypted text should come */
+	exposed?: boolean;
+	/** Written with new keys of the other person nobody here has agreed to yet */
+	unsure?: boolean;
+}
+
+/** An encrypted text for the search on this device */
+export interface SealedLine {
+	id: number;
+	author_id: string;
+	author_name: string;
+	client_id: string;
+	created_at: string;
+	sealed: Envelope;
 }
 
 /** An attachment that is not shown as a picture */
@@ -505,6 +537,8 @@ export interface CrewState {
 	filter?: CrewFilter;
 	/** Others see when this account is writing, and it sees that of them. Missing in copies from before. */
 	typing?: boolean;
+	/** This account may set up keys for encrypted conversations */
+	encryption?: boolean;
 	/** Agents may read what this account writes, see lib/aiConsent.ts */
 	ai_agreed?: boolean;
 	/** What this account has reported and what was done because of it, and how much of that it has not seen */
@@ -548,6 +582,8 @@ export type CrewEvent =
 	| { t: 'sync'; channel?: string; server?: string }
 	| { t: 'gone'; channel: string }
 	| { t: 'read'; channel: string; read_id: number }
+	/** The keys of an account are others now, its own ones or those of somebody it writes to */
+	| { t: 'keys'; user: string }
 	/** Somebody is writing or records a voice message, or has stopped without sending anything */
 	| { t: 'typing'; channel: string; user: string; name: string; on: boolean; voice?: boolean }
 	| ({ t: 'agent'; channel: string; run: string; agent: string; label?: string; avatar?: string; at?: number; text?: string; problem?: string; problems?: Problems } & {

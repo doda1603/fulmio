@@ -1,35 +1,35 @@
 package models
 
 import (
+	"encoding/json"
+	"os"
 	"strings"
 	"testing"
 )
 
+// The same examples hold on the devices, see lib/crew/offence.test.ts.
+func filterExamples(t *testing.T) (examples struct {
+	Finds  map[string]string `json:"finds"`
+	Leaves []string          `json:"leaves"`
+	Own    struct {
+		Add   []string        `json:"add"`
+		Allow []string        `json:"allow"`
+		Texts map[string]bool `json:"texts"`
+	} `json:"own"`
+}) {
+	t.Helper()
+	data, err := os.ReadFile("testdata/crew_filter.json")
+	if err == nil {
+		err = json.Unmarshal(data, &examples)
+	}
+	if err != nil || len(examples.Finds) == 0 || len(examples.Leaves) == 0 {
+		t.Fatalf("examples: %v", err)
+	}
+	return examples
+}
+
 func TestCrewFilterFinds(t *testing.T) {
-	for text, found := range map[string]string{
-		"du Hurensohn!":                  "Hurensohn",
-		"HURENSÖHNE":                     "HURENSÖHNE",
-		"ihr hurensoehne":                "hurensoehne",
-		"so eine F0tze":                  "F0tze",
-		"fotzzzzze":                      "fotzzzzze",
-		"h u r e":                        "h u r e",
-		"h.u.r.e":                        "h.u.r.e",
-		"du bist eine h-u-r-e, echt":     "h-u-r-e",
-		"Nіggеr":                         "Nіggеr", // two letters are Cyrillic
-		"ni\u200bgger":                   "ni\u200bgger",
-		"hu\u0308ren":                    "hu\u0308ren",
-		"niggger":                        "niggger",
-		"Fick dich":                      "Fick dich",
-		"ich bring dich um":              "bring dich um",
-		"Ich bring dich um! Ehrlich":     "bring dich um",
-		"H!tler? Heil H!tler":            "Heil H!tler",
-		"kill yourself":                  "kill yourself",
-		"schick mal nacktbilder":         "nacktbilder",
-		"Hure123":                        "Hure123",
-		"@anna du Schlampe":              "Schlampe",
-		"KüMMELTüRKE":                    "KüMMELTüRKE",
-		"was für ein Riesenarschficker,": "Riesenarschficker",
-	} {
+	for text, found := range filterExamples(t).Finds {
 		if got := CrewOffence(text); got != found {
 			t.Errorf("%q: %q instead of %q", text, got, found)
 		}
@@ -38,18 +38,7 @@ func TestCrewFilterFinds(t *testing.T) {
 
 // Ordinary sentences, and words that only look like others.
 func TestCrewFilterLeavesAlone(t *testing.T) {
-	for _, text := range []string{
-		"", "   ", "!!!", "123 456", "a b c d e f", "Plan B, C, D und E",
-		"Ich bring dich um acht nach Hause", "Bring dich um 8 zum Bahnhof?", "Ich bring euch um neun die Kinder",
-		"Scheiße, der Zug ist weg", "So ein Mist, verdammte Kacke", "Du Idiot", "fuck, vergessen", "Arschkalt heute",
-		"Niger und Nigeria", "Montenegro", "Schwarzwald, Neckar, Negev", "Mongolei und MongoDB", "Zwickau, Fickert & Söhne",
-		"Schuhwichse und Wichsenstein", "Tittmoning und Tittling", "Churer Rhein", "Hurenkind und Schusterjunge kennt jeder Setzer",
-		"spastische Lähmung", "Analyse der Finanzanalyse", "Scunthorpe, Essex, Sussex", "Assassin's Creed", "Maine Coon", "Dickens",
-		"Die Sau rauslassen", "Ich töte die Mücke", "Der Schwanz vom Hund", "Muschi heißt unsere Katze", "Bitte aufhängen: das Bild",
-		"Hang the picture yourself", "Go die Straße runter", "Uhrensöhne", "Vergaser reinigen", "Halt! Stopp!", "@ben kommst du?",
-		"https://example.org/hu/re?x=1", "Wir haben 1488 gebaut", "Kunstturnen", "Die Transport-Firma", "Polackenmühle",
-		"They sniggered at it", "Heute gibt es Fötzelschnitten",
-	} {
+	for _, text := range filterExamples(t).Leaves {
 		if got := CrewOffence(text); got != "" {
 			t.Errorf("%q: %q", text, got)
 		}
@@ -71,10 +60,9 @@ func TestCrewNameOffends(t *testing.T) {
 
 func TestCrewFilterOwnWords(t *testing.T) {
 	defer SetCrewWords(nil, nil)
-	SetCrewWords([]string{"Blödmann", "*quatsch*", "lass das $"}, []string{"Titten"})
-	for text, offends := range map[string]bool{
-		"du Blödmann": true, "du Bloedmann": true, "Blödmänner": false, "Oberquatschkopf": true, "titten": false, "Hurensohn": true, "Lass das!": true, "Lass das Licht an": false,
-	} {
+	examples := filterExamples(t).Own
+	SetCrewWords(examples.Add, examples.Allow)
+	for text, offends := range examples.Texts {
 		if CrewOffends(text) != offends {
 			t.Errorf("%q: %v", text, !offends)
 		}

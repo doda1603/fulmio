@@ -122,7 +122,7 @@ func TestCrewBlocking(t *testing.T) {
 			f.wants(err, ErrCrewBlocked)
 		}
 	}
-	_, err = f.repo.Edit(first.Message.ID, ben, "Doch!")
+	_, err = f.repo.Edit(first.Message.ID, ben, "Doch!", nil)
 	f.wants(err, ErrCrewBlocked)
 	_, err = f.repo.React(first.Message.ID, ben, "heart", true)
 	f.wants(err, ErrCrewBlocked)

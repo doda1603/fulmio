@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { CrewError, type CrewApi } from './api';
+import { CrewError, type CrewApi, type Draft } from './api';
 import type { DeviceCache } from './deviceCache';
 import type { LiveOptions } from './live';
-import { createCrewSession, type Outgoing } from './session';
+import { createCrewSession, type CrewDeps, type Outgoing } from './session';
 import type { Recording, Take } from './recording';
 import { message } from './testData';
 import type { CrewChannel, CrewEvent, CrewFile, CrewMessage, CrewRoster } from './types';
@@ -14,7 +14,7 @@ const channel = (id: string, part: Partial<CrewChannel> = {}): CrewChannel => ({
 
 const flush = () => new Promise((done) => setTimeout(done, 0));
 
-function setup() {
+function setup(sealer?: unknown) {
 	let channels = [channel('c1'), channel('c2'), channel('offen', { is_public: true })];
 	let next = 100;
 	const blocked: string[] = [];
@@ -28,6 +28,7 @@ function setup() {
 			message(++next, { channel_id: id, client_id: draft.client_id, body: draft.body, author_id: 'ich', rev: 4 })
 		),
 		uploadFile: vi.fn(async (_id: string, _blob: Blob, name: string, _progress: (part: number) => void, _signal: AbortSignal, _recording?: Recording): Promise<CrewFile> => ({ id: `id-${name}`, name, mime: '', size: 1 })),
+		edit: vi.fn(async (id: number, body: string, sealed?: CrewMessage['sealed']) => message(id, { channel_id: 'c1', author_id: 'ich', body, sealed, rev: 9 })),
 		react: vi.fn(async (): Promise<CrewMessage> => Promise.reject(new CrewError(404, 'Weg'))),
 		markRead: vi.fn(async () => ({}))
 	};
@@ -47,16 +48,17 @@ function setup() {
 	};
 	let options!: LiveOptions;
 	const said: Record<string, unknown>[] = [];
+	const keys = vi.fn();
 	const make = () =>
 		createCrewSession({
-			api: api as unknown as CrewApi, cache: cache as unknown as DeviceCache, userId: 'ich', token: () => 'token', onDenied: () => {}, onLost: lost,
+			api: api as unknown as CrewApi, cache: cache as unknown as DeviceCache, userId: 'ich', token: () => 'token', onDenied: () => {}, onLost: lost, onKeys: keys, sealer: sealer as CrewDeps['sealer'],
 			connect: (given) => {
 				options = given;
 				return { say: (frame) => said.push(frame as Record<string, unknown>) > 0, stop: () => {} };
 			}
 		});
 	const session = make();
-	return { session, make, api, cache, blocked, said, sounds, lost, emit: (event: CrewEvent) => options.onEvent(event), setChannels: (list: CrewChannel[]) => (channels = list) };
+	return { session, make, api, cache, blocked, said, sounds, lost, keys, emit: (event: CrewEvent) => options.onEvent(event), setChannels: (list: CrewChannel[]) => (channels = list) };
 }
 
 const bodies = (session: ReturnType<typeof createCrewSession>) => session.getView().log?.blocks.flatMap((b) => b.messages.map((m) => m.body));
@@ -690,6 +692,121 @@ describe('Crew-Sitzung', () => {
 			s.emit(writes('c1', 'ben'));
 			expect(names()).toEqual({});
 			expect(s.said.some((f) => f.t === 'typing')).toBe(false);
+		});
+	});
+
+	it('sagt weiter, ob es verschlüsseln darf und dass sich Schlüssel geändert haben', async () => {
+		expect(s.session.getView().encryption).toBe(false);
+		s.api.state.mockResolvedValue({ ...(await s.api.state()), encryption: true } as Awaited<ReturnType<typeof s.api.state>>);
+		await s.session.retryStart();
+		expect(s.session.getView().encryption).toBe(true);
+		const before = s.keys.mock.calls.length;
+		s.emit({ t: 'keys', user: 'ben' });
+		expect(s.keys).toHaveBeenCalledTimes(before + 1);
+	});
+
+	describe('verschlüsselt', () => {
+		const envelope = (ct: string) => ({ v: 1 as const, by: 1, to: 1, iv: '', ct, proof: '' });
+		/** Opening takes as long as the test wants it to */
+		let gates: (() => void)[];
+		let locked: boolean;
+		const sealer = {
+			concerns: (_: unknown, messages: readonly CrewMessage[]) => messages.some((m) => m.sealed),
+			open: vi.fn(async (_: unknown, messages: readonly CrewMessage[]) => {
+				await new Promise<void>((resolve) => gates.push(resolve));
+				return messages.map((m) => (m.sealed ? (locked ? { ...m, body: '', lock: 'device' as const } : { ...m, body: `offen: ${m.sealed.ct}`, lock: undefined }) : m));
+			}),
+			seal: vi.fn(async (_room: unknown, _name: string, text: string, answers?: string) => envelope([text, answers].filter(Boolean).join(' auf '))),
+			mark: vi.fn(async (_room: unknown, _message: CrewMessage, key: string) => `mark-${key}`)
+		};
+		const sealed = (id: number, ct: string, more: Partial<CrewMessage> = {}) => message(id, { body: 'App neu laden', sealed: envelope(ct), ...more });
+		const release = async () => {
+			for (let i = 0; i < 12; i++) {
+				gates.splice(0).forEach((open) => open());
+				await flush();
+			}
+		};
+		beforeEach(async () => {
+			gates = [];
+			locked = false;
+			vi.clearAllMocks();
+			s = setup(sealer);
+			await s.session.start();
+			const opening = s.session.open('c1');
+			await release();
+			await opening;
+		});
+
+		it('behält die Reihenfolge, auch wenn das Entschlüsseln dauert', async () => {
+			const from = s.session.getView().log!.rev;
+			s.emit({ t: 'message', channel: 'c1', rev: from + 1, message: sealed(101, 'eins', { rev: from + 1 }) });
+			// Nothing to decrypt, but it still waits for the one before it
+			s.emit({ t: 'message', channel: 'c1', rev: from + 2, message: message(102, { rev: from + 2, body: 'zwei' }) });
+			await flush();
+			expect(bodies(s.session)).not.toContain('zwei');
+			await release();
+			expect(bodies(s.session)?.slice(-2)).toEqual(['offen: eins', 'zwei']);
+			expect(s.session.getView().log!.rev).toBe(from + 2);
+		});
+
+		it('schickt nur den Umschlag, mit der Frage, auf die es antwortet', async () => {
+			s.session.send('Ja', { id: 1, client_id: 'frage', author_name: 'Ben', body: 'Kommst du?', has_images: false }, []);
+			await release();
+			const [, draft] = s.api.send.mock.calls.at(-1) as unknown as [string, Draft];
+			expect(draft).toMatchObject({ body: '', sealed: { ct: 'Ja auf frage' } });
+			expect(s.session.getView().pending).toEqual([]);
+		});
+
+		it('sucht neuere Schlüssel und versucht es einmal noch, wenn der Server sie schon kennt', async () => {
+			s.api.send.mockRejectedValueOnce(new CrewError(412, 'neue Schlüssel'));
+			s.session.send('Hallo', undefined, []);
+			await release();
+			expect([s.api.send.mock.calls.length, s.session.getView().pending.length]).toEqual([2, 0]);
+			expect(s.keys).toHaveBeenCalled();
+			s.api.send.mockRejectedValue(new CrewError(412, 'neue Schlüssel'));
+			s.session.send('Hallo', undefined, []);
+			await release();
+			expect([s.api.send.mock.calls.length, s.session.getView().pending[0].state]).toEqual([4, 'failed']);
+		});
+
+		it('schickt nichts, was nicht verschlüsselt werden kann', async () => {
+			sealer.seal.mockRejectedValueOnce(new CrewError(409, 'Ben hat neue Schlüssel.'));
+			s.session.send('geheim', undefined, []);
+			await release();
+			expect(s.api.send).not.toHaveBeenCalled();
+			expect(s.session.getView().pending[0]).toMatchObject({ state: 'failed', problem: 'Ben hat neue Schlüssel.', body: 'geheim' });
+		});
+
+		it('liest nach, was verschlossen war, sobald die Schlüssel da sind', async () => {
+			locked = true;
+			const rev = s.session.getView().log!.rev + 1;
+			s.emit({ t: 'message', channel: 'c1', rev, message: sealed(101, 'eins', { rev }) });
+			await release();
+			expect(s.session.getView().log!.blocks.at(-1)!.messages.at(-1)).toMatchObject({ body: '', lock: 'device' });
+			locked = false;
+			s.session.reopen();
+			await release();
+			expect(bodies(s.session)?.at(-1)).toBe('offen: eins');
+			const before = sealer.open.mock.calls.length;
+			s.session.reopen();
+			await release();
+			expect(sealer.open.mock.calls.length).toBe(before);
+		});
+
+		it('gibt auch Änderungen und Reaktionen verschlossen heraus', async () => {
+			const rev = s.session.getView().log!.rev + 1;
+			s.emit({ t: 'message', channel: 'c1', rev, message: sealed(101, 'eins', { rev, author_id: 'ich' }) });
+			await release();
+			const mine = s.session.getView().log!.blocks.at(-1)!.messages.at(-1)!;
+			const edit = s.session.edit(mine, 'zwei');
+			await release();
+			await edit;
+			expect(s.api.edit).toHaveBeenCalledWith(101, 'zwei', expect.objectContaining({ ct: 'zwei' }));
+			s.api.react.mockResolvedValueOnce(mine);
+			const react = s.session.react(mine, 'heart');
+			await release();
+			await react;
+			expect(s.api.react).toHaveBeenCalledWith(101, 'mark-heart', true);
 		});
 	});
 

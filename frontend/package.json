@@ -1,7 +1,7 @@
 {
   "name": "superapp-frontend",
   "type": "module",
-  "version": "10.39.0",
+  "version": "10.41.0",
   "license": "AGPL-3.0-or-later",
   "scripts": {
     "dev": "vite",

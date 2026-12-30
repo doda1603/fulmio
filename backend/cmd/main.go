@@ -48,6 +48,7 @@ func main() {
 
 	// The one account that decides about reports in Crew (see models/superadmin.go)
 	models.SetSuperadmin(os.Getenv("SUPERADMIN"))
+	models.SetCrewEncryption(os.Getenv("CREW_ENCRYPTION"))
 
 	// Load database configuration
 	dbConfig, err := db.GetConfigFromEnv()
@@ -360,8 +361,8 @@ func main() {
 
 	// Authentication routes (public)
 	authGroup := r.Group("/api/auth")
+	passwordCheck := api.PasswordCheckLimit()
 	{
-		passwordCheck := api.PasswordCheckLimit()
 		authGroup.POST("/login", authHandler.Login)
 		authGroup.POST("/register", authHandler.Register)
 		authGroup.POST("/recover", authHandler.RecoverPassword)
@@ -515,6 +516,17 @@ func main() {
 		crewProtected.PUT("/servers/:id/filter", crewHandler.SetServerFilter)
 		crewProtected.PUT("/filter", crewHandler.SetFilter)
 		crewProtected.PUT("/typing", crewHandler.SetTyping)
+		// Whoever asks for the password shares the limit with the account pages
+		crewKeys := api.UserRateLimit(30, 10*time.Minute, "Das war gerade sehr oft. Bitte später noch einmal.")
+		crewProtected.GET("/keys", crewHandler.Keys)
+		crewProtected.PUT("/keys", passwordCheck, crewHandler.SetKeys)
+		crewProtected.PUT("/keys/recovery", passwordCheck, crewHandler.SetKeyRecovery)
+		crewProtected.PUT("/keys/pass", crewKeys, crewHandler.AddKeyPass)
+		crewProtected.DELETE("/keys/pass", crewKeys, crewHandler.DropKeyPass)
+		crewProtected.POST("/keys/pass/claim", crewKeys, crewHandler.ClaimKeyPass)
+		crewProtected.GET("/channels/:id/peer-keys", crewHandler.PeerKeys)
+		crewProtected.GET("/channels/:id/sealed", crewHandler.SealedLines)
+		crewProtected.GET("/words", crewHandler.Words)
 		crewProtected.PUT("/channels/:id/pictures", crewHandler.ShowPictures)
 		crewProtected.GET("/servers/:id/ai", crewHandler.ServerAI)
 		crewProtected.PUT("/servers/:id/ai", crewHandler.SaveServerLimits)

@@ -26,6 +26,9 @@ var crewCrowds = map[string]bool{
 	"GET /api/crew/channels/:id/changes":  true,
 	"GET /api/crew/channels/:id/members":  true,
 	"PUT /api/crew/channels/:id/read":     true,
+	// Of everybody with keys, whenever a device connects
+	"GET /api/crew/keys":                   true,
+	"GET /api/crew/channels/:id/peer-keys": true,
 }
 
 // CrewQueue lets the frequent requests of Crew wait for their turn. It has to

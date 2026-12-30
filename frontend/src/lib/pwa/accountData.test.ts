@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
 	ACCOUNT_CACHES,
 	ACCOUNT_PAGE_CACHES,
@@ -64,6 +64,21 @@ describe('clearAccountData', () => {
 
 	it('wirft nicht ohne Speicher und Caches', async () => {
 		await expect(clearAccountData(undefined, undefined)).resolves.toBeUndefined();
+	});
+});
+
+describe('Schlüssel aus Crew', () => {
+	afterEach(() => vi.unstubAllGlobals());
+
+	it('gehen beim Abmelden mit, auch wenn der Browser keine Datenbank hergibt', async () => {
+		const deleteDatabase = vi.fn();
+		vi.stubGlobal('indexedDB', { deleteDatabase });
+		await clearAccountData(fakeStorage(), fakeCaches([]).storage);
+		expect(deleteDatabase).toHaveBeenCalledWith('crew-keys');
+		deleteDatabase.mockImplementation(() => {
+			throw new Error('SecurityError');
+		});
+		await expect(clearAccountData(fakeStorage(), fakeCaches([]).storage)).resolves.toBeUndefined();
 	});
 });
 

@@ -20,6 +20,13 @@ import { WidgetCard } from './WidgetCard';
 /** A card about a chat is only worth something if it is up to date. */
 const REFRESH_MS = 30_000;
 
+/** What it takes to open an encrypted line is only loaded once there is one. */
+async function loadDigest(me: string): Promise<CrewDigest> {
+	const digest = await crewApi.digest();
+	if (!digest.chats.some((chat) => chat.last?.sealed)) return digest;
+	return (await import('$lib/crew/digestLetters')).openLines(digest, me);
+}
+
 /**
  * What is new in Crew, and who is talking. The card asks for it itself instead of taking it
  * from the dashboard: what others write must not end up in the caches of the device.
@@ -27,13 +34,14 @@ const REFRESH_MS = 30_000;
 export function CrewPreview() {
 	const user = useStore(currentUser);
 	const beat = useBeat(REFRESH_MS);
-	const { data, pending } = useLoaded(`digest-${beat}`, crewApi.digest);
+	const me = user?.id ?? '';
+	const { data, pending } = useLoaded(`digest-${beat}-${me}`, () => loadDigest(me));
 
 	return (
 		<WidgetCard href="/crew" title="Crew" module="crew" accent="ember" linksInside badge={data && data.mentions > 0 && <Mentions count={data.mentions} />}>
 			{data ? (
 				data.member > 0 || waitingLine(data) ? (
-					<Digest digest={data} myId={user?.id ?? ''} myName={user?.username ?? ''} />
+					<Digest digest={data} myId={me} myName={user?.username ?? ''} />
 				) : (
 					<EmptyHint text={t`Du bist noch auf keinem Server. Leg einen für deine Leute an oder lass dich einladen.`} action={t`Crew öffnen`} accent="ember" />
 				)

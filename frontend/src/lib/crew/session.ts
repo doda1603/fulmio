@@ -1,12 +1,14 @@
 import { DEFAULT_FILTER, type CrewFilter } from './filter';
-import { problemOf, isTemporary, type CrewApi, type Draft } from './api';
+import { CrewError, problemOf, isTemporary, type CrewApi, type Draft } from './api';
 import type { DeviceCache } from './deviceCache';
 import { mentionsName } from './format';
 import { addNewer, addOlder, applyChanges, applyLive, findMessage, lastMessage, logFrom, lostPictures, missedIn, placeOf, type ChannelLog, type Mark } from './log';
 import type { Live, LiveOptions, LiveStatus } from './live';
 import { recordingIn, trackOf, type Track } from './player';
 import { isRecording, type Recording, type Take } from './recording';
+import type { Envelope } from './sealing';
 import { applyRun, type AgentEvent } from './runs';
+import type { Sealer } from './sealer';
 import { createTyper, createTypists, type Typist } from './typing';
 import type { AgentRun, ChannelAgent, CrewAgent, CrewChannel, CrewEvent, CrewMe, CrewInvitation, CrewMember, CrewMessage, CrewPerson, CrewReply, CrewRequest, CrewServer, CrewState, NoteCounts, SentRequest, VoiceEvent, VoicePerson } from './types';
 
@@ -70,6 +72,8 @@ export interface CrewView {
 	filter: CrewFilter;
 	/** Others see when this account is writing, and it sees that of them */
 	showsTyping: boolean;
+	/** The server lets this account set up keys, see keyring.ts */
+	encryption: boolean;
 	/** Agents may read what this account writes */
 	aiAgreed: boolean;
 	/** Reports in the own list, those with news, and for the superadmin those to decide */
@@ -116,6 +120,10 @@ export interface CrewDeps {
 	/** For the conversation this device is in, see call.ts */
 	onVoice?: (event: VoiceEvent | { t: 'ready' }) => void;
 	onRun?: (event: AgentEvent) => void;
+	/** Opens and closes what goes between two people, see sealer.ts */
+	sealer?: Pick<Sealer, 'concerns' | 'open' | 'seal' | 'mark'>;
+	/** Keys have changed, on another device or with somebody else. Also after a time without a connection. */
+	onKeys?: () => void | Promise<void>;
 	/** Attachments that are gone, without `files` all of the channel */
 	onLost?: (channel: string, files?: readonly string[]) => void;
 	newId?: () => string;
@@ -156,6 +164,7 @@ export function createCrewSession(deps: CrewDeps) {
 		blocked: [],
 		filter: DEFAULT_FILTER,
 		showsTyping: true,
+		encryption: false,
 		aiAgreed: false,
 		reports: 0,
 		reportNews: 0,
@@ -187,6 +196,8 @@ export function createCrewSession(deps: CrewDeps) {
 	/** Files on their way, by message */
 	const uploads = new Map<string, AbortController>();
 	const catching = new Map<string, Promise<void>>();
+	/** What is being decrypted, one after the other per channel */
+	const turns = new Map<string, Promise<void>>();
 	/** Whether the line "Neu" may still move: until something was read in the open channel */
 	let lineOpen = false;
 	/** Questions for the state on their way. Before the answer nobody knows what is unread, so nothing counts as read. */
@@ -239,6 +250,7 @@ export function createCrewSession(deps: CrewDeps) {
 		blocked: state.blocked ?? [],
 		filter: state.filter ?? DEFAULT_FILTER,
 		showsTyping: state.typing ?? true,
+		encryption: state.encryption ?? false,
 		aiAgreed: state.ai_agreed ?? false,
 		reports: state.reports ?? 0,
 		reportNews: state.report_news ?? 0,
@@ -257,7 +269,7 @@ export function createCrewSession(deps: CrewDeps) {
 		clearTimeout(saveTimer);
 		// After signing out nothing may be written any more
 		if (stopped || deps.token() === null) return;
-		if (view.me) void cache.saveState(userId, { me: view.me, servers: [...view.servers], invitations: [...view.invitations], requests: [...view.requests], sent_requests: [...view.sentRequests], blocked: [...view.blocked], filter: view.filter, typing: view.showsTyping, ai_agreed: view.aiAgreed, channels: [...view.channels], images: view.images, agents: [...view.agents], models: view.models, server_ai: view.serverAi });
+		if (view.me) void cache.saveState(userId, { me: view.me, servers: [...view.servers], invitations: [...view.invitations], requests: [...view.requests], sent_requests: [...view.sentRequests], blocked: [...view.blocked], filter: view.filter, typing: view.showsTyping, encryption: view.encryption, ai_agreed: view.aiAgreed, channels: [...view.channels], images: view.images, agents: [...view.agents], models: view.models, server_ai: view.serverAi });
 		for (const id of unsaved) {
 			const log = logs.get(id);
 			if (log) void cache.saveLog(userId, id, log);
@@ -328,6 +340,40 @@ export function createCrewSession(deps: CrewDeps) {
 		if (deps.token() !== null) void cache.saveUnheard(userId, [...unheard]);
 	}
 
+	// ---- Encrypted texts
+
+	const roomOf = (id: string) => channelOf(id) ?? { id, kind: 'direct' as const, name: '' };
+
+	/** Nothing else of the channel gets in between: a message that comes in meanwhile waits until the one before it is there. */
+	function inTurn(id: string, act: () => Promise<void>): Promise<void> {
+		const mine = (turns.get(id) ?? Promise.resolve()).then(act).finally(() => {
+			if (turns.get(id) === mine) turns.delete(id);
+		});
+		turns.set(id, mine);
+		return mine;
+	}
+
+	/** Decrypts what the server has sent and hands it on. Without anything to decrypt that happens at once. */
+	function opened<T extends { messages: readonly CrewMessage[] }>(id: string, from: T, apply: (from: Omit<T, 'messages'> & { messages: CrewMessage[] }) => void): Promise<void> | void {
+		const { sealer } = deps;
+		const closed = sealer?.concerns(channelOf(id), from.messages);
+		if (!closed && !turns.has(id)) return apply({ ...from, messages: [...from.messages] });
+		return inTurn(id, async () => {
+			const messages = closed ? await sealer!.open(roomOf(id), from.messages) : [...from.messages];
+			if (!stopped) apply({ ...from, messages });
+		});
+	}
+
+	/** Tries again what could not be read here, with the keys there are now. */
+	function reopen(id: string) {
+		const closed = logs.get(id)?.blocks.flatMap((b) => b.messages.filter((m) => m.lock || m.unsure || m.reply?.lock)) ?? [];
+		if (closed.length === 0) return;
+		void opened(id, { messages: closed }, ({ messages }) => {
+			const log = logs.get(id);
+			if (log) setLog(id, messages.reduce((now, message) => (findMessage(now, message.id) ? applyLive(now, now.rev, message).log : now), log));
+		});
+	}
+
 	// ---- Logs
 
 	function setLog(id: string, log: ChannelLog) {
@@ -356,7 +402,7 @@ export function createCrewSession(deps: CrewDeps) {
 		try {
 			const page = await api.page(id);
 			if (stopped) return;
-			setLog(id, logFrom(page));
+			await opened(id, page, (page) => setLog(id, logFrom(page)));
 		} catch (error) {
 			if (mine === opening) set({ logProblem: problemOf(error) });
 		}
@@ -370,15 +416,17 @@ export function createCrewSession(deps: CrewDeps) {
 			const log = logs.get(id);
 			if (!log || stopped) return;
 			try {
-				const changes = await api.changes(id, log.rev);
-				const current = logs.get(id);
-				if (!current || stopped) return;
-				const merged = releasesHistory(changes.messages) ? null : applyChanges(current, changes);
-				if (merged) changeLog(id, current, merged);
-				else {
-					await loadNewest(id, opening);
-					changeLog(id, current, logs.get(id) ?? current);
-				}
+				let anew: ChannelLog | undefined;
+				await opened(id, await api.changes(id, log.rev), (changes) => {
+					const current = logs.get(id);
+					if (!current || stopped) return;
+					const merged = releasesHistory(changes.messages) ? null : applyChanges(current, changes);
+					if (merged) changeLog(id, current, merged);
+					else anew = current;
+				});
+				if (!anew) return;
+				await loadNewest(id, opening);
+				changeLog(id, anew, logs.get(id) ?? anew);
 			} catch {
 				// Without a connection the next "ready" asks again
 			}
@@ -513,6 +561,10 @@ export function createCrewSession(deps: CrewDeps) {
 				if (view.openId) void loadRoster(view.openId);
 				sendAll();
 				deps.onVoice?.(event);
+				void deps.onKeys?.();
+				break;
+			case 'keys':
+				void deps.onKeys?.();
 				break;
 			case 'voice':
 				if (event.a === 'people') set({ voices: { ...view.voices, [event.channel]: event.people } });
@@ -543,7 +595,7 @@ export function createCrewSession(deps: CrewDeps) {
 				deps.onRun?.(event);
 				break;
 			case 'message':
-				onMessage(event.channel, event.rev, event.message);
+				void opened(event.channel, { messages: event.message ? [event.message] : [] }, ({ messages }) => onMessage(event.channel, event.rev, messages[0]));
 		}
 	}
 
@@ -567,6 +619,8 @@ export function createCrewSession(deps: CrewDeps) {
 			last_message_id: message.id,
 			last_message_at: message.created_at,
 			closed: false,
+			// The first one changes the conversation over
+			...(message.sealed && { sealed: true }),
 			unread: c.unread + (counts ? 1 : 0),
 			mentions: c.mentions + (counts && mentionsName(message.body, view.me?.username ?? '') ? 1 : 0)
 		}));
@@ -645,6 +699,18 @@ export function createCrewSession(deps: CrewDeps) {
 		return item.files.map((file) => file.id!);
 	}
 
+	/** Sends a text the way it has to go out. If the server knows newer keys the device looks for them and tries once more. */
+	async function sealed<T>(id: string, name: string, text: string, answers: string | undefined, send: (envelope: Envelope | undefined) => Promise<T>): Promise<T> {
+		const seal = async () => (await deps.sealer?.seal(roomOf(id), name, text, answers)) ?? undefined;
+		try {
+			return await send(await seal());
+		} catch (error) {
+			if (!(error instanceof CrewError) || error.status !== 412) throw error;
+			await deps.onKeys?.();
+			return send(await seal());
+		}
+	}
+
 	/** One after the other per channel, so that they arrive in the order they were written. */
 	async function sendNext(lane: string): Promise<void> {
 		if (sending.has(lane) || stopped) return;
@@ -664,8 +730,8 @@ export function createCrewSession(deps: CrewDeps) {
 			// Taken back in the last moment
 			if (!outbox.some((o) => o.client_id === next.client_id)) throw new Error('discarded');
 			const draft: Draft = { client_id: next.client_id, body: next.body, reply_to: next.reply?.id, images, files };
-			const message = await api.send(channel, draft);
-			onMessage(channel, message.rev, message);
+			const message = await sealed(channel, next.client_id, next.body, next.reply?.client_id, (envelope) => api.send(channel, envelope ? { ...draft, body: '', sealed: envelope } : draft));
+			await opened(channel, { messages: [message] }, ({ messages: [message] }) => onMessage(channel, message.rev, message));
 			dropOutgoing(next.client_id);
 		} catch (error) {
 			if (!outbox.some((o) => o.client_id === next.client_id)) {
@@ -737,11 +803,15 @@ export function createCrewSession(deps: CrewDeps) {
 		lineOpen = true;
 		drawLine();
 		void loadRoster(id);
-		if (log) return catchUp(id);
+		if (log) {
+			reopen(id);
+			return catchUp(id);
+		}
 		const kept = await cache.log(userId, id);
 		if (mine !== opening) return;
 		if (kept && !logs.has(id)) {
 			setLog(id, kept);
+			reopen(id);
 			return catchUp(id);
 		}
 		await loadNewest(id, mine);
@@ -750,7 +820,7 @@ export function createCrewSession(deps: CrewDeps) {
 	/** Puts a changed message into the log at once, the live event then finds it there. */
 	async function changeMessage(action: () => Promise<CrewMessage>): Promise<void> {
 		const message = await action();
-		onMessage(message.channel_id, message.rev, message);
+		await opened(message.channel_id, { messages: [message] }, ({ messages: [message] }) => onMessage(message.channel_id, message.rev, message));
 	}
 
 	return {
@@ -813,9 +883,9 @@ export function createCrewSession(deps: CrewDeps) {
 			const mine = opening;
 			set({ loadingOlder: true });
 			try {
-				const page = await api.page(id, { before: first.id });
-				if (mine !== opening || !view.log) return;
-				setLog(id, addOlder(view.log, page));
+				await opened(id, await api.page(id, { before: first.id }), (page) => {
+					if (mine === opening && view.log) setLog(id, addOlder(view.log, page));
+				});
 			} catch {
 				// Scrolling up again asks once more
 			} finally {
@@ -831,11 +901,12 @@ export function createCrewSession(deps: CrewDeps) {
 			const mine = opening;
 			set({ loadingNewer: true });
 			try {
-				const page = await api.page(id, { after: last.id });
-				if (mine !== opening || !view.log) return;
-				const next = addNewer(view.log, page);
-				setLog(id, next);
-				if (!next.moreAfter) void catchUp(id);
+				await opened(id, await api.page(id, { after: last.id }), (page) => {
+					if (mine !== opening || !view.log) return;
+					const next = addNewer(view.log, page);
+					setLog(id, next);
+					if (!next.moreAfter) void catchUp(id);
+				});
 			} catch {
 			} finally {
 				if (mine === opening) set({ loadingNewer: false });
@@ -855,9 +926,9 @@ export function createCrewSession(deps: CrewDeps) {
 			if (!view.log || !findMessage(view.log, messageId)) {
 				const page = await api.page(id, { around: messageId }).catch(() => null);
 				if (!page || mine !== opening) return false;
-				const log = logFrom(page);
-				if (!findMessage(log, messageId)) return false;
-				setLog(id, log);
+				if (!page.messages.some((m) => m.id === messageId)) return false;
+				await opened(id, page, (page) => mine === opening && setLog(id, logFrom(page)));
+				if (mine !== opening) return false;
 			}
 			set({ jump: { id: messageId, nonce: ++nonce } });
 			return true;
@@ -875,7 +946,8 @@ export function createCrewSession(deps: CrewDeps) {
 			setMark(channel.id);
 			const first = page.messages.find((m) => m.id > after && m.author_id !== userId);
 			if (!first) return true;
-			setLog(channel.id, logFrom(page));
+			await opened(channel.id, page, (page) => mine === opening && setLog(channel.id, logFrom(page)));
+			if (mine !== opening) return true;
 			set({ unreadAfter: after, jump: { id: first.id, nonce: ++nonce, line: true } });
 			return true;
 		},
@@ -988,7 +1060,11 @@ export function createCrewSession(deps: CrewDeps) {
 			if (id) setRuns(id, (runs.get(id) ?? []).filter((r) => r.run !== run));
 		},
 
-		edit: (id: number, body: string) => changeMessage(() => api.edit(id, body)),
+		/** The keys are here now, or others than before */
+		reopen: () => logs.forEach((_, id) => reopen(id)),
+
+		edit: (message: CrewMessage, body: string) =>
+			changeMessage(() => sealed(message.channel_id, message.client_id, body, message.reply?.client_id, (envelope) => api.edit(message.id, body, envelope))),
 		remove: (id: number) => changeMessage(() => api.remove(id)),
 
 		/** For the superadmin, who does not run the channel. */
@@ -1004,7 +1080,7 @@ export function createCrewSession(deps: CrewDeps) {
 			};
 			show(on ? [...message.reactions, { key, user_id: userId }] : message.reactions.filter((r) => r.key !== key || r.user_id !== userId));
 			try {
-				await changeMessage(() => api.react(message.id, key, on));
+				await changeMessage(async () => api.react(message.id, (await deps.sealer?.mark(roomOf(message.channel_id), message, key)) ?? key, on));
 			} catch (error) {
 				show(message.reactions);
 				throw error;

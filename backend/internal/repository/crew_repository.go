@@ -155,6 +155,12 @@ func (r *CrewRepository) EnsureSchema() error {
 	if err := r.ensureTypingSchema(); err != nil {
 		return err
 	}
+	if err := r.ensureIdentitySchema(); err != nil {
+		return err
+	}
+	if err := r.ensureSealedSchema(); err != nil {
+		return err
+	}
 	if err := ensureAIConsentSchema(r.db); err != nil {
 		return err
 	}
@@ -192,7 +198,7 @@ func (r *CrewRepository) inTxAt(what string, level sql.IsolationLevel, run func(
 }
 
 const crewChannelColumns = `c.id, c.server_id, c.kind, c.name, c.topic, c.is_public, c.public_from, c.owner_id, c.rev,
-	c.last_message_id, c.last_message_at, c.created_at, c.memory_on, c.keep_days, c.keep_from`
+	c.last_message_id, c.last_message_at, c.created_at, c.memory_on, c.keep_days, c.keep_from, c.sealed`
 
 // lockChannel holds the channel until the transaction ends. All writes go
 // through it, so numbers and messages appear in the same order for everybody.
@@ -285,7 +291,7 @@ func (r *CrewRepository) Whole(channelID string) (models.CrewAccess, error) {
 }
 
 const crewViewColumns = `c.id, c.server_id, COALESCE(s.name, '') AS server_name, c.kind, c.topic, c.is_public, c.public_from > 0 AS history_hidden, me.visible_from = 0 AS knows_past, c.owner_id,
-	COALESCE(o.username, '') AS owner_name, c.rev, c.last_message_id, c.last_message_at, c.keep_days, c.keep_from, ` + crewChannelMedia + `,
+	COALESCE(o.username, '') AS owner_name, c.rev, c.last_message_id, c.last_message_at, c.keep_days, c.keep_from, c.sealed, ` + crewChannelMedia + `,
 	(SELECT COUNT(*) FROM crew_members x WHERE x.channel_id = c.id) AS member_count`
 
 // crewIsNews says whether a message m is new for the member me of the channel c.
@@ -790,6 +796,9 @@ func (r *CrewRepository) DeleteUserData(userID string) error {
 			return fmt.Errorf("crew delete user: %w", err)
 		}
 	}
+	if err := r.forgetKeys(userID); err != nil {
+		return err
+	}
 	agents := []string{}
 	if err := r.db.Select(&agents, `SELECT id FROM crew_agents WHERE owner_id = ?`, userID); err != nil {
 		return fmt.Errorf("crew delete user: %w", err)
@@ -855,7 +864,7 @@ func eraseWordsIn(tx *sqlx.Tx, channelID, userID string) error {
 		{`DELETE x FROM crew_reactions x JOIN crew_messages m ON m.id = x.message_id WHERE m.channel_id = ? AND x.user_id = ?`, []any{channelID, userID}},
 		{`DELETE FROM crew_reactions WHERE message_id IN (` + theirs + `)`, []any{channelID, userID}},
 		{`DELETE FROM crew_mentions WHERE message_id IN (` + theirs + `)`, []any{channelID, userID}},
-		{`UPDATE crew_messages SET body = '', deleted_at = ?, rev = ? WHERE channel_id = ? AND author_id = ? AND author_kind = 'user' AND deleted_at IS NULL`,
+		{`UPDATE crew_messages SET body = '', sealed = NULL, deleted_at = ?, rev = ? WHERE channel_id = ? AND author_id = ? AND author_kind = 'user' AND deleted_at IS NULL`,
 			[]any{time.Now(), rev, channelID, userID}},
 		{`UPDATE crew_channels SET rev = ? WHERE id = ?`, []any{rev, channelID}},
 	} {

@@ -16,8 +16,8 @@ msgid "<0>Begründung und Einspruch:</0> Wen es trifft, der erfährt den Grund i
 msgstr "<0>Reasons and appeal:</0> Whoever is affected learns the reason in the app. If you think a decision is wrong, write to {mail} within six months. It is then checked once more."
 
 #: src/components/legal/Privacy.tsx
-msgid "<0>Der Betreiber sieht in der App nur, was jemand meldet:</0> diese eine Nachricht samt Bildern, Dateien und Sprachnachrichten, solange die Meldung offen ist. Kanäle und Unterhaltungen anderer kann er dort nicht öffnen. Technisch liegen die Nachrichten aber lesbar in der Datenbank."
-msgstr "<0>In the app the operator only sees what somebody reports:</0> that one message with its pictures, files and voice messages, as long as the report is open. The operator cannot open other people’s channels and conversations there. Technically, though, the messages are readable in the database."
+msgid "<0>Der Betreiber sieht in der App nur, was jemand meldet:</0> diese eine Nachricht samt Bildern, Dateien und Sprachnachrichten, solange die Meldung offen ist. Kanäle und Unterhaltungen anderer kann er dort nicht öffnen. Technisch liegen unverschlüsselte Nachrichten aber lesbar in der Datenbank."
+msgstr "<0>In the app the operator only sees what somebody reports:</0> that one message with its pictures, files and voice messages, as long as the report is open. The operator cannot open other people’s channels and conversations there. Technically, though, unencrypted messages are readable in the database."
 
 #: src/components/legal/Terms.tsx
 msgid "<0>Filter:</0> Er verdeckt anstößige Texte automatisch anhand einer Wortliste. Namen und erste Nachrichten an Fremde lehnt er ab, auf Wunsch des Besitzers auch Nachrichten auf einem Server."
@@ -172,8 +172,8 @@ msgid "Datenschutzerklärung | Fulmio"
 msgstr "Privacy policy | Fulmio"
 
 #: src/components/legal/Privacy.tsx
-msgid "Dein Finanzplan ist Ende-zu-Ende verschlüsselt, der Betreiber kann ihn nicht lesen. Nachrichten in Crew sind das nicht."
-msgstr "Your finance plan is end-to-end encrypted, the operator cannot read it. Messages in Crew are not."
+msgid "Dein Finanzplan ist Ende-zu-Ende verschlüsselt, der Betreiber kann ihn nicht lesen. Nachrichten in Crew sind das nicht, außer Texte in Unterhaltungen zu zweit, in denen beide es eingerichtet haben."
+msgstr "Your finance plan is end-to-end encrypted, the operator cannot read it. Messages in Crew are not, except for texts in conversations between two people who have both set it up."
 
 #: src/components/legal/Privacy.tsx
 #: src/components/legal/Terms.tsx
@@ -246,8 +246,8 @@ msgid "E-Mail: {mail}{0}"
 msgstr "Email: {mail}{0}"
 
 #: src/components/legal/Privacy.tsx
-msgid "Ein Filter prüft Texte automatisch auf anstößige Wörter. Das passiert auf dem eigenen Server. Sprachnachrichten werden nicht ausgewertet und nicht mitgeschrieben."
-msgstr "A filter automatically checks texts for offensive words. This happens on our own server. Voice messages are neither analysed nor transcribed."
+msgid "Ein Filter prüft Texte automatisch auf anstößige Wörter. Das passiert auf dem eigenen Server, bei verschlüsselten Texten auf deinem Gerät. Sprachnachrichten werden nicht ausgewertet und nicht mitgeschrieben."
+msgstr "A filter automatically checks texts for offensive words. This happens on our own server, for encrypted texts on your device. Voice messages are neither analysed nor transcribed."
 
 #: src/components/legal/Privacy.tsx
 msgid "Ein Konto braucht nur einen Benutzernamen und ein Passwort, keine E-Mail-Adresse und keinen echten Namen."
@@ -334,6 +334,10 @@ msgstr "What is stored is messages, reactions, pictures, files, voice messages a
 msgid "Gespräche gehen verschlüsselt über Cloudflare und werden nicht aufgezeichnet. Der Server weiß nur, wer gerade dabei ist."
 msgstr "Calls go through Cloudflare encrypted and are not recorded. The server only knows who is taking part right now."
 
+#: src/components/legal/Privacy.tsx
+msgid "Haben in einer Unterhaltung zu zweit beide Schlüssel eingerichtet, sind neue Texte und Reaktionen Ende-zu-Ende verschlüsselt. Das ist noch im Aufbau und nicht für alle Konten freigeschaltet. Der Server sieht dann, wer wem wann schreibt und ungefähr wie viel, aber nicht was. Bilder, Dateien und Sprachnachrichten gehören noch nicht dazu."
+msgstr "If both people in a conversation have set up keys, new texts and reactions are end-to-end encrypted. This is still under construction and not enabled for all accounts. The server then sees who writes to whom, when and roughly how much, but not what. Pictures, files and voice messages are not part of it yet."
+
 #: src/components/legal/Terms.tsx
 msgid "Haftung"
 msgstr "Liability"
@@ -410,6 +414,10 @@ msgstr "Contact"
 #: src/components/legal/Licenses.tsx
 msgid "Mapzen und AWS"
 msgstr "Mapzen and AWS"
+
+#: src/components/legal/Privacy.tsx
+msgid "Meldest du eine verschlüsselte Nachricht, gibt dein Gerät ihren Text dafür frei."
+msgstr "If you report an encrypted message, your device releases its text for that."
 
 #: src/components/legal/Privacy.tsx
 msgid "Meldungen enthalten eine Kopie des gemeldeten Texts und verschwinden 90 Tage nach der Entscheidung."
@@ -510,6 +518,10 @@ msgstr "Encrypted push notifications and the identifier of your device at the pu
 #: src/components/legal/Terms.tsx
 msgid "Versuche, die App zu stören, Grenzen zu umgehen oder fremde Konten zu öffnen"
 msgstr "Attempts to disrupt the app, get around limits or open other people’s accounts"
+
+#: src/components/legal/Privacy.tsx
+msgid "Von deinen Schlüsseln speichert der Server die öffentlichen und eine Fassung der privaten, die er nicht öffnen kann. Löschst du dein Konto, bleiben nur die öffentlichen, solange die andere Person sie für ihren Teil des Verlaufs braucht."
+msgstr "Of your keys the server stores the public ones and a version of the private ones that it cannot open. If you delete your account only the public ones stay, as long as the other person needs them for their part of the history."
 
 #: src/components/legal/Licenses.tsx
 msgid "Vorhersage, Ensembles, Klima und Meer, CC BY 4.0"

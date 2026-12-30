@@ -33,7 +33,7 @@ export function Privacy() {
 			<ul>
 				<li>{t`Die App zeigt keine Werbung und verkauft keine Daten. Dienste, die dich über andere Seiten hinweg verfolgen, gibt es nicht.`}</li>
 				<li>{t`Ein Konto braucht nur einen Benutzernamen und ein Passwort, keine E-Mail-Adresse und keinen echten Namen.`}</li>
-				<li>{t`Dein Finanzplan ist Ende-zu-Ende verschlüsselt, der Betreiber kann ihn nicht lesen. Nachrichten in Crew sind das nicht.`}</li>
+				<li>{t`Dein Finanzplan ist Ende-zu-Ende verschlüsselt, der Betreiber kann ihn nicht lesen. Nachrichten in Crew sind das nicht, außer Texte in Unterhaltungen zu zweit, in denen beide es eingerichtet haben.`}</li>
 				<li>{t`An eine KI geht von dir nur etwas, wenn du vorher zustimmst.`}</li>
 				<li>
 					<Trans>
@@ -76,14 +76,17 @@ export function Privacy() {
 				<li>
 					<Trans>
 						<strong>Der Betreiber sieht in der App nur, was jemand meldet:</strong> diese eine Nachricht samt Bildern, Dateien und Sprachnachrichten, solange die Meldung offen ist. Kanäle und Unterhaltungen anderer kann er dort nicht
-						öffnen. Technisch liegen die Nachrichten aber lesbar in der Datenbank.
+						öffnen. Technisch liegen unverschlüsselte Nachrichten aber lesbar in der Datenbank.
 					</Trans>
 				</li>
 				<li>{t`Für Kosten und Grenzen der KI-Agenten sieht er, welche Konten, Server und offenen Kanäle sie nutzen, private Kanäle ohne Namen. Die Aufgabe eines selbst angelegten Agenten kann er lesen.`}</li>
 				<li>{t`Während du schreibst oder eine Sprachnachricht aufnimmst, sehen die anderen „tippt…“ oder „nimmt auf…“. Gespeichert wird das nicht, und du kannst es in Crew unter „Nachrichten“ abschalten.`}</li>
 				<li>{t`Bilder, Dateien und Sprachnachrichten bleiben, bis jemand sie löscht oder die eingestellte Frist des Kanals abläuft.`}</li>
-				<li>{t`Ein Filter prüft Texte automatisch auf anstößige Wörter. Das passiert auf dem eigenen Server. Sprachnachrichten werden nicht ausgewertet und nicht mitgeschrieben.`}</li>
+				<li>{t`Ein Filter prüft Texte automatisch auf anstößige Wörter. Das passiert auf dem eigenen Server, bei verschlüsselten Texten auf deinem Gerät. Sprachnachrichten werden nicht ausgewertet und nicht mitgeschrieben.`}</li>
 				<li>{t`Das Mikrofon ist nur an, solange du aufnimmst oder in einem Gespräch bist.`}</li>
+				<li>{t`Haben in einer Unterhaltung zu zweit beide Schlüssel eingerichtet, sind neue Texte und Reaktionen Ende-zu-Ende verschlüsselt. Das ist noch im Aufbau und nicht für alle Konten freigeschaltet. Der Server sieht dann, wer wem wann schreibt und ungefähr wie viel, aber nicht was. Bilder, Dateien und Sprachnachrichten gehören noch nicht dazu.`}</li>
+				<li>{t`Von deinen Schlüsseln speichert der Server die öffentlichen und eine Fassung der privaten, die er nicht öffnen kann. Löschst du dein Konto, bleiben nur die öffentlichen, solange die andere Person sie für ihren Teil des Verlaufs braucht.`}</li>
+				<li>{t`Meldest du eine verschlüsselte Nachricht, gibt dein Gerät ihren Text dafür frei.`}</li>
 				<li>{t`Meldungen enthalten eine Kopie des gemeldeten Texts und verschwinden 90 Tage nach der Entscheidung.`}</li>
 				<li>{t`Gespräche gehen verschlüsselt über Cloudflare und werden nicht aufgezeichnet. Der Server weiß nur, wer gerade dabei ist.`}</li>
 			</ul>

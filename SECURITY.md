@@ -23,5 +23,5 @@ Only the newest version on `main` gets fixes.
 ## What Fulmio promises, and what not
 
 - The finance plan is end-to-end encrypted. If the operator or somebody with the database can read one, that is a hole.
-- Messages in Crew are **not** end-to-end encrypted. They lie readable in the database, the app says so.
+- Messages in Crew are **not** end-to-end encrypted. They lie readable in the database, the app says so. The exception is still being built and not enabled for everybody: texts and reactions between two people who have both set up keys. If the server can read, forge or move one of those without the app noticing, that is a hole.
 - People in a call must not learn each other's IP address. If they can, that is a hole.

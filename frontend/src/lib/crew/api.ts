@@ -4,14 +4,19 @@ import { language } from '../i18n/language';
 import { SOURCE_LANGUAGE } from '../i18n/languages';
 import type { Refusal } from '../i18n/serverText';
 import { config } from '../config';
+import type { Slot } from '../crypto/keySlots';
 import type { CrewFilter } from './filter';
 import type { Lockout, OwnReports, Reason, Subject } from './reports';
 import type { CrewDigest } from './digest';
 import { shownAs } from './files';
+import type { PublicIdentity, StoredIdentity } from './identity';
+import type { KeyringApi } from './keyring';
 import type { Media } from './media';
+import type { WordList } from './offence';
 import type { Recording } from './recording';
+import type { Envelope } from './sealing';
 import { readAll, upload } from './transfer';
-import type { AgentMode, ChannelKind, CrewChanges, CrewChannel, CrewFile, CrewHit, CrewImage, CrewJob, CrewMemory, CrewMessage, CrewPage, CrewPerson, CrewRoster, CrewSkill, CrewState, DirectAnswer, InviteInfo, Kept, NotifyLevel, OwnAgent, OwnAgents, Persona, ServerRole, ServerRoster, SkillText, StoredFiles } from './types';
+import type { AgentMode, ChannelKind, CrewChanges, CrewChannel, CrewFile, CrewHit, CrewImage, CrewJob, CrewMemory, CrewMessage, CrewPage, CrewPerson, CrewRoster, CrewSkill, CrewState, DirectAnswer, InviteInfo, Kept, NotifyLevel, OwnAgent, OwnAgents, Persona, ServerRole, ServerRoster, SealedLine, SkillText, StoredFiles } from './types';
 
 /** An answer of the server that is not the wanted one. `message` is a sentence for the page. */
 export class CrewError extends Error {
@@ -65,6 +70,8 @@ export interface Draft {
 	reply_to?: number;
 	images: string[];
 	files: string[];
+	/** Instead of the body, between two people with keys */
+	sealed?: Envelope;
 }
 
 export const crewApi = {
@@ -78,7 +85,11 @@ export const crewApi = {
 	changes: (channel: string, since: number) => json<CrewChanges>(`/channels/${channel}/changes?since=${since}`),
 	roster: (channel: string) => json<CrewRoster>(`/channels/${channel}/members`),
 	send: async (channel: string, draft: Draft) => (await json<{ message: CrewMessage }>(`/channels/${channel}/messages`, 'POST', draft)).message,
-	edit: async (id: number, body: string) => (await json<{ message: CrewMessage }>(`/messages/${id}`, 'PUT', { body })).message,
+	edit: async (id: number, body: string, sealed?: Envelope) => (await json<{ message: CrewMessage }>(`/messages/${id}`, 'PUT', sealed ? { sealed } : { body })).message,
+	/** Encrypted texts for the search on this device, the newest first */
+	sealed: (channel: string, before?: number) => json<{ lines: SealedLine[]; more: boolean }>(`/channels/${channel}/sealed${before ? `?before=${before}` : ''}`),
+	/** What the filter knows, for texts only this device can read */
+	words: () => json<WordList>('/words'),
 	remove: async (id: number) => (await json<{ message: CrewMessage }>(`/messages/${id}`, 'DELETE')).message,
 	react: async (id: number, key: string, on: boolean) => (await json<{ message: CrewMessage }>(`/messages/${id}/reactions`, 'PUT', { key, on })).message,
 	markRead: (channel: string, id: number) => json(`/channels/${channel}/read`, 'PUT', { id }),
@@ -119,11 +130,12 @@ export const crewApi = {
 	withdrawRequest: (id: string) => json(`/requests/${id}`, 'DELETE'),
 	block: (user: string) => json(`/blocks/${user}`, 'PUT'),
 	unblock: (user: string) => json(`/blocks/${user}`, 'DELETE'),
-	/** Puts something in front of the operator */
-	report: (subject: Subject, reason: Reason, note: string) =>
+	/** Puts something in front of the operator. `proof`: of an encrypted message what it says, and what shows that it is real. */
+	report: (subject: Subject, reason: Reason, note: string, proof: { text: string; key: string } | null = null) =>
 		json('/reports', 'POST', {
 			reason,
 			note,
+			...proof,
 			...(subject.kind === 'message' ? { message_id: subject.message.id } : subject.kind === 'request' ? { request_id: subject.request.id } : { user_id: subject.person.id })
 		}),
 	reports: () => json<OwnReports>('/reports'),
@@ -208,6 +220,23 @@ export const crewApi = {
 };
 
 export type CrewApi = typeof crewApi;
+
+/** The keys of an account, see keyring.ts. The server does not say whose they are, it is known. */
+export const keysApi = (user: string): KeyringApi => ({
+	async get() {
+		const { identity, pass_until } = await json<{ identity: Omit<StoredIdentity, 'user'> | null; pass_until: string | null }>('/keys');
+		return { identity: identity && { ...identity, user }, pass_until };
+	},
+	put: ({ user: _, ...stored }, password = '') => json('/keys', 'PUT', { ...stored, password }),
+	putRecovery: (version, slot, password) => json('/keys/recovery', 'PUT', { version, slot, password }),
+	putPass: (version, slot) => json<{ until: string }>('/keys/pass', 'PUT', { version, slot }),
+	dropPass: () => json('/keys/pass', 'DELETE'),
+	claimPass: async () => (await json<{ slot: Slot<'device'> | null }>('/keys/pass/claim', 'POST')).slot,
+	async peer(channel) {
+		const { user: other, identities } = await json<{ user: string; identities: Omit<PublicIdentity, 'user'>[] }>(`/channels/${channel}/peer-keys`);
+		return { user: other, identities: identities.map((identity) => ({ ...identity, user: other })) };
+	}
+});
 
 /** For the pages of settings (adminApi.ts, serverAi.ts) */
 export { json as crewJson };

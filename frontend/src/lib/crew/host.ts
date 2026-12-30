@@ -4,23 +4,30 @@ import { tellSystem } from '../native/calls';
 import { holdUpdate } from '../pwa/appUpdate';
 import { notices } from '../push/notices';
 import { get, type Readable } from '../store';
-import { crewApi } from './api';
+import { crewApi, keysApi } from './api';
 import { away, type Crew } from './away';
 import { createCall } from './call';
 import { deviceCache } from './deviceCache';
+import { identityStore } from './identityStore';
 import { forgetImages } from './images';
+import { createKeyring } from './keyring';
 import { connectLive } from './live';
 import { createWish, limitsIn, tighter } from './media';
 import { openMicrophone } from './microphone';
 import { createPlayer } from './player';
 import { forgetRecordings, recordingBlob, storedRate } from './recordingBlobs';
+import { createSealer } from './sealer';
 import { createCrewSession } from './session';
 import { createSound } from './sound';
 import { createSpeaker } from './speaker';
 import { createTalk } from './talk';
 import { createTape } from './tape';
+import { loadFilter } from './words';
 
 function createCrew(userId: string): Crew {
+	const signedIn = () => !!authService.getToken() && get(currentUser)?.id === userId;
+	const keyring = createKeyring({ api: keysApi(userId), store: identityStore, userId, signedIn });
+	const sealer = createSealer({ keyring, store: { ...identityStore, saveSince: async (...since) => void (signedIn() && (await identityStore.saveSince(...since))) }, filter: loadFilter, userId });
 	const session = createCrewSession({
 		api: crewApi,
 		cache: deviceCache,
@@ -33,10 +40,26 @@ function createCrew(userId: string): Crew {
 			if (event.t === 'voice' && event.channel === call.getView().channel) talk.onVoice(event);
 		},
 		onRun: (event) => talk.onRun(event),
+		onKeys: keyring.refresh,
+		sealer,
 		onLost: (channel, files) => {
 			const { track } = player.getView();
 			if (track?.channel === channel && (!files || files.includes(track.id))) player.stop();
 		}
+	});
+	session.subscribe(() => {
+		const { status, encryption } = session.getView();
+		// The copy on the device may still say what was true yesterday
+		if (status === 'ready') keyring.offer(encryption);
+	});
+	// Something that could not be read may be readable now
+	let news = '';
+	keyring.subscribe(() => {
+		const { status, news: count } = keyring.getView();
+		if (news === `${status}${count}`) return;
+		news = `${status}${count}`;
+		sealer.forget();
+		session.reopen();
 	});
 	const sound = createSound();
 	const call = createCall({ say: session.say, ice: crewApi.ice, sound, userId });
@@ -88,7 +111,7 @@ function createCrew(userId: string): Crew {
 		call.allow({ ...wanted, ...tighter(wanted, limitsIn(servers, here)) });
 	};
 	for (const source of [session, call, wish]) source.subscribe(hold);
-	return { session, call, talk, wish, tape, player };
+	return { session, call, talk, wish, tape, player, keyring, sealer };
 }
 
 export interface HostDeps {
@@ -163,6 +186,7 @@ export function createCrewHost({ create, user, hold, follow, talking }: HostDeps
 		// What was said so far is kept
 		void old.tape.finish();
 		old.session.stop();
+		old.keyring.stop();
 		away.set(null);
 	}
 

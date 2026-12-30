@@ -22,6 +22,7 @@ import { MessageBody } from './MessageBody';
 import { Dots } from './parts';
 import { Picture } from './Picture';
 import { PendingVoice, VoiceMessage } from './Recordings';
+import { Doubt, LockedText } from './Secrecy';
 import { useLongPress } from './useLongPress';
 
 const QUICK = ['thumb', 'heart', 'laugh'];
@@ -43,7 +44,7 @@ function Quote({ reply, onOpen }: { reply?: CrewReply; onOpen?: () => void }) {
 			{reply ? (
 				<>
 					<span className="shrink-0 font-semibold">{nameOf(reply.author_name)}</span>
-					<span className="truncate">{veil(reply) ?? (reply.body || attachedTo(reply))}</span>
+					<span className="truncate">{veil(reply) ?? (reply.lock ? t`Verschlüsselte Nachricht` : reply.body || attachedTo(reply))}</span>
 				</>
 			) : (
 				<span className="italic">{t`Nachricht nicht verfügbar`}</span>
@@ -107,6 +108,8 @@ function Tools({ message }: { message: CrewMessage }) {
 			<Icon name="dots-three" className="h-4 w-4" />
 		</button>
 	);
+	// What nobody can read here nobody can answer either
+	if (message.lock) return <div className="cw-tools">{more}</div>;
 	return (
 		<div className="cw-tools">
 			{QUICK.map((key) => (
@@ -341,7 +344,9 @@ export function MessageRow({ message, head, names, readOnly, marked }: RowProps)
 						)}
 					</header>
 				)}
+				{message.lock && <LockedText lock={message.lock} />}
 				{veiled ? <Hidden text={VEILED} onShow={() => setUnveiled(true)} /> : message.body && <MessageBody body={message.body} me={me.name} />}
+				{(message.exposed || message.unsure) && <Doubt author={message.author_name} exposed={message.exposed} />}
 				{message.edited_at && (
 					<span className="text-xs" style={{ color: 'var(--cw-faint)' }}>
 						{t`(bearbeitet)`}

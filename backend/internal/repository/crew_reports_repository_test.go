@@ -61,7 +61,7 @@ func TestCrewReports(t *testing.T) {
 	f.wants(f.report("anna", CrewReportDraft{MessageID: bad.ID}), ErrCrewReported)
 
 	// Rewriting it does not help
-	_, err = f.repo.Edit(bad.ID, f.users["ben"], "Du bist nett")
+	_, err = f.repo.Edit(bad.ID, f.users["ben"], "Du bist nett", nil)
 	f.must(err)
 	found := f.caseOf("anna", "ben")
 	f.equal("quote", []any{found.Quote, found.Note, found.Kind, found.ChannelName, found.Gone}, []any{"Du bist blöd", "Schon wieder", "message", "Test", false})

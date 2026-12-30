@@ -83,6 +83,15 @@ func crewFail(c *gin.Context, err error) {
 		fail(c, http.StatusConflict, "Mehr Kanäle sind gerade nicht erlaubt")
 	case errors.Is(err, repository.ErrCrewTooManyServers):
 		fail(c, http.StatusConflict, "Mehr eigene Server gehen nicht (höchstens %d)", models.CrewMaxServers)
+	case errors.Is(err, repository.ErrCrewKeysMoved):
+		fail(c, http.StatusConflict, "Deine Schlüssel haben sich auf einem anderen Gerät geändert. Bitte noch einmal öffnen.")
+	case errors.Is(err, repository.ErrCrewPlain):
+		fail(c, http.StatusConflict, "Eure Unterhaltung ist verschlüsselt. Bitte lade die App neu, dann geht es weiter.")
+	case errors.Is(err, repository.ErrCrewStaleKeys):
+		// The app looks for the new keys and tries again, nobody gets to read this
+		fail(c, http.StatusPreconditionFailed, "Einer von euch hat neue Schlüssel. Bitte noch einmal senden.")
+	case errors.Is(err, repository.ErrCrewNoProof):
+		fail(c, http.StatusUnprocessableEntity, "Die Nachricht hat sich inzwischen geändert oder ließ sich nicht prüfen. Bitte noch einmal ansehen und melden.")
 	case errors.Is(err, repository.ErrCrewOpenChannel):
 		fail(c, http.StatusConflict, "In einem offenen Kanal sind alle vom Server. Du kannst ihn stummschalten.")
 	case errors.Is(err, repository.ErrCrewNotInServer):
@@ -125,6 +134,8 @@ type crewEvent struct {
 	Rev     int64               `json:"rev,omitempty"`
 	Message *models.CrewMessage `json:"message,omitempty"`
 	ReadID  int64               `json:"read_id,omitempty"`
+	// User whose keys are others now
+	User string `json:"user,omitempty"`
 }
 
 // crewAudience sorts who may see what of a message: all of it, all but the
@@ -227,6 +238,11 @@ func (h *CrewHandler) State(c *gin.Context) {
 		crewFail(c, err)
 		return
 	}
+	encryption, err := h.encrypts(user)
+	if err != nil {
+		crewFail(c, err)
+		return
+	}
 	reports, reportNews, err := h.repo.ReportNews(user.ID)
 	openReports := 0
 	if err == nil && user.IsSuperadmin() {
@@ -251,6 +267,7 @@ func (h *CrewHandler) State(c *gin.Context) {
 		"blocked":         blocked,
 		"filter":          filter,
 		"typing":          typing,
+		"encryption":      encryption,
 		"ai_agreed":       agreed[user.ID],
 		"reports":         reports,
 		"report_news":     reportNews,
@@ -282,6 +299,12 @@ func (h *CrewHandler) Digest(c *gin.Context) {
 		return
 	}
 	digest := models.CrewDigestOf(channels, crewDigestChats)
+	filter, err := h.repo.FilterOf(user.ID)
+	if err != nil {
+		crewFail(c, err)
+		return
+	}
+	digest.Filter = filter.Texts
 	if err := h.repo.LastLines(user.ID, digest.Chats); err != nil {
 		crewFail(c, err)
 		return
@@ -726,7 +749,16 @@ func (h *CrewHandler) Changes(c *gin.Context) {
 	c.JSON(http.StatusOK, changes)
 }
 
-func crewBody(c *gin.Context, text string, attachments int) (string, bool) {
+// crewBody checks what somebody has written. An encrypted text can only have the
+// right form, whether it is empty or too long the device of the other one says.
+func crewBody(c *gin.Context, text string, sealed *models.CrewEnvelope, attachments int) (string, bool) {
+	if sealed != nil {
+		if !sealed.Valid() {
+			fail(c, http.StatusBadRequest, "Die Anfrage ist unvollständig")
+			return "", false
+		}
+		return "", true
+	}
 	body, ok := models.CleanCrewBody(text)
 	if !ok {
 		fail(c, http.StatusBadRequest, "Die Nachricht ist zu lang (höchstens %d Zeichen)", models.CrewMaxBody)
@@ -751,6 +783,8 @@ func (h *CrewHandler) Send(c *gin.Context) {
 		ReplyTo  int64    `json:"reply_to"`
 		Images   []string `json:"images"`
 		Files    []string `json:"files"`
+		// Between two people with keys, instead of the body
+		Sealed *models.CrewEnvelope `json:"sealed"`
 	}
 	if !crewBind(c, &input) {
 		return
@@ -767,13 +801,13 @@ func (h *CrewHandler) Send(c *gin.Context) {
 		fail(c, http.StatusBadRequest, "Höchstens %d Dateien je Nachricht", models.CrewMaxFiles)
 		return
 	}
-	body, ok := crewBody(c, input.Body, len(input.Images)+len(input.Files))
+	body, ok := crewBody(c, input.Body, input.Sealed, len(input.Images)+len(input.Files))
 	if !ok {
 		return
 	}
 	sent, err := h.repo.Send(repository.CrewDraft{
 		ChannelID: c.Param("id"), AuthorID: user.ID, ClientID: input.ClientID,
-		Body: body, ReplyTo: input.ReplyTo, ImageIDs: input.Images, FileIDs: input.Files,
+		Body: body, ReplyTo: input.ReplyTo, ImageIDs: input.Images, FileIDs: input.Files, Sealed: input.Sealed,
 	})
 	if err != nil {
 		crewFail(c, err)
@@ -826,16 +860,17 @@ func (h *CrewHandler) Edit(c *gin.Context) {
 		return
 	}
 	var input struct {
-		Body string `json:"body"`
+		Body   string               `json:"body"`
+		Sealed *models.CrewEnvelope `json:"sealed"`
 	}
 	if !crewBind(c, &input) {
 		return
 	}
-	body, ok := crewBody(c, input.Body, 0)
+	body, ok := crewBody(c, input.Body, input.Sealed, 0)
 	if !ok {
 		return
 	}
-	sent, err := h.repo.Edit(id, user.ID, body)
+	sent, err := h.repo.Edit(id, user.ID, body, input.Sealed)
 	h.finish(c, user.ID, sent, err)
 }
 
@@ -871,7 +906,7 @@ func (h *CrewHandler) React(c *gin.Context) {
 	if !crewBind(c, &input) {
 		return
 	}
-	if !models.ValidCrewReaction(input.Key) {
+	if !models.ValidCrewReaction(input.Key) && !models.ValidCrewMark(input.Key) {
 		fail(c, http.StatusBadRequest, "Unbekannte Reaktion")
 		return
 	}

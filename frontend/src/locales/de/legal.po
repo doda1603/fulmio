@@ -16,8 +16,8 @@ msgid "<0>Begründung und Einspruch:</0> Wen es trifft, der erfährt den Grund i
 msgstr "<0>Begründung und Einspruch:</0> Wen es trifft, der erfährt den Grund in der App. Hältst du eine Entscheidung für falsch, schreib innerhalb von sechs Monaten an {mail}. Sie wird dann noch einmal geprüft."
 
 #: src/components/legal/Privacy.tsx
-msgid "<0>Der Betreiber sieht in der App nur, was jemand meldet:</0> diese eine Nachricht samt Bildern, Dateien und Sprachnachrichten, solange die Meldung offen ist. Kanäle und Unterhaltungen anderer kann er dort nicht öffnen. Technisch liegen die Nachrichten aber lesbar in der Datenbank."
-msgstr "<0>Der Betreiber sieht in der App nur, was jemand meldet:</0> diese eine Nachricht samt Bildern, Dateien und Sprachnachrichten, solange die Meldung offen ist. Kanäle und Unterhaltungen anderer kann er dort nicht öffnen. Technisch liegen die Nachrichten aber lesbar in der Datenbank."
+msgid "<0>Der Betreiber sieht in der App nur, was jemand meldet:</0> diese eine Nachricht samt Bildern, Dateien und Sprachnachrichten, solange die Meldung offen ist. Kanäle und Unterhaltungen anderer kann er dort nicht öffnen. Technisch liegen unverschlüsselte Nachrichten aber lesbar in der Datenbank."
+msgstr "<0>Der Betreiber sieht in der App nur, was jemand meldet:</0> diese eine Nachricht samt Bildern, Dateien und Sprachnachrichten, solange die Meldung offen ist. Kanäle und Unterhaltungen anderer kann er dort nicht öffnen. Technisch liegen unverschlüsselte Nachrichten aber lesbar in der Datenbank."
 
 #: src/components/legal/Terms.tsx
 msgid "<0>Filter:</0> Er verdeckt anstößige Texte automatisch anhand einer Wortliste. Namen und erste Nachrichten an Fremde lehnt er ab, auf Wunsch des Besitzers auch Nachrichten auf einem Server."
@@ -172,8 +172,8 @@ msgid "Datenschutzerklärung | Fulmio"
 msgstr "Datenschutzerklärung | Fulmio"
 
 #: src/components/legal/Privacy.tsx
-msgid "Dein Finanzplan ist Ende-zu-Ende verschlüsselt, der Betreiber kann ihn nicht lesen. Nachrichten in Crew sind das nicht."
-msgstr "Dein Finanzplan ist Ende-zu-Ende verschlüsselt, der Betreiber kann ihn nicht lesen. Nachrichten in Crew sind das nicht."
+msgid "Dein Finanzplan ist Ende-zu-Ende verschlüsselt, der Betreiber kann ihn nicht lesen. Nachrichten in Crew sind das nicht, außer Texte in Unterhaltungen zu zweit, in denen beide es eingerichtet haben."
+msgstr "Dein Finanzplan ist Ende-zu-Ende verschlüsselt, der Betreiber kann ihn nicht lesen. Nachrichten in Crew sind das nicht, außer Texte in Unterhaltungen zu zweit, in denen beide es eingerichtet haben."
 
 #: src/components/legal/Privacy.tsx
 #: src/components/legal/Terms.tsx
@@ -246,8 +246,8 @@ msgid "E-Mail: {mail}{0}"
 msgstr "E-Mail: {mail}{0}"
 
 #: src/components/legal/Privacy.tsx
-msgid "Ein Filter prüft Texte automatisch auf anstößige Wörter. Das passiert auf dem eigenen Server. Sprachnachrichten werden nicht ausgewertet und nicht mitgeschrieben."
-msgstr "Ein Filter prüft Texte automatisch auf anstößige Wörter. Das passiert auf dem eigenen Server. Sprachnachrichten werden nicht ausgewertet und nicht mitgeschrieben."
+msgid "Ein Filter prüft Texte automatisch auf anstößige Wörter. Das passiert auf dem eigenen Server, bei verschlüsselten Texten auf deinem Gerät. Sprachnachrichten werden nicht ausgewertet und nicht mitgeschrieben."
+msgstr "Ein Filter prüft Texte automatisch auf anstößige Wörter. Das passiert auf dem eigenen Server, bei verschlüsselten Texten auf deinem Gerät. Sprachnachrichten werden nicht ausgewertet und nicht mitgeschrieben."
 
 #: src/components/legal/Privacy.tsx
 msgid "Ein Konto braucht nur einen Benutzernamen und ein Passwort, keine E-Mail-Adresse und keinen echten Namen."
@@ -334,6 +334,10 @@ msgstr "Gespeichert werden Nachrichten, Reaktionen, Bilder, Dateien, Sprachnachr
 msgid "Gespräche gehen verschlüsselt über Cloudflare und werden nicht aufgezeichnet. Der Server weiß nur, wer gerade dabei ist."
 msgstr "Gespräche gehen verschlüsselt über Cloudflare und werden nicht aufgezeichnet. Der Server weiß nur, wer gerade dabei ist."
 
+#: src/components/legal/Privacy.tsx
+msgid "Haben in einer Unterhaltung zu zweit beide Schlüssel eingerichtet, sind neue Texte und Reaktionen Ende-zu-Ende verschlüsselt. Das ist noch im Aufbau und nicht für alle Konten freigeschaltet. Der Server sieht dann, wer wem wann schreibt und ungefähr wie viel, aber nicht was. Bilder, Dateien und Sprachnachrichten gehören noch nicht dazu."
+msgstr "Haben in einer Unterhaltung zu zweit beide Schlüssel eingerichtet, sind neue Texte und Reaktionen Ende-zu-Ende verschlüsselt. Das ist noch im Aufbau und nicht für alle Konten freigeschaltet. Der Server sieht dann, wer wem wann schreibt und ungefähr wie viel, aber nicht was. Bilder, Dateien und Sprachnachrichten gehören noch nicht dazu."
+
 #: src/components/legal/Terms.tsx
 msgid "Haftung"
 msgstr "Haftung"
@@ -410,6 +414,10 @@ msgstr "Kontakt"
 #: src/components/legal/Licenses.tsx
 msgid "Mapzen und AWS"
 msgstr "Mapzen und AWS"
+
+#: src/components/legal/Privacy.tsx
+msgid "Meldest du eine verschlüsselte Nachricht, gibt dein Gerät ihren Text dafür frei."
+msgstr "Meldest du eine verschlüsselte Nachricht, gibt dein Gerät ihren Text dafür frei."
 
 #: src/components/legal/Privacy.tsx
 msgid "Meldungen enthalten eine Kopie des gemeldeten Texts und verschwinden 90 Tage nach der Entscheidung."
@@ -510,6 +518,10 @@ msgstr "Verschlüsselte Push-Meldungen und die Kennung deines Geräts beim Push-
 #: src/components/legal/Terms.tsx
 msgid "Versuche, die App zu stören, Grenzen zu umgehen oder fremde Konten zu öffnen"
 msgstr "Versuche, die App zu stören, Grenzen zu umgehen oder fremde Konten zu öffnen"
+
+#: src/components/legal/Privacy.tsx
+msgid "Von deinen Schlüsseln speichert der Server die öffentlichen und eine Fassung der privaten, die er nicht öffnen kann. Löschst du dein Konto, bleiben nur die öffentlichen, solange die andere Person sie für ihren Teil des Verlaufs braucht."
+msgstr "Von deinen Schlüsseln speichert der Server die öffentlichen und eine Fassung der privaten, die er nicht öffnen kann. Löschst du dein Konto, bleiben nur die öffentlichen, solange die andere Person sie für ihren Teil des Verlaufs braucht."
 
 #: src/components/legal/Licenses.tsx
 msgid "Vorhersage, Ensembles, Klima und Meer, CC BY 4.0"

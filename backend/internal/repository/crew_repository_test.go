@@ -195,7 +195,7 @@ func TestCrewPrivateStaysPrivate(t *testing.T) {
 	f.equal("Ben reads", f.reads(id, "ben"), []string{"geheim"})
 	f.equal("Ben starts without unread messages", f.view(id, "ben").Unread, 0)
 	f.wants(f.repo.RenameChannel(id, f.users["ben"], "x", ""), ErrCrewForbidden)
-	_, err = f.repo.Edit(secret.Message.ID, f.users["ben"], "gefälscht")
+	_, err = f.repo.Edit(secret.Message.ID, f.users["ben"], "gefälscht", nil)
 	f.wants(err, ErrCrewForbidden)
 	_, err = f.repo.Delete(secret.Message.ID, f.users["ben"])
 	f.wants(err, ErrCrewForbidden)
@@ -298,7 +298,7 @@ func TestCrewMessages(t *testing.T) {
 		_, err = f.repo.React(first.Message.ID, f.users["anna"], "heart", on)
 		f.must(err)
 	}
-	edited, err := f.repo.Edit(first.Message.ID, f.users["ben"], "Hallo")
+	edited, err := f.repo.Edit(first.Message.ID, f.users["ben"], "Hallo", nil)
 	f.must(err)
 	f.equal("edited", []any{edited.Message.Body, edited.Message.EditedAt.Valid, len(edited.Message.Reactions)}, []any{"Hallo", true, 1})
 	f.equal("a repeated tap changes nothing", edited.Channel.Rev, before+4)

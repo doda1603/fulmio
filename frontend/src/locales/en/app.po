@@ -747,6 +747,10 @@ msgstr "Turn on for this device"
 msgid "Auf diesem Gerät kommt nichts mehr an."
 msgstr "Nothing will arrive on that device any more."
 
+#: src/components/AuthNavbar.tsx
+msgid "Auf diesem Gerät liegen deine Schlüssel für verschlüsselte Unterhaltungen in Crew. Abmelden löscht sie. Um den Verlauf wieder zu lesen, brauchst du dann deinen Wiederherstellungscode oder ein anderes Gerät, das schon dabei ist. Trotzdem abmelden?"
+msgstr "Your keys for encrypted conversations in Crew are on this device. Signing out deletes them. To read the history again you then need your recovery code or another device that is already in. Sign out anyway?"
+
 #: src/components/push/PushHere.tsx
 msgid "Auf iPhone und iPad geht das in der App"
 msgstr "On iPhone and iPad this works in the app"
@@ -4434,6 +4438,10 @@ msgstr "Asset"
 #: src/components/dashboard/FinancePlanPreview.tsx
 msgid "Verschlüsselt"
 msgstr "Encrypted"
+
+#: src/lib/crew/digest.ts
+msgid "Verschlüsselte Nachricht"
+msgstr "Encrypted message"
 
 #: src/lib/financePlan/model.ts
 msgid "Versicherungen"

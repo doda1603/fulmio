@@ -26,14 +26,14 @@ export function MessageActions({ message, canModerate, operator, direct, onClose
 	const recording = recordingIn(message);
 	const person = !mine && message.author_kind === 'user' && !!message.author_name;
 	/** Also what an agent says */
-	const reportable = !mine && message.author_kind !== 'system';
+	const reportable = !mine && message.author_kind !== 'system' && !message.lock;
 	const then = (action: () => void) => () => {
 		onClose();
 		action();
 	};
 	return (
 		<Actions title={nameOf(message.author_name)} description={momentLabel(message.created_at)}>
-			<div className="cw-reacts">
+			<div className="cw-reacts" hidden={!!message.lock}>
 				{Object.entries(REACTIONS).map(([key, { emoji, name }]) => (
 					<button
 						key={key}
@@ -48,9 +48,11 @@ export function MessageActions({ message, canModerate, operator, direct, onClose
 					</button>
 				))}
 			</div>
-			<Act icon="arrow-bend-up-left" onClick={then(() => reply(replyTo(message)))}>
-				{t`Antworten`}
-			</Act>
+			{!message.lock && (
+				<Act icon="arrow-bend-up-left" onClick={then(() => reply(replyTo(message)))}>
+					{t`Antworten`}
+				</Act>
+			)}
 			{mine && message.body && (
 				<Act icon="pencil-simple" onClick={then(() => edit(message))}>
 					{t`Bearbeiten`}

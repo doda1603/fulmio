@@ -18,6 +18,7 @@ function fakeCrew() {
 		talk: { end: vi.fn() },
 		tape: { finish: vi.fn(async () => null) },
 		player: { stop: vi.fn() },
+		keyring: { stop: vi.fn() },
 		call: {
 			getView: () => view,
 			subscribe: (listener: () => void) => {

@@ -1,6 +1,7 @@
 import { cacheKey } from '../native/shell';
 import { ACCOUNT_PAGE_CACHES } from '../pwa/accountData';
 import { tailOf, type ChannelLog } from './log';
+import type { WordList } from './offence';
 import type { Take } from './recording';
 import type { CrewState } from './types';
 
@@ -16,6 +17,7 @@ const STATE = `${PREFIX}state`;
 const OUTBOX = `${PREFIX}outbox`;
 const TAKES = `${PREFIX}takes`;
 const UNHEARD = `${PREFIX}unheard`;
+const WORDS = `${PREFIX}words`;
 const channelKey = (id: string) => `${PREFIX}channel/${id}`;
 const imageKey = (channel: string, id: string) => `${PREFIX}image/${channel}/${id}`;
 const recordingKey = (id: string) => `${PREFIX}recording/${id}`;
@@ -97,6 +99,9 @@ export const deviceCache = {
 	/** Voice messages this device has shown and nobody has played */
 	unheard: (user: string) => readOwn<number[]>(UNHEARD, user),
 	saveUnheard: (user: string, data: readonly number[]) => write(UNHEARD, { v: VERSION, user, data }),
+	/** The words of the filter, the same for everybody */
+	words: () => read<WordList>(WORDS),
+	saveWords: (data: WordList) => write(WORDS, data),
 	/** Pictures of agents belong to no channel, their name is their content */
 	avatar: (id: string) => deviceCache.image('avatars', id),
 	saveAvatar: (id: string, blob: Blob) => deviceCache.saveImage('avatars', id, blob),

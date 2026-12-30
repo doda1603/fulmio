@@ -1,9 +1,12 @@
+import { t } from '@lingui/core/macro';
 import { useState } from 'react';
 import { useLocation } from 'react-router';
 import { authService, currentUser, type User } from '$lib/authService';
+import { hasCrewKeys } from '$lib/crew/identityStore';
 import { mayUse } from '$lib/moduleAccess';
 import { NAV_ITEMS, sortNavItemsByWidgetOrder, type NavItem } from '$lib/navItems';
 import { useStore } from '$lib/react/useStore';
+import { get } from '$lib/store';
 import { theme as themeStore } from '$lib/stores/theme';
 import { ChangePasswordModal } from './navbar/ChangePasswordModal';
 import { DesktopNav } from './navbar/DesktopNav';
@@ -18,7 +21,11 @@ function isVisible(item: NavItem, user: User | null): boolean {
 	return !item.module || mayUse(user, item.module);
 }
 
-function logout() {
+/** Keys that lie on no other device are gone with it, only the code brings them back. */
+async function logout() {
+	const user = get(currentUser);
+	const question = t`Auf diesem Gerät liegen deine Schlüssel für verschlüsselte Unterhaltungen in Crew. Abmelden löscht sie. Um den Verlauf wieder zu lesen, brauchst du dann deinen Wiederherstellungscode oder ein anderes Gerät, das schon dabei ist. Trotzdem abmelden?`;
+	if (user && (await hasCrewKeys(user.id)) && !confirm(question)) return;
 	authService.logout().catch((error: unknown) => console.error('Logout error:', error));
 }
 

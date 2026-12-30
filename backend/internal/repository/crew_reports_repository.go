@@ -50,6 +50,10 @@ type CrewReportDraft struct {
 	PersonID   string
 	Reason     string
 	Note       string
+	// Of an encrypted message: what the device of the reporter has read, and the
+	// key that proves it, see CrewEnvelope.Proves
+	Text string
+	Key  string
 }
 
 // Report puts something in front of the superadmin. Only what the account can
@@ -104,6 +108,12 @@ func (r *CrewRepository) reportedMessage(draft CrewReportDraft, row *models.Crew
 	}
 	if message.ID < access.VisibleFrom || message.Deleted || message.AuthorKind == models.CrewAuthorSystem {
 		return ErrCrewNotFound
+	}
+	if message.Sealed != nil {
+		if !message.Sealed.Proves(message.ChannelID, message.AuthorID, message.ClientID, draft.Text, draft.Key) {
+			return ErrCrewNoProof
+		}
+		message.Body = draft.Text
 	}
 	row.Kind, row.MessageID, row.ChannelID, row.Quote = models.CrewReportMessage, message.ID, message.ChannelID, message.Body
 	row.TargetID, row.TargetKind, row.TargetName = message.AuthorID, message.AuthorKind, message.AuthorName

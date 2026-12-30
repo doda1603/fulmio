@@ -99,6 +99,8 @@ type CrewChannel struct {
 	// of them goes before KeepFrom, whatever its age.
 	KeepDays int      `db:"keep_days"`
 	KeepFrom NullTime `db:"keep_from"`
+	// Sealed: between these two people only encrypted texts any more
+	Sealed bool `db:"sealed"`
 }
 
 // CrewAccess is what one account may do in one channel.
@@ -168,6 +170,8 @@ type CrewChannelView struct {
 	// all of this private channel. "ask": agents wait for the consent, "yes":
 	// somebody has given it, see KeyMayRead.
 	OwnKey string `json:"own_key,omitempty" db:"own_key"`
+	// Sealed: only for direct channels, the texts are encrypted
+	Sealed bool `json:"sealed,omitempty" db:"sealed"`
 }
 
 // CrewDigest is Crew at a glance, for the card on the dashboard. Muted channels
@@ -184,6 +188,8 @@ type CrewDigest struct {
 	// Invitations wait for an answer
 	Invitations []CrewInvitation `json:"invitations"`
 	Requests    []CrewRequest    `json:"requests"`
+	// Filter: hide what it finds. For encrypted lines the device has to look itself.
+	Filter bool `json:"filter"`
 }
 
 type CrewDigestChat struct {
@@ -401,15 +407,17 @@ func CleanCrewFileName(name string) string {
 // CrewReply is the message an answer refers to, shortened.
 type CrewReply struct {
 	ID         int64  `json:"id" db:"id"`
-	AuthorID   string `json:"-" db:"author_id"`
+	ClientID   string `json:"client_id" db:"client_id"`
+	AuthorID   string `json:"author_id" db:"author_id"`
 	AuthorKind string `json:"-" db:"author_kind"`
 	AuthorName string `json:"author_name" db:"author_name"`
 	Body       string `json:"body" db:"body"`
 	HasImages  bool   `json:"has_images" db:"has_images"`
 	HasFiles   bool   `json:"has_files,omitempty" db:"has_files"`
 	// HasVoice: the file is a voice message
-	HasVoice bool `json:"has_voice,omitempty" db:"has_voice"`
-	Veiled   bool `json:"veiled,omitempty" db:"-"`
+	HasVoice bool          `json:"has_voice,omitempty" db:"has_voice"`
+	Veiled   bool          `json:"veiled,omitempty" db:"-"`
+	Sealed   *CrewEnvelope `json:"sealed,omitempty" db:"sealed"`
 }
 
 type CrewMessage struct {
@@ -434,6 +442,8 @@ type CrewMessage struct {
 	Spoken bool `json:"spoken,omitempty" db:"spoken"`
 	// Notes: what the agent has kept or used for this message
 	Notes CrewNotes `json:"notes,omitempty" db:"notes"`
+	// Sealed: the text, encrypted between two people. Body then says so to old apps.
+	Sealed *CrewEnvelope `json:"sealed,omitempty" db:"sealed"`
 
 	Deleted bool `json:"deleted,omitempty" db:"-"`
 	// Veiled: the filter has found something in it. What that means is up to the reader.
@@ -447,7 +457,7 @@ type CrewMessage struct {
 
 // OnlyRecording: a voice message with nothing to read next to it.
 func (m CrewMessage) OnlyRecording() bool {
-	return m.Body == "" && len(m.Files) > 0 && m.Files[0].IsRecording()
+	return (m.Body == "" || m.Sealed != nil) && len(m.Files) > 0 && m.Files[0].IsRecording()
 }
 
 // CleanCrewLine makes a name or topic one line without control characters.

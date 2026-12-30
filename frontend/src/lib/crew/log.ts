@@ -116,7 +116,7 @@ function put(log: ChannelLog, message: CrewMessage): ChannelLog {
 		const blocks = mapMessages(log.blocks, (m) => {
 			if (m.id === message.id) return message;
 			// Answers quote it, they show the new text
-			return edited && m.reply?.id === message.id ? { ...m, reply: { ...m.reply, body: message.body.replace(/\s+/g, ' ').slice(0, 160), veiled: message.veiled } } : m;
+			return edited && m.reply?.id === message.id ? { ...m, reply: { ...m.reply, body: message.body.replace(/\s+/g, ' ').slice(0, 160), veiled: message.veiled, sealed: message.sealed, lock: message.lock } } : m;
 		});
 		return { ...log, blocks };
 	}

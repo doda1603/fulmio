@@ -439,6 +439,22 @@ msgstr "{mentions, plural, one {# Erwähnung} other {# Erwähnungen}}"
 msgid "{messages, plural, one {für # Nachricht} other {für # Nachrichten}}"
 msgstr "{messages, plural, one {für # Nachricht} other {für # Nachrichten}}"
 
+#: src/components/crew/Secrecy.tsx
+msgid "{name} hat neue Schlüssel. Das passiert zum Beispiel mit einem neuen Handy, es kann aber auch jemand dazwischensitzen. Sieh es dir an, bevor du weiterschreibst."
+msgstr "{name} hat neue Schlüssel. Das passiert zum Beispiel mit einem neuen Handy, es kann aber auch jemand dazwischensitzen. Sieh es dir an, bevor du weiterschreibst."
+
+#: src/components/crew/Keys.tsx
+msgid "{name} hat neue Schlüssel. Das passiert, wenn jemand von vorn anfängt, zum Beispiel ohne Code auf einem neuen Handy. Es kann auch heißen, dass sich jemand dazwischenschaltet. Frag am besten auf einem anderen Weg nach."
+msgstr "{name} hat neue Schlüssel. Das passiert, wenn jemand von vorn anfängt, zum Beispiel ohne Code auf einem neuen Handy. Es kann auch heißen, dass sich jemand dazwischenschaltet. Frag am besten auf einem anderen Weg nach."
+
+#: src/lib/crew/sealer.ts
+msgid "{name} hat neue Schlüssel. Sieh sie dir erst an, dann schick es noch einmal."
+msgstr "{name} hat neue Schlüssel. Sieh sie dir erst an, dann schick es noch einmal."
+
+#: src/components/crew/Keys.tsx
+msgid "{name} hat noch keine Schlüssel. Sobald sie da sind, steht hier eure gemeinsame Nummer."
+msgstr "{name} hat noch keine Schlüssel. Sobald sie da sind, steht hier eure gemeinsame Nummer."
+
 #: src/components/crew/Voice.tsx
 msgid "{name} unterbrechen"
 msgstr "{name} unterbrechen"
@@ -454,6 +470,11 @@ msgstr "{name}: Bild oder Datei"
 #: src/components/crew/Admin.tsx
 msgid "{own_keys_servers, plural, one {Gerade tut es einer.} other {Gerade tun es #.}}"
 msgstr "{own_keys_servers, plural, one {Gerade tut es einer.} other {Gerade tun es #.}}"
+
+#. placeholder {0}: channelTitle(channel)
+#: src/components/crew/Secrecy.tsx
+msgid "{PAIR_NOTE} {0} hat noch keine Schlüssel eingerichtet. Danach verschlüsselt ihr von selbst."
+msgstr "{PAIR_NOTE} {0} hat noch keine Schlüssel eingerichtet. Danach verschlüsselt ihr von selbst."
 
 #: src/components/crew/AgentSheets.tsx
 msgid "{READS_NOTE} Sucht er im Internet, gehen die Suchbegriffe an einen Suchdienst."
@@ -508,6 +529,10 @@ msgstr "7 Tage"
 #: src/lib/crew/keep.ts
 msgid "90 Tage"
 msgstr "90 Tage"
+
+#: src/components/crew/MessageList.tsx
+msgid "Ab hier sind eure Texte Ende-zu-Ende-verschlüsselt"
+msgstr "Ab hier sind eure Texte Ende-zu-Ende-verschlüsselt"
 
 #: src/components/crew/ChannelSheets.tsx
 #: src/components/crew/MessageRow.tsx
@@ -648,6 +673,10 @@ msgstr "Alle vom Server sind schon in diesem Kanal."
 msgid "Alle zusammen"
 msgstr "Alle zusammen"
 
+#: src/components/crew/Keys.tsx
+msgid "Alle, denen du schreibst, sehen, dass sich deine Schlüssel geändert haben."
+msgstr "Alle, denen du schreibst, sehen, dass sich deine Schlüssel geändert haben."
+
 #: src/components/crew/ActionMenus.tsx
 msgid "Alles als gelesen markieren"
 msgstr "Alles als gelesen markieren"
@@ -786,6 +815,7 @@ msgstr "Anrufen"
 
 #: src/components/crew/AiConsent.tsx
 #: src/components/crew/Files.tsx
+#: src/components/crew/Secrecy.tsx
 msgid "Ansehen"
 msgstr "Ansehen"
 
@@ -901,6 +931,14 @@ msgstr "Auf dem Server fehlt OPENROUTER_API_KEY. Bis dahin antwortet kein Agent.
 msgid "Auf dem Server ist kein Speicher eingerichtet, Bilder und Dateien gehen deshalb nicht."
 msgstr "Auf dem Server ist kein Speicher eingerichtet, Bilder und Dateien gehen deshalb nicht."
 
+#: src/components/crew/Keys.tsx
+msgid "Auf diesem Gerät als gleich bestätigt"
+msgstr "Auf diesem Gerät als gleich bestätigt"
+
+#: src/components/crew/Keys.tsx
+msgid "Auf diesem Gerät noch nicht geöffnet"
+msgstr "Auf diesem Gerät noch nicht geöffnet"
+
 #: src/components/crew/ServerAi.tsx
 msgid "auf diesem Server"
 msgstr "auf diesem Server"
@@ -920,6 +958,10 @@ msgstr "Auf diesem Server laufen sie über das OpenRouter-Konto von {owner}. {ow
 #: src/components/crew/KeyConsent.tsx
 msgid "Auf diesem Server laufen sie über dein OpenRouter-Konto. Du könntest dort nachlesen, was Agenten in diesem privaten Kanal gefragt werden und was sie dafür lesen: die letzten Nachrichten und das Gedächtnis."
 msgstr "Auf diesem Server laufen sie über dein OpenRouter-Konto. Du könntest dort nachlesen, was Agenten in diesem privaten Kanal gefragt werden und was sie dafür lesen: die letzten Nachrichten und das Gedächtnis."
+
+#: src/components/crew/Keys.tsx
+msgid "Auf einem anderen Gerät hast du neue Schlüssel angelegt"
+msgstr "Auf einem anderen Gerät hast du neue Schlüssel angelegt"
 
 #: src/components/crew/AgentFields.tsx
 msgid "Aufgabe"
@@ -1029,6 +1071,10 @@ msgstr "Beenden und anhören"
 msgid "Behalten"
 msgstr "Behalten"
 
+#: src/components/crew/Keys.tsx
+msgid "Bei {name} muss dieselbe Nummer stehen. Vergleicht sie nebeneinander oder am Telefon, nicht hier im Chat."
+msgstr "Bei {name} muss dieselbe Nummer stehen. Vergleicht sie nebeneinander oder am Telefon, nicht hier im Chat."
+
 #: src/components/crew/AdminStorage.tsx
 msgid "Bei Backblaze einen neuen Bucket anlegen, Einstellung „Private“."
 msgstr "Bei Backblaze einen neuen Bucket anlegen, Einstellung „Private“."
@@ -1079,6 +1125,10 @@ msgstr "Besitzer"
 #: src/components/crew/ConnectAi.tsx
 msgid "Bestätige auf der Seite von OpenRouter. Sie zeigt dir danach einen Code, den fügst du hier ein. Er gilt zehn Minuten."
 msgstr "Bestätige auf der Seite von OpenRouter. Sie zeigt dir danach einen Code, den fügst du hier ein. Er gilt zehn Minuten."
+
+#: src/components/crew/Keys.tsx
+msgid "Bestätigung zurücknehmen"
+msgstr "Bestätigung zurücknehmen"
 
 #: src/components/crew/OtherSheets.tsx
 #: src/components/crew/Storage.tsx
@@ -1157,6 +1207,10 @@ msgstr "Bilder und Dateien"
 #: src/components/crew/Composer.tsx
 msgid "Bilder und Dateien anhängen"
 msgstr "Bilder und Dateien anhängen"
+
+#: src/components/crew/Composer.tsx
+msgid "Bilder und Dateien sind noch nicht verschlüsselt."
+msgstr "Bilder und Dateien sind noch nicht verschlüsselt."
 
 #: src/components/crew/Filter.tsx
 msgid "Bilder von anderen"
@@ -1263,9 +1317,18 @@ msgstr "Chat einblenden"
 msgid "Cloudflare ist aus diesem Netz nicht zu erreichen. Hier geht deshalb kein Gespräch."
 msgstr "Cloudflare ist aus diesem Netz nicht zu erreichen. Hier geht deshalb kein Gespräch."
 
+#. placeholder {0}: pass.code.split('').join(' ')
+#: src/components/crew/Keys.tsx
+msgid "Code {0}"
+msgstr "Code {0}"
+
 #: src/components/crew/ConnectAi.tsx
 msgid "Code von OpenRouter"
 msgstr "Code von OpenRouter"
+
+#: src/components/crew/Keys.tsx
+msgid "Code wird erzeugt…"
+msgstr "Code wird erzeugt…"
 
 #: src/components/crew/AdminStorage.tsx
 msgid "Crew hat einen eigenen Speicher, alle Dateien liegen dort."
@@ -1283,6 +1346,10 @@ msgstr "Crew meldet sich, auch wenn sie zu ist."
 msgid "Crew wird geladen…"
 msgstr "Crew wird geladen…"
 
+#: src/components/crew/Keys.tsx
+msgid "Dafür brauchst du zuerst deine eigenen Schlüssel auf diesem Gerät."
+msgstr "Dafür brauchst du zuerst deine eigenen Schlüssel auf diesem Gerät."
+
 #: src/components/crew/Admin.tsx
 msgid "Dafür fehlt auf dem Server CREW_KEY_SECRET. Bis dahin geht es nicht."
 msgstr "Dafür fehlt auf dem Server CREW_KEY_SECRET. Bis dahin geht es nicht."
@@ -1290,6 +1357,10 @@ msgstr "Dafür fehlt auf dem Server CREW_KEY_SECRET. Bis dahin geht es nicht."
 #: src/components/crew/AgentSheets.tsx
 msgid "Damit ein Agent antworten kann, gehen die letzten Nachrichten des Kanals an OpenRouter und den Anbieter des Modells."
 msgstr "Damit ein Agent antworten kann, gehen die letzten Nachrichten des Kanals an OpenRouter und den Anbieter des Modells."
+
+#: src/components/crew/Keys.tsx
+msgid "Damit prüft ihr, dass niemand zwischen euch sitzt."
+msgstr "Damit prüft ihr, dass niemand zwischen euch sitzt."
 
 #: src/components/crew/Recordings.tsx
 msgid "Danach kommt noch eine Aufnahme."
@@ -1343,6 +1414,10 @@ msgstr "Das GIF ist zu groß (höchstens 8 MB)"
 #: src/components/crew/PushOffer.tsx
 msgid "Das hat nicht geklappt."
 msgstr "Das hat nicht geklappt."
+
+#: src/components/crew/Keys.tsx
+msgid "Das ist keiner der beiden Codes. Der zum Wiederherstellen beginnt mit CREW, der für ein neues Gerät hat drei Viererblöcke."
+msgstr "Das ist keiner der beiden Codes. Der zum Wiederherstellen beginnt mit CREW, der für ein neues Gerät hat drei Viererblöcke."
 
 #: src/components/crew/Storage.tsx
 msgid "Das könnt ihr beide ändern."
@@ -1440,6 +1515,10 @@ msgstr "Dazu schreibt"
 msgid "Dazuholen"
 msgstr "Dazuholen"
 
+#: src/components/crew/Keys.tsx
+msgid "Dein anderes Gerät ist dabei"
+msgstr "Dein anderes Gerät ist dabei"
+
 #: src/lib/crew/talk.ts
 msgid "Dein Browser gibt den Ton nicht zum Aufnehmen heraus."
 msgstr "Dein Browser gibt den Ton nicht zum Aufnehmen heraus."
@@ -1451,6 +1530,14 @@ msgstr "Dein eigenes OpenRouter-Konto"
 #: src/components/crew/Filter.tsx
 msgid "Dein Filter verdeckt sie, bis du sie antippst"
 msgstr "Dein Filter verdeckt sie, bis du sie antippst"
+
+#: src/components/crew/Reports.tsx
+msgid "Dein Gerät gibt dafür den Text dieser einen Nachricht frei. Der Server kann prüfen, dass er so geschrieben wurde. Alles andere bleibt verschlüsselt."
+msgstr "Dein Gerät gibt dafür den Text dieser einen Nachricht frei. Der Server kann prüfen, dass er so geschrieben wurde. Alles andere bleibt verschlüsselt."
+
+#: src/components/crew/Keys.tsx
+msgid "Dein Gerät macht dafür einen eigenen Schlüssel. Was ihr euch schreibt, könnt dann nur ihr zwei lesen, auch der Betreiber nicht."
+msgstr "Dein Gerät macht dafür einen eigenen Schlüssel. Was ihr euch schreibt, könnt dann nur ihr zwei lesen, auch der Betreiber nicht."
 
 #. placeholder {0}: inMbit(CAMERA_TOTAL)
 #. placeholder {1}: inMbit(SCREEN_TOTAL)
@@ -1484,9 +1571,21 @@ msgstr "Dein Netz sperrt den schnellen Weg (UDP), deshalb geht es über {0}."
 msgid "Dein OpenRouter-Schlüssel wird dabei gelöscht, die Agenten laufen dann wieder über die KI des Betreibers."
 msgstr "Dein OpenRouter-Schlüssel wird dabei gelöscht, die Agenten laufen dann wieder über die KI des Betreibers."
 
+#: src/components/crew/Keys.tsx
+msgid "Dein Passwort für Fulmio"
+msgstr "Dein Passwort für Fulmio"
+
+#: src/components/crew/Keys.tsx
+msgid "Dein Passwort für Fulmio hilft dabei nicht. Das bekommt der Server zu sehen, diesen Code nie."
+msgstr "Dein Passwort für Fulmio hilft dabei nicht. Das bekommt der Server zu sehen, diesen Code nie."
+
 #: src/components/crew/ServerAi.tsx
 msgid "Dein Schlüssel"
 msgstr "Dein Schlüssel"
+
+#: src/components/crew/Keys.tsx
+msgid "Dein Wiederherstellungscode"
+msgstr "Dein Wiederherstellungscode"
 
 #: src/components/crew/OwnAgents.tsx
 #: src/components/crew/Sidebar.tsx
@@ -1505,6 +1604,10 @@ msgstr "Deine Aufnahme"
 #: src/components/crew/Sidebar.tsx
 msgid "Deine Meldungen"
 msgstr "Deine Meldungen"
+
+#: src/components/crew/Keys.tsx
+msgid "Deine Schlüssel liegen auf diesem Gerät"
+msgstr "Deine Schlüssel liegen auf diesem Gerät"
 
 #: src/components/crew/Recordings.tsx
 msgid "Deine Sprachnachricht, {length}"
@@ -1526,6 +1629,10 @@ msgstr "Den ganzen Server {0} löschen"
 #: src/components/crew/MessageRow.tsx
 msgid "denkt nach"
 msgstr "denkt nach"
+
+#: src/components/crew/Keys.tsx
+msgid "Der alte Code gilt danach nicht mehr."
+msgstr "Der alte Code gilt danach nicht mehr."
 
 #: src/routes/crew.tsx
 msgid "Der Betreiber der App muss es für dich freischalten. Öffne den Einladungslink danach noch einmal."
@@ -1579,6 +1686,18 @@ msgstr "Der Bildschirm ließ sich nicht teilen."
 msgid "Der Browser hat sie abgeschaltet."
 msgstr "Der Browser hat sie abgeschaltet."
 
+#: src/components/crew/Keys.tsx
+msgid "Der Code gilt einmal und nur, solange er hier steht"
+msgstr "Der Code gilt einmal und nur, solange er hier steht"
+
+#: src/components/crew/Keys.tsx
+msgid "Der Code ist abgelaufen"
+msgstr "Der Code ist abgelaufen"
+
+#: src/components/crew/Keys.tsx
+msgid "Der Code passt nicht. Vergleich ihn noch einmal Zeichen für Zeichen."
+msgstr "Der Code passt nicht. Vergleich ihn noch einmal Zeichen für Zeichen."
+
 #: src/components/crew/ChannelSheets.tsx
 msgid "Der Kanal bleibt auch in der Liste still."
 msgstr "Der Kanal bleibt auch in der Liste still."
@@ -1606,6 +1725,10 @@ msgstr "Der Schlüssel und deine Grenzen werden gelöscht, der Server nutzt wied
 #: src/lib/crew/servers.ts
 msgid "Der Server geht an den Moderator über, der am längsten dabei ist, sonst an das älteste Mitglied."
 msgstr "Der Server geht an den Moderator über, der am längsten dabei ist, sonst an das älteste Mitglied."
+
+#: src/components/crew/Secrecy.tsx
+msgid "Der Server nennt gerade keine Schlüssel von {name}, obwohl es welche gibt. Unverschlüsselt schicken wir nichts."
+msgstr "Der Server nennt gerade keine Schlüssel von {name}, obwohl es welche gibt. Unverschlüsselt schicken wir nichts."
 
 #: src/components/crew/ActionMenus.tsx
 msgid "Der Text ließ sich nicht kopieren."
@@ -1678,6 +1801,10 @@ msgstr "Die Nachricht wurde gelöscht und {name} aus Crew ausgeschlossen"
 msgid "Die Nachrichten lassen sich gerade nicht laden."
 msgstr "Die Nachrichten lassen sich gerade nicht laden."
 
+#: src/components/crew/Keys.tsx
+msgid "Die Nummern sind gleich"
+msgstr "Die Nummern sind gleich"
+
 #: src/lib/crew/reports.ts
 msgid "Die Person"
 msgstr "Die Person"
@@ -1694,6 +1821,14 @@ msgstr "Die Person verliert sofort alle Kanäle dieses Servers, ihre Nachrichten
 msgid "Die Persona ändert nur, wie der Agent klingt. Was er darf, bleibt gleich, und das Zeichen „KI“ bleibt immer stehen."
 msgstr "Die Persona ändert nur, wie der Agent klingt. Was er darf, bleibt gleich, und das Zeichen „KI“ bleibt immer stehen."
 
+#: src/components/crew/Keys.tsx
+msgid "Die Schlüssel auf dem Server sind beschädigt oder wurden verändert."
+msgstr "Die Schlüssel auf dem Server sind beschädigt oder wurden verändert."
+
+#: src/lib/crew/sealer.ts
+msgid "Die Schlüssel von {name} sind gerade nicht da. Unverschlüsselt schicken wir das nicht."
+msgstr "Die Schlüssel von {name} sind gerade nicht da. Unverschlüsselt schicken wir das nicht."
+
 #. placeholder {0}: listOf(weak.map((p) => p.username))
 #: src/components/crew/Voice.tsx
 msgid "Die Verbindung zu {0} ist gerade schlecht."
@@ -1707,6 +1842,10 @@ msgstr "Diese Agenten gibt es nur auf diesem Server. Angefangen hast du mit Kopi
 msgid "Diese Anleitungen kennt jeder Agent {scope}. Was nur für einen Kanal gilt, legt an, wer ihn verwaltet. Hat ein Kanal einen Skill mit demselben Namen, gilt seiner."
 msgstr "Diese Anleitungen kennt jeder Agent {scope}. Was nur für einen Kanal gilt, legt an, wer ihn verwaltet. Hat ein Kanal einen Skill mit demselben Namen, gilt seiner."
 
+#: src/components/crew/Secrecy.tsx
+msgid "Diese Nachricht ist beschädigt oder wurde unterwegs verändert."
+msgstr "Diese Nachricht ist beschädigt oder wurde unterwegs verändert."
+
 #: src/components/crew/AgentSheets.tsx
 msgid "Diesen Agenten gibt es nicht mehr"
 msgstr "Diesen Agenten gibt es nicht mehr"
@@ -1714,6 +1853,10 @@ msgstr "Diesen Agenten gibt es nicht mehr"
 #: src/components/crew/CrewPage.tsx
 msgid "Diesen Kanal gibt es für dich nicht (mehr)"
 msgstr "Diesen Kanal gibt es für dich nicht (mehr)"
+
+#: src/components/crew/Keys.tsx
+msgid "Dieser Code gilt nicht oder nicht mehr. Lass dir auf dem anderen Gerät einen neuen zeigen."
+msgstr "Dieser Code gilt nicht oder nicht mehr. Lass dir auf dem anderen Gerät einen neuen zeigen."
 
 #: src/components/crew/ServerSheets.tsx
 msgid "Dieser Link gilt nicht mehr"
@@ -1726,6 +1869,14 @@ msgstr "Dieses Bild lässt sich nicht öffnen"
 #: src/lib/crew/images.ts
 msgid "Dieses Bild lässt sich nicht verkleinern"
 msgstr "Dieses Bild lässt sich nicht verkleinern"
+
+#: src/lib/crew/sealer.ts
+msgid "Dieses Gerät braucht erst deine Schlüssel. Öffne sie unter „Verschlüsselung“."
+msgstr "Dieses Gerät braucht erst deine Schlüssel. Öffne sie unter „Verschlüsselung“."
+
+#: src/components/crew/Keys.tsx
+msgid "Dieses Gerät hat deine Schlüssel noch nicht"
+msgstr "Dieses Gerät hat deine Schlüssel noch nicht"
 
 #: src/lib/crew/player.ts
 msgid "Dieses Gerät kann die Aufnahme nicht abspielen. Sichern geht trotzdem."
@@ -1772,6 +1923,14 @@ msgstr "Du"
 #: src/components/crew/AgentFields.tsx
 msgid "Du … (Was soll er tun, worauf achten, was lassen?)"
 msgstr "Du … (Was soll er tun, worauf achten, was lassen?)"
+
+#: src/components/crew/Keys.tsx
+msgid "Du bekommst einen Wiederherstellungscode. Schreib ihn auf: Ohne ihn und ohne ein Gerät, das schon dabei ist, kommt niemand mehr an den Verlauf, auch wir nicht."
+msgstr "Du bekommst einen Wiederherstellungscode. Schreib ihn auf: Ohne ihn und ohne ein Gerät, das schon dabei ist, kommt niemand mehr an den Verlauf, auch wir nicht."
+
+#: src/components/crew/Keys.tsx
+msgid "Du bekommst neue Schlüssel und einen neuen Wiederherstellungscode."
+msgstr "Du bekommst neue Schlüssel und einen neuen Wiederherstellungscode."
 
 #: src/components/crew/Sidebar.tsx
 msgid "Du bist auf keinem Server. Leg einen für deine Leute an, oder öffne einen Einladungslink."
@@ -1926,6 +2085,10 @@ msgstr "Ein Ort für deine Leute, mit eigenen Kanälen. Der erste ist gleich dab
 msgid "Ein Skill sagt, wie ein Agent vorgeht. Neue Rechte gibt er ihm nicht."
 msgstr "Ein Skill sagt, wie ein Agent vorgeht. Neue Rechte gibt er ihm nicht."
 
+#: src/components/crew/Keys.tsx
+msgid "Eine Grenze bleibt: Im Browser kommt auch das Programm vom Server. Wer ihn übernimmt, könnte es verändern. In den Apps liegt es im Paket."
+msgstr "Eine Grenze bleibt: Im Browser kommt auch das Programm vom Server. Wer ihn übernimmt, könnte es verändern. In den Apps liegt es im Paket."
+
 #: src/components/crew/ServerAi.tsx
 msgid "Eine Suche kostet rund 0,5 Cent."
 msgstr "Eine Suche kostet rund 0,5 Cent."
@@ -1942,6 +2105,10 @@ msgstr "Einen Moment…"
 msgid "Einen neuen legst du bei OpenRouter unter <0>Keys</0> an. Gib ihm dort ein Limit."
 msgstr "Einen neuen legst du bei OpenRouter unter <0>Keys</0> an. Gib ihm dort ein Limit."
 
+#: src/components/crew/Keys.tsx
+msgid "Einer der beiden Codes"
+msgstr "Einer der beiden Codes"
+
 #: src/components/crew/Voice.tsx
 msgid "Eines der beiden Geräte erreicht Cloudflare gerade nicht"
 msgstr "Eines der beiden Geräte erreicht Cloudflare gerade nicht"
@@ -1949,6 +2116,10 @@ msgstr "Eines der beiden Geräte erreicht Cloudflare gerade nicht"
 #: src/components/crew/AgentSheets.tsx
 msgid "Einfügen"
 msgstr "Einfügen"
+
+#: src/components/crew/Keys.tsx
+msgid "Eingerichtet"
+msgstr "Eingerichtet"
 
 #: src/components/crew/ManageAgents.tsx
 msgid "Eingeschaltet"
@@ -1980,6 +2151,8 @@ msgstr "Einladungslink"
 msgid "Einmal"
 msgstr "Einmal"
 
+#: src/components/crew/Keys.tsx
+#: src/components/crew/Secrecy.tsx
 #: src/components/crew/ServerAi.tsx
 msgid "Einrichten"
 msgstr "Einrichten"
@@ -2044,6 +2217,10 @@ msgstr "Er schreibt nur, wenn ihn jemand ruft oder ihm antwortet."
 msgid "Er verrät nicht, von wem die Meldung kommt"
 msgstr "Er verrät nicht, von wem die Meldung kommt"
 
+#: src/components/crew/Keys.tsx
+msgid "Er wird nur dieses eine Mal angezeigt"
+msgstr "Er wird nur dieses eine Mal angezeigt"
+
 #: src/components/crew/KeyConsent.tsx
 msgid "Erlauben kann es, wer diesen Kanal verwaltet."
 msgstr "Erlauben kann es, wer diesen Kanal verwaltet."
@@ -2097,6 +2274,14 @@ msgstr "Etwas anderes"
 msgid "Etwas anderes Verbotenes"
 msgstr "Etwas anderes Verbotenes"
 
+#: src/components/crew/Secrecy.tsx
+msgid "Eure Texte sind verschlüsselt. Dieses Gerät braucht erst deine Schlüssel."
+msgstr "Eure Texte sind verschlüsselt. Dieses Gerät braucht erst deine Schlüssel."
+
+#: src/components/crew/Secrecy.tsx
+msgid "Eure Texte und Reaktionen sind Ende-zu-Ende-verschlüsselt: Nur ihr zwei könnt sie lesen, der Betreiber nur eine Nachricht, die einer von euch meldet. Bilder, Dateien und Sprachnachrichten sind noch nicht verschlüsselt."
+msgstr "Eure Texte und Reaktionen sind Ende-zu-Ende-verschlüsselt: Nur ihr zwei könnt sie lesen, der Betreiber nur eine Nachricht, die einer von euch meldet. Bilder, Dateien und Sprachnachrichten sind noch nicht verschlüsselt."
+
 #: src/components/crew/ServerSheets.tsx
 msgid "Familie, Fußball, WG …"
 msgstr "Familie, Fußball, WG …"
@@ -2106,6 +2291,7 @@ msgid "Feiern"
 msgstr "Feiern"
 
 #: src/components/crew/DirectSheets.tsx
+#: src/components/crew/Keys.tsx
 #: src/components/crew/Reports.tsx
 msgid "Fertig"
 msgstr "Fertig"
@@ -2204,6 +2390,10 @@ msgstr "Für Spiele und Filme. Reicht die Leitung nicht, wird das Bild kleiner."
 msgid "Für Texte und Programme. Reicht die Leitung nicht, kommen weniger Bilder."
 msgstr "Für Texte und Programme. Reicht die Leitung nicht, kommen weniger Bilder."
 
+#: src/components/crew/Keys.tsx
+msgid "Für Unterhaltungen zu zweit"
+msgstr "Für Unterhaltungen zu zweit"
+
 #: src/components/crew/NoteSheets.tsx
 #: src/components/crew/People.tsx
 msgid "Gedächtnis"
@@ -2263,9 +2453,17 @@ msgstr "Geprüft, kein Verstoß"
 msgid "Gerade bist du allein hier."
 msgstr "Gerade bist du allein hier."
 
+#: src/components/crew/Keys.tsx
+msgid "Gerade nicht zu erreichen"
+msgstr "Gerade nicht zu erreichen"
+
 #: src/components/crew/Voice.tsx
 msgid "Gerade redet hier niemand"
 msgstr "Gerade redet hier niemand"
+
+#: src/components/crew/Keys.tsx
+msgid "Gerät hinzufügen"
+msgstr "Gerät hinzufügen"
 
 #: src/components/crew/AdminWords.tsx
 msgid "Gespeichert"
@@ -2307,6 +2505,10 @@ msgstr "Gesprochen und automatisch mitgeschrieben"
 msgid "Gewalt oder Selbstverletzung"
 msgstr "Gewalt oder Selbstverletzung"
 
+#: src/components/crew/Keys.tsx
+msgid "Gib diesen Code ein. Zeig ihn sonst niemandem."
+msgstr "Gib diesen Code ein. Zeig ihn sonst niemandem."
+
 #: src/components/crew/DirectSheets.tsx
 msgid "Gibt es ein Konto „{asked}“, das Crew nutzen darf, liest es jetzt deine Zeilen. Nimmt es an, steht die Unterhaltung in deiner Liste. Eine Absage bekommst du nicht mitgeteilt."
 msgstr "Gibt es ein Konto „{asked}“, das Crew nutzen darf, liest es jetzt deine Zeilen. Nimmt es an, steht die Unterhaltung in deiner Liste. Eine Absage bekommst du nicht mitgeteilt."
@@ -2326,6 +2528,10 @@ msgstr "gilt gerade"
 #: src/components/crew/NoteSheets.tsx
 msgid "Gilt in allen Kanälen, vom Betreiber der App."
 msgstr "Gilt in allen Kanälen, vom Betreiber der App."
+
+#: src/components/crew/Keys.tsx
+msgid "Gilt noch {left}"
+msgstr "Gilt noch {left}"
 
 #: src/components/crew/Storage.tsx
 msgid "Größte"
@@ -2377,6 +2583,10 @@ msgstr "Hältst du das für falsch? Schreib an <0>doda1603@fulmio.de</0>."
 #: src/components/crew/Filter.tsx
 msgid "Hass, harte Beleidigungen, Sexuelles und Aufrufe zu Gewalt. Ein Tipp zeigt sie trotzdem."
 msgstr "Hass, harte Beleidigungen, Sexuelles und Aufrufe zu Gewalt. Ein Tipp zeigt sie trotzdem."
+
+#: src/components/crew/Keys.tsx
+msgid "Hast du noch ein Gerät, das dabei ist? Dann füg dieses lieber von dort aus hinzu."
+msgstr "Hast du noch ein Gerät, das dabei ist? Dann füg dieses lieber von dort aus hinzu."
 
 #: src/components/crew/MessageList.tsx
 msgid "hat als Betreiber der App eine Nachricht gelöscht"
@@ -2445,8 +2655,8 @@ msgid "Hier beginnt der Verlauf, den du lesen darfst. Früheres ist den damalige
 msgstr "Hier beginnt der Verlauf, den du lesen darfst. Früheres ist den damaligen Mitgliedern vorbehalten."
 
 #: src/components/crew/MessageList.tsx
-msgid "Hier beginnt eure Unterhaltung. {PAIR_NOTE}"
-msgstr "Hier beginnt eure Unterhaltung. {PAIR_NOTE}"
+msgid "Hier beginnt eure Unterhaltung. {note}"
+msgstr "Hier beginnt eure Unterhaltung. {note}"
 
 #: src/components/crew/Sidebar.tsx
 msgid "Hier gibt es noch keinen Kanal für dich."
@@ -2463,6 +2673,10 @@ msgstr "Hier ist noch nichts los. Schreib die erste Nachricht."
 #: src/components/crew/CrewPage.tsx
 msgid "Hier ist noch Platz"
 msgstr "Hier ist noch Platz"
+
+#: src/components/crew/Keys.tsx
+msgid "Hier lassen sich keine Schlüssel ablegen. In einem privaten Fenster geht das nicht."
+msgstr "Hier lassen sich keine Schlüssel ablegen. In einem privaten Fenster geht das nicht."
 
 #: src/components/crew/Storage.tsx
 msgid "Hier liegen keine Bilder."
@@ -2514,6 +2728,14 @@ msgstr "hört mit"
 msgid "Hört mit"
 msgstr "Hört mit"
 
+#: src/components/crew/Keys.tsx
+msgid "Ich habe den Code notiert"
+msgstr "Ich habe den Code notiert"
+
+#: src/components/crew/Keys.tsx
+msgid "Ich habe keinen von beiden"
+msgstr "Ich habe keinen von beiden"
+
 #: src/components/crew/ConnectAi.tsx
 msgid "Ich habe schon einen Schlüssel"
 msgstr "Ich habe schon einen Schlüssel"
@@ -2529,6 +2751,10 @@ msgstr "Ihr habt keinen gemeinsamen Server und euch noch nie geschrieben. Stell 
 #: src/components/crew/CrewPage.tsx
 msgid "Ihr könnt euch nicht mehr schreiben und nicht anrufen, und Einladungen von dieser Person kommen nicht an. In gemeinsamen Kanälen bleibt sie, ihre Nachrichten sind für dich dann zugeklappt. Sie bekommt keine Meldung darüber."
 msgstr "Ihr könnt euch nicht mehr schreiben und nicht anrufen, und Einladungen von dieser Person kommen nicht an. In gemeinsamen Kanälen bleibt sie, ihre Nachrichten sind für dich dann zugeklappt. Sie bekommt keine Meldung darüber."
+
+#: src/components/crew/Keys.tsx
+msgid "Im Aufbau: Verschlüsselt werden Texte und Reaktionen, sobald ihr beide Schlüssel habt. Bilder, Dateien und Sprachnachrichten noch nicht."
+msgstr "Im Aufbau: Verschlüsselt werden Texte und Reaktionen, sobald ihr beide Schlüssel habt. Bilder, Dateien und Sprachnachrichten noch nicht."
 
 #: src/components/crew/Sidebar.tsx
 msgid "Im Gespräch"
@@ -2651,6 +2877,11 @@ msgstr "Jemand"
 #: src/components/crew/Connection.tsx
 msgid "Jetzt prüfen"
 msgstr "Jetzt prüfen"
+
+#. placeholder {0}: nameOf(author)
+#: src/components/crew/Secrecy.tsx
+msgid "Kam unverschlüsselt an. Vielleicht hat das nicht {0} geschrieben."
+msgstr "Kam unverschlüsselt an. Vielleicht hat das nicht {0} geschrieben."
 
 #: src/components/crew/Media.tsx
 #: src/components/crew/Voice.tsx
@@ -2785,6 +3016,11 @@ msgstr "kommt kurz dazu, liest die letzten 12 Nachrichten"
 msgid "Konto bei OpenRouter anlegen und Guthaben laden, falls du noch keins hast."
 msgstr "Konto bei OpenRouter anlegen und Guthaben laden, falls du noch keins hast."
 
+#: src/components/crew/Keys.tsx
+msgid "Kopieren"
+msgstr "Kopieren"
+
+#: src/components/crew/Keys.tsx
 #: src/components/crew/ServerSheets.tsx
 msgid "Kopiert"
 msgstr "Kopiert"
@@ -2964,6 +3200,10 @@ msgstr "Mehr zum Server"
 msgid "Mein Speicher"
 msgstr "Mein Speicher"
 
+#: src/components/crew/Keys.tsx
+msgid "Melde dich auf dem neuen Gerät bei Fulmio an."
+msgstr "Melde dich auf dem neuen Gerät bei Fulmio an."
+
 #: src/components/crew/ActionMenus.tsx
 #: src/components/crew/Reports.tsx
 #: src/components/crew/Requests.tsx
@@ -3066,6 +3306,18 @@ msgstr "Mit diesen Modellen dürfen Agenten arbeiten. Eingeschaltete können Nut
 #: src/components/crew/ServerSheets.tsx
 msgid "Mit einem Link"
 msgstr "Mit einem Link"
+
+#: src/components/crew/Secrecy.tsx
+msgid "Mit früheren Schlüsseln verschlüsselt, die dieses Gerät nicht hat."
+msgstr "Mit früheren Schlüsseln verschlüsselt, die dieses Gerät nicht hat."
+
+#: src/components/crew/Secrecy.tsx
+msgid "Mit neuen Schlüsseln geschrieben, die du noch nicht angesehen hast."
+msgstr "Mit neuen Schlüsseln geschrieben, die du noch nicht angesehen hast."
+
+#: src/components/crew/Keys.tsx
+msgid "Mit neuen Schlüsseln, wenn jemand an die alten gekommen ist."
+msgstr "Mit neuen Schlüsseln, wenn jemand an die alten gekommen ist."
 
 #: src/components/crew/ConnectAi.tsx
 msgid "Mit OpenRouter verbinden"
@@ -3268,6 +3520,10 @@ msgstr "neu"
 msgid "Neu"
 msgstr "Neu"
 
+#: src/components/crew/Keys.tsx
+msgid "Neu anfangen"
+msgstr "Neu anfangen"
+
 #: src/components/crew/ServerAi.tsx
 msgid "Neu verbinden"
 msgstr "Neu verbinden"
@@ -3288,9 +3544,17 @@ msgstr "Neue Nachrichten"
 msgid "Neue Notiz"
 msgstr "Neue Notiz"
 
+#: src/components/crew/Secrecy.tsx
+msgid "Neue Schlüssel"
+msgstr "Neue Schlüssel"
+
 #: src/components/crew/AgentSheets.tsx
 msgid "Neuer Auftrag"
 msgstr "Neuer Auftrag"
+
+#: src/components/crew/Keys.tsx
+msgid "Neuer Code"
+msgstr "Neuer Code"
 
 #: src/components/crew/ServerSheets.tsx
 msgid "Neuer Link"
@@ -3299,6 +3563,10 @@ msgstr "Neuer Link"
 #: src/components/crew/NoteSheets.tsx
 msgid "Neuer Skill"
 msgstr "Neuer Skill"
+
+#: src/components/crew/Keys.tsx
+msgid "Neuer Wiederherstellungscode"
+msgstr "Neuer Wiederherstellungscode"
 
 #: src/components/crew/Sidebar.tsx
 msgid "Neues"
@@ -3338,11 +3606,16 @@ msgstr "Neues weiter unten"
 msgid "Neueste"
 msgstr "Neueste"
 
+#: src/components/crew/OtherSheets.tsx
+msgid "Nicht alle verschlüsselten Unterhaltungen ließen sich durchsuchen."
+msgstr "Nicht alle verschlüsselten Unterhaltungen ließen sich durchsuchen."
+
 #: src/components/crew/ModelCards.tsx
 msgid "nicht gemessen"
 msgstr "nicht gemessen"
 
 #: src/components/crew/PushOffer.tsx
+#: src/components/crew/Secrecy.tsx
 #: src/components/crew/Voice.tsx
 msgid "Nicht jetzt"
 msgstr "Nicht jetzt"
@@ -3482,6 +3755,10 @@ msgstr "Noch keiner. Du gibst ihm eine Aufgabe und, wenn du magst, eine Persönl
 msgid "Noch keiner. Mit @ holst du einen für eine einzelne Frage dazu."
 msgstr "Noch keiner. Mit @ holst du einen für eine einzelne Frage dazu."
 
+#: src/components/crew/Keys.tsx
+msgid "Noch nicht eingerichtet"
+msgstr "Noch nicht eingerichtet"
+
 #: src/components/crew/Recordings.tsx
 msgid "noch nicht gehört"
 msgstr "noch nicht gehört"
@@ -3489,6 +3766,10 @@ msgstr "noch nicht gehört"
 #: src/lib/crew/models.ts
 msgid "Noch nicht unabhängig bewertet."
 msgstr "Noch nicht unabhängig bewertet."
+
+#: src/components/crew/Secrecy.tsx
+msgid "Noch nicht verschlüsselt"
+msgstr "Noch nicht verschlüsselt"
 
 #: src/components/crew/Manage.tsx
 msgid "Noch nichts."
@@ -3511,6 +3792,8 @@ msgid "Nochmal senden"
 msgstr "Nochmal senden"
 
 #: src/components/crew/CrewPage.tsx
+#: src/components/crew/Keys.tsx
+#: src/components/crew/Secrecy.tsx
 msgid "Nochmal versuchen"
 msgstr "Nochmal versuchen"
 
@@ -3544,6 +3827,10 @@ msgstr "Nur Eingeladene. Auch der Betreiber hat in der App keinen Einblick, auß
 msgid "Nur Erwähnungen"
 msgstr "Nur Erwähnungen"
 
+#: src/components/crew/Secrecy.tsx
+msgid "Nur ihr zwei könnt mitlesen"
+msgstr "Nur ihr zwei könnt mitlesen"
+
 #: src/components/crew/parts.tsx
 msgid "Nur ihr zwei. Auch der Betreiber hat in der App keinen Einblick, außer in eine Nachricht, die einer von euch meldet. Nicht Ende-zu-Ende-verschlüsselt."
 msgstr "Nur ihr zwei. Auch der Betreiber hat in der App keinen Einblick, außer in eine Nachricht, die einer von euch meldet. Nicht Ende-zu-Ende-verschlüsselt."
@@ -3562,6 +3849,10 @@ msgstr "Obergrenzen für {0}. Mehr, als der Server erlaubt, geht hier nicht."
 msgid "Obergrenzen für alle Sprachkanäle auf {0}. Niedriger stellt es jeder für sich ein, höher geht es nicht."
 msgstr "Obergrenzen für alle Sprachkanäle auf {0}. Niedriger stellt es jeder für sich ein, höher geht es nicht."
 
+#: src/components/crew/Keys.tsx
+msgid "Oder dein Wiederherstellungscode, er beginnt mit CREW."
+msgstr "Oder dein Wiederherstellungscode, er beginnt mit CREW."
+
 #: src/components/crew/ModelCards.tsx
 msgctxt "not rated yet"
 msgid "offen"
@@ -3579,6 +3870,11 @@ msgstr "Offen. {PUBLIC_NOTE}"
 msgid "Offene Meldungen"
 msgstr "Offene Meldungen"
 
+#: src/components/crew/Keys.tsx
+msgid "Öffne dort Crew, „Nachrichten“ und „Verschlüsselung“."
+msgstr "Öffne dort Crew, „Nachrichten“ und „Verschlüsselung“."
+
+#: src/components/crew/Keys.tsx
 #: src/components/crew/ServerSheets.tsx
 msgid "Öffnen"
 msgstr "Öffnen"
@@ -3724,6 +4020,19 @@ msgstr "Schließen"
 msgid "Schlüssel …{0}"
 msgstr "Schlüssel …{0}"
 
+#: src/components/crew/Secrecy.tsx
+msgid "Schlüssel nicht erreichbar"
+msgstr "Schlüssel nicht erreichbar"
+
+#: src/components/crew/Keys.tsx
+#: src/components/crew/Secrecy.tsx
+msgid "Schlüssel öffnen"
+msgstr "Schlüssel öffnen"
+
+#: src/components/crew/Keys.tsx
+msgid "Schlüssel werden erzeugt…"
+msgstr "Schlüssel werden erzeugt…"
+
 #: src/components/crew/ModelCards.tsx
 msgid "schnell zum Reden"
 msgstr "schnell zum Reden"
@@ -3731,6 +4040,10 @@ msgstr "schnell zum Reden"
 #: src/components/crew/ManageModels.tsx
 msgid "schon dabei"
 msgstr "schon dabei"
+
+#: src/components/crew/Keys.tsx
+msgid "Schreib ihn auf Papier oder leg ihn in einen Passwortmanager. Damit öffnest du deine Schlüssel auf einem neuen Gerät. Wir kennen ihn nicht und können ihn dir nicht noch einmal geben."
+msgstr "Schreib ihn auf Papier oder leg ihn in einen Passwortmanager. Damit öffnest du deine Schlüssel auf einem neuen Gerät. Wir kennen ihn nicht und können ihn dir nicht noch einmal geben."
 
 #: src/components/crew/DirectSheets.tsx
 msgid "Schreiben"
@@ -3838,6 +4151,15 @@ msgstr "Server verlassen"
 msgid "Sexuelle Inhalte"
 msgstr "Sexuelle Inhalte"
 
+#: src/components/crew/Keys.tsx
+msgid "Sicherheitsnummer"
+msgstr "Sicherheitsnummer"
+
+#. placeholder {0}: data.number.join(' ')
+#: src/components/crew/Keys.tsx
+msgid "Sicherheitsnummer {0}"
+msgstr "Sicherheitsnummer {0}"
+
 #: src/components/crew/Files.tsx
 msgid "Sichern"
 msgstr "Sichern"
@@ -3906,6 +4228,10 @@ msgstr "Skills"
 msgid "So geht’s"
 msgstr "So geht’s"
 
+#: src/components/crew/Secrecy.tsx
+msgid "Sobald ihr beide Schlüssel eingerichtet habt."
+msgstr "Sobald ihr beide Schlüssel eingerichtet habt."
+
 #: src/components/crew/Connection.tsx
 msgid "Sobald jemand dazukommt, steht hier, wie gut die Verbindung ist."
 msgstr "Sobald jemand dazukommt, steht hier, wie gut die Verbindung ist."
@@ -3942,6 +4268,7 @@ msgstr "Spam oder Betrug"
 msgid "Sparsam"
 msgstr "Sparsam"
 
+#: src/components/crew/Keys.tsx
 #: src/components/crew/ServerSheets.tsx
 msgid "Später"
 msgstr "Später"
@@ -4018,6 +4345,10 @@ msgstr "Sprachnachricht von {who}, {length}"
 #: src/components/crew/Storage.tsx
 msgid "Sprachnachrichten"
 msgstr "Sprachnachrichten"
+
+#: src/components/crew/Composer.tsx
+msgid "Sprachnachrichten sind noch nicht verschlüsselt."
+msgstr "Sprachnachrichten sind noch nicht verschlüsselt."
 
 #: src/components/crew/Voice.tsx
 msgid "spricht"
@@ -4126,8 +4457,12 @@ msgid "Text kopieren"
 msgstr "Text kopieren"
 
 #: src/components/crew/Filter.tsx
-msgid "Texte prüft der Server der App selbst, sie gehen dafür an niemanden sonst. Er kennt Wörter, nicht, was gemeint ist: Manches übersieht er, manches Harmlose verdeckt er. Was dich stört, kannst du melden."
-msgstr "Texte prüft der Server der App selbst, sie gehen dafür an niemanden sonst. Er kennt Wörter, nicht, was gemeint ist: Manches übersieht er, manches Harmlose verdeckt er. Was dich stört, kannst du melden."
+msgid "Texte prüft der Server der App selbst, verschlüsselte dein Gerät. Sie gehen dafür an niemanden sonst. Der Filter kennt Wörter, nicht, was gemeint ist: Manches übersieht er, manches Harmlose verdeckt er. Was dich stört, kannst du melden."
+msgstr "Texte prüft der Server der App selbst, verschlüsselte dein Gerät. Sie gehen dafür an niemanden sonst. Der Filter kennt Wörter, nicht, was gemeint ist: Manches übersieht er, manches Harmlose verdeckt er. Was dich stört, kannst du melden."
+
+#: src/components/crew/Secrecy.tsx
+msgid "Texte verschlüsselt"
+msgstr "Texte verschlüsselt"
 
 #: src/components/crew/Voice.tsx
 msgid "Tipp einen Agenten an und sprich. Nur das wird von einer KI mitgeschrieben und steht danach als Text im Kanal."
@@ -4317,6 +4652,35 @@ msgstr "Verlust raus"
 msgid "Verlust rein"
 msgstr "Verlust rein"
 
+#: src/components/crew/Secrecy.tsx
+msgid "Verschlüsselt, hier noch nicht lesbar"
+msgstr "Verschlüsselt, hier noch nicht lesbar"
+
+#: src/components/crew/Secrecy.tsx
+msgid "Verschlüsselt, Schlüssel fehlen hier"
+msgstr "Verschlüsselt, Schlüssel fehlen hier"
+
+#: src/components/crew/Secrecy.tsx
+msgid "Verschlüsselt. Lesbar, sobald du wieder verbunden bist."
+msgstr "Verschlüsselt. Lesbar, sobald du wieder verbunden bist."
+
+#: src/components/crew/MessageRow.tsx
+msgid "Verschlüsselte Nachricht"
+msgstr "Verschlüsselte Nachricht"
+
+#: src/components/crew/OtherSheets.tsx
+msgid "Verschlüsselte Unterhaltungen werden auf deinem Gerät durchsucht…"
+msgstr "Verschlüsselte Unterhaltungen werden auf deinem Gerät durchsucht…"
+
+#: src/components/crew/Keys.tsx
+#: src/components/crew/Secrecy.tsx
+msgid "Verschlüsselung"
+msgstr "Verschlüsselung"
+
+#: src/components/crew/Keys.tsx
+msgid "Verstanden"
+msgstr "Verstanden"
+
 #: src/components/crew/Admin.tsx
 #: src/components/crew/Sidebar.tsx
 msgid "Verwaltung"
@@ -4377,6 +4741,10 @@ msgstr "Von deinen Servern"
 msgid "Von dir"
 msgstr "Von dir"
 
+#: src/components/crew/Keys.tsx
+msgid "Von einem Gerät, das schon dabei ist: dort Crew öffnen, „Nachrichten“, „Verschlüsselung“, „Gerät hinzufügen“. Es zeigt einen Code mit drei Viererblöcken."
+msgstr "Von einem Gerät, das schon dabei ist: dort Crew öffnen, „Nachrichten“, „Verschlüsselung“, „Gerät hinzufügen“. Es zeigt einen Code mit drei Viererblöcken."
+
 #: src/components/crew/Filter.tsx
 msgid "Von Fremden verdecken"
 msgstr "Von Fremden verdecken"
@@ -4398,6 +4766,10 @@ msgstr "Von selbst"
 #: src/components/crew/AgentSheets.tsx
 msgid "Von selbst geschrieben heute: {0} von {1} Nachrichten. Aufträge zählen mit, Antworten auf @ nicht."
 msgstr "Von selbst geschrieben heute: {0} von {1} Nachrichten. Aufträge zählen mit, Antworten auf @ nicht."
+
+#: src/components/crew/Keys.tsx
+msgid "Von vorn anfangen"
+msgstr "Von vorn anfangen"
 
 #: src/components/crew/NoteSheets.tsx
 msgid "Vorgeschlagen, du entscheidest"
@@ -4430,6 +4802,10 @@ msgstr "Wann schreibt er?"
 #: src/components/crew/ChannelSheets.tsx
 msgid "Wann soll es klingeln?"
 msgstr "Wann soll es klingeln?"
+
+#: src/components/crew/Keys.tsx
+msgid "Warst du das nicht? Dann ändere dein Passwort und fang danach mit neuen Schlüsseln von vorn an."
+msgstr "Warst du das nicht? Dann ändere dein Passwort und fang danach mit neuen Schlüsseln von vorn an."
 
 #. placeholder {0}: nameOf(channel.name)
 #: src/components/crew/Voice.tsx
@@ -4493,6 +4869,10 @@ msgstr "Was ist beim Teilen wichtiger?"
 msgid "Was mit anstößigen Texten auf {0} passiert: Hass, harte Beleidigungen, Sexuelles, Aufrufe zu Gewalt"
 msgstr "Was mit anstößigen Texten auf {0} passiert: Hass, harte Beleidigungen, Sexuelles, Aufrufe zu Gewalt"
 
+#: src/components/crew/Keys.tsx
+msgid "Was mit den alten verschlüsselt wurde, kannst du danach nur noch auf Geräten lesen, auf denen sie schon liegen. Zurücknehmen lässt sich das nicht."
+msgstr "Was mit den alten verschlüsselt wurde, kannst du danach nur noch auf Geräten lesen, auf denen sie schon liegen. Zurücknehmen lässt sich das nicht."
+
 #: src/components/crew/Admin.tsx
 msgid "Was Server mit eigenem OpenRouter-Konto verbrauchen, zahlen ihre Besitzer. Es steht hier nicht."
 msgstr "Was Server mit eigenem OpenRouter-Konto verbrauchen, zahlen ihre Besitzer. Es steht hier nicht."
@@ -4540,6 +4920,10 @@ msgstr "Weiterspielen"
 #: src/components/crew/Recordings.tsx
 msgid "Weitersprechen"
 msgstr "Weitersprechen"
+
+#: src/components/crew/Keys.tsx
+msgid "Wenn du den alten nicht mehr findest oder ihn jemand gesehen hat."
+msgstr "Wenn du den alten nicht mehr findest oder ihn jemand gesehen hat."
 
 #: src/components/crew/ChannelSheets.tsx
 msgid "Wenn jemand @ und deinen Namen schreibt."
@@ -4621,6 +5005,11 @@ msgstr "Wieder freigeben"
 msgid "Wieder verbunden"
 msgstr "Wieder verbunden"
 
+#. placeholder {0}: code.split('').join(' ')
+#: src/components/crew/Keys.tsx
+msgid "Wiederherstellungscode {0}"
+msgstr "Wiederherstellungscode {0}"
+
 #. placeholder {0}: day.format(end)
 #: src/lib/crew/models.ts
 msgid "Wird am {0} abgeschaltet"
@@ -4646,6 +5035,7 @@ msgstr "Wird erledigt…"
 #: src/components/crew/Admin.tsx
 #: src/components/crew/AdminReports.tsx
 #: src/components/crew/AdminStorage.tsx
+#: src/components/crew/Keys.tsx
 #: src/components/crew/OwnAgents.tsx
 #: src/components/crew/ServerAi.tsx
 #: src/components/crew/Storage.tsx
@@ -4659,6 +5049,10 @@ msgstr "wird gemessen"
 #: src/components/crew/Connection.tsx
 msgid "wird gemessen…"
 msgstr "wird gemessen…"
+
+#: src/components/crew/Keys.tsx
+msgid "Wird geöffnet…"
+msgstr "Wird geöffnet…"
 
 #: src/components/crew/ManageModels.tsx
 msgid "Wird geprüft und gespeichert…"
@@ -4710,9 +5104,17 @@ msgstr "Worum geht es?"
 msgid "Worum geht es? (freiwillig)"
 msgstr "Worum geht es? (freiwillig)"
 
+#: src/components/crew/MessageList.tsx
+msgid "wurde entfernt"
+msgstr "wurde entfernt"
+
 #: src/components/crew/Sidebar.tsx
 msgid "Zeigen, dass ich tippe"
 msgstr "Zeigen, dass ich tippe"
+
+#: src/components/crew/Keys.tsx
+msgid "Zeigt einen Code, mit dem dein anderes Gerät dazukommt."
+msgstr "Zeigt einen Code, mit dem dein anderes Gerät dazukommt."
 
 #: src/components/crew/Manage.tsx
 msgid "Zeitraum"
@@ -4781,8 +5183,13 @@ msgstr "Zur Modulauswahl"
 msgid "Zur Nachricht"
 msgstr "Zur Nachricht"
 
+#: src/components/crew/Keys.tsx
+msgid "Zur Verschlüsselung"
+msgstr "Zur Verschlüsselung"
+
 #: src/components/crew/ConnectAi.tsx
 #: src/components/crew/DirectSheets.tsx
+#: src/components/crew/Keys.tsx
 #: src/components/crew/ModelCards.tsx
 #: src/components/crew/NoteSheets.tsx
 msgid "Zurück"

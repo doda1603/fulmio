@@ -20,6 +20,9 @@ export type Sheet =
 	/** What this account has uploaded */
 	| { kind: 'storage' }
 	| { kind: 'push' }
+	/** The own keys, and comparing them with those of the other person */
+	| { kind: 'keys' }
+	| { kind: 'safety-number'; channel: CrewChannel }
 	| { kind: 'own-agents' }
 	/** `name`: somebody who has to be asked first */
 	| { kind: 'new-direct'; name?: string }
@@ -117,6 +120,11 @@ export function useTape() {
 	return useSyncExternalStore(tape.subscribe, tape.getView);
 }
 
+export function useKeyring() {
+	const { keyring } = useCrew();
+	return useSyncExternalStore(keyring.subscribe, keyring.getView);
+}
+
 export function replyTo(message: CrewMessage): CrewReply {
-	return { id: message.id, author_name: message.author_name, body: message.body.replace(/\s+/g, ' ').slice(0, 160), has_images: message.images.length > 0, has_files: !!message.files?.length, has_voice: message.files?.some(isRecording), veiled: message.veiled, agent: message.author_kind === 'agent' };
+	return { id: message.id, client_id: message.client_id, author_id: message.author_id, author_name: message.author_name, body: message.body.replace(/\s+/g, ' ').slice(0, 160), has_images: message.images.length > 0, has_files: !!message.files?.length, has_voice: message.files?.some(isRecording), veiled: message.veiled, agent: message.author_kind === 'agent' };
 }

@@ -1,0 +1,134 @@
+package repository
+
+import (
+	"errors"
+	"fmt"
+	"strings"
+
+	"github.com/jmoiron/sqlx"
+
+	"fulmio/backend/internal/models"
+)
+
+var crewSealedDDL = []string{
+	`ALTER TABLE crew_messages ADD COLUMN IF NOT EXISTS sealed TEXT NULL`,
+	// Once encrypted, for good
+	`ALTER TABLE crew_channels ADD COLUMN IF NOT EXISTS sealed BOOLEAN NOT NULL DEFAULT FALSE`,
+}
+
+var (
+	// ErrCrewPlain: readable text where only encrypted text is allowed, mostly from an old app
+	ErrCrewPlain = errors.New("crew: must be encrypted")
+	// ErrCrewStaleKeys: encrypted with keys one of the two has replaced
+	ErrCrewStaleKeys = errors.New("crew: encrypted with old keys")
+	// ErrCrewNoProof: what was reported is not what the author has sent
+	ErrCrewNoProof = errors.New("crew: not proven")
+)
+
+func (r *CrewRepository) ensureSealedSchema() error {
+	for _, ddl := range crewSealedDDL {
+		if _, err := r.db.Exec(ddl); err != nil {
+			return fmt.Errorf("failed to ensure crew sealed schema: %w", err)
+		}
+	}
+	return nil
+}
+
+// pairKeys are the newest versions of the keys of the two people in a direct
+// channel, 0 without any. The other one may have no account any more.
+func pairKeys(tx *sqlx.Tx, channelID, userID string) (mine, theirs int, err error) {
+	var pair string
+	if err := tx.Get(&pair, `SELECT COALESCE(pair, '') FROM crew_channels WHERE id = ?`, channelID); err != nil {
+		return 0, 0, err
+	}
+	a, b, _ := strings.Cut(pair, ":")
+	rows := []struct {
+		UserID  string `db:"user_id"`
+		Version int    `db:"version"`
+	}{}
+	if err := tx.Select(&rows, `SELECT user_id, MAX(version) AS version FROM crew_identities WHERE user_id IN (?, ?) GROUP BY user_id`, a, b); err != nil {
+		return 0, 0, err
+	}
+	for _, row := range rows {
+		if row.UserID == userID {
+			mine = row.Version
+		} else {
+			theirs = row.Version
+		}
+	}
+	return mine, theirs, nil
+}
+
+// sealing decides whether a text may go into a channel the way it is. As soon as
+// both people have keys only encrypted text gets in, and the first one changes
+// the conversation over for good. `open` lets the request of a stranger through,
+// which becomes the first message: it was readable for the filter anyway.
+func sealing(tx *sqlx.Tx, channel *models.CrewChannel, authorID string, sealed *models.CrewEnvelope, open bool) error {
+	if channel.Kind != models.CrewKindDirect {
+		if sealed != nil {
+			return ErrCrewForbidden
+		}
+		return nil
+	}
+	mine, theirs, err := pairKeys(tx, channel.ID, authorID)
+	if err != nil {
+		return err
+	}
+	if sealed == nil {
+		if channel.Sealed || mine > 0 && theirs > 0 && !open {
+			return ErrCrewPlain
+		}
+		return nil
+	}
+	if sealed.By != mine || sealed.To != theirs {
+		return ErrCrewStaleKeys
+	}
+	if channel.Sealed {
+		return nil
+	}
+	channel.Sealed = true
+	if _, err := tx.Exec(`UPDATE crew_channels SET sealed = TRUE WHERE id = ?`, channel.ID); err != nil {
+		return err
+	}
+	return addSystem(tx, channel, authorID, models.CrewSystemSealed)
+}
+
+// SealedLines hands out the encrypted texts of a channel, the newest first, for
+// a device that looks for something. The server cannot do that for it.
+func (r *CrewRepository) SealedLines(access models.CrewAccess, before int64) (lines []models.CrewSealedLine, more bool, err error) {
+	lines = []models.CrewSealedLine{}
+	query, args := `SELECT m.id, m.author_id, COALESCE(m.author_label, u.username, '') AS author_name, m.client_id, m.created_at, m.sealed`+crewMessageFrom+
+		`WHERE m.channel_id = ? AND m.id >= ? AND m.sealed IS NOT NULL AND m.deleted_at IS NULL`, []any{access.Channel.ID, access.VisibleFrom}
+	if before > 0 {
+		query, args = query+` AND m.id < ?`, append(args, before)
+	}
+	if err := r.db.Select(&lines, query+` ORDER BY m.id DESC LIMIT ?`, append(args, models.CrewSealedBatch+1)...); err != nil {
+		return nil, false, fmt.Errorf("crew sealed lines: %w", err)
+	}
+	if len(lines) > models.CrewSealedBatch {
+		lines, more = lines[:models.CrewSealedBatch], true
+	}
+	return lines, more, nil
+}
+
+// The keys of a deleted account that somebody still needs to read what they have
+// written to it. Its private ones and its codes are gone.
+const crewKeysNeeded = `EXISTS (SELECT 1 FROM crew_channels c WHERE c.sealed = TRUE AND (c.pair LIKE CONCAT(i.user_id, ':%') OR c.pair LIKE CONCAT('%:', i.user_id)))`
+
+// forgetKeys leaves of the keys of an account only the public ones, and those
+// only as long as the other person keeps an encrypted conversation.
+func (r *CrewRepository) forgetKeys(userID string) error {
+	for _, step := range []struct {
+		query string
+		args  []any
+	}{
+		{`UPDATE crew_identities SET secret = '', recovery = '' WHERE user_id = ?`, []any{userID}},
+		// Also those of others who went before, if this was the last one who kept something
+		{`DELETE i FROM crew_identities i WHERE i.secret = '' AND NOT ` + crewKeysNeeded, nil},
+	} {
+		if _, err := r.db.Exec(step.query, step.args...); err != nil {
+			return fmt.Errorf("crew forget keys: %w", err)
+		}
+	}
+	return nil
+}

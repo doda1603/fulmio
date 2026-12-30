@@ -32,6 +32,7 @@ import { DirectDetails, NewDirect } from './DirectSheets';
 import { CrewContext, useCall, useCrew, type CrewActions, type ConsentSheet, type Sheet, type StoredSheet } from './context';
 import './crew.css';
 import { FileSheet, GoesOn } from './Files';
+import { KeysSheet, SafetyNumber } from './Keys';
 import { ChannelMedia, MediaSheet, ServerMedia } from './Media';
 import { CrewMenu, useLast, type MenuPoint } from './Menu';
 import { LogSkeleton, MessageList } from './MessageList';
@@ -47,6 +48,7 @@ import { FilterSheet, ServerFilter } from './Filter';
 import { MyReports, ReportSheet } from './Reports';
 import { BlockedPeople } from './Requests';
 import { AcceptInvite, AddPeople, CreateServer, ServerInvite, ServerMembers, ServerMemberSheet, ServerMenu, ServerNotify } from './ServerSheets';
+import { isShut, KeysOffer, SecrecyLine, secrecyNote, ShutPanel, useKeysOffer, useSecrecy } from './Secrecy';
 import { ServerAiPage, serverAiTab } from './ServerAi';
 import { Sidebar } from './Sidebar';
 import { ChannelFiles, LeftBehind, MyStorage, StoredActions } from './Storage';
@@ -118,7 +120,7 @@ interface Props {
 export function CrewPage({ channelId, inviteCode, toInvitations, toReports, managing, aiServer, aiTab, returned, onShow }: Props) {
 	const user = useStore(currentUser);
 	const [crew] = useState(crewHost.take);
-	const { session, call, talk, wish, tape, player } = crew;
+	const { session, call, talk, wish, tape, player, keyring, sealer } = crew;
 	const view = useSyncExternalStore(session.subscribe, session.getView);
 	const [sheet, setSheet] = useState<Sheet | null>(toReports ? { kind: 'my-reports' } : null);
 	/** Where the menu stands, without one the actions come in a sheet */
@@ -267,6 +269,8 @@ export function CrewPage({ channelId, inviteCode, toInvitations, toReports, mana
 		wish,
 		tape,
 		player,
+		keyring,
+		sealer,
 		me: { id: user?.id ?? '', name: user?.username ?? '' },
 		blocked: new Map(view.blocked.map((p) => [p.user_id, p.username])),
 		filter: view.filter,
@@ -466,6 +470,8 @@ function Chat({ view, channel, reply, editing, marked, elsewhere, onDone, onChan
 	const [wrote, setWrote] = useState(false);
 	const big = talking === openId && showsPictures(people) && (size?.channel === openId ? size.big : flat);
 	const direct = channel?.kind === 'direct';
+	const secrecy = useSecrecy(channel);
+	const offersKeys = useKeysOffer(secrecy);
 	/** Nobody is left to read it */
 	const left = direct && !channel.peer_id;
 	const shutOut = direct && !!channel.peer_id && blocked.has(channel.peer_id);
@@ -535,8 +541,10 @@ function Chat({ view, channel, reply, editing, marked, elsewhere, onDone, onChan
 							<Icon name="robot" className="h-3.5 w-3.5" />
 							<span className="truncate">{[readers, channel.topic].filter(Boolean).join(' · ')}</span>
 						</span>
+					) : direct ? (
+						<SecrecyLine state={secrecy} />
 					) : (
-						!direct && <span className="cw-label block truncate font-normal">{[channel.server_name, channel.topic].filter(Boolean).join(' · ')}</span>
+						 <span className="cw-label block truncate font-normal">{[channel.server_name, channel.topic].filter(Boolean).join(' · ')}</span>
 					)}
 				</button>
 				{writes && direct && !inCall && (
@@ -558,7 +566,7 @@ function Chat({ view, channel, reply, editing, marked, elsewhere, onDone, onChan
 			{(channel.kind === 'voice' || (writes && direct && inCall)) && <VoiceStage view={view} channel={channel} big={big} onBig={(on) => setSize({ channel: channel.id, big: on })} />}
 			{big ? null : log ? (
 				// Not the bare id: the field below stands next to it and has that one
-				<MessageList key={`log-${openId}`} view={view} readOnly={!writes} marked={marked} />
+				<MessageList key={`log-${openId}`} view={view} readOnly={!writes} marked={marked} note={secrecyNote(channel, secrecy)} />
 			) : view.logProblem ? (
 				<div className="grid flex-1 place-items-center p-8">
 					<Problem text={view.logProblem} />
@@ -566,17 +574,20 @@ function Chat({ view, channel, reply, editing, marked, elsewhere, onDone, onChan
 			) : (
 				<LogSkeleton />
 			)}
-			{!big && writes && (noAi ? <AiOffer onGone={noAi} /> : <PushOffer wrote={wrote} />)}
-			{big ? null : writes ? (
+			{!big && writes && !isShut(secrecy) && (noAi ? <AiOffer onGone={noAi} /> : offersKeys ? <KeysOffer onGone={offersKeys} /> : <PushOffer wrote={wrote} />)}
+			{big ? null : writes && isShut(secrecy) ? (
+				<ShutPanel channel={channel} state={secrecy} />
+			) : writes ? (
 				<Composer
 					key={editing ? `edit-${editing.id}` : openId}
 					channelId={openId}
 					channelName={channelTitle(channel)}
 					members={view.members}
-					agents={agentsAt(view.agents, channel.server_id, view.serverAi)}
+					agents={direct ? [] : agentsAt(view.agents, channel.server_id, view.serverAi)}
 					channelAgents={view.channelAgents}
 					runs={view.runs}
 					canAttach={view.images}
+					openFiles={secrecy === 'on'}
 					takes={view.takes[openId]}
 					reply={reply}
 					editing={editing}
@@ -811,6 +822,10 @@ function Sheets({ view, sheet, at, onClose, onShut }: { view: CrewView; sheet: S
 				return <ChannelFiles channel={fresh(sheet.channel)} />;
 			case 'push':
 				return <PushSheet />;
+			case 'keys':
+				return <KeysSheet onClose={onClose} />;
+			case 'safety-number':
+				return <SafetyNumber channel={fresh(sheet.channel)} />;
 			case 'storage':
 				return <MyStorage view={view} />;
 			case 'message': {

@@ -9,6 +9,7 @@ import { shareInFlight } from './inFlight';
 import { trackBackendContact } from './net/backendWake';
 import { themeManager } from './stores/theme';
 import { clearFinancePlanDevice } from './financePlanDevice';
+import { clearCrewKeys } from './crew/identityStore';
 import { claimDeviceFor, forgetAccount, releaseDevice } from './pwa/accountData';
 
 // Types
@@ -322,6 +323,8 @@ class AuthService {
         await releaseDevice();
         // Always clear local auth state
         await this.clearAuthState();
+        // Once more: up to here Crew counted as signed in and may just have put its keys away
+        clearCrewKeys();
     }
 
     /** Deletes the account for good, on the server. This device follows with leaveDeletedAccount(). */

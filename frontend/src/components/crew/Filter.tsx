@@ -57,7 +57,7 @@ export function FilterSheet({ view }: { view: CrewView }) {
 					</fieldset>
 					<Problem text={problem} />
 					<p className="cw-note">
-						{t`Texte prüft der Server der App selbst, sie gehen dafür an niemanden sonst. Er kennt Wörter, nicht, was gemeint ist: Manches übersieht er, manches Harmlose verdeckt er. Was dich stört, kannst du melden.`}
+						{t`Texte prüft der Server der App selbst, verschlüsselte dein Gerät. Sie gehen dafür an niemanden sonst. Der Filter kennt Wörter, nicht, was gemeint ist: Manches übersieht er, manches Harmlose verdeckt er. Was dich stört, kannst du melden.`}
 					</p>
 				</div>
 			</SheetBody>

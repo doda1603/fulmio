@@ -50,7 +50,7 @@ func TestCrewFilter(t *testing.T) {
 	f.equal("everybody sees it", servers[len(servers)-1].Strict, true)
 	_, err = f.repo.Send(CrewDraft{ChannelID: channel, AuthorID: ben, ClientID: uuid.New().String(), Body: "Hallo " + crewBad})
 	f.filtered(err, "Hurensohn")
-	_, err = f.repo.Edit(fine.ID, ben, crewBad)
+	_, err = f.repo.Edit(fine.ID, ben, crewBad, nil)
 	f.filtered(err, "Hurensohn")
 	f.send(channel, "ben", "Scheiße, vergessen")
 

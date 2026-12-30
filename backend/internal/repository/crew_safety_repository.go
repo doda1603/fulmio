@@ -157,7 +157,12 @@ func (r *CrewRepository) AcceptRequest(id, userID string) (channelID string, sen
 	if channelID, err = r.OpenDirect(userID, request.FromID); err != nil {
 		return "", sent, err
 	}
-	if sent, err = r.Send(CrewDraft{ChannelID: channelID, AuthorID: request.FromID, ClientID: request.ID, Body: request.Body}); err != nil {
+	sent, err = r.Send(CrewDraft{ChannelID: channelID, AuthorID: request.FromID, ClientID: request.ID, Body: request.Body, Asked: true})
+	if errors.Is(err, ErrCrewPlain) {
+		// The two have met elsewhere meanwhile and write encrypted already, nobody needs the introduction
+		sent, err = CrewSent{Message: models.CrewMessage{AuthorID: request.FromID}}, nil
+	}
+	if err != nil {
 		return "", sent, err
 	}
 	if _, err := r.db.Exec(`DELETE FROM crew_requests WHERE id = ?`, id); err != nil {

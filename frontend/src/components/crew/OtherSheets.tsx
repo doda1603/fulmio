@@ -1,11 +1,13 @@
 import { t } from '@lingui/core/macro';
-import { useDeferredValue, useState, type ReactNode } from 'react';
+import { useDeferredValue, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { crewApi } from '$lib/crew/api';
 import { imageUrl } from '$lib/crew/images';
 import { VEILED } from '$lib/crew/filter';
+import { createSealedSearch, mergeHits } from '$lib/crew/sealedSearch';
 import type { CrewView } from '$lib/crew/session';
 import { momentLabel } from '$lib/crew/time';
 import type { CrewImage } from '$lib/crew/types';
+import { loadFilter } from '$lib/crew/words';
 import { useLoaded } from '$lib/react/useLoaded';
 import { Icon } from '../ui/Icon';
 import { SheetBody, SheetHeader } from '../ui/BottomSheet';
@@ -16,9 +18,12 @@ import { FileName } from './Files';
 import { focusWithMouse, fullTitle, Problem } from './parts';
 
 export function Search({ view }: { view: CrewView }) {
-	const { goTo } = useCrew();
+	const { goTo, sealer } = useCrew();
 	const veil = useVeil();
 	const [text, setText] = useState('');
+	/** Encrypted conversations, as they were when the sheet opened */
+	const [sealed] = useState(() => createSealedSearch({ load: crewApi.sealed, read: sealer.openLine, filter: loadFilter }, view.channels));
+	const own = useSyncExternalStore(sealed.subscribe, sealed.getView);
 	const wanted = useDeferredValue(text.trim());
 	const enough = wanted.length >= 2;
 	const { data, pending, error } = useLoaded(enough ? wanted : '', async () => {
@@ -27,6 +32,11 @@ export function Search({ view }: { view: CrewView }) {
 		await new Promise((done) => setTimeout(done, 200));
 		return crewApi.search(wanted);
 	});
+	useEffect(() => {
+		sealed.look(wanted);
+		return sealed.stop;
+	}, [sealed, wanted]);
+	const hits = enough ? mergeHits(data ?? [], own.hits) : [];
 	const channels = new Map(view.channels.map((c) => [c.id, fullTitle(c)]));
 
 	return (
@@ -36,9 +46,9 @@ export function Search({ view }: { view: CrewView }) {
 				<input ref={focusWithMouse} className="cw-input" type="search" aria-label={t`Suchbegriff`} placeholder={t`Wort oder Satzteil`} value={text} onChange={(event) => setText(event.target.value)} />
 				<div className="min-h-[40vh] pt-3" role="status">
 					<Problem text={enough ? error : null} />
-					{enough && !pending && data?.length === 0 && <p className="cw-note">{t`Nichts gefunden zu „${wanted}“.`}</p>}
+					{enough && !pending && data && hits.length === 0 && !own.busy && <p className="cw-note">{t`Nichts gefunden zu „${wanted}“.`}</p>}
 					{enough &&
-						data?.map((hit) => (
+						hits.map((hit) => (
 							<button key={hit.id} type="button" className="cw-act !block !py-2 text-left" onClick={() => void goTo(hit.channel_id, hit.id)}>
 								<span className="cw-label block">{`${channels.get(hit.channel_id) ?? ''} · ${nameOf(hit.author_name)} · ${momentLabel(hit.created_at)}`}</span>
 								{veil(hit) && <span className="cw-note italic">{VEILED}</span>}
@@ -51,6 +61,8 @@ export function Search({ view }: { view: CrewView }) {
 								{!veil(hit) && (hit.body || !hit.file) && <span className="line-clamp-2 text-[0.9375rem] font-normal">{hit.body || t`Bild`}</span>}
 							</button>
 						))}
+					{enough && own.busy && <p className="cw-note pt-2">{t`Verschlüsselte Unterhaltungen werden auf deinem Gerät durchsucht…`}</p>}
+					{enough && own.failed && <p className="cw-note pt-2">{t`Nicht alle verschlüsselten Unterhaltungen ließen sich durchsuchen.`}</p>}
 				</div>
 			</SheetBody>
 		</>

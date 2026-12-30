@@ -17,6 +17,7 @@ import { Beyond } from './Beyond';
 import { useCall, useCrew } from './context';
 import { Face, hueStyle } from './Face';
 import { menuAt } from './Menu';
+import { KeysEntry } from './Keys';
 import { attempt, ChannelIcon, channelTitle, Dots, press, Problem, Switch } from './parts';
 import { RequestCard, Sent } from './Requests';
 import { Invitations } from './ServerSheets';
@@ -411,6 +412,7 @@ function HomeList({ view, current }: { view: CrewView; current: string | null })
 					</button>
 				)}
 				{view.status === 'ready' && <TypingSwitch on={view.showsTyping} />}
+				<KeysEntry />
 			</Scroller>
 		</>
 	);

@@ -1,6 +1,7 @@
 /**
  * What this device keeps of the signed-in account, apart from the finance plan
- * (that one clears itself, see financePlanDevice.ts).
+ * (that one clears itself, see financePlanDevice.ts). The keys of Crew lie in
+ * IndexedDB (crew/identityStore.ts).
  *
  * The service worker keys its caches by URL only, not by token. After a change
  * of account, a slow (over 3 seconds) or offline request answered with the
@@ -9,6 +10,8 @@
  * belonged to someone else. A session that only expired keeps it for the same
  * account.
  */
+
+import { clearCrewKeys } from '../crew/identityStore';
 
 /** Runtime caches in service-worker.ts that hold API answers for the signed-in account. */
 export const ACCOUNT_CACHES = {
@@ -77,6 +80,7 @@ export async function clearAccountData(
 			// nothing to clear without storage
 		}
 	}
+	clearCrewKeys();
 	if (cacheStorage) {
 		const names = [
 			...Object.values(ACCOUNT_CACHES),

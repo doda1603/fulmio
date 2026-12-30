@@ -149,9 +149,7 @@ func crewPrompt(scene crewScene) []LLMMessage {
 	if attached(true) {
 		b.WriteString("- Sprachnachrichten kannst du nicht hören. Sag das, wenn jemand danach fragt, und rate nicht, was darin gesagt wird.\n")
 	}
-	direct := scene.Channel.Kind == models.CrewKindDirect
-	// Between two people agents do not call each other, see hear
-	if len(scene.Others) > 0 && !direct {
+	if len(scene.Others) > 0 {
 		names := make([]string, len(scene.Others))
 		for i, other := range scene.Others {
 			names[i] = "@" + other.Name
@@ -165,11 +163,7 @@ func crewPrompt(scene crewScene) []LLMMessage {
 	if scene.Channel.IsPublic {
 		kind = "offen für alle auf dem Server"
 	}
-	if direct {
-		b.WriteString("\n## Kanal\nEine private Unterhaltung zu zweit. Einer der beiden hat dich dazugeholt.")
-	} else {
-		fmt.Fprintf(&b, "\n## Kanal\n#%s, %s.", scene.Channel.Name, kind)
-	}
+	fmt.Fprintf(&b, "\n## Kanal\n#%s, %s.", scene.Channel.Name, kind)
 	if scene.Channel.Topic != "" {
 		fmt.Fprintf(&b, " Thema: %s.", strings.TrimRight(scene.Channel.Topic, "."))
 	}

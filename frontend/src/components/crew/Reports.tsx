@@ -18,14 +18,17 @@ const TITLES = { message: t`Nachricht melden`, request: t`Anfrage melden` };
 
 /** Puts something in front of the operator. Says before what they get to see. */
 export function ReportSheet({ subject, onClose }: { subject: Subject; onClose: () => void }) {
-	const { session, blocked, open } = useCrew();
+	const { session, sealer, blocked, open } = useCrew();
 	const [reason, setReason] = useState<Reason | null>(null);
 	const [note, setNote] = useState('');
 	const [sent, setSent] = useState(false);
 	const [problem, send, busy] = useActionState(
 		() =>
 			attempt(async () => {
-				await session.run((api) => api.report(subject, reason!, note));
+				const { channels } = session.getView();
+				const room = subject.kind === 'message' && channels.find((c) => c.id === subject.message.channel_id);
+				const proof = room ? await sealer.reveal(room, subject.message) : null;
+				await session.run((api) => api.report(subject, reason!, note, proof));
 				setSent(true);
 			}),
 		null
@@ -64,6 +67,9 @@ export function ReportSheet({ subject, onClose }: { subject: Subject; onClose: (
 			<SheetHeader title={subject.kind === 'person' ? t`${subject.person.name} melden` : TITLES[subject.kind]} description={excerpt(subject)} />
 			<SheetBody>
 				<p className="cw-note mb-4">{seenBy(subject)}</p>
+				{subject.kind === 'message' && subject.message.sealed && (
+					<p className="cw-note mb-4">{t`Dein Gerät gibt dafür den Text dieser einen Nachricht frei. Der Server kann prüfen, dass er so geschrieben wurde. Alles andere bleibt verschlüsselt.`}</p>
+				)}
 				<fieldset className="space-y-2">
 					<legend className="cw-label mb-2">{t`Was stimmt nicht?`}</legend>
 					{REASONS.map(({ id, label }) => (

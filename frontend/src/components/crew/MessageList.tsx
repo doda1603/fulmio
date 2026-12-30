@@ -15,7 +15,7 @@ import { Icon } from '../ui/Icon';
 import { useCrew } from './context';
 import { nameOf } from './Face';
 import { MessageRow, PendingRow, RunRow } from './MessageRow';
-import { channelTitle, Dots, PAIR_NOTE } from './parts';
+import { channelTitle, Dots } from './parts';
 
 /** This much above and below the screen stays drawn. */
 const DRAWN_MARGIN = 1600;
@@ -32,13 +32,15 @@ const ARRIVE_MS = 220;
 const SYSTEM: Record<SystemLine, string> = {
 	joined: t`ist beigetreten`,
 	left: t`ist gegangen`,
-	removed: 'wurde entfernt',
+	removed: t`wurde entfernt`,
 	public: t`hat den Kanal für alle auf dem Server geöffnet`,
 	private: t`hat den Kanal auf privat gestellt`,
 	history: t`hat den früheren Verlauf für alle freigegeben`,
 	moderated: t`hat als Betreiber der App eine Nachricht gelöscht`,
 	own_key: t`hat erlaubt, dass Agenten hier über das OpenRouter-Konto des Serverbesitzers laufen`,
-	no_key: t`hat beendet, dass Agenten hier über das OpenRouter-Konto des Serverbesitzers laufen`
+	no_key: t`hat beendet, dass Agenten hier über das OpenRouter-Konto des Serverbesitzers laufen`,
+	/** Stands alone, nobody has done it: it happens as soon as both have keys */
+	sealed: t`Ab hier sind eure Texte Ende-zu-Ende-verschlüsselt`
 };
 
 const AGENT_LINES: Record<AgentLine, (name: string) => string> = {
@@ -107,7 +109,7 @@ function Block({ block, previous, unreadAfter, names, readOnly, pinned, marked, 
 					case 'system':
 						return (
 							<p key={row.key} className="cw-system" data-row={row.message.client_id} data-id={row.message.id}>
-								{`${nameOf(row.message.author_name)} ${systemText(row.message.body)}`}
+								{row.message.body === 'sealed' ? SYSTEM.sealed : `${nameOf(row.message.author_name)} ${systemText(row.message.body)}`}
 							</p>
 						);
 					case 'message':
@@ -172,7 +174,8 @@ function MissedBar({ count, onGo, onSkip }: { count: number; onGo: (byKeyboard: 
 }
 
 /** Messages of the open channel. The page gives it a new `key` for every channel. */
-export function MessageList({ view, readOnly, marked }: { view: CrewView; readOnly: boolean; marked: number | null }) {
+/** `note`: who can read along between two people, stands where it begins */
+export function MessageList({ view, readOnly, marked, note }: { view: CrewView; readOnly: boolean; marked: number | null; note: string }) {
 	const { session, me } = useCrew();
 	const scroller = useRef<HTMLDivElement>(null);
 	const inner = useRef<HTMLDivElement>(null);
@@ -408,7 +411,7 @@ export function MessageList({ view, readOnly, marked }: { view: CrewView; readOn
 								{channel?.history_hidden
 									? t`Hier beginnt der Verlauf, den du lesen darfst. Früheres ist den damaligen Mitgliedern vorbehalten.`
 									: channel?.kind === 'direct'
-										? t`Hier beginnt eure Unterhaltung. ${PAIR_NOTE}`
+										? t`Hier beginnt eure Unterhaltung. ${note}`
 										: empty
 											? t`Hier ist noch nichts los. Schreib die erste Nachricht.`
 											: t`Hier beginnt der Kanal.`}

@@ -340,6 +340,10 @@ func (e *CrewEngine) Heard(sent repository.CrewSent) {
 
 func (e *CrewEngine) hear(sent repository.CrewSent) error {
 	message := sent.Message
+	// Between two people there are none. What they write is encrypted, or will be.
+	if sent.Channel.Kind == models.CrewKindDirect {
+		return nil
+	}
 	// No agent can listen to it, so there is nothing to answer and nothing to pay for
 	if message.OnlyRecording() {
 		return nil
@@ -383,10 +387,6 @@ func (e *CrewEngine) hear(sent repository.CrewSent) error {
 		return err
 	}
 	if !human {
-		// Nobody owns a direct channel who could pay for agents calling each other
-		if sent.Channel.Kind == models.CrewKindDirect {
-			return nil
-		}
 		row, err := e.repo.AgentsInARow(sent.Channel.ID)
 		if err != nil || row >= models.CrewChainMax {
 			return err

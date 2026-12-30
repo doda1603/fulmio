@@ -62,15 +62,26 @@ var crewWords atomic.Pointer[crewWordList]
 
 func init() { SetCrewWords(nil, nil) }
 
+// CrewWordLines are the entries that come with the app, without the comments.
+// The same rules read them on the devices (lib/crew/offence.ts).
+func CrewWordLines() []string {
+	lines := []string{}
+	for line := range strings.Lines(crewWordsFile) {
+		if line = strings.TrimSpace(line); line != "" && !strings.HasPrefix(line, "#") {
+			lines = append(lines, line)
+		}
+	}
+	return lines
+}
+
 // SetCrewWords takes what the superadmin adds to the list, and what the filter
 // is to leave alone.
 func SetCrewWords(add, allow []string) {
 	list := &crewWordList{whole: map[string]bool{}, allow: map[string]bool{}}
-	for line := range strings.Lines(crewWordsFile) {
-		line = strings.TrimSpace(line)
+	for _, line := range CrewWordLines() {
 		if word, never := strings.CutPrefix(line, "-"); never {
 			list.leave(word)
-		} else if line != "" && !strings.HasPrefix(line, "#") {
+		} else {
 			list.add(line)
 		}
 	}

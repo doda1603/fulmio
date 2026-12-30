@@ -15,7 +15,7 @@ import (
 )
 
 const crewMessageColumns = `m.id, m.channel_id, m.author_id, COALESCE(m.author_label, u.username, '') AS author_name, m.author_kind,
-	m.author_avatar, m.sources, m.spoken, m.notes, m.client_id, m.body, m.reply_to, m.rev, m.created_at, m.edited_at, m.deleted_at`
+	m.author_avatar, m.sources, m.spoken, m.notes, m.client_id, m.body, m.reply_to, m.rev, m.created_at, m.edited_at, m.deleted_at, m.sealed`
 
 const crewMessageFrom = ` FROM crew_messages m LEFT JOIN users u ON u.id = m.author_id `
 
@@ -122,7 +122,7 @@ func (r *CrewRepository) fillIn(messages []models.CrewMessage, visibleFrom int64
 		m := &messages[i]
 		m.Reactions, m.Images = []models.CrewReaction{}, []models.CrewImage{}
 		if m.DeletedAt.Valid {
-			m.Deleted, m.Body, m.Sources, m.Notes = true, "", nil, nil
+			m.Deleted, m.Body, m.Sealed, m.Sources, m.Notes = true, "", nil, nil, nil
 			continue
 		}
 		at[m.ID] = i
@@ -154,6 +154,11 @@ func (r *CrewRepository) fillIn(messages []models.CrewMessage, visibleFrom int64
 	}
 	for _, id := range ids {
 		m := &messages[at[id]]
+		if m.Sealed != nil {
+			// The devices look themselves, here is nothing to find
+			m.Body = models.CrewSealedBody
+			continue
+		}
 		m.Veiled = models.CrewOffends(m.Body)
 	}
 	for _, image := range images {
@@ -174,8 +179,12 @@ func (r *CrewRepository) fillIn(messages []models.CrewMessage, visibleFrom int64
 	}
 	byID := map[int64]models.CrewReply{}
 	for _, reply := range quoted {
-		reply.Veiled = models.CrewOffends(reply.Body)
-		reply.Body = models.CrewPreview(reply.Body, 160)
+		if reply.Sealed != nil {
+			reply.Body = models.CrewSealedBody
+		} else {
+			reply.Veiled = models.CrewOffends(reply.Body)
+			reply.Body = models.CrewPreview(reply.Body, 160)
+		}
 		byID[reply.ID] = reply
 	}
 	for i := range messages {
@@ -186,7 +195,7 @@ func (r *CrewRepository) fillIn(messages []models.CrewMessage, visibleFrom int64
 	return nil
 }
 
-const crewReplyQuery = `SELECT m.id, m.author_id, m.author_kind, COALESCE(m.author_label, u.username, '') AS author_name, m.body,
+const crewReplyQuery = `SELECT m.id, m.client_id, m.sealed, m.author_id, m.author_kind, COALESCE(m.author_label, u.username, '') AS author_name, m.body,
 	EXISTS (SELECT 1 FROM crew_images i WHERE i.message_id = m.id AND i.name = '') AS has_images,
 	EXISTS (SELECT 1 FROM crew_images i WHERE i.message_id = m.id AND i.name <> '') AS has_files,
 	EXISTS (SELECT 1 FROM crew_images i WHERE i.message_id = m.id AND i.length_ms > 0) AS has_voice` + crewMessageFrom + `WHERE m.deleted_at IS NULL AND `
@@ -204,7 +213,9 @@ func (r *CrewRepository) LastLines(userID string, chats []models.CrewDigestChat)
 		if err != nil {
 			return fmt.Errorf("crew last lines: %w", err)
 		}
-		if models.CrewOffends(last.Body) {
+		if last.Sealed != nil {
+			last.Body = models.CrewSealedBody
+		} else if models.CrewOffends(last.Body) {
 			filter, err := r.FilterOf(userID)
 			if err != nil {
 				return err
@@ -248,6 +259,10 @@ type CrewDraft struct {
 	ImageIDs  []string
 	FileIDs   []string
 	Spoken    bool
+	// Sealed takes the place of the body between two people who have keys
+	Sealed *models.CrewEnvelope
+	// Asked: the words of a stranger that become the first message
+	Asked bool
 }
 
 // CrewSent is a stored change and who has to hear of it.
@@ -338,6 +353,9 @@ func (r *CrewRepository) Send(draft CrewDraft) (CrewSent, error) {
 				return errors.Join(ErrCrewBlocked, err)
 			}
 		}
+		if err := sealing(tx, &channel, draft.AuthorID, draft.Sealed, draft.Asked); err != nil {
+			return err
+		}
 		if err := refuses(tx, channel.ServerID, draft.Body); err != nil {
 			return err
 		}
@@ -354,8 +372,8 @@ func (r *CrewRepository) Send(draft CrewDraft) (CrewSent, error) {
 		}
 		channel.Rev++
 		now := time.Now()
-		result, err := tx.Exec(`INSERT INTO crew_messages (channel_id, author_id, author_kind, client_id, body, reply_to, rev, created_at, spoken)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`, draft.ChannelID, draft.AuthorID, models.CrewAuthorUser, draft.ClientID, draft.Body, replyTo, channel.Rev, now, draft.Spoken)
+		result, err := tx.Exec(`INSERT INTO crew_messages (channel_id, author_id, author_kind, client_id, body, reply_to, rev, created_at, spoken, sealed)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, draft.ChannelID, draft.AuthorID, models.CrewAuthorUser, draft.ClientID, draft.Body, replyTo, channel.Rev, now, draft.Spoken, draft.Sealed.JSON())
 		if err != nil {
 			return err
 		}
@@ -492,18 +510,22 @@ func (r *CrewRepository) change(what string, messageID int64, userID string,
 	return sent, nil
 }
 
-func (r *CrewRepository) Edit(messageID int64, userID, body string) (CrewSent, error) {
+// Edit replaces the text, with `sealed` instead of the body where texts are encrypted.
+func (r *CrewRepository) Edit(messageID int64, userID, body string, sealed *models.CrewEnvelope) (CrewSent, error) {
 	return r.change("edit", messageID, userID, func(tx *sqlx.Tx, sent *CrewSent, message models.CrewMessage) (bool, error) {
 		if message.AuthorID != userID {
 			return false, ErrCrewForbidden
 		}
-		if message.Body == body {
+		if err := sealing(tx, &sent.Channel, userID, sealed, false); err != nil {
+			return false, err
+		}
+		if sealed == nil && message.Body == body {
 			return false, nil
 		}
 		if err := refuses(tx, sent.Channel.ServerID, body); err != nil {
 			return false, err
 		}
-		if _, err := tx.Exec(`UPDATE crew_messages SET body = ?, edited_at = ? WHERE id = ?`, body, time.Now(), messageID); err != nil {
+		if _, err := tx.Exec(`UPDATE crew_messages SET body = ?, sealed = ?, edited_at = ? WHERE id = ?`, body, sealed.JSON(), time.Now(), messageID); err != nil {
 			return false, err
 		}
 		if _, err := tx.Exec(`DELETE FROM crew_mentions WHERE message_id = ?`, messageID); err != nil {
@@ -538,12 +560,23 @@ func wipe(tx *sqlx.Tx, messageID int64) error {
 			return err
 		}
 	}
-	_, err := tx.Exec(`UPDATE crew_messages SET body = '', deleted_at = ? WHERE id = ?`, time.Now(), messageID)
+	_, err := tx.Exec(`UPDATE crew_messages SET body = '', sealed = NULL, deleted_at = ? WHERE id = ?`, time.Now(), messageID)
 	return err
 }
 
 func (r *CrewRepository) React(messageID int64, userID, reaction string, on bool) (CrewSent, error) {
-	return r.change("react", messageID, userID, func(tx *sqlx.Tx, _ *CrewSent, _ models.CrewMessage) (bool, error) {
+	return r.change("react", messageID, userID, func(tx *sqlx.Tx, _ *CrewSent, message models.CrewMessage) (bool, error) {
+		// As open or closed as the message itself
+		if models.ValidCrewMark(reaction) != (message.Sealed != nil) {
+			return false, ErrCrewPlain
+		}
+		var before int
+		if err := tx.Get(&before, `SELECT COUNT(*) FROM crew_reactions WHERE message_id = ? AND user_id = ?`, messageID, userID); err != nil {
+			return false, err
+		}
+		if on && before >= models.CrewMaxReactions {
+			return false, nil
+		}
 		query, args := `DELETE FROM crew_reactions WHERE message_id = ? AND user_id = ? AND reaction = ?`, []any{messageID, userID, reaction}
 		if on {
 			query, args = `INSERT IGNORE INTO crew_reactions (message_id, user_id, reaction, created_at) VALUES (?, ?, ?, ?)`, append(args, time.Now())

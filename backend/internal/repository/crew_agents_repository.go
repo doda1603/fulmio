@@ -916,6 +916,9 @@ func (r *CrewRepository) SendAsAgent(answer CrewAnswer) (CrewSent, error) {
 		if err != nil {
 			return err
 		}
+		if channel.Kind == models.CrewKindDirect {
+			return ErrCrewForbidden // asked before agents left the conversations between two
+		}
 		if err := tx.Select(&sent.Members, crewReadersQuery, channel.ID); err != nil {
 			return err
 		}
