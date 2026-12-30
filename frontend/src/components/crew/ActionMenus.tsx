@@ -53,7 +53,7 @@ export function MessageActions({ message, canModerate, operator, direct, onClose
 					{t`Antworten`}
 				</Act>
 			)}
-			{mine && message.body && (
+			{mine && message.body && !message.readable && (
 				<Act icon="pencil-simple" onClick={then(() => edit(message))}>
 					{t`Bearbeiten`}
 				</Act>

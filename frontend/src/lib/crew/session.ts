@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { DEFAULT_FILTER, type CrewFilter } from './filter';
 import { CrewError, problemOf, isTemporary, type CrewApi, type Draft } from './api';
 import type { DeviceCache } from './deviceCache';
@@ -125,7 +126,7 @@ export interface CrewDeps {
 	onVoice?: (event: VoiceEvent | { t: 'ready' }) => void;
 	onRun?: (event: AgentEvent) => void;
 	/** Opens and closes what goes between two people, see sealer.ts */
-	sealer?: Pick<Sealer, 'concerns' | 'open' | 'closes' | 'seal' | 'mark'>;
+	sealer?: Pick<Sealer, 'concerns' | 'open' | 'outdated' | 'closes' | 'seal' | 'mark'>;
 	/** Keys have changed, on another device or with somebody else. Also after a time without a connection. */
 	onKeys?: () => void | Promise<void>;
 	/** Attachments that are gone, without `files` all of the channel */
@@ -368,13 +369,17 @@ export function createCrewSession(deps: CrewDeps) {
 		});
 	}
 
-	/** Tries again what could not be read here, with the keys there are now. */
+	/** Tries again what could not be read here, with the keys there are now. Also what those keys say something else about. */
 	function reopen(id: string) {
-		const closed = logs.get(id)?.blocks.flatMap((b) => b.messages.filter((m) => m.lock || m.unsure || m.reply?.lock)) ?? [];
-		if (closed.length === 0) return;
-		void opened(id, { messages: closed }, ({ messages }) => {
+		const { sealer } = deps;
+		const all = () => logs.get(id)?.blocks.flatMap((b) => b.messages) ?? [];
+		if (!sealer?.concerns(channelOf(id), all())) return;
+		void inTurn(id, async () => {
+			const again = await sealer.outdated(roomOf(id), all());
+			const messages = again.length > 0 ? await sealer.open(roomOf(id), again) : [];
 			const log = logs.get(id);
-			if (log) setLog(id, messages.reduce((now, message) => (findMessage(now, message.id) ? applyLive(now, now.rev, message).log : now), log));
+			if (stopped || !log || messages.length === 0) return;
+			setLog(id, messages.reduce((now, message) => (findMessage(now, message.id) ? applyLive(now, now.rev, message).log : now), log));
 		});
 	}
 
@@ -658,7 +663,7 @@ export function createCrewSession(deps: CrewDeps) {
 			if (!file.kept) continue;
 			// Whoever listens to it again does not have to load it
 			const sent = message?.files?.[i];
-			if (sent) void cache.saveImage(item.channel_id, sent.id, file.blob);
+			if (sent) void cache.saveImage(item.channel_id, sent, file.blob);
 			void cache.dropRecording(file.kept);
 			deps.onLost?.(item.channel_id, [file.kept]);
 		}
@@ -718,9 +723,18 @@ export function createCrewSession(deps: CrewDeps) {
 		return item.files.map((file) => file.id!);
 	}
 
-	/** Sends a text the way it has to go out. If the server knows newer keys the device looks for them and tries once more. */
-	async function sealed<T>(id: string, name: string, letter: Letter, send: (envelope: Envelope | undefined) => Promise<T>): Promise<T> {
-		const seal = async () => (await deps.sealer?.seal(roomOf(id), name, letter)) ?? undefined;
+	/**
+	 * Sends a text the way it has to go out. If the server knows newer keys the device looks for them
+	 * and tries once more. `must`: it was encrypted before, or what belongs to it is. Whatever has
+	 * happened since, it does not go out readable then.
+	 */
+	async function sealed<T>(id: string, name: string, letter: Letter, must: boolean, send: (envelope: Envelope | undefined) => Promise<T>): Promise<T> {
+		const seal = async () => {
+			const envelope = (await deps.sealer?.seal(roomOf(id), name, letter)) ?? undefined;
+			if (must && !envelope) throw new CrewError(409, t`Das lässt sich gerade nicht verschlüsseln. Unverschlüsselt schicken wir es nicht.`);
+			must = !!envelope;
+			return envelope;
+		};
 		try {
 			return await send(await seal());
 		} catch (error) {
@@ -729,6 +743,10 @@ export function createCrewSession(deps: CrewDeps) {
 			return send(await seal());
 		}
 	}
+
+	/** What a text says about the message it answers. Of a readable one also what it said, the server could change that. */
+	const answering = (reply: CrewReply | undefined): Pick<Letter, 'answers' | 'quote'> =>
+		reply ? { answers: reply.client_id, ...(!reply.sealed && { quote: { by: reply.author_id ?? '', text: reply.body } }) } : {};
 
 	/** One after the other per channel, so that they arrive in the order they were written. */
 	async function sendNext(lane: string): Promise<void> {
@@ -750,8 +768,8 @@ export function createCrewSession(deps: CrewDeps) {
 			// Taken back in the last moment
 			if (!outbox.some((o) => o.client_id === next.client_id)) throw new Error('discarded');
 			const draft: Draft = { client_id: next.client_id, body: next.body, reply_to: next.reply?.id, images, files };
-			const letter = { text: next.body, answers: next.reply?.client_id, files: closes ? enclosuresOf(next) : undefined };
-			const message = await sealed(channel, next.client_id, letter, (envelope) => api.send(channel, envelope ? { ...draft, body: '', images: closes ? [] : images, files: closes ? [...images, ...files] : files, sealed: envelope } : draft));
+			const letter = { text: next.body, ...answering(next.reply), files: closes ? enclosuresOf(next) : undefined };
+			const message = await sealed(channel, next.client_id, letter, closes, (envelope) => api.send(channel, envelope ? { ...draft, body: '', images: closes ? [] : images, files: closes ? [...images, ...files] : files, sealed: envelope } : draft));
 			await opened(channel, { messages: [message] }, ({ messages: [message] }) => onMessage(channel, message.rev, message));
 			dropOutgoing(next.client_id);
 		} catch (error) {
@@ -1002,7 +1020,10 @@ export function createCrewSession(deps: CrewDeps) {
 
 		/** With every moment of a recording. The others see that somebody speaks. */
 		speaks(channel: string) {
-			if (view.showsTyping) typer.speaks(channel);
+			if (!view.showsTyping) return;
+			// The server does not learn what kind of message comes afterwards, so it must not hear of it before
+			if (channelOf(channel)?.sealed) typer.wrote(channel, '…');
+			else typer.speaks(channel);
 		},
 
 		/** Nobody speaks any more, sent or not. */
@@ -1085,7 +1106,11 @@ export function createCrewSession(deps: CrewDeps) {
 		reopen: () => logs.forEach((_, id) => reopen(id)),
 
 		edit: (message: CrewMessage, body: string) =>
-			changeMessage(() => sealed(message.channel_id, message.client_id, { text: body, answers: message.reply?.client_id, files: message.enclosed }, (envelope) => api.edit(message.id, body, envelope))),
+			changeMessage(() => {
+				// Later than the version before, also if this device is behind the time
+				const letter = { text: body, ...answering(message.reply), files: message.enclosed, at: Math.max(Date.now(), (message.at ?? 0) + 1), first: message.first ?? message.at ?? Date.parse(message.created_at) };
+				return sealed(message.channel_id, message.client_id, letter, !!message.sealed, (envelope) => api.edit(message.id, body, envelope));
+			}),
 		remove: (id: number) => changeMessage(() => api.remove(id)),
 
 		/** For the superadmin, who does not run the channel. */

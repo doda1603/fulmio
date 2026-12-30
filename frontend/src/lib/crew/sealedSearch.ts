@@ -17,7 +17,7 @@ interface Line extends CrewHit {
 interface Deps {
 	load: (channel: string, before?: number) => Promise<{ lines: SealedLine[]; more: boolean }>;
 	/** Null for what this device cannot read */
-	read: (room: CrewChannel, line: SealedLine) => Promise<{ text: string; names: string[] } | null>;
+	read: (room: CrewChannel, line: SealedLine) => Promise<{ text: string; names: string[]; author: string } | null>;
 	filter: () => Promise<(text: string) => string>;
 }
 
@@ -86,9 +86,9 @@ export function createSealedSearch({ load, read, filter }: Deps, channels: reado
 				const batch = await load(from.room.id, from.before);
 				const opened = await Promise.all(batch.lines.map((line) => read(from.room, line)));
 				const fresh = batch.lines.flatMap((line, i): Line[] => {
-					const { text = '', names = [] } = opened[i] ?? {};
+					const { text = '', names = [], author = '' } = opened[i] ?? {};
 					if (!text && names.length === 0) return [];
-					return [{ id: line.id, channel_id: from.room.id, author_name: line.author_name, created_at: line.created_at, body: text, folded: fold(text), names, veiled: [text, ...names].some((words) => offence(words) !== '') }];
+					return [{ id: line.id, channel_id: from.room.id, author_name: author, created_at: line.created_at, body: text, folded: fold(text), names, veiled: [text, ...names].some((words) => offence(words) !== '') }];
 				});
 				lines = [...lines, ...fresh].sort((a, b) => b.id - a.id);
 				from.before = batch.lines.at(-1)?.id ?? from.before;

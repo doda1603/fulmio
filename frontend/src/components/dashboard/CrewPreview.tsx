@@ -4,6 +4,7 @@ import { currentUser } from '$lib/authService';
 import { crewApi } from '$lib/crew/api';
 import { lastLine, sortTalks, talkLine, waitingLine, type CrewDigest, type DigestChat } from '$lib/crew/digest';
 import { hueOf, initialsOf, nameOf } from '$lib/crew/hue';
+import { hasCrewKeys } from '$lib/crew/identityStore';
 import { shortMoment } from '$lib/crew/time';
 import { locale } from '$lib/i18n/language';
 import { useBeat } from '$lib/react/useBeat';
@@ -20,10 +21,10 @@ import { WidgetCard } from './WidgetCard';
 /** A card about a chat is only worth something if it is up to date. */
 const REFRESH_MS = 30_000;
 
-/** What it takes to open an encrypted line is only loaded once there is one. */
-async function loadDigest(me: string): Promise<CrewDigest> {
+/** What it takes to open an encrypted line is only loaded where there can be one. */
+async function loadDigest(me: { id: string; name: string }): Promise<CrewDigest> {
 	const digest = await crewApi.digest();
-	if (!digest.chats.some((chat) => chat.last?.sealed)) return digest;
+	if (!digest.chats.some((chat) => chat.last?.sealed) && !(await hasCrewKeys(me.id))) return digest;
 	return (await import('$lib/crew/digestLetters')).openLines(digest, me);
 }
 
@@ -35,7 +36,7 @@ export function CrewPreview() {
 	const user = useStore(currentUser);
 	const beat = useBeat(REFRESH_MS);
 	const me = user?.id ?? '';
-	const { data, pending } = useLoaded(`digest-${beat}-${me}`, () => loadDigest(me));
+	const { data, pending } = useLoaded(`digest-${beat}-${me}`, () => loadDigest({ id: me, name: user?.username ?? '' }));
 
 	return (
 		<WidgetCard href="/crew" title="Crew" module="crew" accent="ember" linksInside badge={data && data.mentions > 0 && <Mentions count={data.mentions} />}>

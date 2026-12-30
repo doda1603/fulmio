@@ -4,6 +4,7 @@ import (
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/base64"
+	"encoding/json"
 	"strconv"
 	"strings"
 	"testing"
@@ -148,6 +149,119 @@ func TestCrewSealedMessage(t *testing.T) {
 	var left int
 	f.must(f.repo.db.Get(&left, `SELECT COUNT(*) FROM crew_messages WHERE id = ? AND (sealed IS NOT NULL OR body <> '')`, id))
 	f.equal("left", left, 0)
+}
+
+// Envelopes can be a hundred times as large as an ordinary one. However many of
+// them there are, no answer may take the memory of the server.
+func TestCrewSealedAnswersStaySmall(t *testing.T) {
+	f := crewTest(t, "anna", "ben")
+	direct := f.pairWithKeys("anna", "ben")
+	const count, size = 40, 40_000
+	var last int64
+	for range count {
+		draft, _ := f.attached(f.sealedBy(direct, "anna", sealedText, 1, 1), 1, true)
+		draft.Sealed.CT, draft.ReplyTo = strings.Repeat("A", size), last
+		sent, err := f.repo.Send(draft)
+		f.must(err)
+		last = sent.Message.ID
+	}
+	access, err := f.repo.Access(direct, f.users["ben"])
+	f.must(err)
+	small := func(what string, value any) {
+		t.Helper()
+		data, err := json.Marshal(value)
+		f.must(err)
+		if len(data) > 2*models.CrewSealedRoom+100_000 {
+			t.Errorf("%s: %d KB", what, len(data)>>10)
+		}
+	}
+
+	// All of it still arrives, in more pieces
+	seen, before := 0, int64(0)
+	for {
+		page, err := f.repo.Page(access, before, 0, 0)
+		f.must(err)
+		small("page", page)
+		for _, m := range page.Messages {
+			if m.Sealed != nil {
+				seen++
+			}
+		}
+		if !page.MoreBefore {
+			break
+		}
+		before = page.Messages[0].ID
+	}
+	f.equal("messages", seen, count)
+	around, err := f.repo.Page(access, 0, 0, last-count/2)
+	f.must(err)
+	small("around", around)
+	f.equal("on both sides", []bool{around.MoreBefore, around.MoreAfter}, []bool{true, true})
+	changes, err := f.repo.Changes(access, 0)
+	f.must(err)
+	small("changes", changes)
+	f.equal("too much to catch up", changes.Reset, true)
+
+	seen, before = 0, 0
+	for more := true; more; {
+		var lines []models.CrewSealedLine
+		lines, more, err = f.repo.SealedLines(access, before)
+		f.must(err)
+		small("lines", lines)
+		seen, before = seen+len(lines), lines[len(lines)-1].ID
+	}
+	f.equal("lines", seen, count)
+	seen = 0
+	for more := true; more; {
+		var files []models.CrewStoredFile
+		files, more, err = f.repo.ChannelFiles(access, CrewListFiles, false, seen)
+		f.must(err)
+		small("files", files)
+		seen += len(files)
+	}
+	f.equal("files", seen, count)
+}
+
+// What was readable before stays readable, with all that hangs on it.
+func TestCrewSealedLeavesTheOldAlone(t *testing.T) {
+	f := crewTest(t, "anna", "ben")
+	f.forgetKeys()
+	anna, ben := f.users["anna"], f.users["ben"]
+	direct, err := f.repo.OpenDirect(anna, ben)
+	f.must(err)
+	old := f.send(direct, "anna", "Von früher")
+	open := func() bool {
+		t.Helper()
+		access, err := f.repo.Access(direct, anna)
+		f.must(err)
+		must, err := f.repo.MustSeal(access.Channel, anna)
+		f.must(err)
+		return !must
+	}
+	f.must(f.repo.AddIdentity(anna, identityOf(1, "anna")))
+	f.equal("Ben has no keys yet", open(), true)
+	f.must(f.repo.AddIdentity(ben, identityOf(1, "ben")))
+	f.equal("no readable picture any more, even before the first text", open(), false)
+	envelope := f.sealedBy(direct, "anna", sealedText, 1, 1)
+	_, err = f.repo.Edit(old.Message.ID, anna, "", envelope.Sealed)
+	f.wants(err, ErrCrewPlain)
+	_, err = f.repo.Send(envelope)
+	f.must(err)
+	_, err = f.repo.Edit(old.Message.ID, anna, "", envelope.Sealed)
+	f.wants(err, ErrCrewPlain)
+	_, err = f.repo.Edit(old.Message.ID, anna, "Anders", nil)
+	f.wants(err, ErrCrewPlain)
+	_, err = f.repo.Delete(old.Message.ID, anna)
+	f.must(err)
+	f.equal("still not", open(), false)
+
+	f.wants(f.repo.Remember(models.CrewMemory{ChannelID: direct, Text: "Anna mag Kuchen", ByID: anna}, "", 0), ErrCrewForbidden)
+	channel := f.channel("anna", true)
+	access, err := f.repo.Access(channel, anna)
+	f.must(err)
+	must, err := f.repo.MustSeal(access.Channel, anna)
+	f.must(err)
+	f.equal("channels are not concerned", must, false)
 }
 
 func TestCrewSealedReport(t *testing.T) {

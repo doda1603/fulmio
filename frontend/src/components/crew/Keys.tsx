@@ -98,7 +98,7 @@ export function KeysSheet({ onClose }: { onClose: () => void }) {
 					<ul className="cw-points mt-4">
 						<li>{t`Dein Gerät macht dafür einen eigenen Schlüssel. Was ihr euch schreibt, könnt dann nur ihr zwei lesen, auch der Betreiber nicht.`}</li>
 						<li>{t`Du bekommst einen Wiederherstellungscode. Schreib ihn auf: Ohne ihn und ohne ein Gerät, das schon dabei ist, kommt niemand mehr an den Verlauf, auch wir nicht.`}</li>
-						<li>{t`Dein Passwort für Fulmio hilft dabei nicht. Das bekommt der Server zu sehen, diesen Code nie.`}</li>
+						<li>{t`Dein Passwort für Fulmio ersetzt den Code nicht. Das bekommt der Server zu sehen, den Code nie. Gefragt wirst du danach, damit niemand anderes an deinem Konto Schlüssel anlegt.`}</li>
 						<li>{LIMIT}</li>
 					</ul>
 				</SheetBody>
@@ -135,8 +135,8 @@ export function KeysSheet({ onClose }: { onClose: () => void }) {
 				<Notice>{NOT_YET}</Notice>
 				<div className="mt-3">
 					<Choice icon="device-mobile" title={t`Gerät hinzufügen`} note={t`Zeigt einen Code, mit dem dein anderes Gerät dazukommt.`} onClick={() => setStep('add-device')} />
-					<Choice icon="key" title={t`Neuer Wiederherstellungscode`} note={t`Wenn du den alten nicht mehr findest oder ihn jemand gesehen hat.`} onClick={() => setStep('new-code')} />
-					<Choice icon="arrow-counter-clockwise" title={t`Von vorn anfangen`} note={t`Mit neuen Schlüsseln, wenn jemand an die alten gekommen ist.`} onClick={() => setStep('begin-anew')} />
+					<Choice icon="key" title={t`Neuer Wiederherstellungscode`} note={t`Wenn du den alten nicht mehr findest.`} onClick={() => setStep('new-code')} />
+					<Choice icon="arrow-counter-clockwise" title={t`Von vorn anfangen`} note={t`Mit neuen Schlüsseln, wenn jemand an die alten oder an deinen Code gekommen ist.`} onClick={() => setStep('begin-anew')} />
 				</div>
 				<p className="cw-note mt-3">{LIMIT}</p>
 			</SheetBody>
@@ -204,7 +204,6 @@ function NewCode({ step, code, onBack, onDone }: { step: keyof typeof TITLES; co
 			</>
 		);
 	}
-	const asks = step !== 'set-up';
 	return (
 		<form className="flex min-h-0 flex-col" onSubmit={submitTo(() => confirm())}>
 			<SheetHeader title={step === 'new-code' ? TITLES[step] : TITLES['set-up']} description={t`Er wird nur dieses eine Mal angezeigt`} />
@@ -224,12 +223,12 @@ function NewCode({ step, code, onBack, onDone }: { step: keyof typeof TITLES; co
 					</button>
 				</div>
 				<p className="cw-note mt-4">{t`Schreib ihn auf Papier oder leg ihn in einen Passwortmanager. Damit öffnest du deine Schlüssel auf einem neuen Gerät. Wir kennen ihn nicht und können ihn dir nicht noch einmal geben.`}</p>
-				{step === 'new-code' && <p className="cw-note mt-2">{t`Der alte Code gilt danach nicht mehr.`}</p>}
+				{step === 'new-code' && <p className="cw-note mt-2">{t`Der alte Code gilt danach nicht mehr. Hat ihn jemand gesehen, fang lieber von vorn an: Die Schlüssel selbst bleiben hier dieselben.`}</p>}
 				<label className="cw-choice mt-4 items-center">
 					<input type="checkbox" checked={noted} disabled={!code} onChange={(event) => setNoted(event.target.checked)} />
 					<span className="font-semibold">{t`Ich habe den Code notiert`}</span>
 				</label>
-				{asks && <Password value={password} onChange={setPassword} />}
+				<Password value={password} onChange={setPassword} />
 				<div className="mt-3">
 					<Problem text={problem} />
 				</div>
@@ -238,7 +237,7 @@ function NewCode({ step, code, onBack, onDone }: { step: keyof typeof TITLES; co
 				<button type="button" className="cw-btn" data-kind="plain" onClick={onBack}>
 					{t`Zurück`}
 				</button>
-				<button type="submit" className="cw-btn" data-kind="main" disabled={busy || !code || !noted || (asks && !password)}>
+				<button type="submit" className="cw-btn" data-kind="main" disabled={busy || !code || !noted || !password}>
 					{t`Fertig`}
 				</button>
 			</SheetFooter>
@@ -381,7 +380,7 @@ export function SafetyNumber({ channel }: { channel: CrewChannel }) {
 	const { data, error } = useLoaded(ready ? `${channel.id}-${news}` : '', async () => {
 		const own = ready ? keyring.current() : null;
 		if (!own) return null;
-		const peer = await keyring.peer(channel.id, channel.peer_id);
+		const peer = await keyring.peer(channel.id, channel.name, channel.peer_id);
 		return { peer, number: peer.identity ? await safetyNumber(own, peer.identity) : [] };
 	});
 	const peer = data?.peer;
@@ -417,6 +416,7 @@ export function SafetyNumber({ channel }: { channel: CrewChannel }) {
 							))}
 						</p>
 						<p className="cw-note">{t`Bei ${name} muss dieselbe Nummer stehen. Vergleicht sie nebeneinander oder am Telefon, nicht hier im Chat.`}</p>
+						<p className="cw-note mt-2">{t`Bis dahin verlässt sich dieses Gerät darauf, dass der Server beim ersten Mal den richtigen Schlüssel genannt hat. Auf jedem weiteren Gerät vergleicht ihr noch einmal.`}</p>
 						{peer.verified && (
 							<p className="mt-4 flex items-center gap-2 font-semibold" role="status">
 								<Icon name="shield-check" duotone className="h-5 w-5" />

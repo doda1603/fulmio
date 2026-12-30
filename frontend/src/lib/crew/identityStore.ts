@@ -18,6 +18,16 @@ export interface Pin {
 	mine: number;
 }
 
+/**
+ * What this device has seen of a conversation. From then on it is encrypted, and with this person,
+ * whatever the server says about it later.
+ */
+export interface Bond {
+	peer: string;
+	/** Number of the first encrypted message this device has opened. After it nothing readable comes in any more. */
+	first: number | null;
+}
+
 function run<T>(mode: IDBTransactionMode, use: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> {
 	return new Promise((resolve, reject) => {
 		const open = indexedDB.open(NAME, 1);
@@ -46,10 +56,23 @@ export const identityStore = {
 	},
 	pin: async (user: string, peer: string) => ((await run('readonly', (s) => s.get(`pin:${user}:${peer}`))) as Pin | undefined) ?? null,
 	savePin: async (user: string, peer: string, pin: Pin) => void (await run('readwrite', (s) => s.put(pin, `pin:${user}:${peer}`))),
-	/** Number of the first encrypted message of a conversation this device has opened. After it nothing readable comes in any more. */
-	since: async (user: string, channel: string) => ((await run('readonly', (s) => s.get(`since:${user}:${channel}`))) as number | undefined) ?? null,
-	saveSince: async (user: string, channel: string, id: number) => void (await run('readwrite', (s) => s.put(id, `since:${user}:${channel}`)))
+	bond: async (user: string, channel: string) => ((await run('readonly', (s) => s.get(`bond:${user}:${channel}`))) as Bond | undefined) ?? null,
+	/** Adds to what is known. A conversation never changes hands, and its beginning only moves back. */
+	bind: async (user: string, channel: string, more: Partial<Bond>) =>
+		void (await run('readwrite', (s) => {
+			const known = s.get(`bond:${user}:${channel}`) as IDBRequest<Bond | undefined>;
+			known.onsuccess = () => s.put(tighter(known.result, more), `bond:${user}:${channel}`);
+			return known;
+		})),
+	/** Who somebody is that goes by a name. People tell each other apart by it, so nobody else may take its place unnoticed. */
+	named: async (user: string, name: string) => ((await run('readonly', (s) => s.get(`name:${user}:${name.toLowerCase()}`))) as string | undefined) ?? null,
+	saveName: async (user: string, name: string, peer: string) => void (await run('readwrite', (s) => s.put(peer, `name:${user}:${name.toLowerCase()}`)))
 };
+
+export function tighter(known: Bond | undefined, { peer = '', first = null }: Partial<Bond>): Bond {
+	const least = Math.min(known?.first ?? Infinity, first ?? Infinity);
+	return { peer: known?.peer || peer, first: least === Infinity ? null : least };
+}
 
 export type IdentityStore = typeof identityStore;
 

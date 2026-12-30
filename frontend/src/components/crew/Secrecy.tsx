@@ -1,7 +1,8 @@
 import { t } from '@lingui/core/macro';
 import { useState } from 'react';
 import type { Secrecy } from '$lib/crew/sealer';
-import type { CrewChannel, Lock } from '$lib/crew/types';
+import { dateAndClock } from '$lib/crew/time';
+import type { CrewChannel, CrewMessage, Lock } from '$lib/crew/types';
 import { useLoaded } from '$lib/react/useLoaded';
 import { Icon } from '../ui/Icon';
 import { useCrew, useKeyring } from './context';
@@ -41,8 +42,9 @@ export function SecrecyLine({ state }: { state: Secrecy | null }) {
 /** Who can read what is written here */
 export function secrecyNote(channel: CrewChannel, state: Secrecy | null): string {
 	if (state === 'waiting') return t`${PAIR_NOTE} ${channelTitle(channel)} hat noch keine Schlüssel eingerichtet. Danach verschlüsselt ihr von selbst.`;
-	if (!channel.sealed && state !== 'on') return PAIR_NOTE;
-	return t`Was ihr euch schickt, ist Ende-zu-Ende-verschlüsselt: Texte, Bilder, Dateien, Sprachnachrichten und Reaktionen. Nur ihr zwei könnt es öffnen, der Betreiber nur eine Nachricht, die einer von euch meldet. Er sieht, wann ihr euch schreibt und wie groß etwas ist.`;
+	// What this device knows counts more than what the server says of the conversation
+	if (!channel.sealed && state !== 'on' && !isShut(state)) return PAIR_NOTE;
+	return t`Was ihr euch schickt, ist Ende-zu-Ende-verschlüsselt: Texte, Bilder, Dateien, Sprachnachrichten und Reaktionen. Nur ihr zwei könnt es öffnen, der Betreiber nur eine Nachricht, die einer von euch meldet. Er sieht, wann ihr euch schreibt, tippt und lest, welche Nachricht eine andere beantwortet und wie groß etwas ist.`;
 }
 
 /** Whether somebody can write there right now */
@@ -132,9 +134,31 @@ export function LockedText({ lock }: { lock: Lock }) {
 	);
 }
 
-/** Below something that may not be from whom it says. `exposed`: readable, where only encrypted texts should come. `extra`: an attachment the text says nothing about. */
-export function Doubt({ author, what }: { author: string; what: 'exposed' | 'extra' | 'unsure' }) {
+/** Next to the time: how it was encrypted, if not like everything else here. A message right below says it too. */
+export function Older({ message: { readable, former } }: { message: Pick<CrewMessage, 'readable' | 'former'> }) {
+	if (!readable && !former) return null;
+	const text = readable ? t`Unverschlüsselt` : t`Mit früheren Schlüsseln verschlüsselt`;
+	return (
+		<span className="self-center" style={{ color: 'var(--cw-faint)' }} data-tip={text}>
+			<Icon name={readable ? 'lock-simple-open' : 'key'} className="h-3.5 w-3.5" label={text} />
+		</span>
+	);
+}
+
+/** Why somebody should be careful with a message, the worst first. Null if nothing speaks against it. */
+export function doubtsIn({ exposed, late, unsure, written }: CrewMessage): 'exposed' | 'late' | 'unsure' | 'written' | null {
+	return exposed ? 'exposed' : late ? 'late' : unsure ? 'unsure' : written ? 'written' : null;
+}
+
+/**
+ * Below something that may not be from whom it says. `exposed`: readable, where only encrypted texts should come.
+ * `extra`: an attachment the text says nothing about. `late`: with keys that were replaced by then. `written`: an old one, handed out again.
+ */
+export function Doubt({ message, what }: { message: CrewMessage; what: 'exposed' | 'extra' | 'late' | 'unsure' | 'written' }) {
+	const author = message.author_name;
 	const text = {
+		late: t`Mit alten Schlüsseln geschrieben, obwohl es schon neue gab. Vielleicht hat das nicht ${nameOf(author)} geschrieben.`,
+		written: t`Laut dem Gerät von ${nameOf(author)} geschrieben: ${dateAndClock(message.written ?? 0)}. Vielleicht ist das eine alte Nachricht.`,
 		exposed: t`Kam unverschlüsselt an. Vielleicht hat das nicht ${nameOf(author)} geschrieben.`,
 		extra: t`Ein Anhang kam unverschlüsselt an. Vielleicht ist er nicht von ${nameOf(author)}.`,
 		unsure: t`Mit neuen Schlüsseln geschrieben, die du noch nicht angesehen hast.`

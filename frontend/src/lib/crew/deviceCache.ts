@@ -1,9 +1,9 @@
 import { cacheKey } from '../native/shell';
-import { ACCOUNT_PAGE_CACHES } from '../pwa/accountData';
+import { ACCOUNT_PAGE_CACHES, holdsSession } from '../pwa/accountData';
 import { tailOf, type ChannelLog } from './log';
 import type { WordList } from './offence';
 import type { Take } from './recording';
-import type { CrewState } from './types';
+import type { CrewFile, CrewState } from './types';
 
 /**
  * What this device keeps of Crew, so that a channel is there before the server answers: the
@@ -19,8 +19,14 @@ const TAKES = `${PREFIX}takes`;
 const UNHEARD = `${PREFIX}unheard`;
 const WORDS = `${PREFIX}words`;
 const channelKey = (id: string) => `${PREFIX}channel/${id}`;
-const imageKey = (channel: string, id: string) => `${PREFIX}image/${channel}/${id}`;
+/**
+ * Encrypted ones also go by their key. The server decides about the numbers, it could otherwise give
+ * a new picture that of an old one, and this device would show the old one.
+ */
+const imageKey = (channel: string, { id, key }: Attachment) => `${PREFIX}image/${channel}/${id}${key ? `?key=${encodeURIComponent(key)}` : ''}`;
 const recordingKey = (id: string) => `${PREFIX}recording/${id}`;
+
+type Attachment = Pick<CrewFile, 'id' | 'key'>;
 
 async function store(): Promise<Cache | null> {
 	try {
@@ -41,6 +47,7 @@ async function read<T>(key: string): Promise<T | null> {
 }
 
 async function write(key: string, value: unknown): Promise<void> {
+	if (!holdsSession()) return;
 	try {
 		await (await store())?.put(key, new Response(JSON.stringify(value), { headers: { 'Content-Type': 'application/json' } }));
 	} catch {
@@ -71,6 +78,7 @@ async function readBlob(key: string): Promise<Blob | null> {
 }
 
 async function writeBlob(key: string, blob: Blob): Promise<void> {
+	if (!holdsSession()) return;
 	try {
 		await (await store())?.put(key, new Response(blob, { headers: { 'Content-Type': blob.type } }));
 	} catch {}
@@ -103,16 +111,16 @@ export const deviceCache = {
 	words: () => read<WordList>(WORDS),
 	saveWords: (data: WordList) => write(WORDS, data),
 	/** Pictures of agents belong to no channel, their name is their content */
-	avatar: (id: string) => deviceCache.image('avatars', id),
-	saveAvatar: (id: string, blob: Blob) => deviceCache.saveImage('avatars', id, blob),
+	avatar: (id: string) => deviceCache.image('avatars', { id }),
+	saveAvatar: (id: string, blob: Blob) => deviceCache.saveImage('avatars', { id }, blob),
 	/** Pictures and voice messages, each by the id of its attachment */
-	image: (channel: string, id: string) => readBlob(imageKey(channel, id)),
-	saveImage: (channel: string, id: string, blob: Blob) => writeBlob(imageKey(channel, id), blob),
+	image: (channel: string, file: Attachment) => readBlob(imageKey(channel, file)),
+	saveImage: (channel: string, file: Attachment, blob: Blob) => writeBlob(imageKey(channel, file), blob),
 	/** What is deleted on the server does not stay here either. */
 	async dropImages(channel: string, ids: readonly string[]): Promise<void> {
 		try {
 			const cache = await store();
-			for (const id of ids) await cache?.delete(imageKey(channel, id));
+			for (const id of ids) await cache?.delete(imageKey(channel, { id }), { ignoreSearch: true });
 		} catch {}
 	},
 	/** Nothing stays of a channel this account may not read any more. */

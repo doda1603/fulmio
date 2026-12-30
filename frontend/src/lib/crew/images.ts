@@ -89,22 +89,25 @@ const MAX_SHOWN = 150;
  * the superadmin sees because of a report.
  */
 export function imageUrl(channel: string, image: Shown, reported = false): Promise<string> {
-	return keep(`${reported ? 'reported' : 'member'}:${image.id}`, () => imageBlob(channel, image, reported));
+	return keep(`${reported ? 'reported' : 'member'}:${nameOf(channel, image)}`, () => imageBlob(channel, image, reported));
 }
 
 /** What it takes to load one */
 type Shown = Pick<CrewImage, 'id' | 'key' | 'size'>;
 
+/** The number alone comes from the server, see deviceCache.ts */
+const nameOf = (channel: string, { id, key = '' }: Shown) => `${channel}:${id}:${key}`;
+
 async function imageBlob(channel: string, { id, key, size }: Shown, reported: boolean): Promise<Blob> {
-	const kept = reported ? null : await deviceCache.image(channel, id);
+	const kept = reported ? null : await deviceCache.image(channel, { id, key });
 	if (kept) return kept;
 	const blob = key ? await loadAttachment({ id, key, size, name: '', mime: '' }, reported) : await crewApi.image(id, reported);
-	if (!reported) void deviceCache.saveImage(channel, id, blob);
+	if (!reported) void deviceCache.saveImage(channel, { id, key }, blob);
 	return blob;
 }
 
 /** Small and square, for a list. Dozens of photos in full size are too much for the memory of a phone. */
-export const thumbUrl = (channel: string, image: Shown) => keep(`thumb:${image.id}`, async () => squareOf(await imageBlob(channel, image, false), THUMB_SIDE));
+export const thumbUrl = (channel: string, image: Shown) => keep(`thumb:${nameOf(channel, image)}`, async () => squareOf(await imageBlob(channel, image, false), THUMB_SIDE));
 
 export function avatarUrl(id: string): Promise<string> {
 	return keep(`avatar:${id}`, async () => {

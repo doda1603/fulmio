@@ -152,7 +152,7 @@ These are plans, not promises.
 
 Fulmio started in 2024, at first entirely without AI. By now the code is written with Claude Opus.
 
-It is still not the classic kind of vibe coding. I have worked in IT for many years. I decide what gets built and how it should behave, and I check what comes out. About 2,800 tests for the page and 450 for the server run with every push, together with type checks, a linter and a scan for keys.
+It is still not the classic kind of vibe coding. I have worked in IT for many years. I decide what gets built and how it should behave, and I check what comes out. About 3,000 tests for the page and 500 for the server run with every push, together with type checks, a linter and a scan for keys.
 
 What brings it all together is the dashboard:
 

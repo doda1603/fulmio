@@ -29,6 +29,10 @@ var crewCrowds = map[string]bool{
 	// Of everybody with keys, whenever a device connects
 	"GET /api/crew/keys":                   true,
 	"GET /api/crew/channels/:id/peer-keys": true,
+	// Up to 500 KB of encrypted texts each, many of them at once would take the memory
+	"GET /api/crew/channels/:id/sealed": true,
+	"GET /api/crew/channels/:id/files":  true,
+	"GET /api/crew/storage":             true,
 }
 
 // CrewQueue lets the frequent requests of Crew wait for their turn. It has to

@@ -3,6 +3,7 @@ package repository
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/jmoiron/sqlx"
@@ -36,11 +37,44 @@ func (r *CrewRepository) ensureSealedSchema() error {
 	return nil
 }
 
+// room is how many of the next messages fit into an answer, at most `most`. Only
+// encrypted conversations have some that are so large, and quotes bring theirs along.
+func (r *CrewRepository) room(channel models.CrewChannel, most int, tail string, args ...any) (int, error) {
+	if !channel.Sealed {
+		return most, nil
+	}
+	sizes := []int{}
+	if err := r.db.Select(&sizes, `SELECT COALESCE(LENGTH(m.sealed), 0) + COALESCE(LENGTH(q.sealed), 0) FROM crew_messages m
+		LEFT JOIN crew_messages q ON q.id = m.reply_to `+tail+` LIMIT ?`, append(slices.Clone(args), most)...); err != nil {
+		return 0, err
+	}
+	total := 0
+	for i, size := range sizes {
+		if total += size; total > models.CrewSealedRoom && i > 0 {
+			return i, nil
+		}
+	}
+	return most, nil
+}
+
+// MustSeal says whether nothing readable may go into a channel any more. For
+// attachments: they come before the text that decides about it.
+func (r *CrewRepository) MustSeal(channel models.CrewChannel, userID string) (bool, error) {
+	if channel.Kind != models.CrewKindDirect || channel.Sealed {
+		return channel.Sealed, nil
+	}
+	mine, theirs, err := pairKeys(r.db, channel.ID, userID)
+	if err != nil {
+		return false, fmt.Errorf("crew must seal: %w", err)
+	}
+	return mine > 0 && theirs > 0, nil
+}
+
 // pairKeys are the newest versions of the keys of the two people in a direct
 // channel, 0 without any. The other one may have no account any more.
-func pairKeys(tx *sqlx.Tx, channelID, userID string) (mine, theirs int, err error) {
+func pairKeys(tx sqlx.Queryer, channelID, userID string) (mine, theirs int, err error) {
 	var pair string
-	if err := tx.Get(&pair, `SELECT COALESCE(pair, '') FROM crew_channels WHERE id = ?`, channelID); err != nil {
+	if err := sqlx.Get(tx, &pair, `SELECT COALESCE(pair, '') FROM crew_channels WHERE id = ?`, channelID); err != nil {
 		return 0, 0, err
 	}
 	a, b, _ := strings.Cut(pair, ":")
@@ -48,7 +82,7 @@ func pairKeys(tx *sqlx.Tx, channelID, userID string) (mine, theirs int, err erro
 		UserID  string `db:"user_id"`
 		Version int    `db:"version"`
 	}{}
-	if err := tx.Select(&rows, `SELECT user_id, MAX(version) AS version FROM crew_identities WHERE user_id IN (?, ?) GROUP BY user_id`, a, b); err != nil {
+	if err := sqlx.Select(tx, &rows, `SELECT user_id, MAX(version) AS version FROM crew_identities WHERE user_id IN (?, ?) GROUP BY user_id`, a, b); err != nil {
 		return 0, 0, err
 	}
 	for _, row := range rows {
@@ -111,16 +145,25 @@ func sealedAlike(tx *sqlx.Tx, messageID int64, sealed bool) error {
 // a device that looks for something. The server cannot do that for it.
 func (r *CrewRepository) SealedLines(access models.CrewAccess, before int64) (lines []models.CrewSealedLine, more bool, err error) {
 	lines = []models.CrewSealedLine{}
-	query, args := `SELECT m.id, m.author_id, COALESCE(m.author_label, u.username, '') AS author_name, m.client_id, m.created_at, m.sealed`+crewMessageFrom+
-		`WHERE m.channel_id = ? AND m.id >= ? AND m.sealed IS NOT NULL AND m.deleted_at IS NULL`, []any{access.Channel.ID, access.VisibleFrom}
-	if before > 0 {
-		query, args = query+` AND m.id < ?`, append(args, before)
+	// In a large channel it would go through everything to find nothing
+	if !access.Channel.Sealed {
+		return lines, false, nil
 	}
-	if err := r.db.Select(&lines, query+` ORDER BY m.id DESC LIMIT ?`, append(args, models.CrewSealedBatch+1)...); err != nil {
+	where, args := `WHERE m.channel_id = ? AND m.id >= ? AND m.sealed IS NOT NULL AND m.deleted_at IS NULL`, []any{access.Channel.ID, access.VisibleFrom}
+	if before > 0 {
+		where, args = where+` AND m.id < ?`, append(args, before)
+	}
+	where += ` ORDER BY m.id DESC`
+	fits, err := r.room(access.Channel, models.CrewSealedBatch, where, args...)
+	if err == nil {
+		err = r.db.Select(&lines, `SELECT m.id, m.author_id, COALESCE(m.author_label, u.username, '') AS author_name, m.client_id, m.created_at, m.sealed`+crewMessageFrom+
+			where+` LIMIT ?`, append(args, fits+1)...)
+	}
+	if err != nil {
 		return nil, false, fmt.Errorf("crew sealed lines: %w", err)
 	}
-	if len(lines) > models.CrewSealedBatch {
-		lines, more = lines[:models.CrewSealedBatch], true
+	if len(lines) > fits {
+		lines, more = lines[:fits], true
 	}
 	return lines, more, nil
 }

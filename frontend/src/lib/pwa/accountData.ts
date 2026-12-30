@@ -55,6 +55,15 @@ function localStore(): Storage | undefined {
 	}
 }
 
+/** Whether an account is signed in on this device, whichever tab has done it. Without that nothing of it may be put away here any more. */
+export function holdsSession(storage: Storage | undefined = localStore()): boolean {
+	try {
+		return storage?.getItem('auth_token') != null;
+	} catch {
+		return false;
+	}
+}
+
 function cacheStore(): CacheStorage | undefined {
 	return typeof caches === 'undefined' ? undefined : caches;
 }

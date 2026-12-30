@@ -9,11 +9,12 @@ const near = new Map<string, Promise<Blob>>();
 const MAX_NEAR = 6;
 
 export function recordingBlob(channel: string, file: CrewFile): Promise<Blob> {
-	const known = near.get(file.id);
-	near.delete(file.id);
+	const name = `${channel}:${file.id}:${file.key ?? ''}`;
+	const known = near.get(name);
+	near.delete(name);
 	const blob = known ?? load(channel, file);
-	near.set(file.id, blob);
-	if (!known) blob.catch(() => near.delete(file.id));
+	near.set(name, blob);
+	if (!known) blob.catch(() => near.delete(name));
 	for (const old of near.keys()) {
 		if (near.size <= MAX_NEAR) break;
 		near.delete(old);
@@ -22,10 +23,10 @@ export function recordingBlob(channel: string, file: CrewFile): Promise<Blob> {
 }
 
 async function load(channel: string, file: CrewFile): Promise<Blob> {
-	const kept = await deviceCache.image(channel, file.id);
+	const kept = await deviceCache.image(channel, file);
 	if (kept) return kept;
 	const blob = await loadAttachment(file);
-	void deviceCache.saveImage(channel, file.id, blob);
+	void deviceCache.saveImage(channel, file, blob);
 	return blob;
 }
 

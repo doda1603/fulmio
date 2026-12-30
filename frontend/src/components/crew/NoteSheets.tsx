@@ -25,6 +25,8 @@ export function Memory({ view, channel }: Props) {
 	const [text, setText] = useState('');
 	const [editing, setEditing] = useState<string | null>(null);
 	const owner = channel.manages;
+	// No agent reads it between two people any more, and what is new there is encrypted. What is left can only go.
+	const over = channel.kind === 'direct';
 	// An agent may write something down while the sheet is open
 	const { data, error } = useLoaded(`${channel.id}-${round}-${view.notes.memories}`, () => crewApi.memory(channel.id));
 	const [problem, run, busy] = useActionState(
@@ -49,7 +51,8 @@ export function Memory({ view, channel }: Props) {
 			<SheetBody>
 				<div className="space-y-4">
 					<Problem text={error ?? problem} />
-					{data?.entries.length === 0 && <p className="cw-note">{t`Noch nichts. Sag einem Agenten zum Beispiel: „Merk dir, dass der Müll dienstags abgeholt wird.“`}</p>}
+					{over && <p className="cw-note">{t`Zu zweit gibt es keine Agenten mehr, die das lesen. Diese Notizen sind nicht verschlüsselt, du kannst sie löschen.`}</p>}
+					{!over && data?.entries.length === 0 && <p className="cw-note">{t`Noch nichts. Sag einem Agenten zum Beispiel: „Merk dir, dass der Müll dienstags abgeholt wird.“`}</p>}
 					<ul>
 						{data?.entries.map((entry) =>
 							editing === entry.id ? (
@@ -69,9 +72,11 @@ export function Memory({ view, channel }: Props) {
 									</div>
 									{entry.may_change && (
 										<>
-											<button type="button" className="cw-icon" aria-label={t`Ändern: ${entry.text}`} data-tip={t`Ändern`} onClick={() => setEditing(entry.id)}>
-												<Icon name="pencil-simple" className="h-4 w-4" />
-											</button>
+											{!over && (
+												<button type="button" className="cw-icon" aria-label={t`Ändern: ${entry.text}`} data-tip={t`Ändern`} onClick={() => setEditing(entry.id)}>
+													<Icon name="pencil-simple" className="h-4 w-4" />
+												</button>
+											)}
 											<button type="button" className="cw-icon" aria-label={t`Löschen: ${entry.text}`} data-tip={t`Löschen`} disabled={busy} onClick={() => act(() => crewApi.deleteMemory(channel.id, entry.id))}>
 												<Icon name="trash" className="h-4 w-4" />
 											</button>
@@ -81,7 +86,7 @@ export function Memory({ view, channel }: Props) {
 							)
 						)}
 					</ul>
-					{data && (
+					{!over && data && (
 						<form className="flex gap-2" onSubmit={add}>
 							<input className="cw-input min-w-0 flex-1" aria-label={t`Neue Notiz`} placeholder={t`Selbst etwas eintragen`} maxLength={MAX_MEMORY} value={text} onChange={(event) => setText(event.target.value)} />
 							<button type="submit" className="cw-btn" data-kind="main" disabled={busy || !text.trim()}>

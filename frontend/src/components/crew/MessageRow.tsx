@@ -1,6 +1,7 @@
 import { plural, t } from '@lingui/core/macro';
-import { useState, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useState, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
 import { problemOf } from '$lib/crew/api';
+import { imageUrl } from '$lib/crew/images';
 import { noteLabel } from '$lib/crew/notes';
 import type { Outgoing } from '$lib/crew/session';
 import { clockOf, momentLabel } from '$lib/crew/time';
@@ -22,7 +23,7 @@ import { MessageBody } from './MessageBody';
 import { Dots } from './parts';
 import { Picture } from './Picture';
 import { PendingVoice, VoiceMessage } from './Recordings';
-import { Doubt, LockedText } from './Secrecy';
+import { Doubt, doubtsIn, LockedText, Older } from './Secrecy';
 import { useLongPress } from './useLongPress';
 
 const QUICK = ['thumb', 'heart', 'laugh'];
@@ -127,7 +128,7 @@ function Tools({ message }: { message: CrewMessage }) {
 			<button type="button" data-tip={t`Antworten`} aria-label={t`Antworten`} onClick={() => reply(replyTo(message))}>
 				<Icon name="arrow-bend-up-left" className="h-4 w-4" />
 			</button>
-			{message.author_id === me.id && !(message.body === '' && message.files?.some(isRecording)) && (
+			{message.author_id === me.id && !message.readable && !(message.body === '' && message.files?.some(isRecording)) && (
 				<button type="button" data-tip={t`Bearbeiten`} aria-label={t`Bearbeiten`} onClick={() => edit(message)}>
 					<Icon name="pencil-simple" className="h-4 w-4" />
 				</button>
@@ -241,6 +242,22 @@ function Attachments({ message }: { message: CrewMessage }) {
 	);
 }
 
+/**
+ * Loads the pictures of an encrypted message the filter hides, as if they were on screen. The words of
+ * the filter come from the server: from what is not loaded it could tell which of them are in the text.
+ */
+function Unseen({ message }: { message: CrewMessage }) {
+	const { covered } = useCrew();
+	const cover = covered.has(message.channel_id);
+	useEffect(() => {
+		if (cover) return;
+		for (const image of message.images) {
+			if (!image.gone) imageUrl(message.channel_id, image).catch(() => {});
+		}
+	}, [cover, message]);
+	return null;
+}
+
 interface RowProps {
 	message: CrewMessage;
 	head: boolean;
@@ -269,6 +286,7 @@ export function MessageRow({ message, head, names, readOnly, marked }: RowProps)
 	const [unveiled, setUnveiled] = useState(false);
 	const veiled = !!message.veiled && filter.texts && message.author_id !== me.id && !unveiled;
 	const bot = message.author_kind === 'agent';
+	const doubt = doubtsIn(message);
 	const { pressed, handlers } = useLongPress(() => open({ kind: 'message', message }));
 
 	/** While the list moves below the mouse nothing lights up, it would flicker from row to row. */
@@ -338,6 +356,7 @@ export function MessageRow({ message, head, names, readOnly, marked }: RowProps)
 						<time className="shrink-0 text-xs" style={{ color: 'var(--cw-faint)' }} dateTime={message.created_at}>
 							{momentLabel(message.created_at)}
 						</time>
+						<Older message={message} />
 						{message.spoken && (
 							<span className="self-center" style={{ color: 'var(--cw-faint)' }} data-tip={t`Gesprochen und automatisch mitgeschrieben`}>
 								<Icon name="microphone" className="h-3.5 w-3.5" label={t`Gesprochen`} />
@@ -347,14 +366,15 @@ export function MessageRow({ message, head, names, readOnly, marked }: RowProps)
 				)}
 				{message.lock && <LockedText lock={message.lock} />}
 				{veiled ? <Hidden text={VEILED} onShow={() => setUnveiled(true)} /> : message.body && <MessageBody body={message.body} me={me.name} />}
-				{(message.exposed || message.unsure) && <Doubt author={message.author_name} what={message.exposed ? 'exposed' : 'unsure'} />}
+				{doubt && <Doubt message={message} what={doubt} />}
 				{message.edited_at && (
 					<span className="text-xs" style={{ color: 'var(--cw-faint)' }}>
 						{t`(bearbeitet)`}
 					</span>
 				)}
 				{!veiled && <Attachments message={message} />}
-				{message.extra && <Doubt author={message.author_name} what="extra" />}
+				{veiled && message.sealed && <Unseen message={message} />}
+				{message.extra && <Doubt message={message} what="extra" />}
 				{message.sources && message.sources.length > 0 && <Sources sources={message.sources} />}
 				{message.notes && message.notes.length > 0 && <Noted message={message} readOnly={readOnly} />}
 				<Reactions message={message} names={names} readOnly={readOnly} />

@@ -193,6 +193,9 @@ export function continues(previous: CrewMessage | undefined, message: CrewMessag
 		previous.author_id === message.author_id &&
 		// The same agent under another persona is somebody else to the reader
 		previous.author_name === message.author_name &&
+		// How it was encrypted stands next to the name, so it has to hold for all below it
+		previous.readable === message.readable &&
+		previous.former === message.former &&
 		!message.reply &&
 		!message.reply_gone &&
 		dayOf(previous.created_at) === dayOf(message.created_at) &&

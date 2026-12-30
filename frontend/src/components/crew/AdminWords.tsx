@@ -13,7 +13,7 @@ export function AdminWords() {
 		<section>
 			<h3 className="font-semibold">{t`Eigene Wörter für den Filter`}</h3>
 			<p className="cw-note mb-3 mt-1">
-				{t`Sie gelten zusätzlich zur festen Liste, für alle. Ein Eintrag je Zeile. „wort“ meint genau dieses Wort, „wort*“ alles, was so beginnt, „*wort*“ auch mitten im Wort. Schreibweisen wie w0rt oder w o r t erkennt der Filter selbst. Schon geladene Nachrichten ändern sich erst beim nächsten Öffnen.`}
+				{t`Sie gelten zusätzlich zur festen Liste, für alle. Ein Eintrag je Zeile. „wort“ meint genau dieses Wort, „wort*“ alles, was so beginnt, „*wort*“ auch mitten im Wort. Schreibweisen wie w0rt oder w o r t erkennt der Filter selbst. Schon geladene Nachrichten ändern sich erst beim nächsten Öffnen. Die Liste geht auch an die Geräte aller, die verschlüsselte Unterhaltungen haben: Trag hier keine Namen von Leuten ein.`}
 			</p>
 			<Problem text={error} />
 			{data && <Lists start={data} />}

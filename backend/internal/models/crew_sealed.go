@@ -9,6 +9,7 @@ import (
 	"regexp"
 	"strconv"
 	"time"
+	"unicode/utf8"
 )
 
 // Texts between two people, encrypted on their devices (lib/crew/sealing.ts).
@@ -21,6 +22,13 @@ const (
 	CrewMaxReactions = 12
 	// CrewSealedBatch is how much a device gets at once when it looks through a conversation
 	CrewSealedBatch = 500
+	// CrewSealedRoom is how much of encrypted texts goes into one answer. A thousand
+	// ordinary ones fit in. Somebody can make each of them a hundred times as large,
+	// and a few such answers at once would take all of the memory.
+	CrewSealedRoom = 512 << 10
+	// CrewMaxSealedFiles is what a text can say about its attachments. Twelve with the
+	// longest names take two thirds of it. The devices open nothing that says more.
+	CrewMaxSealedFiles = 10 << 10
 
 	// CrewSealedFile is what an encrypted attachment is called here. What it is
 	// and how it is really called stands in the text it came with.
@@ -77,8 +85,12 @@ func (e *CrewEnvelope) Scan(value any) error {
 
 // Proves says whether this is the text its author has encrypted. Whoever reports
 // a message hands out text, key and what it says about its attachments. Nobody
-// can find others for a proof that has been here since the message came in.
+// can find others for a proof that has been here since the message came in. What
+// is too long no device has shown to anybody.
 func (e CrewEnvelope) Proves(channelID, authorID, clientID, text, files, key string) bool {
+	if utf8.RuneCountInString(text) > CrewMaxBody || len(files) > CrewMaxSealedFiles {
+		return false
+	}
 	secret, err := base64.StdEncoding.Strict().DecodeString(key)
 	if err != nil || len(secret) != crewProofSize {
 		return false

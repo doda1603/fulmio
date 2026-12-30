@@ -34,3 +34,6 @@ export function shortMoment(iso: string, now = new Date()): string {
 	if (ago === 0) return clock.format(date);
 	return ago === 1 ? t`Gestern` : short.format(date);
 }
+
+/** With the day in any case, also for today */
+export const dateAndClock = (ms: number): string => new Date(ms).toLocaleString(locale, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });

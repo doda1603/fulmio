@@ -1256,6 +1256,10 @@ msgstr "Bildschirm teilen"
 msgid "Bildschirm von {name}"
 msgstr "Bildschirm von {name}"
 
+#: src/components/crew/Keys.tsx
+msgid "Bis dahin verlässt sich dieses Gerät darauf, dass der Server beim ersten Mal den richtigen Schlüssel genannt hat. Auf jedem weiteren Gerät vergleicht ihr noch einmal."
+msgstr "Bis dahin verlässt sich dieses Gerät darauf, dass der Server beim ersten Mal den richtigen Schlüssel genannt hat. Auf jedem weiteren Gerät vergleicht ihr noch einmal."
+
 #: src/components/crew/DirectSheets.tsx
 msgid "Bis die andere Seite annimmt, geht nur diese eine Nachricht."
 msgstr "Bis die andere Seite annimmt, geht nur diese eine Nachricht."
@@ -1419,6 +1423,10 @@ msgstr "Das ist keiner der beiden Codes. Der zum Wiederherstellen beginnt mit CR
 msgid "Das könnt ihr beide ändern."
 msgstr "Das könnt ihr beide ändern."
 
+#: src/lib/crew/session.ts
+msgid "Das lässt sich gerade nicht verschlüsseln. Unverschlüsselt schicken wir es nicht."
+msgstr "Das lässt sich gerade nicht verschlüsseln. Unverschlüsselt schicken wir es nicht."
+
 #: src/components/crew/Composer.tsx
 msgid "Das ließ sich nicht speichern."
 msgstr "Das ließ sich nicht speichern."
@@ -1572,8 +1580,8 @@ msgid "Dein Passwort für Fulmio"
 msgstr "Dein Passwort für Fulmio"
 
 #: src/components/crew/Keys.tsx
-msgid "Dein Passwort für Fulmio hilft dabei nicht. Das bekommt der Server zu sehen, diesen Code nie."
-msgstr "Dein Passwort für Fulmio hilft dabei nicht. Das bekommt der Server zu sehen, diesen Code nie."
+msgid "Dein Passwort für Fulmio ersetzt den Code nicht. Das bekommt der Server zu sehen, den Code nie. Gefragt wirst du danach, damit niemand anderes an deinem Konto Schlüssel anlegt."
+msgstr "Dein Passwort für Fulmio ersetzt den Code nicht. Das bekommt der Server zu sehen, den Code nie. Gefragt wirst du danach, damit niemand anderes an deinem Konto Schlüssel anlegt."
 
 #: src/components/crew/ServerAi.tsx
 msgid "Dein Schlüssel"
@@ -1627,8 +1635,8 @@ msgid "denkt nach"
 msgstr "denkt nach"
 
 #: src/components/crew/Keys.tsx
-msgid "Der alte Code gilt danach nicht mehr."
-msgstr "Der alte Code gilt danach nicht mehr."
+msgid "Der alte Code gilt danach nicht mehr. Hat ihn jemand gesehen, fang lieber von vorn an: Die Schlüssel selbst bleiben hier dieselben."
+msgstr "Der alte Code gilt danach nicht mehr. Hat ihn jemand gesehen, fang lieber von vorn an: Die Schlüssel selbst bleiben hier dieselben."
 
 #: src/routes/crew.tsx
 msgid "Der Betreiber der App muss es für dich freischalten. Öffne den Einladungslink danach noch einmal."
@@ -3093,6 +3101,12 @@ msgstr "Laufende Sprachnachricht"
 msgid "Läuft über dein OpenRouter-Konto"
 msgstr "Läuft über dein OpenRouter-Konto"
 
+#. placeholder {0}: nameOf(author)
+#. placeholder {1}: dateAndClock(message.written ?? 0)
+#: src/components/crew/Secrecy.tsx
+msgid "Laut dem Gerät von {0} geschrieben: {1}. Vielleicht ist das eine alte Nachricht."
+msgstr "Laut dem Gerät von {0} geschrieben: {1}. Vielleicht ist das eine alte Nachricht."
+
 #: src/components/crew/Admin.tsx
 msgid "Leer gilt die Zahl des Agenten."
 msgstr "Leer gilt die Zahl des Agenten."
@@ -3288,6 +3302,11 @@ msgstr "Mit allen Kanälen, für alle Mitglieder."
 msgid "Mit allen Nachrichten und Dateien, für alle Mitglieder."
 msgstr "Mit allen Nachrichten und Dateien, für alle Mitglieder."
 
+#. placeholder {0}: nameOf(author)
+#: src/components/crew/Secrecy.tsx
+msgid "Mit alten Schlüsseln geschrieben, obwohl es schon neue gab. Vielleicht hat das nicht {0} geschrieben."
+msgstr "Mit alten Schlüsseln geschrieben, obwohl es schon neue gab. Vielleicht hat das nicht {0} geschrieben."
+
 #: src/components/crew/ServerSheets.tsx
 msgid "Mit Benutzernamen"
 msgstr "Mit Benutzernamen"
@@ -3309,6 +3328,10 @@ msgid "Mit einem Link"
 msgstr "Mit einem Link"
 
 #: src/components/crew/Secrecy.tsx
+msgid "Mit früheren Schlüsseln verschlüsselt"
+msgstr "Mit früheren Schlüsseln verschlüsselt"
+
+#: src/components/crew/Secrecy.tsx
 msgid "Mit früheren Schlüsseln verschlüsselt, die dieses Gerät nicht hat."
 msgstr "Mit früheren Schlüsseln verschlüsselt, die dieses Gerät nicht hat."
 
@@ -3317,8 +3340,8 @@ msgid "Mit neuen Schlüsseln geschrieben, die du noch nicht angesehen hast."
 msgstr "Mit neuen Schlüsseln geschrieben, die du noch nicht angesehen hast."
 
 #: src/components/crew/Keys.tsx
-msgid "Mit neuen Schlüsseln, wenn jemand an die alten gekommen ist."
-msgstr "Mit neuen Schlüsseln, wenn jemand an die alten gekommen ist."
+msgid "Mit neuen Schlüsseln, wenn jemand an die alten oder an deinen Code gekommen ist."
+msgstr "Mit neuen Schlüsseln, wenn jemand an die alten oder an deinen Code gekommen ist."
 
 #: src/components/crew/ConnectAi.tsx
 msgid "Mit OpenRouter verbinden"
@@ -4178,8 +4201,8 @@ msgid "Sie dürfen ins Internet"
 msgstr "Sie dürfen ins Internet"
 
 #: src/components/crew/AdminWords.tsx
-msgid "Sie gelten zusätzlich zur festen Liste, für alle. Ein Eintrag je Zeile. „wort“ meint genau dieses Wort, „wort*“ alles, was so beginnt, „*wort*“ auch mitten im Wort. Schreibweisen wie w0rt oder w o r t erkennt der Filter selbst. Schon geladene Nachrichten ändern sich erst beim nächsten Öffnen."
-msgstr "Sie gelten zusätzlich zur festen Liste, für alle. Ein Eintrag je Zeile. „wort“ meint genau dieses Wort, „wort*“ alles, was so beginnt, „*wort*“ auch mitten im Wort. Schreibweisen wie w0rt oder w o r t erkennt der Filter selbst. Schon geladene Nachrichten ändern sich erst beim nächsten Öffnen."
+msgid "Sie gelten zusätzlich zur festen Liste, für alle. Ein Eintrag je Zeile. „wort“ meint genau dieses Wort, „wort*“ alles, was so beginnt, „*wort*“ auch mitten im Wort. Schreibweisen wie w0rt oder w o r t erkennt der Filter selbst. Schon geladene Nachrichten ändern sich erst beim nächsten Öffnen. Die Liste geht auch an die Geräte aller, die verschlüsselte Unterhaltungen haben: Trag hier keine Namen von Leuten ein."
+msgstr "Sie gelten zusätzlich zur festen Liste, für alle. Ein Eintrag je Zeile. „wort“ meint genau dieses Wort, „wort*“ alles, was so beginnt, „*wort*“ auch mitten im Wort. Schreibweisen wie w0rt oder w o r t erkennt der Filter selbst. Schon geladene Nachrichten ändern sich erst beim nächsten Öffnen. Die Liste geht auch an die Geräte aller, die verschlüsselte Unterhaltungen haben: Trag hier keine Namen von Leuten ein."
 
 #: src/components/crew/Requests.tsx
 msgid "Sie können dir nicht schreiben und dich nicht anrufen oder einladen. In gemeinsamen Kanälen sind ihre Nachrichten zugeklappt."
@@ -4568,6 +4591,10 @@ msgstr "unter 1 ms"
 msgid "Unterhaltung schließen"
 msgstr "Unterhaltung schließen"
 
+#: src/components/crew/Secrecy.tsx
+msgid "Unverschlüsselt"
+msgstr "Unverschlüsselt"
+
 #: src/components/crew/ConnectAi.tsx
 msgid "Verbinden"
 msgstr "Verbinden"
@@ -4668,6 +4695,10 @@ msgstr "Verschlüsselte Datei"
 #: src/components/crew/MessageRow.tsx
 msgid "Verschlüsselte Nachricht"
 msgstr "Verschlüsselte Nachricht"
+
+#: src/components/crew/OtherSheets.tsx
+msgid "Verschlüsselte Unterhaltungen durchsucht dein Gerät selbst. Das Suchwort geht trotzdem an den Server, denn er durchsucht alles andere."
+msgstr "Verschlüsselte Unterhaltungen durchsucht dein Gerät selbst. Das Suchwort geht trotzdem an den Server, denn er durchsucht alles andere."
 
 #: src/components/crew/OtherSheets.tsx
 msgid "Verschlüsselte Unterhaltungen werden auf deinem Gerät durchsucht…"
@@ -4862,8 +4893,8 @@ msgid "Was für ein Kanal?"
 msgstr "Was für ein Kanal?"
 
 #: src/components/crew/Secrecy.tsx
-msgid "Was ihr euch schickt, ist Ende-zu-Ende-verschlüsselt: Texte, Bilder, Dateien, Sprachnachrichten und Reaktionen. Nur ihr zwei könnt es öffnen, der Betreiber nur eine Nachricht, die einer von euch meldet. Er sieht, wann ihr euch schreibt und wie groß etwas ist."
-msgstr "Was ihr euch schickt, ist Ende-zu-Ende-verschlüsselt: Texte, Bilder, Dateien, Sprachnachrichten und Reaktionen. Nur ihr zwei könnt es öffnen, der Betreiber nur eine Nachricht, die einer von euch meldet. Er sieht, wann ihr euch schreibt und wie groß etwas ist."
+msgid "Was ihr euch schickt, ist Ende-zu-Ende-verschlüsselt: Texte, Bilder, Dateien, Sprachnachrichten und Reaktionen. Nur ihr zwei könnt es öffnen, der Betreiber nur eine Nachricht, die einer von euch meldet. Er sieht, wann ihr euch schreibt, tippt und lest, welche Nachricht eine andere beantwortet und wie groß etwas ist."
+msgstr "Was ihr euch schickt, ist Ende-zu-Ende-verschlüsselt: Texte, Bilder, Dateien, Sprachnachrichten und Reaktionen. Nur ihr zwei könnt es öffnen, der Betreiber nur eine Nachricht, die einer von euch meldet. Er sieht, wann ihr euch schreibt, tippt und lest, welche Nachricht eine andere beantwortet und wie groß etwas ist."
 
 #: src/components/crew/Media.tsx
 msgid "Was ist beim Teilen wichtiger?"
@@ -4927,8 +4958,8 @@ msgid "Weitersprechen"
 msgstr "Weitersprechen"
 
 #: src/components/crew/Keys.tsx
-msgid "Wenn du den alten nicht mehr findest oder ihn jemand gesehen hat."
-msgstr "Wenn du den alten nicht mehr findest oder ihn jemand gesehen hat."
+msgid "Wenn du den alten nicht mehr findest."
+msgstr "Wenn du den alten nicht mehr findest."
 
 #: src/components/crew/ChannelSheets.tsx
 msgid "Wenn jemand @ und deinen Namen schreibt."
@@ -5132,6 +5163,10 @@ msgstr "Zu Beginn höchstens 1 $ am Tag, je Mitglied 0,20 $. Beides stellst du d
 #: src/components/crew/parts.tsx
 msgid "Zu zweit"
 msgstr "Zu zweit"
+
+#: src/components/crew/NoteSheets.tsx
+msgid "Zu zweit gibt es keine Agenten mehr, die das lesen. Diese Notizen sind nicht verschlüsselt, du kannst sie löschen."
+msgstr "Zu zweit gibt es keine Agenten mehr, die das lesen. Diese Notizen sind nicht verschlüsselt, du kannst sie löschen."
 
 #. placeholder {0}: momentLabel(job.last_run)
 #: src/components/crew/AgentSheets.tsx

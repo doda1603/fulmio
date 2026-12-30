@@ -428,7 +428,7 @@ describe('Crew-Sitzung', () => {
 			s.session.keepTake(take());
 			s.session.sendTake(take(), undefined);
 			await flush();
-			expect(s.cache.saveImage).toHaveBeenCalledExactlyOnceWith('c1', 'vom-server', expect.any(Blob));
+			expect(s.cache.saveImage).toHaveBeenCalledExactlyOnceWith('c1', file('vom-server'), expect.any(Blob));
 		});
 
 		it('sendet in den Kanal, für den sie ist, auch wenn ein anderer offen ist', async () => {
@@ -720,6 +720,7 @@ describe('Crew-Sitzung', () => {
 				await new Promise<void>((resolve) => gates.push(resolve));
 				return messages.map((m) => (m.sealed ? (locked ? { ...m, body: '', lock: 'device' as const } : { ...m, body: `offen: ${m.sealed.ct}`, lock: undefined }) : m));
 			}),
+			outdated: async (_: unknown, messages: readonly CrewMessage[]) => messages.filter((m) => m.lock),
 			closes: vi.fn(async () => true),
 			seal: vi.fn(async (_room: unknown, _name: string, { text, answers, files }: Letter) => envelope([text, answers, files && 'Anhänge'].filter(Boolean).join(' auf '))),
 			mark: vi.fn(async (_room: unknown, _message: CrewMessage, key: string) => `mark-${key}`)

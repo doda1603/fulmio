@@ -29,25 +29,28 @@ type CrewPage struct {
 
 // older reads up to CrewPageSize messages below before, newest first.
 func (r *CrewRepository) older(access models.CrewAccess, before int64) (messages []models.CrewMessage, more bool, err error) {
-	query, args := `SELECT `+crewMessageColumns+crewMessageFrom+`WHERE m.channel_id = ? AND m.id >= ? AND m.deleted_at IS NULL`, []any{access.Channel.ID, access.VisibleFrom}
+	where, args := `WHERE m.channel_id = ? AND m.id >= ? AND m.deleted_at IS NULL`, []any{access.Channel.ID, access.VisibleFrom}
 	if before > 0 {
-		query, args = query+` AND m.id < ?`, append(args, before)
+		where, args = where+` AND m.id < ?`, append(args, before)
 	}
-	err = r.db.Select(&messages, query+` ORDER BY m.id DESC LIMIT ?`, append(args, models.CrewPageSize+1)...)
-	if len(messages) > models.CrewPageSize {
-		messages, more = messages[:models.CrewPageSize], true
+	return r.stretch(access.Channel, where+` ORDER BY m.id DESC`, args)
+}
+
+// stretch reads up to a page of messages, fewer if they are very large.
+func (r *CrewRepository) stretch(channel models.CrewChannel, tail string, args []any) (messages []models.CrewMessage, more bool, err error) {
+	fits, err := r.room(channel, models.CrewPageSize, tail, args...)
+	if err != nil {
+		return nil, false, err
+	}
+	err = r.db.Select(&messages, `SELECT `+crewMessageColumns+crewMessageFrom+tail+` LIMIT ?`, append(args, fits+1)...)
+	if len(messages) > fits {
+		messages, more = messages[:fits], true
 	}
 	return messages, more, err
 }
 
 func (r *CrewRepository) newer(access models.CrewAccess, after int64) (messages []models.CrewMessage, more bool, err error) {
-	err = r.db.Select(&messages, `SELECT `+crewMessageColumns+crewMessageFrom+
-		`WHERE m.channel_id = ? AND m.id >= ? AND m.id > ? AND m.deleted_at IS NULL ORDER BY m.id LIMIT ?`,
-		access.Channel.ID, access.VisibleFrom, after, models.CrewPageSize+1)
-	if len(messages) > models.CrewPageSize {
-		messages, more = messages[:models.CrewPageSize], true
-	}
-	return messages, more, err
+	return r.stretch(access.Channel, `WHERE m.channel_id = ? AND m.id >= ? AND m.id > ? AND m.deleted_at IS NULL ORDER BY m.id`, []any{access.Channel.ID, access.VisibleFrom, after})
 }
 
 // Page reads the newest messages, or those before, after or around a message.
@@ -99,10 +102,12 @@ func (r *CrewRepository) Changes(access models.CrewAccess, since int64) (CrewCha
 	if since >= access.Channel.Rev {
 		return changes, nil
 	}
-	err := r.db.Select(&changes.Messages, `SELECT `+crewMessageColumns+crewMessageFrom+
-		`WHERE m.channel_id = ? AND m.rev > ? AND m.id >= ? ORDER BY m.rev LIMIT ?`,
-		access.Channel.ID, since, access.VisibleFrom, models.CrewMaxChanges+1)
-	if err == nil && len(changes.Messages) > models.CrewMaxChanges {
+	const tail = `WHERE m.channel_id = ? AND m.rev > ? AND m.id >= ? ORDER BY m.rev`
+	fits, err := r.room(access.Channel, models.CrewMaxChanges, tail, access.Channel.ID, since, access.VisibleFrom)
+	if err == nil {
+		err = r.db.Select(&changes.Messages, `SELECT `+crewMessageColumns+crewMessageFrom+tail+` LIMIT ?`, access.Channel.ID, since, access.VisibleFrom, fits+1)
+	}
+	if err == nil && len(changes.Messages) > fits {
 		changes.Messages, changes.Reset = []models.CrewMessage{}, true
 	}
 	if err == nil {
@@ -518,6 +523,11 @@ func (r *CrewRepository) Edit(messageID int64, userID, body string, sealed *mode
 	return r.change("edit", messageID, userID, func(tx *sqlx.Tx, sent *CrewSent, message models.CrewMessage) (bool, error) {
 		if message.AuthorID != userID {
 			return false, ErrCrewForbidden
+		}
+		// What was readable stays as it is: its attachments and reactions are readable
+		// too, and the devices take the first encrypted message for the beginning
+		if sealed != nil && message.Sealed == nil {
+			return false, ErrCrewPlain
 		}
 		if err := sealing(tx, &sent.Channel, userID, sealed, false); err != nil {
 			return false, err

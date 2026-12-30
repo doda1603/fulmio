@@ -1,8 +1,12 @@
 package models
 
 import (
+	"crypto/hmac"
+	"crypto/sha256"
 	"encoding/base64"
 	"encoding/json"
+	"slices"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -40,6 +44,22 @@ func TestCrewEnvelopeInTheDatabase(t *testing.T) {
 	}
 	if data, _ := json.Marshal(CrewMessage{}); strings.Contains(string(data), "sealed") {
 		t.Error("messages in channels say something about it")
+	}
+}
+
+// No device shows such a text, so nobody can have a reason to report it. The
+// lists of reports would become too large for the memory of the server.
+func TestCrewEnvelopeProvesNothingTooLong(t *testing.T) {
+	key := make([]byte, 32)
+	proves := func(text, files string) bool {
+		mac := hmac.New(sha256.New, key)
+		mac.Write([]byte("fulmio crew proof 2|k|a|n|" + strconv.Itoa(len(files)) + "|" + files + "|" + text))
+		return CrewEnvelope{V: 2, Proof: base64.StdEncoding.EncodeToString(mac.Sum(nil))}.Proves("k", "a", "n", text, files, b64Of(32))
+	}
+	text, files := strings.Repeat("ä", CrewMaxBody), strings.Repeat("x", CrewMaxSealedFiles)
+	got := []bool{proves(text, files), proves(text+"ä", files), proves(text, files+"x")}
+	if !slices.Equal(got, []bool{true, false, false}) {
+		t.Error(got)
 	}
 }
 

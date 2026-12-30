@@ -1,6 +1,7 @@
 import { authService, currentUser, type User } from '../authService';
 import { mayUse } from '../moduleAccess';
 import { tellSystem } from '../native/calls';
+import { holdsSession } from '../pwa/accountData';
 import { holdUpdate } from '../pwa/appUpdate';
 import { notices } from '../push/notices';
 import { get, type Readable } from '../store';
@@ -25,9 +26,10 @@ import { createTape } from './tape';
 import { loadFilter } from './words';
 
 function createCrew(userId: string): Crew {
-	const signedIn = () => !!authService.getToken() && get(currentUser)?.id === userId;
+	// Another tab may have signed out, this one hears of it later
+	const signedIn = () => !!authService.getToken() && holdsSession() && get(currentUser)?.id === userId;
 	const keyring = createKeyring({ api: keysApi(userId), store: identityStore, userId, signedIn });
-	const sealer = createSealer({ keyring, store: { ...identityStore, saveSince: async (...since) => void (signedIn() && (await identityStore.saveSince(...since))) }, filter: loadFilter, userId });
+	const sealer = createSealer({ keyring, store: { ...identityStore, bind: async (...bond) => void (signedIn() && (await identityStore.bind(...bond))) }, filter: loadFilter, userId, userName: get(currentUser)?.username ?? '' });
 	const session = createCrewSession({
 		api: crewApi,
 		cache: deviceCache,

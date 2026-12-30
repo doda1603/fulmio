@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Slot } from '../crypto/keySlots';
-import type { OwnIdentity, PublicIdentity, StoredIdentity } from './identity';
-import type { IdentityStore, Pin } from './identityStore';
+import type { PublicIdentity, StoredIdentity } from './identity';
+import { memoryStore } from './__tests__/memoryStore';
 import { createKeyring, NoCode, NoPass, type KeyringApi } from './keyring';
 import { safetyNumber, WrongCode } from './identity';
 
@@ -17,13 +17,12 @@ function world() {
 	const until = () => new Date(Date.now() + 600_000).toISOString();
 
 	function device(user: string, peer = '') {
-		const own = new Map<string, OwnIdentity[]>();
-		const pins = new Map<string, Pin>();
+		const { store, own, pins, bonds, names } = memoryStore();
 		const api = {
 			get: vi.fn(async () => ({ identity: accounts.get(user) ?? null, pass_until: passes.has(user) ? until() : null })),
-			put: vi.fn(async (stored: StoredIdentity, password?: string) => {
+			put: vi.fn(async (stored: StoredIdentity, password: string) => {
 				if (stored.version !== (accounts.get(user)?.version ?? 0) + 1) throw new Error('409');
-				if (stored.version > 1 && password !== 'richtig') throw new Error('403');
+				if (password !== 'richtig') throw new Error('403');
 				accounts.set(user, stored);
 				published.set(user, [{ user, version: stored.version, public: stored.public }, ...(published.get(user) ?? [])]);
 				passes.delete(user);
@@ -43,21 +42,13 @@ function world() {
 			}),
 			peer: vi.fn(async () => ({ user: peer, identities: published.get(peer) ?? [] }))
 		} satisfies KeyringApi;
-		const store: IdentityStore = {
-			own: async (id) => own.get(id) ?? [],
-			saveOwn: async (one) => void own.set(one.user, [one, ...(own.get(one.user) ?? []).filter((o) => o.version !== one.version)]),
-			pin: async (id, other) => pins.get(`${id}:${other}`) ?? null,
-			savePin: async (id, other, pin) => void pins.set(`${id}:${other}`, pin),
-			since: async () => null,
-			saveSince: async () => {}
-		};
 		const account = { signedIn: true };
 		const make = () => {
 			const ring = createKeyring({ api, store, userId: user, signedIn: () => account.signedIn, iter: 1000 });
 			devices.push({ user, ring });
 			return ring;
 		};
-		return { ring: make(), make, api, own, pins, account };
+		return { ring: make(), make, api, own, pins, bonds, names, account };
 	}
 	return { device, accounts, passes, published };
 }
@@ -69,7 +60,7 @@ async function open(ring: ReturnType<typeof createKeyring>) {
 	return ring;
 }
 /** Sets up keys and gives back the code */
-async function setUp(ring: ReturnType<typeof createKeyring>, password?: string): Promise<string> {
+async function setUp(ring: ReturnType<typeof createKeyring>, password = 'richtig'): Promise<string> {
 	await open(ring);
 	await ring.prepare(true);
 	const { code } = ring.getView().draft!;
@@ -100,7 +91,7 @@ describe('Schlüsselbund', () => {
 		await ring.prepare(true);
 		expect(ring.getView().draft).toBe(draft);
 		expect([api.put.mock.calls.length, own.size]).toEqual([0, 0]);
-		await ring.confirm();
+		await ring.confirm('richtig');
 		expect([status(ring), ring.getView().draft]).toEqual(['ready', null]);
 		expect(w.accounts.get('anna')?.version).toBe(1);
 	});
@@ -111,9 +102,9 @@ describe('Schlüsselbund', () => {
 		await ring.prepare(true);
 		const { code } = ring.getView().draft!;
 		api.put.mockRejectedValueOnce(new TypeError('Failed to fetch'));
-		await expect(ring.confirm()).rejects.toThrow();
+		await expect(ring.confirm('richtig')).rejects.toThrow();
 		expect([status(ring), own.size, ring.getView().draft?.code]).toEqual(['none', 0, code]);
-		await ring.confirm();
+		await ring.confirm('richtig');
 		expect(status(ring)).toBe('ready');
 	});
 
@@ -215,7 +206,7 @@ describe('Schlüsselbund', () => {
 		/** What the live connection does as soon as something has changed */
 		const again = async () => {
 			await anna.ring.refresh();
-			return anna.ring.peer('c');
+			return anna.ring.peer('c', 'Ben');
 		};
 		beforeEach(async () => {
 			[anna, ben] = [w.device('anna', 'ben'), w.device('ben', 'anna')];
@@ -223,26 +214,26 @@ describe('Schlüsselbund', () => {
 		});
 
 		it('fehlen, bis er welche hat, dann haben beide dieselbe Nummer', async () => {
-			expect(await anna.ring.peer('c')).toMatchObject({ user: 'ben', identity: null, state: 'missing' });
+			expect(await anna.ring.peer('c', 'Ben')).toMatchObject({ user: 'ben', identity: null, state: 'missing' });
 			await setUp(ben.ring);
-			const [mine, theirs] = [await again(), await ben.ring.peer('c')];
+			const [mine, theirs] = [await again(), await ben.ring.peer('c', 'Anna')];
 			expect(mine).toMatchObject({ state: 'known', verified: false });
 			expect(await safetyNumber(anna.ring.current()!, mine.identity!)).toEqual(await safetyNumber(ben.ring.current()!, theirs.identity!));
 		});
 
 		it('fragt er nicht bei jeder Nachricht neu', async () => {
 			await setUp(ben.ring);
-			await Promise.all([again(), anna.ring.peer('c')]);
-			await anna.ring.peer('c');
+			await Promise.all([again(), anna.ring.peer('c', 'Ben')]);
+			await anna.ring.peer('c', 'Ben');
 			expect(anna.api.peer).toHaveBeenCalledTimes(1);
 		});
 
 		it('merkt sich den Vergleich und verlangt ihn neu, sobald sich etwas ändert', async () => {
 			await setUp(ben.ring);
 			await anna.ring.accept(await again(), true);
-			expect(await anna.ring.peer('c')).toMatchObject({ state: 'known', verified: true });
+			expect(await anna.ring.peer('c', 'Ben')).toMatchObject({ state: 'known', verified: true });
 
-			await setUp(ben.ring, 'richtig');
+			await setUp(ben.ring);
 			const changed = await again();
 			expect(changed).toMatchObject({ state: 'changed', verified: false });
 			// What was written with the old ones stays readable
@@ -250,27 +241,27 @@ describe('Schlüsselbund', () => {
 			// It stays that way until somebody takes note of it
 			expect((await again()).state).toBe('changed');
 			await anna.ring.accept(changed, false);
-			const accepted = await anna.ring.peer('c');
+			const accepted = await anna.ring.peer('c', 'Ben');
 			expect(accepted).toMatchObject({ state: 'known', verified: false });
 			expect(accepted.keys.map((k) => k.version)).toEqual([2, 1]);
 
 			await anna.ring.accept(accepted, true);
-			await setUp(anna.ring, 'richtig');
-			expect(await anna.ring.peer('c')).toMatchObject({ state: 'known', verified: false });
+			await setUp(anna.ring);
+			expect(await anna.ring.peer('c', 'Ben')).toMatchObject({ state: 'known', verified: false });
 		});
 
 		it('bestätigt nur die, deren Nummer zu sehen war', async () => {
 			await setUp(ben.ring);
 			const shown = await again();
 			// While somebody compares the server slips in others
-			await setUp(ben.ring, 'richtig');
+			await setUp(ben.ring);
 			await anna.ring.accept(shown, true);
 			expect(await again()).toMatchObject({ state: 'changed', verified: false });
 		});
 
 		it('glaubt dem Server nicht, dass es plötzlich keine mehr oder ältere gibt', async () => {
 			await setUp(ben.ring);
-			await setUp(ben.ring, 'richtig');
+			await setUp(ben.ring);
 			const real = w.published.get('ben')!;
 			await again();
 			w.published.set('ben', []);
@@ -288,10 +279,11 @@ describe('Schlüsselbund', () => {
 			await again();
 			anna.api.peer.mockRejectedValue(new TypeError('Failed to fetch'));
 			await anna.ring.refresh();
-			await expect(anna.ring.peer('c')).rejects.toThrow('Failed to fetch');
-			expect(await anna.ring.peer('c', 'ben')).toMatchObject({ state: 'known', keys: [{ version: 1 }] });
+			await expect(anna.ring.peer('d', 'Ben')).rejects.toThrow('Failed to fetch');
+			expect((await anna.ring.peer('c', 'Ben')).state).toBe('known');
+			expect(await anna.ring.peer('c', 'Ben', 'ben')).toMatchObject({ state: 'known', keys: [{ version: 1 }] });
 			anna.api.peer.mockResolvedValue({ user: 'ben', identities: [] });
-			expect((await anna.ring.peer('c', 'ben')).state).toBe('withheld');
+			expect((await anna.ring.peer('c', 'Ben', 'ben')).state).toBe('withheld');
 		});
 	});
 
@@ -301,7 +293,7 @@ describe('Schlüsselbund', () => {
 		await open(anna.ring);
 		await anna.ring.prepare(true);
 		anna.api.put.mockImplementationOnce(async () => void (anna.account.signedIn = false));
-		await anna.ring.confirm();
+		await anna.ring.confirm('richtig');
 		expect(anna.own.size).toBe(0);
 	});
 });

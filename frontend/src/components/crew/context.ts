@@ -126,5 +126,5 @@ export function useKeyring() {
 }
 
 export function replyTo(message: CrewMessage): CrewReply {
-	return { id: message.id, client_id: message.client_id, author_id: message.author_id, author_name: message.author_name, body: message.body.replace(/\s+/g, ' ').slice(0, 160), has_images: message.images.length > 0, has_files: !!message.files?.length, has_voice: message.files?.some(isRecording), veiled: message.veiled, agent: message.author_kind === 'agent' };
+	return { id: message.id, client_id: message.client_id, author_id: message.author_id, author_name: message.author_name, body: message.body.replace(/\s+/g, ' ').slice(0, 160), has_images: message.images.length > 0, has_files: !!message.files?.length, has_voice: message.files?.some(isRecording), veiled: message.veiled, agent: message.author_kind === 'agent', sealed: message.sealed };
 }

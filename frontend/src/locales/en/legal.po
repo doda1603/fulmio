@@ -335,8 +335,8 @@ msgid "Gespräche gehen verschlüsselt über Cloudflare und werden nicht aufgeze
 msgstr "Calls go through Cloudflare encrypted and are not recorded. The server only knows who is taking part right now."
 
 #: src/components/legal/Privacy.tsx
-msgid "Haben in einer Unterhaltung zu zweit beide Schlüssel eingerichtet, ist alles Neue darin Ende-zu-Ende verschlüsselt: Texte, Reaktionen, Bilder, Dateien und Sprachnachrichten. Das ist noch im Aufbau und nicht für alle Konten freigeschaltet. Der Server sieht dann, wer wem wann schreibt und wie groß etwas ist, aber nicht was."
-msgstr "If both people in a conversation have set up keys, everything new in it is end-to-end encrypted: texts, reactions, pictures, files and voice messages. This is still under construction and not enabled for all accounts. The server then sees who writes to whom, when and how large something is, but not what."
+msgid "Haben in einer Unterhaltung zu zweit beide Schlüssel eingerichtet, ist alles Neue darin Ende-zu-Ende verschlüsselt: Texte, Reaktionen, Bilder, Dateien und Sprachnachrichten. Das ist noch im Aufbau und nicht für alle Konten freigeschaltet. Der Server sieht dann, wer wem wann schreibt, welche Nachricht eine andere beantwortet und wie groß etwas ist, aber nicht was."
+msgstr "If both people in a conversation have set up keys, everything new in it is end-to-end encrypted: texts, reactions, pictures, files and voice messages. This is still under construction and not enabled for all accounts. The server then sees who writes to whom, when, which message answers another one and how large something is, but not what."
 
 #: src/components/legal/Terms.tsx
 msgid "Haftung"

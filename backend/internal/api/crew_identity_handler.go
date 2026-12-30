@@ -82,8 +82,9 @@ func (h *CrewHandler) Keys(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"identity": identity, "pass_until": until})
 }
 
-// SetKeys stores the keys of an account. Replacing existing ones takes the
-// password: everything encrypted so far cannot be read with the new ones.
+// SetKeys stores the keys of an account. That takes the password, also for the
+// first ones: with a stolen session somebody could set up their own otherwise,
+// and everybody would encrypt for them.
 // PUT /api/crew/keys
 func (h *CrewHandler) SetKeys(c *gin.Context) {
 	user, ok := h.encrypter(c)
@@ -101,7 +102,7 @@ func (h *CrewHandler) SetKeys(c *gin.Context) {
 		fail(c, http.StatusBadRequest, "Die Anfrage ist unvollständig")
 		return
 	}
-	if input.Version > 1 && !h.samePassword(c, user, input.Password) {
+	if !h.samePassword(c, user, input.Password) {
 		return
 	}
 	if err := h.repo.AddIdentity(user.ID, input.CrewIdentity); err != nil {
@@ -161,6 +162,7 @@ func (h *CrewHandler) AddKeyPass(c *gin.Context) {
 		return
 	}
 	now := time.Now()
+	// The keeper does that every hour, but only where files are set up
 	if err := h.repo.SweepPasses(now); err != nil {
 		log.Printf("crew keys: %v", err)
 	}
@@ -237,7 +239,7 @@ func (h *CrewHandler) SealedLines(c *gin.Context) {
 // Words is the list of the filter, for texts only the devices can read.
 // GET /api/crew/words
 func (h *CrewHandler) Words(c *gin.Context) {
-	if _, ok := crewUser(c); !ok {
+	if _, ok := h.encrypter(c); !ok {
 		return
 	}
 	add, allow, err := h.repo.Words()

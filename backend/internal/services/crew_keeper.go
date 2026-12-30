@@ -36,6 +36,7 @@ type crewFileList interface {
 	TrashDone(key string) error
 	TrashLater(file repository.CrewTrashed, now time.Time) error
 	SweepImages(before time.Time) error
+	SweepPasses(now time.Time) error
 	ExpireFiles(now time.Time) ([]string, error)
 	FilesUnder(folder, after string, limit int) ([]models.CrewImage, error)
 	ExpectFile(key string) error
@@ -43,7 +44,7 @@ type crewFileList interface {
 }
 
 // CrewKeeper looks after the files of Crew: it lets go of what a channel does
-// not want to keep any longer, deletes for good what is on the list, and moves
+// not want to keep any longer, forgets codes for devices nobody has used, deletes for good what is on the list, and moves
 // older files into the bucket of Crew. One after the other, memory is small.
 type CrewKeeper struct {
 	files   crewFileList
@@ -89,6 +90,9 @@ func (k *CrewKeeper) look(ctx context.Context, now time.Time) {
 	if now.Sub(k.round) >= crewKeeperRound {
 		k.round = now
 		if err := k.files.SweepImages(now.Add(-crewUnsentKeep)); err != nil {
+			log.Printf("crew: %v", err)
+		}
+		if err := k.files.SweepPasses(now); err != nil {
 			log.Printf("crew: %v", err)
 		}
 		channels, err := k.files.ExpireFiles(now)

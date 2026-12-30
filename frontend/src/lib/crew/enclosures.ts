@@ -1,6 +1,7 @@
 import { b64, unB64 } from '../crypto/keySlots';
 import { MAX_FILE_BYTES } from './files';
 import { isRecording, type Recording } from './recording';
+import { isKey } from './sealing';
 import type { CrewFile, CrewImage, GoneWhy } from './types';
 
 /**
@@ -113,7 +114,7 @@ export function readEnclosures(json: string): Enclosure[] {
 	return list.map((entry: Partial<Record<keyof Enclosure, unknown>> | null): Enclosure => {
 		const { id, key, name, wave } = entry ?? {};
 		const size = whole(entry?.size, MAX_FILE_BYTES);
-		if (typeof id !== 'string' || !UUID.test(id) || seen.has(id) || typeof key !== 'string' || unB64(key).length !== 32 || !size) throw new BadEnclosure();
+		if (typeof id !== 'string' || !UUID.test(id) || seen.has(id) || typeof key !== 'string' || !isKey(key) || !size) throw new BadEnclosure();
 		seen.add(id);
 		if (name === undefined) {
 			const [width, height] = [whole(entry?.width, MAX_SIDE), whole(entry?.height, MAX_SIDE)];

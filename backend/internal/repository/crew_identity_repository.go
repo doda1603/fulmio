@@ -30,6 +30,9 @@ var crewIdentityDDL = []string{`
 		slot TEXT NOT NULL,
 		valid_until DATETIME(3) NOT NULL
 	)` + crewOptions,
+	// They stayed until December 30, 2026, see AddIdentity
+	`UPDATE crew_identities i JOIN (SELECT user_id, MAX(version) AS version FROM crew_identities GROUP BY user_id) newest ON newest.user_id = i.user_id
+		SET i.secret = '', i.recovery = '' WHERE i.version < newest.version AND i.secret <> ''`,
 }
 
 // ErrCrewKeysMoved: another device was faster, or this one has old keys.
@@ -99,6 +102,10 @@ func (r *CrewRepository) AddIdentity(userID string, identity models.CrewIdentity
 		}
 		if n, err := result.RowsAffected(); err != nil || n == 0 {
 			return errors.Join(ErrCrewKeysMoved, err)
+		}
+		// Nobody can open the ones before any more, except whoever finds the old code and has a copy of the database
+		if _, err := tx.Exec(`UPDATE crew_identities SET secret = '', recovery = '' WHERE user_id = ? AND version < ?`, userID, identity.Version); err != nil {
+			return err
 		}
 		// It would open the keys from before
 		_, err = tx.Exec(`DELETE FROM crew_key_passes WHERE user_id = ?`, userID)

@@ -64,6 +64,9 @@ func (h *CrewHandler) UploadImage(c *gin.Context) {
 		crewFail(c, repository.ErrCrewNotMember)
 		return
 	}
+	if !h.mayBeOpen(c, access, user) {
+		return
+	}
 	if h.files == nil {
 		fail(c, http.StatusServiceUnavailable, "Bilder sind auf diesem Server nicht eingerichtet")
 		return
@@ -147,6 +150,9 @@ func (h *CrewHandler) takeFile(c *gin.Context, sealed bool, describe func(name s
 		crewFail(c, repository.ErrCrewForbidden)
 		return
 	}
+	if !sealed && !h.mayBeOpen(c, access, user) {
+		return
+	}
 	if h.files == nil {
 		fail(c, http.StatusServiceUnavailable, "Dateien sind auf diesem Server nicht eingerichtet")
 		return
@@ -197,6 +203,19 @@ func (h *CrewHandler) takeFile(c *gin.Context, sealed bool, describe func(name s
 	if h.store(c, &stored, file, "Die Datei ließ sich nicht hochladen. Bitte noch einmal versuchen.") {
 		c.JSON(http.StatusOK, models.CrewFile{ID: stored.ID, Name: stored.Name, Mime: stored.Mime, Size: stored.Size, Sealed: sealed, CrewRecording: recording})
 	}
+}
+
+// mayBeOpen answers itself where only encrypted attachments get in. Before
+// anything is read: an old app would leave a picture or a name here for a day.
+func (h *CrewHandler) mayBeOpen(c *gin.Context, access models.CrewAccess, user *models.User) bool {
+	must, err := h.repo.MustSeal(access.Channel, user.ID)
+	if err == nil && must {
+		err = repository.ErrCrewPlain
+	}
+	if err != nil {
+		crewFail(c, err)
+	}
+	return err == nil
 }
 
 // hasRoom answers itself if the account has used up what it may store.

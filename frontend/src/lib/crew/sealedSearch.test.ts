@@ -15,7 +15,7 @@ function setup(texts: Record<string, [number, string][]>) {
 		// A name in brackets is that of a file
 		const text = sealed as unknown as string;
 		const name = /\[(.*)\]/.exec(text)?.[1];
-		return text ? { text: text.replace(/\[.*\]/, ''), names: name ? [name] : [] } : null;
+		return text ? { text: text.replace(/\[.*\]/, ''), names: name ? [name] : [], author: 'Anna' } : null;
 	});
 	const filter = async () => (text: string) => (text.includes('Fiesling') ? 'Fiesling' : '');
 	return { load, search: createSealedSearch({ load, read, filter }, [...Object.keys(texts).map((id) => room(id)), room('offen', { sealed: false }), room('kanal', { kind: 'text' })]) };

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { b64 } from '../crypto/keySlots';
 import { CrewError } from './api';
 import { createIdentity, type OwnIdentity, type PublicIdentity } from './identity';
-import type { Pin } from './identityStore';
+import { memoryStore } from './__tests__/memoryStore';
 import { createKeyring } from './keyring';
 import { createSealer } from './sealer';
 import type { Envelope } from './sealing';
@@ -16,25 +16,17 @@ const offends = async () => (text: string) => (text.includes('Fiesling') ? 'Fies
 function world() {
 	const published = new Map<string, PublicIdentity[]>();
 	function device(user: string, peer: string, keys: OwnIdentity[]) {
-		const pins = new Map<string, Pin>();
-		const since = new Map<string, number>();
+		const { store, own: kept, bonds } = memoryStore();
 		const own = [...keys];
-		const store = {
-			own: async () => own,
-			saveOwn: async () => {},
-			pin: async (_: string, other: string) => pins.get(other) ?? null,
-			savePin: async (_: string, other: string, pin: Pin) => void pins.set(other, pin),
-			since: async (_: string, channel: string) => since.get(channel) ?? null,
-			saveSince: async (_: string, channel: string, id: number) => void since.set(channel, id)
-		};
+		kept.set(user, own);
 		const api = {
 			get: async () => ({ identity: (published.get(user)?.[0] ?? null) as never, pass_until: null }),
 			peer: vi.fn(async () => ({ user: peer, identities: published.get(peer) ?? [] })),
 			put: vi.fn(), putRecovery: vi.fn(), putPass: vi.fn(), dropPass: vi.fn(), claimPass: vi.fn()
 		};
 		const keyring = createKeyring({ api, store, userId: user });
-		const make = () => createSealer({ keyring, store, filter: offends, userId: user });
-		return { own, keyring, api, make, sealer: make(), start: async () => (keyring.offer(true), await keyring.settled()) };
+		const make = () => createSealer({ keyring, store, filter: offends, userId: user, userName: user === 'ben' ? 'Ben' : 'Anna' });
+		return { own, bonds, store, keyring, api, make, sealer: make(), start: async () => (keyring.offer(true), await keyring.settled()) };
 	}
 	return { published, device };
 }
@@ -107,7 +99,9 @@ describe('zwischen zweien', () => {
 				{ ...one, reactions: [{ key: mark, user_id: 'ben' }, { key: mark, user_id: 'anna' }, { key: 'heart', user_id: 'ben' }, { key: '0123456789abcdef', user_id: 'ben' }] },
 				{ ...two, reactions: [{ key: mark, user_id: 'ben' }] }
 			]);
-			expect(a.reactions).toEqual([{ key: 'heart', user_id: 'ben' }]);
+			expect(a.reactions).toEqual([{ key: 'heart', mark, user_id: 'ben' }]);
+			// Nothing gets lost if it comes through once more
+			expect((await anna.sealer.open(room, [a]))[0].reactions).toEqual(a.reactions);
 			expect(b.reactions).toEqual([]);
 		});
 
@@ -138,7 +132,7 @@ describe('zwischen zweien', () => {
 			await anna.keyring.refresh();
 			await expect(anna.sealer.seal(room, 'm', { text: 'geheim' })).rejects.toBeInstanceOf(CrewError);
 			expect(await anna.sealer.secrecy({ ...room, peer_id: 'ben' })).toBe('changed');
-			await anna.keyring.accept(await anna.keyring.peer('c1'), false);
+			await anna.keyring.accept(await anna.keyring.peer('c1', 'Ben'), false);
 			expect(await anna.sealer.seal(room, 'm', { text: 'geheim' })).toMatchObject({ by: 1, to: 2 });
 		});
 	});
@@ -166,14 +160,15 @@ describe('zwischen zweien', () => {
 		expect(await phone.sealer.secrecy({ ...room, peer_id: 'anna' })).toBe('locked');
 		phone.own.push(...ben.own);
 		phone.sealer.forget();
-		expect((await phone.sealer.open(room, [closed]))[0]).toMatchObject({ body: 'Hallo Ben', lock: undefined });
+		const [open] = await phone.sealer.open(room, [closed]);
+		expect([open.body, open.lock, open.held]).toEqual(['Hallo Ben', undefined, undefined]);
 	});
 
 	it('liest nach neuen Schlüsseln das Alte weiter, ein neues Gerät nicht', async () => {
 		const old = await write('von früher');
 		const newer = await keysOf('ben', 2);
 		await anna.keyring.refresh();
-		await anna.keyring.accept(await anna.keyring.peer('c1'), false);
+		await anna.keyring.accept(await anna.keyring.peer('c1', 'Ben'), false);
 		const fresh = await write('von heute');
 		// Ben's phone had the old ones, his new Mac never did
 		const mac = w.device('ben', 'anna', [newer]);
@@ -195,7 +190,7 @@ describe('zwischen zweien', () => {
 		expect((await read(known, message)).map((m) => [m.body, !!m.unsure])).toEqual([['eins', false], ['zwei', true]]);
 		// Her own device needs no doubt about herself
 		expect((await anna.sealer.open(room, [message]))[0].unsure).toBeUndefined();
-		await ben.keyring.accept(await ben.keyring.peer('c1'), false);
+		await ben.keyring.accept(await ben.keyring.peer('c1', 'Ben'), false);
 		expect((await read(message))[0].unsure).toBeUndefined();
 	});
 
@@ -272,12 +267,12 @@ describe('zwischen zweien', () => {
 			const plain = { ...stored, sealed: false, letter: undefined };
 			expect(await ben.sealer.openStored(room, plain)).toBe(plain);
 			const line = { id: 1, author_id: 'anna', author_name: 'anna', client_id: message.client_id, created_at: '', sealed: message.sealed! };
-			expect(await ben.sealer.openLine(room, line)).toEqual({ text: '', names: ['Plan.pdf'] });
+			expect(await ben.sealer.openLine(room, line)).toEqual({ text: '', names: ['Plan.pdf'], author: room.name });
 		});
 
 		it('gehen nur dort verschlüsselt hinaus, wo es der Text auch tut', async () => {
 			expect(await anna.sealer.closes(room)).toBe(true);
-			expect(await anna.sealer.closes({ ...room, kind: 'text' as never })).toBe(false);
+			expect(await anna.sealer.closes({ ...room, id: 'c2', kind: 'text' as never })).toBe(false);
 			w.published.delete('ben');
 			await anna.keyring.refresh();
 			expect(await w.device('anna', 'ben', []).sealer.closes({ ...room, sealed: false })).toBe(false);

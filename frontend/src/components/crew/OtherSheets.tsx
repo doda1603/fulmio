@@ -38,6 +38,7 @@ export function Search({ view }: { view: CrewView }) {
 	}, [sealed, wanted]);
 	const hits = enough ? mergeHits(data ?? [], own.hits) : [];
 	const channels = new Map(view.channels.map((c) => [c.id, fullTitle(c)]));
+	const hasSealed = view.channels.some((c) => c.kind === 'direct' && c.sealed);
 
 	return (
 		<>
@@ -62,6 +63,7 @@ export function Search({ view }: { view: CrewView }) {
 							</button>
 						))}
 					{enough && own.busy && <p className="cw-note pt-2">{t`Verschlüsselte Unterhaltungen werden auf deinem Gerät durchsucht…`}</p>}
+					{!enough && hasSealed && <p className="cw-note">{t`Verschlüsselte Unterhaltungen durchsucht dein Gerät selbst. Das Suchwort geht trotzdem an den Server, denn er durchsucht alles andere.`}</p>}
 					{enough && own.failed && <p className="cw-note pt-2">{t`Nicht alle verschlüsselten Unterhaltungen ließen sich durchsuchen.`}</p>}
 				</div>
 			</SheetBody>

@@ -55,6 +55,9 @@ func TestCrewIdentity(t *testing.T) {
 	var kept int
 	f.must(f.repo.db.Get(&kept, `SELECT COUNT(*) FROM crew_identities WHERE user_id = ?`, anna))
 	f.equal("the old public key is still there for old messages", kept, 2)
+	var secrets int
+	f.must(f.repo.db.Get(&secrets, `SELECT COUNT(*) FROM crew_identities WHERE user_id = ? AND CONCAT(secret, recovery) <> ''`, anna))
+	f.equal("an old code opens nothing, not even with a copy of the database", secrets, 1)
 }
 
 func TestCrewIdentityOnlyOneIsFirst(t *testing.T) {

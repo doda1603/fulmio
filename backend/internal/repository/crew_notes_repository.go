@@ -142,10 +142,9 @@ func (r *CrewRepository) Remember(memory models.CrewMemory, replaces string, que
 			// Asked before the channel went public, so it is not for everybody
 			memory.Hidden = questionID > 0 && questionID < channel.PublicFrom
 		}
+		// It is for agents, and those are not between two people any more. What is there can only go.
 		if channel.Kind == models.CrewKindDirect {
-			if blocked, err := pairBlocked(tx, channel.ID); err != nil || blocked {
-				return errors.Join(ErrCrewBlocked, err)
-			}
+			return ErrCrewForbidden
 		}
 		if replaces != "" {
 			if _, err := lockMemory(tx, channel, memory.ByID, replaces); err != nil {
@@ -190,6 +189,9 @@ func (r *CrewRepository) ChangeMemory(channelID, userID, id, text string, releas
 		channel, err := lockChannel(tx, channelID)
 		if err != nil {
 			return err
+		}
+		if channel.Kind == models.CrewKindDirect {
+			return ErrCrewForbidden
 		}
 		if _, err := lockMemory(tx, channel, userID, id); err != nil {
 			return err

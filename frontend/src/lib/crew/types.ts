@@ -370,6 +370,8 @@ export interface CrewRoster {
 export interface CrewReaction {
 	key: string;
 	user_id: string;
+	/** What the server calls it, where only the two may know what it is */
+	mark?: string;
 }
 
 /** Why an attachment is no longer there: the channel did not keep it any longer, or somebody has taken it out */
@@ -445,10 +447,23 @@ export interface CrewMessage {
 	enclosed?: string;
 	/** It has an attachment the text says nothing about */
 	extra?: boolean;
-	/** Came readable where only encrypted text should come */
+	/** Readable, in a conversation that is encrypted by now */
+	readable?: boolean;
+	/** … and it came after that had begun */
 	exposed?: boolean;
 	/** Written with new keys of the other person nobody here has agreed to yet */
 	unsure?: boolean;
+	/** Written with keys one of the two has replaced since */
+	former?: boolean;
+	/** … and it came when there were new ones already */
+	late?: boolean;
+	/** When its author says it was written, if that is far from what the server says */
+	written?: number;
+	/** The same for any message, for changing it again. `first` is when it was new, if it was changed since. */
+	at?: number;
+	first?: number;
+	/** What came with it if it cannot be opened: not to be shown, but needed for the next try */
+	held?: Pick<CrewMessage, 'client_id' | 'reply' | 'reactions' | 'images' | 'files'>;
 }
 
 /** An encrypted text for the search on this device */

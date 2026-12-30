@@ -7,8 +7,8 @@ import type { IdentityStore, Pin } from './identityStore';
 export interface KeyringApi {
 	/** What the server has of the account, and until when a code for another device is valid */
 	get: () => Promise<{ identity: StoredIdentity | null; pass_until: string | null }>;
-	/** Fails if somebody else was faster. The password of the account is only needed to replace existing ones. */
-	put: (stored: StoredIdentity, password?: string) => Promise<unknown>;
+	/** Fails if somebody else was faster. Takes the password of the account, so that a stolen session cannot do it. */
+	put: (stored: StoredIdentity, password: string) => Promise<unknown>;
 	putRecovery: (version: number, slot: Slot<'recovery'>, password: string) => Promise<unknown>;
 	putPass: (version: number, slot: Slot<'device'>) => Promise<{ until: string }>;
 	dropPass: () => Promise<unknown>;
@@ -47,6 +47,9 @@ export interface PeerKeys {
 	state: 'missing' | 'known' | 'changed' | 'withheld';
 	/** Somebody has compared exactly these two on this device */
 	verified: boolean;
+	/** Where they were asked for, and under which name. Both are remembered once somebody has agreed. */
+	channel: string;
+	name: string;
 }
 
 /** What somebody has typed cannot be one of the two codes */
@@ -74,14 +77,16 @@ export function createKeyring({ api, store, userId, signedIn = () => true, now =
 	let stored: StoredIdentity | null = null;
 	let own: OwnIdentity | null = null;
 	/** What the draft becomes once it is written down */
-	let confirmDraft: ((password?: string) => Promise<void>) | null = null;
+	let confirmDraft: ((password: string) => Promise<void>) | null = null;
 	/** The server hands it out once, a typing error must not cost it */
 	let claimed: Slot<'device'> | null = null;
 	let expiry: ReturnType<typeof setTimeout> | undefined;
 	let turn: Promise<unknown> = Promise.resolve();
 	let preparing: Promise<void> | null = null;
+	/** Whether there are keys here although nobody has offered any */
+	let looked = false;
 	/** The keys of the others, by channel, until something changes */
-	const peers = new Map<string, Promise<PeerKeys>>();
+	const peers = new Map<string, { name: string; asked: Promise<PeerKeys> }>();
 
 	function set(change: Partial<KeyringView>) {
 		view = { ...view, ...change };
@@ -100,10 +105,13 @@ export function createKeyring({ api, store, userId, signedIn = () => true, now =
 		try {
 			const [{ identity, pass_until }, mine] = await Promise.all([api.get(), store.own(userId)]);
 			stored = identity;
+			// The server may hide them or hand out old ones, somebody else may have got hold of those. What lies here goes first.
 			own = mine.find((o) => same(o, identity)) ?? null;
+			const newest = mine.at(0);
+			if (newest && newest.version > (identity?.version ?? 0)) own = newest;
 			// Before its time is over only another device can have made it go away
 			if (view.pass && !pass_until && now() < view.pass.until) showPass(null, true);
-			set({ status: !identity ? 'none' : own ? 'ready' : mine.length > 0 ? 'replaced' : 'locked', error: null });
+			set({ status: own ? 'ready' : !identity ? 'none' : mine.length > 0 ? 'replaced' : 'locked', error: null });
 		} catch (error) {
 			// What is known already stays true without a connection
 			if (view.status === 'loading') set({ status: 'failed', error });
@@ -122,35 +130,80 @@ export function createKeyring({ api, store, userId, signedIn = () => true, now =
 
 	const refresh = () => inTurn(load);
 
-	async function askPeer(channel: string, known?: string): Promise<PeerKeys & { offline?: boolean }> {
+	async function askPeer(channel: string, name: string, known?: string): Promise<PeerKeys & { offline?: boolean }> {
+		const bond = await store.bond(userId, channel);
+		const expected = bond?.peer || known;
+		const here = { channel, name };
 		let answer: Awaited<ReturnType<KeyringApi['peer']>>;
 		try {
 			answer = await api.peer(channel);
 		} catch (error) {
-			const pin = known ? await store.pin(userId, known) : null;
+			const pin = expected ? await store.pin(userId, expected) : null;
 			if (!pin) throw error;
-			return { ...pinned(known!, pin), offline: true };
+			const found = pinned(expected!, pin, here);
+			return { ...((await isTaken(name, expected!)) ? unheard(found) : found), offline: true };
 		}
-		const { user, identities } = answer;
+		const { user } = answer;
+		// A conversation never changes hands. Without this the server could name anybody it has the keys of.
+		if (expected && user !== expected) {
+			const pin = await store.pin(userId, expected);
+			return { ...(pin ? pinned(expected, pin, here) : { ...here, user: expected, identity: null, keys: [], agreed: 0 }), state: 'withheld', verified: false };
+		}
+		const identities = inOrder(user, answer.identities);
 		const newest = identities[0] ?? null;
 		const pin = await store.pin(userId, user);
 		if (!pin) {
-			if (!newest) return { user, identity: null, keys: [], agreed: 0, state: 'missing', verified: false };
+			if (!newest) return { ...here, user, identity: null, keys: [], agreed: 0, state: 'missing', verified: false };
+			const found: PeerKeys = { ...here, user, identity: newest, keys: identities, agreed: newest.version, state: 'known', verified: false };
+			if (await isTaken(name, user)) return unheard(found);
 			// Whom this device has never seen it takes as they are, there is nothing to compare them with
-			if (signedIn()) await store.savePin(userId, user, { keys: identities.map(keyOf), verified: false, mine: own?.version ?? 0 });
-			return { user, identity: newest, keys: identities, agreed: newest.version, state: 'known', verified: false };
+			await agree(found, false);
+			return found;
 		}
-		const before = pinned(user, pin);
+		const before = pinned(user, pin, here);
+		if (await isTaken(name, user)) return unheard(before);
+		if (!bond?.peer) await remember(here, user);
 		if (!newest) return { ...before, state: 'withheld', verified: false };
 		if (same(newest, before.identity)) return before;
 		// Only newer ones can be real. An older one that turns up now would let somebody write into the past.
 		return { ...before, identity: newest, keys: [...identities.filter((i) => i.version > pin.keys[0].version), ...before.keys], state: 'changed', verified: false };
 	}
 
-	const pinned = (user: string, pin: Pin): PeerKeys => {
+	const pinned = (user: string, pin: Pin, here: Pick<PeerKeys, 'channel' | 'name'>): PeerKeys => {
 		const keys = pin.keys.map((key) => ({ ...key, user }));
-		return { user, identity: keys[0], keys, agreed: keys[0].version, state: 'known', verified: pin.verified && pin.mine === own?.version };
+		return { ...here, user, identity: keys[0], keys, agreed: keys[0].version, state: 'known', verified: pin.verified && pin.mine === own?.version };
 	};
+
+	/** Somebody else goes by this name on this device: it is a new account, or the server has put another person in the place of that one. */
+	async function isTaken(name: string, user: string): Promise<boolean> {
+		const known = name && (await store.named(userId, name));
+		return !!known && known !== user;
+	}
+
+	/** Somebody has to look at them first, and nothing they have written counts until then. */
+	const unheard = (found: PeerKeys): PeerKeys => ({ ...found, agreed: 0, state: 'changed', verified: false });
+
+	/** The newest first, each version once. The server decides about the order, and which one is the newest must not be up to it. */
+	const inOrder = (user: string, list: readonly PublicIdentity[]): PublicIdentity[] =>
+		[...list]
+			.filter(({ version }) => Number.isInteger(version) && version > 0)
+			.sort((a, b) => b.version - a.version)
+			.filter((key, i, all) => key.version !== all[i - 1]?.version)
+			.map((key) => ({ ...keyOf(key), user }));
+
+	async function remember({ channel, name }: Pick<PeerKeys, 'channel' | 'name'>, user: string) {
+		if (!signedIn()) return;
+		await store.bind(userId, channel, { peer: user });
+		if (name) await store.saveName(userId, name, user);
+	}
+
+	/** From now on these are the keys of that person. */
+	async function agree(peer: Pick<PeerKeys, 'user' | 'identity' | 'keys' | 'channel' | 'name'>, verified: boolean) {
+		const { user, identity, keys } = peer;
+		if (!identity || !signedIn()) return;
+		await store.savePin(userId, user, { keys: [identity, ...keys.filter((k) => k.version !== identity.version)].map(keyOf), verified, mine: own?.version ?? 0 });
+		await remember(peer, user);
+	}
 
 	async function keep(identity: OwnIdentity) {
 		if (!signedIn()) return;
@@ -179,7 +232,7 @@ export function createKeyring({ api, store, userId, signedIn = () => true, now =
 
 	async function prepare(keys: boolean): Promise<void> {
 		if (keys) {
-			const { code, own: made, stored: sealed } = await createIdentity(userId, (stored?.version ?? 0) + 1, iter);
+			const { code, own: made, stored: sealed } = await createIdentity(userId, Math.max(stored?.version ?? 0, own?.version ?? 0) + 1, iter);
 			confirmDraft = async (password) => {
 				await api.put(sealed, password);
 				stored = sealed;
@@ -190,7 +243,7 @@ export function createKeyring({ api, store, userId, signedIn = () => true, now =
 		}
 		const mine = own!;
 		const { code, slot } = await newRecovery(mine, iter);
-		confirmDraft = async (password) => void (await api.putRecovery(mine.version, slot, password!));
+		confirmDraft = async (password) => void (await api.putRecovery(mine.version, slot, password));
 		set({ draft: { code, keys } });
 	}
 
@@ -203,10 +256,21 @@ export function createKeyring({ api, store, userId, signedIn = () => true, now =
 
 		/** Whether this account may use it is up to the server. */
 		offer(on: boolean) {
-			if (!on && view.status !== 'off') set({ status: 'off' });
-			if (!on || view.status !== 'off') return;
-			set({ status: 'loading' });
-			void refresh();
+			if (!on && view.status === 'none') set({ status: 'off' });
+			if (view.status !== 'off') return;
+			if (on) {
+				set({ status: 'loading' });
+				void refresh();
+				return;
+			}
+			// Who has keys here keeps the use of them. Otherwise a word of the server would be enough to have everything readable again.
+			if (looked) return;
+			looked = true;
+			void inTurn(async () => {
+				if (view.status !== 'off' || (await store.own(userId).catch(() => [])).length === 0) return;
+				set({ status: 'loading' });
+				await load();
+			});
 		},
 
 		/** Something has changed on another device, or with somebody this account writes to. Also for trying again. */
@@ -226,7 +290,7 @@ export function createKeyring({ api, store, userId, signedIn = () => true, now =
 		},
 
 		/** Somebody has written the code down. */
-		confirm: (password?: string): Promise<void> =>
+		confirm: (password: string): Promise<void> =>
 			inTurn(async () => {
 				await confirmDraft?.(password);
 				confirmDraft = null;
@@ -266,22 +330,23 @@ export function createKeyring({ api, store, userId, signedIn = () => true, now =
 		/** The answer from before is too old, a text was encrypted with keys it does not know. */
 		lookAgain: (channel: string) => void peers.delete(channel),
 
-		/** The keys of the other person, compared with what this device knows of them. `user`: who that is, for a time without a connection. */
-		peer(channel: string, user?: string): Promise<PeerKeys> {
+		/** The keys of the other person, compared with what this device knows of them. `name` is what stands above the conversation, `user` who the server says that is. */
+		peer(channel: string, name: string, user?: string): Promise<PeerKeys> {
 			const known = peers.get(channel);
-			if (known) return known;
-			const asked = askPeer(channel, user);
-			peers.set(channel, asked);
+			// The first message of a conversation can be here before its name is
+			if (known?.name === name) return known.asked;
+			const asked = askPeer(channel, name, user);
+			peers.set(channel, { name, asked });
 			// Without an answer the next one asks again
-			const drop = () => peers.get(channel) === asked && peers.delete(channel);
+			const drop = () => peers.get(channel)?.asked === asked && peers.delete(channel);
 			asked.then((found) => found.offline && drop(), drop);
 			return asked;
 		},
 
 		/** Takes the keys of the other person as they are now. `verified`: the number was compared. */
-		async accept({ user, identity, keys }: PeerKeys, verified: boolean): Promise<void> {
-			if (!identity || !own || !signedIn()) return;
-			await store.savePin(userId, user, { keys: [identity, ...keys.filter((k) => k.version !== identity.version)].map(keyOf), verified, mine: own.version });
+		async accept(peer: PeerKeys, verified: boolean): Promise<void> {
+			if (!own) return;
+			await agree(peer, verified);
 			peers.clear();
 			set({ news: view.news + 1 });
 		},

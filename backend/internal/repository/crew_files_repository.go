@@ -306,8 +306,14 @@ func (r *CrewRepository) storedFiles(query string, args ...any) (files []models.
 	if err := r.db.Select(&files, query, args...); err != nil {
 		return nil, false, fmt.Errorf("crew stored files: %w", err)
 	}
-	if len(files) > CrewFilePage {
-		return files[:CrewFilePage], true, nil
+	total := 0
+	for i := range files {
+		if letter := files[i].Letter; letter != nil {
+			total += len(letter.CT)
+		}
+		if i == CrewFilePage || i > 0 && total > models.CrewSealedRoom {
+			return files[:i], true, nil
+		}
 	}
 	return files, false, nil
 }
