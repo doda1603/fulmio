@@ -3,7 +3,9 @@ import { useActionState, useEffect, useRef, useState, type ReactNode } from 'rea
 import { crewApi } from '$lib/crew/api';
 import { amountOf, titleOf } from '$lib/crew/attached';
 import { sizeLabel } from '$lib/crew/files';
+import { gather } from '$lib/crew/gather';
 import { thumbUrl } from '$lib/crew/images';
+import { isRecording } from '$lib/crew/recording';
 import { daysLeft, expiresAt, goesOn, KEEP_CHOICES, keepSentence, mayKeep, shorterNote } from '$lib/crew/keep';
 import type { CrewView } from '$lib/crew/session';
 import { momentLabel } from '$lib/crew/time';
@@ -17,15 +19,18 @@ import { FileLook, ProgressBar } from './Files';
 import { attempt, channelTitle, press, Problem } from './parts';
 
 /** A list that grows page by page. What is deleted falls out of it. */
-function useStored<T extends StoredFiles>(key: string, load: (skip: number) => Promise<T>) {
+function useStored<T extends StoredFiles>(key: string, fetch: (skip: number) => Promise<T>, wanted: (file: StoredFile) => boolean = () => true) {
+	const { sealer, session } = useCrew();
+	const open = (file: StoredFile) => sealer.openStored(session.getView().channels.find((c) => c.id === file.channel_id) ?? { id: file.channel_id, kind: 'direct', name: '' }, file);
+	const load = (skip: number) => gather(fetch, open, wanted, skip);
 	const first = useLoaded(key, async () => ({ key, page: await load(0) }));
-	const [grown, setGrown] = useState<{ key: string; files: StoredFile[]; more: boolean } | null>(null);
+	const [grown, setGrown] = useState<{ key: string; files: StoredFile[]; more: boolean; next: number } | null>(null);
 	const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
 	const [problem, loadMore, busy] = useActionState(
 		(_: string | null, skip: number) =>
 			attempt(async () => {
-				const { files, more } = await load(skip);
-				setGrown((last) => ({ key, files: [...(last?.key === key ? last.files : []), ...files], more }));
+				const { files, more, next } = await load(skip);
+				setGrown((last) => ({ key, files: [...(last?.key === key ? last.files : []), ...files], more, next }));
 			}),
 		null
 	);
@@ -33,14 +38,16 @@ function useStored<T extends StoredFiles>(key: string, load: (skip: number) => P
 	const page = first.data?.key === key ? first.data.page : null;
 	const later = grown?.key === key ? grown : null;
 	const seen = new Set<string>();
-	const files = [...(page?.files ?? []), ...(later?.files ?? [])].filter((f) => !gone.has(f.id) && !seen.has(f.id) && seen.add(f.id));
+	const loaded = [...(page?.files ?? []), ...(later?.files ?? [])];
+	const files = loaded.filter((f) => !gone.has(f.id) && !seen.has(f.id) && seen.add(f.id));
 	return {
 		page,
 		files,
 		more: later?.more ?? page?.more ?? false,
 		error: first.error ?? problem,
 		busy,
-		grow: () => press(() => loadMore(files.length)),
+		// What was deleted here is gone from the list of the server too
+		grow: () => press(() => loadMore((later?.next ?? page?.next ?? 0) - loaded.filter((f) => gone.has(f.id)).length)),
 		drop: (id: string) => setGone((last) => new Set(last).add(id))
 	};
 }
@@ -62,7 +69,7 @@ function Small({ file }: { file: StoredFile }) {
 		observer.observe(node.current!);
 		return () => observer.disconnect();
 	}, []);
-	const { data, error } = useLoaded(near ? file.id : '', async () => (near ? thumbUrl(file.channel_id, file.id) : null));
+	const { data, error } = useLoaded(near ? file.id : '', async () => (near ? thumbUrl(file.channel_id, file) : null));
 	return (
 		<span ref={node} className="cw-small">
 			{data && <img src={data} alt="" draggable={false} decoding="async" />}
@@ -92,7 +99,7 @@ function StoredRow({ file, note, onOpen }: { file: StoredFile; note: string; onO
 		<li>
 			<button type="button" className="cw-act !px-1 !py-1.5" onClick={onOpen}>
 				{file.name ? (
-					<FileLook name={file.name} mime={file.mime} length_ms={file.length_ms} note={note} />
+					<FileLook name={file.lock ? t`Verschlüsselte Datei` : file.name} mime={file.mime} length_ms={file.length_ms} note={note} />
 				) : (
 					<>
 						<span className="cw-file-icon overflow-hidden">{file.readable ? <Small file={file} /> : <Icon name="image" className="h-5 w-5" />}</span>
@@ -183,7 +190,12 @@ export function ChannelFiles({ channel }: { channel: CrewChannel }) {
 	const { open } = useCrew();
 	const [what, setWhat] = useState<'pictures' | 'files' | 'recordings'>('pictures');
 	const [order, setOrder] = useState<'new' | 'large'>('new');
-	const list = useStored(`${channel.id}-${what}-${order}`, (skip) => crewApi.channelFiles(channel.id, what, order === 'large', skip));
+	const list = useStored(
+		`${channel.id}-${what}-${order}`,
+		(skip) => crewApi.channelFiles(channel.id, what, order === 'large', skip),
+		// What cannot be opened here stands with the files, somebody may want to delete it
+		(file) => what === (file.lock ? 'files' : !file.name ? 'pictures' : isRecording(file) ? 'recordings' : 'files')
+	);
 	const show = (file: StoredFile) => open({ kind: 'stored', file, onGone: () => list.drop(file.id) });
 	const left = (file: StoredFile) => daysLeft(expiresAt(channel, file.created_at));
 	return (
@@ -297,7 +309,7 @@ export function StoredActions({ file, channel, onGone, onClose }: { file: Stored
 	const [problem, remove, busy] = useActionState(
 		() =>
 			attempt(async () => {
-				await crewApi.removeFile(file.id);
+				await crewApi.removeFile(file.id, file.wordless);
 				onGone();
 				onClose();
 			}),
@@ -340,13 +352,13 @@ export function StoredActions({ file, channel, onGone, onClose }: { file: Stored
 	);
 }
 
-/** It counts for this account, but lies in a channel it may not read any more. */
+/** It counts for this account, but lies in a channel it may not read any more, or was encrypted with keys this device does not have. */
 export function LeftBehind({ file, children }: { file: StoredFile; children: ReactNode }) {
 	return (
 		<>
-			<SheetHeader title={titleOf(file) || t`Bild`} description={amountOf(file)} />
+			<SheetHeader title={file.lock ? t`Verschlüsselte Datei` : titleOf(file) || t`Bild`} description={amountOf(file)} />
 			<SheetBody>
-				<p className="cw-note">{t`Der Kanal ist für dich nicht mehr offen, ansehen geht deshalb nicht. Löschen kannst du es trotzdem.`}</p>
+				<p className="cw-note">{file.readable ? t`Dieses Gerät hat den Schlüssel dafür nicht, ansehen geht deshalb nicht. Löschen kannst du es trotzdem.` : t`Der Kanal ist für dich nicht mehr offen, ansehen geht deshalb nicht. Löschen kannst du es trotzdem.`}</p>
 				{children}
 			</SheetBody>
 		</>

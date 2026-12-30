@@ -41,8 +41,9 @@ func (h *CrewHandler) Report(c *gin.Context) {
 		Reason    string `json:"reason"`
 		Note      string `json:"note"`
 		// Of an encrypted message: its text and what proves it
-		Text string `json:"text"`
-		Key  string `json:"key"`
+		Text  string `json:"text"`
+		Files string `json:"files"`
+		Key   string `json:"key"`
 	}
 	if !crewBind(c, &input) {
 		return
@@ -59,7 +60,7 @@ func (h *CrewHandler) Report(c *gin.Context) {
 		fail(c, http.StatusBadRequest, "Bitte beschreibe kurz, worum es geht")
 		return
 	}
-	err := h.repo.Report(repository.CrewReportDraft{ReporterID: user.ID, MessageID: input.MessageID, RequestID: input.RequestID, PersonID: input.UserID, Reason: input.Reason, Note: note, Text: input.Text, Key: input.Key})
+	err := h.repo.Report(repository.CrewReportDraft{ReporterID: user.ID, MessageID: input.MessageID, RequestID: input.RequestID, PersonID: input.UserID, Reason: input.Reason, Note: note, Text: input.Text, Files: input.Files, Key: input.Key})
 	if err != nil {
 		crewFail(c, err)
 		return

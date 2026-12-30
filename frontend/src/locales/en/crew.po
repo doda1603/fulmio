@@ -531,8 +531,8 @@ msgid "90 Tage"
 msgstr "90 days"
 
 #: src/components/crew/MessageList.tsx
-msgid "Ab hier sind eure Texte Ende-zu-Ende-verschlüsselt"
-msgstr "From here on your texts are end-to-end encrypted"
+msgid "Ab hier ist alles, was ihr euch schickt, Ende-zu-Ende-verschlüsselt"
+msgstr "From here on everything you send each other is end-to-end encrypted"
 
 #: src/components/crew/ChannelSheets.tsx
 #: src/components/crew/MessageRow.tsx
@@ -1208,10 +1208,6 @@ msgstr "Pictures and files"
 msgid "Bilder und Dateien anhängen"
 msgstr "Attach pictures and files"
 
-#: src/components/crew/Composer.tsx
-msgid "Bilder und Dateien sind noch nicht verschlüsselt."
-msgstr "Pictures and files are not encrypted yet."
-
 #: src/components/crew/Filter.tsx
 msgid "Bilder von anderen"
 msgstr "Pictures from others"
@@ -1532,8 +1528,8 @@ msgid "Dein Filter verdeckt sie, bis du sie antippst"
 msgstr "Your filter covers them until you tap them"
 
 #: src/components/crew/Reports.tsx
-msgid "Dein Gerät gibt dafür den Text dieser einen Nachricht frei. Der Server kann prüfen, dass er so geschrieben wurde. Alles andere bleibt verschlüsselt."
-msgstr "Your device releases the text of this one message for it. The server can check that it was written like this. Everything else stays encrypted."
+msgid "Dein Gerät gibt dafür diese eine Nachricht frei, mit allem, was daran hängt. Der Server kann prüfen, dass sie so geschrieben wurde. Alles andere bleibt verschlüsselt."
+msgstr "Your device releases this one message for it, with everything attached to it. The server can check that it was written like this. Everything else stays encrypted."
 
 #: src/components/crew/Keys.tsx
 msgid "Dein Gerät macht dafür einen eigenen Schlüssel. Was ihr euch schreibt, könnt dann nur ihr zwei lesen, auch der Betreiber nicht."
@@ -1878,6 +1874,10 @@ msgstr "This device needs your keys first. Open them under “Encryption”."
 msgid "Dieses Gerät hat deine Schlüssel noch nicht"
 msgstr "This device does not have your keys yet"
 
+#: src/components/crew/Storage.tsx
+msgid "Dieses Gerät hat den Schlüssel dafür nicht, ansehen geht deshalb nicht. Löschen kannst du es trotzdem."
+msgstr "This device does not have the key for it, so you cannot look at it. You can still delete it."
+
 #: src/lib/crew/player.ts
 msgid "Dieses Gerät kann die Aufnahme nicht abspielen. Sichern geht trotzdem."
 msgstr "This device cannot play the recording. You can still save it."
@@ -2077,6 +2077,11 @@ msgstr "Create an agent of your own"
 msgid "Ein Agent arbeitet damit"
 msgstr "An agent works with it"
 
+#. placeholder {0}: nameOf(author)
+#: src/components/crew/Secrecy.tsx
+msgid "Ein Anhang kam unverschlüsselt an. Vielleicht ist er nicht von {0}."
+msgstr "An attachment arrived unencrypted. Perhaps it is not from {0}."
+
 #: src/components/crew/ServerSheets.tsx
 msgid "Ein Ort für deine Leute, mit eigenen Kanälen. Der erste ist gleich dabei."
 msgstr "A place for your people, with channels of its own. The first one comes with it."
@@ -2275,12 +2280,8 @@ msgid "Etwas anderes Verbotenes"
 msgstr "Something else that is forbidden"
 
 #: src/components/crew/Secrecy.tsx
-msgid "Eure Texte sind verschlüsselt. Dieses Gerät braucht erst deine Schlüssel."
-msgstr "Your texts are encrypted. This device needs your keys first."
-
-#: src/components/crew/Secrecy.tsx
-msgid "Eure Texte und Reaktionen sind Ende-zu-Ende-verschlüsselt: Nur ihr zwei könnt sie lesen, der Betreiber nur eine Nachricht, die einer von euch meldet. Bilder, Dateien und Sprachnachrichten sind noch nicht verschlüsselt."
-msgstr "Your texts and reactions are end-to-end encrypted: only the two of you can read them, the operator only a message that one of you reports. Pictures, files and voice messages are not encrypted yet."
+msgid "Eure Nachrichten sind verschlüsselt. Dieses Gerät braucht erst deine Schlüssel."
+msgstr "Your messages are encrypted. This device needs your keys first."
 
 #: src/components/crew/ServerSheets.tsx
 msgid "Familie, Fußball, WG …"
@@ -2753,8 +2754,8 @@ msgid "Ihr könnt euch nicht mehr schreiben und nicht anrufen, und Einladungen v
 msgstr "You can no longer write to each other or call, and invitations from this person do not arrive. In shared channels they stay, but their messages are folded up for you. They are not told about it."
 
 #: src/components/crew/Keys.tsx
-msgid "Im Aufbau: Verschlüsselt werden Texte und Reaktionen, sobald ihr beide Schlüssel habt. Bilder, Dateien und Sprachnachrichten noch nicht."
-msgstr "Under construction: texts and reactions are encrypted as soon as you both have keys. Pictures, files and voice messages are not yet."
+msgid "Im Aufbau: Verschlüsselt wird, sobald ihr beide Schlüssel habt. Von außen geprüft hat das noch niemand."
+msgstr "Under construction: things are encrypted as soon as you both have keys. Nobody from outside has checked it yet."
 
 #: src/components/crew/Sidebar.tsx
 msgid "Im Gespräch"
@@ -4346,10 +4347,6 @@ msgstr "Voice message from {who}, {length}"
 msgid "Sprachnachrichten"
 msgstr "Voice messages"
 
-#: src/components/crew/Composer.tsx
-msgid "Sprachnachrichten sind noch nicht verschlüsselt."
-msgstr "Voice messages are not encrypted yet."
-
 #: src/components/crew/Voice.tsx
 msgid "spricht"
 msgstr "is speaking"
@@ -4459,10 +4456,6 @@ msgstr "Copy the text"
 #: src/components/crew/Filter.tsx
 msgid "Texte prüft der Server der App selbst, verschlüsselte dein Gerät. Sie gehen dafür an niemanden sonst. Der Filter kennt Wörter, nicht, was gemeint ist: Manches übersieht er, manches Harmlose verdeckt er. Was dich stört, kannst du melden."
 msgstr "Texts are checked by the app’s own server, encrypted ones by your device. They do not go to anybody else for that. The filter knows words, not what is meant: some things it misses, some harmless ones it covers. You can report whatever bothers you."
-
-#: src/components/crew/Secrecy.tsx
-msgid "Texte verschlüsselt"
-msgstr "Texts encrypted"
 
 #: src/components/crew/Voice.tsx
 msgid "Tipp einen Agenten an und sprich. Nur das wird von einer KI mitgeschrieben und steht danach als Text im Kanal."
@@ -4653,6 +4646,10 @@ msgid "Verlust rein"
 msgstr "Loss in"
 
 #: src/components/crew/Secrecy.tsx
+msgid "Verschlüsselt"
+msgstr "Encrypted"
+
+#: src/components/crew/Secrecy.tsx
 msgid "Verschlüsselt, hier noch nicht lesbar"
 msgstr "Encrypted, not readable here yet"
 
@@ -4663,6 +4660,10 @@ msgstr "Encrypted, keys missing here"
 #: src/components/crew/Secrecy.tsx
 msgid "Verschlüsselt. Lesbar, sobald du wieder verbunden bist."
 msgstr "Encrypted. Readable once you are connected again."
+
+#: src/components/crew/Storage.tsx
+msgid "Verschlüsselte Datei"
+msgstr "Encrypted file"
 
 #: src/components/crew/MessageRow.tsx
 msgid "Verschlüsselte Nachricht"
@@ -4859,6 +4860,10 @@ msgstr "What is set for this agent."
 #: src/components/crew/ChannelSheets.tsx
 msgid "Was für ein Kanal?"
 msgstr "What kind of channel?"
+
+#: src/components/crew/Secrecy.tsx
+msgid "Was ihr euch schickt, ist Ende-zu-Ende-verschlüsselt: Texte, Bilder, Dateien, Sprachnachrichten und Reaktionen. Nur ihr zwei könnt es öffnen, der Betreiber nur eine Nachricht, die einer von euch meldet. Er sieht, wann ihr euch schreibt und wie groß etwas ist."
+msgstr "What you send each other is end-to-end encrypted: texts, pictures, files, voice messages and reactions. Only the two of you can open it, the operator only a message that one of you reports. The operator sees when you write to each other and how large something is."
 
 #: src/components/crew/Media.tsx
 msgid "Was ist beim Teilen wichtiger?"

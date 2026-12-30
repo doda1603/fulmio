@@ -4,6 +4,7 @@ import type { DeviceCache } from './deviceCache';
 import type { LiveOptions } from './live';
 import { createCrewSession, type CrewDeps, type Outgoing } from './session';
 import type { Recording, Take } from './recording';
+import type { Letter } from './sealing';
 import { message } from './testData';
 import type { CrewChannel, CrewEvent, CrewFile, CrewMessage, CrewRoster } from './types';
 
@@ -17,6 +18,7 @@ const flush = () => new Promise((done) => setTimeout(done, 0));
 function setup(sealer?: unknown) {
 	let channels = [channel('c1'), channel('c2'), channel('offen', { is_public: true })];
 	let next = 100;
+	let up = 0;
 	const blocked: string[] = [];
 	const api = {
 		liveUrl: () => 'ws://test',
@@ -28,6 +30,8 @@ function setup(sealer?: unknown) {
 			message(++next, { channel_id: id, client_id: draft.client_id, body: draft.body, author_id: 'ich', rev: 4 })
 		),
 		uploadFile: vi.fn(async (_id: string, _blob: Blob, name: string, _progress: (part: number) => void, _signal: AbortSignal, _recording?: Recording): Promise<CrewFile> => ({ id: `id-${name}`, name, mime: '', size: 1 })),
+		upload: vi.fn(async () => ({ id: 'bild', mime: '', width: 1, height: 1, size: 1 })),
+		uploadSealed: vi.fn(async (_id: string, _blob: Blob): Promise<CrewFile> => ({ id: `zu-${++up}`, name: 'Verschlüsselt', mime: '', size: 1, sealed: true })),
 		edit: vi.fn(async (id: number, body: string, sealed?: CrewMessage['sealed']) => message(id, { channel_id: 'c1', author_id: 'ich', body, sealed, rev: 9 })),
 		react: vi.fn(async (): Promise<CrewMessage> => Promise.reject(new CrewError(404, 'Weg'))),
 		markRead: vi.fn(async () => ({}))
@@ -716,7 +720,8 @@ describe('Crew-Sitzung', () => {
 				await new Promise<void>((resolve) => gates.push(resolve));
 				return messages.map((m) => (m.sealed ? (locked ? { ...m, body: '', lock: 'device' as const } : { ...m, body: `offen: ${m.sealed.ct}`, lock: undefined }) : m));
 			}),
-			seal: vi.fn(async (_room: unknown, _name: string, text: string, answers?: string) => envelope([text, answers].filter(Boolean).join(' auf '))),
+			closes: vi.fn(async () => true),
+			seal: vi.fn(async (_room: unknown, _name: string, { text, answers, files }: Letter) => envelope([text, answers, files && 'Anhänge'].filter(Boolean).join(' auf '))),
 			mark: vi.fn(async (_room: unknown, _message: CrewMessage, key: string) => `mark-${key}`)
 		};
 		const sealed = (id: number, ct: string, more: Partial<CrewMessage> = {}) => message(id, { body: 'App neu laden', sealed: envelope(ct), ...more });
@@ -767,6 +772,46 @@ describe('Crew-Sitzung', () => {
 			s.session.send('Hallo', undefined, []);
 			await release();
 			expect([s.api.send.mock.calls.length, s.session.getView().pending[0].state]).toEqual([4, 'failed']);
+		});
+
+		it('verschlüsselt Bilder und Dateien, bevor sie hinaufgehen, jede mit eigenem Schlüssel', async () => {
+			const picture = { url: 'blob:1', width: 4, height: 3, blob: new Blob(['Bild']) };
+			const file = { name: 'Plan.pdf', size: 6, blob: new Blob(['Inhalt']) };
+			s.api.send.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+			s.session.send('Schau', undefined, [picture], [file]);
+			await vi.waitFor(async () => {
+				await release();
+				expect(s.session.getView().pending[0]?.state).toBe('waiting');
+			});
+			expect([s.api.upload.mock.calls.length, s.api.uploadFile.mock.calls.length, s.api.uploadSealed.mock.calls.length]).toEqual([0, 0, 2]);
+			for (const [, blob] of s.api.uploadSealed.mock.calls) expect(await blob.text()).not.toMatch(/Bild|Inhalt/);
+			const letter = JSON.parse(sealer.seal.mock.calls.at(-1)![2].files!) as { id: string; key: string; name?: string; width?: number }[];
+			expect(letter).toMatchObject([{ id: 'zu-1', width: 4, size: 4 }, { id: 'zu-2', name: 'Plan.pdf', size: 6 }]);
+			expect(letter[0].key).not.toBe(letter[1].key);
+			// They are up already, trying again only sends the message
+			s.session.retry(s.session.getView().pending[0].client_id);
+			await release();
+			expect(s.api.uploadSealed).toHaveBeenCalledTimes(2);
+			expect(s.api.send.mock.calls.at(-1)![1]).toMatchObject({ body: '', images: [], files: ['zu-1', 'zu-2'], sealed: { ct: 'Schau auf Anhänge' } });
+		});
+
+		it('lädt neu hoch, wenn die beiden inzwischen Schlüssel haben', async () => {
+			sealer.closes.mockResolvedValueOnce(false);
+			s.api.send.mockRejectedValueOnce(new CrewError(409, 'verschlüsselt'));
+			const file = { name: 'Plan.pdf', size: 6, blob: new Blob(['Inhalt']) };
+			s.session.send('Schau', undefined, [], [file]);
+			await vi.waitFor(async () => {
+				await release();
+				expect(s.session.getView().pending[0]?.state).toBe('failed');
+			});
+			expect([s.api.uploadFile.mock.calls.length, s.api.uploadSealed.mock.calls.length]).toEqual([1, 0]);
+			s.session.retry(s.session.getView().pending[0].client_id);
+			await vi.waitFor(async () => {
+				await release();
+				expect(s.session.getView().pending).toEqual([]);
+			});
+			expect(s.api.uploadSealed).toHaveBeenCalledTimes(1);
+			expect(s.api.send.mock.calls.at(-1)![1]).toMatchObject({ files: ['zu-1'] });
 		});
 
 		it('schickt nichts, was nicht verschlüsselt werden kann', async () => {

@@ -587,7 +587,6 @@ function Chat({ view, channel, reply, editing, marked, elsewhere, onDone, onChan
 					channelAgents={view.channelAgents}
 					runs={view.runs}
 					canAttach={view.images}
-					openFiles={secrecy === 'on'}
 					takes={view.takes[openId]}
 					reply={reply}
 					editing={editing}
@@ -646,7 +645,7 @@ function Connection({ view }: { view: CrewView }) {
 function Stored({ view, sheet: { file, waits, onGone }, onClose }: { view: CrewView; sheet: StoredSheet; onClose: () => void }) {
 	const channel = view.channels.find((c) => c.id === file.channel_id);
 	const actions = <StoredActions file={file} channel={channel} onGone={onGone} onClose={onClose} />;
-	if (!file.readable) return <LeftBehind file={file}>{actions}</LeftBehind>;
+	if (!file.readable || file.lock) return <LeftBehind file={file}>{actions}</LeftBehind>;
 	if (file.name) return (
 		<FileSheet file={file} waits={waits}>
 			{actions}

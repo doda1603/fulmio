@@ -50,10 +50,11 @@ type CrewReportDraft struct {
 	PersonID   string
 	Reason     string
 	Note       string
-	// Of an encrypted message: what the device of the reporter has read, and the
-	// key that proves it, see CrewEnvelope.Proves
-	Text string
-	Key  string
+	// Of an encrypted message: what the device of the reporter has read, what it
+	// says about its attachments, and the key that proves both, see CrewEnvelope.Proves
+	Text  string
+	Files string
+	Key   string
 }
 
 // Report puts something in front of the superadmin. Only what the account can
@@ -90,8 +91,8 @@ func (r *CrewRepository) Report(draft CrewReportDraft) error {
 	if before {
 		return ErrCrewReported
 	}
-	if _, err := r.db.NamedExec(`INSERT INTO crew_reports (id, reporter_id, target_id, target_kind, target_name, kind, channel_id, message_id, reason, note, quote, answer, created_at)
-		VALUES (:id, :reporter_id, :target_id, :target_kind, :target_name, :kind, :channel_id, :message_id, :reason, :note, :quote, '', :created_at)`, row); err != nil {
+	if _, err := r.db.NamedExec(`INSERT INTO crew_reports (id, reporter_id, target_id, target_kind, target_name, kind, channel_id, message_id, reason, note, quote, answer, created_at, sealed_files)
+		VALUES (:id, :reporter_id, :target_id, :target_kind, :target_name, :kind, :channel_id, :message_id, :reason, :note, :quote, '', :created_at, :sealed_files)`, row); err != nil {
 		return fmt.Errorf("crew report: %w", err)
 	}
 	return nil
@@ -110,10 +111,10 @@ func (r *CrewRepository) reportedMessage(draft CrewReportDraft, row *models.Crew
 		return ErrCrewNotFound
 	}
 	if message.Sealed != nil {
-		if !message.Sealed.Proves(message.ChannelID, message.AuthorID, message.ClientID, draft.Text, draft.Key) {
+		if !message.Sealed.Proves(message.ChannelID, message.AuthorID, message.ClientID, draft.Text, draft.Files, draft.Key) {
 			return ErrCrewNoProof
 		}
-		message.Body = draft.Text
+		message.Body, row.SealedFiles = draft.Text, draft.Files
 	}
 	row.Kind, row.MessageID, row.ChannelID, row.Quote = models.CrewReportMessage, message.ID, message.ChannelID, message.Body
 	row.TargetID, row.TargetKind, row.TargetName = message.AuthorID, message.AuthorKind, message.AuthorName
@@ -203,7 +204,7 @@ func (r *CrewRepository) OpenReports() (n int, err error) {
 	return n, err
 }
 
-const crewCaseQuery = `SELECT ` + crewReportColumns + `, x.target_name, x.seen, x.note, x.reporter_id, COALESCE(u.username, '') AS reporter_name, x.target_id, x.target_kind,
+const crewCaseQuery = `SELECT ` + crewReportColumns + `, x.target_name, x.seen, x.note, x.reporter_id, COALESCE(u.username, '') AS reporter_name, x.target_id, x.target_kind, x.sealed_files,
 		x.channel_id, COALESCE(c.kind, '') AS channel_kind, COALESCE(c.name, '') AS channel_name, COALESCE(s.name, '') AS server_name, x.message_id,
 		x.message_id > 0 AND (m.id IS NULL OR m.deleted_at IS NOT NULL) AS gone,
 		(SELECT COUNT(*) FROM crew_reports o WHERE o.target_id = x.target_id AND o.id <> x.id AND o.decided_at IS NULL) AS open_too,
@@ -295,7 +296,8 @@ func (r *CrewRepository) Settle(report models.CrewReportCase, decision, answer s
 		if len(reporters) == 0 {
 			return ErrCrewNotFound // somebody else was faster, or another tab
 		}
-		_, err := tx.Exec(`UPDATE crew_reports SET decision = ?, answer = ?, decided_at = ?, seen = FALSE, target_seen = FALSE WHERE `+same,
+		// With the decision the keys of its attachments go too
+		_, err := tx.Exec(`UPDATE crew_reports SET decision = ?, answer = ?, decided_at = ?, seen = FALSE, target_seen = FALSE, sealed_files = '' WHERE `+same,
 			append([]any{decision, answer, time.Now()}, args...)...)
 		return err
 	})

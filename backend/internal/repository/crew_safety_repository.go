@@ -396,7 +396,7 @@ func (r *CrewRepository) ModeratePlace(report models.CrewReportCase, wholeServer
 		if err := tx.Select(&place.Reporters, `SELECT DISTINCT reporter_id FROM crew_reports WHERE `+others+` FOR UPDATE`, args...); err != nil {
 			return err
 		}
-		_, err = tx.Exec(`UPDATE crew_reports SET decision = ?, decided_at = ?, seen = FALSE, target_seen = FALSE WHERE `+others,
+		_, err = tx.Exec(`UPDATE crew_reports SET decision = ?, decided_at = ?, seen = FALSE, target_seen = FALSE, sealed_files = '' WHERE `+others,
 			append([]any{models.CrewDecisionRemoved, time.Now()}, args...)...)
 		return err
 	})

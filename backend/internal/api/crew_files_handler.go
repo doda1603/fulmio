@@ -103,8 +103,17 @@ func (h *CrewHandler) UploadImage(c *gin.Context) {
 // the path, see CrewUploads.
 // POST /api/crew/channels/:id/files/upload
 func (h *CrewHandler) UploadFile(c *gin.Context) {
-	h.takeFile(c, func(name string, head []byte) (string, models.CrewRecording, bool) {
+	h.takeFile(c, false, func(name string, head []byte) (string, models.CrewRecording, bool) {
 		return models.CleanCrewFileName(name), models.CrewRecording{}, true
+	})
+}
+
+// UploadSealed takes what a device has encrypted between two people. Whether it
+// is a picture, a file or a voice message the server does not learn.
+// POST /api/crew/channels/:id/sealed/upload
+func (h *CrewHandler) UploadSealed(c *gin.Context) {
+	h.takeFile(c, true, func(string, []byte) (string, models.CrewRecording, bool) {
+		return models.CrewSealedFile, models.CrewRecording{}, true
 	})
 }
 
@@ -112,7 +121,7 @@ func (h *CrewHandler) UploadFile(c *gin.Context) {
 // It has a way of its own because people send many of them in a row.
 // POST /api/crew/channels/:id/recordings/upload
 func (h *CrewHandler) UploadRecording(c *gin.Context) {
-	h.takeFile(c, func(name string, head []byte) (string, models.CrewRecording, bool) {
+	h.takeFile(c, false, func(name string, head []byte) (string, models.CrewRecording, bool) {
 		length, _ := strconv.Atoi(c.Request.FormValue("length_ms"))
 		recording := models.CrewRecording{LengthMS: length, Wave: c.Request.FormValue("wave")}
 		name = models.CrewRecordingName(name, head)
@@ -121,7 +130,7 @@ func (h *CrewHandler) UploadRecording(c *gin.Context) {
 }
 
 // takeFile stores one file. describe says what it is called and whether it is what it says it is.
-func (h *CrewHandler) takeFile(c *gin.Context, describe func(name string, head []byte) (string, models.CrewRecording, bool)) {
+func (h *CrewHandler) takeFile(c *gin.Context, sealed bool, describe func(name string, head []byte) (string, models.CrewRecording, bool)) {
 	user, ok := crewUser(c)
 	if !ok {
 		return
@@ -132,6 +141,10 @@ func (h *CrewHandler) takeFile(c *gin.Context, describe func(name string, head [
 	}
 	if !access.Member {
 		crewFail(c, repository.ErrCrewNotMember)
+		return
+	}
+	if sealed && access.Channel.Kind != models.CrewKindDirect {
+		crewFail(c, repository.ErrCrewForbidden)
 		return
 	}
 	if h.files == nil {
@@ -148,7 +161,11 @@ func (h *CrewHandler) takeFile(c *gin.Context, describe func(name string, head [
 		return
 	}
 	defer file.Close()
-	if header.Size > models.CrewMaxFileSize {
+	most, kind := int64(models.CrewMaxFileSize), ""
+	if sealed {
+		most, kind = most+models.CrewSealedExtra, models.CrewMimeFile
+	}
+	if header.Size > most {
 		failWith(c, http.StatusRequestEntityTooLarge, crewFileTooLarge(c))
 		return
 	}
@@ -170,12 +187,15 @@ func (h *CrewHandler) takeFile(c *gin.Context, describe func(name string, head [
 		fail(c, http.StatusBadRequest, "Diese Aufnahme lässt sich nicht verschicken")
 		return
 	}
+	if kind == "" {
+		kind = models.CrewFileMime(head[:n])
+	}
 	stored := models.CrewImage{
 		ID: uuid.New().String(), ChannelID: access.Channel.ID, UploaderID: user.ID, Name: name,
-		Mime: models.CrewFileMime(head[:n]), Size: header.Size, CreatedAt: time.Now(), CrewRecording: recording,
+		Mime: kind, Size: header.Size, CreatedAt: time.Now(), CrewRecording: recording, Sealed: sealed,
 	}
 	if h.store(c, &stored, file, "Die Datei ließ sich nicht hochladen. Bitte noch einmal versuchen.") {
-		c.JSON(http.StatusOK, models.CrewFile{ID: stored.ID, Name: stored.Name, Mime: stored.Mime, Size: stored.Size, CrewRecording: recording})
+		c.JSON(http.StatusOK, models.CrewFile{ID: stored.ID, Name: stored.Name, Mime: stored.Mime, Size: stored.Size, Sealed: sealed, CrewRecording: recording})
 	}
 }
 
@@ -399,13 +419,13 @@ func (h *CrewHandler) MyFiles(c *gin.Context) {
 }
 
 // RemoveFile takes one attachment out of its message.
-// DELETE /api/crew/attachments/:file
+// DELETE /api/crew/attachments/:file?empty=1
 func (h *CrewHandler) RemoveFile(c *gin.Context) {
 	user, ok := crewUser(c)
 	if !ok {
 		return
 	}
-	sent, err := h.repo.RemoveFile(crewFileID(c), user.ID)
+	sent, err := h.repo.RemoveFile(crewFileID(c), user.ID, c.Query("empty") == "1")
 	if err != nil {
 		crewFail(c, err)
 		return

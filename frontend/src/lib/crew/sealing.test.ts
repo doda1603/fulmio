@@ -59,6 +59,17 @@ describe('verschlüsselte Texte', () => {
 		// The same numbers are in crew_sealed_test.go
 		const key = b64(Uint8Array.from({ length: 32 }, (_, i) => i));
 		expect(await proofOf({ channel: 'kanal', author: 'anna', name: 'nachricht' }, 'Grüße 👋\nzweite Zeile', key)).toBe('SDaRfuiQnIpkjvhPbpVv3wNQA3FbWtThJX6ygdAtUoU=');
+		expect(await proofOf({ channel: 'kanal', author: 'anna', name: 'nachricht' }, 'Grüße 👋\nzweite Zeile', key, '[{"id":"a","name":"Grüße.pdf"}]')).toBe('UfsaP34McqnIitj0D57wQsUFmFU2Snox+HcpqZxpkxg=');
+	});
+
+	it('trägt, was über die Anhänge gesagt wird, und belegt auch das', async () => {
+		const files = '[{"id":"a"}]';
+		const envelope = await sealLetter(hers, place, { by: 1, to: 1 }, { text: 'Schau mal', files });
+		expect(envelope.v).toBe(2);
+		expect(await openLetter(his, place, envelope)).toMatchObject({ text: 'Schau mal', files });
+		// Passed off as one without
+		await expect(openLetter(his, place, { ...envelope, v: 1 })).rejects.toThrow();
+		await expect(openLetter(his, place, { ...(await seal('Ja')), v: 2 })).rejects.toThrow();
 	});
 
 	it('macht Reaktionen für den Server unlesbar', async () => {

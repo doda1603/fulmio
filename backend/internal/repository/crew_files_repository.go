@@ -53,13 +53,13 @@ func (r *CrewRepository) AddImage(image models.CrewImage) error {
 		if _, err := tx.Exec(`DELETE FROM crew_trash WHERE storage_key = ?`, image.StorageKey); err != nil {
 			return err
 		}
-		_, err := tx.NamedExec(`INSERT INTO crew_images (id, channel_id, uploader_id, storage_key, mime, width, height, size, created_at, name, length_ms, wave)
-			VALUES (:id, :channel_id, :uploader_id, :storage_key, :mime, :width, :height, :size, :created_at, :name, :length_ms, :wave)`, image)
+		_, err := tx.NamedExec(`INSERT INTO crew_images (id, channel_id, uploader_id, storage_key, mime, width, height, size, created_at, name, length_ms, wave, sealed)
+			VALUES (:id, :channel_id, :uploader_id, :storage_key, :mime, :width, :height, :size, :created_at, :name, :length_ms, :wave, :sealed)`, image)
 		return err
 	})
 }
 
-const crewImageColumns = `id, channel_id, uploader_id, message_id, storage_key, mime, width, height, size, created_at, name, gone, length_ms, wave`
+const crewImageColumns = `id, channel_id, uploader_id, message_id, storage_key, mime, width, height, size, created_at, name, gone, length_ms, wave, sealed`
 
 // Image finds an attachment that is still there.
 func (r *CrewRepository) Image(id string) (models.CrewImage, error) {
@@ -235,8 +235,9 @@ func letGo(tx *sqlx.Tx, id, why string) error {
 
 // RemoveFile takes one attachment out of its message. That may do whoever has
 // uploaded it, also after leaving the channel, and whoever runs the channel. If
-// nothing else is in the message, all of it goes.
-func (r *CrewRepository) RemoveFile(id, userID string) (CrewSent, error) {
+// nothing else is in the message, all of it goes. `empty`: the device says that
+// an encrypted text is empty, nobody else can know.
+func (r *CrewRepository) RemoveFile(id, userID string, empty bool) (CrewSent, error) {
 	sent := CrewSent{}
 	image, err := r.Image(id)
 	if err != nil {
@@ -264,8 +265,8 @@ func (r *CrewRepository) RemoveFile(id, userID string) (CrewSent, error) {
 			Here  bool `db:"here"`
 			Alone bool `db:"alone"`
 		}
-		if err := tx.Get(&state, `SELECT COALESCE(SUM(i.id = ?), 0) > 0 AS here, COUNT(*) = 1 AND MAX(m.body) = '' AS alone
-			FROM crew_images i JOIN crew_messages m ON m.id = i.message_id WHERE i.message_id = ? AND i.gone = ''`, id, messageID); err != nil {
+		if err := tx.Get(&state, `SELECT COALESCE(SUM(i.id = ?), 0) > 0 AS here, COUNT(*) = 1 AND MAX(m.body) = '' AND (MAX(m.sealed IS NOT NULL) = 0 OR ?) AS alone
+			FROM crew_images i JOIN crew_messages m ON m.id = i.message_id WHERE i.message_id = ? AND i.gone = ''`, id, empty, messageID); err != nil {
 			return err
 		}
 		if !state.Here {
@@ -297,7 +298,8 @@ func (r *CrewRepository) RemoveFile(id, userID string) (CrewSent, error) {
 const CrewFilePage = 60
 
 const crewStoredColumns = `SELECT i.id, i.channel_id, i.message_id, i.uploader_id, COALESCE(u.username, '') AS uploader_name,
-	i.name, i.mime, i.width, i.height, i.size, i.created_at, i.length_ms, i.wave, `
+	i.name, i.mime, i.width, i.height, i.size, i.created_at, i.length_ms, i.wave, i.sealed,
+	COALESCE(m.author_id, '') AS author_id, COALESCE(m.client_id, '') AS client_id, IF(i.sealed, m.sealed, NULL) AS letter, `
 
 func (r *CrewRepository) storedFiles(query string, args ...any) (files []models.CrewStoredFile, more bool, err error) {
 	files = []models.CrewStoredFile{}
@@ -319,21 +321,22 @@ const (
 )
 
 // ChannelFiles lists one of these of a channel, as far as the account may read
-// it. The newest or the largest first.
+// it. The newest or the largest first. Encrypted ones are always among them,
+// the device sorts out what they are.
 func (r *CrewRepository) ChannelFiles(access models.CrewAccess, what string, largest bool, skip int) ([]models.CrewStoredFile, bool, error) {
 	order := `i.created_at DESC, i.id`
 	if largest {
 		order = `i.size DESC, i.id`
 	}
-	return r.storedFiles(crewStoredColumns+`TRUE AS readable FROM crew_images i LEFT JOIN users u ON u.id = i.uploader_id
-		WHERE i.channel_id = ? AND i.message_id >= ? AND i.gone = '' AND `+what+` ORDER BY `+order+` LIMIT ? OFFSET ?`,
+	return r.storedFiles(crewStoredColumns+`TRUE AS readable FROM crew_images i LEFT JOIN users u ON u.id = i.uploader_id LEFT JOIN crew_messages m ON m.id = i.message_id
+		WHERE i.channel_id = ? AND i.message_id >= ? AND i.gone = '' AND (i.sealed OR (`+what+`)) ORDER BY `+order+` LIMIT ? OFFSET ?`,
 		access.Channel.ID, access.VisibleFrom, CrewFilePage+1, skip)
 }
 
 // OwnFiles lists what an account has uploaded, the largest first, also in
 // channels it has left: they count for it.
 func (r *CrewRepository) OwnFiles(userID string, skip int) ([]models.CrewStoredFile, bool, error) {
-	return r.storedFiles(crewStoredColumns+`(me.user_id IS NOT NULL AND i.message_id >= me.visible_from) AS readable FROM crew_images i LEFT JOIN users u ON u.id = i.uploader_id
+	return r.storedFiles(crewStoredColumns+`(me.user_id IS NOT NULL AND i.message_id >= me.visible_from) AS readable FROM crew_images i LEFT JOIN users u ON u.id = i.uploader_id LEFT JOIN crew_messages m ON m.id = i.message_id
 		LEFT JOIN crew_members me ON me.channel_id = i.channel_id AND me.user_id = i.uploader_id
 		WHERE i.uploader_id = ? AND i.message_id IS NOT NULL AND i.gone = '' ORDER BY i.size DESC, i.id LIMIT ? OFFSET ?`, userID, CrewFilePage+1, skip)
 }

@@ -19,7 +19,7 @@ export function useSecrecy(channel: CrewChannel | undefined): Secrecy | null {
 }
 
 const LINES: Record<Exclude<Secrecy, 'off'>, () => string> = {
-	on: () => t`Texte verschlüsselt`,
+	on: () => t`Verschlüsselt`,
 	none: () => t`Noch nicht verschlüsselt`,
 	waiting: () => t`Noch nicht verschlüsselt`,
 	locked: () => t`Verschlüsselt, Schlüssel fehlen hier`,
@@ -42,7 +42,7 @@ export function SecrecyLine({ state }: { state: Secrecy | null }) {
 export function secrecyNote(channel: CrewChannel, state: Secrecy | null): string {
 	if (state === 'waiting') return t`${PAIR_NOTE} ${channelTitle(channel)} hat noch keine Schlüssel eingerichtet. Danach verschlüsselt ihr von selbst.`;
 	if (!channel.sealed && state !== 'on') return PAIR_NOTE;
-	return t`Eure Texte und Reaktionen sind Ende-zu-Ende-verschlüsselt: Nur ihr zwei könnt sie lesen, der Betreiber nur eine Nachricht, die einer von euch meldet. Bilder, Dateien und Sprachnachrichten sind noch nicht verschlüsselt.`;
+	return t`Was ihr euch schickt, ist Ende-zu-Ende-verschlüsselt: Texte, Bilder, Dateien, Sprachnachrichten und Reaktionen. Nur ihr zwei könnt es öffnen, der Betreiber nur eine Nachricht, die einer von euch meldet. Er sieht, wann ihr euch schreibt und wie groß etwas ist.`;
 }
 
 /** Whether somebody can write there right now */
@@ -53,7 +53,7 @@ export function ShutPanel({ channel, state }: { channel: CrewChannel; state: 'lo
 	const { open, keyring } = useCrew();
 	const name = channelTitle(channel);
 	const { text, action, onClick } = {
-		locked: { text: t`Eure Texte sind verschlüsselt. Dieses Gerät braucht erst deine Schlüssel.`, action: t`Schlüssel öffnen`, onClick: () => open({ kind: 'keys' }) },
+		locked: { text: t`Eure Nachrichten sind verschlüsselt. Dieses Gerät braucht erst deine Schlüssel.`, action: t`Schlüssel öffnen`, onClick: () => open({ kind: 'keys' }) },
 		changed: {
 			text: t`${name} hat neue Schlüssel. Das passiert zum Beispiel mit einem neuen Handy, es kann aber auch jemand dazwischensitzen. Sieh es dir an, bevor du weiterschreibst.`,
 			action: t`Ansehen`,
@@ -132,12 +132,17 @@ export function LockedText({ lock }: { lock: Lock }) {
 	);
 }
 
-/** Below a text that may not be from whom it says. `exposed`: readable, where only encrypted ones should come. */
-export function Doubt({ author, exposed }: { author: string; exposed?: boolean }) {
+/** Below something that may not be from whom it says. `exposed`: readable, where only encrypted texts should come. `extra`: an attachment the text says nothing about. */
+export function Doubt({ author, what }: { author: string; what: 'exposed' | 'extra' | 'unsure' }) {
+	const text = {
+		exposed: t`Kam unverschlüsselt an. Vielleicht hat das nicht ${nameOf(author)} geschrieben.`,
+		extra: t`Ein Anhang kam unverschlüsselt an. Vielleicht ist er nicht von ${nameOf(author)}.`,
+		unsure: t`Mit neuen Schlüsseln geschrieben, die du noch nicht angesehen hast.`
+	}[what];
 	return (
 		<p className="flex gap-1.5 text-sm font-semibold" style={{ color: 'var(--cw-hot)' }} role="note">
 			<Icon name="warning" className="mt-0.5 h-4 w-4 shrink-0" />
-			{exposed ? t`Kam unverschlüsselt an. Vielleicht hat das nicht ${nameOf(author)} geschrieben.` : t`Mit neuen Schlüsseln geschrieben, die du noch nicht angesehen hast.`}
+			{text}
 		</p>
 	);
 }

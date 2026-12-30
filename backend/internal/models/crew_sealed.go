@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"regexp"
+	"strconv"
 	"time"
 )
 
@@ -21,8 +22,14 @@ const (
 	// CrewSealedBatch is how much a device gets at once when it looks through a conversation
 	CrewSealedBatch = 500
 
-	// 4000 characters of up to three bytes, with what stands around them
-	crewMaxSealed = 16 << 10
+	// CrewSealedFile is what an encrypted attachment is called here. What it is
+	// and how it is really called stands in the text it came with.
+	CrewSealedFile = "Verschlüsselt"
+	// CrewSealedExtra is what encrypting adds to a file
+	CrewSealedExtra = 12 + 16
+
+	// 4000 characters of up to three bytes and twelve attachments, with what stands around them
+	crewMaxSealed = 32 << 10
 	crewProofSize = sha256.Size
 
 	// CrewSealedBody is what an app shows that knows nothing of this yet. It
@@ -38,6 +45,7 @@ type CrewEnvelope struct {
 	To int    `json:"to"`
 	IV string `json:"iv"`
 	CT string `json:"ct"`
+	// V is 2 if there are attachments in it, then the proof covers them as well.
 	// Proof is made with a key that lies in the envelope, see Proves
 	Proof string `json:"proof"`
 }
@@ -45,7 +53,7 @@ type CrewEnvelope struct {
 // Valid checks the form. Whether it can be opened only the devices know.
 func (e CrewEnvelope) Valid() bool {
 	size := b64Length(e.CT)
-	return e.V == 1 && e.By > 0 && e.To > 0 && b64Length(e.IV) == 12 && size > 16 && size <= crewMaxSealed && b64Length(e.Proof) == crewProofSize
+	return (e.V == 1 || e.V == 2) && e.By > 0 && e.To > 0 && b64Length(e.IV) == 12 && size > 16 && size <= crewMaxSealed && b64Length(e.Proof) == crewProofSize
 }
 
 // JSON is what the database keeps, nothing without an envelope.
@@ -68,9 +76,9 @@ func (e *CrewEnvelope) Scan(value any) error {
 }
 
 // Proves says whether this is the text its author has encrypted. Whoever reports
-// a message hands out text and key. Nobody can find another text for a proof
-// that has been here since the message came in.
-func (e CrewEnvelope) Proves(channelID, authorID, clientID, text, key string) bool {
+// a message hands out text, key and what it says about its attachments. Nobody
+// can find others for a proof that has been here since the message came in.
+func (e CrewEnvelope) Proves(channelID, authorID, clientID, text, files, key string) bool {
 	secret, err := base64.StdEncoding.Strict().DecodeString(key)
 	if err != nil || len(secret) != crewProofSize {
 		return false
@@ -79,8 +87,17 @@ func (e CrewEnvelope) Proves(channelID, authorID, clientID, text, key string) bo
 	if err != nil {
 		return false
 	}
+	place := channelID + "|" + authorID + "|" + clientID + "|"
 	mac := hmac.New(sha256.New, secret)
-	mac.Write([]byte("fulmio crew proof 1|" + channelID + "|" + authorID + "|" + clientID + "|" + text))
+	switch {
+	case e.V == 2:
+		// The length keeps the two apart
+		mac.Write([]byte("fulmio crew proof 2|" + place + strconv.Itoa(len(files)) + "|" + files + "|" + text))
+	case files != "":
+		return false
+	default:
+		mac.Write([]byte("fulmio crew proof 1|" + place + text))
+	}
 	return hmac.Equal(mac.Sum(nil), proof)
 }
 

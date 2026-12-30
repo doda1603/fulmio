@@ -1,12 +1,13 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { b64 } from '../crypto/keySlots';
 import { CrewError } from './api';
 import { createIdentity, type OwnIdentity, type PublicIdentity } from './identity';
 import type { Pin } from './identityStore';
 import { createKeyring } from './keyring';
 import { createSealer } from './sealer';
 import type { Envelope } from './sealing';
-import type { CrewMessage, CrewReply } from './types';
+import type { CrewFile, CrewMessage, CrewReply } from './types';
 
 const room = { id: 'c1', kind: 'direct' as const, name: 'Ben', sealed: true };
 const offends = async () => (text: string) => (text.includes('Fiesling') ? 'Fiesling' : '');
@@ -53,9 +54,9 @@ describe('zwischen zweien', () => {
 		return own;
 	};
 	/** What the server hands on after Anna has written */
-	async function write(text: string, more: Partial<CrewMessage> = {}, answers?: string): Promise<CrewMessage> {
+	async function write(text: string, more: Partial<CrewMessage> = {}, answers?: string, files?: string): Promise<CrewMessage> {
 		const message = messageOf('anna', undefined, more);
-		return { ...message, body: 'Bitte lade die App neu', sealed: (await anna.sealer.seal(room, message.client_id, text, answers))! };
+		return { ...message, body: 'Bitte lade die App neu', sealed: (await anna.sealer.seal(room, message.client_id, { text, answers, files }))! };
 	}
 	const read = async (...messages: CrewMessage[]) => ben.sealer.open(room, messages);
 
@@ -126,7 +127,7 @@ describe('zwischen zweien', () => {
 			await write('Hallo');
 			w.published.set('ben', []);
 			await anna.keyring.refresh();
-			await expect(anna.sealer.seal({ ...room, sealed: false }, 'm', 'geheim')).rejects.toBeInstanceOf(CrewError);
+			await expect(anna.sealer.seal({ ...room, sealed: false }, 'm', { text: 'geheim' })).rejects.toBeInstanceOf(CrewError);
 			expect(await anna.sealer.secrecy({ ...room, peer_id: 'ben' })).toBe('withheld');
 		});
 
@@ -135,24 +136,24 @@ describe('zwischen zweien', () => {
 			const eva = (await createIdentity('ben', 2, 1000)).own;
 			w.published.set('ben', [{ user: 'ben', version: 2, public: eva.public }, ...w.published.get('ben')!]);
 			await anna.keyring.refresh();
-			await expect(anna.sealer.seal(room, 'm', 'geheim')).rejects.toBeInstanceOf(CrewError);
+			await expect(anna.sealer.seal(room, 'm', { text: 'geheim' })).rejects.toBeInstanceOf(CrewError);
 			expect(await anna.sealer.secrecy({ ...room, peer_id: 'ben' })).toBe('changed');
 			await anna.keyring.accept(await anna.keyring.peer('c1'), false);
-			expect(await anna.sealer.seal(room, 'm', 'geheim')).toMatchObject({ by: 1, to: 2 });
+			expect(await anna.sealer.seal(room, 'm', { text: 'geheim' })).toMatchObject({ by: 1, to: 2 });
 		});
 	});
 
 	it('bleibt ohne Schlüssel auf einer Seite alles, wie es ist', async () => {
 		const open = { ...room, sealed: false, peer_id: 'ben' };
 		w.published.delete('ben');
-		expect(await anna.sealer.seal(open, 'm', 'Hallo')).toBeNull();
+		expect(await anna.sealer.seal(open, 'm', { text: 'Hallo' })).toBeNull();
 		expect(await anna.sealer.secrecy(open)).toBe('waiting');
 		const carla = w.device('carla', 'ben', []);
-		expect(await carla.sealer.seal(open, 'm', 'Hallo')).toBeNull();
+		expect(await carla.sealer.seal(open, 'm', { text: 'Hallo' })).toBeNull();
 		expect(await carla.sealer.secrecy(open)).toBe('off');
 		await carla.start();
 		expect(await carla.sealer.secrecy(open)).toBe('none');
-		expect(await anna.sealer.seal({ ...room, kind: 'text' as never }, 'm', 'Hallo')).toBeNull();
+		expect(await anna.sealer.seal({ ...room, kind: 'text' as never }, 'm', { text: 'Hallo' })).toBeNull();
 	});
 
 	it('sagt auf einem Gerät ohne Schlüssel, warum, und liest es danach', async () => {
@@ -161,7 +162,7 @@ describe('zwischen zweien', () => {
 		await phone.start();
 		const [closed] = await phone.sealer.open(room, [message]);
 		expect(closed).toMatchObject({ body: '', lock: 'device', sealed: message.sealed });
-		await expect(phone.sealer.seal(room, 'm', 'geheim')).rejects.toBeInstanceOf(CrewError);
+		await expect(phone.sealer.seal(room, 'm', { text: 'geheim' })).rejects.toBeInstanceOf(CrewError);
 		expect(await phone.sealer.secrecy({ ...room, peer_id: 'anna' })).toBe('locked');
 		phone.own.push(...ben.own);
 		phone.sealer.forget();
@@ -216,8 +217,77 @@ describe('zwischen zweien', () => {
 
 	it('gibt für eine Meldung genau Text und Beleg heraus', async () => {
 		const message = await write('Du Fiesling');
-		expect(await ben.sealer.reveal(room, message)).toEqual({ text: 'Du Fiesling', key: expect.any(String) });
+		expect(await ben.sealer.reveal(room, message)).toEqual({ text: 'Du Fiesling', key: expect.any(String), files: undefined });
 		expect(await ben.sealer.reveal(room, messageOf('anna', undefined))).toBeNull();
+	});
+
+	describe('Anhänge', () => {
+		const id = (n: number) => `00000000-0000-4000-8000-00000000000${n}`;
+		const secret = b64(new Uint8Array(32).fill(3));
+		const picture = { id: id(1), key: secret, size: 10, width: 4, height: 3 };
+		const plan = { id: id(2), key: secret, size: 20, name: 'Plan.pdf' };
+		const voice = { id: id(3), key: secret, size: 30, name: 'Sprachnachricht.m4a', length_ms: 4200, wave: 'a'.repeat(64) };
+		/** What the server knows of them */
+		const row = (n: number, more: Partial<CrewFile> = {}): CrewFile => ({ id: id(n), name: 'Verschlüsselt', mime: 'application/octet-stream', size: 99, sealed: true, ...more });
+
+		it('sagt erst das Gerät, was sie sind', async () => {
+			const enclosed = JSON.stringify([picture, plan, voice]);
+			const message = await write('Schau mal', { files: [row(3), row(1), row(2)] }, undefined, enclosed);
+			for (const word of ['Plan', 'Sprachnachricht', '4200', secret]) expect(JSON.stringify(message)).not.toContain(word);
+			const [got] = await read(message);
+			expect(got.images).toMatchObject([{ id: id(1), key: secret, width: 4, height: 3 }]);
+			expect(got.files).toMatchObject([{ name: 'Plan.pdf', key: secret }, { length_ms: 4200, wave: voice.wave }]);
+			expect([got.extra, got.enclosed]).toEqual([undefined, enclosed]);
+			// Nothing doubles if it comes through once more
+			expect((await read(got))[0]).toMatchObject({ images: got.images, files: got.files, extra: undefined });
+			const [quoting] = await read(await write('Danke', { reply: { id: message.id, client_id: message.client_id, author_id: 'anna', author_name: 'anna', body: '', has_images: false, has_files: true, sealed: message.sealed } }, message.client_id));
+			expect(quoting.reply).toMatchObject({ has_images: true, has_files: true, has_voice: true });
+		});
+
+		it('sagt, was abgelaufen, gelöscht oder verschwunden ist', async () => {
+			const message = await write('', { files: [row(1, { gone: 'expired' }), row(2, { gone: 'removed' })] }, undefined, JSON.stringify([picture, plan, voice]));
+			const [got] = await read(message);
+			expect([got.images[0].gone, ...got.files!.map((f) => [f.gone, f.name, f.wave])]).toEqual(['expired', ['removed', 'Datei', undefined], ['removed', 'Datei', '']]);
+		});
+
+		it('kennzeichnet, was der Server dazulegt', async () => {
+			const injected = await read(await write('Ja', { files: [row(2)] }), await write('Ja', { images: [{ id: 'x', mime: 'image/jpeg', width: 1, height: 1, size: 1 }] }), await write('Ja', { files: [row(2), row(4, { name: 'Rechnung.exe', sealed: false })] }, undefined, JSON.stringify([plan])));
+			expect(injected.map((m) => m.extra)).toEqual([true, true, true]);
+		});
+
+		it('glaubt dem anderen Gerät nichts, was nicht sein kann', async () => {
+			for (const wrong of ['nichts', '[]', '{}', '[null]', JSON.stringify([{ ...plan, key: 'kurz' }]), JSON.stringify([plan, plan]), JSON.stringify([{ ...picture, width: 90_000 }]), JSON.stringify([{ ...voice, wave: 'laut' }]), JSON.stringify([{ ...plan, size: 30 << 20 }]), JSON.stringify(Array.from({ length: 13 }, () => plan))]) {
+				expect((await read(await write('Ja', {}, undefined, wrong)))[0].lock, wrong).toBe('broken');
+			}
+			const [sly] = await read(await write('', { files: [row(2)] }, undefined, JSON.stringify([{ ...plan, name: '../Rechnung\u202efdp.exe' }])));
+			expect(sly.files![0].name).toBe('Rechnungfdp.exe');
+			expect((await read(await write('', { files: [row(2)] }, undefined, JSON.stringify([{ ...plan, name: 'Fiesling.pdf' }]))))[0].veiled).toBe(true);
+		});
+
+		it('findet in Listen und Suche, was es ist', async () => {
+			const message = await write('', { files: [row(2)] }, undefined, JSON.stringify([plan, voice]));
+			const stored = { id: id(2), channel_id: 'c1', message_id: message.id, uploader_id: 'anna', uploader_name: 'anna', name: 'Verschlüsselt', mime: '', width: 0, height: 0, size: 48, created_at: '', readable: true, sealed: true, author_id: 'anna', client_id: message.client_id, letter: message.sealed };
+			expect(await ben.sealer.openStored(room, stored)).toMatchObject({ name: 'Plan.pdf', key: secret, size: 48, wordless: true });
+			expect(await ben.sealer.openStored(room, { ...stored, id: id(1) })).toMatchObject({ lock: 'broken' });
+			const plain = { ...stored, sealed: false, letter: undefined };
+			expect(await ben.sealer.openStored(room, plain)).toBe(plain);
+			const line = { id: 1, author_id: 'anna', author_name: 'anna', client_id: message.client_id, created_at: '', sealed: message.sealed! };
+			expect(await ben.sealer.openLine(room, line)).toEqual({ text: '', names: ['Plan.pdf'] });
+		});
+
+		it('gehen nur dort verschlüsselt hinaus, wo es der Text auch tut', async () => {
+			expect(await anna.sealer.closes(room)).toBe(true);
+			expect(await anna.sealer.closes({ ...room, kind: 'text' as never })).toBe(false);
+			w.published.delete('ben');
+			await anna.keyring.refresh();
+			expect(await w.device('anna', 'ben', []).sealer.closes({ ...room, sealed: false })).toBe(false);
+			await expect(anna.sealer.closes(room)).rejects.toBeInstanceOf(CrewError);
+		});
+
+		it('gibt eine Meldung mit heraus', async () => {
+			const enclosed = JSON.stringify([plan]);
+			expect(await ben.sealer.reveal(room, await write('Da', { files: [row(2)] }, undefined, enclosed))).toMatchObject({ text: 'Da', files: enclosed });
+		});
 	});
 
 	it('wartet ohne Verbindung, statt etwas für beschädigt zu halten', async () => {

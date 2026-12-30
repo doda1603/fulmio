@@ -69,8 +69,8 @@ export function Search({ view }: { view: CrewView }) {
 	);
 }
 
-export function LargeImage({ channelId, image, reported, children }: { channelId: string; image: Pick<CrewImage, 'id'>; reported?: boolean; children: ReactNode }) {
-	const { data, error } = useLoaded(image.id, () => imageUrl(channelId, image.id, reported));
+export function LargeImage({ channelId, image, reported, children }: { channelId: string; image: Pick<CrewImage, 'id' | 'key' | 'size'>; reported?: boolean; children: ReactNode }) {
+	const { data, error } = useLoaded(image.id, () => imageUrl(channelId, image, reported));
 	return (
 		<>
 			<SheetHeader title={t`Bild`} />

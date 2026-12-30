@@ -81,6 +81,9 @@ type CrewReportCase struct {
 	Locked bool        `json:"locked" db:"-"`
 	Images []CrewImage `json:"images" db:"-"`
 	Files  []CrewFile  `json:"files" db:"-"`
+	// SealedFiles describes encrypted attachments, with their keys: the reporter
+	// has handed them out. Only as long as the report is open.
+	SealedFiles string `json:"sealed_files,omitempty" db:"sealed_files"`
 }
 
 // Acted says whether something was done about it.

@@ -194,7 +194,8 @@ function Attachments({ message }: { message: CrewMessage }) {
 	const [asked, setAsked] = useState(false);
 	const cover = covered.has(message.channel_id) && message.author_id !== me.id && !asked;
 	const pictures = message.images.filter((i) => !i.gone);
-	const files = message.files ?? [];
+	// Something encrypted this device cannot open, the row says so already
+	const files = (message.files ?? []).filter((file) => !file.sealed || file.key);
 	const missing = (['expired', 'removed'] as const).map((why) => ({ why, count: message.images.filter((i) => i.gone === why).length })).filter((m) => m.count > 0);
 	return (
 		<>
@@ -346,13 +347,14 @@ export function MessageRow({ message, head, names, readOnly, marked }: RowProps)
 				)}
 				{message.lock && <LockedText lock={message.lock} />}
 				{veiled ? <Hidden text={VEILED} onShow={() => setUnveiled(true)} /> : message.body && <MessageBody body={message.body} me={me.name} />}
-				{(message.exposed || message.unsure) && <Doubt author={message.author_name} exposed={message.exposed} />}
+				{(message.exposed || message.unsure) && <Doubt author={message.author_name} what={message.exposed ? 'exposed' : 'unsure'} />}
 				{message.edited_at && (
 					<span className="text-xs" style={{ color: 'var(--cw-faint)' }}>
 						{t`(bearbeitet)`}
 					</span>
 				)}
 				{!veiled && <Attachments message={message} />}
+				{message.extra && <Doubt author={message.author_name} what="extra" />}
 				{message.sources && message.sources.length > 0 && <Sources sources={message.sources} />}
 				{message.notes && message.notes.length > 0 && <Noted message={message} readOnly={readOnly} />}
 				<Reactions message={message} names={names} readOnly={readOnly} />

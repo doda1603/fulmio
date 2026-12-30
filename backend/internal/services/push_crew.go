@@ -84,7 +84,8 @@ func crewPushPayload(say i18n.Say, sent repository.CrewSent, server string, veil
 	if sent.Message.Sealed != nil {
 		body = ""
 	}
-	if attached := len(sent.Message.Images) + len(sent.Message.Files); body == "" && attached == 0 {
+	readable := func(f models.CrewFile) bool { return !f.Sealed }
+	if body == "" && len(sent.Message.Images) == 0 && !slices.ContainsFunc(sent.Message.Files, readable) {
 		// Only the two can read it, so this is all there is to say
 		body = say("Neue Nachricht")
 	} else if body == "" {

@@ -23,7 +23,7 @@ export function Picture({ channelId, image, alone, sent, covered }: PictureProps
 	const { open } = useCrew();
 	const [wanted, setWanted] = useState(false);
 	const hidden = covered && !wanted;
-	const { data, error } = useLoaded(hidden ? '' : image.id, async () => (hidden ? null : imageUrl(channelId, image.id)));
+	const { data, error } = useLoaded(hidden ? '' : image.id, async () => (hidden ? null : imageUrl(channelId, image)));
 	const width = alone ? Math.min(MAX_WIDTH, image.width, (MAX_HEIGHT * image.width) / image.height) : 200;
 
 	if (hidden) {

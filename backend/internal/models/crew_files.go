@@ -46,6 +46,12 @@ type CrewStoredFile struct {
 	CreatedAt    time.Time `json:"created_at" db:"created_at"`
 	// Readable: the account may still open it. Not in a channel it has left.
 	Readable bool `json:"readable" db:"readable"`
+	// Sealed: what it is only the text says that it came with. That is here too,
+	// with what it takes to open it.
+	Sealed   bool          `json:"sealed,omitempty" db:"sealed"`
+	AuthorID string        `json:"author_id,omitempty" db:"author_id"`
+	ClientID string        `json:"client_id,omitempty" db:"client_id"`
+	Letter   *CrewEnvelope `json:"letter,omitempty" db:"letter"`
 	CrewRecording
 }
 

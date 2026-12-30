@@ -131,7 +131,7 @@ export const crewApi = {
 	block: (user: string) => json(`/blocks/${user}`, 'PUT'),
 	unblock: (user: string) => json(`/blocks/${user}`, 'DELETE'),
 	/** Puts something in front of the operator. `proof`: of an encrypted message what it says, and what shows that it is real. */
-	report: (subject: Subject, reason: Reason, note: string, proof: { text: string; key: string } | null = null) =>
+	report: (subject: Subject, reason: Reason, note: string, proof: { text: string; key: string; files?: string } | null = null) =>
 		json('/reports', 'POST', {
 			reason,
 			note,
@@ -172,8 +172,14 @@ export const crewApi = {
 		if (status !== 200) throw refusal(status, data);
 		return data as CrewFile;
 	},
+	/** Something encrypted between two people. What it is the server does not get to know. */
+	uploadSealed: async (channel: string, file: Blob, onProgress: (part: number) => void, signal: AbortSignal) => {
+		const { status, data } = await upload(`${config.apiBaseUrl}/crew/channels/${channel}/sealed/upload`, authService.getToken() ?? '', file, 'x', onProgress, signal);
+		if (status !== 200) throw refusal(status, data);
+		return data as CrewFile;
+	},
 	/** `reported`: for the superadmin, who sees it because of a report. The same for images. */
-	file: async (file: CrewFile, reported: boolean, onProgress: (part: number) => void, signal: AbortSignal) =>
+	file: async (file: Pick<CrewFile, 'id' | 'name' | 'mime' | 'size' | 'length_ms'>, reported: boolean, onProgress: (part: number) => void, signal: AbortSignal) =>
 		readAll(await request(`${reported ? '/admin' : ''}/files/${file.id}`, { signal }), file.size, shownAs(file).type, onProgress),
 	image: async (id: string, reported = false) => (await request(`${reported ? '/admin' : ''}/images/${id}.jpg`)).blob(),
 	/** What a shorter time would mean, before somebody chooses it */
@@ -183,7 +189,8 @@ export const crewApi = {
 		json<StoredFiles>(`/channels/${channel}/files?${what}=1&largest=${largest ? 1 : 0}&skip=${skip}`),
 	/** Everything this account has uploaded, the largest first. `limit` is 0 without one. */
 	myFiles: (skip: number) => json<StoredFiles & { used: number; limit: number }>(`/storage?skip=${skip}`),
-	removeFile: (id: string) => json(`/attachments/${id}`, 'DELETE'),
+	/** `wordless`: an encrypted message has no text, so without this all of it can go. The server cannot know. */
+	removeFile: (id: string, wordless = false) => json(`/attachments/${id}${wordless ? '?empty=1' : ''}`, 'DELETE'),
 	putAgent: (channel: string, agent: string, setup: { mode: AgentMode; model_id: string; persona: Persona }) => json(`/channels/${channel}/agents/${agent}`, 'PUT', setup),
 	removeAgent: (channel: string, agent: string) => json(`/channels/${channel}/agents/${agent}`, 'DELETE'),
 	/** Sample answer with a persona that is not saved. Without a channel for the superadmin. */

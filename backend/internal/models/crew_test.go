@@ -2,6 +2,8 @@ package models
 
 import (
 	"database/sql"
+	"encoding/json"
+	"os"
 	"reflect"
 	"strings"
 	"testing"
@@ -157,27 +159,24 @@ func TestCrewTalks(t *testing.T) {
 	}
 }
 
+// The devices clean the names of encrypted files, with the same examples (lib/crew/enclosures.test.ts).
 func TestCleanCrewFileName(t *testing.T) {
-	long := strings.Repeat("a", 200)
-	for name, want := range map[string]string{
-		"Rechnung März.pdf":          "Rechnung März.pdf",
-		`C:\Users\anna\plan.docx`:    "plan.docx",
-		"../../etc/passwd":           "passwd",
-		"Rechnung\u202Efdp.exe":      "Rechnungfdp.exe", // shown as "Rechnungexe.pdf" before
-		"a\r\nSet-Cookie: x.txt":     "aSet-Cookie: x.txt",
-		"  viele   Leerzeichen .txt": "viele Leerzeichen .txt",
-		"":                           "Datei",
-		"/":                          "Datei",
-		"...":                        "Datei",
-		".env":                       ".env",
-		long + ".pdf":                long[:115] + "….pdf",
-	} {
-		if got := CleanCrewFileName(name); got != want {
+	data, err := os.ReadFile("testdata/crew_file_names.json")
+	names := map[string]string{}
+	if err == nil {
+		err = json.Unmarshal(data, &names)
+	}
+	if err != nil || len(names) == 0 {
+		t.Fatalf("examples: %v", err)
+	}
+	for name, want := range names {
+		got := CleanCrewFileName(name)
+		if got != want {
 			t.Errorf("%q: %q, want %q", name, got, want)
 		}
-	}
-	if n := len([]rune(CleanCrewFileName(long + ".pdf"))); n != CrewMaxFileName {
-		t.Errorf("%d characters", n)
+		if n := len([]rune(got)); n > CrewMaxFileName {
+			t.Errorf("%q: %d characters", name, n)
+		}
 	}
 }
 

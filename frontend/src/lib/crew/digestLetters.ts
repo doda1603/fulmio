@@ -1,4 +1,5 @@
 import type { CrewDigest, DigestChat } from './digest';
+import { kindsOf, readEnclosures } from './enclosures';
 import { identityStore } from './identityStore';
 import { openLetter, pairKeys } from './sealing';
 import type { CrewReply } from './types';
@@ -16,8 +17,8 @@ async function openLine({ id, peer_id }: DigestChat, last: CrewReply, me: string
 	const ours = own.find((o) => o.version === mine);
 	const key = pin?.keys.find((k) => k.version === theirs);
 	if (!ours || !key) return { ...last, body: '', lock: 'device' };
-	const { text } = await openLetter(await pairKeys(id, ours, { ...key, user: peer }), { channel: id, author, name }, sealed!);
-	return { ...last, body: text.replace(/\s+/g, ' ').slice(0, 160), veiled: hides && (await loadFilter())(text) !== '' };
+	const { text, files } = await openLetter(await pairKeys(id, ours, { ...key, user: peer }), { channel: id, author, name }, sealed!);
+	return { ...last, ...(files && kindsOf(readEnclosures(files))), body: text.replace(/\s+/g, ' ').slice(0, 160), veiled: hides && (await loadFilter())(text) !== '' };
 }
 
 export async function openLines(digest: CrewDigest, me: string): Promise<CrewDigest> {

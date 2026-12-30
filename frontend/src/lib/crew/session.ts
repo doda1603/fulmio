@@ -6,7 +6,8 @@ import { addNewer, addOlder, applyChanges, applyLive, findMessage, lastMessage, 
 import type { Live, LiveOptions, LiveStatus } from './live';
 import { recordingIn, trackOf, type Track } from './player';
 import { isRecording, type Recording, type Take } from './recording';
-import type { Envelope } from './sealing';
+import { lockFile, type Enclosure } from './enclosures';
+import type { Envelope, Letter } from './sealing';
 import { applyRun, type AgentEvent } from './runs';
 import type { Sealer } from './sealer';
 import { createTyper, createTypists, type Typist } from './typing';
@@ -20,6 +21,8 @@ export interface OutgoingImage {
 	blob: Blob;
 	/** Set once it is uploaded */
 	id?: string;
+	/** … and what opens it there, if it was encrypted */
+	key?: string;
 }
 
 export interface OutgoingFile extends Partial<Recording> {
@@ -27,6 +30,7 @@ export interface OutgoingFile extends Partial<Recording> {
 	size: number;
 	blob: Blob;
 	id?: string;
+	key?: string;
 	/** Of a voice message: under this its sound lies on this device until it is sent */
 	kept?: string;
 }
@@ -121,7 +125,7 @@ export interface CrewDeps {
 	onVoice?: (event: VoiceEvent | { t: 'ready' }) => void;
 	onRun?: (event: AgentEvent) => void;
 	/** Opens and closes what goes between two people, see sealer.ts */
-	sealer?: Pick<Sealer, 'concerns' | 'open' | 'seal' | 'mark'>;
+	sealer?: Pick<Sealer, 'concerns' | 'open' | 'closes' | 'seal' | 'mark'>;
 	/** Keys have changed, on another device or with somebody else. Also after a time without a connection. */
 	onKeys?: () => void | Promise<void>;
 	/** Attachments that are gone, without `files` all of the channel */
@@ -666,8 +670,31 @@ export function createCrewSession(deps: CrewDeps) {
 	 */
 	const laneOf = (o: Outgoing) => (o.files.some((file) => !isRecording(file)) ? `${o.channel_id}:files` : o.channel_id);
 
-	/** Sends the files of a message, those that are up already do not go again. */
-	async function sendFiles(item: Outgoing): Promise<string[]> {
+	/** Uploads an attachment, encrypted if the message will be. One that is up already does not go again. */
+	async function put(channel: string, one: OutgoingImage | OutgoingFile, closes: boolean, open: () => Promise<{ id: string }>, onProgress: (part: number) => void = () => {}, signal = new AbortController().signal): Promise<void> {
+		// The two have got their keys since it went up
+		if (one.id && !!one.key !== closes) one.id = one.key = undefined;
+		if (one.id) return;
+		if (!closes) {
+			one.id = (await open()).id;
+			return;
+		}
+		const { blob, key } = await lockFile(one.blob);
+		one.id = (await api.uploadSealed(channel, blob, onProgress, signal)).id;
+		one.key = key;
+	}
+
+	/** What an encrypted text says about its attachments */
+	function enclosuresOf({ images, files }: Outgoing): string | undefined {
+		const list: Enclosure[] = [
+			...images.map(({ id, key, blob, width, height }) => ({ id: id!, key: key!, size: blob.size, width, height })),
+			...files.map(({ id, key, size, name, length_ms, wave }) => ({ id: id!, key: key!, size, name, ...(length_ms && { length_ms, wave }) }))
+		];
+		return list.length > 0 ? JSON.stringify(list) : undefined;
+	}
+
+	/** Sends the files of a message. */
+	async function sendFiles(item: Outgoing, closes: boolean): Promise<string[]> {
 		const total = item.files.reduce((sum, file) => sum + file.size, 0);
 		const stop = new AbortController();
 		uploads.set(item.client_id, stop);
@@ -675,22 +702,14 @@ export function createCrewSession(deps: CrewDeps) {
 		let shown = 0;
 		try {
 			for (const file of item.files) {
-				file.id ??= (
-					await api.uploadFile(
-						item.channel_id,
-						file.blob,
-						file.name,
-						(part) => {
-							const progress = (done + part * file.size) / total;
-							if (progress - shown < 0.01 && progress < 1) return;
-							shown = progress;
-							outbox = outbox.map((o) => (o.client_id === item.client_id ? { ...o, progress } : o));
-							showOutbox();
-						},
-						stop.signal,
-						isRecording(file) ? file : undefined
-					)
-				).id;
+				const onProgress = (part: number) => {
+					const progress = (done + part * file.size) / total;
+					if (progress - shown < 0.01 && progress < 1) return;
+					shown = progress;
+					outbox = outbox.map((o) => (o.client_id === item.client_id ? { ...o, progress } : o));
+					showOutbox();
+				};
+				await put(item.channel_id, file, closes, () => api.uploadFile(item.channel_id, file.blob, file.name, onProgress, stop.signal, isRecording(file) ? file : undefined), onProgress, stop.signal);
 				done += file.size;
 			}
 		} finally {
@@ -700,8 +719,8 @@ export function createCrewSession(deps: CrewDeps) {
 	}
 
 	/** Sends a text the way it has to go out. If the server knows newer keys the device looks for them and tries once more. */
-	async function sealed<T>(id: string, name: string, text: string, answers: string | undefined, send: (envelope: Envelope | undefined) => Promise<T>): Promise<T> {
-		const seal = async () => (await deps.sealer?.seal(roomOf(id), name, text, answers)) ?? undefined;
+	async function sealed<T>(id: string, name: string, letter: Letter, send: (envelope: Envelope | undefined) => Promise<T>): Promise<T> {
+		const seal = async () => (await deps.sealer?.seal(roomOf(id), name, letter)) ?? undefined;
 		try {
 			return await send(await seal());
 		} catch (error) {
@@ -721,16 +740,18 @@ export function createCrewSession(deps: CrewDeps) {
 		let again = true;
 		try {
 			change(next.client_id, { state: 'sending', problem: undefined });
+			const closes = next.images.length + next.files.length > 0 && !!(await deps.sealer?.closes(roomOf(channel)));
 			const images: string[] = [];
 			for (const image of next.images) {
-				image.id ??= (await api.upload(channel, image.blob)).id;
-				images.push(image.id);
+				await put(channel, image, closes, () => api.upload(channel, image.blob));
+				images.push(image.id!);
 			}
-			const files = await sendFiles(next);
+			const files = await sendFiles(next, closes);
 			// Taken back in the last moment
 			if (!outbox.some((o) => o.client_id === next.client_id)) throw new Error('discarded');
 			const draft: Draft = { client_id: next.client_id, body: next.body, reply_to: next.reply?.id, images, files };
-			const message = await sealed(channel, next.client_id, next.body, next.reply?.client_id, (envelope) => api.send(channel, envelope ? { ...draft, body: '', sealed: envelope } : draft));
+			const letter = { text: next.body, answers: next.reply?.client_id, files: closes ? enclosuresOf(next) : undefined };
+			const message = await sealed(channel, next.client_id, letter, (envelope) => api.send(channel, envelope ? { ...draft, body: '', images: closes ? [] : images, files: closes ? [...images, ...files] : files, sealed: envelope } : draft));
 			await opened(channel, { messages: [message] }, ({ messages: [message] }) => onMessage(channel, message.rev, message));
 			dropOutgoing(next.client_id);
 		} catch (error) {
@@ -1064,7 +1085,7 @@ export function createCrewSession(deps: CrewDeps) {
 		reopen: () => logs.forEach((_, id) => reopen(id)),
 
 		edit: (message: CrewMessage, body: string) =>
-			changeMessage(() => sealed(message.channel_id, message.client_id, body, message.reply?.client_id, (envelope) => api.edit(message.id, body, envelope))),
+			changeMessage(() => sealed(message.channel_id, message.client_id, { text: body, answers: message.reply?.client_id, files: message.enclosed }, (envelope) => api.edit(message.id, body, envelope))),
 		remove: (id: number) => changeMessage(() => api.remove(id)),
 
 		/** For the superadmin, who does not run the channel. */

@@ -1,6 +1,8 @@
 import { t } from '@lingui/core/macro';
 import { crewApi } from './api';
+import { loadAttachment } from './attachments';
 import { deviceCache } from './deviceCache';
+import type { CrewImage } from './types';
 
 const MAX_SIDE = 2048;
 const JPEG_QUALITY = 0.86;
@@ -86,20 +88,23 @@ const MAX_SHOWN = 150;
  * which an `<img>` cannot send: so it is loaded here, once, and kept on the device. Not so what
  * the superadmin sees because of a report.
  */
-export function imageUrl(channel: string, id: string, reported = false): Promise<string> {
-	return keep(`${reported ? 'reported' : 'member'}:${id}`, () => imageBlob(channel, id, reported));
+export function imageUrl(channel: string, image: Shown, reported = false): Promise<string> {
+	return keep(`${reported ? 'reported' : 'member'}:${image.id}`, () => imageBlob(channel, image, reported));
 }
 
-async function imageBlob(channel: string, id: string, reported: boolean): Promise<Blob> {
+/** What it takes to load one */
+type Shown = Pick<CrewImage, 'id' | 'key' | 'size'>;
+
+async function imageBlob(channel: string, { id, key, size }: Shown, reported: boolean): Promise<Blob> {
 	const kept = reported ? null : await deviceCache.image(channel, id);
 	if (kept) return kept;
-	const blob = await crewApi.image(id, reported);
+	const blob = key ? await loadAttachment({ id, key, size, name: '', mime: '' }, reported) : await crewApi.image(id, reported);
 	if (!reported) void deviceCache.saveImage(channel, id, blob);
 	return blob;
 }
 
 /** Small and square, for a list. Dozens of photos in full size are too much for the memory of a phone. */
-export const thumbUrl = (channel: string, id: string) => keep(`thumb:${id}`, async () => squareOf(await imageBlob(channel, id, false), THUMB_SIDE));
+export const thumbUrl = (channel: string, image: Shown) => keep(`thumb:${image.id}`, async () => squareOf(await imageBlob(channel, image, false), THUMB_SIDE));
 
 export function avatarUrl(id: string): Promise<string> {
 	return keep(`avatar:${id}`, async () => {

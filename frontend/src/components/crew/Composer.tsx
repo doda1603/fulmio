@@ -63,8 +63,6 @@ interface Props {
 	runs: readonly AgentRun[];
 	/** Whether the server can keep attachments */
 	canAttach: boolean;
-	/** Texts are encrypted here, attachments are not yet */
-	openFiles: boolean;
 	/** Voice messages for this channel that are not sent yet */
 	takes: readonly Take[] | undefined;
 	reply: CrewReply | null;
@@ -77,7 +75,7 @@ interface Props {
 }
 
 /** The page gives it a new `key` per channel and per edited message. */
-export function Composer({ channelId, channelName, members, agents, channelAgents, runs, canAttach, openFiles, takes = [], reply, editing, onSent, onDone, onEditLast }: Props) {
+export function Composer({ channelId, channelName, members, agents, channelAgents, runs, canAttach, takes = [], reply, editing, onSent, onDone, onEditLast }: Props) {
 	const { session, me, call, tape, complain } = useCrew();
 	/** The channel a voice message is being recorded for. The rest of it changes many times a second. */
 	const recorded = useSyncExternalStore(tape.subscribe, () => tape.getView().channel);
@@ -397,12 +395,6 @@ export function Composer({ channelId, channelName, members, agents, channelAgent
 						<button type="button" className="cw-icon -my-1.5" aria-label={t`Hinweis schließen`} onClick={() => setRefused([])}>
 							<Icon name="x" className="h-4 w-4" />
 						</button>
-					</div>
-				)}
-				{openFiles && (speaking || images.length + others.length + preparing > 0) && (
-					<div className="cw-above !items-start" role="note">
-						<Icon name="lock-simple-open" className="mt-0.5 h-4 w-4 shrink-0" />
-						<span className="min-w-0 flex-1">{speaking ? t`Sprachnachrichten sind noch nicht verschlüsselt.` : t`Bilder und Dateien sind noch nicht verschlüsselt.`}</span>
 					</div>
 				)}
 				{speaking && <Recorder takes={takes} reply={reply} onMore={(base) => void record(base)} onSend={sent} onShort={() => refuse(t`Das war zu kurz.`)} />}

@@ -348,6 +348,8 @@ type CrewImage struct {
 	Name string `json:"-" db:"name"`
 	// Gone says why it is no longer there, empty as long as it is
 	Gone string `json:"gone,omitempty" db:"gone"`
+	// Sealed: encrypted on the device, the server does not know what it is
+	Sealed bool `json:"sealed,omitempty" db:"sealed"`
 	CrewRecording
 }
 
@@ -360,6 +362,8 @@ type CrewFile struct {
 	Mime string `json:"mime"`
 	Size int64  `json:"size"`
 	Gone string `json:"gone,omitempty"`
+	// Sealed: see CrewImage
+	Sealed bool `json:"sealed,omitempty"`
 	CrewRecording
 }
 

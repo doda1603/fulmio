@@ -137,16 +137,16 @@ func TestCrewRemoveFile(t *testing.T) {
 		f.must(err)
 	}
 	sent, files := f.post(id, "ben", "", 0, "", "Kündigung.pdf")
-	_, err := f.repo.RemoveFile(files[1].ID, f.users["eva"])
+	_, err := f.repo.RemoveFile(files[1].ID, f.users["eva"], false)
 	f.wants(err, ErrCrewForbidden)
-	_, err = f.repo.RemoveFile(files[1].ID, uuid.New().String())
+	_, err = f.repo.RemoveFile(files[1].ID, uuid.New().String(), false)
 	f.wants(err, ErrCrewNotFound)
 
-	after, err := f.repo.RemoveFile(files[1].ID, f.users["ben"])
+	after, err := f.repo.RemoveFile(files[1].ID, f.users["ben"], false)
 	f.must(err)
 	f.equal("its name goes too", []string{after.Message.Files[0].Name, after.Message.Files[0].Gone, after.Message.Images[0].Gone}, []string{"Datei", "removed", ""})
 	f.equal("everybody hears of it", []any{len(after.Members), after.Message.Rev == after.Channel.Rev, after.Message.Rev > sent.Message.Rev}, []any{3, true, true})
-	_, err = f.repo.RemoveFile(files[1].ID, f.users["ben"])
+	_, err = f.repo.RemoveFile(files[1].ID, f.users["ben"], false)
 	f.wants(err, ErrCrewNotFound)
 
 	// Also after leaving, it counts for the one who has uploaded it
@@ -155,14 +155,14 @@ func TestCrewRemoveFile(t *testing.T) {
 	own, more, err := f.repo.OwnFiles(f.users["ben"], 0)
 	f.must(err)
 	f.equal("own files", []any{len(own), more, own[0].ID, own[0].Readable}, []any{1, false, files[0].ID, false})
-	after, err = f.repo.RemoveFile(files[0].ID, f.users["ben"])
+	after, err = f.repo.RemoveFile(files[0].ID, f.users["ben"], false)
 	f.must(err)
 	f.equal("nothing is left of the message", after.Message.Deleted, true)
 	f.equal("files go", []bool{f.trashed(files[0].StorageKey), f.trashed(files[1].StorageKey)}, []bool{true, true})
 
 	// The owner of the channel may, and what is written stays
 	_, files = f.post(id, "eva", "Schau mal", 0, "")
-	after, err = f.repo.RemoveFile(files[0].ID, f.users["anna"])
+	after, err = f.repo.RemoveFile(files[0].ID, f.users["anna"], false)
 	f.must(err)
 	f.equal("text stays", []any{after.Message.Deleted, after.Message.Body, after.Message.Images[0].Gone}, []any{false, "Schau mal", "removed"})
 }
@@ -206,7 +206,7 @@ func TestCrewVoiceMessages(t *testing.T) {
 	f.must(err)
 	f.equal("apart from the files", []any{len(spoken), spoken[0].ID, len(files), files[0].Name}, []any{1, stored.ID, 1, "Sprachnachricht der Bank.pdf"})
 
-	after, err := f.repo.RemoveFile(stored.ID, f.users["anna"])
+	after, err := f.repo.RemoveFile(stored.ID, f.users["anna"], false)
 	f.must(err)
 	f.equal("without it nothing is left", []bool{after.Message.Deleted, f.trashed(stored.StorageKey)}, []bool{true, true})
 
@@ -300,7 +300,7 @@ func TestCrewTrashTriesAgain(t *testing.T) {
 	f.equal("the superadmin sees it", state.Stuck > 0, true)
 	f.must(f.repo.TrashDone(key))
 	f.equal("done", at(now.Add(oneDay)), false)
-	if _, err := f.repo.RemoveFile("gibt es nicht", "niemand"); !errors.Is(err, ErrCrewNotFound) {
+	if _, err := f.repo.RemoveFile("gibt es nicht", "niemand", false); !errors.Is(err, ErrCrewNotFound) {
 		t.Error(err)
 	}
 }

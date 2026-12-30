@@ -24,7 +24,7 @@ const (
 
 // CrewUploads are the paths that gzip has to leave alone: its writer hides the
 // connection, and without that no time can be extended.
-const CrewUploads = `^/api/crew/channels/[^/]+/(files|photos|recordings)/upload$`
+const CrewUploads = `^/api/crew/channels/[^/]+/(files|photos|recordings|sealed)/upload$`
 
 // received takes in the whole upload, or answers with the problem. tooLarge has gone through sayTo.
 func received(c *gin.Context, tooLarge string) bool {

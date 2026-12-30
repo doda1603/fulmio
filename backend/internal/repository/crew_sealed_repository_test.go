@@ -4,7 +4,10 @@ import (
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/base64"
+	"strconv"
+	"strings"
 	"testing"
+	"time"
 
 	"github.com/google/uuid"
 
@@ -215,4 +218,102 @@ func TestCrewKeysOfSomebodyGone(t *testing.T) {
 
 	f.must(f.repo.DeleteUserData(ben))
 	f.equal("with the last one all of it goes", len(keys("anna"))+len(keys("ben")), 0)
+}
+
+// attached puts encrypted files next to an encrypted text.
+func (f *crewFixture) attached(draft CrewDraft, count int, sealed bool) (CrewDraft, []models.CrewImage) {
+	f.Helper()
+	stored := []models.CrewImage{}
+	for i := range count {
+		file := models.CrewImage{ID: uuid.New().String(), ChannelID: draft.ChannelID, UploaderID: draft.AuthorID, StorageKey: "crew/" + uuid.New().String(),
+			Mime: models.CrewMimeFile, Size: int64(100 * (i + 1)), CreatedAt: time.Now(), Name: models.CrewSealedFile, Sealed: sealed}
+		f.must(f.repo.AddImage(file))
+		draft.FileIDs, stored = append(draft.FileIDs, file.ID), append(stored, file)
+	}
+	return draft, stored
+}
+
+func TestCrewSealedFiles(t *testing.T) {
+	f := crewTest(t, "anna", "ben")
+	direct := f.pairWithKeys("anna", "ben")
+	anna, ben := f.users["anna"], f.users["ben"]
+	draft, files := f.attached(f.sealedBy(direct, "anna", sealedText, 1, 1), 2, true)
+	sent, err := f.repo.Send(draft)
+	f.must(err)
+	got := sent.Message.Files
+	f.equal("the server only knows that there is something", []any{len(sent.Message.Images), len(got), got[0].Sealed, got[0].Name, got[0].Mime, sent.Message.Veiled}, []any{0, 2, true, models.CrewSealedFile, models.CrewMimeFile, false})
+
+	// Readable ones do not get in any more, and the other way round
+	open, _ := f.attached(f.sealedBy(direct, "anna", sealedText, 1, 1), 1, false)
+	_, err = f.repo.Send(open)
+	f.wants(err, ErrCrewPlain)
+	channel := f.channel("anna", true)
+	hidden, _ := f.attached(CrewDraft{ChannelID: channel, AuthorID: anna, ClientID: uuid.New().String(), Body: "offen"}, 1, true)
+	_, err = f.repo.Send(hidden)
+	f.wants(err, ErrCrewPlain)
+
+	// Every list has them, with what the device needs to sort them
+	access, err := f.repo.Access(direct, ben)
+	f.must(err)
+	for _, what := range []string{CrewListPictures, CrewListFiles, CrewListRecordings} {
+		list, _, err := f.repo.ChannelFiles(access, what, true, 0)
+		f.must(err)
+		f.equal("list", []any{len(list), list[0].ID, list[0].Letter != nil && list[0].Letter.Proof == draft.Sealed.Proof, list[0].AuthorID, list[0].ClientID}, []any{2, files[1].ID, true, anna, draft.ClientID})
+	}
+	mine, _, err := f.repo.OwnFiles(anna, 0)
+	f.must(err)
+	f.equal("my storage", []any{len(mine), mine[0].Letter != nil, mine[0].Readable}, []any{2, true, true})
+	hits, err := f.repo.Search(ben, models.CrewSealedFile, "")
+	f.must(err)
+	f.equal("the name of all of them is nothing to find", len(hits), 0)
+
+	// Taking them out leaves the text, unless the device says that there is none
+	_, err = f.repo.RemoveFile(files[0].ID, anna, true)
+	f.must(err)
+	left, err := f.repo.RemoveFile(files[1].ID, anna, false)
+	f.must(err)
+	f.equal("the text stays", []any{left.Message.Deleted, left.Message.Sealed != nil, left.Message.Files[1].Gone}, []any{false, true, "removed"})
+	alone, last := f.attached(f.sealedBy(direct, "anna", "", 1, 1), 1, true)
+	_, err = f.repo.Send(alone)
+	f.must(err)
+	gone, err := f.repo.RemoveFile(last[0].ID, anna, true)
+	f.must(err)
+	f.equal("without a text all of it goes", []any{gone.Message.Deleted, f.trashed(last[0].StorageKey)}, []any{true, true})
+}
+
+func TestCrewSealedFilesInAReport(t *testing.T) {
+	f := crewTest(t, "anna", "ben")
+	direct := f.pairWithKeys("anna", "ben")
+	const files = `[{"id":"x","key":"schluessel"}]`
+	draft, _ := f.attached(f.sealedBy(direct, "anna", "", 1, 1), 1, true)
+	mac := hmac.New(sha256.New, make([]byte, 32))
+	mac.Write([]byte("fulmio crew proof 2|" + direct + "|" + draft.AuthorID + "|" + draft.ClientID + "|" + strconv.Itoa(len(files)) + "|" + files + "|Schau mal"))
+	draft.Sealed.V, draft.Sealed.Proof = 2, base64.StdEncoding.EncodeToString(mac.Sum(nil))
+	sent, err := f.repo.Send(draft)
+	f.must(err)
+	report := CrewReportDraft{ReporterID: f.users["ben"], MessageID: sent.Message.ID, Reason: "sexual", Text: "Schau mal", Key: base64.StdEncoding.EncodeToString(make([]byte, 32))}
+	f.wants(f.repo.Report(report), ErrCrewNoProof)
+	report.Files = strings.Replace(files, "x", "y", 1)
+	f.wants(f.repo.Report(report), ErrCrewNoProof)
+	report.Files = files
+	f.must(f.repo.Report(report))
+	theirs := func() models.CrewReportCase {
+		t.Helper()
+		open, settled, err := f.repo.Cases()
+		f.must(err)
+		for _, c := range append(open, settled...) {
+			if c.MessageID == sent.Message.ID {
+				return c
+			}
+		}
+		t.Fatal("no such case")
+		return models.CrewReportCase{}
+	}
+	found := theirs()
+	f.equal("the operator gets text and keys", []any{found.Quote, found.SealedFiles, len(found.Files)}, []any{"Schau mal", files, 1})
+	mine, err := f.repo.ReportsBy(f.users["ben"])
+	f.must(err)
+	_, err = f.repo.Settle(found, models.CrewDecisionNone, "")
+	f.must(err)
+	f.equal("and keeps no key afterwards", []any{theirs().SealedFiles, len(mine)}, []any{"", 1})
 }

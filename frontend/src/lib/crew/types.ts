@@ -382,6 +382,8 @@ export interface CrewImage {
 	height: number;
 	size: number;
 	gone?: GoneWhy;
+	/** Encrypted between two people: opens what the server has under this id, see enclosures.ts */
+	key?: string;
 }
 
 export interface CrewReply {
@@ -439,6 +441,10 @@ export interface CrewMessage {
 	/** Between two people with keys: the text as it was sent. This device has opened it into `body`, or says in `lock` why not. */
 	sealed?: Envelope;
 	lock?: Lock;
+	/** What the text says about its attachments, word for word as its author has written it */
+	enclosed?: string;
+	/** It has an attachment the text says nothing about */
+	extra?: boolean;
 	/** Came readable where only encrypted text should come */
 	exposed?: boolean;
 	/** Written with new keys of the other person nobody here has agreed to yet */
@@ -466,6 +472,9 @@ export interface CrewFile {
 	/** Only voice messages have a length, see recording.ts */
 	length_ms?: number;
 	wave?: string;
+	/** The server has only something encrypted under this id. This device says what it is, and `key` opens it. */
+	sealed?: boolean;
+	key?: string;
 }
 
 /** An attachment in a list, away from its message */
@@ -486,6 +495,16 @@ export interface StoredFile {
 	readable: boolean;
 	length_ms?: number;
 	wave?: string;
+	/** Encrypted: what it is stands in the text it came with, `letter` */
+	sealed?: boolean;
+	author_id?: string;
+	client_id?: string;
+	letter?: Envelope;
+	/** This device has opened it */
+	key?: string;
+	/** … and says that its message has no text */
+	wordless?: boolean;
+	lock?: Lock;
 }
 
 export interface StoredFiles {

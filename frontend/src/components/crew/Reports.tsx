@@ -68,7 +68,7 @@ export function ReportSheet({ subject, onClose }: { subject: Subject; onClose: (
 			<SheetBody>
 				<p className="cw-note mb-4">{seenBy(subject)}</p>
 				{subject.kind === 'message' && subject.message.sealed && (
-					<p className="cw-note mb-4">{t`Dein Gerät gibt dafür den Text dieser einen Nachricht frei. Der Server kann prüfen, dass er so geschrieben wurde. Alles andere bleibt verschlüsselt.`}</p>
+					<p className="cw-note mb-4">{t`Dein Gerät gibt dafür diese eine Nachricht frei, mit allem, was daran hängt. Der Server kann prüfen, dass sie so geschrieben wurde. Alles andere bleibt verschlüsselt.`}</p>
 				)}
 				<fieldset className="space-y-2">
 					<legend className="cw-label mb-2">{t`Was stimmt nicht?`}</legend>

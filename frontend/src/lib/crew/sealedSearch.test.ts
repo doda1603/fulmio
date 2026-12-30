@@ -11,7 +11,12 @@ function setup(texts: Record<string, [number, string][]>) {
 		const rest = texts[channel].filter(([id]) => id < before);
 		return { lines: rest.slice(0, 2).map(([id, text]) => line(id, text)), more: rest.length > 2 };
 	});
-	const read = vi.fn(async (_: CrewChannel, { sealed }: SealedLine) => (sealed as unknown as string) || null);
+	const read = vi.fn(async (_: CrewChannel, { sealed }: SealedLine) => {
+		// A name in brackets is that of a file
+		const text = sealed as unknown as string;
+		const name = /\[(.*)\]/.exec(text)?.[1];
+		return text ? { text: text.replace(/\[.*\]/, ''), names: name ? [name] : [] } : null;
+	});
 	const filter = async () => (text: string) => (text.includes('Fiesling') ? 'Fiesling' : '');
 	return { load, search: createSealedSearch({ load, read, filter }, [...Object.keys(texts).map((id) => room(id)), room('offen', { sealed: false }), room('kanal', { kind: 'text' })]) };
 }
@@ -62,6 +67,16 @@ describe('Suche in verschlüsselten Unterhaltungen', () => {
 		expect(long.body).toMatch(/^….*Kuchen.*…$/);
 		expect(long.body.length).toBeLessThan(210);
 		expect([!!long.veiled, veiled.veiled]).toEqual([false, true]);
+	});
+
+	it('findet auch die Namen von Dateien', async () => {
+		const { search } = setup({ ben: [[3, 'Hier[Plan März.pdf]'], [2, '[Fiesling.txt]'], [1, 'Der Plan']] });
+		search.look('plan');
+		await done(search);
+		expect(search.getView().hits).toMatchObject([{ id: 3, body: 'Hier', file: 'Plan März.pdf' }, { id: 1, body: 'Der Plan', file: undefined }]);
+		search.look('fiesling');
+		await done(search);
+		expect(search.getView().hits).toMatchObject([{ id: 2, body: '', file: 'Fiesling.txt', veiled: true }]);
 	});
 
 	it('sagt, wenn nicht alles ging, und macht beim nächsten Mal weiter', async () => {

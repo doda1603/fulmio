@@ -65,6 +65,8 @@ export interface ReportCase extends CrewReport {
 	locked: boolean;
 	images: CrewImage[];
 	files: CrewFile[];
+	/** Of an encrypted message what its text says about them, with the keys. Only as long as the report is open. */
+	sealed_files?: string;
 }
 
 export interface Lockout {

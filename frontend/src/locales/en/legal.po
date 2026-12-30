@@ -172,8 +172,8 @@ msgid "Datenschutzerklärung | Fulmio"
 msgstr "Privacy policy | Fulmio"
 
 #: src/components/legal/Privacy.tsx
-msgid "Dein Finanzplan ist Ende-zu-Ende verschlüsselt, der Betreiber kann ihn nicht lesen. Nachrichten in Crew sind das nicht, außer Texte in Unterhaltungen zu zweit, in denen beide es eingerichtet haben."
-msgstr "Your finance plan is end-to-end encrypted, the operator cannot read it. Messages in Crew are not, except for texts in conversations between two people who have both set it up."
+msgid "Dein Finanzplan ist Ende-zu-Ende verschlüsselt, der Betreiber kann ihn nicht lesen. Nachrichten in Crew sind das nicht, außer in Unterhaltungen zu zweit, in denen beide es eingerichtet haben."
+msgstr "Your finance plan is end-to-end encrypted, the operator cannot read it. Messages in Crew are not, except in conversations between two people who have both set it up."
 
 #: src/components/legal/Privacy.tsx
 #: src/components/legal/Terms.tsx
@@ -335,8 +335,8 @@ msgid "Gespräche gehen verschlüsselt über Cloudflare und werden nicht aufgeze
 msgstr "Calls go through Cloudflare encrypted and are not recorded. The server only knows who is taking part right now."
 
 #: src/components/legal/Privacy.tsx
-msgid "Haben in einer Unterhaltung zu zweit beide Schlüssel eingerichtet, sind neue Texte und Reaktionen Ende-zu-Ende verschlüsselt. Das ist noch im Aufbau und nicht für alle Konten freigeschaltet. Der Server sieht dann, wer wem wann schreibt und ungefähr wie viel, aber nicht was. Bilder, Dateien und Sprachnachrichten gehören noch nicht dazu."
-msgstr "If both people in a conversation have set up keys, new texts and reactions are end-to-end encrypted. This is still under construction and not enabled for all accounts. The server then sees who writes to whom, when and roughly how much, but not what. Pictures, files and voice messages are not part of it yet."
+msgid "Haben in einer Unterhaltung zu zweit beide Schlüssel eingerichtet, ist alles Neue darin Ende-zu-Ende verschlüsselt: Texte, Reaktionen, Bilder, Dateien und Sprachnachrichten. Das ist noch im Aufbau und nicht für alle Konten freigeschaltet. Der Server sieht dann, wer wem wann schreibt und wie groß etwas ist, aber nicht was."
+msgstr "If both people in a conversation have set up keys, everything new in it is end-to-end encrypted: texts, reactions, pictures, files and voice messages. This is still under construction and not enabled for all accounts. The server then sees who writes to whom, when and how large something is, but not what."
 
 #: src/components/legal/Terms.tsx
 msgid "Haftung"
@@ -416,8 +416,8 @@ msgid "Mapzen und AWS"
 msgstr "Mapzen and AWS"
 
 #: src/components/legal/Privacy.tsx
-msgid "Meldest du eine verschlüsselte Nachricht, gibt dein Gerät ihren Text dafür frei."
-msgstr "If you report an encrypted message, your device releases its text for that."
+msgid "Meldest du eine verschlüsselte Nachricht, gibt dein Gerät ihren Text dafür frei, dazu die Schlüssel ihrer Anhänge. Die werden mit der Entscheidung gelöscht."
+msgstr "If you report an encrypted message, your device releases its text for that, along with the keys of its attachments. Those are deleted with the decision."
 
 #: src/components/legal/Privacy.tsx
 msgid "Meldungen enthalten eine Kopie des gemeldeten Texts und verschwinden 90 Tage nach der Entscheidung."

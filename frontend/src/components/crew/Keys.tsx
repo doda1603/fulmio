@@ -60,8 +60,8 @@ export function KeysEntry() {
 	);
 }
 
-/** It must not look as if everything was encrypted */
-const NOT_YET = t`Im Aufbau: Verschlüsselt werden Texte und Reaktionen, sobald ihr beide Schlüssel habt. Bilder, Dateien und Sprachnachrichten noch nicht.`;
+/** Nobody but the one who has built it has checked it so far */
+const NOT_YET = t`Im Aufbau: Verschlüsselt wird, sobald ihr beide Schlüssel habt. Von außen geprüft hat das noch niemand.`;
 
 /** What it cannot do has to stand next to what it can. */
 const LIMIT = t`Eine Grenze bleibt: Im Browser kommt auch das Programm vom Server. Wer ihn übernimmt, könnte es verändern. In den Apps liegt es im Paket.`;

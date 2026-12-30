@@ -4,8 +4,10 @@ import type { OwnIdentity, PublicIdentity } from './identity';
 import type { IdentityStore } from './identityStore';
 import type { Keyring, PeerKeys } from './keyring';
 import { nameOf } from './hue';
-import { markOf, openLetter, pairKeys, sealLetter, type Envelope, type Opened, type PairKeys, type Place } from './sealing';
-import { REACTIONS, type CrewChannel, type CrewMessage, type CrewReply, type SealedLine } from './types';
+import { attach, kindsOf, mimeHint, readEnclosures } from './enclosures';
+import { isRecording } from './recording';
+import { markOf, openLetter, pairKeys, sealLetter, type Envelope, type Letter, type Opened, type PairKeys, type Place } from './sealing';
+import { REACTIONS, type CrewChannel, type CrewMessage, type CrewReply, type SealedLine, type StoredFile } from './types';
 
 /**
  * Encrypts and decrypts what goes back and forth between two people. The session hands everything
@@ -93,8 +95,8 @@ export function createSealer({ keyring, store, filter, userId }: SealerDeps) {
 	async function openReply(room: Room, reply: CrewReply, offence: (text: string) => string): Promise<CrewReply> {
 		if (!reply.sealed) return reply;
 		try {
-			const { text } = await openText(room, { channel: room.id, author: reply.author_id!, name: reply.client_id! }, reply.sealed);
-			return { ...reply, lock: undefined, body: text.replace(/\s+/g, ' ').slice(0, PREVIEW), veiled: offence(text) !== '' };
+			const { text, files } = await openText(room, { channel: room.id, author: reply.author_id!, name: reply.client_id! }, reply.sealed);
+			return { ...reply, ...(files && kindsOf(readEnclosures(files))), lock: undefined, body: text.replace(/\s+/g, ' ').slice(0, PREVIEW), veiled: offence(text) !== '' };
 		} catch (error) {
 			return { ...reply, body: '', lock: lockOf(error) };
 		}
@@ -119,15 +121,20 @@ export function createSealer({ keyring, store, filter, userId }: SealerDeps) {
 		const reply = message.reply && (await openReply(room, message.reply, offence));
 		if (!sealed || message.deleted) return reply ? { ...message, reply } : message;
 		try {
-			const { text, answers, unsure } = await openText(room, { channel: room.id, author: message.author_id, name: message.client_id }, sealed);
+			const { text, answers, files, unsure } = await openText(room, { channel: room.id, author: message.author_id, name: message.client_id }, sealed);
 			// The server cannot hang a "Ja" below another question
 			const right = !!reply && reply.client_id === answers;
+			const attached = attach(files === undefined ? [] : readEnclosures(files), message.images, message.files ?? []);
 			return {
 				...message,
 				lock: undefined,
 				unsure: (unsure && message.author_id !== userId) || undefined,
 				body: text,
-				veiled: message.veiled || offence(text) !== '',
+				images: attached.images,
+				files: attached.files.length > 0 ? attached.files : undefined,
+				enclosed: files,
+				extra: attached.extra || undefined,
+				veiled: [text, ...attached.files.map((file) => file.name)].some((words) => offence(words) !== ''),
 				reply: right ? reply : undefined,
 				reply_gone: (!!answers && !right) || undefined,
 				reactions: await openReactions(room, message)
@@ -184,22 +191,42 @@ export function createSealer({ keyring, store, filter, userId }: SealerDeps) {
 			return opened.map((m) => (!m.sealed && !m.deleted && m.author_kind !== 'system' && m.id > first ? { ...m, exposed: true } : m));
 		},
 
-		/** A line of the search. Null if it cannot be read here. */
-		async openLine(room: Room, line: SealedLine): Promise<string | null> {
-			return openText(room, { channel: room.id, author: line.author_id, name: line.client_id }, line.sealed).then(
-				({ text }) => text,
-				() => null
-			);
+		/** A line of the search, with the names of its files. Null if it cannot be read here. */
+		async openLine(room: Room, line: SealedLine): Promise<{ text: string; names: string[] } | null> {
+			try {
+				const { text, files } = await openText(room, { channel: room.id, author: line.author_id, name: line.client_id }, line.sealed);
+				// Voice messages all have the same name, that is nothing to find
+				return { text, names: files ? readEnclosures(files).flatMap((e) => (e.name && !isRecording(e) ? [e.name] : [])) : [] };
+			} catch {
+				return null;
+			}
 		},
 
+		/** An attachment in a list: what it is stands in the text it came with. */
+		async openStored(room: Room, file: StoredFile): Promise<StoredFile> {
+			if (!file.sealed) return file;
+			try {
+				const { text, files } = await openText(room, { channel: file.channel_id, author: file.author_id!, name: file.client_id! }, file.letter!);
+				const found = readEnclosures(files!).find((e) => e.id === file.id);
+				if (!found) throw new Closed('broken');
+				const { key, name = '', width = 0, height = 0, length_ms, wave } = found;
+				return { ...file, key, name, mime: mimeHint(name), width, height, length_ms, wave, wordless: text === '' };
+			} catch (error) {
+				return { ...file, lock: lockOf(error) };
+			}
+		},
+
+		/** Whether what goes out there now is encrypted. Fails like seal(). */
+		closes: async (room: Room): Promise<boolean> => room.kind === 'direct' && !!(await sealWith(room)),
+
 		/** Null where text goes out the way it is. Fails with a sentence if it must not go out at all. */
-		async seal(room: Room, name: string, text: string, answers?: string): Promise<Envelope | null> {
+		async seal(room: Room, name: string, { text, answers, files }: Letter): Promise<Envelope | null> {
 			if (room.kind !== 'direct') return null;
 			const between = await sealWith(room);
 			if (!between) return null;
 			const { mine, peer } = between;
 			const keys = await pair(room.id, mine, peer.identity!);
-			return sealLetter(keys, { channel: room.id, author: userId, name }, { by: mine.version, to: peer.identity!.version }, { text, answers });
+			return sealLetter(keys, { channel: room.id, author: userId, name }, { by: mine.version, to: peer.identity!.version }, { text, answers, files });
 		},
 
 		/** What a reaction is called for the server */
@@ -208,11 +235,11 @@ export function createSealer({ keyring, store, filter, userId }: SealerDeps) {
 			return markOf(await keysOf(room, message.author_id, message.sealed), message.client_id, userId, reaction);
 		},
 
-		/** For a report: the text and what proves it. Null if there is nothing to prove. */
-		async reveal(room: Room, message: CrewMessage): Promise<{ text: string; key: string } | null> {
+		/** For a report: the text with what it says about its attachments, and what proves both. Null if there is nothing to prove. */
+		async reveal(room: Room, message: CrewMessage): Promise<{ text: string; key: string; files?: string } | null> {
 			if (!message.sealed) return null;
-			const { text, key } = await openText(room, { channel: room.id, author: message.author_id, name: message.client_id }, message.sealed);
-			return { text, key };
+			const { text, key, files } = await openText(room, { channel: room.id, author: message.author_id, name: message.client_id }, message.sealed);
+			return { text, key, files };
 		},
 
 		/** Whatever is known of the own keys may be old */

@@ -2,6 +2,7 @@ import { plural, t } from '@lingui/core/macro';
 import { useActionState, useState } from 'react';
 import { adminApi } from '$lib/crew/adminApi';
 import { amountOf, titleOf } from '$lib/crew/attached';
+import { attach, readEnclosures } from '$lib/crew/enclosures';
 import { isRecording } from '$lib/crew/recording';
 import { isUrgent, MAX_NOTE, outcome, placeOfCase, reasonLabel, reportTitle, removalsOf, settleLabel, type Removal, type ReportCase } from '$lib/crew/reports';
 import { momentLabel } from '$lib/crew/time';
@@ -57,6 +58,16 @@ export function AdminReports({ waiting }: { waiting: number }) {
 	);
 }
 
+/** Of an encrypted message the reporter has handed out what its attachments are and what opens them. */
+function attachedTo({ sealed_files, images, files }: ReportCase): Pick<ReportCase, 'images' | 'files'> {
+	if (!sealed_files) return { images, files };
+	try {
+		return attach(readEnclosures(sealed_files), images, files);
+	} catch {
+		return { images: [], files: [] };
+	}
+}
+
 function Case({ report, onSettled }: { report: ReportCase; onSettled: () => void }) {
 	const { open, me } = useCrew();
 	const [remove, setRemove] = useState<Removal>('');
@@ -68,6 +79,7 @@ function Case({ report, onSettled }: { report: ReportCase; onSettled: () => void
 	};
 	const [problem, settle, busy] = useActionState(() => attempt(send), null);
 	const removals = removalsOf(report);
+	const { images, files } = attachedTo(report);
 	const channel = `${report.channel_kind === 'voice' ? '' : '#'}${report.channel_name}`;
 	const choices = {
 		'': { title: t`Nichts löschen`, note: '' },
@@ -99,14 +111,14 @@ function Case({ report, onSettled }: { report: ReportCase; onSettled: () => void
 				{history.length > 0 && <p className="cw-note">{`${report.target_name}: ${history.join(', ')}`}</p>}
 			</header>
 			{report.quote && <Quote text={report.quote} />}
-			{report.images.map((image, i) => (
+			{images.map((image, i) => (
 				// Not shown by itself: it may be something nobody wants to see
 				<button key={image.id} type="button" className="cw-act" disabled={!!image.gone} onClick={() => open({ kind: 'image', channelId: report.channel_id, image, sent: report.created_at, reported: true })}>
 					<Icon name="image" />
-					{image.gone ? t`Bild, nicht mehr da` : report.images.length > 1 ? t`Bild ${i + 1} ansehen` : t`Bild ansehen`}
+					{image.gone ? t`Bild, nicht mehr da` : images.length > 1 ? t`Bild ${i + 1} ansehen` : t`Bild ansehen`}
 				</button>
 			))}
-			{report.files.map((file) => (
+			{files.map((file) => (
 				<button key={file.id} type="button" className="cw-act" disabled={!!file.gone} onClick={() => open({ kind: 'file', channelId: report.channel_id, file, sent: report.created_at, reported: true })}>
 					<Icon name={isRecording(file) ? 'microphone' : 'file'} />
 					<span className="min-w-0 truncate">{`${titleOf(file)} · ${amountOf(file)}`}</span>

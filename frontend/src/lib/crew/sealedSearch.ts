@@ -8,15 +8,16 @@ import type { CrewChannel, CrewHit, SealedLine } from './types';
 export const MOST_HITS = 40;
 const SNIPPET = 200;
 
-interface Line extends Omit<CrewHit, 'body'> {
-	body: string;
+interface Line extends CrewHit {
 	folded: string;
+	/** Of its files */
+	names: string[];
 }
 
 interface Deps {
 	load: (channel: string, before?: number) => Promise<{ lines: SealedLine[]; more: boolean }>;
 	/** Null for what this device cannot read */
-	read: (room: CrewChannel, line: SealedLine) => Promise<string | null>;
+	read: (room: CrewChannel, line: SealedLine) => Promise<{ text: string; names: string[] } | null>;
 	filter: () => Promise<(text: string) => string>;
 }
 
@@ -59,10 +60,11 @@ export function createSealedSearch({ load, read, filter }: Deps, channels: reado
 		if (text.length < 2) return [];
 		const hits: Line[] = [];
 		for (const line of lines) {
-			if (line.folded.includes(text)) hits.push(line);
+			const file = line.names.find((name) => fold(name).includes(text));
+			if (file || line.folded.includes(text)) hits.push({ ...line, file });
 			if (hits.length === MOST_HITS) break;
 		}
-		return hits.map(({ folded: _, ...hit }) => ({ ...hit, body: snippet(hit.body, wanted) }));
+		return hits.map(({ folded: _, names: __, ...hit }) => ({ ...hit, body: snippet(hit.body, wanted) }));
 	}
 
 	function show() {
@@ -82,10 +84,11 @@ export function createSealedSearch({ load, read, filter }: Deps, channels: reado
 				const from = next();
 				if (!from) break;
 				const batch = await load(from.room.id, from.before);
-				const texts = await Promise.all(batch.lines.map((line) => read(from.room, line)));
+				const opened = await Promise.all(batch.lines.map((line) => read(from.room, line)));
 				const fresh = batch.lines.flatMap((line, i): Line[] => {
-					const body = texts[i];
-					return body ? [{ id: line.id, channel_id: from.room.id, author_name: line.author_name, created_at: line.created_at, body, folded: fold(body), veiled: offence(body) !== '' }] : [];
+					const { text = '', names = [] } = opened[i] ?? {};
+					if (!text && names.length === 0) return [];
+					return [{ id: line.id, channel_id: from.room.id, author_name: line.author_name, created_at: line.created_at, body: text, folded: fold(text), names, veiled: [text, ...names].some((words) => offence(words) !== '') }];
 				});
 				lines = [...lines, ...fresh].sort((a, b) => b.id - a.id);
 				from.before = batch.lines.at(-1)?.id ?? from.before;

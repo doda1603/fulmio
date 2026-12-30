@@ -14,6 +14,8 @@ var crewSealedDDL = []string{
 	`ALTER TABLE crew_messages ADD COLUMN IF NOT EXISTS sealed TEXT NULL`,
 	// Once encrypted, for good
 	`ALTER TABLE crew_channels ADD COLUMN IF NOT EXISTS sealed BOOLEAN NOT NULL DEFAULT FALSE`,
+	`ALTER TABLE crew_images ADD COLUMN IF NOT EXISTS sealed BOOLEAN NOT NULL DEFAULT FALSE`,
+	`ALTER TABLE crew_reports ADD COLUMN IF NOT EXISTS sealed_files TEXT NOT NULL DEFAULT ''`,
 }
 
 var (
@@ -91,6 +93,18 @@ func sealing(tx *sqlx.Tx, channel *models.CrewChannel, authorID string, sealed *
 		return err
 	}
 	return addSystem(tx, channel, authorID, models.CrewSystemSealed)
+}
+
+// sealedAlike: an encrypted text comes with encrypted attachments, a readable one with readable ones.
+func sealedAlike(tx *sqlx.Tx, messageID int64, sealed bool) error {
+	var others int
+	if err := tx.Get(&others, `SELECT COUNT(*) FROM crew_images WHERE message_id = ? AND sealed <> ?`, messageID, sealed); err != nil {
+		return err
+	}
+	if others > 0 {
+		return ErrCrewPlain
+	}
+	return nil
 }
 
 // SealedLines hands out the encrypted texts of a channel, the newest first, for

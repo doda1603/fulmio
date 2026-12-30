@@ -1,7 +1,8 @@
 import { t } from '@lingui/core/macro';
 import { useEffect, useEffectEvent, useState, type ReactNode } from 'react';
 import { installPlatform } from '$lib/authForm';
-import { crewApi, problemOf } from '$lib/crew/api';
+import { problemOf } from '$lib/crew/api';
+import { loadAttachment } from '$lib/crew/attachments';
 import { amountOf, titleOf } from '$lib/crew/attached';
 import { iconOf, isRisky, shownAs, sizeLabel, splitName } from '$lib/crew/files';
 import { goesOn } from '$lib/crew/keep';
@@ -87,7 +88,7 @@ function useFile(file: CrewFile, reported: boolean, wanted: boolean) {
 	const [state, setState] = useState<{ blob: Blob; url: string } | null>(null);
 	const [part, setPart] = useState(0);
 	const [problem, setProblem] = useState<string | null>(null);
-	const load = useEffectEvent((signal: AbortSignal) => crewApi.file(file, reported, setPart, signal));
+	const load = useEffectEvent((signal: AbortSignal) => loadAttachment(file, reported, setPart, signal));
 	useEffect(() => {
 		if (!wanted) return;
 		const stop = new AbortController();
@@ -123,7 +124,8 @@ export function FileSheet({ file, reported = false, waits = false, children }: F
 	const { state, part, problem } = useFile(file, reported, wanted);
 	const touch = useMediaQuery('(hover: none)');
 	const installed = useMediaQuery('(display-mode: standalone)') || inApp;
-	const { kind } = shownAs(file);
+	// Of an encrypted one only its content says whether it is a PDF
+	const { kind } = shownAs(file.key ? { ...file, mime: state?.blob.type ?? '' } : file);
 	const handed = state && new File([state.blob], file.name, { type: state.blob.type });
 	// On phones the system knows best where a file belongs
 	const shares = (touch || inApp) && !!handed && !!navigator.canShare?.({ files: [handed] });

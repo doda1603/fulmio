@@ -15,7 +15,8 @@ import type { OwnIdentity, PublicIdentity } from './identity';
 
 /** As it goes over the line. `by` and `to` name the versions of the keys of the author and of the other person. */
 export interface Envelope {
-	v: 1;
+	/** 2 with attachments */
+	v: 1 | 2;
 	by: number;
 	to: number;
 	iv: string;
@@ -35,6 +36,8 @@ export interface Letter {
 	text: string;
 	/** `client_id` of the message it answers. The server says too which one that is, but it could say another one. */
 	answers?: string;
+	/** What it says about its attachments, see enclosures.ts. As one text: the server has to check it to the letter. */
+	files?: string;
 }
 
 /** What somebody has to hand out to prove what was written */
@@ -66,7 +69,11 @@ const nameOfPair = (channel: string, people: PublicIdentity[]) =>
 		.join('|')}`;
 const bound = ({ channel, author, name }: Place, { v, by, to, proof }: Pick<Envelope, 'v' | 'by' | 'to' | 'proof'>) =>
 	encoder.encode(`fulmio crew message ${v}|${channel}|${author}|${name}|${by}|${to}|${proof}`);
-const proven = ({ channel, author, name }: Place, text: string) => encoder.encode(`fulmio crew proof 1|${channel}|${author}|${name}|${text}`);
+const proven = ({ channel, author, name }: Place, text: string, files: string | undefined) => {
+	const place = `${channel}|${author}|${name}|`;
+	// The length keeps the two apart
+	return encoder.encode(files === undefined ? `fulmio crew proof 1|${place}${text}` : `fulmio crew proof 2|${place}${encoder.encode(files).length}|${files}|${text}`);
+};
 /* eslint-enable no-restricted-syntax */
 
 export async function pairKeys(channel: string, own: OwnIdentity, other: PublicIdentity): Promise<PairKeys> {
@@ -88,16 +95,17 @@ export async function pairKeys(channel: string, own: OwnIdentity, other: PublicI
  */
 export const cleanText = (text: string): string => text.replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/g, '').replace(/\p{Surrogate}/gu, '\ufffd').trim();
 
-export async function proofOf(place: Place, text: string, key: string): Promise<string> {
+export async function proofOf(place: Place, text: string, key: string, files?: string): Promise<string> {
 	const secret = await crypto.subtle.importKey('raw', unB64(key), HMAC, false, ['sign']);
-	return b64(new Uint8Array(await crypto.subtle.sign('HMAC', secret, proven(place, text))));
+	return b64(new Uint8Array(await crypto.subtle.sign('HMAC', secret, proven(place, text, files))));
 }
 
 export async function sealLetter(keys: PairKeys, place: Place, versions: { by: number; to: number }, letter: Letter): Promise<Envelope> {
 	const text = cleanText(letter.text);
 	const key = b64(crypto.getRandomValues(new Uint8Array(32)));
-	const head = { v: 1 as const, ...versions, proof: await proofOf(place, text, key) };
-	const content = encoder.encode(JSON.stringify({ text, answers: letter.answers, key }));
+	const { files, answers } = letter;
+	const head = { v: files === undefined ? (1 as const) : (2 as const), ...versions, proof: await proofOf(place, text, key, files) };
+	const content = encoder.encode(JSON.stringify({ text, answers, files, key }));
 	// JSON does not mind spaces behind it
 	const padded = new Uint8Array(Math.ceil(content.length / BLOCK) * BLOCK).fill(32);
 	padded.set(content);
@@ -109,11 +117,13 @@ export async function sealLetter(keys: PairKeys, place: Place, versions: { by: n
 /** Fails if anything about it is not as its author has made it. */
 export async function openLetter(keys: PairKeys, place: Place, envelope: Envelope): Promise<Opened> {
 	const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unB64(envelope.iv), additionalData: bound(place, envelope) }, keys.texts, unB64(envelope.ct));
-	const { text, answers, key } = JSON.parse(new TextDecoder().decode(plain)) as Record<keyof Opened, unknown>;
+	const { text, answers, files, key } = JSON.parse(new TextDecoder().decode(plain)) as Record<keyof Opened, unknown>;
+	if ((typeof files === 'string') !== (envelope.v === 2)) throw new NotGenuine();
+	const enclosed = files as string | undefined;
 	if (typeof text !== 'string' || typeof key !== 'string' || unB64(key).length !== 32) throw new NotGenuine();
 	// Otherwise somebody could write what cannot be reported afterwards
-	if ((await proofOf(place, text, key)) !== envelope.proof || text.length > MAX_TEXT || cleanText(text) !== text) throw new NotGenuine();
-	return { text, key, ...(typeof answers === 'string' && { answers }) };
+	if ((await proofOf(place, text, key, enclosed)) !== envelope.proof || text.length > MAX_TEXT || cleanText(text) !== text) throw new NotGenuine();
+	return { text, key, ...(typeof answers === 'string' && { answers }), ...(enclosed !== undefined && { files: enclosed }) };
 }
 
 /**

@@ -40,7 +40,7 @@ const SYSTEM: Record<SystemLine, string> = {
 	own_key: t`hat erlaubt, dass Agenten hier über das OpenRouter-Konto des Serverbesitzers laufen`,
 	no_key: t`hat beendet, dass Agenten hier über das OpenRouter-Konto des Serverbesitzers laufen`,
 	/** Stands alone, nobody has done it: it happens as soon as both have keys */
-	sealed: t`Ab hier sind eure Texte Ende-zu-Ende-verschlüsselt`
+	sealed: t`Ab hier ist alles, was ihr euch schickt, Ende-zu-Ende-verschlüsselt`
 };
 
 const AGENT_LINES: Record<AgentLine, (name: string) => string> = {

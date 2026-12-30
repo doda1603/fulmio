@@ -502,6 +502,8 @@ func main() {
 		crewFile := api.UserRateLimit(30, 10*time.Minute, "Das waren sehr viele Dateien. Bitte später noch einmal.")
 		// Back and forth in short pieces, more often than anybody sends files
 		crewRecording := api.UserRateLimit(100, 10*time.Minute, "Das waren sehr viele Sprachnachrichten. Bitte später noch einmal.")
+		// Pictures, files and voice messages alike, nobody can tell them apart
+		crewSealed := api.UserRateLimit(120, 10*time.Minute, "Das waren sehr viele Dateien. Bitte später noch einmal.")
 		crewInvite := api.UserRateLimit(30, 10*time.Minute, "Das war gerade sehr oft. Bitte später noch einmal.")
 		crewProtected.GET("/state", crewHandler.State)
 		crewProtected.GET("/digest", crewHandler.Digest)
@@ -586,6 +588,7 @@ func main() {
 		crewProtected.POST("/channels/:id/photos/upload", crewUpload, crewHandler.UploadImage)
 		crewProtected.POST("/channels/:id/files/upload", crewFile, crewHandler.UploadFile)
 		crewProtected.POST("/channels/:id/recordings/upload", crewRecording, crewHandler.UploadRecording)
+		crewProtected.POST("/channels/:id/sealed/upload", crewSealed, crewHandler.UploadSealed)
 		crewProtected.POST("/invites/:code", crewInvite, crewHandler.JoinByInvite)
 		crewProtected.PUT("/messages/:id", crewWrite, crewHandler.Edit)
 		crewProtected.DELETE("/messages/:id", crewWrite, crewHandler.Delete)

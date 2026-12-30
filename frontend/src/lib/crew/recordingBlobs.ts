@@ -1,4 +1,4 @@
-import { crewApi } from './api';
+import { loadAttachment } from './attachments';
 import { deviceCache } from './deviceCache';
 import type { CrewFile } from './types';
 
@@ -24,7 +24,7 @@ export function recordingBlob(channel: string, file: CrewFile): Promise<Blob> {
 async function load(channel: string, file: CrewFile): Promise<Blob> {
 	const kept = await deviceCache.image(channel, file.id);
 	if (kept) return kept;
-	const blob = await crewApi.file(file, false, () => {}, new AbortController().signal);
+	const blob = await loadAttachment(file);
 	void deviceCache.saveImage(channel, file.id, blob);
 	return blob;
 }

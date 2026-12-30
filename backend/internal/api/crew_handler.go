@@ -797,7 +797,11 @@ func (h *CrewHandler) Send(c *gin.Context) {
 		fail(c, http.StatusBadRequest, "Höchstens %d Bilder je Nachricht", models.CrewMaxImages)
 		return
 	}
-	if len(input.Files) > models.CrewMaxFiles {
+	most := models.CrewMaxFiles
+	if input.Sealed != nil {
+		most += models.CrewMaxImages // nobody can tell them apart
+	}
+	if len(input.Files) > most {
 		fail(c, http.StatusBadRequest, "Höchstens %d Dateien je Nachricht", models.CrewMaxFiles)
 		return
 	}

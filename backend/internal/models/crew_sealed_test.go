@@ -18,7 +18,7 @@ func TestCrewEnvelopeForm(t *testing.T) {
 		t.Fatal("a good one was refused")
 	}
 	for name, change := range map[string]func(*CrewEnvelope){
-		"another version": func(e *CrewEnvelope) { e.V = 2 }, "no key of the author": func(e *CrewEnvelope) { e.By = 0 }, "no key of the other": func(e *CrewEnvelope) { e.To = -1 },
+		"another version": func(e *CrewEnvelope) { e.V = 3 }, "no key of the author": func(e *CrewEnvelope) { e.By = 0 }, "no key of the other": func(e *CrewEnvelope) { e.To = -1 },
 		"short iv": func(e *CrewEnvelope) { e.IV = b64Of(11) }, "nothing in it": func(e *CrewEnvelope) { e.CT = b64Of(16) }, "too much": func(e *CrewEnvelope) { e.CT = b64Of(crewMaxSealed + 1) },
 		"no proof": func(e *CrewEnvelope) { e.Proof = "" }, "readable text": func(e *CrewEnvelope) { e.CT = "Hallo Ben, wie geht es dir heute?" },
 	} {
@@ -52,21 +52,33 @@ func TestCrewEnvelopeProves(t *testing.T) {
 	secret := base64.StdEncoding.EncodeToString(key)
 	e := CrewEnvelope{Proof: "SDaRfuiQnIpkjvhPbpVv3wNQA3FbWtThJX6ygdAtUoU="}
 	const text = "Grüße 👋\nzweite Zeile"
-	if !e.Proves("kanal", "anna", "nachricht", text, secret) {
+	if !e.Proves("kanal", "anna", "nachricht", text, "", secret) {
 		t.Fatal("the device and the server calculate differently")
 	}
 	for name, proves := range map[string]bool{
-		"another text":    e.Proves("kanal", "anna", "nachricht", "Grüße", secret),
-		"another author":  e.Proves("kanal", "ben", "nachricht", text, secret),
-		"another message": e.Proves("kanal", "anna", "nachricht2", text, secret),
-		"another channel": e.Proves("kanal2", "anna", "nachricht", text, secret),
-		"another key":     e.Proves("kanal", "anna", "nachricht", text, b64Of(32)),
+		"another text":    e.Proves("kanal", "anna", "nachricht", "Grüße", "", secret),
+		"another author":  e.Proves("kanal", "ben", "nachricht", text, "", secret),
+		"another message": e.Proves("kanal", "anna", "nachricht2", text, "", secret),
+		"another channel": e.Proves("kanal2", "anna", "nachricht", text, "", secret),
+		"another key":     e.Proves("kanal", "anna", "nachricht", text, "", b64Of(32)),
 		// HMAC fills up a short key, so a longer one with zeros would do as well
-		"a longer key": e.Proves("kanal", "anna", "nachricht", text, base64.StdEncoding.EncodeToString(append(key, 0))),
-		"no key":       e.Proves("kanal", "anna", "nachricht", text, ""),
+		"a longer key": e.Proves("kanal", "anna", "nachricht", text, "", base64.StdEncoding.EncodeToString(append(key, 0))),
+		"no key":       e.Proves("kanal", "anna", "nachricht", text, "", ""),
+		// Without attachments nobody can claim any
+		"an attachment": e.Proves("kanal", "anna", "nachricht", text, "[]", secret),
 	} {
 		if proves {
 			t.Errorf("%s was believed", name)
 		}
+	}
+
+	// With attachments, the same in the same test over there
+	const files = `[{"id":"a","name":"Grüße.pdf"}]`
+	e = CrewEnvelope{V: 2, Proof: "UfsaP34McqnIitj0D57wQsUFmFU2Snox+HcpqZxpkxg="}
+	if !e.Proves("kanal", "anna", "nachricht", text, files, secret) {
+		t.Fatal("the device and the server calculate differently for attachments")
+	}
+	if e.Proves("kanal", "anna", "nachricht", text, "[]", secret) || e.Proves("kanal", "anna", "nachricht", files+text, "", secret) {
+		t.Error("other attachments were believed")
 	}
 }
