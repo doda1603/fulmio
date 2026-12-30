@@ -20,6 +20,11 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<!-- Everything is encrypted with what iOS itself has (WebCrypto in the web view, CryptoKit), nothing of our own. The
+	     one exception, bcrypt, only signs in accounts from before December 30, 2026. Whoever adds an encryption that iOS
+	     does not have changes this, the App Store then wants documents. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>

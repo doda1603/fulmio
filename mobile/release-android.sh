@@ -65,6 +65,9 @@ for name in VITE_LEGAL_NAME VITE_LEGAL_STREET VITE_LEGAL_CITY VITE_LEGAL_REGION 
   [ -n "${!name:-}" ] || grep -qE "^$name=.+" ../frontend/.env 2>/dev/null || missing+=("$name")
 done
 
+[ -d node_modules ] || npm ci --no-audit --no-fund
+# Before the page is built, it carries the list. Stops at a license nobody has looked at yet
+(cd android && ./gradlew -q :app:licenses)
 node scripts/build.mjs
 (cd android && ./gradlew bundleRelease -q)
 

@@ -46,6 +46,11 @@ export function Licenses() {
 						<a href="/licenses/phosphor.txt" target="_blank">Phosphor</a> (MIT).
 					</Trans>
 				</p>
+				<p>
+					<Trans>
+						In den Apps für iOS und Android stecken außerdem <a href="/licenses/apps.txt" target="_blank">diese Pakete</a>, darunter Capacitor (MIT) und AndroidX (Apache 2.0). Nicht quelloffen sind darin nur die Google-Play-Dienste in der Android-App, ohne die dort keine Meldungen ankommen.
+					</Trans>
+				</p>
 
 				<h2>{t`Schriften`}</h2>
 				<p>{t`Alle unter der SIL Open Font License 1.1:`}</p>

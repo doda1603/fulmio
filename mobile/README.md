@@ -62,7 +62,9 @@ Stores update most phones by themselves, but not all. The server therefore names
 - `ios/App/Push/`, `ios/App/Notify/` and `ios/App/App/PushCenter.swift`: messages on iOS, see below.
 - `ios/App/App/FulmioPlugin.swift` and `android/app/src/main/java/app/fulmio/FulmioPlugin.java`: what the page cannot do by itself. Their counterpart is `frontend/src/lib/native/`.
 - `CallService.java`: tells Android that a call is running, otherwise the microphone goes silent in the background. On iOS, `UIBackgroundModes` with `audio` is enough.
-- `PrivacyInfo.xcprivacy`: what the app collects. Has to match the privacy policy and the App Store entry.
+- `PrivacyInfo.xcprivacy`: what the app collects. Has to match the privacy policy and the store entries, see `store-forms.md`.
+- `store-forms.md`: the answers for the forms of Apple and Google.
+- `android/licenses.gradle`: writes `frontend/public/licenses/apps.txt`, the native packages with their licenses, linked on `/lizenzen`. By hand: `./gradlew :app:licenses` in `android/`. It stops at a license it does not know.
 - `ios/App/App/Probe/`: measures calls, only in the test app ("Test" on the right edge).
 - Icons are drawn by `frontend/scripts/build-app-icon.mjs`.
 
@@ -79,7 +81,7 @@ It lies in `~/.fulmio/upload-key.p12`, outside of the project because that is pu
 For every version:
 
 1. Raise `version` in `frontend/package.json`. Google takes every number only once.
-2. Run `./release-android.sh`. It checks the key, the address of the server and `google-services.json`, builds, and says where the `.aab` file lies.
+2. Run `./release-android.sh`. It renews the list of licenses, checks the key, the address of the server and `google-services.json`, builds, and says where the `.aab` file lies.
 3. Upload it in Play Console. The first time, leave the app signing key to Google, as it suggests.
 
 An APK for people without Google Play comes from there as well: Play Console, Latest releases and bundles, Downloads, "Signed, universal APK". It carries Google's signature, so they can change over to the store later without losing anything. One we sign ourselves would not.

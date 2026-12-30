@@ -331,8 +331,8 @@ msgid "Gespeichert werden Nachrichten, Reaktionen, Bilder, Dateien, Sprachnachri
 msgstr "Gespeichert werden Nachrichten, Reaktionen, Bilder, Dateien, Sprachnachrichten und in welchen Kanälen du bist. Lesen können es die Mitglieder des Kanals."
 
 #: src/components/legal/Privacy.tsx
-msgid "Gespräche gehen verschlüsselt über Cloudflare und werden nicht aufgezeichnet. Der Server weiß nur, wer gerade dabei ist."
-msgstr "Gespräche gehen verschlüsselt über Cloudflare und werden nicht aufgezeichnet. Der Server weiß nur, wer gerade dabei ist."
+msgid "Gespräche gehen verschlüsselt über Cloudflare und werden nicht aufgezeichnet. Der Server speichert zu jedem, wer dabei war, wann es begann und wie lange es gedauert hat. Das steht danach im Verlauf, auch ein verpasster Anruf. Löschst du dein Konto, verschwindet dein Name dort."
+msgstr "Gespräche gehen verschlüsselt über Cloudflare und werden nicht aufgezeichnet. Der Server speichert zu jedem, wer dabei war, wann es begann und wie lange es gedauert hat. Das steht danach im Verlauf, auch ein verpasster Anruf. Löschst du dein Konto, verschwindet dein Name dort."
 
 #: src/components/legal/Privacy.tsx
 msgid "Haben in einer Unterhaltung zu zweit beide Geräte ihre Schlüssel, ist alles Neue darin Ende-zu-Ende verschlüsselt: Texte, Reaktionen, Bilder, Dateien und Sprachnachrichten. Das ist noch im Aufbau und nicht für alle Konten freigeschaltet. Der Server sieht dann, wer wem wann schreibt, welche Nachricht eine andere beantwortet und wie groß etwas ist, aber nicht was."
@@ -365,6 +365,10 @@ msgstr "Impressum"
 #: src/routes/imprint.tsx
 msgid "Impressum | Fulmio"
 msgstr "Impressum | Fulmio"
+
+#: src/components/legal/Licenses.tsx
+msgid "In den Apps für iOS und Android stecken außerdem <0>diese Pakete</0>, darunter Capacitor (MIT) und AndroidX (Apache 2.0). Nicht quelloffen sind darin nur die Google-Play-Dienste in der Android-App, ohne die dort keine Meldungen ankommen."
+msgstr "In den Apps für iOS und Android stecken außerdem <0>diese Pakete</0>, darunter Capacitor (MIT) und AndroidX (Apache 2.0). Nicht quelloffen sind darin nur die Google-Play-Dienste in der Android-App, ohne die dort keine Meldungen ankommen."
 
 #: src/components/legal/Imprint.tsx
 msgid "In der App geht das an jeder Nachricht, Person und Anfrage über „Melden“. Ohne Konto schreib an {mail}: worum es geht, wo es steht und warum es rechtswidrig ist. Wie danach entschieden wird, steht in den <0>Nutzungsbedingungen</0>."

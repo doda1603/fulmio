@@ -70,3 +70,4 @@ dependencies {
 }
 
 apply from: 'capacitor.build.gradle'
+apply from: '../licenses.gradle'

@@ -331,8 +331,8 @@ msgid "Gespeichert werden Nachrichten, Reaktionen, Bilder, Dateien, Sprachnachri
 msgstr "What is stored is messages, reactions, pictures, files, voice messages and which channels you are in. The members of the channel can read them."
 
 #: src/components/legal/Privacy.tsx
-msgid "Gespräche gehen verschlüsselt über Cloudflare und werden nicht aufgezeichnet. Der Server weiß nur, wer gerade dabei ist."
-msgstr "Calls go through Cloudflare encrypted and are not recorded. The server only knows who is taking part right now."
+msgid "Gespräche gehen verschlüsselt über Cloudflare und werden nicht aufgezeichnet. Der Server speichert zu jedem, wer dabei war, wann es begann und wie lange es gedauert hat. Das steht danach im Verlauf, auch ein verpasster Anruf. Löschst du dein Konto, verschwindet dein Name dort."
+msgstr "Calls go through Cloudflare encrypted and are not recorded. For each one the server stores who took part, when it began and how long it lasted. That stands in the history afterwards, a missed call as well. If you delete your account, your name disappears there."
 
 #: src/components/legal/Privacy.tsx
 msgid "Haben in einer Unterhaltung zu zweit beide Geräte ihre Schlüssel, ist alles Neue darin Ende-zu-Ende verschlüsselt: Texte, Reaktionen, Bilder, Dateien und Sprachnachrichten. Das ist noch im Aufbau und nicht für alle Konten freigeschaltet. Der Server sieht dann, wer wem wann schreibt, welche Nachricht eine andere beantwortet und wie groß etwas ist, aber nicht was."
@@ -365,6 +365,10 @@ msgstr "Legal notice"
 #: src/routes/imprint.tsx
 msgid "Impressum | Fulmio"
 msgstr "Legal notice | Fulmio"
+
+#: src/components/legal/Licenses.tsx
+msgid "In den Apps für iOS und Android stecken außerdem <0>diese Pakete</0>, darunter Capacitor (MIT) und AndroidX (Apache 2.0). Nicht quelloffen sind darin nur die Google-Play-Dienste in der Android-App, ohne die dort keine Meldungen ankommen."
+msgstr "The apps for iOS and Android also contain <0>these packages</0>, among them Capacitor (MIT) and AndroidX (Apache 2.0). The only ones that are not open source are the Google Play services in the app for Android, without them no notifications arrive there."
 
 #: src/components/legal/Imprint.tsx
 msgid "In der App geht das an jeder Nachricht, Person und Anfrage über „Melden“. Ohne Konto schreib an {mail}: worum es geht, wo es steht und warum es rechtswidrig ist. Wie danach entschieden wird, steht in den <0>Nutzungsbedingungen</0>."

@@ -1,0 +1,91 @@
+import groovy.json.JsonSlurper
+import java.util.zip.ZipFile
+
+// ./gradlew :app:licenses writes down which packages of others are in the apps, and their terms, for the page
+// /lizenzen. The list comes from what the release really contains, so it cannot be forgotten. release-android.sh
+// runs it before every version.
+
+def target = file('../../../frontend/public/licenses/apps.txt')
+def packages = file('../../node_modules/@capacitor')
+
+def PROTOBUF = 'BSD License (Protocol Buffers)'
+
+tasks.register('licenses') {
+    notCompatibleWithConfigurationCache('reads the POM files of all packages')
+    doLast {
+        def parts = configurations.releaseRuntimeClasspath.incoming.resolutionResult.allComponents
+            .collect { it.id }.findAll { it instanceof ModuleComponentIdentifier }
+
+        // A POM may leave its license to its parent
+        def pomOf
+        pomOf = { String group, String name, String version ->
+            def wanted = configurations.detachedConfiguration(dependencies.create("$group:$name:$version@pom"))
+            wanted.transitive = false
+            new groovy.xml.XmlSlurper(false, false).parse(wanted.singleFile)
+        }
+        def termsOf
+        termsOf = { pom ->
+            def own = pom.licenses.license.collect { it.name.text().trim() }
+            if (own || pom.parent.isEmpty()) return own
+            termsOf(pomOf(pom.parent.groupId.text(), pom.parent.artifactId.text(), pom.parent.version.text()))
+        }
+        def called = { String name, id ->
+            if (name =~ /(?i)apache/) return 'Apache License 2.0'
+            if (name =~ /(?i)android software development kit/) return 'Android Software Development Kit License'
+            // Protocol Buffers, inside of AndroidX. Another package under this license has a text of its own.
+            if (id.module == 'datastore-preferences-external-protobuf') return PROTOBUF
+            throw new GradleException("A license nobody has looked at yet: '$name' of $id. Fulmio may only contain what may also be sold (see CLAUDE.md), then add it here with its text.")
+        }
+
+        def byTerms = new TreeMap<String, List<String>>()
+        parts.each { id ->
+            def found = termsOf(pomOf(id.group, id.module, id.version))
+            if (!found) throw new GradleException("$id.group:$id.module names no license")
+            byTerms.computeIfAbsent(found.collect { called(it, id) }.unique().join(', ')) { [] } << "$id.group:$id.module $id.version".toString()
+        }
+
+        // Packages of Google bring along what they contain themselves
+        def inside = new TreeMap<String, String>()
+        def notices = new TreeSet<String>()
+        configurations.releaseRuntimeClasspath.incoming.artifactView { it.lenient = true; it.attributes.attribute(Attribute.of('artifactType', String), 'aar') }.files.each { file ->
+            def zip = new ZipFile(file)
+            try {
+                def (index, texts) = [zip.getEntry('third_party_licenses.json'), zip.getEntry('third_party_licenses.txt')]
+                if (index && texts) {
+                    def all = zip.getInputStream(texts).bytes
+                    new JsonSlurper().parse(zip.getInputStream(index)).each { name, at -> inside[name] = new String(all, at.start as int, at.length as int, 'UTF-8').trim() }
+                }
+                zip.entries().findAll { it.name ==~ /(?i)(META-INF\/)?NOTICE(\.txt)?/ }.each { notices << zip.getInputStream(it).text.trim() }
+            } finally {
+                zip.close()
+            }
+        }
+
+        def line = '-' * 80
+        def out = new StringBuilder()
+        out << 'Packages of others in the apps of Fulmio for iOS and Android.\n'
+        out << 'What the page itself is made of stands in licenses.txt.\n'
+        out << "\n$line\nCapacitor (iOS and Android)\n$line\n\n" << new File(packages, 'ios/LICENSE').text.trim() << '\n'
+        out << "\nIt also contains code of Apache Cordova by the Apache Software Foundation, under the Apache License 2.0 below.\n"
+        byTerms.each { license, names ->
+            out << "\n$line\nAndroid: $license\n$line\n\n" << names.sort().join('\n') << '\n'
+            if (license == PROTOBUF) out << '\n' << file('../../licenses/protobuf.txt').text.trim() << '\n'
+        }
+        out << "\nThe parts under the Android Software Development Kit License are not open source. They belong to Google:\nhttps://developer.android.com/studio/terms\n"
+        notices.each { out << "\n$line\nNotice\n$line\n\n$it\n" }
+        // Most of them repeat the same text, once is enough
+        def apache = file('../../licenses/apache-2.0.txt').text.trim()
+        def bare = { String text -> text.replaceAll(/\s+/, ' ').trim() }
+        def terms = bare(apache).split(' END OF TERMS AND CONDITIONS')[0]
+        inside.groupBy { bare(it.value) }.each { same, names ->
+            def text = same.startsWith(terms) && same.length() < terms.length() + 1500 ? 'Apache License 2.0, see below' : names.values().first()
+            out << "\n$line\nInside of the packages of Google: ${names.keySet().join(', ')}\n$line\n\n$text\n"
+        }
+        out << "\n$line\nApache License 2.0\n$line\n\n$apache\n"
+        def text = out.toString().replace('\r\n', '\n').replaceAll(/[ \t]+\n/, '\n')
+        if (!target.exists() || target.getText('UTF-8') != text) {
+            target.setText(text, 'UTF-8')
+            println "Neu geschrieben: frontend/public/licenses/apps.txt (${parts.size()} Pakete)"
+        }
+    }
+}
