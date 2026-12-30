@@ -46,7 +46,9 @@ function createCrew(userId: string): Crew {
 		const { channel, muted } = call.getView();
 		if (!channel || muted) talk.quiet(!channel);
 	});
-	const tape = createTape({ open: openMicrophone, keep: session.keepTake });
+	// Large, and most people never go on with a recording
+	const joining = () => import('./joinAudio');
+	const tape = createTape({ open: openMicrophone, keep: session.keepTake, join: async (first, second) => (await joining()).joinRecordings(first, second) });
 	const player = createPlayer({
 		load: ({ channel, file }) => recordingBlob(channel, file!),
 		next: ({ channel, message }) => (message > 0 ? session.nextUnheard(channel, message) : null),
@@ -70,8 +72,10 @@ function createCrew(userId: string): Crew {
 	});
 	let speaking = false;
 	tape.subscribe(() => {
-		const { state, channel } = tape.getView();
+		const { state, channel, base } = tape.getView();
 		if (state !== 'idle') player.pause();
+		// By the time somebody has finished it is there. Without it there are two of them.
+		if (state === 'starting' && base) joining().catch(() => {});
 		if (state === 'on') session.speaks(channel!);
 		else if (speaking) session.quiet();
 		speaking = state === 'on';

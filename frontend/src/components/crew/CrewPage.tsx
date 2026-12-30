@@ -577,7 +577,7 @@ function Chat({ view, channel, reply, editing, marked, elsewhere, onDone, onChan
 					channelAgents={view.channelAgents}
 					runs={view.runs}
 					canAttach={view.images}
-					take={view.takes[openId]}
+					takes={view.takes[openId]}
 					reply={reply}
 					editing={editing}
 					onSent={() => setWrote(true)}

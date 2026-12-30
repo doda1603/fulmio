@@ -1,7 +1,7 @@
 {
   "name": "superapp-frontend",
   "type": "module",
-  "version": "10.38.0",
+  "version": "10.39.0",
   "license": "AGPL-3.0-or-later",
   "scripts": {
     "dev": "vite",
@@ -19,6 +19,7 @@
     "@lingui/react": "^6.13.0",
     "d3": "^7.9.2",
     "maplibre-gl": "^6.23.1",
+    "mediabunny": "^1.66.8",
     "openmeteo": "^1.2.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

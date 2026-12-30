@@ -1,7 +1,7 @@
 import { t } from '@lingui/core/macro';
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import { draftTrack, trackOf, type Track } from '$lib/crew/player';
-import { barsOf, lengthLabel, liveBar, MAX_RECORDING_MS, placeLabel, wavePath, type Take } from '$lib/crew/recording';
+import { barsOf, lengthLabel, liveBar, MAX_RECORDING_MS, MIN_RECORDING_MS, placeLabel, wavePath, type Take } from '$lib/crew/recording';
 import type { Outgoing } from '$lib/crew/session';
 import type { CrewMessage, CrewReply } from '$lib/crew/types';
 import { locale } from '$lib/i18n/language';
@@ -233,19 +233,23 @@ const PRECIOUS_MS = 8000;
 const LIVE_BARS = 40;
 
 interface RecorderProps {
-	channelId: string;
-	take: Take | undefined;
+	/** What is recorded already and not sent, the first of them stands here */
+	takes: readonly Take[];
 	reply: CrewReply | null;
+	/** Goes on speaking where that one ends */
+	onMore: (base: Take) => void;
 	onSend: () => void;
 	/** It was only a moment */
 	onShort: () => void;
 }
 
 /** Stands in place of the field while somebody records, and until it is sent or thrown away. */
-export function Recorder({ channelId, take, reply, onSend, onShort }: RecorderProps) {
+export function Recorder({ takes, reply, onMore, onSend, onShort }: RecorderProps) {
 	const { session, tape, player } = useCrew();
-	const { state, ms, levels } = useTape();
-	const [asking, setAsking] = useState(false);
+	const { state, base, ms, levels } = useTape();
+	/** What is about to be thrown away. `back`: only what was added to that one. */
+	const [asking, setAsking] = useState<{ take: Take; back: Take | null } | null>(null);
+	const [take] = takes;
 	const track = take && draftTrack(take);
 	const view = usePlaying(take?.id ?? '');
 	const active = !!take && !!view?.track;
@@ -260,26 +264,35 @@ export function Recorder({ channelId, take, reply, onSend, onShort }: RecorderPr
 	}, [recording]);
 
 	async function send() {
-		if (recording && !(await tape.finish())) return onShort();
-		session.sendTake(channelId, reply ?? undefined);
+		const ready = recording ? await tape.finish() : takes.slice(0, 1);
+		if (ready.length === 0) return onShort();
+		for (const [i, one] of ready.entries()) session.sendTake(one, i === 0 ? (reply ?? undefined) : undefined);
 		onSend();
 	}
 
 	async function discard() {
-		if (recording && ms < PRECIOUS_MS) return tape.cancel();
-		if (recording) await tape.finish();
-		if ((take?.length_ms ?? ms) < PRECIOUS_MS) session.dropTake(channelId);
-		else setAsking(true);
+		if (!recording) return take.length_ms < PRECIOUS_MS ? session.dropTake(take) : setAsking({ take, back: null });
+		// Of one that somebody has gone on with only the new part goes
+		if (ms - (base?.length_ms ?? 0) < PRECIOUS_MS) return tape.cancel();
+		const made = (await tape.finish()).at(-1);
+		if (made && made.id !== base?.id) setAsking({ take: made, back: base });
 	}
 
-	if (asking && take) {
+	/** The one before was put away for the longer one, so it comes back in its place. If they were never joined, it is still there. */
+	function throwAway({ take, back }: { take: Take; back: Take | null }) {
+		if (back && !takes.some((t) => t.id === back.id)) session.keepTake(back, take);
+		else session.dropTake(take);
+		setAsking(null);
+	}
+
+	if (asking && !recording) {
 		return (
 			<div className="cw-recorder" role="alertdialog" aria-label={t`Aufnahme verwerfen?`}>
-				<span className="min-w-0 flex-1 truncate pl-2.5 text-sm font-semibold">{t`${lengthLabel(take.length_ms)} verwerfen?`}</span>
-				<button type="button" className="cw-btn" data-kind="plain" onClick={() => setAsking(false)}>
+				<span className="min-w-0 flex-1 pl-2.5 text-sm font-semibold leading-tight">{asking.back ? t`Nur das neue Stück verwerfen?` : t`${lengthLabel(asking.take.length_ms)} verwerfen?`}</span>
+				<button type="button" className="cw-btn" data-kind="plain" onClick={() => setAsking(null)}>
 					{t`Behalten`}
 				</button>
-				<button type="button" className="cw-btn" data-kind="danger" onClick={() => session.dropTake(channelId)}>
+				<button type="button" className="cw-btn" data-kind="danger" onClick={() => throwAway(asking)}>
 					{t`Verwerfen`}
 				</button>
 			</div>
@@ -290,6 +303,7 @@ export function Recorder({ channelId, take, reply, onSend, onShort }: RecorderPr
 		<>
 			{reply?.agent && <p className="cw-above">{t`Agenten können Sprachnachrichten nicht hören.`}</p>}
 			{!recording && take && take.length_ms >= MAX_RECORDING_MS && <p className="cw-above">{t`Nach zehn Minuten ist Schluss. Sende sie und sprich dann weiter.`}</p>}
+			{!recording && takes.length > 1 && <p className="cw-above">{t`Danach kommt noch eine Aufnahme.`}</p>}
 			<div className="cw-recorder" role="group" aria-label={t`Sprachnachricht`}>
 				<button type="button" className="cw-icon" aria-label={t`Verwerfen`} data-tip={t`Verwerfen`} onClick={() => void discard()}>
 					<Icon name="trash" className="h-5 w-5" />
@@ -322,6 +336,11 @@ export function Recorder({ channelId, take, reply, onSend, onShort }: RecorderPr
 							</button>
 							<Wave track={track} wave={take.wave} label={t`Deine Aufnahme`} playing={playing} />
 							<span className="cw-rec-time">{active ? placeLabel(view.ms) : lengthLabel(take.length_ms)}</span>
+							{MAX_RECORDING_MS - take.length_ms > MIN_RECORDING_MS && (
+								<button type="button" className="cw-icon" aria-label={t`Weitersprechen`} data-tip={t`Weitersprechen`} onClick={() => onMore(take)}>
+									<Icon name="microphone" className="h-5 w-5" />
+								</button>
+							)}
 						</>
 					)
 				)}

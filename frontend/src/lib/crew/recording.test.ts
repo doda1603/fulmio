@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { recordingName } from './attached';
-import { barsOf, isRecording, lengthLabel, liveBar, placeLabel, recordingFormat, waveOf, wavePath } from './recording';
+import { barsOf, isRecording, lengthLabel, levelsOf, liveBar, placeLabel, recordingFormat, waveOf as soundOf, wavePath } from './recording';
+
+const waveOf = (levels: readonly number[]) => soundOf(levels).wave;
 
 describe('Sprachnachrichten', () => {
 	it('zeigt den Verlauf in 64 Balken, egal wie lang sie ist', () => {
@@ -20,6 +22,21 @@ describe('Sprachnachrichten', () => {
 	it('behält die Reihenfolge, auch wenn es weniger Werte als Balken sind', () => {
 		const bars = barsOf(waveOf([0, 0.05, 0.1]));
 		expect([...bars].sort((a, b) => a - b)).toEqual(bars);
+	});
+
+	it('kennt beim Weitersprechen, wie laut es vorher war', () => {
+		const before = [...Array<number>(100).fill(0.2), ...Array<number>(100).fill(0.05)];
+		const levels = levelsOf({ ...soundOf(before), length_ms: 16_000 }, 80);
+		expect(levels).toHaveLength(200);
+		expect(levels[10]).toBeCloseTo(0.2, 2);
+		expect(levels[190]).toBeCloseTo(0.05, 1);
+		// Somebody goes on quietly: what was there stays loud next to it
+		const bars = barsOf(waveOf([...levels, ...Array<number>(200).fill(0.05)]));
+		expect(bars[2]).toBe(1);
+		expect(bars[60]).toBeCloseTo(bars[24], 1);
+		// Kept by an app that did not write down how loud it was
+		expect(Math.max(...levelsOf({ wave: 'f'.repeat(64), length_ms: 800 }, 80))).toBeCloseTo(0.1);
+		expect(levelsOf({ wave: '', length_ms: 800 }, 80)).toEqual(Array(10).fill(0));
 	});
 
 	it('zeigt laute Stellen beim Aufnehmen nie höher als das Bild', () => {

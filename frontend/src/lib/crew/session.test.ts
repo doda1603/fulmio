@@ -342,9 +342,9 @@ describe('Crew-Sitzung', () => {
 			s.session.keepTake(take());
 			const later = s.make();
 			await later.start();
-			expect(later.getView().takes.c1).toMatchObject({ id: 'aufnahme', length_ms: 4200, wave });
-			expect(await later.getView().takes.c1.blob.text()).toBe('ton');
-			later.sendTake('c1', undefined);
+			expect(later.getView().takes.c1).toMatchObject([{ id: 'aufnahme', length_ms: 4200, wave }]);
+			expect(await later.getView().takes.c1[0].blob.text()).toBe('ton');
+			later.sendTake(take(), undefined);
 			expect(later.getView().takes).toEqual({});
 			await flush();
 			expect(s.api.uploadFile.mock.calls[0]).toMatchObject(['c1', expect.any(Blob), 'Sprachnachricht.m4a', expect.any(Function), expect.any(AbortSignal), { length_ms: 4200, wave }]);
@@ -358,7 +358,7 @@ describe('Crew-Sitzung', () => {
 		it('schickt sie nach einem Neustart, wenn die Verbindung gefehlt hat', async () => {
 			s.api.uploadFile.mockRejectedValue(new TypeError('Failed to fetch'));
 			s.session.keepTake(take());
-			s.session.sendTake('c1', undefined);
+			s.session.sendTake(take(), undefined);
 			await flush();
 			expect(s.session.getView().pending[0].state).toBe('waiting');
 			const { client_id } = s.session.getView().pending[0];
@@ -375,7 +375,7 @@ describe('Crew-Sitzung', () => {
 		it('lässt einen Eintrag weg, zu dem der Ton fehlt', async () => {
 			s.api.uploadFile.mockRejectedValue(new TypeError('Failed to fetch'));
 			s.session.keepTake(take());
-			s.session.sendTake('c1', undefined);
+			s.session.sendTake(take(), undefined);
 			await flush();
 			s.session.stop();
 			s.sounds.clear();
@@ -388,27 +388,27 @@ describe('Crew-Sitzung', () => {
 		it('legt sie beim Abbrechen zurück, statt sie wegzuwerfen', async () => {
 			s.api.uploadFile.mockImplementation((_id, _blob, _name, _progress, signal) => new Promise((_, reject) => signal.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')))));
 			s.session.keepTake(take());
-			s.session.sendTake('c1', undefined);
+			s.session.sendTake(take(), undefined);
 			await flush();
 			s.session.takeBack(s.session.getView().pending[0].client_id);
 			await flush();
 			expect(s.session.getView().pending).toEqual([]);
-			expect(s.session.getView().takes.c1).toMatchObject({ id: 'aufnahme', length_ms: 4200 });
+			expect(s.session.getView().takes.c1).toMatchObject([{ id: 'aufnahme', length_ms: 4200 }]);
 			expect(s.sounds.has('aufnahme')).toBe(true);
 			expect(s.api.send).not.toHaveBeenCalled();
-			// The place is taken: then it stays on its way
-			s.session.sendTake('c1', undefined);
+			// The next one lies there already: this one comes before it, as it was spoken
+			s.session.sendTake(take(), undefined);
 			s.session.keepTake(take('c1', 'nächste'));
 			s.session.takeBack(s.session.getView().pending[0].client_id);
-			expect(s.session.getView().pending).toHaveLength(1);
-			expect(s.session.getView().takes.c1.id).toBe('nächste');
+			expect(s.session.getView().pending).toEqual([]);
+			expect(s.session.getView().takes.c1.map((t) => t.id)).toEqual(['aufnahme', 'nächste']);
 		});
 
 		it('hält ihren Platz zwischen dem Geschriebenen, anders als eine Datei', async () => {
 			let done = () => {};
 			s.api.uploadFile.mockImplementationOnce(() => new Promise((resolve) => (done = () => resolve(file('f9')))));
 			s.session.keepTake(take());
-			s.session.sendTake('c1', undefined);
+			s.session.sendTake(take(), undefined);
 			s.session.send('Danach', undefined, []);
 			await flush();
 			expect(s.api.send).not.toHaveBeenCalled();
@@ -420,7 +420,7 @@ describe('Crew-Sitzung', () => {
 		it('behält den Ton des eigenen auf dem Gerät, dann muss es ihn nicht laden', async () => {
 			s.api.send.mockImplementationOnce(async (id, draft) => message(9, { channel_id: id, client_id: draft.client_id, author_id: 'ich', body: '', files: [file('vom-server')] }));
 			s.session.keepTake(take());
-			s.session.sendTake('c1', undefined);
+			s.session.sendTake(take(), undefined);
 			await flush();
 			expect(s.cache.saveImage).toHaveBeenCalledExactlyOnceWith('c1', 'vom-server', expect.any(Blob));
 		});
@@ -428,26 +428,36 @@ describe('Crew-Sitzung', () => {
 		it('sendet in den Kanal, für den sie ist, auch wenn ein anderer offen ist', async () => {
 			s.session.keepTake(take());
 			await s.session.open('c2');
-			s.session.sendTake('c1', undefined);
+			s.session.sendTake(take(), undefined);
 			expect(s.session.getView().pending).toEqual([]);
 			await flush();
 			expect(s.api.send.mock.calls[0][0]).toBe('c1');
 		});
 
-		it('ersetzt und verwirft Aufnahmen samt ihrem Ton', () => {
-			s.session.keepTake(take('c1', 'erste'));
-			s.session.keepTake(take('c1', 'zweite'));
-			s.session.keepTake(take('c2', 'andere'));
-			expect([...s.sounds.keys()]).toEqual(['zweite', 'andere']);
-			s.session.dropTake('c1');
-			expect([...s.sounds.keys()]).toEqual(['andere']);
-			expect(s.lost.mock.calls).toEqual([['c1', ['erste']], ['c1', ['zweite']]]);
+		it('ersetzt nur, was in der neuen steckt, und verwirft samt dem Ton', async () => {
+			const [first, longer, other] = [take('c1', 'erste'), take('c1', 'länger'), take('c1', 'andere')];
+			s.session.keepTake(first);
+			s.session.keepTake(other);
+			s.session.keepTake(longer, first);
+			expect(s.session.getView().takes.c1.map((t) => t.id)).toEqual(['länger', 'andere']);
+			expect([...s.sounds.keys()]).toEqual(['andere', 'länger']);
+			// Thrown away again, the one before takes its place
+			s.session.keepTake(first, longer);
+			expect(s.session.getView().takes.c1.map((t) => t.id)).toEqual(['erste', 'andere']);
+			const later = s.make();
+			await later.start();
+			expect(later.getView().takes.c1.map((t) => t.id)).toEqual(['erste', 'andere']);
+			s.session.dropTake(first);
+			s.session.dropTake(other);
+			expect(s.session.getView().takes).toEqual({});
+			expect(s.sounds.size).toBe(0);
+			expect(s.lost.mock.calls).toEqual([['c1', ['erste']], ['c1', ['länger']], ['c1', ['erste']], ['c1', ['andere']]]);
 		});
 
 		it('vergisst mit einem Kanal auch, was dort nicht gesendet ist', async () => {
 			s.api.uploadFile.mockRejectedValue(new TypeError('Failed to fetch'));
 			s.session.keepTake(take('c1', 'gesendet'));
-			s.session.sendTake('c1', undefined);
+			s.session.sendTake(take('c1', 'gesendet'), undefined);
 			await flush();
 			s.session.keepTake(take('c1', 'liegt'));
 			s.emit({ t: 'gone', channel: 'c1' });

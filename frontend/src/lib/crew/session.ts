@@ -93,8 +93,8 @@ export interface CrewView {
 	/** Agents at work there right now */
 	runs: readonly AgentRun[];
 	pending: readonly Outgoing[];
-	/** Voice messages that are recorded and not sent, one per channel */
-	takes: Readonly<Record<string, Take>>;
+	/** Voice messages that are recorded and not sent, per channel. Mostly one, the field shows the first. */
+	takes: Readonly<Record<string, readonly Take[]>>;
 	/** Who talks where, per channel */
 	voices: Readonly<Record<string, readonly VoicePerson[]>>;
 	/** Who is writing, per channel: in the open one, and between two people everywhere */
@@ -205,7 +205,7 @@ export function createCrewSession(deps: CrewDeps) {
 	let retryTimer: ReturnType<typeof setTimeout> | undefined;
 	const unsaved = new Set<string>();
 	/** Not in the view alone: what ends a recording may be that the page goes away, and that changes no more */
-	let takes: Readonly<Record<string, Take>> = {};
+	let takes: CrewView['takes'] = {};
 	/**
 	 * Voice messages somebody has read past here without playing them. What was read on another
 	 * device is not in it: there it was seen, and may have been heard.
@@ -283,36 +283,36 @@ export function createCrewSession(deps: CrewDeps) {
 
 	// ---- Voice messages
 
-	function setTakes(next: Readonly<Record<string, Take>>) {
-		takes = next;
+	function setTakes(channel: string, next: readonly Take[]) {
+		const { [channel]: _, ...others } = takes;
+		takes = next.length > 0 ? { ...others, [channel]: next } : others;
 		set({ takes });
-		if (deps.token() !== null) void cache.saveTakes(userId, Object.values(takes));
+		if (deps.token() !== null) void cache.saveTakes(userId, Object.values(takes).flat());
 	}
 
 	/** Takes it out of its channel. Its sound stays where it is. */
-	function takeOut(channel: string): Take | undefined {
-		const { [channel]: take, ...others } = takes;
-		if (!take) return undefined;
-		setTakes(others);
-		deps.onLost?.(channel, [take.id]);
-		return take;
+	function takeOut({ id, channel }: Take): boolean {
+		const here = takes[channel] ?? [];
+		if (!here.some((t) => t.id === id)) return false;
+		setTakes(channel, here.filter((t) => t.id !== id));
+		deps.onLost?.(channel, [id]);
+		return true;
 	}
 
-	function dropTake(channel: string) {
-		const take = takeOut(channel);
-		if (take) void cache.dropRecording(take.id);
+	function dropTake(take: Take) {
+		if (takeOut(take)) void cache.dropRecording(take.id);
 	}
 
 	async function loadTakes() {
-		const kept: Record<string, Take> = {};
+		const kept: Record<string, readonly Take[]> = {};
 		for (const take of (await cache.takes(userId)) ?? []) {
 			const blob = await cache.recording(take.id);
-			if (blob) kept[take.channel] = { ...take, blob };
+			if (blob && !takes[take.channel]?.some((t) => t.id === take.id)) kept[take.channel] = [...(kept[take.channel] ?? []), { ...take, blob }];
 		}
-		takes = { ...kept, ...takes };
+		for (const [channel, more] of Object.entries(takes)) kept[channel] = [...(kept[channel] ?? []), ...more];
+		takes = kept;
 		set({ takes });
 	}
-
 
 	/** Nobody has played it here so far, and it is new to this account or was when this device showed it. */
 	function isUnheard(message: CrewMessage): boolean {
@@ -489,7 +489,7 @@ export function createCrewSession(deps: CrewDeps) {
 	function lose(id: string) {
 		forget(id);
 		for (const item of outbox.filter((o) => o.channel_id === id)) dropOutgoing(item.client_id);
-		dropTake(id);
+		for (const take of takes[id] ?? []) dropTake(take);
 		set({ channels: view.channels.filter((c) => c.id !== id) });
 		if (view.openId === id) close();
 	}
@@ -915,19 +915,21 @@ export function createCrewSession(deps: CrewDeps) {
 		/** Nobody speaks any more, sent or not. */
 		quiet: () => typer.stop(),
 
-		/** Keeps a voice message until it is sent or thrown away, also when the page is closed. */
-		keepTake(take: Take) {
-			dropTake(take.channel);
+		/** Keeps a voice message until it is sent or thrown away, also when the page is closed. `instead`: takes the place of that one. */
+		keepTake(take: Take, instead?: Take) {
+			const here = takes[take.channel] ?? [];
 			if (deps.token() !== null) void cache.saveRecording(take.id, take.blob);
-			setTakes({ ...takes, [take.channel]: take });
+			setTakes(take.channel, here.some((t) => t.id === instead?.id) ? here.map((t) => (t.id === instead?.id ? take : t)) : [...here, take]);
+			if (!instead) return;
+			void cache.dropRecording(instead.id);
+			deps.onLost?.(take.channel, [instead.id]);
 		},
 
 		dropTake,
 
-		sendTake(channel: string, reply: CrewReply | undefined) {
-			const take = takeOut(channel);
-			if (!take) return;
-			const { id: kept, name, length_ms, wave, blob } = take;
+		sendTake(take: Take, reply: CrewReply | undefined) {
+			if (!takeOut(take)) return;
+			const { id: kept, channel, name, length_ms, wave, blob } = take;
 			post(channel, '', reply, [], [{ name, size: blob.size, blob, kept, length_ms, wave }]);
 		},
 
@@ -970,12 +972,10 @@ export function createCrewSession(deps: CrewDeps) {
 			const item = outbox.find((o) => o.client_id === clientId);
 			const [file] = item?.files ?? [];
 			if (!item || !file || !isRecording(file) || !file.kept) return;
-			// The place is taken by the next one, then the message stays where it is
-			if (takes[item.channel_id]) return;
 			setOutbox(outbox.filter((o) => o !== item));
 			uploads.get(clientId)?.abort();
 			const { name, length_ms, wave, blob, kept } = file;
-			setTakes({ ...takes, [item.channel_id]: { id: kept, channel: item.channel_id, name, length_ms, wave, blob } });
+			setTakes(item.channel_id, [{ id: kept, channel: item.channel_id, name, length_ms, wave, blob }, ...(takes[item.channel_id] ?? [])]);
 		},
 
 		/** Ends the work of the agents in the open channel. */

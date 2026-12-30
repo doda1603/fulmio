@@ -295,7 +295,7 @@ msgstr "{0} ungelesen"
 msgid "{0} verlassen?"
 msgstr "{0} verlassen?"
 
-#. placeholder {0}: lengthLabel(take.length_ms)
+#. placeholder {0}: lengthLabel(asking.take.length_ms)
 #: src/components/crew/Recordings.tsx
 msgid "{0} verwerfen?"
 msgstr "{0} verwerfen?"
@@ -1290,6 +1290,10 @@ msgstr "Dafür fehlt auf dem Server CREW_KEY_SECRET. Bis dahin geht es nicht."
 #: src/components/crew/AgentSheets.tsx
 msgid "Damit ein Agent antworten kann, gehen die letzten Nachrichten des Kanals an OpenRouter und den Anbieter des Modells."
 msgstr "Damit ein Agent antworten kann, gehen die letzten Nachrichten des Kanals an OpenRouter und den Anbieter des Modells."
+
+#: src/components/crew/Recordings.tsx
+msgid "Danach kommt noch eine Aufnahme."
+msgstr "Danach kommt noch eine Aufnahme."
 
 #: src/components/crew/Storage.tsx
 msgid "Danach werden sie für alle endgültig gelöscht. Der Text der Nachrichten bleibt."
@@ -3524,6 +3528,10 @@ msgstr "Notiz"
 msgid "Nur Anbieter, die nichts speichern"
 msgstr "Nur Anbieter, die nichts speichern"
 
+#: src/components/crew/Recordings.tsx
+msgid "Nur das neue Stück verwerfen?"
+msgstr "Nur das neue Stück verwerfen?"
+
 #: src/components/crew/OwnAgents.tsx
 msgid "Nur du kannst sie rufen und in deine eigenen Kanäle einfügen. Dort darf sie jeder ansprechen."
 msgstr "Nur du kannst sie rufen und in deine eigenen Kanäle einfügen. Dort darf sie jeder ansprechen."
@@ -4528,6 +4536,10 @@ msgstr "Weitere Aktionen"
 #: src/components/crew/Recordings.tsx
 msgid "Weiterspielen"
 msgstr "Weiterspielen"
+
+#: src/components/crew/Recordings.tsx
+msgid "Weitersprechen"
+msgstr "Weitersprechen"
 
 #: src/components/crew/ChannelSheets.tsx
 msgid "Wenn jemand @ und deinen Namen schreibt."

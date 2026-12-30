@@ -63,8 +63,8 @@ interface Props {
 	runs: readonly AgentRun[];
 	/** Whether the server can keep attachments */
 	canAttach: boolean;
-	/** A voice message for this channel that is not sent yet */
-	take: Take | undefined;
+	/** Voice messages for this channel that are not sent yet */
+	takes: readonly Take[] | undefined;
 	reply: CrewReply | null;
 	/** Changes this message instead of writing a new one */
 	editing: CrewMessage | null;
@@ -75,7 +75,7 @@ interface Props {
 }
 
 /** The page gives it a new `key` per channel and per edited message. */
-export function Composer({ channelId, channelName, members, agents, channelAgents, runs, canAttach, take, reply, editing, onSent, onDone, onEditLast }: Props) {
+export function Composer({ channelId, channelName, members, agents, channelAgents, runs, canAttach, takes = [], reply, editing, onSent, onDone, onEditLast }: Props) {
 	const { session, me, call, tape, complain } = useCrew();
 	/** The channel a voice message is being recorded for. The rest of it changes many times a second. */
 	const recorded = useSyncExternalStore(tape.subscribe, () => tape.getView().channel);
@@ -114,7 +114,7 @@ export function Composer({ channelId, channelName, members, agents, channelAgent
 	const working = runs.filter((run) => run.state !== 'failed');
 	const busy = working.map((run) => run.label || t`Agent`).join(', ');
 	/** Somebody records here, or has done so and not sent it */
-	const speaking = !editing && (recorded === channelId || !!take);
+	const speaking = !editing && (recorded === channelId || takes.length > 0);
 	/** With nothing to send the button is the microphone. Agents cannot listen, so not in an answer to one. */
 	const offersVoice = canAttach && !editing && !reply?.agent && text === '' && images.length + others.length + preparing === 0 && canRecord();
 	const ready = !saving && preparing === 0 && text.length <= MAX_LENGTH && (text.trim() !== '' || images.length + others.length > 0);
@@ -151,11 +151,12 @@ export function Composer({ channelId, channelName, members, agents, channelAgent
 	// Nobody records where the field is gone. What was said so far waits here.
 	useEffect(() => () => void tape.finish(), [tape]);
 
-	async function record() {
+	/** `base`: goes on with that one */
+	async function record(base?: Take) {
 		if (now() - sentAt.current < TWICE_MS) return;
 		setRefused([]);
 		if (call.getView().channel) return refuse(t`Während eines Gesprächs lässt sich nichts aufnehmen.`);
-		await tape.start(channelId).catch((error) => refuse(micProblem(error)));
+		await tape.start(channelId, base).catch((error) => refuse(micProblem(error)));
 	}
 
 	function write(next: string, cursor: number) {
@@ -396,7 +397,7 @@ export function Composer({ channelId, channelName, members, agents, channelAgent
 						</button>
 					</div>
 				)}
-				{speaking && <Recorder channelId={channelId} take={take} reply={reply} onSend={sent} onShort={() => refuse(t`Das war zu kurz.`)} />}
+				{speaking && <Recorder takes={takes} reply={reply} onMore={(base) => void record(base)} onSend={sent} onShort={() => refuse(t`Das war zu kurz.`)} />}
 				<div className="cw-field" ref={frame} hidden={speaking}>
 					{canAttach && !editing && (
 						<>
