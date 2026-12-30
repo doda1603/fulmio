@@ -3,10 +3,10 @@
 import { t } from '@lingui/core/macro';
 import type { ModulePermissions } from './authService';
 import { SELECTABLE_MODULES, type SelectableModuleKey } from './moduleCatalog';
+import { PASSWORD_MIN, passwordIssue, type PasswordIssue } from './passwordRules';
 
 export const USERNAME_MIN = 3;
 export const USERNAME_MAX = 20;
-export const PASSWORD_MIN = 8;
 
 export type UsernameIssue = 'empty' | 'chars' | 'length';
 
@@ -25,8 +25,14 @@ export const USERNAME_MESSAGES: Record<UsernameIssue, string> = {
 	length: t`${USERNAME_MIN} bis ${USERNAME_MAX} Zeichen.`
 };
 
+const PASSWORD_MESSAGES: Record<PasswordIssue, string> = {
+	short: t`Das Passwort braucht mindestens ${PASSWORD_MIN} Zeichen.`,
+	name: t`Darin steckt fast nur dein Benutzername. Nimm etwas anderes, zum Beispiel drei Wörter hintereinander.`,
+	common: t`Das wird als Erstes ausprobiert. Nimm etwas anderes, zum Beispiel drei Wörter hintereinander.`,
+	simple: t`Das ist leicht zu erraten. Nimm etwas anderes, zum Beispiel drei Wörter hintereinander.`
+};
+
 export interface PasswordState {
-	longEnough: boolean;
 	/** Both fields filled and equal */
 	matches: boolean;
 	/** The repeat field contradicts the password: it differs and is not just a prefix still being typed */
@@ -36,18 +42,18 @@ export interface PasswordState {
 export function passwordState(password: string, repeat: string): PasswordState {
 	const matches = repeat.length > 0 && password === repeat;
 	const typingPrefix = repeat.length < password.length && password.startsWith(repeat);
-	return {
-		longEnough: password.length >= PASSWORD_MIN,
-		matches,
-		mismatch: repeat.length > 0 && !matches && !typingPrefix
-	};
+	return { matches, mismatch: repeat.length > 0 && !matches && !typingPrefix };
+}
+
+/** What speaks against a new password, or null. */
+export function weakness(password: string, username?: string): string | null {
+	const issue = passwordIssue(password, username);
+	return issue && PASSWORD_MESSAGES[issue];
 }
 
 /** Message for the first invalid field of a new password, or null. */
-export function newPasswordError(password: string, repeat: string): string | null {
-	if (password.length < PASSWORD_MIN) return t`Das Passwort braucht mindestens ${PASSWORD_MIN} Zeichen.`;
-	if (password !== repeat) return t`Die Passwörter stimmen nicht überein.`;
-	return null;
+export function newPasswordError(password: string, repeat: string, username?: string): string | null {
+	return weakness(password, username) ?? (password === repeat ? null : t`Die Passwörter stimmen nicht überein.`);
 }
 
 /** Line below a field. Tone ok and error add an icon and colour. */
@@ -63,9 +69,11 @@ export function usernameHint(raw: string, asked: boolean): FieldHint {
 	return { text: t`${USERNAME_MIN} bis ${USERNAME_MAX} Zeichen: Buchstaben, Ziffern, Unterstrich`, tone: issue ? 'muted' : 'ok' };
 }
 
-export function passwordHint(password: string, asked: boolean): FieldHint {
-	const tone = password.length >= PASSWORD_MIN ? 'ok' : asked ? 'error' : 'muted';
-	return { text: t`Mindestens ${PASSWORD_MIN} Zeichen`, tone };
+export function passwordHint(password: string, asked: boolean, username?: string): FieldHint {
+	const issue = passwordIssue(password, username);
+	// Long enough and still no good: that has to be said right away, otherwise it looks finished
+	if (issue && issue !== 'short') return { text: PASSWORD_MESSAGES[issue], tone: 'error' };
+	return { text: t`Mindestens ${PASSWORD_MIN} Zeichen, am besten drei Wörter`, tone: issue ? (asked ? 'error' : 'muted') : 'ok' };
 }
 
 /** Nothing to say while the repeated password may still become the same. */
@@ -88,17 +96,6 @@ export function initialSelection(invited?: string[]): Record<SelectableModuleKey
 	return Object.fromEntries(
 		SELECTABLE_MODULES.map((m) => [m.key, invited ? invited.includes(m.key) : true])
 	) as Record<SelectableModuleKey, boolean>;
-}
-
-/**
- * Recovery codes look like SUPER-ABCD-EFGH-JKLM and are compared as a bcrypt hash, so any
- * deviation fails. Accepts lower case, spaces or missing dashes, and the code without prefix.
- */
-export function normalizeRecoveryCode(raw: string): string {
-	const compact = raw.toUpperCase().replace(/[^A-Z0-9]/g, '');
-	const body = compact.startsWith('SUPER') && compact.length === 17 ? compact.slice(5) : compact;
-	if (body.length !== 12) return raw.trim().toUpperCase();
-	return `SUPER-${body.slice(0, 4)}-${body.slice(4, 8)}-${body.slice(8, 12)}`;
 }
 
 /**

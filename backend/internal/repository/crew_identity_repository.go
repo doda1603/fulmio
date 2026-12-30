@@ -22,14 +22,12 @@ var crewIdentityDDL = []string{`
 		public_key VARCHAR(100) NOT NULL,
 		secret TEXT NOT NULL,
 		recovery TEXT NOT NULL,
+		key_id VARCHAR(32) NOT NULL DEFAULT '',
 		created_at DATETIME(3) NOT NULL,
 		PRIMARY KEY (user_id, version)
-	)` + crewOptions, `
-	CREATE TABLE IF NOT EXISTS crew_key_passes (
-		user_id CHAR(36) PRIMARY KEY,
-		slot TEXT NOT NULL,
-		valid_until DATETIME(3) NOT NULL
-	)` + crewOptions,
+	)` + crewOptions, `ALTER TABLE crew_identities ADD COLUMN IF NOT EXISTS key_id VARCHAR(32) NOT NULL DEFAULT ''`,
+	// For a few days another device came in with a code, now it only has to sign in
+	`DROP TABLE IF EXISTS crew_key_passes`,
 	// They stayed until December 30, 2026, see AddIdentity
 	`UPDATE crew_identities i JOIN (SELECT user_id, MAX(version) AS version FROM crew_identities GROUP BY user_id) newest ON newest.user_id = i.user_id
 		SET i.secret = '', i.recovery = '' WHERE i.version < newest.version AND i.secret <> ''`,
@@ -47,26 +45,38 @@ func (r *CrewRepository) ensureIdentitySchema() error {
 	return nil
 }
 
-// Identity is the newest one of an account, nil without any.
-func (r *CrewRepository) Identity(userID string) (*models.CrewIdentity, error) {
+// Identity is the newest one of an account, nil without any, and the account key
+// that counts now, empty without one.
+func (r *CrewRepository) Identity(userID string) (identity *models.CrewIdentity, account string, err error) {
+	if err := r.db.Get(&account, `SELECT COALESCE((SELECT key_id FROM account_keys WHERE user_id = ?), '')`, userID); err != nil {
+		return nil, "", fmt.Errorf("crew identity: %w", err)
+	}
 	var row struct {
 		Version  int    `db:"version"`
 		Public   string `db:"public_key"`
 		Secret   string `db:"secret"`
+		KeyID    string `db:"key_id"`
 		Recovery string `db:"recovery"`
 	}
-	err := r.db.Get(&row, `SELECT version, public_key, secret, recovery FROM crew_identities WHERE user_id = ? ORDER BY version DESC LIMIT 1`, userID)
+	err = r.db.Get(&row, `SELECT version, public_key, secret, key_id, recovery FROM crew_identities WHERE user_id = ? ORDER BY version DESC LIMIT 1`, userID)
 	if errors.Is(err, sql.ErrNoRows) {
-		return nil, nil
+		return nil, account, nil
 	}
-	identity := &models.CrewIdentity{CrewPublicIdentity: models.CrewPublicIdentity{Version: row.Version, Public: row.Public}}
+	identity = &models.CrewIdentity{CrewPublicIdentity: models.CrewPublicIdentity{Version: row.Version, Public: row.Public}, KeyID: row.KeyID, Recovery: json.RawMessage(row.Recovery)}
 	if err == nil {
-		err = errors.Join(json.Unmarshal([]byte(row.Secret), &identity.Secret), json.Unmarshal([]byte(row.Recovery), &identity.Recovery))
+		err = json.Unmarshal([]byte(row.Secret), &identity.Secret)
 	}
 	if err != nil {
-		return nil, fmt.Errorf("crew identity: %w", err)
+		return nil, "", fmt.Errorf("crew identity: %w", err)
 	}
-	return identity, nil
+	return identity, account, nil
+}
+
+// showsKey is false for a session without the account key, a stolen one for
+// example: it must not put keys in place that others then encrypt for.
+func showsKey(tx *sqlx.Tx, userID, keyID, proof string) (shows bool, err error) {
+	err = tx.Get(&shows, `SELECT EXISTS (SELECT 1 FROM account_keys WHERE user_id = ? AND key_id = ? AND proof_hash = ?)`, userID, keyID, keyHash(proof))
+	return shows, err
 }
 
 // inKeysTx looks only at rows that exist. The usual level also locks the empty
@@ -83,8 +93,11 @@ func crewJSON(value any) string {
 
 // AddIdentity stores new keys. They have to follow the newest ones directly:
 // two devices that begin at the same time must not both succeed.
-func (r *CrewRepository) AddIdentity(userID string, identity models.CrewIdentity) error {
+func (r *CrewRepository) AddIdentity(userID string, identity models.CrewIdentity, proof string) error {
 	return r.inKeysTx("add identity", func(tx *sqlx.Tx) error {
+		if shows, err := showsKey(tx, userID, identity.KeyID, proof); err != nil || !shows {
+			return errors.Join(err, errMoved(shows))
+		}
 		var newest int
 		if err := tx.Get(&newest, `SELECT COALESCE(MAX(version), 0) FROM crew_identities WHERE user_id = ? FOR UPDATE`, userID); err != nil {
 			return err
@@ -95,101 +108,58 @@ func (r *CrewRepository) AddIdentity(userID string, identity models.CrewIdentity
 		if identity.Version != newest+1 {
 			return ErrCrewKeysMoved
 		}
-		result, err := tx.Exec(`INSERT IGNORE INTO crew_identities (user_id, version, public_key, secret, recovery, created_at) VALUES (?, ?, ?, ?, ?, ?)`,
-			userID, identity.Version, identity.Public, crewJSON(identity.Secret), crewJSON(identity.Recovery), time.Now())
+		result, err := tx.Exec(`INSERT IGNORE INTO crew_identities (user_id, version, public_key, secret, recovery, key_id, created_at) VALUES (?, ?, ?, ?, '', ?, ?)`,
+			userID, identity.Version, identity.Public, crewJSON(identity.Secret), identity.KeyID, time.Now())
 		if err != nil {
 			return err
 		}
 		if n, err := result.RowsAffected(); err != nil || n == 0 {
 			return errors.Join(ErrCrewKeysMoved, err)
 		}
-		// Nobody can open the ones before any more, except whoever finds the old code and has a copy of the database
-		if _, err := tx.Exec(`UPDATE crew_identities SET secret = '', recovery = '' WHERE user_id = ? AND version < ?`, userID, identity.Version); err != nil {
-			return err
-		}
-		// It would open the keys from before
-		_, err = tx.Exec(`DELETE FROM crew_key_passes WHERE user_id = ?`, userID)
+		// What could still be opened of them lies in the new secret. The old one would go on opening
+		// with an old password or code, for whoever has a copy of the database.
+		_, err = tx.Exec(`UPDATE crew_identities SET secret = '', recovery = '' WHERE user_id = ? AND version < ?`, userID, identity.Version)
 		return err
 	})
 }
 
-// SetRecovery replaces the slot of the recovery code. The code from before opens nothing any more.
-func (r *CrewRepository) SetRecovery(userID string, version int, slot models.CrewSlot) error {
-	return r.newestOnly("set recovery", userID, version, func(tx *sqlx.Tx) error {
-		_, err := tx.Exec(`UPDATE crew_identities SET recovery = ? WHERE user_id = ? AND version = ?`, crewJSON(slot), userID, version)
-		return err
-	})
+func errMoved(shows bool) error {
+	if shows {
+		return nil
+	}
+	return ErrCrewKeysMoved
 }
 
-func (r *CrewRepository) newestOnly(what, userID string, version int, change func(tx *sqlx.Tx) error) error {
-	return r.inKeysTx(what, func(tx *sqlx.Tx) error {
-		var newest int
-		if err := tx.Get(&newest, `SELECT COALESCE(MAX(version), 0) FROM crew_identities WHERE user_id = ? FOR UPDATE`, userID); err != nil {
-			return err
+// SetSecret replaces the private keys of the newest identity: a device knew
+// earlier ones that were missing, or there is another account key. `was` is the
+// iv of the one the device has seen, so that two devices do not overwrite each other.
+func (r *CrewRepository) SetSecret(userID string, identity models.CrewIdentity, was, proof string) error {
+	return r.inKeysTx("set secret", func(tx *sqlx.Tx) error {
+		if shows, err := showsKey(tx, userID, identity.KeyID, proof); err != nil || !shows {
+			return errors.Join(err, errMoved(shows))
 		}
-		if newest == 0 || newest != version {
+		var row struct {
+			Version int    `db:"version"`
+			Public  string `db:"public_key"`
+			Secret  string `db:"secret"`
+		}
+		err := tx.Get(&row, `SELECT version, public_key, secret FROM crew_identities WHERE user_id = ? ORDER BY version DESC LIMIT 1 FOR UPDATE`, userID)
+		if errors.Is(err, sql.ErrNoRows) {
 			return ErrCrewKeysMoved
 		}
-		return change(tx)
-	})
-}
-
-// ---- The code for another device
-
-func (r *CrewRepository) KeepPass(userID string, version int, slot models.CrewSlot, until time.Time) error {
-	return r.newestOnly("keep pass", userID, version, func(tx *sqlx.Tx) error {
-		_, err := tx.Exec(`REPLACE INTO crew_key_passes (user_id, slot, valid_until) VALUES (?, ?, ?)`, userID, crewJSON(slot), until)
-		return err
-	})
-}
-
-// PassUntil says how long a code is still valid, nil without one.
-func (r *CrewRepository) PassUntil(userID string, now time.Time) (*time.Time, error) {
-	var until time.Time
-	err := r.db.Get(&until, `SELECT valid_until FROM crew_key_passes WHERE user_id = ? AND valid_until > ?`, userID, now)
-	if errors.Is(err, sql.ErrNoRows) {
-		return nil, nil
-	}
-	if err != nil {
-		return nil, fmt.Errorf("crew pass: %w", err)
-	}
-	return &until, nil
-}
-
-func (r *CrewRepository) DropPass(userID string) error {
-	if _, err := r.db.Exec(`DELETE FROM crew_key_passes WHERE user_id = ?`, userID); err != nil {
-		return fmt.Errorf("crew drop pass: %w", err)
-	}
-	return nil
-}
-
-// ClaimPass hands the slot out and forgets it, so that a code only works once. nil without one.
-func (r *CrewRepository) ClaimPass(userID string, now time.Time) (*models.CrewSlot, error) {
-	var slot *models.CrewSlot
-	err := r.inKeysTx("claim pass", func(tx *sqlx.Tx) error {
-		var data string
-		err := tx.Get(&data, `SELECT slot FROM crew_key_passes WHERE user_id = ? AND valid_until > ? FOR UPDATE`, userID, now)
-		if errors.Is(err, sql.ErrNoRows) {
-			return nil
-		}
+		var before models.CrewSealed
 		if err == nil {
-			err = json.Unmarshal([]byte(data), &slot)
+			err = json.Unmarshal([]byte(row.Secret), &before)
 		}
 		if err != nil {
 			return err
 		}
-		_, err = tx.Exec(`DELETE FROM crew_key_passes WHERE user_id = ?`, userID)
+		if row.Version != identity.Version || row.Public != identity.Public || before.IV != was {
+			return ErrCrewKeysMoved
+		}
+		_, err = tx.Exec(`UPDATE crew_identities SET secret = ?, key_id = ?, recovery = '' WHERE user_id = ? AND version = ?`, crewJSON(identity.Secret), identity.KeyID, userID, identity.Version)
 		return err
 	})
-	return slot, err
-}
-
-// SweepPasses removes those whose time is over.
-func (r *CrewRepository) SweepPasses(now time.Time) error {
-	if _, err := r.db.Exec(`DELETE FROM crew_key_passes WHERE valid_until <= ?`, now); err != nil {
-		return fmt.Errorf("crew sweep passes: %w", err)
-	}
-	return nil
 }
 
 // ---- Between two people

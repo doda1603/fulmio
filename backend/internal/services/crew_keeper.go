@@ -36,7 +36,6 @@ type crewFileList interface {
 	TrashDone(key string) error
 	TrashLater(file repository.CrewTrashed, now time.Time) error
 	SweepImages(before time.Time) error
-	SweepPasses(now time.Time) error
 	ExpireFiles(now time.Time) ([]string, error)
 	FilesUnder(folder, after string, limit int) ([]models.CrewImage, error)
 	ExpectFile(key string) error
@@ -90,9 +89,6 @@ func (k *CrewKeeper) look(ctx context.Context, now time.Time) {
 	if now.Sub(k.round) >= crewKeeperRound {
 		k.round = now
 		if err := k.files.SweepImages(now.Add(-crewUnsentKeep)); err != nil {
-			log.Printf("crew: %v", err)
-		}
-		if err := k.files.SweepPasses(now); err != nil {
 			log.Printf("crew: %v", err)
 		}
 		channels, err := k.files.ExpireFiles(now)

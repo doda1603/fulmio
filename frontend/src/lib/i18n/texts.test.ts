@@ -105,7 +105,7 @@ describe('startLanguage', () => {
 describe('serverText', () => {
 	it('knows every code of the backend, and none besides', () => {
 		const api = join(SRC, '../../backend/internal/api');
-		const handlers = ['auth', 'account', 'ai_consent', 'invite', 'push', 'shopping_list', 'shopping_together', 'consumption', 'sunshine'].map((name) => `${name}_handler.go`);
+		const handlers = ['auth', 'account', 'account_key', 'ai_consent', 'invite', 'push', 'shopping_list', 'shopping_together', 'consumption', 'sunshine'].map((name) => `${name}_handler.go`);
 		const sent = [...handlers, 'geo_params.go', '../middleware/auth.go'].flatMap((name) => {
 			const source = readFileSync(join(api, name), 'utf8');
 			return [...source.matchAll(/(?:refuse(?:Over)?|TurnAway)\(c, (?:http\.\w+, )?"(\w+)"|internalErrorAs\(c, err, "(\w+)"|UserRateLimit\([^\n]*, "(\w+)"\)/g)].map((m) => m[1] ?? m[2] ?? m[3]);

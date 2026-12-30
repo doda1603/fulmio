@@ -75,7 +75,8 @@ func allModulesEnabled() ModulePermissions {
 type User struct {
 	ID                   string            `json:"id" db:"id"`
 	Username             string            `json:"username" db:"username"`
-	Password             string            `json:"-" db:"password"` // Never expose password in JSON
+	Password             string            `json:"-" db:"password"`      // Never expose password in JSON
+	PasswordSalt         string            `json:"-" db:"password_salt"` // empty: from before December 30, 2026, see SignIn
 	IsAdmin              bool              `json:"is_admin" db:"is_admin"`
 	SharesDefaultList    bool              `json:"shares_default_list" db:"shares_default_list"`
 	ThemePreference      string            `json:"theme_preference" db:"theme_preference"`
@@ -157,8 +158,11 @@ func SelfRegisterPermissions() ModulePermissions {
 
 // RegisterRequest represents the self-registration request payload
 type RegisterRequest struct {
-	Username       string            `json:"username" binding:"required"`
-	Password       string            `json:"password" binding:"required"`
+	Username string  `json:"username" binding:"required"`
+	Login    *SignIn `json:"login"`
+	// Code is what the device makes of the recovery code
+	Code           string            `json:"code"`
+	Key            *AccountKey       `json:"key"`
 	EnabledModules ModulePermissions `json:"enabled_modules"`
 	Challenge      string            `json:"challenge"`
 	Nonce          int64             `json:"nonce"`
@@ -167,23 +171,37 @@ type RegisterRequest struct {
 	Language string `json:"language"`
 }
 
+// RecoveryShown is somebody who has forgotten the password and has the code.
+type RecoveryShown struct {
+	Username string `json:"username" binding:"required"`
+	Code     string `json:"code"`
+	// RecoveryCode is one from before December 30, 2026. The server has made it, so it may see it.
+	RecoveryCode string `json:"recovery_code"`
+}
+
 // RecoverRequest represents the password recovery request payload
 type RecoverRequest struct {
-	Username     string `json:"username" binding:"required"`
-	RecoveryCode string `json:"recovery_code" binding:"required"`
-	NewPassword  string `json:"new_password" binding:"required"`
+	RecoveryShown
+	Login   *SignIn     `json:"login"`
+	NewCode string      `json:"new_code"`
+	Key     *AccountKey `json:"key"`
 }
 
 // LoginRequest represents the login request payload
 type LoginRequest struct {
 	Username string `json:"username" binding:"required"`
-	Password string `json:"password" binding:"required"`
+	Proof    string `json:"proof"`
+	// Next: how an account from before is recognised from now on
+	Next *SignIn `json:"next"`
+	// Password only comes from apps from before December 30, 2026
+	Password string `json:"password"`
 }
 
 // LoginResponse represents the login response
 type LoginResponse struct {
-	Token string `json:"token"`
-	User  User   `json:"user"`
+	Token string     `json:"token"`
+	User  User       `json:"user"`
+	Keys  KeysAnswer `json:"keys"`
 }
 
 // AuthUser represents the authenticated user info (without sensitive data)

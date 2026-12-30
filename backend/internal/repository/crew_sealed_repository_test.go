@@ -32,8 +32,8 @@ func (f *crewFixture) pairWithKeys(a, b string) string {
 	f.forgetKeys()
 	direct, err := f.repo.OpenDirect(f.users[a], f.users[b])
 	f.must(err)
-	f.must(f.repo.AddIdentity(f.users[a], identityOf(1, a)))
-	f.must(f.repo.AddIdentity(f.users[b], identityOf(1, b)))
+	f.must(f.addIdentity(f.users[a], identityOf(1, a)))
+	f.must(f.addIdentity(f.users[b], identityOf(1, b)))
 	return direct
 }
 
@@ -44,14 +44,14 @@ func TestCrewSealedChangesOver(t *testing.T) {
 	direct, err := f.repo.OpenDirect(anna, ben)
 	f.must(err)
 	f.send(direct, "anna", "Noch offen")
-	f.must(f.repo.AddIdentity(anna, identityOf(1, "anna")))
+	f.must(f.addIdentity(anna, identityOf(1, "anna")))
 	f.send(direct, "ben", "Ben hat noch keine Schlüssel")
 	_, err = f.repo.Send(f.sealedBy(direct, "anna", sealedText, 1, 1))
 	f.wants(err, ErrCrewStaleKeys)
 	f.equal("not yet", f.view(direct, "anna").Sealed, false)
 
 	// From now on nothing readable gets in, also before the first encrypted message
-	f.must(f.repo.AddIdentity(ben, identityOf(1, "ben")))
+	f.must(f.addIdentity(ben, identityOf(1, "ben")))
 	plain := CrewDraft{ChannelID: direct, AuthorID: ben, ClientID: uuid.New().String(), Body: "von einer alten App"}
 	_, err = f.repo.Send(plain)
 	f.wants(err, ErrCrewPlain)
@@ -71,7 +71,7 @@ func TestCrewSealedChangesOver(t *testing.T) {
 	f.equal("lines", lines, 1)
 
 	// Whoever begins anew needs texts for the new keys
-	f.must(f.repo.AddIdentity(ben, identityOf(2, "ben")))
+	f.must(f.addIdentity(ben, identityOf(2, "ben")))
 	_, err = f.repo.Send(f.sealedBy(direct, "anna", sealedText, 1, 1))
 	f.wants(err, ErrCrewStaleKeys)
 	_, err = f.repo.Send(f.sealedBy(direct, "anna", sealedText, 1, 2))
@@ -238,9 +238,9 @@ func TestCrewSealedLeavesTheOldAlone(t *testing.T) {
 		f.must(err)
 		return !must
 	}
-	f.must(f.repo.AddIdentity(anna, identityOf(1, "anna")))
+	f.must(f.addIdentity(anna, identityOf(1, "anna")))
 	f.equal("Ben has no keys yet", open(), true)
-	f.must(f.repo.AddIdentity(ben, identityOf(1, "ben")))
+	f.must(f.addIdentity(ben, identityOf(1, "ben")))
 	f.equal("no readable picture any more, even before the first text", open(), false)
 	envelope := f.sealedBy(direct, "anna", sealedText, 1, 1)
 	_, err = f.repo.Edit(old.Message.ID, anna, "", envelope.Sealed)
@@ -285,8 +285,8 @@ func TestCrewSealedRequest(t *testing.T) {
 	f := crewTest(t, "anna", "ben")
 	f.forgetKeys()
 	anna, ben := f.users["anna"], f.users["ben"]
-	f.must(f.repo.AddIdentity(anna, identityOf(1, "anna")))
-	f.must(f.repo.AddIdentity(ben, identityOf(1, "ben")))
+	f.must(f.addIdentity(anna, identityOf(1, "anna")))
+	f.must(f.addIdentity(ben, identityOf(1, "ben")))
 	ask := func() string {
 		f.must(f.repo.Ask(anna, ben, "ben", "Hallo, hier ist Anna", false))
 		id, err := f.repo.RequestFrom(ben, anna)
@@ -307,7 +307,7 @@ func TestCrewSealedRequest(t *testing.T) {
 func TestCrewKeysOfSomebodyGone(t *testing.T) {
 	f := crewTest(t, "anna", "ben", "carla")
 	direct := f.pairWithKeys("anna", "ben")
-	f.must(f.repo.AddIdentity(f.users["carla"], identityOf(1, "carla")))
+	f.must(f.addIdentity(f.users["carla"], identityOf(1, "carla")))
 	anna, ben := f.users["anna"], f.users["ben"]
 	_, err := f.repo.Send(f.sealedBy(direct, "ben", "Was ich dir noch sagen wollte", 1, 1))
 	f.must(err)

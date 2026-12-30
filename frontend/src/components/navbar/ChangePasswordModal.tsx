@@ -1,8 +1,10 @@
 import { t } from '@lingui/core/macro';
 import { useEffect, useEffectEvent, useState, useTransition, type ReactNode } from 'react';
-import { PASSWORD_MIN } from '$lib/authForm';
-import { authService } from '$lib/authService';
+import { weakness } from '$lib/authForm';
+import { authService, currentUser } from '$lib/authService';
+import { PASSWORD_MIN } from '$lib/passwordRules';
 import { failureOf } from '$lib/react/errors';
+import { useStore } from '$lib/react/useStore';
 import { NavIcon } from './NavIcon';
 
 const FIELD =
@@ -103,8 +105,8 @@ function PasswordForm({ onChanged, onClose }: { onChanged: () => void; onClose: 
 	const [copied, copy] = useCopy(setError);
 
 	const matches = next === repeat;
-	const longEnough = next.length >= PASSWORD_MIN;
-	const canSubmit = current.length > 0 && longEnough && matches && !saving;
+	const weak = weakness(next, useStore(currentUser)?.username);
+	const canSubmit = current.length > 0 && !weak && matches && !saving;
 
 	function submit() {
 		setError(null);
@@ -153,7 +155,7 @@ function PasswordForm({ onChanged, onClose }: { onChanged: () => void; onClose: 
 					)
 				}
 			>
-				{next.length > 0 && !longEnough && <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">{t`Mindestens ${PASSWORD_MIN} Zeichen`}</p>}
+				{next.length > 0 && weak && <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">{weak}</p>}
 			</PasswordField>
 
 			<PasswordField
@@ -288,12 +290,12 @@ function RecoveryCode() {
 				<h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">{t`Recovery-Code`}</h3>
 			</div>
 			<p className="text-xs text-gray-500 dark:text-gray-400 mb-3 leading-relaxed">
-				{t`Mit einem Recovery-Code kannst du dein Passwort zurücksetzen, falls du es vergisst. Bewahre ihn sicher auf.`}
+				{t`Falls du dein Passwort vergisst, bringt er dein Konto und deine verschlüsselten Nachrichten zurück. Ein neuer ersetzt den alten.`}
 			</p>
 
 			{code ? (
 				<div className="rounded-xl border-2 border-amber-300 dark:border-amber-600 bg-amber-50 dark:bg-amber-900/20 p-3 mb-2">
-					<p className="font-mono text-base font-bold text-amber-900 dark:text-amber-200 tracking-wider text-center select-all bg-white dark:bg-gray-800 rounded-lg py-2 px-3 border border-amber-200 dark:border-amber-700">
+					<p className="font-mono text-[13px] font-bold text-amber-900 dark:text-amber-200 text-center select-all bg-white dark:bg-gray-800 rounded-lg py-2 px-3 border border-amber-200 dark:border-amber-700">
 						{code}
 					</p>
 					<div className="flex items-center justify-center gap-2 mt-2">
@@ -310,7 +312,7 @@ function RecoveryCode() {
 						</button>
 					</div>
 					<p className="text-[11px] text-amber-600 dark:text-amber-400 mt-2 text-center leading-relaxed">
-						{t`Schreibe diesen Code auf oder mache einen Screenshot. Er wird nach Schließen nicht erneut angezeigt.`}
+						{t`Schreib ihn auf Papier oder leg ihn in einen Passwortmanager. Er wird nach dem Schließen nicht noch einmal angezeigt.`}
 					</p>
 				</div>
 			) : (

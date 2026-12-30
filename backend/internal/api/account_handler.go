@@ -3,7 +3,6 @@ package api
 import (
 	"log"
 	"net/http"
-	"strings"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -44,7 +43,8 @@ func (h *AccountHandler) erase(userID string) error {
 // PasswordCheckLimit keeps somebody with a stolen session from guessing the
 // password. Use one returned handler for every route that asks for it.
 func PasswordCheckLimit() gin.HandlerFunc {
-	return UserRateLimit(8, 15*time.Minute, "Zu viele Versuche. Bitte warte eine Viertelstunde.", "too_many_passwords")
+	// Changing the password and a new recovery code ask twice each
+	return UserRateLimit(12, 15*time.Minute, "Zu viele Versuche. Bitte warte eine Viertelstunde.", "too_many_passwords")
 }
 
 // DeleteOwn deletes the account of whoever is signed in, after asking for the
@@ -57,15 +57,13 @@ func (h *AccountHandler) DeleteOwn(c *gin.Context) {
 		return
 	}
 	var body struct {
-		Password string `json:"password"`
+		Proof string `json:"proof"`
 	}
-	if err := c.ShouldBindJSON(&body); err != nil || body.Password == "" {
-		refuse(c, http.StatusBadRequest, "password_missing", "Bitte gib dein Passwort ein.")
+	if err := c.ShouldBindJSON(&body); err != nil || body.Proof == "" {
+		tooOld(c)
 		return
 	}
-	// Changing the password cuts off spaces around it, signing in does not
-	if !h.users.ValidatePassword(user, body.Password) && !h.users.ValidatePassword(user, strings.TrimSpace(body.Password)) {
-		refuse(c, http.StatusForbidden, "password_wrong", "Das Passwort stimmt nicht.")
+	if !shown(c, h.users, user, body.Proof) {
 		return
 	}
 	if user.IsAdmin {

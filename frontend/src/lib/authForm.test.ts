@@ -8,7 +8,6 @@ import {
 	installPlatform,
 	newPasswordError,
 	newUsernameAutoComplete,
-	normalizeRecoveryCode,
 	passwordHint,
 	passwordState,
 	repeatHint,
@@ -36,20 +35,21 @@ describe('usernameIssue', () => {
 
 describe('passwordState', () => {
 	it('does not complain while the repeat is still a prefix', () => {
-		expect(passwordState('geheim123', 'geh')).toEqual({ longEnough: true, matches: false, mismatch: false });
+		expect(passwordState('geheim123', 'geh')).toEqual({ matches: false, mismatch: false });
 	});
 
 	it('flags a real mismatch and a match', () => {
 		expect(passwordState('geheim123', 'gex').mismatch).toBe(true);
 		expect(passwordState('geheim123', 'geheim1234').mismatch).toBe(true);
-		expect(passwordState('geheim123', 'geheim123')).toEqual({ longEnough: true, matches: true, mismatch: false });
+		expect(passwordState('geheim123', 'geheim123')).toEqual({ matches: true, mismatch: false });
 	});
 
-	it('checks the minimum length', () => {
-		expect(passwordState('kurz', '').longEnough).toBe(false);
-		expect(newPasswordError('kurz', 'kurz')).toMatch(/mindestens 8/);
-		expect(newPasswordError('geheim123', 'geheim124')).toMatch(/nicht überein/);
-		expect(newPasswordError('geheim123', 'geheim123')).toBeNull();
+	it('says what is wrong first', () => {
+		expect(newPasswordError('kurz', 'kurz')).toMatch(/mindestens 10/);
+		expect(newPasswordError('passwort123', 'passwort123')).toMatch(/als Erstes ausprobiert/);
+		expect(newPasswordError('annabell12', 'annabell12', 'Annabell')).toMatch(/Benutzername/);
+		expect(newPasswordError('drei nasse Hunde', 'drei nasse Hund')).toMatch(/nicht überein/);
+		expect(newPasswordError('drei nasse Hunde', 'drei nasse Hunde')).toBeNull();
 	});
 });
 
@@ -66,20 +66,6 @@ describe('modules', () => {
 		expect(Object.values(initialSelection()).every(Boolean)).toBe(true);
 		const invited = initialSelection(['weather', 'crew']);
 		expect(Object.entries(invited).filter(([, on]) => on).map(([key]) => key)).toEqual(['weather', 'crew']);
-	});
-});
-
-describe('normalizeRecoveryCode', () => {
-	it('restores the exact format', () => {
-		expect(normalizeRecoveryCode('SUPER-ABCD-EFGH-JKLM')).toBe('SUPER-ABCD-EFGH-JKLM');
-		expect(normalizeRecoveryCode(' super-abcd-efgh-jklm ')).toBe('SUPER-ABCD-EFGH-JKLM');
-		expect(normalizeRecoveryCode('SUPER ABCD EFGH JKLM')).toBe('SUPER-ABCD-EFGH-JKLM');
-		expect(normalizeRecoveryCode('superabcdefghjklm')).toBe('SUPER-ABCD-EFGH-JKLM');
-		expect(normalizeRecoveryCode('ABCD-EFGH-JKLM')).toBe('SUPER-ABCD-EFGH-JKLM');
-	});
-
-	it('leaves anything else to the server', () => {
-		expect(normalizeRecoveryCode(' abc ')).toBe('ABC');
 	});
 });
 
@@ -142,7 +128,9 @@ describe('hints below the fields', () => {
 	it('follows the length of the password', () => {
 		expect(passwordHint('kurz', false).tone).toBe('muted');
 		expect(passwordHint('kurz', true).tone).toBe('error');
-		expect(passwordHint('lang-genug', false).tone).toBe('ok');
+		expect(passwordHint('lang genug hier', false).tone).toBe('ok');
+		// Long enough but no good: nobody has to leave the field to hear of it
+		expect(passwordHint('passwort123', false).tone).toBe('error');
 	});
 
 	it('stays silent while the repeated password may still match', () => {

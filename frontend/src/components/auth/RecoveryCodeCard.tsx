@@ -47,7 +47,7 @@ export function RecoveryCodeCard({ code, confirmed, onConfirm, note }: Props) {
 			</div>
 
 			<output
-				className="au-code mt-4 flex min-h-14 items-center justify-center rounded-2xl px-3 font-mono text-[17px] font-semibold tracking-[0.1em] whitespace-nowrap text-(--au-ink) select-all sm:text-lg"
+				className="au-code mt-4 flex min-h-14 items-center justify-center rounded-2xl px-3 font-mono text-[clamp(0.75rem,4vw,1.0625rem)] font-semibold tracking-[0.02em] whitespace-nowrap text-(--au-ink) select-all"
 				aria-label={t`Recovery-Code ${code.split('').join(' ')}`}
 			>
 				{code}
@@ -65,7 +65,7 @@ export function RecoveryCodeCard({ code, confirmed, onConfirm, note }: Props) {
 			</p>
 
 			<p className="m-0 mt-4 text-[13px] leading-relaxed text-(--au-ink-2)">
-				{t`Damit setzt du dein Passwort zurück, falls du es vergisst. Es gibt keine E-Mail, über die das sonst ginge.`}{' '}{note}
+				{t`Falls du dein Passwort vergisst, bringt er dein Konto und deine verschlüsselten Nachrichten zurück. Eine E-Mail dafür gibt es nicht, und wir kennen den Code auch nicht.`}{' '}{note}
 			</p>
 
 			<label className="au-check-row mt-4 flex cursor-pointer items-center gap-3 rounded-2xl px-3.5 py-3 text-sm font-semibold text-(--au-ink)">

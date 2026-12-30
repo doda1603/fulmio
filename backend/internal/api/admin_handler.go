@@ -21,7 +21,9 @@ func (h *AdminHandler) UpdateUser(c *gin.Context) {
 	}
 	id := c.Param("id")
 	var body struct {
-		Username        *string `json:"username"`
+		Username *string        `json:"username"`
+		Login    *models.SignIn `json:"login"`
+		// Password only comes from apps from before December 30, 2026
 		Password        *string `json:"password"`
 		ThemePreference *string `json:"theme_preference"`
 	}
@@ -29,8 +31,16 @@ func (h *AdminHandler) UpdateUser(c *gin.Context) {
 		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
-	if body.Username == nil && body.Password == nil && body.ThemePreference == nil {
+	if body.Username == nil && body.Login == nil && body.Password == nil && body.ThemePreference == nil {
 		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
+		return
+	}
+	if body.Password != nil {
+		tooOld(c)
+		return
+	}
+	if body.Login != nil && !body.Login.Valid() {
+		incomplete(c)
 		return
 	}
 	if body.Username != nil {
@@ -47,15 +57,10 @@ func (h *AdminHandler) UpdateUser(c *gin.Context) {
 			return
 		}
 	}
-	if body.Password != nil {
-		// Same minimum as registration and recovery
-		if len(*body.Password) < 8 {
-			fail(c, http.StatusBadRequest, "Passwort muss mindestens 8 Zeichen lang sein")
-			return
-		}
+	if body.Login != nil {
 		// A password set by an admin ends every session of the account: whoever
 		// was signed in with the old one (a lost phone, say) is out.
-		if err := h.userRepo.ReplacePassword(id, *body.Password); err != nil {
+		if err := h.userRepo.ReplacePassword(id, *body.Login, nil); err != nil {
 			internalError(c, err, "")
 			return
 		}
@@ -200,7 +205,7 @@ func (h *AdminHandler) CreateUser(c *gin.Context) {
 	}
 	var body struct {
 		Username          string                    `json:"username"`
-		Password          string                    `json:"password"`
+		Login             *models.SignIn            `json:"login"`
 		IsAdmin           bool                      `json:"is_admin"`
 		SharesDefaultList bool                      `json:"shares_default_list"`
 		ModulePermissions *models.ModulePermissions `json:"module_permissions"`
@@ -213,8 +218,12 @@ func (h *AdminHandler) CreateUser(c *gin.Context) {
 		fail(c, http.StatusBadRequest, "Benutzername muss mindestens 3 Zeichen lang sein")
 		return
 	}
-	if len(body.Password) < 8 {
-		fail(c, http.StatusBadRequest, "Passwort muss mindestens 8 Zeichen lang sein")
+	if body.Login == nil {
+		tooOld(c)
+		return
+	}
+	if !body.Login.Valid() {
+		incomplete(c)
 		return
 	}
 
@@ -227,7 +236,7 @@ func (h *AdminHandler) CreateUser(c *gin.Context) {
 		return
 	}
 
-	user, err := h.userRepo.CreateUser(body.Username, body.Password)
+	user, err := h.userRepo.CreateUser(body.Username, *body.Login)
 	if errors.Is(err, repository.ErrUsernameTaken) {
 		fail(c, http.StatusConflict, "Benutzername ist bereits vergeben")
 		return

@@ -3,41 +3,31 @@ package models
 import (
 	"crypto/ecdh"
 	"encoding/base64"
+	"encoding/json"
 	"strings"
 	"sync/atomic"
-	"time"
 )
 
 // Keys for encrypted conversations between two people. They are made on the
 // devices (lib/crew/identity.ts). What lies here the server can keep and hand
-// out, but not open: the codes for it never leave the devices.
+// out, but not open: that takes the account key, see account_key.go.
 
 const (
 	// CrewMaxIdentities is how often somebody can begin anew
 	CrewMaxIdentities = 50
-	// CrewPassTime is how long the code for another device is valid
-	CrewPassTime = 10 * time.Minute
-
-	CrewSlotRecovery = "recovery"
-	CrewSlotDevice   = "device"
-
-	crewSlotMinRounds = 600_000
-	crewSlotMaxRounds = 5_000_000
+	// CrewMaxSecret is room for all the private keys an account hands on (MOST in identity.ts)
+	CrewMaxSecret = 16 << 10
 )
 
-// CrewSlot is the root key of an account, wrapped with one of its codes.
-type CrewSlot struct {
-	Type string `json:"type"`
-	Iter int    `json:"iter"`
-	Salt string `json:"salt"`
-	IV   string `json:"iv"`
-	WK   string `json:"wk"`
-}
-
-// CrewSealed is the private key, encrypted with the root key.
+// CrewSealed are the private keys, encrypted with the account key.
 type CrewSealed struct {
 	IV string `json:"iv"`
 	CT string `json:"ct"`
+}
+
+func (s CrewSealed) Valid() bool {
+	size := b64Length(s.CT)
+	return b64Length(s.IV) == 12 && size > 16 && size <= CrewMaxSecret
 }
 
 // CrewPublicIdentity is what others may know: the public key and which one it is.
@@ -49,8 +39,11 @@ type CrewPublicIdentity struct {
 // CrewIdentity is everything of it, for the account alone.
 type CrewIdentity struct {
 	CrewPublicIdentity
-	Secret   CrewSealed `json:"secret"`
-	Recovery CrewSlot   `json:"recovery"`
+	Secret CrewSealed `json:"secret"`
+	// KeyID is the account key that opens the secret, empty in one from before December 30, 2026
+	KeyID string `json:"key_id"`
+	// Recovery is only there in one from before: the root key, wrapped with the code Crew had then
+	Recovery json.RawMessage `json:"recovery,omitempty"`
 }
 
 // b64Length is the number of bytes in a text, -1 if it is none.
@@ -63,11 +56,6 @@ func b64Length(text string) int {
 }
 
 // Valid checks the form. Whether it can be opened only the devices know.
-func (s CrewSlot) Valid(kind string) bool {
-	return s.Type == kind && s.Iter >= crewSlotMinRounds && s.Iter <= crewSlotMaxRounds &&
-		b64Length(s.Salt) == 16 && b64Length(s.IV) == 12 && b64Length(s.WK) == 32+16
-}
-
 func (i CrewIdentity) Valid() bool {
 	point, err := base64.StdEncoding.Strict().DecodeString(i.Public)
 	if err != nil {
@@ -77,8 +65,7 @@ func (i CrewIdentity) Valid() bool {
 	if _, err := ecdh.P256().NewPublicKey(point); err != nil {
 		return false
 	}
-	size := b64Length(i.Secret.CT)
-	return i.Version > 0 && b64Length(i.Secret.IV) == 12 && size > 16 && size <= 1024 && i.Recovery.Valid(CrewSlotRecovery)
+	return i.Version > 0 && i.Secret.Valid() && isHex(i.KeyID, 32)
 }
 
 // crewEncrypts names the accounts that can already set up keys, see CREW_ENCRYPTION.

@@ -1,56 +1,63 @@
 // @vitest-environment node
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Slot } from '../crypto/keySlots';
-import type { PublicIdentity, StoredIdentity } from './identity';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { keyProof, newAccountKey, type AccountKey } from '../account/secrets';
 import { memoryStore } from './__tests__/memoryStore';
-import { createKeyring, NoCode, NoPass, type KeyringApi } from './keyring';
-import { safetyNumber, WrongCode } from './identity';
+import { oldStored } from './__tests__/oldStored';
+import { CrewError } from './api';
+import { safetyNumber, type PublicIdentity, type StoredIdentity } from './identity';
+import { createKeyring, type KeyringApi } from './keyring';
 
 /** Several accounts, each with as many devices as wanted */
 function world() {
 	const accounts = new Map<string, StoredIdentity>();
+	/** The account key that counts, see account/accountKeys.ts for how it gets onto a device */
+	const keys = new Map<string, AccountKey>();
 	/** All public keys there ever were, the newest first. Tests of a server that lies change them. */
 	const published = new Map<string, PublicIdentity[]>();
-	const passes = new Map<string, Slot<'device'>>();
 	const devices: { user: string; ring: ReturnType<typeof createKeyring> }[] = [];
 	const heard = (user: string) => Promise.all(devices.filter((d) => d.user === user).map((d) => d.ring.refresh()));
-	const until = () => new Date(Date.now() + 600_000).toISOString();
+	const moved = () => new CrewError(409, 'andere Schlüssel');
+	const check = async (user: string, stored: StoredIdentity, proof: string) => {
+		const key = keys.get(user);
+		if (!key || key.id !== stored.key_id || (await keyProof(key)) !== proof) throw moved();
+	};
 
 	function device(user: string, peer = '') {
-		const { store, own, pins, bonds, names } = memoryStore();
+		const { store, accounts: held, own, pins, bonds, names } = memoryStore();
 		const api = {
-			get: vi.fn(async () => ({ identity: accounts.get(user) ?? null, pass_until: passes.has(user) ? until() : null })),
-			put: vi.fn(async (stored: StoredIdentity, password: string) => {
-				if (stored.version !== (accounts.get(user)?.version ?? 0) + 1) throw new Error('409');
-				if (password !== 'richtig') throw new Error('403');
+			get: vi.fn(async () => ({ identity: accounts.get(user) ?? null, account: keys.get(user)?.id ?? null })),
+			put: vi.fn(async (stored: StoredIdentity, proof: string) => {
+				await check(user, stored, proof);
+				if (stored.version !== (accounts.get(user)?.version ?? 0) + 1) throw moved();
 				accounts.set(user, stored);
 				published.set(user, [{ user, version: stored.version, public: stored.public }, ...(published.get(user) ?? [])]);
-				passes.delete(user);
 				void heard(user);
 			}),
-			putRecovery: vi.fn(async (_version: number, recovery: Slot<'recovery'>, password: string) => {
-				if (password !== 'richtig') throw new Error('403');
-				accounts.set(user, { ...accounts.get(user)!, recovery });
-			}),
-			putPass: vi.fn(async (_version: number, slot: Slot<'device'>) => (passes.set(user, slot), { until: until() })),
-			dropPass: vi.fn(async () => passes.delete(user)),
-			claimPass: vi.fn(async () => {
-				const slot = passes.get(user) ?? null;
-				passes.delete(user);
-				if (slot) void heard(user);
-				return slot;
+			putSecret: vi.fn(async (stored: StoredIdentity, was: string, proof: string) => {
+				await check(user, stored, proof);
+				const before = accounts.get(user);
+				if (before?.version !== stored.version || before.public !== stored.public || before.secret.iv !== was) throw moved();
+				accounts.set(user, stored);
+				void heard(user);
 			}),
 			peer: vi.fn(async () => ({ user: peer, identities: published.get(peer) ?? [] }))
 		} satisfies KeyringApi;
 		const account = { signedIn: true };
 		const make = () => {
-			const ring = createKeyring({ api, store, userId: user, signedIn: () => account.signedIn, iter: 1000 });
+			const ring = createKeyring({ api, store, userId: user, signedIn: () => account.signedIn });
 			devices.push({ user, ring });
 			return ring;
 		};
-		return { ring: make(), make, api, own, pins, bonds, names, account };
+		return {
+			ring: make(), make, api, own, pins, bonds, names, account,
+			/** Somebody has signed in here, or typed the password once */
+			async signIn() {
+				if (!keys.has(user)) keys.set(user, await newAccountKey());
+				held.set(user, { ...keys.get(user)!, coded: true });
+			}
+		};
 	}
-	return { device, accounts, passes, published };
+	return { device, accounts, keys, published };
 }
 
 const status = (ring: ReturnType<typeof createKeyring>) => ring.getView().status;
@@ -59,19 +66,23 @@ async function open(ring: ReturnType<typeof createKeyring>) {
 	await ring.refresh();
 	return ring;
 }
-/** Sets up keys and gives back the code */
-async function setUp(ring: ReturnType<typeof createKeyring>, password = 'richtig'): Promise<string> {
-	await open(ring);
-	await ring.prepare(true);
-	const { code } = ring.getView().draft!;
-	await ring.confirm(password);
-	return code;
+/** Signs in and opens Crew. Nobody does anything for the keys. */
+async function setUp(device: ReturnType<ReturnType<typeof world>['device']>) {
+	await device.signIn();
+	await open(device.ring);
+	expect(status(device.ring)).toBe('ready');
 }
 
 describe('Schlüsselbund', () => {
 	let w: ReturnType<typeof world>;
 	beforeEach(() => void (w = world()));
-	afterEach(() => vi.useRealTimers());
+
+	/** Somebody begins anew, on this device */
+	async function anew(device: ReturnType<typeof w.device>, user: string) {
+		w.keys.delete(user);
+		await setUp(device);
+		await device.ring.refresh();
+	}
 
 	it('fragt nichts, solange er nicht angeboten wird', async () => {
 		const { ring, api } = w.device('anna');
@@ -81,123 +92,146 @@ describe('Schlüsselbund', () => {
 		expect(api.get).not.toHaveBeenCalled();
 	});
 
-	it('legt erst ab, was notiert ist', async () => {
-		const { ring, api, own } = w.device('anna');
-		await open(ring);
-		expect(status(ring)).toBe('none');
-		// Drawn twice at the same time: one code
-		await Promise.all([ring.prepare(true), ring.prepare(true)]);
-		const { draft } = ring.getView();
-		await ring.prepare(true);
-		expect(ring.getView().draft).toBe(draft);
-		expect([api.put.mock.calls.length, own.size]).toEqual([0, 0]);
-		await ring.confirm('richtig');
-		expect([status(ring), ring.getView().draft]).toEqual(['ready', null]);
+	it('macht nach dem Anmelden von selbst Schlüssel, und jedes weitere Gerät hat sie auch', async () => {
+		const phone = w.device('anna');
+		await setUp(phone);
 		expect(w.accounts.get('anna')?.version).toBe(1);
-	});
-
-	it('behält den Entwurf, wenn das Speichern scheitert', async () => {
-		const { ring, api, own } = w.device('anna');
-		await open(ring);
-		await ring.prepare(true);
-		const { code } = ring.getView().draft!;
-		api.put.mockRejectedValueOnce(new TypeError('Failed to fetch'));
-		await expect(ring.confirm('richtig')).rejects.toThrow();
-		expect([status(ring), own.size, ring.getView().draft?.code]).toEqual(['none', 0, code]);
-		await ring.confirm('richtig');
-		expect(status(ring)).toBe('ready');
-	});
-
-	it('ist nach einem Neustart gleich offen, ein anderes Gerät braucht einen Code', async () => {
-		const phone = w.device('anna');
-		const code = await setUp(phone.ring);
 		expect(status(await open(phone.make()))).toBe('ready');
-		const mac = await open(w.device('anna').ring);
-		expect(status(mac)).toBe('locked');
-		await expect(mac.open('irgendwas')).rejects.toBeInstanceOf(NoCode);
-		await expect(mac.open('CREW-0000-0000-0000-0000')).rejects.toBeInstanceOf(WrongCode);
-		await mac.open(code);
-		expect(status(mac)).toBe('ready');
-	});
-
-	it('lässt mit einem Gerätecode herein, einmal, und das alte erfährt es', async () => {
-		const phone = w.device('anna').ring;
-		await setUp(phone);
-		const mac = await open(w.device('anna').ring);
-		await expect(mac.open('0000-0000-0000')).rejects.toBeInstanceOf(NoPass);
-		await phone.addDevice();
-		const { code } = phone.getView().pass!;
-		// A typing error does not cost it, although the server has handed it out already
-		await expect(mac.open('0000-0000-0000')).rejects.toBeInstanceOf(WrongCode);
-		await mac.open(code);
-		await vi.waitFor(() => expect(phone.getView()).toMatchObject({ pass: null, passUsed: true }));
-		const third = await open(w.device('anna').ring);
-		await expect(third.open(code)).rejects.toBeInstanceOf(NoPass);
-	});
-
-	it('nimmt nach einem abgelaufenen Code den neuen', async () => {
-		const phone = w.device('anna').ring;
-		await setUp(phone);
-		const mac = await open(w.device('anna').ring);
-		await phone.addDevice();
-		await expect(mac.open('0000-0000-0000')).rejects.toBeInstanceOf(WrongCode);
-		await phone.addDevice();
-		await mac.open(phone.getView().pass!.code);
-		expect(status(mac)).toBe('ready');
-	});
-
-	it('zeigt einen Gerätecode nur zehn Minuten', async () => {
-		const phone = w.device('anna').ring;
-		await setUp(phone);
-		await phone.addDevice();
-		vi.useFakeTimers();
-		await phone.endPass();
-		expect(w.passes.size).toBe(0);
-		await vi.waitFor(async () => await phone.addDevice());
-		vi.advanceTimersByTime(600_001);
-		expect(phone.getView()).toMatchObject({ pass: null, passUsed: false });
-	});
-
-	it('macht einen neuen Wiederherstellungscode, der alte gilt nicht mehr', async () => {
-		const phone = w.device('anna').ring;
-		const old = await setUp(phone);
-		await phone.prepare(false);
-		const { code } = phone.getView().draft!;
-		await expect(phone.confirm('falsch')).rejects.toThrow('403');
-		await phone.confirm('richtig');
-		const mac = await open(w.device('anna').ring);
-		await expect(mac.open(old)).rejects.toBeInstanceOf(WrongCode);
-		await mac.open(code);
-		expect(status(mac)).toBe('ready');
-	});
-
-	it('beginnt mit dem Passwort neu, das andere Gerät hat dann alte Schlüssel und behält sie', async () => {
-		const phone = w.device('anna');
-		await setUp(phone.ring);
 		const mac = w.device('anna');
-		await open(mac.ring);
-		await mac.ring.prepare(true);
-		await expect(mac.ring.confirm('falsch')).rejects.toThrow('403');
-		const { code } = mac.ring.getView().draft!;
-		await mac.ring.confirm('richtig');
+		await setUp(mac);
+		expect(mac.ring.current()!.public).toBe(phone.ring.current()!.public);
+		expect([mac.api.put.mock.calls.length, mac.api.putSecret.mock.calls.length, mac.ring.getView().coded]).toEqual([0, 0, true]);
+	});
+
+	it('wartet auf das Passwort, wenn jemand schon vorher angemeldet war', async () => {
+		const phone = w.device('anna');
+		await open(phone.ring);
+		expect(status(phone.ring)).toBe('none');
+		await setUp(w.device('anna'));
 		await phone.ring.refresh();
-		expect(status(phone.ring)).toBe('replaced');
-		await phone.ring.open(code);
+		expect(status(phone.ring)).toBe('locked');
+		expect(phone.api.put).not.toHaveBeenCalled();
+		await phone.signIn();
+		await phone.ring.refresh();
 		expect(status(phone.ring)).toBe('ready');
+	});
+
+	it('nimmt von zwei Geräten, die im selben Moment beginnen, die Schlüssel des schnelleren', async () => {
+		const [phone, mac] = [w.device('anna'), w.device('anna')];
+		await phone.signIn();
+		await mac.signIn();
+		await Promise.all([open(phone.ring), open(mac.ring)]);
+		await Promise.all([phone.ring.refresh(), mac.ring.refresh()]);
+		expect([status(phone.ring), status(mac.ring), w.accounts.get('anna')!.version]).toEqual(['ready', 'ready', 1]);
+		expect(phone.ring.current()!.public).toBe(mac.ring.current()!.public);
+	});
+
+	it('behält nach einem Neuanfang alles, was das Gerät noch öffnen kann, und gibt es weiter', async () => {
+		const phone = w.device('anna');
+		await setUp(phone);
+		await anew(phone, 'anna');
 		expect(phone.own.get('anna')!.map((o) => o.version)).toEqual([2, 1]);
+		// A device that has never seen the first ones
+		const mac = w.device('anna');
+		await setUp(mac);
+		expect(mac.own.get('anna')!.map(({ version, public: point }) => [version, point])).toEqual(phone.own.get('anna')!.map(({ version, public: point }) => [version, point]));
+	});
+
+	it('bringt früheren Verlauf zurück, sobald sich ein altes Gerät wieder anmeldet', async () => {
+		const tablet = w.device('anna');
+		await setUp(tablet);
+		const phone = w.device('anna');
+		await anew(phone, 'anna');
+		expect(phone.own.get('anna')!.map((o) => o.version)).toEqual([2]);
+		await tablet.ring.refresh();
+		expect(status(tablet.ring)).toBe('locked');
+		await setUp(tablet);
+		await phone.ring.refresh();
+		expect([tablet, phone].map((d) => d.own.get('anna')!.map((o) => o.version))).toEqual([[2, 1], [2, 1]]);
+		expect(w.accounts.get('anna')!.version).toBe(2);
+	});
+
+	it('übernimmt Schlüssel aus der Zeit des CREW-Codes, ohne dass sie sich ändern', async () => {
+		const { stored, own, root } = await oldStored('anna');
+		w.accounts.set('anna', stored);
+		w.published.set('anna', [stored]);
+		const phone = w.device('anna');
+		phone.own.set('anna', [own]);
+		await open(phone.ring);
+		expect([status(phone.ring), phone.ring.getView().loose]).toEqual(['ready', true]);
+		// The password makes the root key the account key, see here.ts
+		const { accountKeyFrom } = await import('../account/secrets');
+		w.keys.set('anna', await accountKeyFrom(root));
+		await setUp(phone);
+		expect([phone.ring.getView().loose, w.accounts.get('anna')!.key_id, w.accounts.get('anna')!.public]).toEqual([false, w.keys.get('anna')!.id, stored.public]);
+		const mac = w.device('anna');
+		await setUp(mac);
+		expect(mac.ring.current()!.public).toBe(own.public);
+	});
+
+	it('beginnt neu, wenn niemand mehr an die Schlüssel von damals kommt', async () => {
+		const { stored } = await oldStored('anna');
+		w.accounts.set('anna', stored);
+		const phone = w.device('anna');
+		await setUp(phone);
+		expect([phone.ring.current()!.version, w.accounts.get('anna')!.version]).toEqual([2, 2]);
 	});
 
 	it('bleibt ohne Verbindung offen, wenn er es schon war', async () => {
-		const { ring, api } = w.device('anna');
-		await setUp(ring);
-		api.get.mockRejectedValue(new TypeError('Failed to fetch'));
-		await ring.refresh();
-		expect(status(ring)).toBe('ready');
+		const phone = w.device('anna');
+		await setUp(phone);
+		phone.api.get.mockRejectedValue(new TypeError('Failed to fetch'));
+		await phone.ring.refresh();
+		expect(status(phone.ring)).toBe('ready');
 		const fresh = w.device('anna');
-		fresh.api.get.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+		await fresh.signIn();
+		fresh.api.get.mockRejectedValueOnce(new TypeError('Failed to fetch')).mockRejectedValueOnce(new TypeError('Failed to fetch'));
 		await open(fresh.ring);
+		expect(status(fresh.ring)).toBe('failed');
 		await fresh.ring.refresh();
-		expect(status(fresh.ring)).toBe('locked');
+		expect(status(fresh.ring)).toBe('ready');
+	});
+
+	it('legt nach dem Abmelden nichts mehr ab, auch wenn das Einrichten noch läuft', async () => {
+		const anna = w.device('anna');
+		await anna.signIn();
+		const { put } = anna.api;
+		const real = put.getMockImplementation()!;
+		put.mockImplementationOnce(async (...args) => {
+			anna.account.signedIn = false;
+			return real(...args);
+		});
+		await open(anna.ring);
+		expect(anna.own.size).toBe(0);
+	});
+
+	describe('glaubt einem übernommenen Server nicht', () => {
+		it('dass die eigenen Schlüssel andere sind, fehlen oder zu einem anderen Kontoschlüssel gehören', async () => {
+			const phone = w.device('anna');
+			await setUp(phone);
+			const real = w.accounts.get('anna')!;
+			const mine = phone.ring.current()!.public;
+			const calls = () => phone.api.put.mock.calls.length;
+			const before = calls();
+			for (const lie of [null, { ...real, key_id: 'ab'.repeat(16) }, { ...real, secret: { iv: real.secret.iv, ct: 'AAAA' } }]) {
+				phone.api.get.mockResolvedValueOnce({ identity: lie as StoredIdentity, account: w.keys.get('anna')!.id });
+				await phone.ring.refresh();
+				expect([status(phone.ring), phone.ring.current()?.public]).toEqual(['ready', mine]);
+			}
+			// Otherwise it could make others get used to new keys
+			expect(calls()).toBe(before);
+		});
+
+		it('und nimmt auf einem neuen Gerät nichts, was der Kontoschlüssel nicht öffnet', async () => {
+			await setUp(w.device('anna'));
+			const evil = w.device('mallory');
+			await setUp(evil);
+			const fresh = w.device('anna');
+			await fresh.signIn();
+			fresh.api.get.mockResolvedValue({ identity: { ...w.accounts.get('mallory')!, user: 'anna', key_id: w.keys.get('anna')!.id }, account: w.keys.get('anna')!.id });
+			await open(fresh.ring);
+			expect([status(fresh.ring), fresh.ring.current(), fresh.own.size]).toEqual(['failed', null, 0]);
+		});
 	});
 
 	describe('die Schlüssel des anderen', () => {
@@ -210,32 +244,32 @@ describe('Schlüsselbund', () => {
 		};
 		beforeEach(async () => {
 			[anna, ben] = [w.device('anna', 'ben'), w.device('ben', 'anna')];
-			await setUp(anna.ring);
+			await setUp(anna);
 		});
 
 		it('fehlen, bis er welche hat, dann haben beide dieselbe Nummer', async () => {
 			expect(await anna.ring.peer('c', 'Ben')).toMatchObject({ user: 'ben', identity: null, state: 'missing' });
-			await setUp(ben.ring);
+			await setUp(ben);
 			const [mine, theirs] = [await again(), await ben.ring.peer('c', 'Anna')];
 			expect(mine).toMatchObject({ state: 'known', verified: false });
 			expect(await safetyNumber(anna.ring.current()!, mine.identity!)).toEqual(await safetyNumber(ben.ring.current()!, theirs.identity!));
 		});
 
 		it('fragt er nicht bei jeder Nachricht neu', async () => {
-			await setUp(ben.ring);
+			await setUp(ben);
 			await Promise.all([again(), anna.ring.peer('c', 'Ben')]);
 			await anna.ring.peer('c', 'Ben');
 			expect(anna.api.peer).toHaveBeenCalledTimes(1);
 		});
 
 		it('merkt sich den Vergleich und verlangt ihn neu, sobald sich etwas ändert', async () => {
-			await setUp(ben.ring);
+			await setUp(ben);
 			await anna.ring.accept(await again(), true);
 			expect(await anna.ring.peer('c', 'Ben')).toMatchObject({ state: 'known', verified: true });
 
-			await setUp(ben.ring);
+			await anew(ben, 'ben');
 			const changed = await again();
-			expect(changed).toMatchObject({ state: 'changed', verified: false });
+			expect(changed).toMatchObject({ state: 'changed', verified: false, compared: true });
 			// What was written with the old ones stays readable
 			expect(changed.keys.map((k) => k.version)).toEqual([2, 1]);
 			// It stays that way until somebody takes note of it
@@ -246,22 +280,22 @@ describe('Schlüsselbund', () => {
 			expect(accepted.keys.map((k) => k.version)).toEqual([2, 1]);
 
 			await anna.ring.accept(accepted, true);
-			await setUp(anna.ring);
+			await anew(anna, 'anna');
 			expect(await anna.ring.peer('c', 'Ben')).toMatchObject({ state: 'known', verified: false });
 		});
 
 		it('bestätigt nur die, deren Nummer zu sehen war', async () => {
-			await setUp(ben.ring);
+			await setUp(ben);
 			const shown = await again();
 			// While somebody compares the server slips in others
-			await setUp(ben.ring);
+			await anew(ben, 'ben');
 			await anna.ring.accept(shown, true);
 			expect(await again()).toMatchObject({ state: 'changed', verified: false });
 		});
 
 		it('glaubt dem Server nicht, dass es plötzlich keine mehr oder ältere gibt', async () => {
-			await setUp(ben.ring);
-			await setUp(ben.ring);
+			await setUp(ben);
+			await anew(ben, 'ben');
 			const real = w.published.get('ben')!;
 			await again();
 			w.published.set('ben', []);
@@ -275,7 +309,7 @@ describe('Schlüsselbund', () => {
 		});
 
 		it('kennt sie auch ohne Verbindung, wenn sie schon einmal da waren', async () => {
-			await setUp(ben.ring);
+			await setUp(ben);
 			await again();
 			anna.api.peer.mockRejectedValue(new TypeError('Failed to fetch'));
 			await anna.ring.refresh();
@@ -285,15 +319,5 @@ describe('Schlüsselbund', () => {
 			anna.api.peer.mockResolvedValue({ user: 'ben', identities: [] });
 			expect((await anna.ring.peer('c', 'Ben', 'ben')).state).toBe('withheld');
 		});
-	});
-
-	it('legt nach dem Abmelden nichts mehr ab, auch wenn das Einrichten noch läuft', async () => {
-		const { device } = world();
-		const anna = device('anna');
-		await open(anna.ring);
-		await anna.ring.prepare(true);
-		anna.api.put.mockImplementationOnce(async () => void (anna.account.signedIn = false));
-		await anna.ring.confirm('richtig');
-		expect(anna.own.size).toBe(0);
 	});
 });

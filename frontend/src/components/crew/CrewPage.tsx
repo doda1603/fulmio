@@ -603,7 +603,7 @@ function Chat({ view, channel, reply, editing, marked, elsewhere, onDone, onChan
 			) : (
 				<LogSkeleton pair={direct} />
 			)}
-			{!big && writes && !isShut(secrecy) && (noAi ? <AiOffer onGone={noAi} /> : offersKeys ? <KeysOffer onGone={offersKeys} /> : <PushOffer wrote={wrote} />)}
+			{!big && writes && !isShut(secrecy) && (noAi ? <AiOffer onGone={noAi} /> : offersKeys ? <KeysOffer {...offersKeys} /> : <PushOffer wrote={wrote} />)}
 			{big ? null : writes && isShut(secrecy) ? (
 				<ShutPanel channel={channel} state={secrecy} />
 			) : writes ? (
@@ -852,7 +852,7 @@ function Sheets({ view, sheet, at, onClose, onShut, onManage }: { view: CrewView
 			case 'push':
 				return <PushSheet />;
 			case 'keys':
-				return <KeysSheet onClose={onClose} />;
+				return <KeysSheet code={!!sheet.code} onClose={onClose} />;
 			case 'safety-number':
 				return <SafetyNumber channel={fresh(sheet.channel)} />;
 			case 'storage':

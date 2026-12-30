@@ -255,11 +255,11 @@ export function createSealer({ keyring, store, filter, userId, userName }: Seale
 		const find = () => keyring.peer(room.id, room.name, room.peer_id);
 		if (!mine) {
 			if (!must && (await find()).state === 'missing') return null;
-			throw new CrewError(409, t`Dieses Gerät braucht erst deine Schlüssel. Öffne sie unter „Verschlüsselung“.`);
+			throw new CrewError(409, t`Gib unter dem Chat erst einmal dein Passwort ein, dann schick es noch einmal.`);
 		}
 		const peer = await find();
 		if (peer.state === 'missing' && !must) return null;
-		if (peer.state === 'changed') throw new CrewError(409, t`${name} hat neue Schlüssel. Sieh sie dir erst an, dann schick es noch einmal.`);
+		if (peer.state === 'changed') throw new CrewError(409, t`${name} hat Fulmio neu eingerichtet. Bestätige das erst unter dem Chat, dann schick es noch einmal.`);
 		if (peer.state !== 'known') throw unreachable(name);
 		return { mine, peer };
 	}

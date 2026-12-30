@@ -19,11 +19,9 @@ var forPrograms = map[string]bool{
 
 // onlyGerman are from before fail(): the app shows them in German and takes its own words in every other language.
 var onlyGerman = map[string]bool{
-	"Benutzer konnte nicht erstellt werden": true, "Benutzer konnte nicht geladen werden": true, "Challenge konnte nicht erstellt werden": true,
-	"Datenbankfehler": true, "Neues Token konnte nicht erstellt werden": true, "Passwort konnte nicht geändert werden": true,
-	"Recovery-Code konnte nicht erstellt werden": true, "Recovery-Code konnte nicht gespeichert werden": true,
-	"Recovery-Code konnte nicht verarbeitet werden": true, "Token konnte nicht erstellt werden": true, "Unbekannte Sprache": true,
-	"Ungültiges Anfrageformat": true, "Nicht authentifiziert": true, "Ungültige Daten": true, "meter_type erforderlich": true,
+	"Benutzer konnte nicht erstellt werden": true, "Challenge konnte nicht erstellt werden": true, "Datenbankfehler": true,
+	"Token konnte nicht erstellt werden": true, "Unbekannte Sprache": true, "Ungültiges Anfrageformat": true,
+	"Nicht authentifiziert": true, "Ungültige Daten": true, "meter_type erforderlich": true,
 }
 
 // An answer {"error": "…"} written by hand says the same to everybody, mostly in English, and the app shows

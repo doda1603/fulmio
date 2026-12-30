@@ -69,7 +69,7 @@ func TestFinancePlanAccessControl(t *testing.T) {
 	suffix := uuid.New().String()[:8]
 	newUser := func(name string) *models.User {
 		t.Helper()
-		user, err := users.CreateUser(name+suffix, "secret-"+suffix)
+		user, err := users.CreateUser(name+suffix, models.SignIn{Salt: "salt", Proof: "secret-" + suffix})
 		if err != nil {
 			t.Fatalf("create user: %v", err)
 		}

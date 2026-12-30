@@ -80,6 +80,15 @@ func main() {
 		log.Fatalf("Failed to ensure favorites schema: %v", err)
 	}
 
+	vault, err := repository.NewPasswordVault(os.Getenv("PASSWORD_SECRET"))
+	if err != nil {
+		log.Fatalf("PASSWORD_SECRET: %v", err)
+	}
+	if vault == nil {
+		log.Print("[WARN] PASSWORD_SECRET is not set: weak passwords could be guessed from a copy of the database. Make one: openssl rand -base64 48")
+	}
+	userRepo.UseVault(vault)
+
 	// Ensure users schema (is_admin)
 	if err := userRepo.EnsureSchema(); err != nil {
 		log.Fatalf("Failed to ensure users schema: %v", err)
@@ -364,7 +373,9 @@ func main() {
 	passwordCheck := api.PasswordCheckLimit()
 	{
 		authGroup.POST("/login", authHandler.Login)
+		authGroup.POST("/salt", api.IPRateLimitPerMinute(30), authHandler.Salt)
 		authGroup.POST("/register", authHandler.Register)
+		authGroup.POST("/recover/open", authHandler.OpenRecovery)
 		authGroup.POST("/recover", authHandler.RecoverPassword)
 		authGroup.GET("/pow-challenge", api.IPRateLimitPerMinute(20), authHandler.GetPowChallenge)
 		authGroup.GET("/invite/:token", inviteHandler.GetInvite)
@@ -378,6 +389,9 @@ func main() {
 		authGroup.PUT("/dashboard-order", middleware.AuthMiddleware(authHandler, userRepo), authHandler.UpdateDashboardWidgetOrder)
 		authGroup.PUT("/enabled-modules", middleware.AuthMiddleware(authHandler, userRepo), authHandler.UpdateEnabledModules)
 		authGroup.PUT("/change-password", middleware.AuthMiddleware(authHandler, userRepo), passwordCheck, authHandler.ChangePassword)
+		authGroup.POST("/keys/open", middleware.AuthMiddleware(authHandler, userRepo), passwordCheck, authHandler.OpenKeys)
+		authGroup.PUT("/keys", middleware.AuthMiddleware(authHandler, userRepo), passwordCheck, authHandler.PutKey)
+		authGroup.PUT("/keys/password", middleware.AuthMiddleware(authHandler, userRepo), passwordCheck, authHandler.RewrapKey)
 		authGroup.POST("/generate-recovery", middleware.AuthMiddleware(authHandler, userRepo), passwordCheck, authHandler.GenerateRecoveryCode)
 		authGroup.POST("/delete-account", middleware.AuthMiddleware(authHandler, userRepo), passwordCheck, accountHandler.DeleteOwn)
 	}
@@ -523,11 +537,8 @@ func main() {
 		// Whoever asks for the password shares the limit with the account pages
 		crewKeys := api.UserRateLimit(30, 10*time.Minute, "Das war gerade sehr oft. Bitte später noch einmal.")
 		crewProtected.GET("/keys", crewHandler.Keys)
-		crewProtected.PUT("/keys", passwordCheck, crewHandler.SetKeys)
-		crewProtected.PUT("/keys/recovery", passwordCheck, crewHandler.SetKeyRecovery)
-		crewProtected.PUT("/keys/pass", crewKeys, crewHandler.AddKeyPass)
-		crewProtected.DELETE("/keys/pass", crewKeys, crewHandler.DropKeyPass)
-		crewProtected.POST("/keys/pass/claim", crewKeys, crewHandler.ClaimKeyPass)
+		crewProtected.PUT("/keys", crewKeys, crewHandler.SetKeys)
+		crewProtected.PUT("/keys/secret", crewKeys, crewHandler.SetKeySecret)
 		crewProtected.GET("/channels/:id/peer-keys", crewHandler.PeerKeys)
 		crewProtected.GET("/channels/:id/sealed", crewHandler.SealedLines)
 		crewProtected.GET("/words", crewHandler.Words)

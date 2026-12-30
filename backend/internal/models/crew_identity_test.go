@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"encoding/base64"
 	"encoding/json"
+	"strings"
 	"testing"
 )
 
@@ -19,7 +20,7 @@ func newCrewIdentity(t *testing.T) CrewIdentity {
 	return CrewIdentity{
 		CrewPublicIdentity: CrewPublicIdentity{Version: 1, Public: base64.StdEncoding.EncodeToString(key.PublicKey().Bytes())},
 		Secret:             CrewSealed{IV: bytesOf(12), CT: bytesOf(200)},
-		Recovery:           CrewSlot{Type: CrewSlotRecovery, Iter: 600_000, Salt: bytesOf(16), IV: bytesOf(12), WK: bytesOf(48)},
+		KeyID:              strings.Repeat("0a", 16),
 	}
 }
 
@@ -34,11 +35,9 @@ func TestCrewIdentityValid(t *testing.T) {
 		"too short":          func(i *CrewIdentity) { i.Public = bytesOf(64) },
 		"no base64":          func(i *CrewIdentity) { i.Secret.IV = "???" },
 		"secret not sealed":  func(i *CrewIdentity) { i.Secret.CT = bytesOf(16) },
-		"far too large":      func(i *CrewIdentity) { i.Secret.CT = bytesOf(5000) },
-		"slot for a device":  func(i *CrewIdentity) { i.Recovery.Type = CrewSlotDevice },
-		"hardly any rounds":  func(i *CrewIdentity) { i.Recovery.Iter = 1000 },
-		"rounds for a day":   func(i *CrewIdentity) { i.Recovery.Iter = 1 << 30 },
-		"wrapped too little": func(i *CrewIdentity) { i.Recovery.WK = bytesOf(32) },
+		"far too large":      func(i *CrewIdentity) { i.Secret.CT = bytesOf(CrewMaxSecret + 1) },
+		"no account key":     func(i *CrewIdentity) { i.KeyID = "" },
+		"an ID that is none": func(i *CrewIdentity) { i.KeyID = strings.Repeat("'", 32) },
 	} {
 		identity := newCrewIdentity(t)
 		if spoil(&identity); identity.Valid() {

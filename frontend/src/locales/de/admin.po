@@ -338,10 +338,6 @@ msgstr "Braucht Aufmerksamkeit"
 msgid "Dabei seit {0}"
 msgstr "Dabei seit {0}"
 
-#: src/components/admin/UserSheet.tsx
-msgid "Das Passwort braucht mindestens {PASSWORD_MIN} Zeichen."
-msgstr "Das Passwort braucht mindestens {PASSWORD_MIN} Zeichen."
-
 #: src/components/admin/AdminStatus.tsx
 msgid "Datenbank"
 msgstr "Datenbank"
@@ -917,6 +913,10 @@ msgstr "unter 1 Min."
 #: src/components/admin/AdminStatus.tsx
 msgid "Verbunden"
 msgstr "Verbunden"
+
+#: src/components/admin/UserSheet.tsx
+msgid "Verschlüsselte Nachrichten gehen danach erst wieder auf, wenn die Person ihren Recovery-Code eingibt oder sich an einem Gerät anmeldet, das sie noch lesen kann."
+msgstr "Verschlüsselte Nachrichten gehen danach erst wieder auf, wenn die Person ihren Recovery-Code eingibt oder sich an einem Gerät anmeldet, das sie noch lesen kann."
 
 #: src/components/admin/UsageHeatmap.tsx
 msgid "viel"

@@ -1,36 +1,35 @@
-import type { Slot } from '../crypto/keySlots';
-import { createIdentity, newDevicePass, newRecovery, openIdentity, readKeyCode, WrongCode, type OwnIdentity, type PublicIdentity, type StoredIdentity } from './identity';
+import { CrewError } from './api';
+import { keyProof, type AccountKey } from '../account/secrets';
+import { createIdentity, openStored, storedFrom, type OwnIdentity, type PublicIdentity, type StoredIdentity } from './identity';
 import type { IdentityStore, Pin } from './identityStore';
 
-/** The keys of this account on this device, without a surface: making them, letting devices in, comparing them with others. */
+/**
+ * The keys of this account on this device, without a surface, and comparing them with others. They come
+ * by themselves as soon as the account key is here (account/accountKeys.ts): signing in is enough.
+ */
 
 export interface KeyringApi {
-	/** What the server has of the account, and until when a code for another device is valid */
-	get: () => Promise<{ identity: StoredIdentity | null; pass_until: string | null }>;
-	/** Fails if somebody else was faster. Takes the password of the account, so that a stolen session cannot do it. */
-	put: (stored: StoredIdentity, password: string) => Promise<unknown>;
-	putRecovery: (version: number, slot: Slot<'recovery'>, password: string) => Promise<unknown>;
-	putPass: (version: number, slot: Slot<'device'>) => Promise<{ until: string }>;
-	dropPass: () => Promise<unknown>;
-	/** Hands out the slot of the code once, null without one */
-	claimPass: () => Promise<Slot<'device'> | null>;
+	/** What the server has of the account, and which account key counts there */
+	get: () => Promise<{ identity: StoredIdentity | null; account: string | null }>;
+	/** Fails with 409 if another device was faster. The proof shows that this device has the account key: a stolen session does not. */
+	put: (stored: StoredIdentity, proof: string) => Promise<unknown>;
+	/** The same keys once more, with earlier ones. Fails with 409 if they are not the ones in `was` any more. */
+	putSecret: (stored: StoredIdentity, was: string, proof: string) => Promise<unknown>;
 	/** The keys of the other person in a conversation between two, the newest first */
 	peer: (channel: string) => Promise<{ user: string; identities: PublicIdentity[] }>;
 }
 
 export interface KeyringView {
 	/**
-	 * `off`: not offered to this account. `none`: it has no keys yet. `locked`: it has, but not on this
-	 * device. `replaced`: somebody has begun anew on another device, the ones here are the old ones.
+	 * `off`: not offered to this account. `none`: it has no keys yet, and no account key here to make some.
+	 * `locked`: it has, but not on this device. Both take the password once.
 	 */
-	status: 'off' | 'loading' | 'failed' | 'none' | 'locked' | 'replaced' | 'ready';
+	status: 'off' | 'loading' | 'failed' | 'none' | 'locked' | 'ready';
 	error: unknown;
-	/** A recovery code that has to be written down before it counts. `keys`: with new keys, otherwise only the code is new. */
-	draft: { code: string; keys: boolean } | null;
-	/** Code for another device, as long as it is valid */
-	pass: { code: string; until: number } | null;
-	/** Another device has just come in with it */
-	passUsed: boolean;
+	/** The keys are here, but no account key that brings them to other devices. The password changes that. */
+	loose: boolean;
+	/** The recovery code opens them too */
+	coded: boolean;
 	/** Counts up with everything that changes, here or with somebody else. What was asked before may be old. */
 	news: number;
 }
@@ -47,42 +46,32 @@ export interface PeerKeys {
 	state: 'missing' | 'known' | 'changed' | 'withheld';
 	/** Somebody has compared exactly these two on this device */
 	verified: boolean;
+	/** Those this device knew were compared. If they change now, a tap is not enough. */
+	compared: boolean;
 	/** Where they were asked for, and under which name. Both are remembered once somebody has agreed. */
 	channel: string;
 	name: string;
 }
 
-/** What somebody has typed cannot be one of the two codes */
-export class NoCode extends Error {}
-/** Right form, but no other device has made one, or not lately */
-export class NoPass extends Error {}
-
 export interface KeyringDeps {
 	api: KeyringApi;
 	store: IdentityStore;
 	userId: string;
-	now?: () => number;
 	/** Signing out deletes the keys. Whatever still runs then must not put any away again. */
 	signedIn?: () => boolean;
-	/** Rounds of the derivation, less of them in the tests */
-	iter?: number;
 }
 
 type Key = Pick<PublicIdentity, 'version' | 'public'>;
 const keyOf = ({ version, public: point }: Key): Key => ({ version, public: point });
+const same = (a: Key | null, b: Key | null) => !!a && !!b && a.version === b.version && a.public === b.public;
+const isSame = (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.every((byte, i) => byte === b[i]);
+const isMoved = (error: unknown) => error instanceof CrewError && error.status === 409;
 
-export function createKeyring({ api, store, userId, signedIn = () => true, now = () => Date.now(), iter }: KeyringDeps) {
-	let view: KeyringView = { status: 'off', error: null, draft: null, pass: null, passUsed: false, news: 0 };
+export function createKeyring({ api, store, userId, signedIn = () => true }: KeyringDeps) {
+	let view: KeyringView = { status: 'off', error: null, loose: false, coded: false, news: 0 };
 	const listeners = new Set<() => void>();
-	let stored: StoredIdentity | null = null;
 	let own: OwnIdentity | null = null;
-	/** What the draft becomes once it is written down */
-	let confirmDraft: ((password: string) => Promise<void>) | null = null;
-	/** The server hands it out once, a typing error must not cost it */
-	let claimed: Slot<'device'> | null = null;
-	let expiry: ReturnType<typeof setTimeout> | undefined;
 	let turn: Promise<unknown> = Promise.resolve();
-	let preparing: Promise<void> | null = null;
 	/** Whether there are keys here although nobody has offered any */
 	let looked = false;
 	/** The keys of the others, by channel, until something changes */
@@ -93,28 +82,67 @@ export function createKeyring({ api, store, userId, signedIn = () => true, now =
 		for (const listener of listeners) listener();
 	}
 
-	const same = (a: Key | null, b: Key | null) => !!a && !!b && a.version === b.version && a.public === b.public;
+	async function keep(identities: readonly OwnIdentity[]) {
+		if (signedIn()) for (const identity of identities) await store.saveOwn(identity);
+	}
 
-	function showPass(pass: KeyringView['pass'], used = false) {
-		clearTimeout(expiry);
-		if (pass) expiry = setTimeout(() => showPass(null), pass.until - now());
-		set({ pass, passUsed: used });
+	/** New keys, with everything earlier ones on this device can still open */
+	async function make(version: number, mine: readonly OwnIdentity[], key: AccountKey): Promise<OwnIdentity> {
+		const made = await createIdentity(userId, version, key);
+		await api.put(await storedFrom([made, ...mine], key), await keyProof(key));
+		await keep([made]);
+		return made;
+	}
+
+	/** What the server has and what lies here become the same, so that every device can read everything. */
+	async function join(stored: StoredIdentity, mine: readonly OwnIdentity[], key: AccountKey): Promise<OwnIdentity[]> {
+		const theirs = await openStored(stored, key).catch(() => []);
+		const missing = theirs.filter((one) => !mine.some((m) => m.version === one.version));
+		await keep(missing);
+		// From before: nothing here to hand it on yet, but this is the same one
+		const whole = mine.map((one) => (one.secret || stored.key_id || !same(one, stored) ? one : { ...one, secret: stored.secret }));
+		const all = [...whole, ...missing].sort((a, b) => b.version - a.version);
+		if (same(all.at(0) ?? null, stored) && (stored.key_id !== key.id || all.some((one) => one.secret && !theirs.some((t) => t.version === one.version)))) {
+			await keep(whole.filter((one, i) => one !== mine[i]));
+			await api.putSecret(await storedFrom(all, key), stored.secret.iv, await keyProof(key));
+		}
+		return all;
+	}
+
+	/** Only asks and compares. Whatever is missing is made or fetched, without anybody noticing. */
+	async function look(): Promise<OwnIdentity | 'none' | 'locked'> {
+		const [{ identity, account }, mine, here] = await Promise.all([api.get(), store.own(userId), store.account(userId)]);
+		// Somebody has begun anew elsewhere, this one opens nothing any more
+		const key = here && (!account || here.id === account) ? here : null;
+		set({ loose: !here && mine.length > 0, coded: !!here?.coded });
+		const newest = mine.at(0) ?? null;
+		// The server may hide them or hand out old ones, somebody else may have got hold of those. What lies here goes first.
+		if (newest && newest.version > (identity?.version ?? 0)) return newest;
+		if (!identity) return key ? make(1, [], key) : 'none';
+		const known = mine.find((one) => same(one, identity));
+		if (!key || !account) return known ?? 'locked';
+		// Somebody has begun anew. Where the keys lie already that is not up to the server: they were made with another account key.
+		const anew = known ? !isSame(known.root, key.raw) : identity.key_id !== key.id && !(await openStored(identity, key).catch(() => null));
+		if (anew) return make(identity.version + 1, mine, key);
+		// Nothing of this must stop somebody from writing whose keys are here
+		const all = await join(identity, mine, key).catch((error) => {
+			if (!known) throw error;
+			return mine;
+		});
+		const opened = all.find((one) => same(one, identity));
+		if (!opened) throw new Error('the server has changed the keys');
+		return opened;
 	}
 
 	async function load(): Promise<void> {
 		try {
-			const [{ identity, pass_until }, mine] = await Promise.all([api.get(), store.own(userId)]);
-			stored = identity;
-			// The server may hide them or hand out old ones, somebody else may have got hold of those. What lies here goes first.
-			own = mine.find((o) => same(o, identity)) ?? null;
-			const newest = mine.at(0);
-			if (newest && newest.version > (identity?.version ?? 0)) own = newest;
-			// Before its time is over only another device can have made it go away
-			if (view.pass && !pass_until && now() < view.pass.until) showPass(null, true);
-			set({ status: own ? 'ready' : !identity ? 'none' : mine.length > 0 ? 'replaced' : 'locked', error: null });
+			// Of two devices that begin at the same moment one is faster, the other one takes what is there then
+			const found = await look().catch((error) => (isMoved(error) ? look() : Promise.reject(error)));
+			own = typeof found === 'string' ? null : found;
+			set({ status: typeof found === 'string' ? found : 'ready', error: null });
 		} catch (error) {
 			// What is known already stays true without a connection
-			if (view.status === 'loading') set({ status: 'failed', error });
+			if (view.status === 'loading' || view.status === 'none' || view.status === 'locked') set({ status: 'failed', error });
 		}
 	}
 
@@ -147,14 +175,14 @@ export function createKeyring({ api, store, userId, signedIn = () => true, now =
 		// A conversation never changes hands. Without this the server could name anybody it has the keys of.
 		if (expected && user !== expected) {
 			const pin = await store.pin(userId, expected);
-			return { ...(pin ? pinned(expected, pin, here) : { ...here, user: expected, identity: null, keys: [], agreed: 0 }), state: 'withheld', verified: false };
+			return { ...(pin ? pinned(expected, pin, here) : { ...here, user: expected, identity: null, keys: [], agreed: 0, compared: false }), state: 'withheld', verified: false };
 		}
 		const identities = inOrder(user, answer.identities);
 		const newest = identities[0] ?? null;
 		const pin = await store.pin(userId, user);
 		if (!pin) {
-			if (!newest) return { ...here, user, identity: null, keys: [], agreed: 0, state: 'missing', verified: false };
-			const found: PeerKeys = { ...here, user, identity: newest, keys: identities, agreed: newest.version, state: 'known', verified: false };
+			if (!newest) return { ...here, user, identity: null, keys: [], agreed: 0, state: 'missing', verified: false, compared: false };
+			const found: PeerKeys = { ...here, user, identity: newest, keys: identities, agreed: newest.version, state: 'known', verified: false, compared: false };
 			if (await isTaken(name, user)) return unheard(found);
 			// Whom this device has never seen it takes as they are, there is nothing to compare them with
 			await agree(found, false);
@@ -171,7 +199,7 @@ export function createKeyring({ api, store, userId, signedIn = () => true, now =
 
 	const pinned = (user: string, pin: Pin, here: Pick<PeerKeys, 'channel' | 'name'>): PeerKeys => {
 		const keys = pin.keys.map((key) => ({ ...key, user }));
-		return { ...here, user, identity: keys[0], keys, agreed: keys[0].version, state: 'known', verified: pin.verified && pin.mine === own?.version };
+		return { ...here, user, identity: keys[0], keys, agreed: keys[0].version, state: 'known', verified: pin.verified && pin.mine === own?.version, compared: pin.verified };
 	};
 
 	/** Somebody else goes by this name on this device: it is a new account, or the server has put another person in the place of that one. */
@@ -203,48 +231,6 @@ export function createKeyring({ api, store, userId, signedIn = () => true, now =
 		if (!identity || !signedIn()) return;
 		await store.savePin(userId, user, { keys: [identity, ...keys.filter((k) => k.version !== identity.version)].map(keyOf), verified, mine: own?.version ?? 0 });
 		await remember(peer, user);
-	}
-
-	async function keep(identity: OwnIdentity) {
-		if (!signedIn()) return;
-		await store.saveOwn(identity);
-		own = identity;
-		claimed = null;
-		set({ status: 'ready' });
-	}
-
-	/** The one that was handed out already first. If another device has made a new code meanwhile, that one. */
-	async function openWithPass(code: string): Promise<OwnIdentity> {
-		let any = false;
-		for (const next of [async () => claimed, () => api.claimPass()]) {
-			const slot = await next();
-			if (!slot) continue;
-			any = true;
-			claimed = slot;
-			try {
-				return await openIdentity(stored!, slot, { type: 'device', code });
-			} catch (error) {
-				if (!(error instanceof WrongCode)) throw error;
-			}
-		}
-		throw any ? new WrongCode() : new NoPass();
-	}
-
-	async function prepare(keys: boolean): Promise<void> {
-		if (keys) {
-			const { code, own: made, stored: sealed } = await createIdentity(userId, Math.max(stored?.version ?? 0, own?.version ?? 0) + 1, iter);
-			confirmDraft = async (password) => {
-				await api.put(sealed, password);
-				stored = sealed;
-				await keep(made);
-			};
-			set({ draft: { code, keys } });
-			return;
-		}
-		const mine = own!;
-		const { code, slot } = await newRecovery(mine, iter);
-		confirmDraft = async (password) => void (await api.putRecovery(mine.version, slot, password));
-		set({ draft: { code, keys } });
 	}
 
 	return {
@@ -282,45 +268,6 @@ export function createKeyring({ api, store, userId, signedIn = () => true, now =
 			return refresh();
 		},
 
-		/** Makes new keys, or only a new code for those that are open here. Nothing counts before confirm(). */
-		prepare(keys: boolean): Promise<void> {
-			if (view.draft?.keys === keys) return Promise.resolve();
-			preparing ??= prepare(keys).finally(() => (preparing = null));
-			return preparing;
-		},
-
-		/** Somebody has written the code down. */
-		confirm: (password: string): Promise<void> =>
-			inTurn(async () => {
-				await confirmDraft?.(password);
-				confirmDraft = null;
-				set({ draft: null });
-			}),
-
-		drop() {
-			confirmDraft = null;
-			set({ draft: null });
-		},
-
-		/** Opens the keys on this device, with the recovery code or the code of another device. */
-		async open(raw: string): Promise<void> {
-			const code = readKeyCode(raw);
-			if (!code) throw new NoCode();
-			await inTurn(async () => keep(code.type === 'recovery' ? await openIdentity(stored!, stored!.recovery, code) : await openWithPass(code.code)));
-		},
-
-		/** Shows a code that lets in one more device. */
-		async addDevice(): Promise<void> {
-			const { code, slot } = await newDevicePass(own!, iter);
-			const { until } = await api.putPass(own!.version, slot);
-			showPass({ code, until: Date.parse(until) });
-		},
-
-		async endPass(): Promise<void> {
-			showPass(null);
-			await api.dropPass();
-		},
-
 		/** Done once it is known what this device has, whether the server answers or not. */
 		settled: () => turn.then(() => {}),
 
@@ -349,9 +296,7 @@ export function createKeyring({ api, store, userId, signedIn = () => true, now =
 			await agree(peer, verified);
 			peers.clear();
 			set({ news: view.news + 1 });
-		},
-
-		stop: () => clearTimeout(expiry)
+		}
 	};
 }
 

@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { memoryStore } from './__tests__/memoryStore';
+import { newAccountKey } from '../account/secrets';
 import { b64 } from '../crypto/keySlots';
 import { CrewError, type CrewApi } from './api';
 import type { DeviceCache } from './deviceCache';
@@ -24,7 +25,7 @@ const iso = (ms: number) => new Date(ms).toISOString();
 
 let anna: OwnIdentity, ben: OwnIdentity, evil: OwnIdentity;
 let count = 0;
-const make = async (user: string, version = 1) => (await createIdentity(user, version, 1000)).own;
+const make = async (user: string, version = 1) => createIdentity(user, version, await newAccountKey());
 
 const message = (author: string, more: Partial<CrewMessage> = {}): CrewMessage => ({
 	id: ++count, channel_id: 'dm', author_id: author, author_name: author === 'ben' ? 'Ben' : 'Anna', author_kind: 'user', client_id: `m${count}`, body: 'App neu laden', rev: count,
@@ -42,7 +43,7 @@ const quoteOf = ({ id, client_id, author_id, author_name, sealed }: CrewMessage,
 async function device(own = [anna], memory = memoryStore()) {
 	memory.own.set('anna', [...own]);
 	const says = {
-		keys: () => ({ identity: pub(anna) as never, pass_until: null }),
+		keys: () => ({ identity: pub(anna) as never, account: null }),
 		peer: () => ({ user: 'ben', identities: [pub(ben)] }),
 		channel: {} as object,
 		encryption: true,
@@ -127,7 +128,7 @@ describe('Ein übernommener Server bekommt nichts Lesbares', () => {
 			await d.lie({ sealed: false });
 		},
 		'er die eigenen Schlüssel verschweigt': async () => {
-			d.says.keys = () => ({ identity: null as never, pass_until: null });
+			d.says.keys = () => ({ identity: null as never, account: null });
 			await d.keyring.refresh();
 			await d.lie({ sealed: false });
 		},
@@ -161,7 +162,7 @@ describe('Ein übernommener Server bekommt nichts Lesbares', () => {
 	it('auch wenn er den ersten Versuch ablehnt und dann alles bestreitet', async () => {
 		await d.lie({ sealed: false });
 		d.says.send = () => {
-			d.says.keys = () => ({ identity: null as never, pass_until: null });
+			d.says.keys = () => ({ identity: null as never, account: null });
 			d.says.peer = () => ({ user: 'niemand', identities: [] });
 			throw new CrewError(412, 'andere Schlüssel');
 		};

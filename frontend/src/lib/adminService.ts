@@ -102,6 +102,12 @@ export interface SystemStatus {
 }
 
 /** What the API says about an error. Anything but JSON comes from something in between and is no text for people. */
+/** A password an admin chooses does not go to the server either. The account only gets its keys once somebody signs in with it. */
+async function signInFor(password: string) {
+  const { newSignIn } = await import('./account/secrets');
+  return (await newSignIn(password)).signIn;
+}
+
 async function readError(res: Response, fallback: string): Promise<string> {
   return serverText(await res.json().catch(() => null), fallback);
 }
@@ -116,11 +122,12 @@ export const adminService = {
     return data.users as AdminUser[];
   },
 
-  async updateUser(id: string, payload: { username?: string; password?: string; theme_preference?: string }): Promise<AdminUser> {
+  async updateUser(id: string, { password, ...payload }: { username?: string; password?: string; theme_preference?: string }): Promise<AdminUser> {
+    const login = password ? await signInFor(password) : undefined;
     const res = await fetch(`${config.apiBaseUrl}/admin/users/${id}`, {
       method: 'PUT',
       headers: authService.getAuthHeaders(),
-      body: JSON.stringify(payload),
+      body: JSON.stringify({ ...payload, login }),
     });
     if (!res.ok) {
       throw new Error(await readError(res, t`Fehler beim Aktualisieren des Benutzers`));
@@ -143,7 +150,7 @@ export const adminService = {
     const res = await fetch(`${config.apiBaseUrl}/admin/users`, {
       method: 'POST',
       headers: authService.getAuthHeaders(),
-      body: JSON.stringify({ username, password, is_admin, shares_default_list: flags?.shares_default_list ?? false }),
+      body: JSON.stringify({ username, login: await signInFor(password), is_admin, shares_default_list: flags?.shares_default_list ?? false }),
     });
     if (!res.ok) {
       throw new Error(await readError(res, t`Fehler beim Erstellen des Benutzers`));

@@ -1,8 +1,10 @@
 import { t } from '@lingui/core/macro';
-import { useActionState, useEffect, useId, useState, type ReactNode } from 'react';
+import { useActionState, useState, type ReactNode } from 'react';
+import { OldCode, WrongCode } from '$lib/account/accountKeys';
+import { accountKeys } from '$lib/account/here';
 import { CrewError, problemOf } from '$lib/crew/api';
-import { safetyNumber, WrongCode } from '$lib/crew/identity';
-import { NoCode, NoPass, type KeyringView, type PeerKeys } from '$lib/crew/keyring';
+import { safetyNumber } from '$lib/crew/identity';
+import type { KeyringView, PeerKeys } from '$lib/crew/keyring';
 import type { CrewChannel } from '$lib/crew/types';
 import { submitTo } from '$lib/react/submitTo';
 import { useLoaded } from '$lib/react/useLoaded';
@@ -11,15 +13,16 @@ import { Icon } from '../ui/Icon';
 import { useCrew, useKeyring } from './context';
 import { channelTitle, press, Problem } from './parts';
 
-/** What went wrong with keys, as a sentence. A code that does not fit is something else than a server that does not answer. */
+/** What went wrong, as a sentence. A code that does not fit is something else than a server that does not answer. */
 function keyProblem(error: unknown): string {
-	if (error instanceof NoCode) return t`Das ist keiner der beiden Codes. Der zum Wiederherstellen beginnt mit CREW, der für ein neues Gerät hat drei Viererblöcke.`;
+	if (error instanceof OldCode) return t`Dieser Code ist von früher. Er rettet dein Konto, öffnet aber keine Nachrichten. Gesucht ist einer, der mit FULMIO beginnt.`;
 	if (error instanceof WrongCode) return t`Der Code passt nicht. Vergleich ihn noch einmal Zeichen für Zeichen.`;
-	if (error instanceof NoPass) return t`Dieser Code gilt nicht oder nicht mehr. Lass dir auf dem anderen Gerät einen neuen zeigen.`;
 	if (error instanceof CrewError || error instanceof TypeError) return problemOf(error);
 	// Encrypting reports its errors in the same way as a browser that refuses to store something
-	if (error instanceof DOMException && error.name !== 'OperationError') return t`Hier lassen sich keine Schlüssel ablegen. In einem privaten Fenster geht das nicht.`;
-	return t`Die Schlüssel auf dem Server sind beschädigt oder wurden verändert.`;
+	if (error instanceof DOMException && error.name !== 'OperationError') return t`Hier lässt sich nichts ablegen. In einem privaten Fenster geht das nicht.`;
+	// The server has said it itself, for example that the password is wrong
+	if (error instanceof Error && !(error instanceof DOMException) && error.message) return error.message;
+	return t`Das hat nicht geklappt. Bitte versuch es noch einmal.`;
 }
 
 /** Runs one after the other, gives back what went wrong and whether it still runs. */
@@ -34,19 +37,16 @@ function useKeyAction<T = void>(act: (input: T) => Promise<unknown>) {
 	);
 }
 
-/** Where the own keys stand, for the entry that leads to them */
-export const KEYS_STATUS: Record<KeyringView['status'], string> = {
-	off: '',
-	loading: t`Wird geladen…`,
-	failed: t`Gerade nicht zu erreichen`,
-	none: t`Noch nicht eingerichtet`,
-	locked: t`Auf diesem Gerät noch nicht geöffnet`,
-	replaced: t`Auf diesem Gerät noch nicht geöffnet`,
-	ready: t`Eingerichtet`
-};
+/** Where it stands, for the entry that leads here */
+export function keysNote({ status, loose, coded }: KeyringView): string {
+	if (status === 'loading') return t`Wird geladen…`;
+	if (status === 'failed') return t`Gerade nicht zu erreichen`;
+	if (status === 'none' || status === 'locked' || loose) return t`Braucht einmal dein Passwort`;
+	return coded ? t`Eingeschaltet` : t`Eingeschaltet, Recovery-Code fehlt`;
+}
 
 /** Nobody but the one who has built it has checked it so far */
-const NOT_YET = t`Im Aufbau: Verschlüsselt wird, sobald ihr beide Schlüssel habt. Von außen geprüft hat das noch niemand.`;
+const NOT_YET = t`Im Aufbau: Von außen geprüft hat das noch niemand.`;
 
 /** What it cannot do has to stand next to what it can. */
 const LIMIT = t`Eine Grenze bleibt: Im Browser kommt auch das Programm vom Server. Wer ihn übernimmt, könnte es verändern. In den Apps liegt es im Paket.`;
@@ -60,42 +60,38 @@ function Notice({ children }: { children: ReactNode }) {
 	);
 }
 
-type Step = 'overview' | 'set-up' | 'begin-anew' | 'new-code' | 'add-device';
+/** Signing in goes by the name */
+function useWho() {
+	const { me } = useCrew();
+	return { id: me.id, username: me.name };
+}
 
-export function KeysSheet({ onClose }: { onClose: () => void }) {
+type Step = 'overview' | 'code' | 'begin-anew' | 'new-code';
+
+/** Most people never see this: signing in brings everything. It is for whoever was signed in before, and for what goes wrong. */
+export function KeysSheet({ code, onClose }: { code: boolean; onClose: () => void }) {
 	const { keyring } = useCrew();
-	const { status, draft, error } = useKeyring();
-	const [step, setStep] = useState<Step>('overview');
+	const { status, loose, coded, error } = useKeyring();
+	const [step, setStep] = useState<Step>(code ? 'new-code' : 'overview');
+	/** What was right in the first step. Nobody has to type it twice. */
+	const [password, setPassword] = useState('');
+	const title = t`Verschlüsselung`;
 	const back = () => {
-		keyring.drop();
+		setPassword('');
 		setStep('overview');
 	};
-	const title = t`Verschlüsselung`;
-	if (step === 'set-up' || step === 'begin-anew' || step === 'new-code') return <NewCode key={step} step={step} code={draft?.code} onBack={back} onDone={() => setStep('overview')} />;
-	if (step === 'add-device') return <AddDevice onBack={() => setStep('overview')} />;
-	if (status === 'locked' || status === 'replaced') return <Unlock replaced={status === 'replaced'} onAnew={() => setStep('begin-anew')} />;
-	if (status === 'none') {
+	if (step === 'code') return <CodeStep password={password} onDone={back} onAnew={() => setStep('begin-anew')} />;
+	if (step === 'begin-anew' || step === 'new-code') return <NewCode key={step} anew={step === 'begin-anew'} known={password} onBack={back} onDone={back} />;
+	if (status === 'none' || status === 'locked' || loose) {
 		return (
-			<>
-				<SheetHeader title={title} description={t`Für Unterhaltungen zu zweit`} />
-				<SheetBody>
-					<Notice>{NOT_YET}</Notice>
-					<ul className="cw-points mt-4">
-						<li>{t`Dein Gerät macht dafür einen eigenen Schlüssel. Was ihr euch schreibt, könnt dann nur ihr zwei lesen, auch der Betreiber nicht.`}</li>
-						<li>{t`Du bekommst einen Wiederherstellungscode. Schreib ihn auf: Ohne ihn und ohne ein Gerät, das schon dabei ist, kommt niemand mehr an den Verlauf, auch wir nicht.`}</li>
-						<li>{t`Dein Passwort für Fulmio ersetzt den Code nicht. Das bekommt der Server zu sehen, den Code nie. Gefragt wirst du danach, damit niemand anderes an deinem Konto Schlüssel anlegt.`}</li>
-						<li>{LIMIT}</li>
-					</ul>
-				</SheetBody>
-				<SheetFooter>
-					<button type="button" className="cw-btn" data-kind="plain" onClick={onClose}>
-						{t`Später`}
-					</button>
-					<button type="button" className="cw-btn" data-kind="main" onClick={() => setStep('set-up')}>
-						{t`Einrichten`}
-					</button>
-				</SheetFooter>
-			</>
+			<PasswordStep
+				why={loose ? 'loose' : status === 'none' ? 'first' : 'locked'}
+				onLater={onClose}
+				onNext={(typed, next) => {
+					setPassword(typed);
+					setStep(next);
+				}}
+			/>
 		);
 	}
 	if (status !== 'ready') {
@@ -115,21 +111,26 @@ export function KeysSheet({ onClose }: { onClose: () => void }) {
 	}
 	return (
 		<>
-			<SheetHeader title={title} description={t`Deine Schlüssel liegen auf diesem Gerät`} />
+			<SheetHeader title={title} description={t`Für Unterhaltungen zu zweit`} />
 			<SheetBody>
-				<Notice>{NOT_YET}</Notice>
+				<ul className="cw-points">
+					<li>{t`Was ihr euch schreibt, könnt nur ihr zwei lesen, auch der Betreiber nicht.`}</li>
+					<li>{t`Auf einem neuen Gerät meldest du dich einfach an. Dein Passwort öffnet auch deine Nachrichten.`}</li>
+					<li>{coded ? t`Passwort vergessen? Dein Recovery-Code bringt Konto und Nachrichten zurück.` : t`Dein Recovery-Code rettet noch nicht deine Nachrichten. Lass dir einen neuen zeigen.`}</li>
+				</ul>
 				<div className="mt-3">
-					<Choice icon="device-mobile" title={t`Gerät hinzufügen`} note={t`Zeigt einen Code, mit dem dein anderes Gerät dazukommt.`} onClick={() => setStep('add-device')} />
-					<Choice icon="key" title={t`Neuer Wiederherstellungscode`} note={t`Wenn du den alten nicht mehr findest.`} onClick={() => setStep('new-code')} />
-					<Choice icon="arrow-counter-clockwise" title={t`Von vorn anfangen`} note={t`Mit neuen Schlüsseln, wenn jemand an die alten oder an deinen Code gekommen ist.`} onClick={() => setStep('begin-anew')} />
+					<Choice icon="key" title={t`Neuer Recovery-Code`} note={coded ? t`Wenn du den alten nicht mehr findest.` : t`Damit du auch ohne Passwort wieder an deine Nachrichten kommst.`} onClick={() => setStep('new-code')} />
+					<Choice icon="arrow-counter-clockwise" title={t`Neu anfangen`} note={t`Wenn jemand dein Passwort oder deinen Code kannte.`} onClick={() => setStep('begin-anew')} />
 				</div>
-				<p className="cw-note mt-3">{LIMIT}</p>
+				<p className="cw-note mt-3">
+					{NOT_YET} {LIMIT}
+				</p>
 			</SheetBody>
 		</>
 	);
 }
 
-function Choice({ icon, title, note, onClick }: { icon: 'device-mobile' | 'key' | 'arrow-counter-clockwise'; title: string; note: string; onClick: () => void }) {
+function Choice({ icon, title, note, onClick }: { icon: 'key' | 'arrow-counter-clockwise'; title: string; note: string; onClick: () => void }) {
 	return (
 		<button type="button" className="cw-act" onClick={onClick}>
 			<Icon name={icon} />
@@ -150,32 +151,121 @@ function Password({ value, onChange }: { value: string; onChange: (value: string
 	);
 }
 
-const TITLES: Record<'set-up' | 'begin-anew' | 'new-code', string> = { 'set-up': t`Dein Wiederherstellungscode`, 'begin-anew': t`Von vorn anfangen`, 'new-code': t`Neuer Wiederherstellungscode` };
-
-/** Shows a code that only counts once somebody has written it down. */
-function NewCode({ step, code, onBack, onDone }: { step: keyof typeof TITLES; code: string | undefined; onBack: () => void; onDone: () => void }) {
+/** For whoever has been signed in since before: the password was not at hand yet. */
+function PasswordStep({ why, onLater, onNext }: { why: 'first' | 'locked' | 'loose'; onLater: () => void; onNext: (password: string, step: Step) => void }) {
 	const { keyring } = useCrew();
+	const who = useWho();
+	const first = why === 'first';
+	const [password, setPassword] = useState('');
+	const [problem, open, busy] = useKeyAction(async () => {
+		if (!(await accountKeys.open(who, password))) return onNext(password, 'code');
+		await keyring.refresh();
+		// The code from before does not open anything yet. The password is at hand now, later it would have to be typed again.
+		if (!keyring.getView().coded) onNext(password, 'new-code');
+	});
+	return (
+		<form className="flex min-h-0 flex-col" onSubmit={submitTo(() => open())}>
+			<SheetHeader title={{ first: t`Nur ihr zwei könnt mitlesen`, locked: t`Nachrichten öffnen`, loose: t`Nachrichten sichern` }[why]} description={t`Wir brauchen nur dieses eine Mal dein Passwort`} />
+			<SheetBody>
+				{first && (
+					<ul className="cw-points">
+						<li>{t`Was ihr euch zu zweit schreibt, wird dann verschlüsselt. Auch der Betreiber kann es nicht lesen.`}</li>
+						<li>{t`Mehr musst du nicht tun. Auf anderen Geräten meldest du dich einfach an.`}</li>
+					</ul>
+				)}
+				{why === 'loose' && <p className="cw-note">{t`Danach kannst du sie auf jedem Gerät lesen, auf dem du dich anmeldest.`}</p>}
+				<Password value={password} onChange={setPassword} />
+				<div className="mt-3">
+					<Problem text={problem} />
+				</div>
+				{first && (
+					<p className="cw-note mt-3">
+						{NOT_YET} {LIMIT}
+					</p>
+				)}
+			</SheetBody>
+			<SheetFooter>
+				<button type="button" className="cw-btn" data-kind="plain" onClick={onLater}>
+					{t`Später`}
+				</button>
+				<button type="submit" className="cw-btn" data-kind="main" disabled={busy || !password}>
+					{busy ? t`Wird geöffnet…` : first ? t`Einschalten` : why === 'loose' ? t`Sichern` : t`Öffnen`}
+				</button>
+			</SheetFooter>
+		</form>
+	);
+}
+
+/** The password is right, but somebody has set it without a device that has the key. */
+function CodeStep({ password, onDone, onAnew }: { password: string; onDone: () => void; onAnew: () => void }) {
+	const { keyring } = useCrew();
+	const who = useWho();
+	const [code, setCode] = useState('');
+	const [problem, open, busy] = useKeyAction(async () => {
+		await accountKeys.openWithCode(who, password, code);
+		await keyring.refresh();
+		onDone();
+	});
+	return (
+		<form className="flex min-h-0 flex-col" onSubmit={submitTo(() => open())}>
+			<SheetHeader title={t`Deine früheren Nachrichten`} description={t`Dein neues Passwort kennt sie noch nicht`} />
+			<SheetBody>
+				<label className="block">
+					<span className="cw-label mb-1.5 block">{t`Dein Recovery-Code`}</span>
+					<input
+						className="cw-input cw-code-input w-full"
+						value={code}
+						placeholder="FULMIO-XXXX-XXXX-XXXX-XXXX"
+						autoCapitalize="characters"
+						autoComplete="off"
+						autoCorrect="off"
+						spellCheck={false}
+						onChange={(event) => setCode(event.target.value)}
+					/>
+				</label>
+				<div className="mt-3">
+					<Problem text={problem} />
+				</div>
+				<p className="cw-note mt-4">{t`Kein Code zur Hand? Kannst du die Nachrichten auf einem anderen Gerät noch lesen, melde dich dort mit dem neuen Passwort an. Danach gehen sie auch hier auf.`}</p>
+				<button type="button" className="cw-link mt-4 text-sm" onClick={onAnew}>
+					{t`Ich habe beides nicht`}
+				</button>
+			</SheetBody>
+			<SheetFooter>
+				<button type="submit" className="cw-btn" data-kind="main" disabled={busy || !code.trim()}>
+					{busy ? t`Wird geöffnet…` : t`Öffnen`}
+				</button>
+			</SheetFooter>
+		</form>
+	);
+}
+
+/** Shows a code that only counts once somebody has written it down. `anew`: with a new key as well. */
+function NewCode({ anew, known, onBack, onDone }: { anew: boolean; known: string; onBack: () => void; onDone: () => void }) {
+	const { keyring } = useCrew();
+	const who = useWho();
+	const [code] = useState(accountKeys.newCode);
 	const [noted, setNoted] = useState(false);
 	const [copied, setCopied] = useState(false);
-	const [password, setPassword] = useState('');
-	/** Before new keys somebody has to know what that costs */
-	const [sure, setSure] = useState(step !== 'begin-anew');
-	const [failed, prepare] = useKeyAction(() => keyring.prepare(step !== 'new-code'));
-	const [problem, confirm, busy] = useKeyAction(() => keyring.confirm(password).then(onDone));
-	useEffect(() => {
-		if (sure) press(prepare);
-	}, [sure, prepare]);
+	const [password, setPassword] = useState(known);
+	/** Somebody has to know first what it costs */
+	const [sure, setSure] = useState(!anew);
+	const [problem, confirm, busy] = useKeyAction(async () => {
+		await (anew ? accountKeys.beginAnew : accountKeys.setCode)(who, password, code);
+		await keyring.refresh();
+		onDone();
+	});
 
 	if (!sure) {
 		return (
 			<>
-				<SheetHeader title={TITLES[step]} />
+				<SheetHeader title={t`Neu anfangen`} />
 				<SheetBody>
 					<ul className="cw-points">
-						<li>{t`Du bekommst neue Schlüssel und einen neuen Wiederherstellungscode.`}</li>
-						<li>{t`Was mit den alten verschlüsselt wurde, kannst du danach nur noch auf Geräten lesen, auf denen sie schon liegen. Zurücknehmen lässt sich das nicht.`}</li>
-						<li>{t`Alle, denen du schreibst, sehen, dass sich deine Schlüssel geändert haben.`}</li>
-						<li>{t`Hast du noch ein Gerät, das dabei ist? Dann füg dieses lieber von dort aus hinzu.`}</li>
+						<li>{t`Neue Nachrichten schreibst und liest du danach wie gewohnt.`}</li>
+						<li>{t`Frühere Nachrichten bleiben auf Geräten lesbar, die sie schon öffnen können. Meldest du dich dort an, kommen sie auch hierher zurück.`}</li>
+						<li>{t`Wem du schreibst, der sieht, dass du neu angefangen hast.`}</li>
+						<li>{t`Kannte jemand dein Passwort? Dann ändere es zuerst.`}</li>
 					</ul>
 				</SheetBody>
 				<SheetFooter>
@@ -191,29 +281,23 @@ function NewCode({ step, code, onBack, onDone }: { step: keyof typeof TITLES; co
 	}
 	return (
 		<form className="flex min-h-0 flex-col" onSubmit={submitTo(() => confirm())}>
-			<SheetHeader title={step === 'new-code' ? TITLES[step] : TITLES['set-up']} description={t`Er wird nur dieses eine Mal angezeigt`} />
+			<SheetHeader title={t`Dein neuer Recovery-Code`} description={t`Er wird nur dieses eine Mal angezeigt`} />
 			<SheetBody>
-				<Problem text={failed} />
-				{code ? (
-					<output className="cw-code" aria-label={t`Wiederherstellungscode ${code.split('').join(' ')}`}>
-						{code}
-					</output>
-				) : (
-					!failed && <p className="cw-code cw-code-wait" role="status">{t`Schlüssel werden erzeugt…`}</p>
-				)}
+				<output className="cw-code" aria-label={t`Recovery-Code ${code.split('').join(' ')}`}>
+					{code}
+				</output>
 				<div className="mt-2 flex items-center gap-3">
-					<button type="button" className="cw-btn" data-kind="plain" disabled={!code} onClick={() => void navigator.clipboard.writeText(code!).then(() => setCopied(true), () => setCopied(false))}>
+					<button type="button" className="cw-btn" data-kind="plain" onClick={() => void navigator.clipboard.writeText(code).then(() => setCopied(true), () => setCopied(false))}>
 						<Icon name={copied ? 'check' : 'copy'} className="h-4 w-4" />
 						{copied ? t`Kopiert` : t`Kopieren`}
 					</button>
 				</div>
-				<p className="cw-note mt-4">{t`Schreib ihn auf Papier oder leg ihn in einen Passwortmanager. Damit öffnest du deine Schlüssel auf einem neuen Gerät. Wir kennen ihn nicht und können ihn dir nicht noch einmal geben.`}</p>
-				{step === 'new-code' && <p className="cw-note mt-2">{t`Der alte Code gilt danach nicht mehr. Hat ihn jemand gesehen, fang lieber von vorn an: Die Schlüssel selbst bleiben hier dieselben.`}</p>}
+				<p className="cw-note mt-4">{t`Schreib ihn auf Papier oder leg ihn in einen Passwortmanager. Vergisst du dein Passwort, bringt er Konto und Nachrichten zurück. Der alte Code gilt dann nicht mehr.`}</p>
 				<label className="cw-choice mt-4 items-center">
-					<input type="checkbox" checked={noted} disabled={!code} onChange={(event) => setNoted(event.target.checked)} />
+					<input type="checkbox" checked={noted} onChange={(event) => setNoted(event.target.checked)} />
 					<span className="font-semibold">{t`Ich habe den Code notiert`}</span>
 				</label>
-				<Password value={password} onChange={setPassword} />
+				{!known && <Password value={password} onChange={setPassword} />}
 				<div className="mt-3">
 					<Problem text={problem} />
 				</div>
@@ -222,121 +306,11 @@ function NewCode({ step, code, onBack, onDone }: { step: keyof typeof TITLES; co
 				<button type="button" className="cw-btn" data-kind="plain" onClick={onBack}>
 					{t`Zurück`}
 				</button>
-				<button type="submit" className="cw-btn" data-kind="main" disabled={busy || !code || !noted || !password}>
+				<button type="submit" className="cw-btn" data-kind="main" disabled={busy || !noted || !password}>
 					{t`Fertig`}
 				</button>
 			</SheetFooter>
 		</form>
-	);
-}
-
-/** This device has none of the keys yet, or old ones. */
-function Unlock({ replaced, onAnew }: { replaced: boolean; onAnew: () => void }) {
-	const { keyring } = useCrew();
-	const field = useId();
-	const [code, setCode] = useState('');
-	const [problem, open, busy] = useKeyAction(() => keyring.open(code));
-	return (
-		<form className="flex min-h-0 flex-col" onSubmit={submitTo(() => open())}>
-			<SheetHeader title={t`Schlüssel öffnen`} description={replaced ? t`Auf einem anderen Gerät hast du neue Schlüssel angelegt` : t`Dieses Gerät hat deine Schlüssel noch nicht`} />
-			<SheetBody>
-				<label className="cw-label mb-1.5 block" htmlFor={field}>
-					{t`Einer der beiden Codes`}
-				</label>
-				<input
-					id={field}
-					className="cw-input cw-code-input w-full"
-					value={code}
-					autoCapitalize="characters"
-					autoComplete="off"
-					autoCorrect="off"
-					spellCheck={false}
-					onChange={(event) => setCode(event.target.value)}
-				/>
-				<div className="mt-3">
-					<Problem text={problem} />
-				</div>
-				<ul className="cw-points mt-4">
-					<li>{t`Von einem Gerät, das schon dabei ist: dort Crew öffnen, unten „Du“ oder am Computer deinen Namen, dann „Verschlüsselung“ und „Gerät hinzufügen“. Es zeigt einen Code mit drei Viererblöcken.`}</li>
-					<li>{t`Oder dein Wiederherstellungscode, er beginnt mit CREW.`}</li>
-				</ul>
-				<button type="button" className="cw-link mt-4 text-sm" onClick={onAnew}>
-					{t`Ich habe keinen von beiden`}
-				</button>
-			</SheetBody>
-			<SheetFooter>
-				<button type="submit" className="cw-btn" data-kind="main" disabled={busy || !code.trim()}>
-					{busy ? t`Wird geöffnet…` : t`Öffnen`}
-				</button>
-			</SheetFooter>
-		</form>
-	);
-}
-
-/** Counts down, a code that is about to end must not be a surprise. */
-function useLeft(until: number | undefined): string {
-	const [now, setNow] = useState(() => Date.now());
-	useEffect(() => {
-		if (until === undefined) return;
-		const timer = setInterval(() => setNow(Date.now()), 1000);
-		return () => clearInterval(timer);
-	}, [until]);
-	const seconds = Math.max(0, Math.floor(((until ?? now) - now) / 1000));
-	return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
-}
-
-function AddDevice({ onBack }: { onBack: () => void }) {
-	const { keyring } = useCrew();
-	const { pass, passUsed } = useKeyring();
-	const [problem, add, busy] = useKeyAction(() => keyring.addDevice());
-	const left = useLeft(pass?.until);
-	useEffect(() => {
-		if (!keyring.getView().pass) press(add);
-		// The code is for this moment: whoever looks away from it has either used it or does not want it
-		return () => {
-			if (keyring.getView().pass) void keyring.endPass().catch(() => {});
-		};
-	}, [keyring, add]);
-	return (
-		<>
-			<SheetHeader title={t`Gerät hinzufügen`} description={passUsed ? undefined : t`Der Code gilt einmal und nur, solange er hier steht`} />
-			<SheetBody>
-				<Problem text={problem} />
-				{passUsed ? (
-					<>
-						<p className="flex items-center gap-2 font-semibold" role="status">
-							<Icon name="check-circle" duotone className="h-6 w-6" />
-							{t`Dein anderes Gerät ist dabei`}
-						</p>
-						<p className="cw-note mt-2">{t`Warst du das nicht? Dann ändere dein Passwort und fang danach mit neuen Schlüsseln von vorn an.`}</p>
-					</>
-				) : pass ? (
-					<>
-						<output className="cw-code" aria-label={t`Code ${pass.code.split('').join(' ')}`}>
-							{pass.code}
-						</output>
-						<p className="cw-label mt-2 text-center">{t`Gilt noch ${left}`}</p>
-						<ol className="cw-points mt-4">
-							<li>{t`Melde dich auf dem neuen Gerät bei Fulmio an.`}</li>
-							<li>{t`Öffne dort Crew, unten „Du“ oder am Computer deinen Namen, dann „Verschlüsselung“.`}</li>
-							<li>{t`Gib diesen Code ein. Zeig ihn sonst niemandem.`}</li>
-						</ol>
-					</>
-				) : (
-					!problem && <p className="cw-code cw-code-wait" role="status">{busy ? t`Code wird erzeugt…` : t`Der Code ist abgelaufen`}</p>
-				)}
-			</SheetBody>
-			<SheetFooter>
-				{!pass && !busy && !passUsed && (
-					<button type="button" className="cw-btn" data-kind="plain" onClick={() => press(add)}>
-						{t`Neuer Code`}
-					</button>
-				)}
-				<button type="button" className="cw-btn" data-kind={passUsed ? 'main' : 'plain'} onClick={onBack}>
-					{passUsed ? t`Fertig` : t`Zurück`}
-				</button>
-			</SheetFooter>
-		</>
 	);
 }
 
@@ -378,9 +352,9 @@ export function SafetyNumber({ channel }: { channel: CrewChannel }) {
 				<Problem text={error ?? problem} />
 				{!ready && (
 					<>
-						<p className="cw-note">{t`Dafür brauchst du zuerst deine eigenen Schlüssel auf diesem Gerät.`}</p>
+						<p className="cw-note">{t`Dafür brauchen wir zuerst einmal dein Passwort.`}</p>
 						<button type="button" className="cw-btn mt-4" data-kind="main" onClick={() => open({ kind: 'keys' })}>
-							{t`Zur Verschlüsselung`}
+							{t`Passwort eingeben`}
 						</button>
 					</>
 				)}
@@ -389,11 +363,11 @@ export function SafetyNumber({ channel }: { channel: CrewChannel }) {
 						{t`Wird geladen…`}
 					</p>
 				)}
-				{ready && peer?.state === 'missing' && <p className="cw-note">{t`${name} hat noch keine Schlüssel. Sobald sie da sind, steht hier eure gemeinsame Nummer.`}</p>}
+				{ready && peer?.state === 'missing' && <p className="cw-note">{t`${name} war seit der Umstellung noch nicht in Crew. Danach steht hier eure gemeinsame Nummer.`}</p>}
 				{ready && data && peer && peer.state !== 'missing' && (
 					<>
 						{peer.state === 'changed' && (
-							<Notice>{t`${name} hat neue Schlüssel. Das passiert, wenn jemand von vorn anfängt, zum Beispiel ohne Code auf einem neuen Handy. Es kann auch heißen, dass sich jemand dazwischenschaltet. Frag am besten auf einem anderen Weg nach.`}</Notice>
+							<Notice>{t`${name} hat Fulmio neu eingerichtet. Das passiert zum Beispiel, wenn Passwort und Code weg sind. Selten heißt es, dass sich jemand dazwischenschaltet. Frag im Zweifel auf einem anderen Weg nach.`}</Notice>
 						)}
 						<p className="cw-safety" aria-label={t`Sicherheitsnummer ${data.number.join(' ')}`}>
 							{data.number.map((group, i) => (
@@ -415,7 +389,7 @@ export function SafetyNumber({ channel }: { channel: CrewChannel }) {
 				<SheetFooter>
 					{peer.state === 'changed' && (
 						<button type="button" className="cw-btn" data-kind="plain" disabled={busy} onClick={() => settle(peer, false)}>
-							{t`Verstanden`}
+							{t`Ohne Vergleich weiterschreiben`}
 						</button>
 					)}
 					{peer.verified ? (

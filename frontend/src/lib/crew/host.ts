@@ -188,7 +188,6 @@ export function createCrewHost({ create, user, hold, follow, talking }: HostDeps
 		// What was said so far is kept
 		void old.tape.finish();
 		old.session.stop();
-		old.keyring.stop();
 		away.set(null);
 	}
 

@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { beforeAll, describe, expect, it } from 'vitest';
 import { b64, unB64 } from '../crypto/keySlots';
+import { newAccountKey } from '../account/secrets';
 import { createIdentity, type OwnIdentity } from './identity';
 import { cleanText, markOf, NotGenuine, openLetter, pairKeys, proofOf, sealLetter, type PairKeys, type Place } from './sealing';
 
@@ -13,7 +14,7 @@ describe('verschlüsselte Texte', () => {
 	let hers: PairKeys;
 	let his: PairKeys;
 	beforeAll(async () => {
-		[anna, ben, eva] = await Promise.all(['anna', 'ben', 'eva'].map(async (user) => (await createIdentity(user, 1, 1000)).own));
+		[anna, ben, eva] = await Promise.all(['anna', 'ben', 'eva'].map(async (user) => createIdentity(user, 1, await newAccountKey())));
 		[hers, his] = await Promise.all([pairKeys('c1', anna, ben), pairKeys('c1', ben, anna)]);
 	});
 	const seal = (text: string, answers?: string) => sealLetter(hers, place, { by: 1, to: 1 }, { text, answers });

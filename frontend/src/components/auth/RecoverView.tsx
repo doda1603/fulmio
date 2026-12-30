@@ -26,7 +26,7 @@ export function RecoverView({ value, onChange, busy, problem, onSubmit, onBack }
 	return (
 		<>
 			<BackButton label={t`Anmelden`} disabled={busy} onClick={onBack} />
-			<Heading text={t`Passwort zurücksetzen`}>{t`Mit dem Recovery-Code, den du bei der Registrierung bekommen hast.`}</Heading>
+			<Heading text={t`Passwort zurücksetzen`}>{t`Mit deinem Recovery-Code. Er bringt auch deine verschlüsselten Nachrichten zurück.`}</Heading>
 
 			<form
 				data-au-form
@@ -51,7 +51,7 @@ export function RecoverView({ value, onChange, busy, problem, onSubmit, onBack }
 					value={value.code}
 					onChange={(code) => onChange({ code })}
 					autoComplete="off"
-					placeholder="SUPER-XXXX-XXXX-XXXX"
+					placeholder="FULMIO-XXXX-XXXX-XXXX-XXXX"
 					code
 					disabled={busy}
 				/>
@@ -63,7 +63,7 @@ export function RecoverView({ value, onChange, busy, problem, onSubmit, onBack }
 					onChange={(password) => onChange({ password })}
 					autoComplete="new-password"
 					disabled={busy}
-					hint={passwordHint(value.password, false)}
+					hint={passwordHint(value.password, false, value.username)}
 				/>
 				<AuthField
 					id="recover-new-password-confirm"

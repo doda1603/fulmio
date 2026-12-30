@@ -27,5 +27,8 @@ func main() {
 	fmt.Printf("Hash: %s\n", string(hash))
 	fmt.Println()
 	fmt.Println("SQL to insert user:")
+	// Without password_salt it counts as one from before December 30, 2026, and changes over with the first sign-in
 	fmt.Printf("INSERT INTO users (id, username, password, created_at, updated_at) VALUES (UUID(), 'your_username', '%s', NOW(), NOW());\n", string(hash))
+	fmt.Println("SQL to give somebody else a new password (encrypted messages then need their recovery code):")
+	fmt.Printf("UPDATE users SET password = '%s', password_salt = '', token_version = token_version + 1 WHERE username = 'your_username';\n", string(hash))
 }

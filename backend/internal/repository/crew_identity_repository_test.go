@@ -1,16 +1,32 @@
 package repository
 
 import (
+	"encoding/hex"
+	"errors"
 	"sync"
 	"testing"
-	"time"
 
 	"fulmio/backend/internal/models"
 )
 
 func identityOf(version int, mark string) models.CrewIdentity {
-	return models.CrewIdentity{CrewPublicIdentity: models.CrewPublicIdentity{Version: version, Public: "public " + mark}, Secret: models.CrewSealed{IV: "iv", CT: "secret " + mark},
-		Recovery: models.CrewSlot{Type: models.CrewSlotRecovery, Iter: 600_000, Salt: "salt", IV: "iv", WK: mark}}
+	return models.CrewIdentity{CrewPublicIdentity: models.CrewPublicIdentity{Version: version, Public: "public " + mark}, Secret: models.CrewSealed{IV: "iv " + mark, CT: "secret " + mark}, KeyID: testKey("").ID}
+}
+
+// testKey is an account key as a device sends it, another one for every mark.
+func testKey(mark string) *models.AccountKey {
+	id := hex.EncodeToString([]byte((mark + "0123456789abcdef")[:16]))
+	return &models.AccountKey{KeyShown: models.KeyShown{ID: id, Proof: "proof " + mark}, Password: &models.KeySlot{IV: "iv", WK: "password " + mark}, Recovery: &models.KeySlot{IV: "iv", WK: "recovery " + mark}}
+}
+
+// addIdentity comes from a device that has the account key, and makes one if there is none.
+func (f *crewFixture) addIdentity(userID string, identity models.CrewIdentity) error {
+	f.T.Helper()
+	key := testKey("")
+	if err := (&UserRepository{db: f.repo.db}).PutKey(userID, "", key, ""); err != nil && !errors.Is(err, ErrKeysMoved) {
+		f.Fatal(err)
+	}
+	return f.repo.AddIdentity(userID, identity, key.Proof)
 }
 
 // forgets the keys again, deleting an account does it through accountColumns
@@ -18,7 +34,7 @@ func (f *crewFixture) forgetKeys() {
 	f.Cleanup(func() {
 		for _, id := range f.users {
 			f.repo.db.Exec(`DELETE FROM crew_identities WHERE user_id = ?`, id)
-			f.repo.db.Exec(`DELETE FROM crew_key_passes WHERE user_id = ?`, id)
+			f.repo.db.Exec(`DELETE FROM account_keys WHERE user_id = ?`, id)
 		}
 	})
 }
@@ -27,37 +43,47 @@ func TestCrewIdentity(t *testing.T) {
 	f := crewTest(t, "anna")
 	f.forgetKeys()
 	anna := f.users["anna"]
-	none, err := f.repo.Identity(anna)
+	users := &UserRepository{db: f.repo.db}
+	none, account, err := f.repo.Identity(anna)
 	f.must(err)
-	f.equal("none yet", none == nil, true)
+	f.equal("none yet", []any{none == nil, account}, []any{true, ""})
 
 	first, second := identityOf(1, "a"), identityOf(2, "b")
-	f.wants(f.repo.AddIdentity(anna, second), ErrCrewKeysMoved)
-	f.must(f.repo.AddIdentity(anna, first))
-	f.wants(f.repo.AddIdentity(anna, identityOf(1, "another device")), ErrCrewKeysMoved)
-	got, err := f.repo.Identity(anna)
+	f.wants(f.repo.AddIdentity(anna, first, "proof "), ErrCrewKeysMoved)
+	f.wants(f.addIdentity(anna, second), ErrCrewKeysMoved)
+	f.must(f.addIdentity(anna, first))
+	f.wants(f.addIdentity(anna, identityOf(1, "another device")), ErrCrewKeysMoved)
+	got, account, err := f.repo.Identity(anna)
 	f.must(err)
-	f.equal("as it was sent", *got, first)
+	f.equal("as it was sent", []any{got.CrewPublicIdentity, got.Secret, got.KeyID, account}, []any{first.CrewPublicIdentity, first.Secret, testKey("").ID, testKey("").ID})
 
-	slot := models.CrewSlot{Type: models.CrewSlotRecovery, Iter: 700_000, Salt: "neu", IV: "iv", WK: "neu"}
-	f.must(f.repo.SetRecovery(anna, 1, slot))
-	got, err = f.repo.Identity(anna)
-	f.must(err)
-	f.equal("the new code", got.Recovery, slot)
-	f.equal("the keys stay", got.Public, first.Public)
+	// A stolen session knows all of this but not the key
+	f.wants(f.repo.AddIdentity(anna, second, "geraten"), ErrCrewKeysMoved)
 
-	// Begins anew: a device with the old keys changes nothing any more
-	f.must(f.repo.AddIdentity(anna, second))
-	f.wants(f.repo.SetRecovery(anna, 1, slot), ErrCrewKeysMoved)
-	got, err = f.repo.Identity(anna)
+	// A device knew earlier ones. Of two that find out at the same time one has to look again.
+	more := first
+	more.Secret = models.CrewSealed{IV: "iv neu", CT: "mehr"}
+	f.wants(f.repo.SetSecret(anna, more, first.Secret.IV, "geraten"), ErrCrewKeysMoved)
+	f.must(f.repo.SetSecret(anna, more, first.Secret.IV, "proof "))
+	f.wants(f.repo.SetSecret(anna, more, first.Secret.IV, "proof "), ErrCrewKeysMoved)
+	other := more
+	other.Public = "public untergeschoben"
+	f.wants(f.repo.SetSecret(anna, other, more.Secret.IV, "proof "), ErrCrewKeysMoved)
+	got, _, err = f.repo.Identity(anna)
 	f.must(err)
-	f.equal("the newest", *got, second)
+	f.equal("the new secret of the same keys", []any{got.Secret, got.Public}, []any{more.Secret, first.Public})
+
+	// Another account key: a device with the one from before changes nothing any more
+	f.must(users.PutKey(anna, testKey("").ID, testKey("neu"), ""))
+	f.wants(f.repo.AddIdentity(anna, second, "proof "), ErrCrewKeysMoved)
+	second.KeyID = testKey("neu").ID
+	f.must(f.repo.AddIdentity(anna, second, "proof neu"))
 	var kept int
 	f.must(f.repo.db.Get(&kept, `SELECT COUNT(*) FROM crew_identities WHERE user_id = ?`, anna))
 	f.equal("the old public key is still there for old messages", kept, 2)
 	var secrets int
 	f.must(f.repo.db.Get(&secrets, `SELECT COUNT(*) FROM crew_identities WHERE user_id = ? AND CONCAT(secret, recovery) <> ''`, anna))
-	f.equal("an old code opens nothing, not even with a copy of the database", secrets, 1)
+	f.equal("an old key opens nothing, not even with a copy of the database", secrets, 1)
 }
 
 func TestCrewIdentityOnlyOneIsFirst(t *testing.T) {
@@ -66,7 +92,7 @@ func TestCrewIdentityOnlyOneIsFirst(t *testing.T) {
 	var wg sync.WaitGroup
 	results := make(chan error, 8)
 	for range cap(results) {
-		wg.Go(func() { results <- f.repo.AddIdentity(f.users["anna"], identityOf(1, "x")) })
+		wg.Go(func() { results <- f.addIdentity(f.users["anna"], identityOf(1, "x")) })
 	}
 	wg.Wait()
 	close(results)
@@ -88,54 +114,13 @@ func TestCrewIdentityManyAtOnce(t *testing.T) {
 		for _, name := range names {
 			wg.Go(func() {
 				id := f.users[name]
-				if err := f.repo.AddIdentity(id, identityOf(version+1, name)); err != nil {
+				if err := f.addIdentity(id, identityOf(version+1, name)); err != nil {
 					t.Errorf("%s: %v", name, err)
-				}
-				slot := models.CrewSlot{Type: models.CrewSlotDevice, Iter: 600_000, Salt: "s", IV: "i", WK: "w"}
-				if err := f.repo.KeepPass(id, version+1, slot, time.Now().Add(time.Minute)); err != nil {
-					t.Errorf("%s pass: %v", name, err)
 				}
 			})
 		}
 		wg.Wait()
 	}
-}
-
-func TestCrewKeyPass(t *testing.T) {
-	f := crewTest(t, "anna", "ben")
-	f.forgetKeys()
-	anna, now := f.users["anna"], time.Now()
-	slot := models.CrewSlot{Type: models.CrewSlotDevice, Iter: 600_000, Salt: "s", IV: "i", WK: "w"}
-	f.wants(f.repo.KeepPass(anna, 1, slot, now.Add(time.Minute)), ErrCrewKeysMoved)
-	f.must(f.repo.AddIdentity(anna, identityOf(1, "a")))
-	claim := func(who string, at time.Time) *models.CrewSlot {
-		t.Helper()
-		got, err := f.repo.ClaimPass(f.users[who], at)
-		f.must(err)
-		return got
-	}
-	f.equal("nothing there", claim("anna", now) == nil, true)
-	f.must(f.repo.KeepPass(anna, 1, slot, now.Add(time.Minute)))
-	until, err := f.repo.PassUntil(anna, now)
-	f.must(err)
-	f.equal("valid", until != nil, true)
-	f.equal("not for somebody else", claim("ben", now) == nil, true)
-	f.equal("too late", claim("anna", now.Add(2*time.Minute)) == nil, true)
-	f.equal("once", *claim("anna", now), slot)
-	f.equal("not twice", claim("anna", now) == nil, true)
-
-	// New keys, a new password and time end it as well
-	f.must(f.repo.KeepPass(anna, 1, slot, now.Add(time.Minute)))
-	f.must(f.repo.AddIdentity(anna, identityOf(2, "b")))
-	f.equal("it belonged to the old keys", claim("anna", now) == nil, true)
-	f.must(f.repo.KeepPass(anna, 2, slot, now.Add(time.Minute)))
-	f.must((&UserRepository{db: f.repo.db}).ReplacePassword(anna, "ein neues Passwort"))
-	f.equal("new password", claim("anna", now) == nil, true)
-	f.must(f.repo.KeepPass(anna, 2, slot, now.Add(time.Minute)))
-	f.must(f.repo.SweepPasses(now.Add(2 * time.Minute)))
-	var left int
-	f.must(f.repo.db.Get(&left, `SELECT COUNT(*) FROM crew_key_passes WHERE user_id = ?`, anna))
-	f.equal("swept", left, 0)
 }
 
 func TestCrewPeerIdentity(t *testing.T) {
@@ -147,8 +132,8 @@ func TestCrewPeerIdentity(t *testing.T) {
 	peer, identities, err := f.repo.PeerIdentities(direct, anna)
 	f.must(err)
 	f.equal("Ben has none", []any{peer, len(identities)}, []any{ben, 0})
-	f.must(f.repo.AddIdentity(ben, identityOf(1, "ben")))
-	f.must(f.repo.AddIdentity(ben, identityOf(2, "ben again")))
+	f.must(f.addIdentity(ben, identityOf(1, "ben")))
+	f.must(f.addIdentity(ben, identityOf(2, "ben again")))
 	_, identities, err = f.repo.PeerIdentities(direct, anna)
 	f.must(err)
 	f.equal("only the public parts, the newest first", identities, []models.CrewPublicIdentity{{Version: 2, Public: "public ben again"}, {Version: 1, Public: "public ben"}})

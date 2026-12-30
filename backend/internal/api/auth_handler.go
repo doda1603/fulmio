@@ -26,6 +26,8 @@ type AuthHandler struct {
 	userRepo   *repository.UserRepository
 	inviteRepo *repository.InviteRepository
 	jwtSecret  []byte
+	// nobody makes up salts for names without an account, see Salt
+	nobody []byte
 }
 
 // UpdateWeatherModel updates the authenticated user's preferred weather model
@@ -202,6 +204,7 @@ func NewAuthHandler(userRepo *repository.UserRepository) *AuthHandler {
 	return &AuthHandler{
 		userRepo:  userRepo,
 		jwtSecret: []byte(jwtSecret),
+		nobody:    nobodysKey(jwtSecret),
 	}
 }
 
@@ -233,8 +236,12 @@ func (h *AuthHandler) Login(c *gin.Context) {
 		return
 	}
 
+	if loginReq.Proof == "" && loginReq.Password == "" {
+		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
+		return
+	}
 	if user == nil {
-		_ = bcrypt.CompareHashAndPassword(nobodysHash(), []byte(loginReq.Password))
+		_ = bcrypt.CompareHashAndPassword(nobodysHash(), []byte("x"))
 		refuse(c, http.StatusUnauthorized, "wrong_login", "Benutzername oder Passwort stimmt nicht.")
 		return
 	}
@@ -243,12 +250,24 @@ func (h *AuthHandler) Login(c *gin.Context) {
 		return
 	}
 
-	// Validate password
-	if !h.userRepo.ValidatePassword(user, loginReq.Password) {
+	var knows bool
+	if loginReq.Proof != "" {
+		knows, err = h.userRepo.Knows(user, loginReq.Proof)
+	} else {
+		knows, err = h.userRepo.KnowsPassword(user, loginReq.Password)
+	}
+	if err != nil {
+		internalError(c, err, "Die Anmeldung geht gerade nicht. Bitte später noch einmal.")
+		return
+	}
+	if !knows {
 		refuse(c, http.StatusUnauthorized, "wrong_login", "Benutzername oder Passwort stimmt nicht.")
 		return
 	}
 	accountRateStore.forget(user.ID)
+	if !h.renew(c, user, loginReq.Next) {
+		return
+	}
 
 	// Generate JWT token
 	token, err := h.generateToken(user)
@@ -256,12 +275,13 @@ func (h *AuthHandler) Login(c *gin.Context) {
 		internalError(c, err, "Die Anmeldung geht gerade nicht. Bitte später noch einmal.")
 		return
 	}
+	keys, err := h.userRepo.Keys(user.ID)
+	if err != nil {
+		internalError(c, err, "Die Anmeldung geht gerade nicht. Bitte später noch einmal.")
+		return
+	}
 
-	// Return success response
-	c.JSON(http.StatusOK, models.LoginResponse{
-		Token: token,
-		User:  *user,
-	})
+	c.JSON(http.StatusOK, models.LoginResponse{Token: token, User: *user, Keys: keys})
 }
 
 // GetCurrentUser returns the current authenticated user
@@ -611,130 +631,6 @@ func (h *AuthHandler) UpdateEnabledModules(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"user": updatedAuthUser})
 }
 
-// ChangePassword allows an authenticated user to change their own password
-func (h *AuthHandler) ChangePassword(c *gin.Context) {
-	userInterface, exists := c.Get("user")
-	if !exists {
-		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
-		return
-	}
-
-	user, ok := userInterface.(*models.User)
-	if !ok || user == nil {
-		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
-		return
-	}
-
-	var body struct {
-		OldPassword string `json:"old_password"`
-		NewPassword string `json:"new_password"`
-	}
-	if err := c.ShouldBindJSON(&body); err != nil {
-		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
-		return
-	}
-
-	oldPw := strings.TrimSpace(body.OldPassword)
-	newPw := strings.TrimSpace(body.NewPassword)
-
-	if oldPw == "" || newPw == "" {
-		refuse(c, http.StatusBadRequest, "passwords_missing", "Altes und neues Passwort erforderlich")
-		return
-	}
-
-	if len(newPw) < 8 {
-		refuse(c, http.StatusBadRequest, "password_short", "Neues Passwort muss mindestens 8 Zeichen lang sein")
-		return
-	}
-
-	if !h.userRepo.ValidatePassword(user, oldPw) {
-		refuse(c, http.StatusUnauthorized, "old_password_wrong", "Altes Passwort ist falsch")
-		return
-	}
-
-	// New password and the end of all other sessions in one step; this
-	// session gets a fresh token below.
-	if err := h.userRepo.ReplacePassword(user.ID, newPw); err != nil {
-		log.Printf("[ChangePassword] user %s: %v", user.ID, err)
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Passwort konnte nicht geändert werden"})
-		return
-	}
-
-	// Generate a fresh token for the current session
-	updatedUser, err := h.userRepo.GetUserByID(user.ID)
-	if err != nil || updatedUser == nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Benutzer konnte nicht geladen werden"})
-		return
-	}
-
-	token, err := h.generateToken(updatedUser)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Neues Token konnte nicht erstellt werden"})
-		return
-	}
-
-	c.JSON(http.StatusOK, gin.H{
-		"message": "Passwort erfolgreich geändert",
-		"token":   token,
-	})
-}
-
-// GenerateRecoveryCode allows an authenticated user to generate or regenerate their recovery code
-func (h *AuthHandler) GenerateRecoveryCode(c *gin.Context) {
-	userInterface, exists := c.Get("user")
-	if !exists {
-		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
-		return
-	}
-
-	user, ok := userInterface.(*models.User)
-	if !ok || user == nil {
-		fail(c, http.StatusUnauthorized, "Nicht angemeldet")
-		return
-	}
-
-	var body struct {
-		Password string `json:"password"`
-	}
-	if err := c.ShouldBindJSON(&body); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Ungültiges Anfrageformat"})
-		return
-	}
-
-	if strings.TrimSpace(body.Password) == "" {
-		refuse(c, http.StatusBadRequest, "password_missing", "Passwort ist erforderlich")
-		return
-	}
-
-	if !h.userRepo.ValidatePassword(user, body.Password) {
-		refuse(c, http.StatusUnauthorized, "password_wrong", "Passwort ist falsch")
-		return
-	}
-
-	recoveryCode, err := generateRecoveryCode()
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Recovery-Code konnte nicht erstellt werden"})
-		return
-	}
-
-	recoveryHash, err := bcrypt.GenerateFromPassword([]byte(recoveryCode), bcrypt.DefaultCost)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Recovery-Code konnte nicht verarbeitet werden"})
-		return
-	}
-
-	if err := h.userRepo.SetRecoveryCodeHash(user.ID, string(recoveryHash)); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Recovery-Code konnte nicht gespeichert werden"})
-		return
-	}
-
-	log.Printf("[GenerateRecovery] recovery code generated for user %s (id=%s)", user.Username, user.ID)
-
-	c.JSON(http.StatusOK, gin.H{
-		"recovery_code": recoveryCode,
-	})
-}
-
 // ValidateToken validates a JWT token and returns the claims
 func (h *AuthHandler) ValidateToken(tokenString string) (*Claims, error) {
 	token, err := jwt.ParseWithClaims(tokenString, &Claims{}, func(token *jwt.Token) (interface{}, error) {
@@ -764,7 +660,7 @@ const (
 	rateWindowLogin    = 15 * time.Minute
 	rateMaxLogin       = 10 // max login attempts per IP per window
 	rateWindowRecover  = 15 * time.Minute
-	rateMaxRecover     = 5 // max recovery attempts per IP per window
+	rateMaxRecover     = 10 // max recovery requests per IP per window, a reset takes two
 	rateWindowAccount  = 1 * time.Hour
 	rateMaxAccount     = 30 // max wrong passwords per account per window, from all addresses together
 )
@@ -817,19 +713,6 @@ func generateChallenge() (string, error) {
 		return "", err
 	}
 	return hex.EncodeToString(b), nil
-}
-
-// generateRecoveryCode creates a human-readable recovery code like SUPER-XXXX-XXXX-XXXX
-func generateRecoveryCode() (string, error) {
-	const charset = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789" // no 0/O/1/I to avoid confusion
-	b := make([]byte, 12)
-	if _, err := rand.Read(b); err != nil {
-		return "", err
-	}
-	for i := range b {
-		b[i] = charset[int(b[i])%len(charset)]
-	}
-	return fmt.Sprintf("SUPER-%s-%s-%s", string(b[0:4]), string(b[4:8]), string(b[8:12])), nil
 }
 
 func verifyPoW(challenge string, nonce int64) bool {
@@ -962,10 +845,12 @@ func (h *AuthHandler) Register(c *gin.Context) {
 		return
 	}
 
-	// Validate password
-	password := req.Password
-	if len(password) < 8 {
-		refuse(c, http.StatusBadRequest, "password_short", "Passwort muss mindestens 8 Zeichen lang sein")
+	if req.Login == nil {
+		tooOld(c)
+		return
+	}
+	if !req.Login.Valid() || !models.IsProof(req.Code) || !req.Key.Valid() || req.Key.Recovery == nil {
+		incomplete(c)
 		return
 	}
 
@@ -1010,20 +895,6 @@ func (h *AuthHandler) Register(c *gin.Context) {
 	// Build enabled_modules from user selection
 	enabled := req.EnabledModules
 
-	// Generate recovery code
-	recoveryCode, err := generateRecoveryCode()
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Recovery-Code konnte nicht erstellt werden"})
-		return
-	}
-
-	// Hash recovery code for storage (bcrypt)
-	recoveryHash, err := bcrypt.GenerateFromPassword([]byte(recoveryCode), bcrypt.DefaultCost)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Recovery-Code konnte nicht verarbeitet werden"})
-		return
-	}
-
 	// Invite link: atomically consume one use and grant exactly the invited modules
 	var invite *models.Invite
 	if inviteToken := strings.TrimSpace(req.InviteToken); inviteToken != "" {
@@ -1046,7 +917,7 @@ func (h *AuthHandler) Register(c *gin.Context) {
 	}
 
 	// Create the user
-	user, err := h.userRepo.CreateUserSelfRegister(username, password, req.Language, modulePerms, enabled)
+	user, err := h.userRepo.CreateUserSelfRegister(username, *req.Login, req.Code, req.Key, req.Language, modulePerms, enabled)
 	if err != nil {
 		log.Printf("[Register] failed to create user %q: %v", username, err)
 		if invite != nil {
@@ -1068,11 +939,6 @@ func (h *AuthHandler) Register(c *gin.Context) {
 		}
 	}
 
-	// Store recovery code hash
-	if err := h.userRepo.SetRecoveryCodeHash(user.ID, string(recoveryHash)); err != nil {
-		log.Printf("[Register] failed to store recovery code for user %q: %v", username, err)
-	}
-
 	// Generate JWT token so user is immediately logged in
 	token, err := h.generateToken(user)
 	if err != nil {
@@ -1087,98 +953,7 @@ func (h *AuthHandler) Register(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusCreated, gin.H{
-		"token":         token,
-		"user":          user,
-		"recovery_code": recoveryCode,
-	})
-}
-
-// RecoverPassword allows a user to reset their password using their recovery code
-func (h *AuthHandler) RecoverPassword(c *gin.Context) {
-	if !checkRecoverRateLimit(c.ClientIP()) {
-		refuse(c, http.StatusTooManyRequests, "too_many_attempts", "Zu viele Versuche. Bitte später erneut versuchen.")
-		return
-	}
-
-	var req models.RecoverRequest
-	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Ungültiges Anfrageformat"})
-		return
-	}
-
-	username := strings.TrimSpace(req.Username)
-	if username == "" {
-		refuse(c, http.StatusBadRequest, "username_missing", "Benutzername ist erforderlich")
-		return
-	}
-
-	newPassword := req.NewPassword
-	if len(newPassword) < 8 {
-		refuse(c, http.StatusBadRequest, "password_short", "Neues Passwort muss mindestens 8 Zeichen lang sein")
-		return
-	}
-
-	recoveryCode := strings.TrimSpace(strings.ToUpper(req.RecoveryCode))
-	if recoveryCode == "" {
-		refuse(c, http.StatusBadRequest, "recovery_code_missing", "Recovery-Code ist erforderlich")
-		return
-	}
-
-	// Look up user
-	user, err := h.userRepo.GetUserByUsername(username)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Datenbankfehler"})
-		return
-	}
-	if user == nil {
-		// Generic error to prevent username enumeration
-		refuse(c, http.StatusBadRequest, "recovery_wrong", "Benutzername oder Recovery-Code ist ungültig")
-		return
-	}
-
-	// Check recovery code hash
-	if user.RecoveryCodeHash == "" {
-		refuse(c, http.StatusBadRequest, "recovery_none", "Kein Recovery-Code für dieses Konto hinterlegt")
-		return
-	}
-
-	if err := bcrypt.CompareHashAndPassword([]byte(user.RecoveryCodeHash), []byte(recoveryCode)); err != nil {
-		refuse(c, http.StatusBadRequest, "recovery_wrong", "Benutzername oder Recovery-Code ist ungültig")
-		return
-	}
-
-	// Recovery code is valid. The new code is made before anything changes;
-	// password, code and sessions then change together or not at all, so the
-	// answer below is always true: the new code works, the old one does not.
-	newRecoveryCode, err := generateRecoveryCode()
-	if err != nil {
-		log.Printf("[Recover] generate code for user %s: %v", user.ID, err)
-		refuse(c, http.StatusInternalServerError, "recovery_failed", "Passwort konnte nicht geändert werden, dein Code gilt weiter")
-		return
-	}
-	newHash, err := bcrypt.GenerateFromPassword([]byte(newRecoveryCode), bcrypt.DefaultCost)
-	if err != nil {
-		log.Printf("[Recover] hash code for user %s: %v", user.ID, err)
-		refuse(c, http.StatusInternalServerError, "recovery_failed", "Passwort konnte nicht geändert werden, dein Code gilt weiter")
-		return
-	}
-	ok, err := h.userRepo.ResetPasswordWithCode(user.ID, newPassword, user.RecoveryCodeHash, string(newHash))
-	if err != nil {
-		log.Printf("[Recover] reset for user %s: %v", user.ID, err)
-		refuse(c, http.StatusInternalServerError, "recovery_failed", "Passwort konnte nicht geändert werden, dein Code gilt weiter")
-		return
-	}
-	if !ok {
-		// The code was used in between, by a second request with the same code
-		refuse(c, http.StatusBadRequest, "recovery_wrong", "Benutzername oder Recovery-Code ist ungültig")
-		return
-	}
-
-	accountRateStore.forget(user.ID)
-	log.Printf("[Recover] password reset for user %s (id=%s)", username, user.ID)
-
-	c.JSON(http.StatusOK, gin.H{
-		"message":           "Passwort wurde erfolgreich zurückgesetzt",
-		"new_recovery_code": newRecoveryCode,
+		"token": token,
+		"user":  user,
 	})
 }

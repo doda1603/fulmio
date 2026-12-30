@@ -1,7 +1,7 @@
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import type { ReactNode } from 'react';
-import { newPasswordError, newUsernameAutoComplete, passwordHint, passwordState, repeatHint, usernameHint, usernameIssue } from '$lib/authForm';
+import { newPasswordError, newUsernameAutoComplete, passwordHint, repeatHint, usernameHint, usernameIssue, weakness } from '$lib/authForm';
 import { legalReady, MIN_AGE } from '$lib/legal/operator';
 import { Icon } from '../ui/Icon';
 import { AuthField } from './AuthField';
@@ -44,8 +44,8 @@ export function RegisterView({ value, onChange, problem, children, onNext, onLog
 	function next() {
 		onChange({ asked: { username: true, password: true, repeat: true } });
 		if (usernameIssue(username)) focusField('reg-username');
-		else if (!passwordState(password, repeat).longEnough) focusField('reg-password');
-		else if (newPasswordError(password, repeat)) focusField('reg-password-confirm');
+		else if (weakness(password, username)) focusField('reg-password');
+		else if (newPasswordError(password, repeat, username)) focusField('reg-password-confirm');
 		else if (open) focusField('reg-terms');
 		else onNext();
 	}
@@ -83,7 +83,7 @@ export function RegisterView({ value, onChange, problem, children, onNext, onLog
 					value={password}
 					onChange={(password) => onChange({ password })}
 					autoComplete="new-password"
-					hint={passwordHint(password, asked.password)}
+					hint={passwordHint(password, asked.password, username)}
 					onBlur={() => leave('password')}
 				/>
 				<AuthField

@@ -98,7 +98,7 @@ var accountColumns = []accountColumn{
 	{"crew_typing_off", "user_id", eraseRow},
 	{"crew_receipts_off", "user_id", eraseRow},
 	{"crew_identities", "user_id", leaveThere}, // public keys for somebody who keeps an encrypted conversation, see forgetKeys
-	{"crew_key_passes", "user_id", eraseRow},
+	{"account_keys", "user_id", eraseRow},
 	{"crew_blocks", "user_id", eraseRow},
 	{"crew_blocks", "blocked_id", eraseRow},
 	{"crew_channels", "owner_id", blankID},

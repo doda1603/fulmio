@@ -94,14 +94,15 @@ func TestPushDevices(t *testing.T) {
 	t.Cleanup(func() { conn.Exec(`DELETE FROM weather_widget_tokens WHERE user_id IN (?, ?)`, anna, ben) })
 	f.must(push.SaveWidgetToken(anna, strings.Repeat("a", 64)))
 	f.must(push.SaveWidgetToken(ben, strings.Repeat("b", 64)))
-	f.must(users.ReplacePassword(anna, "ein neues Passwort"))
+	next := models.SignIn{Salt: "salt", Proof: "ein neues Passwort"}
+	f.must(users.ReplacePassword(anna, next, nil))
 	if got := of(anna); len(got) != 0 || widget(anna) {
 		t.Errorf("after a new password: %v, widget still open: %v", got, widget(anna))
 	}
 	if !widget(ben) {
 		t.Error("the widget of ben is none of its business")
 	}
-	if err := users.ReplacePassword("nobody", "ein neues Passwort"); err == nil {
+	if err := users.ReplacePassword("nobody", next, nil); err == nil {
 		t.Error("an account that does not exist has a new password")
 	}
 
@@ -109,11 +110,11 @@ func TestPushDevices(t *testing.T) {
 	f.must(push.SaveWidgetToken(anna, strings.Repeat("a", 64)))
 	_, err = conn.Exec(`UPDATE users SET recovery_code_hash = 'alt' WHERE id = ?`, anna)
 	f.must(err)
-	if ok, err := users.ResetPasswordWithCode(anna, "noch ein Passwort", "falsch", "neu"); ok || err != nil || !widget(anna) {
-		t.Errorf("a wrong code changed something: %v, %v", ok, err)
+	if err := users.ResetPassword(anna, next, "falsch", "neu", nil); !errors.Is(err, ErrCodeUsed) || !widget(anna) {
+		t.Errorf("a wrong code changed something: %v", err)
 	}
-	if ok, err := users.ResetPasswordWithCode(anna, "noch ein Passwort", "alt", "neu"); !ok || err != nil || widget(anna) {
-		t.Errorf("after the reset: %v, %v, widget still open: %v", ok, err, widget(anna))
+	if err := users.ResetPassword(anna, next, "alt", "neu", nil); err != nil || widget(anna) {
+		t.Errorf("after the reset: %v, widget still open: %v", err, widget(anna))
 	}
 	if got := of(ben); len(got) != 1 {
 		t.Errorf("and of others: %v", got)

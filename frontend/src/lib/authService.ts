@@ -1,4 +1,5 @@
 import { t } from '@lingui/core/macro';
+import type { KeysAnswer } from './account/accountKeys';
 import { writable } from './store';
 import { config } from './config';
 import type { Language } from './i18n/languages';
@@ -76,9 +77,20 @@ export interface RecoverRequest {
 }
 
 export interface RecoverResponse {
-    message: string;
     new_recovery_code: string;
 }
+
+/** Only needed where somebody types a password, so not every page loads it. */
+const accountTools = async () => {
+    const [{ accountKeys }, { askAccount, Refused }, { WrongCode }] = await Promise.all([import('./account/here'), import('./account/accountApi'), import('./account/accountKeys')]);
+    return { accountKeys, askAccount, Refused, WrongCode };
+};
+
+const KEYS_MS = 10_000;
+
+/** Nobody waits at the door for the keys. If something goes wrong with them, Crew asks for the password later. */
+const inTime = (work: Promise<unknown>) =>
+    Promise.race([work.catch((error) => console.error('Account key:', error)), new Promise((resolve) => setTimeout(resolve, KEYS_MS))]);
 
 // Stores
 export const isAuthenticated = writable<boolean>(false);
@@ -157,30 +169,25 @@ class AuthService {
         }
     }
 
-    async login(credentials: LoginRequest): Promise<LoginResponse> {
+    /**
+     * The password stays on the device, see account/secrets.ts. Signing in also brings the key for
+     * encrypted conversations here.
+     */
+    async login({ username, password }: LoginRequest): Promise<LoginResponse> {
         try {
             await this.signingOut;
-            const response = await fetch(`${config.apiBaseUrl}/auth/login`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(credentials),
-            });
-
-            if (!response.ok) {
-                const errorData = await response.json();
-                throw new Error(serverText(errorData, t`Anmeldung fehlgeschlagen`));
-            }
-
-            const data: LoginResponse = await response.json();
+            const { accountKeys, askAccount } = await accountTools();
+            const shown = await accountKeys.show(username, password);
+            const data = await askAccount<LoginResponse & { keys: KeysAnswer }>('login', 'POST', { username, proof: shown.proof, next: shown.next }, {}, t`Anmeldung fehlgeschlagen`);
 
             // Caches of another account must be gone before the first request of this one
             await claimDeviceFor(data.user.id);
             this.store(data.token, data.user);
+            this.token = data.token;
             if (typeof window !== 'undefined') {
                 localStorage.removeItem('auth_info');
             }
+            await inTime(accountKeys.settle(data.user.id, shown, data.keys));
             // The page is about to load anew in the language of the account, signed in. Until then
             // the form stays as it is.
             if (takeAccountLanguage(data.user.language)) await new Promise(() => {});
@@ -193,65 +200,47 @@ class AuthService {
         }
     }
 
-    async register(data: RegisterRequest): Promise<RegisterResponse> {
+    async register({ password, ...data }: RegisterRequest): Promise<RegisterResponse> {
         try {
-            const response = await fetch(`${config.apiBaseUrl}/auth/register`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(data),
-            });
-
-            if (!response.ok) {
-                const errorData = await response.json();
-                throw new Error(serverText(errorData, t`Registrierung fehlgeschlagen`));
-            }
-
-            const result: RegisterResponse = await response.json();
+            const { accountKeys, askAccount } = await accountTools();
+            const { login, code, key, recoveryCode, keep } = await accountKeys.make(password);
+            const result = await askAccount<LoginResponse>('register', 'POST', { ...data, login, code, key }, {}, t`Registrierung fehlgeschlagen`);
 
             await claimDeviceFor(result.user.id);
             this.setAuthState(result.token, result.user);
             if (typeof window !== 'undefined') {
                 localStorage.removeItem('auth_info');
             }
+            await inTime(keep(result.user.id));
 
-            return result;
+            return { ...result, recovery_code: recoveryCode };
         } catch (error) {
             console.error('Register error:', error);
             throw error;
         }
     }
 
-    async recoverPassword(data: RecoverRequest): Promise<RecoverResponse> {
-        const response = await fetch(`${config.apiBaseUrl}/auth/recover`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(data),
-        });
-
-        if (!response.ok) {
-            const errorData = await response.json();
-            throw new Error(serverText(errorData, t`Passwort-Wiederherstellung fehlgeschlagen`));
+    async recoverPassword({ username, recovery_code, new_password }: RecoverRequest): Promise<RecoverResponse> {
+        const { accountKeys, WrongCode } = await accountTools();
+        try {
+            return { new_recovery_code: await accountKeys.recover(username, recovery_code, new_password) };
+        } catch (error) {
+            throw error instanceof WrongCode ? new Error(serverText({ code: 'recovery_wrong' }, '')) : error;
         }
+    }
 
-        return response.json();
+    /** Who is signed in, for everything that asks for the password once more */
+    private who(): { id: string; username: string } {
+        const user = this.getStoredUser();
+        if (!this.token || !user) throw new Error(t`Nicht authentifiziert`);
+        return user;
     }
 
     async generateRecoveryCode(password: string): Promise<{ recovery_code: string }> {
-        const response = await fetch(`${config.apiBaseUrl}/auth/generate-recovery`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${this.token}`,
-            },
-            body: JSON.stringify({ password }),
-        });
-
-        if (!response.ok) {
-            const errorData = await response.json();
-            throw new Error(serverText(errorData, t`Recovery-Code konnte nicht erstellt werden`));
-        }
-
-        return response.json();
+        const { accountKeys } = await accountTools();
+        const code = accountKeys.newCode();
+        await accountKeys.setCode(this.who(), password, code);
+        return { recovery_code: code };
     }
 
     // Returns the invited modules, or null if the invite link is invalid/expired
@@ -330,10 +319,11 @@ class AuthService {
     async deleteAccount(password: string): Promise<void> {
         let response: Response;
         try {
+            const { proof } = await (await accountTools()).accountKeys.show(this.who().username, password);
             response = await fetch(`${config.apiBaseUrl}/auth/delete-account`, {
                 method: 'POST',
                 headers: this.getAuthHeaders(),
-                body: JSON.stringify({ password }),
+                body: JSON.stringify({ proof }),
             });
         } catch {
             throw new Error(t`Keine Antwort vom Server. Lade die Seite neu: Bist du dann noch angemeldet, ist dein Konto noch da.`);
@@ -495,32 +485,15 @@ class AuthService {
     }
 
     async changePassword(oldPassword: string, newPassword: string): Promise<void> {
-        if (!this.token) {
-            throw new Error(t`Nicht authentifiziert`);
-        }
-
-        const response = await fetch(`${config.apiBaseUrl}/auth/change-password`, {
-            method: 'PUT',
-            headers: {
-                ...this.getAuthHeaders(),
-                'Authorization': `Bearer ${this.token}`,
-            },
-            body: JSON.stringify({ old_password: oldPassword, new_password: newPassword }),
+        const { accountKeys, Refused } = await accountTools();
+        const token = await accountKeys.changePassword(this.who(), oldPassword, newPassword).catch((error) => {
+            throw error instanceof Refused && error.code === 'password_wrong' ? new Error(t`Das alte Passwort stimmt nicht.`) : error;
         });
-
-        if (!response.ok) {
-            const errorBody = await response.json().catch(() => ({}));
-            throw new Error(serverText(errorBody, t`Passwort konnte nicht geändert werden`));
-        }
-
-        const data = await response.json();
         // Update token in local state (old tokens were revoked)
-        if (data.token) {
-            this.token = data.token;
-            authToken.set(data.token);
-            if (typeof window !== 'undefined') {
-                localStorage.setItem('auth_token', data.token);
-            }
+        this.token = token;
+        authToken.set(token);
+        if (typeof window !== 'undefined') {
+            localStorage.setItem('auth_token', token);
         }
     }
 

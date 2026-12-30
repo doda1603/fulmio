@@ -73,8 +73,6 @@ func (s *crewShelf) MoveFile(file models.CrewImage, key string) (bool, error) {
 	return true, nil
 }
 
-func (s *crewShelf) SweepPasses(time.Time) error { return nil }
-
 func (s *crewShelf) Before() string { return s.before }
 func (s *crewShelf) Key(channelID string) string {
 	s.keys++

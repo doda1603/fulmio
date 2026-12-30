@@ -22,7 +22,7 @@ export type Sheet =
 	| { kind: 'you' }
 	| { kind: 'push' }
 	/** The own keys, and comparing them with those of the other person */
-	| { kind: 'keys' }
+	| { kind: 'keys'; code?: boolean }
 	| { kind: 'safety-number'; channel: CrewChannel }
 	| { kind: 'own-agents' }
 	/** `name`: somebody who has to be asked first */

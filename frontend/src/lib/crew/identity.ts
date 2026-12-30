@@ -1,14 +1,15 @@
-import { b64, deriveKey, importDataKey, KDF_ITER, newCode, newDataKey, newSalt, readCode, unB64, unwrapSlot, wrapSlot, type Slot } from '../crypto/keySlots';
+import { WrongCode } from '../account/accountKeys';
+import { sealingKey, type AccountKey } from '../account/secrets';
+import { b64, deriveKey, importDataKey, unB64, unwrapSlot, type Slot } from '../crypto/keySlots';
 
 /**
  * The keys of an account for encrypted conversations between two people. No browser storage and no
  * server here, only what is calculated.
  *
  * Every account has one pair of keys (ECDH on P-256, the only curve all browsers know that Crew runs
- * in). The private one lies encrypted on the server, with a random root key. That one is wrapped in a
- * slot for the recovery code, and for ten minutes in another one when somebody adds a device. Both
- * codes are made here and never leave the devices, so the server can hand all of this out without
- * being able to open it.
+ * in), and a new one if somebody begins anew. All private ones lie on the server in one piece,
+ * encrypted with the account key (account/secrets.ts). That one comes with signing in, so every
+ * device has them without anybody having to do something for it.
  */
 
 const CURVE = { name: 'ECDH', namedCurve: 'P-256' } as const;
@@ -27,26 +28,30 @@ export interface Sealed {
 	ct: string;
 }
 
-/** As it lies on the server, for the account alone */
+/** As it lies on the server, for the account alone. The secret holds this private key and all earlier ones that are known. */
 export interface StoredIdentity extends PublicIdentity {
 	secret: Sealed;
-	recovery: Slot<'recovery'>;
+	/** Which account key opens it. Empty: from before December 30, 2026, then there is only one private key inside. */
+	key_id: string;
+	/** Only in one from before, for the code Crew had of its own */
+	recovery?: Slot<'recovery'>;
 }
 
 /** What a device has once it is open */
 export interface OwnIdentity extends PublicIdentity {
 	/** For calculating, it cannot be read out */
 	private: CryptoKey;
-	/** To let in another device or to make a new code. Has to be readable for that. */
+	/** The key `secret` was encrypted with: the account key of that time */
 	root: Uint8Array<ArrayBuffer>;
+	/** The private key once more, to put it into the next secret. Missing on devices from before. */
+	secret?: Sealed;
 }
-
-/** The code does not open it */
-export class WrongCode extends Error {}
 
 /** Binds the private key to its account: the server cannot pass off one that belongs elsewhere or is older. */
 // eslint-disable-next-line no-restricted-syntax -- nobody sees it, and all versions of the app have to write it alike
-const bound = ({ user, version, public: point }: PublicIdentity) => new TextEncoder().encode(`fulmio crew identity 1|${user}|${version}|${point}`);
+const boundOne = ({ user, version, public: point }: PublicIdentity) => new TextEncoder().encode(`fulmio crew identity 1|${user}|${version}|${point}`);
+// eslint-disable-next-line no-restricted-syntax -- as above
+const boundAll = ({ user, version, public: point }: PublicIdentity, key: string) => new TextEncoder().encode(`fulmio crew identity 2|${user}|${version}|${point}|${key}`);
 
 const urlB64 = (text: string) => unB64(text.replace(/-/g, '+').replace(/_/g, '/'));
 
@@ -61,69 +66,65 @@ function pointOf({ x, y }: JsonWebKey): string {
 
 const importPrivate = (jwk: JsonWebKey) => crypto.subtle.importKey('jwk', jwk, CURVE, false, ['deriveBits']);
 
-// ---- Codes
-
-/** 80 bits, for years on paper */
-const RECOVERY_LENGTH = 16;
-/** 60 bits, together with the rounds of the derivation far beyond guessing, even for the server that keeps the slot */
-const DEVICE_LENGTH = 12;
-const PREFIX = 'CREW';
-
-export interface KeyCode {
-	type: 'recovery' | 'device';
-	code: string;
+async function seal(key: CryptoKey, additionalData: Uint8Array<ArrayBuffer>, value: unknown): Promise<Sealed> {
+	const iv = crypto.getRandomValues(new Uint8Array(12));
+	return { iv: b64(iv), ct: b64(new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData }, key, new TextEncoder().encode(JSON.stringify(value))))) };
 }
 
-/** Tells by its length which of the two somebody has entered. null for neither, such as the code of the account or of the finance plan. */
-export function readKeyCode(raw: string): KeyCode | null {
-	const compact = raw.toUpperCase().replace(/[^0-9A-Z]/g, '');
-	const code = readCode(compact.length === PREFIX.length + RECOVERY_LENGTH && compact.startsWith(PREFIX) ? compact.slice(PREFIX.length) : compact);
-	if (code?.length === RECOVERY_LENGTH) return { type: 'recovery', code };
-	return code?.length === DEVICE_LENGTH ? { type: 'device', code } : null;
+async function unseal<T>(key: CryptoKey, additionalData: Uint8Array<ArrayBuffer>, { iv, ct }: Sealed): Promise<T> {
+	return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unB64(iv), additionalData }, key, unB64(ct)))) as T;
 }
-
-async function slotFor<T extends KeyCode['type']>(root: Uint8Array<ArrayBuffer>, type: T, iter: number): Promise<{ code: string; slot: Slot<T> }> {
-	const code = newCode(type === 'recovery' ? RECOVERY_LENGTH : DEVICE_LENGTH);
-	const salt = newSalt();
-	const slot = await wrapSlot(root, await deriveKey(readCode(code)!, salt, iter), type, salt, iter);
-	return { code: type === 'recovery' ? `${PREFIX}-${code}` : code, slot };
-}
-
-/** A new recovery code. The server forgets the slot of the one before, so that one opens nothing any more. */
-export const newRecovery = ({ root }: OwnIdentity, iter = KDF_ITER) => slotFor(root, 'recovery', iter);
-
-/** A code that lets in one more device */
-export const newDevicePass = ({ root }: OwnIdentity, iter = KDF_ITER) => slotFor(root, 'device', iter);
 
 // ---- The keys themselves
 
-export async function createIdentity(user: string, version: number, iter = KDF_ITER): Promise<{ code: string; own: OwnIdentity; stored: StoredIdentity }> {
-	const pair = await crypto.subtle.generateKey(CURVE, true, ['deriveBits']);
-	const { crv, kty, d, x, y } = await crypto.subtle.exportKey('jwk', pair.privateKey);
-	const jwk = { crv, kty, d, x, y };
+/** How many earlier ones go along. Who begins anew more often than that has other worries. */
+const MOST = 20;
+
+async function ownFrom(user: string, version: number, jwk: JsonWebKey, { raw }: Pick<AccountKey, 'raw'>): Promise<OwnIdentity> {
 	const identity = { user, version, public: pointOf(jwk) };
-	const { raw: root, key } = await newDataKey();
-	const iv = crypto.getRandomValues(new Uint8Array(12));
-	const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: bound(identity) }, key, new TextEncoder().encode(JSON.stringify(jwk)));
-	const own = { ...identity, private: await importPrivate(jwk), root };
-	const { code, slot } = await newRecovery(own, iter);
-	return { code, own, stored: { ...identity, secret: { iv: b64(iv), ct: b64(new Uint8Array(ct)) }, recovery: slot } };
+	return { ...identity, private: await importPrivate(jwk), root: raw, secret: await seal(await importDataKey(raw), boundOne(identity), jwk) };
 }
 
-/** Opens what the server has with one of the two codes. Fails with `WrongCode`, and with anything else if the server has changed something. */
-export async function openIdentity(stored: StoredIdentity, slot: Slot, { code }: KeyCode): Promise<OwnIdentity> {
-	let root: Uint8Array<ArrayBuffer>;
+export async function createIdentity(user: string, version: number, key: AccountKey): Promise<OwnIdentity> {
+	const pair = await crypto.subtle.generateKey(CURVE, true, ['deriveBits']);
+	const { crv, kty, d, x, y } = await crypto.subtle.exportKey('jwk', pair.privateKey);
+	return ownFrom(user, version, { crv, kty, d, x, y }, key);
+}
+
+/** The private keys in there, the newest first */
+type Ring = { version: number; jwk: JsonWebKey }[];
+
+/** Everything this device can hand on, for the server. The first one is the one that counts. */
+export async function storedFrom(own: readonly OwnIdentity[], key: AccountKey): Promise<StoredIdentity> {
+	const { user, version, public: point } = own[0];
+	const identity = { user, version, public: point };
+	const ring: Ring = [];
+	for (const one of own.slice(0, MOST)) {
+		if (one.secret) ring.push({ version: one.version, jwk: await unseal<JsonWebKey>(await importDataKey(one.root), boundOne(one), one.secret) });
+	}
+	return { ...identity, key_id: key.id, secret: await seal(await sealingKey(key), boundAll(identity, key.id), ring) };
+}
+
+/** Opens what the server has. Fails if this is not the key for it, or if the server has changed something. */
+export async function openStored(stored: StoredIdentity, key: AccountKey): Promise<OwnIdentity[]> {
+	const { user, version, public: point, secret, key_id } = stored;
+	const identity = { user, version, public: point };
+	const cipher = await sealingKey(key);
+	const ring = key_id ? await unseal<Ring>(cipher, boundAll(identity, key.id), secret) : [{ version, jwk: await unseal<JsonWebKey>(cipher, boundOne(identity), secret) }];
+	const own = await Promise.all(ring.map((one) => ownFrom(user, one.version, one.jwk, key)));
+	if (own[0]?.version !== version || own[0].public !== point) throw new Error('the two keys do not belong together');
+	return own;
+}
+
+/** The root key from before there was an account key. It becomes the account key. */
+export async function openWithCrewCode(stored: StoredIdentity | null, code: string): Promise<Uint8Array<ArrayBuffer>> {
+	const slot = stored?.recovery;
+	if (!slot) throw new WrongCode();
 	try {
-		root = await unwrapSlot(slot, await deriveKey(code, slot.salt, slot.iter));
+		return await unwrapSlot(slot, await deriveKey(code, slot.salt, slot.iter));
 	} catch (error) {
 		throw error instanceof Error && error.name === 'OperationError' ? new WrongCode() : error;
 	}
-	const { user, version, public: point } = stored;
-	const identity = { user, version, public: point };
-	const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unB64(stored.secret.iv), additionalData: bound(identity) }, await importDataKey(root), unB64(stored.secret.ct));
-	const jwk = JSON.parse(new TextDecoder().decode(plain)) as JsonWebKey;
-	if (pointOf(jwk) !== point) throw new Error('the two keys do not belong together');
-	return { ...identity, private: await importPrivate(jwk), root };
 }
 
 // ---- Safety number

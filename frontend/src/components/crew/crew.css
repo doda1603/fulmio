@@ -3179,19 +3179,12 @@ html.dark :is(.cw-act[data-danger], .cw-act[data-danger] > svg) {
 	padding: 0.75rem;
 	font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 	/* The longest one still fits into one line on a small phone */
-	font-size: clamp(0.8125rem, 4.1vw, 1.125rem);
+	font-size: clamp(0.75rem, 3.9vw, 1.125rem);
 	font-weight: 600;
-	letter-spacing: 0.04em;
+	letter-spacing: 0.02em;
 	white-space: nowrap;
 	-webkit-user-select: all;
 	user-select: all;
-}
-.cw-code-wait {
-	font-family: inherit;
-	font-size: 0.9375rem;
-	font-weight: 400;
-	letter-spacing: 0;
-	color: var(--cw-dim);
 }
 .cw-code-input {
 	font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;

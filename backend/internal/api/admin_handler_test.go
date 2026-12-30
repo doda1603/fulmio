@@ -22,11 +22,10 @@ func TestAdminUserFormSaysWhatIsWrong(t *testing.T) {
 		send                       gin.HandlerFunc
 	}{
 		{"short name", german, `{"username":"ab","password":"long enough"}`, "Benutzername muss mindestens 3 Zeichen lang sein", h.CreateUser},
-		{"short password", german, `{"username":"anna","password":"1234567"}`, "Passwort muss mindestens 8 Zeichen lang sein", h.CreateUser},
-		{"short password", english, `{"username":"anna","password":"1234567"}`, "The password has to have at least 8 characters", h.CreateUser},
-		{"no password", german, `{"username":"anna"}`, "Passwort muss mindestens 8 Zeichen lang sein", h.CreateUser},
+		{"half a password", german, `{"username":"anna","login":{"salt":"AAAA"}}`, "Die Anfrage ist unvollständig", h.CreateUser},
+		{"half a password", english, `{"username":"anna","login":{"salt":"AAAA"}}`, "The request is incomplete", h.CreateUser},
 		{"new short name", german, `{"username":"ab"}`, "Benutzername muss mindestens 3 Zeichen lang sein", h.UpdateUser},
-		{"new short password", english, `{"password":"1234567"}`, "The password has to have at least 8 characters", h.UpdateUser},
+		{"half a new password", english, `{"login":{}}`, "The request is incomplete", h.UpdateUser},
 		{"nothing at all", german, `{}`, "Ungültige Anfrage", h.UpdateUser},
 	}
 	for _, tc := range cases {
@@ -41,6 +40,21 @@ func TestAdminUserFormSaysWhatIsWrong(t *testing.T) {
 		}
 		if w.Code != http.StatusBadRequest || got.Error != tc.want || got.Lang != tc.language {
 			t.Errorf("%s (%s): got %d %+v, want %q", tc.name, tc.language, w.Code, got, tc.want)
+		}
+	}
+}
+
+// A page from before December 30, 2026 sends the password itself. It must not be stored: nobody could sign in with it.
+func TestAdminPasswordsOfOldPages(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	h := NewAdminHandler(nil, nil)
+	for _, send := range []gin.HandlerFunc{h.CreateUser, h.UpdateUser} {
+		w := httptest.NewRecorder()
+		c, _ := gin.CreateTestContext(w)
+		c.Request = httptest.NewRequest(http.MethodPost, "/api/admin/users", strings.NewReader(`{"username":"anna","password":"lang genug"}`))
+		c.Set("user", &models.User{IsAdmin: true})
+		if send(c); w.Code != http.StatusBadRequest || !strings.Contains(w.Body.String(), "app_too_old") {
+			t.Errorf("got %d %s", w.Code, w.Body.String())
 		}
 	}
 }

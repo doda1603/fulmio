@@ -9,7 +9,7 @@ import { SheetBody, SheetHeader } from '../ui/BottomSheet';
 import { Icon } from '../ui/Icon';
 import { useCrew, useKeyring } from './context';
 import { Face } from './Face';
-import { KEYS_STATUS } from './Keys';
+import { keysNote } from './Keys';
 import { attempt, press, Problem, Switch } from './parts';
 
 /** One thing to set or to look at. `hot` waits for this account. */
@@ -69,7 +69,7 @@ function Both({ icon, title, note, on, save }: { icon: IconName; title: string; 
 function Entries({ view, onManage }: { view: CrewView; onManage: () => void }) {
 	const { open } = useCrew();
 	const { way } = usePushDevice();
-	const { status } = useKeyring();
+	const keys = useKeyring();
 	const superadmin = !!view.me?.superadmin;
 	if (view.status !== 'ready') return null;
 	return (
@@ -81,7 +81,7 @@ function Entries({ view, onManage }: { view: CrewView; onManage: () => void }) {
 				<Both icon="checks" title={t`Zeigen, was ich gelesen habe`} note={t`Zu zweit, mit zwei Häkchen. Gilt in beide Richtungen`} on={view.showsReads} save={(api, on) => api.setReads(on)} />
 			</Section>
 			<Section title={t`Sicherheit`}>
-				{status !== 'off' && <Entry icon="key" title={t`Verschlüsselung`} note={KEYS_STATUS[status]} onClick={() => open({ kind: 'keys' })} />}
+				{keys.status !== 'off' && <Entry icon="key" title={t`Verschlüsselung`} note={keysNote(keys)} onClick={() => open({ kind: 'keys' })} />}
 				<Entry icon="prohibit" title={t`Blockierte Personen`} count={view.blocked.length} onClick={() => open({ kind: 'blocked' })} />
 				{view.reports > 0 && <Entry icon="flag" title={t`Deine Meldungen`} count={view.reportNews} hot onClick={() => open({ kind: 'my-reports' })} />}
 			</Section>

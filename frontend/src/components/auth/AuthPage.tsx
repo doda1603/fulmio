@@ -1,7 +1,7 @@
 import { t } from '@lingui/core/macro';
 import { useEffect, useEffectEvent, useRef, useState, useTransition } from 'react';
 import { forgetDraft, isDraftView, keepDraft, readDraft, type DraftView } from '$lib/authDraft';
-import { authProblem, enabledModulesFrom, initialSelection, installPlatform, newPasswordError, normalizeRecoveryCode, solveProofOfWork, type InstallPromptEvent } from '$lib/authForm';
+import { authProblem, enabledModulesFrom, initialSelection, installPlatform, newPasswordError, solveProofOfWork, type InstallPromptEvent } from '$lib/authForm';
 import { authService, type InviteInfo, type RegisterRequest } from '$lib/authService';
 import { listOf } from '$lib/i18n/format';
 import { language } from '$lib/i18n/language';
@@ -186,10 +186,10 @@ export function AuthPage({ notice, inviteToken, onLoginSuccess, onShowInstallGui
 	function recover() {
 		const username = recovery.username.trim();
 		if (!username || !recovery.code.trim()) return setProblem(t`Bitte Benutzername und Recovery-Code eingeben.`);
-		const invalid = newPasswordError(recovery.password, recovery.repeat);
+		const invalid = newPasswordError(recovery.password, recovery.repeat, username);
 		if (invalid) return setProblem(invalid);
 		send(async () => {
-			const result = await authService.recoverPassword({ username, recovery_code: normalizeRecoveryCode(recovery.code), new_password: recovery.password });
+			const result = await authService.recoverPassword({ username, recovery_code: recovery.code, new_password: recovery.password });
 			setRecoveryCode(result.new_recovery_code || '');
 			setSignIn((last) => ({ ...last, username }));
 			setRecovery(EMPTY_RECOVERY);

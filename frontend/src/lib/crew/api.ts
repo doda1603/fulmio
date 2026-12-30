@@ -4,7 +4,6 @@ import { language } from '../i18n/language';
 import { SOURCE_LANGUAGE } from '../i18n/languages';
 import type { Refusal } from '../i18n/serverText';
 import { config } from '../config';
-import type { Slot } from '../crypto/keySlots';
 import type { CrewFilter } from './filter';
 import type { Lockout, OwnReports, Reason, Subject } from './reports';
 import type { CrewDigest } from './digest';
@@ -235,14 +234,11 @@ export type CrewApi = typeof crewApi;
 /** The keys of an account, see keyring.ts. The server does not say whose they are, it is known. */
 export const keysApi = (user: string): KeyringApi => ({
 	async get() {
-		const { identity, pass_until } = await json<{ identity: Omit<StoredIdentity, 'user'> | null; pass_until: string | null }>('/keys');
-		return { identity: identity && { ...identity, user }, pass_until };
+		const { identity, account } = await json<{ identity: Omit<StoredIdentity, 'user'> | null; account: string | null }>('/keys');
+		return { identity: identity && { ...identity, user }, account };
 	},
-	put: ({ user: _, ...stored }, password = '') => json('/keys', 'PUT', { ...stored, password }),
-	putRecovery: (version, slot, password) => json('/keys/recovery', 'PUT', { version, slot, password }),
-	putPass: (version, slot) => json<{ until: string }>('/keys/pass', 'PUT', { version, slot }),
-	dropPass: () => json('/keys/pass', 'DELETE'),
-	claimPass: async () => (await json<{ slot: Slot<'device'> | null }>('/keys/pass/claim', 'POST')).slot,
+	put: ({ user: _, ...stored }, proof) => json('/keys', 'PUT', { ...stored, proof }),
+	putSecret: ({ user: _, ...stored }, was, proof) => json('/keys/secret', 'PUT', { ...stored, was, proof }),
 	async peer(channel) {
 		const { user: other, identities } = await json<{ user: string; identities: Omit<PublicIdentity, 'user'>[] }>(`/channels/${channel}/peer-keys`);
 		return { user: other, identities: identities.map((identity) => ({ ...identity, user: other })) };

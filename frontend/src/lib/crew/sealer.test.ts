@@ -2,6 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { b64 } from '../crypto/keySlots';
 import { CrewError } from './api';
+import { newAccountKey } from '../account/secrets';
 import { createIdentity, type OwnIdentity, type PublicIdentity } from './identity';
 import { memoryStore } from './__tests__/memoryStore';
 import { createKeyring } from './keyring';
@@ -20,9 +21,9 @@ function world() {
 		const own = [...keys];
 		kept.set(user, own);
 		const api = {
-			get: async () => ({ identity: (published.get(user)?.[0] ?? null) as never, pass_until: null }),
+			get: async () => ({ identity: (published.get(user)?.[0] ?? null) as never, account: null }),
 			peer: vi.fn(async () => ({ user: peer, identities: published.get(peer) ?? [] })),
-			put: vi.fn(), putRecovery: vi.fn(), putPass: vi.fn(), dropPass: vi.fn(), claimPass: vi.fn()
+			put: vi.fn(), putSecret: vi.fn()
 		};
 		const keyring = createKeyring({ api, store, userId: user });
 		const make = () => createSealer({ keyring, store, filter: offends, userId: user, userName: user === 'ben' ? 'Ben' : 'Anna' });
@@ -41,7 +42,7 @@ describe('zwischen zweien', () => {
 	let anna: ReturnType<ReturnType<typeof world>['device']>;
 	let ben: ReturnType<ReturnType<typeof world>['device']>;
 	const keysOf = async (user: string, version = 1) => {
-		const { own } = await createIdentity(user, version, 1000);
+		const own = await createIdentity(user, version, await newAccountKey());
 		w.published.set(user, [{ user, version, public: own.public }, ...(w.published.get(user) ?? [])]);
 		return own;
 	};
@@ -127,7 +128,7 @@ describe('zwischen zweien', () => {
 
 		it('kann keinen fremden Schlüssel unterschieben, ohne dass jemand gefragt wird', async () => {
 			await write('Hallo');
-			const eva = (await createIdentity('ben', 2, 1000)).own;
+			const eva = await createIdentity('ben', 2, await newAccountKey());
 			w.published.set('ben', [{ user: 'ben', version: 2, public: eva.public }, ...w.published.get('ben')!]);
 			await anna.keyring.refresh();
 			await expect(anna.sealer.seal(room, 'm', { text: 'geheim' })).rejects.toBeInstanceOf(CrewError);

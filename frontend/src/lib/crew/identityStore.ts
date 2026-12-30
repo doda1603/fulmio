@@ -1,7 +1,7 @@
 import type { OwnIdentity, PublicIdentity } from './identity';
 
 /**
- * Where a device keeps the keys of Crew: IndexedDB, because it can hold a key that cannot be read out.
+ * Where a device keeps the account key and the keys of Crew: IndexedDB, because it can hold a key that cannot be read out.
  * Signing out deletes all of it (lib/pwa/accountData.ts), so this file has to stay free of texts and small.
  */
 
@@ -28,6 +28,14 @@ export interface Bond {
 	first: number | null;
 }
 
+/** The account key on this device, see account/secrets.ts */
+export interface StoredAccount {
+	id: string;
+	raw: Uint8Array<ArrayBuffer>;
+	/** The recovery code opens it too */
+	coded: boolean;
+}
+
 function run<T>(mode: IDBTransactionMode, use: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> {
 	return new Promise((resolve, reject) => {
 		const open = indexedDB.open(NAME, 1);
@@ -48,6 +56,8 @@ function run<T>(mode: IDBTransactionMode, use: (store: IDBObjectStore) => IDBReq
 }
 
 export const identityStore = {
+	account: async (user: string) => ((await run('readonly', (s) => s.get(`account:${user}`))) as StoredAccount | undefined) ?? null,
+	saveAccount: async (user: string, account: StoredAccount) => void (await run('readwrite', (s) => s.put(account, `account:${user}`))),
 	/** All versions this device knows, the newest first: what was written with older ones stays readable here */
 	own: async (user: string) => ((await run('readonly', (s) => s.get(`own:${user}`))) as OwnIdentity[] | undefined) ?? [],
 	async saveOwn(own: OwnIdentity): Promise<void> {
@@ -76,8 +86,20 @@ export function tighter(known: Bond | undefined, { peer = '', first = null }: Pa
 
 export type IdentityStore = typeof identityStore;
 
-/** Whether signing out here would take keys away. */
+/** Whether anything here can be opened */
 export const hasCrewKeys = (user: string): Promise<boolean> => identityStore.own(user).then((own) => own.length > 0, () => false);
+
+/**
+ * Whether signing out here would take away keys that nothing else brings back: only on a device from before
+ * December 30, 2026 that has not asked for the password since.
+ */
+export const hasLooseKeys = async (user: string): Promise<boolean> => {
+	try {
+		return !(await identityStore.account(user)) && (await identityStore.own(user)).length > 0;
+	} catch {
+		return false;
+	}
+};
 
 /** Everything of it, whoever it belongs to. Never fails: in a private window there is nothing to delete. */
 export function clearCrewKeys(idb: IDBFactory | undefined = globalThis.indexedDB): void {

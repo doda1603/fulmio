@@ -38,7 +38,7 @@ const translated = [
 	'src/routes/*.tsx',
 	'src/lib/{accountDeletion,aiConsent,authForm,authService,dashboardInsights,dashboardService,moduleCatalog,moduleSaver,moduleSelection,navItems,pushService}.ts',
 	'src/lib/{consumption,shopping,solar}*.ts',
-	'src/lib/{crew,i18n,push,react}/*.ts',
+	'src/lib/{account,crew,i18n,push,react}/*.ts',
 	'src/{components,lib}/{financePlan,weather}/**/*.{ts,tsx}',
 	'src/components/{admin,courses,forex}/**/*.{ts,tsx}',
 	'src/lib/{adminInsights,adminService,coursesService,currencies,forexService,financePlanPush,financePlanService}.ts',
@@ -68,7 +68,7 @@ const NOT_A_TEXT = `^(?![\\s\\S]*[äöüßÄÖÜ„])(?![\\s\\S]*(?:^|[\\s(])(?:
 // said by a screen reader, or behind a value (`${name} speichern`).
 const SHOWN = [
 	`JSXElement > JSXExpressionContainer > :matches(ConditionalExpression, LogicalExpression) > Literal[value=/[a-zäöü]{3}/i]:not([value=/^(?:${NAMES}|kWh)$/])`,
-	`JSXAttribute[name.name=/^(?:placeholder|title|alt|label|aria-label)$/] > Literal[value=/[a-zäöü]{3}|z\\.B/i]:not([value=/^(?:${NAMES}|SUPER-[X-]+)$/])`,
+	`JSXAttribute[name.name=/^(?:placeholder|title|alt|label|aria-label)$/] > Literal[value=/[a-zäöü]{3}|z\\.B/i]:not([value=/^(?:${NAMES}|FULMIO-[X-]+)$/])`,
 	'TemplateLiteral:not(CallExpression[callee.name=/^(?:t|plural)$/] *):not(TaggedTemplateExpression > *):not(JSXAttribute[name.name=/class/i] *):not(Property[key.name=/class/i] *) > TemplateElement[value.raw=/^(?!.*(?:[a-z]-[a-z0-9(]|:\\/|^[a-z]+:?$|^[\\s±°]*(?:kWh?|[KMG]B|ms|min|ct|W\\/m²|[kcm]?m(?:\\/h)?|°?C|hPa|Bearer|all|px[, ]*\\S*)[\\s·]*$|(?:scale|rotate|inset)\\(|base64|HTTP |deg[),]|px round|Failed to)).*(?:^|[\\s(])[A-Za-zÄÖÜäöüß]{2,}(?:[\\s.,!?…:)]|$)/]'
 ];
 

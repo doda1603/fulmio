@@ -747,9 +747,9 @@ msgstr "Auf diesem Gerät einschalten"
 msgid "Auf diesem Gerät kommt nichts mehr an."
 msgstr "Auf diesem Gerät kommt nichts mehr an."
 
-#: src/components/AuthNavbar.tsx
-msgid "Auf diesem Gerät liegen deine Schlüssel für verschlüsselte Unterhaltungen in Crew. Abmelden löscht sie. Um den Verlauf wieder zu lesen, brauchst du dann deinen Wiederherstellungscode oder ein anderes Gerät, das schon dabei ist. Trotzdem abmelden?"
-msgstr "Auf diesem Gerät liegen deine Schlüssel für verschlüsselte Unterhaltungen in Crew. Abmelden löscht sie. Um den Verlauf wieder zu lesen, brauchst du dann deinen Wiederherstellungscode oder ein anderes Gerät, das schon dabei ist. Trotzdem abmelden?"
+#: src/lib/i18n/serverText.ts
+msgid "Auf einem anderen Gerät hat sich gerade etwas geändert. Bitte versuch es noch einmal."
+msgstr "Auf einem anderen Gerät hat sich gerade etwas geändert. Bitte versuch es noch einmal."
 
 #: src/components/push/PushHere.tsx
 msgid "Auf iPhone und iPad geht das in der App"
@@ -948,14 +948,6 @@ msgid "Bitte Benutzername und Recovery-Code eingeben."
 msgstr "Bitte Benutzername und Recovery-Code eingeben."
 
 #: src/lib/i18n/serverText.ts
-msgid "Bitte gib dein altes und dein neues Passwort ein."
-msgstr "Bitte gib dein altes und dein neues Passwort ein."
-
-#: src/lib/i18n/serverText.ts
-msgid "Bitte gib dein Passwort ein."
-msgstr "Bitte gib dein Passwort ein."
-
-#: src/lib/i18n/serverText.ts
 msgid "Bitte gib deinen Benutzernamen ein."
 msgstr "Bitte gib deinen Benutzernamen ein."
 
@@ -1038,10 +1030,6 @@ msgstr "Crew wählt nur Anbieter, die nicht damit trainieren, und normalerweise 
 msgid "Cryptokurse"
 msgstr "Cryptokurse"
 
-#: src/components/auth/RecoveryCodeCard.tsx
-msgid "Damit setzt du dein Passwort zurück, falls du es vergisst. Es gibt keine E-Mail, über die das sonst ginge."
-msgstr "Damit setzt du dein Passwort zurück, falls du es vergisst. Es gibt keine E-Mail, über die das sonst ginge."
-
 #: src/lib/push/way.ts
 msgid "Danach hierher zurückkommen"
 msgstr "Danach hierher zurückkommen"
@@ -1055,7 +1043,11 @@ msgstr "dann {0}"
 msgid "Dann bleibt es still, in allen Modulen. Durch kommen nur Unwetterwarnungen ab Stufe 3, Gewitter mit Hagel und was du auf eine Uhrzeit gelegt hast."
 msgstr "Dann bleibt es still, in allen Modulen. Durch kommen nur Unwetterwarnungen ab Stufe 3, Gewitter mit Hagel und was du auf eine Uhrzeit gelegt hast."
 
-#: src/lib/i18n/serverText.ts
+#: src/lib/authForm.ts
+msgid "Darin steckt fast nur dein Benutzername. Nimm etwas anderes, zum Beispiel drei Wörter hintereinander."
+msgstr "Darin steckt fast nur dein Benutzername. Nimm etwas anderes, zum Beispiel drei Wörter hintereinander."
+
+#: src/lib/authService.ts
 msgid "Das alte Passwort stimmt nicht."
 msgstr "Das alte Passwort stimmt nicht."
 
@@ -1096,6 +1088,10 @@ msgstr "Das hat nicht geklappt."
 msgid "Das hat nicht geklappt. Bitte noch einmal."
 msgstr "Das hat nicht geklappt. Bitte noch einmal."
 
+#: src/lib/account/accountApi.ts
+msgid "Das hat nicht geklappt. Bitte versuch es noch einmal."
+msgstr "Das hat nicht geklappt. Bitte versuch es noch einmal."
+
 #: src/components/account/DeleteAccountPage.tsx
 #: src/lib/authService.ts
 msgid "Das hat nicht geklappt. Dein Konto ist noch da."
@@ -1105,6 +1101,10 @@ msgstr "Das hat nicht geklappt. Dein Konto ist noch da."
 msgid "Das iPhone braucht dafür mindestens iOS 16.4."
 msgstr "Das iPhone braucht dafür mindestens iOS 16.4."
 
+#: src/lib/authForm.ts
+msgid "Das ist leicht zu erraten. Nimm etwas anderes, zum Beispiel drei Wörter hintereinander."
+msgstr "Das ist leicht zu erraten. Nimm etwas anderes, zum Beispiel drei Wörter hintereinander."
+
 #: src/components/push/NotificationsPage.tsx
 #: src/components/push/useSetting.ts
 msgid "Das ließ sich nicht speichern."
@@ -1113,10 +1113,6 @@ msgstr "Das ließ sich nicht speichern."
 #: src/lib/authForm.ts
 msgid "Das Passwort braucht mindestens {PASSWORD_MIN} Zeichen."
 msgstr "Das Passwort braucht mindestens {PASSWORD_MIN} Zeichen."
-
-#: src/lib/i18n/serverText.ts
-msgid "Das Passwort braucht mindestens 8 Zeichen."
-msgstr "Das Passwort braucht mindestens 8 Zeichen."
 
 #: src/lib/i18n/serverText.ts
 msgid "Das Passwort konnte nicht geändert werden, dein Code gilt weiter."
@@ -1133,6 +1129,10 @@ msgstr "Das war gerade sehr oft. Bitte später noch einmal."
 #: src/components/weather/WeatherPush.tsx
 msgid "Das Wetter meldet sich für deinen Standardort. Merk dir dafür im Wetter zuerst einen Ort."
 msgstr "Das Wetter meldet sich für deinen Standardort. Merk dir dafür im Wetter zuerst einen Ort."
+
+#: src/lib/authForm.ts
+msgid "Das wird als Erstes ausprobiert. Nimm etwas anderes, zum Beispiel drei Wörter hintereinander."
+msgstr "Das wird als Erstes ausprobiert. Nimm etwas anderes, zum Beispiel drei Wörter hintereinander."
 
 #: src/components/account/DeleteAccountPage.tsx
 msgid "Das wird gelöscht"
@@ -1218,6 +1218,10 @@ msgstr "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an."
 #: src/lib/authService.ts
 msgid "Deine Sitzung wurde beendet. Bitte melde dich erneut an."
 msgstr "Deine Sitzung wurde beendet. Bitte melde dich erneut an."
+
+#: src/components/AuthNavbar.tsx
+msgid "Deine verschlüsselten Nachrichten sind noch nicht mit deinem Passwort gesichert. Öffne zuerst Crew und gib es dort einmal ein, sonst sind sie nach dem Abmelden weg. Trotzdem abmelden?"
+msgstr "Deine verschlüsselten Nachrichten sind noch nicht mit deinem Passwort gesichert. Öffne zuerst Crew und gib es dort einmal ein, sonst sind sie nach dem Abmelden weg. Trotzdem abmelden?"
 
 #: src/components/auth/AuthPage.tsx
 msgid "Deine Werkzeuge für den Alltag unter einem Login."
@@ -1432,6 +1436,10 @@ msgstr "Diese Fassung der App kann keine Meldungen empfangen"
 #: src/lib/push/way.ts
 msgid "Diese Fassung der App kann keine Meldungen empfangen."
 msgstr "Diese Fassung der App kann keine Meldungen empfangen."
+
+#: src/lib/i18n/serverText.ts
+msgid "Diese Fassung von Fulmio ist dafür zu alt. Lade die App neu oder hol dir das Update."
+msgstr "Diese Fassung von Fulmio ist dafür zu alt. Lade die App neu oder hol dir das Update."
 
 #: src/lib/i18n/serverText.ts
 msgid "Diese Liste gibt es nicht mehr oder du bist kein Mitglied."
@@ -1891,6 +1899,14 @@ msgstr "Extreme Schwüle"
 msgid "Extremes Gewitter"
 msgstr "Extremes Gewitter"
 
+#: src/components/navbar/ChangePasswordModal.tsx
+msgid "Falls du dein Passwort vergisst, bringt er dein Konto und deine verschlüsselten Nachrichten zurück. Ein neuer ersetzt den alten."
+msgstr "Falls du dein Passwort vergisst, bringt er dein Konto und deine verschlüsselten Nachrichten zurück. Ein neuer ersetzt den alten."
+
+#: src/components/auth/RecoveryCodeCard.tsx
+msgid "Falls du dein Passwort vergisst, bringt er dein Konto und deine verschlüsselten Nachrichten zurück. Eine E-Mail dafür gibt es nicht, und wir kennen den Code auch nicht."
+msgstr "Falls du dein Passwort vergisst, bringt er dein Konto und deine verschlüsselten Nachrichten zurück. Eine E-Mail dafür gibt es nicht, und wir kennen den Code auch nicht."
+
 #: src/lib/weather/utils.ts
 msgid "fast windstill"
 msgstr "fast windstill"
@@ -2049,10 +2065,6 @@ msgstr "Fulmio, Wetter, Finanzplan, Einkaufsliste, Kryptokurse, Währungsrechner
 #: src/components/weather/PushPreferencesForm.tsx
 msgid "Für die Meldung bitte mindestens eine wählen."
 msgstr "Für die Meldung bitte mindestens eine wählen."
-
-#: src/lib/i18n/serverText.ts
-msgid "Für dieses Konto gibt es keinen Recovery-Code."
-msgstr "Für dieses Konto gibt es keinen Recovery-Code."
 
 #: src/lib/consumptionService.ts
 msgid "Gas"
@@ -3039,9 +3051,12 @@ msgid "Mikrofon unterbrochen"
 msgstr "Mikrofon unterbrochen"
 
 #: src/components/navbar/ChangePasswordModal.tsx
-#: src/lib/authForm.ts
 msgid "Mindestens {PASSWORD_MIN} Zeichen"
 msgstr "Mindestens {PASSWORD_MIN} Zeichen"
+
+#: src/lib/authForm.ts
+msgid "Mindestens {PASSWORD_MIN} Zeichen, am besten drei Wörter"
+msgstr "Mindestens {PASSWORD_MIN} Zeichen, am besten drei Wörter"
 
 #: src/lib/weather/astronomy.ts
 msgid "Minimal"
@@ -3061,12 +3076,8 @@ msgid "mit Böen bis {gust} km/h"
 msgstr "mit Böen bis {gust} km/h"
 
 #: src/components/auth/RecoverView.tsx
-msgid "Mit dem Recovery-Code, den du bei der Registrierung bekommen hast."
-msgstr "Mit dem Recovery-Code, den du bei der Registrierung bekommen hast."
-
-#: src/components/navbar/ChangePasswordModal.tsx
-msgid "Mit einem Recovery-Code kannst du dein Passwort zurücksetzen, falls du es vergisst. Bewahre ihn sicher auf."
-msgstr "Mit einem Recovery-Code kannst du dein Passwort zurücksetzen, falls du es vergisst. Bewahre ihn sicher auf."
+msgid "Mit deinem Recovery-Code. Er bringt auch deine verschlüsselten Nachrichten zurück."
+msgstr "Mit deinem Recovery-Code. Er bringt auch deine verschlüsselten Nachrichten zurück."
 
 #: src/lib/weather/utils.ts
 msgid "mit leichten Böen"
@@ -3547,7 +3558,7 @@ msgstr "Passwort erfolgreich geändert"
 msgid "Passwort geändert"
 msgstr "Passwort geändert"
 
-#: src/lib/authService.ts
+#: src/lib/account/accountApi.ts
 msgid "Passwort konnte nicht geändert werden"
 msgstr "Passwort konnte nicht geändert werden"
 
@@ -3570,7 +3581,7 @@ msgstr "Passwort wiederholen"
 msgid "Passwort zurücksetzen"
 msgstr "Passwort zurücksetzen"
 
-#: src/lib/authService.ts
+#: src/lib/account/accountApi.ts
 msgid "Passwort-Wiederherstellung fehlgeschlagen"
 msgstr "Passwort-Wiederherstellung fehlgeschlagen"
 
@@ -3652,7 +3663,7 @@ msgstr "Recovery-Code"
 msgid "Recovery-Code {0}"
 msgstr "Recovery-Code {0}"
 
-#: src/lib/authService.ts
+#: src/lib/account/accountApi.ts
 msgid "Recovery-Code konnte nicht erstellt werden"
 msgstr "Recovery-Code konnte nicht erstellt werden"
 
@@ -3835,8 +3846,8 @@ msgid "Schön, dass du wieder da bist."
 msgstr "Schön, dass du wieder da bist."
 
 #: src/components/navbar/ChangePasswordModal.tsx
-msgid "Schreibe diesen Code auf oder mache einen Screenshot. Er wird nach Schließen nicht erneut angezeigt."
-msgstr "Schreibe diesen Code auf oder mache einen Screenshot. Er wird nach Schließen nicht erneut angezeigt."
+msgid "Schreib ihn auf Papier oder leg ihn in einen Passwortmanager. Er wird nach dem Schließen nicht noch einmal angezeigt."
+msgstr "Schreib ihn auf Papier oder leg ihn in einen Passwortmanager. Er wird nach dem Schließen nicht noch einmal angezeigt."
 
 #: src/lib/weather/hazards.ts
 msgid "schwere Böen möglich"

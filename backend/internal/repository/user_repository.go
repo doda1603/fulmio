@@ -12,13 +12,14 @@ import (
 	"github.com/go-sql-driver/mysql"
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
-	"golang.org/x/crypto/bcrypt"
 
 	"fulmio/backend/internal/models"
 )
 
 type UserRepository struct {
 	db *sqlx.DB
+	// nil without a PASSWORD_SECRET
+	vault *PasswordVault
 }
 
 // SetSharesDefaultList decides whether a user shares the default shopping list with the admins
@@ -62,86 +63,6 @@ func (r *UserRepository) UpdateUsername(userID, newUsername string) error {
 		return fmt.Errorf("failed to update username: %w", usernameTaken(err))
 	}
 	return nil
-}
-
-// UpdatePassword updates a user's password (hashed)
-func (r *UserRepository) UpdatePassword(userID, newPassword string) error {
-	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(newPassword), bcrypt.DefaultCost)
-	if err != nil {
-		return fmt.Errorf("failed to hash password: %w", err)
-	}
-	_, err = r.db.Exec(`UPDATE users SET password = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`, string(hashedPassword), userID)
-	if err != nil {
-		return fmt.Errorf("failed to update password: %w", err)
-	}
-	return nil
-}
-
-// ReplacePassword sets a new password and ends every session of the account
-// (token_version) in one statement. As two steps, a failed second one left
-// the old sessions alive although the password had changed.
-func (r *UserRepository) ReplacePassword(userID, newPassword string) error {
-	hashed, err := bcrypt.GenerateFromPassword([]byte(newPassword), bcrypt.DefaultCost)
-	if err != nil {
-		return fmt.Errorf("failed to hash password: %w", err)
-	}
-	ok, err := r.changePassword(userID, `UPDATE users SET password = ?, token_version = token_version + 1, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
-		string(hashed), userID)
-	if err != nil {
-		return fmt.Errorf("failed to replace password: %w", err)
-	}
-	if !ok {
-		return fmt.Errorf("failed to replace password: user %s not found", userID)
-	}
-	return nil
-}
-
-// changePassword runs the update and, with it, ends everything that works
-// without the password: a phone somebody has lost must not go on showing
-// messages, a copied widget token must not go on telling where they live, and
-// no other device may come in with a code from before (crew_key_passes).
-// Either all of it happens or nothing. Devices that sign in again switch push
-// on again by themselves (lib/push/device.ts), a widget needs a new token.
-func (r *UserRepository) changePassword(userID, update string, args ...any) (changed bool, err error) {
-	tx, err := r.db.Beginx()
-	if err != nil {
-		return false, err
-	}
-	defer tx.Rollback()
-	res, err := tx.Exec(update, args...)
-	if err != nil {
-		return false, err
-	}
-	if n, err := res.RowsAffected(); err != nil || n == 0 {
-		return false, err
-	}
-	for _, table := range []string{"push_subscriptions", "weather_widget_tokens", "crew_key_passes"} {
-		if _, err := tx.Exec(`DELETE FROM `+table+` WHERE user_id = ?`, userID); err != nil {
-			return false, err
-		}
-	}
-	return true, tx.Commit()
-}
-
-// ResetPasswordWithCode sets a new password and a new recovery code and ends
-// every session, in one statement and only while oldCodeHash is still the
-// stored code: two resets with the same code cannot both succeed. ok=false
-// means the code was used in between; then nothing changed. Before, password,
-// sessions and code were three steps, and a failed last one showed the user a
-// new code that never worked while the old one stayed valid.
-func (r *UserRepository) ResetPasswordWithCode(userID, newPassword, oldCodeHash, newCodeHash string) (ok bool, err error) {
-	hashed, err := bcrypt.GenerateFromPassword([]byte(newPassword), bcrypt.DefaultCost)
-	if err != nil {
-		return false, fmt.Errorf("failed to hash password: %w", err)
-	}
-	ok, err = r.changePassword(userID, `UPDATE users
-		SET password = ?, recovery_code_hash = ?, token_version = token_version + 1, updated_at = CURRENT_TIMESTAMP
-		WHERE id = ? AND recovery_code_hash = ?`,
-		string(hashed), newCodeHash, userID, oldCodeHash)
-	if err != nil {
-		return false, fmt.Errorf("failed to reset password: %w", err)
-	}
-	return ok, nil
 }
 
 // SetAdmin toggles admin flag for a user
@@ -307,7 +228,7 @@ func (r *UserRepository) EnsureSchema() error {
 	}
 	// Nobody becomes an admin here, least of all by name: anybody can register
 	// one. The first admin of a new installation is set in the database.
-	return nil
+	return r.ensureKeySchema()
 }
 
 // SetThemePreference updates the theme preference for a user
@@ -343,7 +264,7 @@ func NewUserRepository(db *sqlx.DB) *UserRepository {
 // GetUserByUsername retrieves a user by username
 func (r *UserRepository) GetUserByUsername(username string) (*models.User, error) {
 	query := `
-		SELECT id, username, password, is_admin, shares_default_list, theme_preference, language, weather_model, weather_view_mode, use_gps_default, dashboard_widget_order, module_permissions, enabled_modules, recovery_code_hash, last_activity, token_version, created_at, updated_at
+		SELECT id, username, password, password_salt, is_admin, shares_default_list, theme_preference, language, weather_model, weather_view_mode, use_gps_default, dashboard_widget_order, module_permissions, enabled_modules, recovery_code_hash, last_activity, token_version, created_at, updated_at
 		FROM users 
 		WHERE username = ?
 	`
@@ -364,7 +285,7 @@ func (r *UserRepository) GetUserByUsername(username string) (*models.User, error
 // GetUserByID retrieves a user by ID
 func (r *UserRepository) GetUserByID(id string) (*models.User, error) {
 	query := `
-		SELECT id, username, password, is_admin, shares_default_list, theme_preference, language, weather_model, weather_view_mode, use_gps_default, dashboard_widget_order, module_permissions, enabled_modules, recovery_code_hash, last_activity, token_version, created_at, updated_at
+		SELECT id, username, password, password_salt, is_admin, shares_default_list, theme_preference, language, weather_model, weather_view_mode, use_gps_default, dashboard_widget_order, module_permissions, enabled_modules, recovery_code_hash, last_activity, token_version, created_at, updated_at
 		FROM users 
 		WHERE id = ?
 	`
@@ -382,18 +303,19 @@ func (r *UserRepository) GetUserByID(id string) (*models.User, error) {
 	return &user, nil
 }
 
-// CreateUser creates a new user with hashed password
-func (r *UserRepository) CreateUser(username, password string) (*models.User, error) {
-	// Hash the password
-	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+// CreateUser creates an account for somebody else. It gets its key once they sign in.
+func (r *UserRepository) CreateUser(username string, login models.SignIn) (*models.User, error) {
+	id := uuid.New().String()
+	password, err := r.hashed(id, login.Proof)
 	if err != nil {
-		return nil, fmt.Errorf("failed to hash password: %w", err)
+		return nil, err
 	}
 
 	user := &models.User{
-		ID:                uuid.New().String(),
+		ID:                id,
 		Username:          username,
-		Password:          string(hashedPassword),
+		Password:          password,
+		PasswordSalt:      login.Salt,
 		IsAdmin:           false,
 		SharesDefaultList: false,
 		ThemePreference:   "system",
@@ -407,11 +329,11 @@ func (r *UserRepository) CreateUser(username, password string) (*models.User, er
 	}
 
 	query := `
-		INSERT INTO users (id, username, password, is_admin, shares_default_list, theme_preference, language, weather_model, use_gps_default, module_permissions, token_version, created_at, updated_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		INSERT INTO users (id, username, password, password_salt, is_admin, shares_default_list, theme_preference, language, weather_model, use_gps_default, module_permissions, token_version, created_at, updated_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 	`
 
-	_, err = r.db.Exec(query, user.ID, user.Username, user.Password, user.IsAdmin, user.SharesDefaultList, user.ThemePreference, user.Language, user.WeatherModel, user.UseGpsDefault, user.ModulePermissionsJSON(), user.TokenVersion, user.CreatedAt, user.UpdatedAt)
+	_, err = r.db.Exec(query, user.ID, user.Username, user.Password, user.PasswordSalt, user.IsAdmin, user.SharesDefaultList, user.ThemePreference, user.Language, user.WeatherModel, user.UseGpsDefault, user.ModulePermissionsJSON(), user.TokenVersion, user.CreatedAt, user.UpdatedAt)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create user: %w", usernameTaken(err))
 	}
@@ -419,17 +341,25 @@ func (r *UserRepository) CreateUser(username, password string) (*models.User, er
 	return user, nil
 }
 
-// CreateUserSelfRegister creates a new user via self-registration with custom permissions and enabled modules
-func (r *UserRepository) CreateUserSelfRegister(username, password, language string, modulePerms, enabledModules models.ModulePermissions) (*models.User, error) {
-	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+// CreateUserSelfRegister creates a new user via self-registration with custom permissions and enabled
+// modules, together with the recovery code and the key: an account without them would be a trap.
+func (r *UserRepository) CreateUserSelfRegister(username string, login models.SignIn, code string, key *models.AccountKey, language string, modulePerms, enabledModules models.ModulePermissions) (*models.User, error) {
+	id := uuid.New().String()
+	password, err := r.hashed(id, login.Proof)
 	if err != nil {
-		return nil, fmt.Errorf("failed to hash password: %w", err)
+		return nil, err
+	}
+	codeHash, err := bcryptOf(code)
+	if err != nil {
+		return nil, err
 	}
 
 	user := &models.User{
-		ID:                uuid.New().String(),
+		ID:                id,
 		Username:          username,
-		Password:          string(hashedPassword),
+		Password:          password,
+		PasswordSalt:      login.Salt,
+		RecoveryCodeHash:  codeHash,
 		IsAdmin:           false,
 		SharesDefaultList: false,
 		ThemePreference:   "system",
@@ -444,22 +374,21 @@ func (r *UserRepository) CreateUserSelfRegister(username, password, language str
 	}
 
 	query := `
-		INSERT INTO users (id, username, password, is_admin, shares_default_list, theme_preference, language, weather_model, use_gps_default, module_permissions, enabled_modules, recovery_code_hash, token_version, created_at, updated_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		INSERT INTO users (id, username, password, password_salt, is_admin, shares_default_list, theme_preference, language, weather_model, use_gps_default, module_permissions, enabled_modules, recovery_code_hash, token_version, created_at, updated_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 	`
 
-	_, err = r.db.Exec(query, user.ID, user.Username, user.Password, user.IsAdmin, user.SharesDefaultList, user.ThemePreference, user.Language, user.WeatherModel, user.UseGpsDefault, user.ModulePermissionsJSON(), user.EnabledModulesJSON(), user.RecoveryCodeHash, user.TokenVersion, user.CreatedAt, user.UpdatedAt)
+	err = r.inTx(func(tx *sqlx.Tx) error {
+		if _, err := tx.Exec(query, user.ID, user.Username, user.Password, user.PasswordSalt, user.IsAdmin, user.SharesDefaultList, user.ThemePreference, user.Language, user.WeatherModel, user.UseGpsDefault, user.ModulePermissionsJSON(), user.EnabledModulesJSON(), user.RecoveryCodeHash, user.TokenVersion, user.CreatedAt, user.UpdatedAt); err != nil {
+			return err
+		}
+		return r.insertKey(tx, user.ID, key)
+	})
 	if err != nil {
 		return nil, fmt.Errorf("failed to create user: %w", usernameTaken(err))
 	}
 
 	return user, nil
-}
-
-// ValidatePassword checks if the provided password matches the user's password
-func (r *UserRepository) ValidatePassword(user *models.User, password string) bool {
-	err := bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(password))
-	return err == nil
 }
 
 // IncrementTokenVersion revokes all existing tokens for the user by bumping token_version
@@ -529,15 +458,6 @@ func (r *UserRepository) UpdateLastActivity(userID string) error {
 	_, err := r.db.Exec(`UPDATE users SET last_activity = CURRENT_TIMESTAMP WHERE id = ?`, userID)
 	if err != nil {
 		return fmt.Errorf("failed to update last_activity: %w", err)
-	}
-	return nil
-}
-
-// SetRecoveryCodeHash updates the recovery code hash for a user
-func (r *UserRepository) SetRecoveryCodeHash(userID, hash string) error {
-	_, err := r.db.Exec(`UPDATE users SET recovery_code_hash = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`, hash, userID)
-	if err != nil {
-		return fmt.Errorf("failed to set recovery_code_hash: %w", err)
 	}
 	return nil
 }
