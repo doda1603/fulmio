@@ -6,6 +6,10 @@ import (
 	"slices"
 	"sync"
 	"time"
+
+	"github.com/google/uuid"
+
+	"fulmio/backend/internal/models"
 )
 
 const (
@@ -49,19 +53,27 @@ type voicePeer struct {
 type CrewVoice struct {
 	mu    sync.Mutex
 	rooms map[string]map[string]*voicePeer // channel → device
-	seq   int
-	grace time.Duration
+	// calls has one for every room, with when it began and who was in it
+	calls map[string]*models.CrewCall
+	book  callBook
+	// server names this process: after a restart another one takes the calls over
+	server string
+	seq    int
+	grace  time.Duration
 	// order keeps an older list from arriving after a newer one
 	order sync.Mutex
 	// changed is called without the lock whenever somebody comes or goes
-	changed func(channelID string, people []VoicePerson)
+	changed func(channelID string, people []VoicePerson, age *int64)
 }
 
 func NewCrewVoice() *CrewVoice {
-	return &CrewVoice{rooms: map[string]map[string]*voicePeer{}, grace: crewVoiceGrace, changed: func(string, []VoicePerson) {}}
+	return &CrewVoice{rooms: map[string]map[string]*voicePeer{}, calls: map[string]*models.CrewCall{}, server: uuid.New().String(),
+		grace: crewVoiceGrace, changed: func(string, []VoicePerson, *int64) {}}
 }
 
-func (v *CrewVoice) OnChange(changed func(channelID string, people []VoicePerson)) {
+// OnChange hears who is in a channel now. The age is that of the conversation in
+// milliseconds, nil as long as a call only rings.
+func (v *CrewVoice) OnChange(changed func(channelID string, people []VoicePerson, age *int64)) {
 	v.changed = changed
 }
 
@@ -81,7 +93,10 @@ func (v *CrewVoice) list(channelID string) []VoicePerson {
 func (v *CrewVoice) announce(channelID string) {
 	v.order.Lock()
 	defer v.order.Unlock()
-	v.changed(channelID, v.People(channelID))
+	v.mu.Lock()
+	people, age := v.list(channelID), v.age(channelID)
+	v.mu.Unlock()
+	v.changed(channelID, people, age)
 }
 
 // People lists who is in a channel, the ones who came first at the top.
@@ -123,8 +138,9 @@ func (v *CrewVoice) tell(client *CrewClient, event crewVoiceEvent) {
 
 // Join lets a device into the conversation, or back into it after its
 // connection broke. An account is in one conversation with one device: joining
-// somewhere else ends the other one.
-func (v *CrewVoice) Join(client *CrewClient, channelID string, person VoicePerson) (first bool, err error) {
+// somewhere else ends the other one. `left` is the call that went on here before
+// the server was restarted, see entered. First is true if it begins with this.
+func (v *CrewVoice) Join(client *CrewClient, channelID string, person VoicePerson, left *models.CrewCall) (first bool, err error) {
 	v.mu.Lock()
 	touched, fresh := []string{}, false
 	if known := v.rooms[channelID][person.ID]; known != nil && known.UserID == person.UserID {
@@ -150,12 +166,15 @@ func (v *CrewVoice) Join(client *CrewClient, channelID string, person VoicePerso
 		}
 		if v.rooms[channelID] == nil {
 			v.rooms[channelID] = map[string]*voicePeer{}
-			first = true
 		}
 		v.seq++
 		fresh = true
 		person.Camera, person.Screen = v.free(channelID, person.ID, person.Camera, person.Screen)
 		v.rooms[channelID][person.ID] = &voicePeer{VoicePerson: person, client: client, seq: v.seq}
+		first = v.entered(channelID, person, left)
+		for _, id := range touched {
+			v.settle(id)
+		}
 	}
 	v.tell(client, crewVoiceEvent{Action: "joined", Channel: channelID, Fresh: fresh, People: v.list(channelID)})
 	v.mu.Unlock()
@@ -203,6 +222,7 @@ func (v *CrewVoice) Leave(client *CrewClient, channelID, id string) {
 			v.remove(channelID, other)
 		}
 	}
+	v.settle(channelID)
 	v.mu.Unlock()
 	if left {
 		v.announce(channelID)
@@ -221,6 +241,7 @@ func (v *CrewVoice) Drop(client *CrewClient) {
 			peer.gone = time.AfterFunc(v.grace, func() {
 				v.mu.Lock()
 				still := v.rooms[channelID][id] == peer && peer.gone != nil && v.remove(channelID, id)
+				v.settle(channelID)
 				v.mu.Unlock()
 				if still {
 					v.announce(channelID)
@@ -241,6 +262,7 @@ func (v *CrewVoice) Kick(channelID, userID string) {
 			out = v.remove(channelID, id) || out
 		}
 	}
+	v.settle(channelID)
 	v.mu.Unlock()
 	if out {
 		v.announce(channelID)

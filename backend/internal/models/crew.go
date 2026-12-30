@@ -435,6 +435,8 @@ type CrewReply struct {
 	HasVoice bool          `json:"has_voice,omitempty" db:"has_voice"`
 	Veiled   bool          `json:"veiled,omitempty" db:"-"`
 	Sealed   *CrewEnvelope `json:"sealed,omitempty" db:"sealed"`
+	// Call: no message but a conversation, only in lists of what was last
+	Call *CrewCallLine `json:"call,omitempty" db:"-"`
 }
 
 type CrewMessage struct {
@@ -461,6 +463,8 @@ type CrewMessage struct {
 	Notes CrewNotes `json:"notes,omitempty" db:"notes"`
 	// Sealed: the text, encrypted between two people. Body then says so to old apps.
 	Sealed *CrewEnvelope `json:"sealed,omitempty" db:"sealed"`
+	// Call belongs to a line of the system about a conversation that is over
+	Call *CrewCallLine `json:"call,omitempty" db:"-"`
 
 	Deleted bool `json:"deleted,omitempty" db:"-"`
 	// Veiled: the filter has found something in it. What that means is up to the reader.

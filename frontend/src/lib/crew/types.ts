@@ -175,7 +175,8 @@ export type VoiceSignal =
 	| { kind: 'watch'; on: boolean };
 
 export type VoiceEvent = { t: 'voice'; channel: string } & (
-	| { a: 'people'; people: VoicePerson[] }
+	/** `age_ms`: how long the conversation has been going on. Missing as long as a call only rings. */
+	| { a: 'people'; people: VoicePerson[]; age_ms?: number }
 	| { a: 'joined'; people: VoicePerson[]; fresh?: boolean }
 	| { a: 'signal'; from: string; data: VoiceSignal }
 	| { a: 'refused'; problem: string }
@@ -414,6 +415,21 @@ export interface CrewReply {
 	agent?: boolean;
 	sealed?: Envelope;
 	lock?: Lock;
+	/** No message but a conversation that is over */
+	call?: CallLine;
+}
+
+/** What is left of a conversation, see models/crew_calls.go */
+export interface CallLine {
+	started_at: string;
+	ended_at: string;
+	/** Between two people from the moment it was answered. If nobody came, how long somebody has waited. */
+	seconds: number;
+	/** Somebody else has come in */
+	answered: boolean;
+	/** Whoever came first at the top. Not all of them if there were many, `count` says how many. */
+	people: CrewPerson[];
+	count: number;
 }
 
 export type SystemLine = 'joined' | 'left' | 'removed' | 'public' | 'private' | 'history' | 'moderated' | 'own_key' | 'no_key' | 'sealed';
@@ -471,6 +487,8 @@ export interface CrewMessage {
 	/** The same for any message, for changing it again. `first` is when it was new, if it was changed since. */
 	at?: number;
 	first?: number;
+	/** Only in a line of the system about a conversation, see callIn */
+	call?: CallLine;
 	/** What came with it if it cannot be opened: not to be shown, but needed for the next try */
 	held?: Pick<CrewMessage, 'client_id' | 'reply' | 'reactions' | 'images' | 'files'>;
 }
@@ -605,6 +623,8 @@ export interface CrewState {
 	server_ai?: Record<string, ServerAiFacts>;
 	/** Who talks where, per channel */
 	voice?: Record<string, VoicePerson[]>;
+	/** … and how long those conversations have been going on, in milliseconds */
+	voice_ages?: Record<string, number>;
 }
 
 export interface CrewHit {

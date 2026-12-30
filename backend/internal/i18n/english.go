@@ -317,6 +317,7 @@ var english = map[string]string{
 	"Einer von euch hat neue Schlüssel. Bitte noch einmal senden.":                                                  "One of you has new keys. Please send it again.",
 	"Die Nachricht hat sich inzwischen geändert oder ließ sich nicht prüfen. Bitte noch einmal ansehen und melden.": "The message has changed in the meantime or could not be checked. Please look at it and report it again.",
 	"Sprachnachricht (%s)":         "Voice message (%s)",
+	"Verpasster Anruf":             "Missed call",
 	"Hat eine Datei geschickt: %s": "Sent a file: %s",
 	"HEFTIGER STARKREGEN":          "very heavy rain",
 	"Hier ist kein Platz mehr (höchstens %d Mitglieder und %d offene Einladungen)": "There is no more room here (at most %d members and %d open invitations)",

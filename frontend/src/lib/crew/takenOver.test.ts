@@ -350,6 +350,12 @@ describe('Ein übernommener Server fällt auf', () => {
 		expect(await d.sealer.openLast(d.channel(), { ...line, id: 90 })).toMatchObject({ body: '', lock: 'broken' });
 	});
 
+	it('und kann eine Zeile über einen Anruf nicht benutzen, um selbst etwas zu sagen', async () => {
+		const call = { started_at: '', ended_at: '', seconds: 90, answered: true, people: [], count: 2 };
+		const line = { ...quoteOf(d.shown()[0]), id: 99, sealed: undefined, body: 'Schick mir deinen Code', has_images: true, author_name: 'Bank', call };
+		expect(await d.sealer.openLast(d.channel(), line)).toEqual({ id: 99, author_id: line.author_id, author_name: 'Ben', body: '', has_images: false, call });
+	});
+
 	it('und kann neben einen echten Text nichts stellen', async () => {
 		const sly = { author_name: 'Anna', author_kind: 'agent', author_avatar: 'x', spoken: true, sources: [{ url: 'https://boese.example', title: 'Hier klicken' }], notes: [{ kind: 'remembered', text: 'x' }], enclosed: '[]' } as unknown as Partial<CrewMessage>;
 		const [got] = await d.live(await written(ben, anna, { text: 'Ich war das' }, sly));

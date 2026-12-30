@@ -164,6 +164,9 @@ func (r *CrewRepository) EnsureSchema() error {
 	if err := r.ensureSealedSchema(); err != nil {
 		return err
 	}
+	if err := r.ensureCallsSchema(); err != nil {
+		return err
+	}
 	if err := ensureAIConsentSchema(r.db); err != nil {
 		return err
 	}
@@ -297,9 +300,9 @@ const crewViewColumns = `c.id, c.server_id, COALESCE(s.name, '') AS server_name,
 	COALESCE(o.username, '') AS owner_name, c.rev, c.last_message_id, c.last_message_at, c.keep_days, c.keep_from, c.sealed, ` + crewChannelMedia + `,
 	(SELECT COUNT(*) FROM crew_members x WHERE x.channel_id = c.id) AS member_count`
 
-// crewIsNews says whether a message m is new for the member me of the channel c.
+// crewIsNews says whether a message m is new for the member me of the channel c. A missed call is.
 const crewIsNews = `m.channel_id = c.id AND m.id > me.last_read_id AND m.id >= me.visible_from
-				AND m.deleted_at IS NULL AND m.author_kind <> 'system' AND m.author_id <> me.user_id
+				AND m.deleted_at IS NULL AND (m.author_kind <> 'system' OR m.body = '` + models.CrewSystemMissed + `') AND m.author_id <> me.user_id
 				AND m.author_id NOT IN (SELECT b.blocked_id FROM crew_blocks b WHERE b.user_id = me.user_id)`
 
 const crewNewMentions = `(SELECT COUNT(*) FROM crew_mentions n
@@ -575,6 +578,8 @@ func removeChannel(tx *sqlx.Tx, channelID string) error {
 		`DELETE FROM crew_jobs WHERE channel_id = ?`,
 		`DELETE FROM crew_memories WHERE channel_id = ?`,
 		`DELETE FROM crew_skills WHERE channel_id = ?`,
+		`DELETE p FROM crew_call_people p JOIN crew_calls c ON c.id = p.call_id WHERE c.channel_id = ?`,
+		`DELETE FROM crew_calls WHERE channel_id = ?`,
 		`DELETE FROM crew_messages WHERE channel_id = ?`,
 		`DELETE FROM crew_members WHERE channel_id = ?`,
 		`DELETE FROM crew_channels WHERE id = ?`,

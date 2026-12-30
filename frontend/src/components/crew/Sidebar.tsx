@@ -12,6 +12,7 @@ import { useMediaQuery } from '$lib/react/useMediaQuery';
 import { drawIn, fade } from '$lib/react/transitions';
 import { Icon } from '../ui/Icon';
 import { PageLink } from '../ui/PageLink';
+import { RunningTime } from '../ui/RunningTime';
 import { Beyond } from './Beyond';
 import { Chats } from './Chats';
 import { useCall, useCrew } from './context';
@@ -51,6 +52,7 @@ function Channel({ channel, current, view }: { channel: CrewChannel; current: bo
 	const { pressed, handlers } = useActions((at) => open({ kind: 'channel-menu', channel }, at));
 	const quiet = channel.notify === 'none';
 	const unread = channel.unread > 0;
+	const since = view.since[channel.id];
 	return (
 		<li>
 			<button
@@ -66,6 +68,7 @@ function Channel({ channel, current, view }: { channel: CrewChannel; current: bo
 			>
 				<ChannelIcon channel={channel} />
 				<span className="min-w-0 flex-1 truncate">{channel.name}</span>
+				{since !== undefined && <RunningTime since={since} className="cw-lasts" />}
 				{quiet && <Icon name="bell-slash" className="h-3.5 w-3.5" label={t`Stumm`} />}
 				{channel.mentions > 0 ? (
 					<span className="cw-count" data-hot="" aria-label={plural(channel.mentions, { one: '# Erwähnung', other: '# Erwähnungen' })}>{`@ ${channel.mentions}`}</span>

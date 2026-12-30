@@ -1,5 +1,6 @@
 import { plural, t } from '@lingui/core/macro';
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, useSyncExternalStore, useTransition, type RefObject } from 'react';
+import { callIn } from '$lib/crew/calls';
 import { keepLine } from '$lib/crew/keep';
 import { continues, lastMessage, missedIn, placeOf, rowsOf, type LogBlock } from '$lib/crew/log';
 import type { CrewView } from '$lib/crew/session';
@@ -12,6 +13,7 @@ import { fade, fly, usePresence } from '$lib/react/transitions';
 import { glide } from '$lib/ui/glide';
 import { toast } from '$lib/ui/toast';
 import { Icon } from '../ui/Icon';
+import { CallRow } from './CallRow';
 import { useCrew } from './context';
 import { Face, nameOf } from './Face';
 import { MessageRow, PendingRow, RunRow } from './MessageRow';
@@ -110,12 +112,15 @@ function Block({ block, previous, pair, readTo, unreadAfter, names, readOnly, pi
 								{t`Neu`}
 							</div>
 						);
-					case 'system':
+					case 'system': {
+						const call = callIn(row.message);
+						if (call) return <CallRow key={row.key} message={row.message} call={call} pair={pair} readOnly={readOnly} />;
 						return (
 							<p key={row.key} className="cw-system" data-row={row.message.client_id} data-id={row.message.id}>
 								{row.message.body === 'sealed' ? SYSTEM.sealed : `${nameOf(row.message.author_name)} ${systemText(row.message.body)}`}
 							</p>
 						);
+					}
 					case 'message':
 						return <MessageRow key={row.key} message={row.message} read={row.message.id <= readTo} pair={pair} head={row.head} names={names} readOnly={readOnly} marked={row.message.id === marked} />;
 				}

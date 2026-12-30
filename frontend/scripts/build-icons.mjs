@@ -36,7 +36,7 @@ const NAMES = [
 	// Crew
 	'chats-circle', 'hash', 'lock-simple', 'lock-simple-open', 'globe-simple', 'smiley', 'arrow-bend-up-left', 'image', 'users-three',
 	'user-plus', 'at', 'crown-simple', 'arrow-left', 'video-camera', 'video-camera-slash', 'monitor-arrow-up',
-	'camera-rotate', 'arrows-out', 'arrows-in', 'corners-out', 'phone',
+	'camera-rotate', 'arrows-out', 'arrows-in', 'corners-out', 'phone', 'phone-incoming', 'phone-outgoing', 'phone-x',
 	'paperclip', 'images', 'hard-drives', 'file', 'file-pdf', 'file-zip', 'file-text', 'file-xls', 'file-video', 'file-audio', 'file-code',
 	// Additions for the detail views
 	'drop-slash', 'cloud-x', 'cloud-slash', 'eye-slash', 'ruler', 'arrows-vertical', 'arrows-horizontal', 'arrow-line-up',

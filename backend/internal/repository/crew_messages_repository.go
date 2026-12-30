@@ -121,7 +121,7 @@ func (r *CrewRepository) Changes(access models.CrewAccess, since int64) (CrewCha
 
 // fillIn adds reactions, images and the shortened message an answer refers to.
 func (r *CrewRepository) fillIn(messages []models.CrewMessage, visibleFrom int64) error {
-	ids, replies := []int64{}, []int64{}
+	ids, replies, calls := []int64{}, []int64{}, []int64{}
 	at := map[int64]int{}
 	for i := range messages {
 		m := &messages[i]
@@ -133,6 +133,8 @@ func (r *CrewRepository) fillIn(messages []models.CrewMessage, visibleFrom int64
 		at[m.ID] = i
 		if m.AuthorKind != models.CrewAuthorSystem {
 			ids = append(ids, m.ID)
+		} else if models.IsCrewCall(m.Body) {
+			calls = append(calls, m.ID)
 		}
 		if m.ReplyTo.Valid {
 			m.ReplyGone = true
@@ -140,6 +142,13 @@ func (r *CrewRepository) fillIn(messages []models.CrewMessage, visibleFrom int64
 				replies = append(replies, m.ReplyTo.Int64)
 			}
 		}
+	}
+	ended, err := r.callsOf(calls)
+	if err != nil {
+		return err
+	}
+	for id, call := range ended {
+		messages[at[id]].Call = call
 	}
 	if len(ids) == 0 {
 		return nil
@@ -209,13 +218,16 @@ const crewReplyQuery = `SELECT m.id, m.client_id, m.sealed, m.author_id, m.autho
 func (r *CrewRepository) LastLines(userID string, chats []models.CrewDigestChat) error {
 	for i := range chats {
 		var last models.CrewReply
-		err := r.db.Get(&last, crewReplyQuery+`m.channel_id = ? AND m.author_kind <> 'system'
+		err := r.db.Get(&last, crewReplyQuery+`m.channel_id = ? AND `+crewSaid+`
 			AND m.id >= (SELECT visible_from FROM crew_members WHERE channel_id = ? AND user_id = ?)
 			AND m.author_id NOT IN (SELECT blocked_id FROM crew_blocks WHERE user_id = ?) ORDER BY m.id DESC LIMIT 1`, chats[i].ID, chats[i].ID, userID, userID)
 		if errors.Is(err, sql.ErrNoRows) {
 			continue
 		}
 		if err != nil {
+			return fmt.Errorf("crew last lines: %w", err)
+		}
+		if err := r.callsInto(&last); err != nil {
 			return fmt.Errorf("crew last lines: %w", err)
 		}
 		if last.Sealed != nil {
@@ -245,9 +257,9 @@ func (r *CrewRepository) Lines(userID string) ([]models.CrewLine, error) {
 		Size      int    `db:"size"`
 	}{}
 	err := r.db.Select(&found, `SELECT t.channel_id, t.rev, m.id, COALESCE(LENGTH(m.sealed), 0) AS size FROM (
-			SELECT c.id AS channel_id, c.rev, (SELECT l.id FROM crew_messages l
-				WHERE l.channel_id = c.id AND l.id >= me.visible_from AND l.deleted_at IS NULL AND l.author_kind <> 'system'
-				ORDER BY l.id DESC LIMIT 1) AS last_id
+			SELECT c.id AS channel_id, c.rev, (SELECT m.id FROM crew_messages m
+				WHERE m.channel_id = c.id AND m.id >= me.visible_from AND m.deleted_at IS NULL AND `+crewSaid+`
+				ORDER BY m.id DESC LIMIT 1) AS last_id
 			FROM crew_members me JOIN crew_channels c ON c.id = me.channel_id
 			WHERE me.user_id = ? AND c.kind = 'direct' AND me.closed_at_id < c.last_message_id
 			ORDER BY c.last_message_at DESC LIMIT ?
@@ -270,7 +282,13 @@ func (r *CrewRepository) Lines(userID string) ([]models.CrewLine, error) {
 	if err := r.selectIn(&said, crewReplyQuery+`m.id IN (?)`, ids); err != nil {
 		return nil, fmt.Errorf("crew lines: %w", err)
 	}
-	byID := map[int64]models.CrewReply{}
+	byID, those := map[int64]models.CrewReply{}, make([]*models.CrewReply, len(said))
+	for i := range said {
+		those[i] = &said[i]
+	}
+	if err := r.callsInto(those...); err != nil {
+		return nil, fmt.Errorf("crew lines: %w", err)
+	}
 	for _, last := range said {
 		byID[last.ID] = last
 	}

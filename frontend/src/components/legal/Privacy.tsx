@@ -89,7 +89,7 @@ export function Privacy() {
 				<li>{t`Von deinen Schlüsseln speichert der Server die öffentlichen und eine Fassung der privaten, die nur dein Passwort oder dein Recovery-Code öffnet. Beides kennt er nicht. Ein Passwort, das leicht zu erraten ist, schützt sie aber schlecht. Löschst du dein Konto, bleiben nur die öffentlichen, solange die andere Person sie für ihren Teil des Verlaufs braucht.`}</li>
 				<li>{t`Meldest du eine verschlüsselte Nachricht, gibt dein Gerät ihren Text dafür frei, dazu die Schlüssel ihrer Anhänge. Die werden mit der Entscheidung gelöscht.`}</li>
 				<li>{t`Meldungen enthalten eine Kopie des gemeldeten Texts und verschwinden 90 Tage nach der Entscheidung.`}</li>
-				<li>{t`Gespräche gehen verschlüsselt über Cloudflare und werden nicht aufgezeichnet. Der Server weiß nur, wer gerade dabei ist.`}</li>
+				<li>{t`Gespräche gehen verschlüsselt über Cloudflare und werden nicht aufgezeichnet. Der Server speichert zu jedem, wer dabei war, wann es begann und wie lange es gedauert hat. Das steht danach im Verlauf, auch ein verpasster Anruf. Löschst du dein Konto, verschwindet dein Name dort.`}</li>
 			</ul>
 			<p>{t`Fürs Moderieren gilt das berechtigte Interesse an einem sicheren Ort für alle (Art. 6 Abs. 1 Buchst. f DSGVO) und die Pflicht, Meldungen zu bearbeiten (Buchst. c in Verbindung mit dem Digital Services Act).`}</p>
 

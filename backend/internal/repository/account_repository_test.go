@@ -21,7 +21,7 @@ var (
 	alterTable  = regexp.MustCompile("ALTER TABLE (\\w+) ([^`\"]*)")
 	addedColumn = regexp.MustCompile("(?i)ADD COLUMN (?:IF NOT EXISTS )?(\\w+)\\s+(?:VAR)?CHAR\\((\\d+)\\)")
 	addedByCall = regexp.MustCompile("addColumnIfNotExists\\(\"(\\w+)\", \"(\\w+)\", \"(?:VAR)?CHAR\\((\\d+)\\)")
-	namesPerson = regexp.MustCompile(`(^|_)(user|owner|author|uploader|blocked|reporter|target)_id$|_by$|^(by|from|to)_id$|^(payer|pair|key_ok_for)$`)
+	namesPerson = regexp.MustCompile(`(^|_)(user|owner|author|uploader|blocked|reporter|target|caller)_id$|_by$|^(by|from|to)_id$|^(payer|pair|key_ok_for)$`)
 )
 
 // personColumns reads every column that can hold the ID of an account out of the

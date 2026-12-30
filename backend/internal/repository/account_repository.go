@@ -98,6 +98,8 @@ var accountColumns = []accountColumn{
 	{"crew_filters", "user_id", eraseRow},
 	{"crew_typing_off", "user_id", eraseRow},
 	{"crew_receipts_off", "user_id", eraseRow},
+	{"crew_call_people", "user_id", eraseRow},
+	{"crew_calls", "caller_id", blankID},       // the line stays with the others, like the one about joining
 	{"crew_identities", "user_id", leaveThere}, // public keys for somebody who keeps an encrypted conversation, see forgetKeys
 	{"account_keys", "user_id", eraseRow},
 	{"crew_blocks", "user_id", eraseRow},

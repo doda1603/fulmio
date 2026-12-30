@@ -10,6 +10,7 @@ import { LEVEL_WORDS, pingLabel, weakLinks } from '$lib/crew/quality';
 import { showsPictures } from '$lib/crew/tiles';
 import type { ChannelAgent, CrewChannel } from '$lib/crew/types';
 import { Icon } from '../ui/Icon';
+import { RunningTime } from '../ui/RunningTime';
 import { Bars, ConnectionButton } from './Connection';
 import { useAsked } from './AiConsent';
 import { useCall, useCrew, useTalk } from './context';
@@ -337,12 +338,14 @@ export function CallBar({ view, touchOnly }: { view: CrewView; touchOnly?: boole
 	if (!channel) return null;
 	// On large screens the open channel shows the same next to it
 	const twice = touchOnly || view.openId === id;
+	const since = view.since[channel.id];
 	return (
 		<div className="cw-callbar" data-touch={twice || undefined}>
 			<button type="button" className="min-w-0 flex-1 text-left" onClick={() => show(channel.id)}>
 				<span className="flex items-center gap-1.5 text-sm font-semibold">
 					<Icon name="speaker-high" className="h-4 w-4" />
 					<span className="truncate">{channelTitle(channel)}</span>
+					{since !== undefined && <RunningTime since={since} className="cw-lasts" />}
 				</span>
 				<span className="cw-label block truncate font-normal">
 					{micLost ? t`Mikrofon unterbrochen` : whoSpeaks(people)}

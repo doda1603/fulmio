@@ -44,7 +44,7 @@ export function secrecyNote(channel: CrewChannel, state: Secrecy | null): string
 	if (state === 'waiting') return t`${PAIR_NOTE} Sobald ${channelTitle(channel)} sich das nächste Mal anmeldet und Crew öffnet, verschlüsselt ihr von selbst.`;
 	// What this device knows counts more than what the server says of the conversation
 	if (!channel.sealed && state !== 'on' && !isShut(state)) return PAIR_NOTE;
-	return t`Was ihr euch schickt, ist Ende-zu-Ende-verschlüsselt: Texte, Bilder, Dateien, Sprachnachrichten und Reaktionen. Nur ihr zwei könnt es öffnen, der Betreiber nur eine Nachricht, die einer von euch meldet. Er sieht, wann ihr euch schreibt, tippt und lest, welche Nachricht eine andere beantwortet und wie groß etwas ist.`;
+	return t`Was ihr euch schickt, ist Ende-zu-Ende-verschlüsselt: Texte, Bilder, Dateien, Sprachnachrichten und Reaktionen. Nur ihr zwei könnt es öffnen, der Betreiber nur eine Nachricht, die einer von euch meldet. Er sieht, wann ihr euch schreibt, tippt und lest, wann und wie lange ihr telefoniert, welche Nachricht eine andere beantwortet und wie groß etwas ist.`;
 }
 
 /** Whether somebody can write there right now */

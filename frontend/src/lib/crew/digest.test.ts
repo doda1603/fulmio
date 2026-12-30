@@ -20,6 +20,15 @@ describe('Letzte Nachricht auf der Karte', () => {
 		expect(lastLine({ kind: 'text', name: 'haus', last: null }, 'ben')).toBe('Noch keine Nachricht für dich');
 	});
 
+	it('sagt, was aus einem Anruf geworden ist', () => {
+		const call = { started_at: '', ended_at: '', seconds: 720, answered: true, people: [], count: 2 };
+		const missed = { ...call, seconds: 20, answered: false };
+		expect(lastLine({ kind: 'direct', name: 'anna', last: reply({ body: '', call }) }, 'ben')).toBe('Anruf · 12 Min.');
+		expect(lastLine({ kind: 'direct', name: 'anna', last: reply({ body: '', call: missed }) }, 'ben')).toBe('Verpasster Anruf');
+		expect(lastLine({ kind: 'direct', name: 'anna', last: reply({ body: '', call: missed, author_name: 'ben' }) }, 'ben')).toBe('Anruf · Nicht angenommen');
+		expect(lastLine({ kind: 'voice', name: 'Runde', last: reply({ body: '', call }) }, 'ben')).toBe('Gespräch · 12 Min.');
+	});
+
 	it('zeigt keine Zeichen der Formatierung, auch wenn der Server mitten darin abschneidet', () => {
 		expect(plainLine('## Plan für **Samstag**: [Karte](https://example.org/a) und `code`')).toBe('Plan für Samstag: Karte und code');
 		expect(plainLine('- erstens **wicht…')).toBe('erstens wicht…');

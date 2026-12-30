@@ -1,3 +1,4 @@
+import { callIn } from './calls';
 import { replyOf, type ChannelLog } from './log';
 import type { CrewChannel, CrewLine, CrewMessage, CrewReply } from './types';
 
@@ -27,7 +28,8 @@ const AT_ONCE = 10;
 /** With a warning in the conversation nothing of it stands in the list, where the warning would be missing. */
 const lineOf = (message: CrewMessage): CrewReply => ({ ...replyOf(message), lock: message.lock ?? (message.exposed || message.late || message.unsure || message.written ? 'broken' : undefined) });
 
-const isSaid = (message: CrewMessage) => message.author_kind !== 'system' && !message.deleted;
+/** Calls count as well, other lines of the system do not */
+const isSaid = (message: CrewMessage) => (message.author_kind !== 'system' || !!callIn(message)) && !message.deleted;
 
 function lastSaid(log: ChannelLog): CrewMessage | undefined {
 	for (const block of log.blocks.toReversed()) {

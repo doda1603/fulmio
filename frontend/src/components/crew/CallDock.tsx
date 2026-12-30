@@ -4,6 +4,7 @@ import { away, whoSpeaks, type Crew } from '$lib/crew/away';
 import { useStore } from '$lib/react/useStore';
 import { Icon } from '../ui/Icon';
 import { PageLink } from '../ui/PageLink';
+import { RunningTime } from '../ui/RunningTime';
 import styles from './CallDock.module.css';
 
 const PROBLEM_MS = 9000;
@@ -11,12 +12,16 @@ const PROBLEM_MS = 9000;
 function Running({ crew: { call, session } }: { crew: Crew }) {
 	const { channel, state, muted, micLost, screen, people } = useSyncExternalStore(call.subscribe, call.getView);
 	const name = useSyncExternalStore(session.subscribe, () => session.getView().channels.find((c) => c.id === channel)?.name ?? t`Gespräch`);
+	const since = useSyncExternalStore(session.subscribe, () => (channel ? session.getView().since[channel] : undefined));
 	return (
 		<>
 			<PageLink href={`/crew?c=${channel}`} className={styles.back} aria-label={t`Zurück zum Gespräch in ${name}`} title={t`Zurück zum Gespräch`}>
 				<Icon name="speaker-high" className={styles.sign} />
 				<span className={styles.text}>
-					<span className={styles.name}>{name}</span>
+					<span className={styles.title}>
+						<span className={styles.name}>{name}</span>
+						{since !== undefined && <RunningTime since={since} className={styles.lasts} />}
+					</span>
 					<span className={styles.state} data-warn={micLost || undefined}>
 						{micLost ? t`Mikrofon unterbrochen` : screen === 'on' ? t`Du teilst deinen Bildschirm` : state === 'starting' ? t`Verbindung wird aufgebaut…` : whoSpeaks(people)}
 					</span>

@@ -31,7 +31,7 @@ What it does not protect against: a device somebody else controls, a script that
 
 ### What the server still sees
 
-Who writes to whom and when, who is typing and what has been read. Which message answers which, that there is a reaction and when it goes away again, when something was edited. How long everything inside a message is together, in steps of 128 bytes, and exactly how large an attachment is. The words somebody searches for, because the same search also covers readable channels.
+Who writes to whom and when, who is typing and what has been read. Which message answers which, that there is a reaction and when it goes away again, when something was edited. How long everything inside a message is together, in steps of 128 bytes, and exactly how large an attachment is. Who called whom, when and for how long: the server writes that into the conversation once a call is over. The words somebody searches for, because the same search also covers readable channels.
 
 Push messages about encrypted messages say who has written, and otherwise only "New message". They are encrypted for the device, so Google, Apple and Mozilla cannot read that either.
 
@@ -233,6 +233,7 @@ The server has rules of its own, against old apps and mistakes: readable texts a
 - **A script in the page could take the keys with it**, see the account key above, and the password while somebody types it. A strict Content-Security-Policy stands against that.
 - **The words of the filter** for offensive texts come from the server. A device looks for them itself and tells nobody what it has found, but whoever controls the server also controls what is hidden.
 - **The list of conversations** shows the last message of each. The server says which one that is, so it can put an older one there that this device has not seen since the page was loaded. Readable text in an encrypted conversation does not show up in it, nor anything the conversation itself warns about.
+- **Lines about calls come from the server,** like all lines the system writes. It can make them up or leave them out, but not put words of its own into them.
 - **Ticks come from the server.** One says that it has the message, two that the other person has read it. It can claim both.
 - **Hits of the search** that the server finds itself are shown as it sends them. Only the message they lead to is checked.
 

@@ -28,7 +28,7 @@ func heard(c *CrewClient) []crewVoiceEvent {
 func voiceTest() (*CrewVoice, *CrewHub, *atomic.Int32) {
 	voice, last := NewCrewVoice(), &atomic.Int32{}
 	voice.grace = 30 * time.Millisecond
-	voice.OnChange(func(_ string, people []VoicePerson) { last.Store(int32(len(people))) })
+	voice.OnChange(func(_ string, people []VoicePerson, _ *int64) { last.Store(int32(len(people))) })
 	return voice, NewCrewHub(), last
 }
 
@@ -37,11 +37,11 @@ func person(id, user string) VoicePerson { return VoicePerson{ID: id, UserID: us
 func TestCrewVoiceJoinAndSignal(t *testing.T) {
 	voice, hub, _ := voiceTest()
 	anna, ben, eva := hub.Join("anna"), hub.Join("ben"), hub.Join("eva")
-	first, err := voice.Join(anna, "c", person("a1", "anna"))
+	first, err := voice.Join(anna, "c", person("a1", "anna"), nil)
 	if err != nil || !first {
 		t.Fatalf("%v %v", first, err)
 	}
-	if first, _ := voice.Join(ben, "c", person("b1", "ben")); first {
+	if first, _ := voice.Join(ben, "c", person("b1", "ben"), nil); first {
 		t.Error("the second is not the first")
 	}
 	if events := heard(ben); events[0].Action != "joined" || !events[0].Fresh || len(events[0].People) != 2 || events[0].People[0].ID != "a1" {
@@ -76,9 +76,9 @@ func TestCrewVoiceJoinAndSignal(t *testing.T) {
 func TestCrewVoiceOneDevicePerAccount(t *testing.T) {
 	voice, hub, _ := voiceTest()
 	phone, mac := hub.Join("anna"), hub.Join("anna")
-	voice.Join(phone, "c", person("a1", "anna"))
+	voice.Join(phone, "c", person("a1", "anna"), nil)
 	heard(phone)
-	voice.Join(mac, "d", person("a2", "anna"))
+	voice.Join(mac, "d", person("a2", "anna"), nil)
 	if events := heard(phone); len(events) != 1 || events[0].Action != "replaced" || events[0].Channel != "c" {
 		t.Errorf("%+v", events)
 	}
@@ -90,10 +90,10 @@ func TestCrewVoiceOneDevicePerAccount(t *testing.T) {
 func TestCrewVoiceSurvivesAShortBreak(t *testing.T) {
 	voice, hub, last := voiceTest()
 	before := hub.Join("anna")
-	voice.Join(before, "c", person("a1", "anna"))
+	voice.Join(before, "c", person("a1", "anna"), nil)
 	voice.Drop(before)
 	after := hub.Join("anna")
-	if first, err := voice.Join(after, "c", person("a1", "anna")); err != nil || first {
+	if first, err := voice.Join(after, "c", person("a1", "anna"), nil); err != nil || first {
 		t.Errorf("%v %v", first, err)
 	}
 	if events := heard(after); len(events) != 1 || events[0].Fresh {
@@ -111,10 +111,10 @@ func TestCrewVoiceSurvivesAShortBreak(t *testing.T) {
 	if len(voice.People("c")) != 0 || last.Load() != 0 {
 		t.Error("a device that is gone stays forever")
 	}
-	if _, err := voice.Join(hub.Join("ben"), "c", person("a1", "ben")); err != nil {
+	if _, err := voice.Join(hub.Join("ben"), "c", person("a1", "ben"), nil); err != nil {
 		t.Error("the id is free again", err)
 	}
-	if _, err := voice.Join(hub.Join("eva"), "c", person("a1", "eva")); err == nil {
+	if _, err := voice.Join(hub.Join("eva"), "c", person("a1", "eva"), nil); err == nil {
 		t.Error("somebody took over the device of another account")
 	}
 }
@@ -123,14 +123,14 @@ func TestCrewVoiceFullAndKick(t *testing.T) {
 	voice, hub, _ := voiceTest()
 	for i := range CrewVoiceMax {
 		name := string(rune('a' + i))
-		if _, err := voice.Join(hub.Join(name), "c", person(name+"1", name)); err != nil {
+		if _, err := voice.Join(hub.Join(name), "c", person(name+"1", name), nil); err != nil {
 			t.Fatal(err)
 		}
 	}
-	if _, err := voice.Join(hub.Join("z"), "c", person("z1", "z")); !errors.Is(err, ErrVoiceFull) {
+	if _, err := voice.Join(hub.Join("z"), "c", person("z1", "z"), nil); !errors.Is(err, ErrVoiceFull) {
 		t.Error(err)
 	}
-	if _, err := voice.Join(hub.Join("a"), "c", person("a2", "a")); err != nil {
+	if _, err := voice.Join(hub.Join("a"), "c", person("a2", "a"), nil); err != nil {
 		t.Error("changing the device needs no free place", err)
 	}
 	voice.Kick("c", "b")
@@ -148,7 +148,7 @@ func TestCrewVoicePictures(t *testing.T) {
 	devices := map[string]*CrewClient{}
 	for _, name := range []string{"a", "b", "c", "d", "e"} {
 		devices[name] = hub.Join(name)
-		voice.Join(devices[name], "c", person(name+"1", name))
+		voice.Join(devices[name], "c", person(name+"1", name), nil)
 	}
 	for i, name := range []string{"a", "b", "c", "d", "e"} {
 		camera, screen, err := voice.Show(devices[name], "c", name+"1", true, false)
@@ -174,7 +174,7 @@ func TestCrewVoicePictures(t *testing.T) {
 	again := hub.Join("a")
 	back := person("a1", "a")
 	back.Camera, back.Screen = true, true
-	voice.Join(again, "c", back)
+	voice.Join(again, "c", back, nil)
 	if me := voice.People("c")[0]; !me.Camera || !me.Screen {
 		t.Errorf("%+v", me)
 	}
@@ -184,7 +184,7 @@ func TestCrewVoicePictures(t *testing.T) {
 	}
 	late := person("a2", "a")
 	late.Screen = true
-	voice.Join(again, "c", late)
+	voice.Join(again, "c", late, nil)
 	if people := voice.People("c"); people[len(people)-1].Screen {
 		t.Error("two screens after coming back")
 	}
@@ -195,7 +195,7 @@ func TestCrewVoicePairHangsUpTogether(t *testing.T) {
 	anna, ben := hub.Join("anna"), hub.Join("ben")
 	for client, p := range map[*CrewClient]VoicePerson{anna: person("a1", "anna"), ben: person("b1", "ben")} {
 		p.Pair = true
-		voice.Join(client, "zwei", p)
+		voice.Join(client, "zwei", p, nil)
 	}
 	heard(anna)
 	heard(ben)
@@ -207,8 +207,8 @@ func TestCrewVoicePairHangsUpTogether(t *testing.T) {
 		t.Error("somebody still sits in a call that is over")
 	}
 	// In a channel the others go on talking
-	voice.Join(anna, "runde", person("a2", "anna"))
-	voice.Join(ben, "runde", person("b2", "ben"))
+	voice.Join(anna, "runde", person("a2", "anna"), nil)
+	voice.Join(ben, "runde", person("b2", "ben"), nil)
 	voice.Leave(anna, "runde", "a2")
 	if len(voice.People("runde")) != 1 {
 		t.Error("the whole channel hung up")

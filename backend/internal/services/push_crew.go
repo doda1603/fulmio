@@ -85,7 +85,9 @@ func crewPushPayload(say i18n.Say, sent repository.CrewSent, server string, veil
 		body = ""
 	}
 	readable := func(f models.CrewFile) bool { return !f.Sealed }
-	if body == "" && len(sent.Message.Images) == 0 && !slices.ContainsFunc(sent.Message.Files, readable) {
+	if sent.Message.Body == models.CrewSystemMissed {
+		body = say("Verpasster Anruf")
+	} else if body == "" && len(sent.Message.Images) == 0 && !slices.ContainsFunc(sent.Message.Files, readable) {
 		// Only the two can read it, so this is all there is to say
 		body = say("Neue Nachricht")
 	} else if body == "" {
@@ -109,14 +111,19 @@ func crewPushPayload(say i18n.Say, sent repository.CrewSent, server string, veil
 	if sent.Channel.Kind != models.CrewKindDirect {
 		title += " in #" + crewPlace(sent.Channel.Name, server)
 	}
+	// The newest message replaces the one before from the same channel, and a
+	// missed call what said that it rings
+	tag := models.CrewTagChannel
+	if sent.Message.Body == models.CrewSystemMissed {
+		tag = models.CrewTagVoice
+	}
 	return NotificationPayload{
 		Title: title,
 		Body:  body,
 		Icon:  "/icon-192.png",
 		Url:   "/crew?c=" + sent.Channel.ID,
-		// The newest message replaces the one before from the same channel
-		Tag: models.CrewTagChannel + sent.Channel.ID,
-		TTL: pushKeepMessage,
+		Tag:   tag + sent.Channel.ID,
+		TTL:   pushKeepMessage,
 	}
 }
 

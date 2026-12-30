@@ -132,7 +132,7 @@ func speechTest() (*CrewEngine, *fakeSpeech, *CrewClient) {
 	engine := NewCrewEngine(nil, nil, hub, &fakeLLM{})
 	engine.SetVoice(voice, speech)
 	anna := hub.Join("anna")
-	voice.Join(anna, "c", person("a1", "anna"))
+	voice.Join(anna, "c", person("a1", "anna"), nil)
 	for len(anna.out) > 0 {
 		<-anna.out
 	}
@@ -289,7 +289,7 @@ func TestCrewEngineSpeaks(t *testing.T) {
 	var mu sync.Mutex
 	f.engine.OnAnswer(func(sent repository.CrewSent) { mu.Lock(); published = append(published, sent); mu.Unlock() })
 	anna := f.engine.hub.Join(f.anna)
-	voice.Join(anna, f.channel, person("a1", f.anna))
+	voice.Join(anna, f.channel, person("a1", f.anna), nil)
 	user := &models.User{ID: f.anna}
 	channel := models.CrewChannel{ID: f.channel}
 	ask := func() (CrewAsked, error) {

@@ -22,6 +22,7 @@ import { resolvedDark } from '$lib/stores/theme';
 import { keyboardInset } from '$lib/ui/keyboardInset';
 import { toast } from '$lib/ui/toast';
 import { Icon } from '../ui/Icon';
+import { RunningTime } from '../ui/RunningTime';
 import { ChannelActions, MessageActions, PersonActions, ServerActions } from './ActionMenus';
 import { Admin, adminTab } from './Admin';
 import { AddAgent, AgentSetup, Jobs } from './AgentSheets';
@@ -488,6 +489,14 @@ function Chat({ view, channel, reply, editing, marked, elsewhere, onDone, onChan
 	const left = direct && !channel.peer_id;
 	const shutOut = direct && !!channel.peer_id && blocked.has(channel.peer_id);
 	const writes = !!channel && !left && !shutOut;
+	const since = openId ? view.since[openId] : undefined;
+	/** How long the conversation here has been going on, next to the name */
+	const lasts = since !== undefined && (
+		<span className="cw-lasts" data-tip={t`So lange läuft das Gespräch schon`}>
+			<Icon name="phone" className="h-3.5 w-3.5" label={t`Im Gespräch`} />
+			<RunningTime since={since} />
+		</span>
+	);
 	const inCall = talking === openId || (!!openId && (view.voices[openId]?.length ?? 0) > 0);
 
 	const back = <BackToChannels news={elsewhere} pair={direct} onClick={onChannels} />;
@@ -550,6 +559,7 @@ function Chat({ view, channel, reply, editing, marked, elsewhere, onDone, onChan
 							<span className="flex items-center gap-1.5 font-bold">
 								<span className="truncate">{channelTitle(channel)}</span>
 								{channel.notify === 'none' && <Icon name="bell-slash" className="h-3.5 w-3.5 shrink-0" label={t`Stumm`} />}
+								{lasts}
 							</span>
 							<SecrecyLine state={secrecy} />
 						</span>
@@ -559,6 +569,7 @@ function Chat({ view, channel, reply, editing, marked, elsewhere, onDone, onChan
 						<span className="flex items-center gap-1.5 font-bold">
 							<ChannelIcon channel={channel} />
 							<span className="truncate">{channel.name}</span>
+							{lasts}
 						</span>
 						{reading.length > 0 ? (
 							<span className="cw-label flex items-center gap-1 font-normal">

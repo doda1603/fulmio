@@ -1532,6 +1532,83 @@ button.cw-entry:active {
 	font-size: 0.8125rem;
 	color: var(--cw-faint);
 }
+/* A conversation that is over */
+.cw-called {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	column-gap: 0.5rem;
+	font-size: 0.9375rem;
+	color: var(--cw-dim);
+}
+.cw-called > b {
+	font-weight: 650;
+	color: var(--cw-ink);
+}
+.cw-called-note {
+	font-size: 0.8125rem;
+	line-height: 1.25rem;
+	color: var(--cw-faint);
+}
+.cw-called-sign {
+	display: grid;
+	width: 2.5rem;
+	height: 2.5rem;
+	flex: none;
+	place-items: center;
+	border-radius: 999px;
+	background: var(--cw-raise);
+	color: var(--cw-dim);
+}
+.cw-called-sign[data-missed] {
+	background: var(--cw-hot-wash);
+	color: var(--cw-hot);
+}
+.cw-bubble.cw-called-bubble {
+	display: flex;
+	min-width: 11rem;
+	align-items: center;
+	gap: 0.625rem;
+	padding: 0.5rem 0.75rem 0.5rem 0.5rem;
+	font-size: 0.9375rem;
+	line-height: 1.25rem;
+}
+.cw-called-time {
+	align-self: flex-end;
+	margin-left: auto;
+	padding-left: 0.25rem;
+	font-size: 0.6875rem;
+	line-height: 1rem;
+	font-variant-numeric: tabular-nums;
+	color: var(--cw-faint);
+}
+.cw-called-back {
+	min-height: 2rem;
+	font-size: 0.875rem;
+	font-weight: 650;
+	color: var(--cw-hot);
+}
+.cw-called-back:active {
+	opacity: 0.6;
+}
+.cw-called-back:disabled {
+	opacity: 0.5;
+}
+@media (pointer: coarse) {
+	.cw-called-back {
+		min-height: 2.75rem;
+	}
+}
+/* How long a conversation has been going on */
+.cw-lasts {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	gap: 0.25rem;
+	font-size: 0.8125rem;
+	font-weight: 600;
+	color: color-mix(in oklab, var(--cw-ok) 88%, var(--cw-ink));
+}
 .cw-picture {
 	display: block;
 	overflow: hidden;

@@ -4,6 +4,7 @@ import type { CrewView } from '$lib/crew/session';
 import { shortMoment } from '$lib/crew/time';
 import type { CrewChannel } from '$lib/crew/types';
 import { Icon } from '../ui/Icon';
+import { RunningTime } from '../ui/RunningTime';
 import { useCrew } from './context';
 import { Face } from './Face';
 import { useVeil } from './Filter';
@@ -17,12 +18,19 @@ function Preview({ channel, view }: { channel: CrewChannel; view: CrewView }) {
 	const line = view.lines[channel.id];
 	const talking = view.voices[channel.id] ?? [];
 	const writing = view.typing[channel.id];
+	const since = view.since[channel.id];
 	if (talking.length > 0) {
 		const inside = talking.some((p) => p.user_id === me.id);
 		return (
 			<span className="cw-contact-line" data-live="">
 				<Icon name="phone" className="mr-1 inline h-3.5 w-3.5 align-[-0.125rem]" />
 				{!inside ? t`Ruft an` : talking.length > 1 ? t`Im Gespräch` : t`Klingelt`}
+				{inside && since !== undefined && (
+					<>
+						{' · '}
+						<RunningTime since={since} />
+					</>
+				)}
 			</span>
 		);
 	}
@@ -38,6 +46,7 @@ function Preview({ channel, view }: { channel: CrewChannel; view: CrewView }) {
 	return (
 		<span className="cw-contact-line">
 			{line.lock && <Icon name="lock-simple" className="mr-1 inline h-3.5 w-3.5 align-[-0.125rem]" />}
+			{line.call && <Icon name={line.call.answered ? 'phone' : 'phone-x'} className="mr-1 inline h-3.5 w-3.5 align-[-0.125rem]" />}
 			{lastLine({ kind: 'direct', name: channel.name, last: { ...line, veiled: !!veil(line) } }, me.name)}
 		</span>
 	);

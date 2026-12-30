@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io"
 	"log"
+	"maps"
 	"net/http"
 	"slices"
 	"strings"
@@ -24,6 +25,7 @@ import (
 func (h *CrewHandler) SetVoice(voice *services.CrewVoice, ice *services.CrewICE) {
 	h.voice, h.ice = voice, ice
 	voice.OnChange(h.voiceChanged)
+	voice.OnCall(h.callChanged)
 	h.engine.SetVoice(voice, h.router)
 }
 
@@ -32,17 +34,69 @@ type crewVoicePeople struct {
 	Action  string                 `json:"a"`
 	Channel string                 `json:"channel"`
 	People  []services.VoicePerson `json:"people"`
+	// Age of the conversation in milliseconds, missing as long as a call only rings
+	Age *int64 `json:"age_ms,omitempty"`
 }
 
 // voiceChanged shows everybody who sees the channel who is talking there.
-func (h *CrewHandler) voiceChanged(channelID string, people []services.VoicePerson) {
-	event := crewVoicePeople{Type: "voice", Action: "people", Channel: channelID, People: people}
+func (h *CrewHandler) voiceChanged(channelID string, people []services.VoicePerson, age *int64) {
+	event := crewVoicePeople{Type: "voice", Action: "people", Channel: channelID, People: people, Age: age}
 	ids, err := h.repo.MemberIDs(channelID)
 	if err != nil {
 		log.Printf("crew voice: %v", err)
 		return
 	}
 	h.hub.ToUsers(ids, event)
+}
+
+// callChanged writes a conversation down. Once it is over everybody gets to see
+// the line it leaves, and whoever has missed a call hears of it.
+func (h *CrewHandler) callChanged(call models.CrewCall) {
+	if call.Ended.IsZero() {
+		if err := h.repo.KeepCall(call); err != nil {
+			log.Printf("crew calls: %v", err)
+		}
+		return
+	}
+	sent, err := h.repo.EndCall(call)
+	if err != nil {
+		// It is still open, so the watch finds it later
+		log.Printf("crew calls: %v", err)
+		return
+	}
+	if !sent.Fresh {
+		return
+	}
+	h.announce(sent)
+	if sent.Message.Body == models.CrewSystemMissed {
+		h.pusher.Announce(sent)
+	}
+}
+
+const crewCallsTick = time.Minute
+
+// StartCallWatch keeps the calls in the database up to date, so that they
+// survive a restart of the server.
+func (h *CrewHandler) StartCallWatch(ctx context.Context) {
+	safe.Go("crew calls", func() {
+		ticker := time.NewTicker(crewCallsTick)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-ticker.C:
+				safe.Func("crew calls", func() { h.voice.WatchCalls(h.repo, time.Now()) })
+			}
+		}
+	})
+}
+
+// agesFor says how long the conversations of voicesFor have been going on.
+func (h *CrewHandler) agesFor(voices map[string][]services.VoicePerson) map[string]int64 {
+	ages := h.voice.Ages()
+	maps.DeleteFunc(ages, func(id string, _ int64) bool { return len(voices[id]) == 0 })
+	return ages
 }
 
 // voicesFor lists the conversations in the channels an account can see.
@@ -89,8 +143,14 @@ func (h *CrewHandler) voiceFrame(client *services.CrewClient, user *models.User,
 				return
 			}
 		}
+		var left *models.CrewCall
+		if !h.voice.Going(frame.Channel) {
+			if left, err = h.repo.OpenCall(frame.Channel, time.Now()); err != nil {
+				log.Printf("crew calls: %v", err) // then it only begins to count anew
+			}
+		}
 		first, err := h.voice.Join(client, frame.Channel, services.VoicePerson{ID: frame.ID, UserID: user.ID, Username: user.Username, Muted: frame.Muted, Camera: frame.Camera, Screen: frame.Screen,
-			Pair: access.Channel.Kind == models.CrewKindDirect})
+			Pair: access.Channel.Kind == models.CrewKindDirect}, left)
 		if errors.Is(err, services.ErrVoiceFull) {
 			refuse(say("Hier reden schon acht Leute, mehr gehen nicht"))
 			return

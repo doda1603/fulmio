@@ -262,6 +262,7 @@ func (h *CrewHandler) State(c *gin.Context) {
 	if user.IsSuperadmin() {
 		daily = settings.DailyTotalUSD
 	}
+	voices := h.voicesFor(channels)
 	c.JSON(http.StatusOK, gin.H{
 		"me":              gin.H{"id": user.ID, "username": user.Username, "superadmin": user.IsSuperadmin()},
 		"servers":         servers,
@@ -282,7 +283,8 @@ func (h *CrewHandler) State(c *gin.Context) {
 		"images":          h.files != nil,
 		"agents":          agents,
 		"models":          offered,
-		"voice":           h.voicesFor(channels),
+		"voice":           voices,
+		"voice_ages":      h.agesFor(voices),
 		"daily_usd":       daily,
 		"agents_per_user": settings.AgentsPerUser,
 	})

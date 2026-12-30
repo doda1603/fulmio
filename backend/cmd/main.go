@@ -244,6 +244,7 @@ func main() {
 	crewHandler.SetVoice(services.NewCrewVoice(), services.NewCrewICE())
 	crewEngine.Start(ctx)
 	crewHandler.StartModelRefresh(ctx)
+	crewHandler.StartCallWatch(ctx)
 	startAfter(ctx, 170*time.Second, crewHandler.StartReportWatch)
 	startAfter(ctx, 190*time.Second, analyticsRepo.StartCleanup)
 	accountHandler := api.NewAccountHandler(userRepo, repository.NewAccountRepository(database), financePlanRepo, crewHandler)

@@ -53,6 +53,17 @@ describe('Letzte Nachricht je Unterhaltung', () => {
 		expect(lines.heard('ben', 10, message(8, { deleted: true, body: '' }))).toBe(false);
 	});
 
+	it('nennt auch Gespräche, sie sind keine gewöhnliche Zeile des Systems', async () => {
+		const call = { started_at: '', ended_at: '', seconds: 90, answered: true, people: [], count: 2 };
+		await lines.load([channel('ben', 5)]);
+		lines.heard('ben', 6, message(8, { author_kind: 'system', body: 'call', call }));
+		expect(shown.ben).toMatchObject({ body: '', call });
+		lines.from('eva', log(4, [message(6), message(7, { author_kind: 'system', body: 'call:missed', call }), message(8, { author_kind: 'system', body: 'keep:30' })]));
+		expect(shown.eva).toMatchObject({ id: 7, call });
+		lines.heard('ben', 7, message(9, { body: 'Bis dann' }));
+		expect(shown.ben.call).toBeUndefined();
+	});
+
 	it('merkt, wenn dazwischen etwas fehlt', async () => {
 		await lines.load([channel('ben', 5)]);
 		expect(lines.heard('ben', 8, message(9))).toBe(false);

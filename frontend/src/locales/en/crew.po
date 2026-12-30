@@ -2819,6 +2819,7 @@ msgid "Im Aufbau: Von außen geprüft hat das noch niemand."
 msgstr "Still being built: nobody from outside has checked it yet."
 
 #: src/components/crew/Chats.tsx
+#: src/components/crew/CrewPage.tsx
 msgid "Im Gespräch"
 msgstr "In a call"
 
@@ -4330,6 +4331,10 @@ msgstr "Skills"
 msgid "So geht’s"
 msgstr "How it works"
 
+#: src/components/crew/CrewPage.tsx
+msgid "So lange läuft das Gespräch schon"
+msgstr "How long the call has been going on"
+
 #: src/components/crew/Connection.tsx
 msgid "Sobald jemand dazukommt, steht hier, wie gut die Verbindung ist."
 msgstr "As soon as somebody joins, you can see here how good the connection is."
@@ -4971,8 +4976,8 @@ msgid "Was für ein Kanal?"
 msgstr "What kind of channel?"
 
 #: src/components/crew/Secrecy.tsx
-msgid "Was ihr euch schickt, ist Ende-zu-Ende-verschlüsselt: Texte, Bilder, Dateien, Sprachnachrichten und Reaktionen. Nur ihr zwei könnt es öffnen, der Betreiber nur eine Nachricht, die einer von euch meldet. Er sieht, wann ihr euch schreibt, tippt und lest, welche Nachricht eine andere beantwortet und wie groß etwas ist."
-msgstr "What you send each other is end-to-end encrypted: texts, pictures, files, voice messages and reactions. Only the two of you can open it, the operator only a message that one of you reports. They see when you write, type and read, which message answers another one and how large something is."
+msgid "Was ihr euch schickt, ist Ende-zu-Ende-verschlüsselt: Texte, Bilder, Dateien, Sprachnachrichten und Reaktionen. Nur ihr zwei könnt es öffnen, der Betreiber nur eine Nachricht, die einer von euch meldet. Er sieht, wann ihr euch schreibt, tippt und lest, wann und wie lange ihr telefoniert, welche Nachricht eine andere beantwortet und wie groß etwas ist."
+msgstr "What you send each other is end-to-end encrypted: texts, pictures, files, voice messages and reactions. Only the two of you can open it, the operator only a message that one of you reports. They see when you write, type and read, when and for how long you call each other, which message answers another one and how large something is."
 
 #: src/components/crew/Keys.tsx
 msgid "Was ihr euch schreibt, könnt nur ihr zwei lesen, auch der Betreiber nicht."
@@ -5349,6 +5354,10 @@ msgstr "Back to the chat"
 #: src/components/crew/ServerSheets.tsx
 msgid "Zurücknehmen"
 msgstr "Take back"
+
+#: src/components/crew/CallRow.tsx
+msgid "Zurückrufen"
+msgstr "Call back"
 
 #: src/components/crew/AiConsent.tsx
 msgid "Zustimmen"

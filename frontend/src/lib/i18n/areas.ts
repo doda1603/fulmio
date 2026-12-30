@@ -6,7 +6,7 @@
 /** Files below src/, as patterns for Lingui */
 export const AREAS = {
 	shopping: ['components/shopping/*', 'lib/shopping{Categories,Gamification,Habits,Session,Templates,View}.ts', 'routes/shopping-list{,-join}.tsx'],
-	crew: ['components/crew/!(CallDock).tsx', 'components/crew/*.ts', 'lib/crew/!(api|away|digest|filter|hue|time).ts', 'routes/crew.tsx'],
+	crew: ['components/crew/!(CallDock).tsx', 'components/crew/*.ts', 'lib/crew/!(api|away|calls|digest|filter|hue|time).ts', 'routes/crew.tsx'],
 	admin: ['components/admin/*', 'lib/{adminInsights,adminService,financePlanService}.ts', 'routes/admin.tsx'],
 	courses: ['components/courses/*', 'routes/courses.tsx'],
 	financePlan: ['components/FinancePlan.tsx', 'components/financePlan/**/*.{ts,tsx}', 'lib/financePlan/!(dashboard|format|model|simulate).ts', 'routes/finanzplan.tsx'],

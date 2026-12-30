@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CrewError, type CrewApi, type Draft } from './api';
 import type { DeviceCache } from './deviceCache';
 import type { LiveOptions } from './live';
@@ -708,6 +708,59 @@ describe('Crew-Sitzung', () => {
 		it('verschwindet mit der Unterhaltung', () => {
 			s.emit({ t: 'gone', channel: 'ben' });
 			expect(s.session.getView().lines).toEqual({});
+		});
+	});
+
+	it('kennt die letzte Zeile auch, wenn der Verlauf vor der Liste der Kanäle da ist', async () => {
+		s = setup();
+		s.setChannels([channel('paar', { kind: 'direct', name: 'ben', peer_id: 'ben', last_message_at: '2026-12-30T10:00:00Z' })]);
+		const answer = await s.api.state();
+		let arrives = () => {};
+		s.api.state.mockImplementation(() => new Promise((done) => (arrives = () => done(answer))));
+		const started = s.session.start();
+		await s.session.open('paar');
+		expect(s.session.getView().lines).toEqual({});
+		arrives();
+		await started;
+		expect(s.session.getView().lines.paar?.body).toBe('Nachricht 3');
+	});
+
+	describe('Gespräche', () => {
+		const people = (...ids: string[]) => ids.map((id) => ({ id: `${id}-1`, user_id: id, username: id, muted: false }));
+		const since = () => s.session.getView().since;
+		beforeEach(() => void vi.useFakeTimers({ now: 1_000_000 }));
+		afterEach(() => void vi.useRealTimers());
+
+		it('weiß, seit wann sie laufen, und vergisst es danach', () => {
+			s.emit({ t: 'voice', a: 'people', channel: 'c2', people: people('anna') });
+			expect(since()).toEqual({});
+			s.emit({ t: 'voice', a: 'people', channel: 'c2', people: people('anna', 'ben'), age_ms: 0 });
+			s.emit({ t: 'voice', a: 'people', channel: 'c1', people: people('eva'), age_ms: 60_000 });
+			expect(since()).toEqual({ c2: 1_000_000, c1: 940_000 });
+			// Somebody mutes: the same conversation, the event took a moment
+			vi.setSystemTime(1_005_000);
+			s.emit({ t: 'voice', a: 'people', channel: 'c2', people: people('anna', 'ben'), age_ms: 4900 });
+			expect(since().c2).toBe(1_000_000);
+			s.emit({ t: 'voice', a: 'people', channel: 'c2', people: [] });
+			expect(since()).toEqual({ c1: 940_000 });
+		});
+
+		it('fragt nach einer Unterbrechung den Server, wie lange sie schon dauern', async () => {
+			s.api.state.mockImplementation(async () => ({ ...(await setup().api.state()), voice: { c2: people('anna') }, voice_ages: { c2: 30_000 } }));
+			s.emit({ t: 'ready' });
+			await vi.advanceTimersByTimeAsync(0);
+			expect(since()).toEqual({ c2: 970_000 });
+		});
+
+		it('zählt einen verpassten Anruf wie eine Nachricht, alles andere vom System nicht', () => {
+			const ended = { started_at: '', ended_at: '', seconds: 20, answered: false, people: [], count: 1 };
+			s.emit({ t: 'message', channel: 'c2', rev: 4, message: message(4, { channel_id: 'c2', author_kind: 'system', body: 'call', call: { ...ended, answered: true } }) });
+			expect(s.session.getView().channels[1].unread).toBe(0);
+			s.emit({ t: 'message', channel: 'c2', rev: 5, message: message(5, { channel_id: 'c2', author_kind: 'system', body: 'call:missed', call: ended }) });
+			expect(s.session.getView().channels[1].unread).toBe(1);
+			// The own call that nobody has answered
+			s.emit({ t: 'message', channel: 'c2', rev: 6, message: message(6, { channel_id: 'c2', author_id: 'ich', author_kind: 'system', body: 'call:missed', call: ended }) });
+			expect(s.session.getView().channels[1].unread).toBe(1);
 		});
 	});
 

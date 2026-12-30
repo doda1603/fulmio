@@ -15,6 +15,8 @@ type Filter = () => Promise<(text: string) => string>;
 export async function openLine(store: Pick<IdentityStore, 'own' | 'bond' | 'pin'>, { id, peer_id, name: title }: Pick<CrewChannel, 'id' | 'name' | 'peer_id'>, given: CrewReply, { id: me, name: myName }: Me, filter: Filter): Promise<CrewReply> {
 	const { sealed, author_id: author = '', client_id: name = '' } = given;
 	const last = { ...given, author_name: author === me ? myName : title };
+	// The server writes about calls itself. Nothing else it says goes with it.
+	if (given.call && !sealed) return { id: given.id, author_id: author, author_name: last.author_name, body: '', has_images: false, call: given.call };
 	const bond = await store.bond(me, id);
 	// Readable, where only encrypted text should come: that is not for a place that cannot say so
 	if (!sealed) return bond?.first && last.id > bond.first ? { ...last, body: '', lock: 'broken' } : last;

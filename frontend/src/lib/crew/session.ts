@@ -1,5 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { DEFAULT_FILTER, type CrewFilter } from './filter';
+import { beganAt, isMissedCall } from './calls';
 import { CrewError, problemOf, isTemporary, type CrewApi, type Draft } from './api';
 import type { DeviceCache } from './deviceCache';
 import { mentionsName } from './format';
@@ -111,6 +112,8 @@ export interface CrewView {
 	takes: Readonly<Record<string, readonly Take[]>>;
 	/** Who talks where, per channel */
 	voices: Readonly<Record<string, readonly VoicePerson[]>>;
+	/** Since when, by the clock of this device. A call that still rings is not in it. */
+	since: Readonly<Record<string, number>>;
 	/** Who is writing, per channel: in the open one, and between two people everywhere */
 	typing: Readonly<Record<string, readonly Typist[]>>;
 	/** Message to scroll to. `nonce` makes the same one count again, `line` wants the line "Neu" above it on top. */
@@ -195,6 +198,7 @@ export function createCrewSession(deps: CrewDeps) {
 		pending: [],
 		takes: {},
 		voices: {},
+		since: {},
 		typing: {},
 		jump: null,
 		marks: {}
@@ -498,7 +502,9 @@ export function createCrewSession(deps: CrewDeps) {
 			// What was read here a moment ago may not have reached the server yet
 			return known && known.last_read_id > c.last_read_id && known.last_read_id >= c.last_message_id ? { ...c, last_read_id: known.last_read_id, unread: 0, mentions: 0 } : c;
 		});
-		set({ status: 'ready', problem: null, me: state.me, servers: state.servers, invitations: state.invitations, ...safetyOf(state), images: state.images, agents: state.agents, models: state.models, dailyUsd: state.daily_usd ?? 0, agentsPerUser: state.agents_per_user ?? 0, serverAi: state.server_ai ?? {}, voices: state.voice ?? {}, channels });
+		set({ status: 'ready', problem: null, me: state.me, servers: state.servers, invitations: state.invitations, ...safetyOf(state), images: state.images, agents: state.agents, models: state.models, dailyUsd: state.daily_usd ?? 0, agentsPerUser: state.agents_per_user ?? 0, serverAi: state.server_ai ?? {}, voices: state.voice ?? {}, since: Object.fromEntries(Object.entries(state.voice_ages ?? {}).map(([id, age]) => [id, beganAt(view.since[id], age, Date.now())])), channels });
+		// A log can be here before anybody knows that it is one between two people
+		for (const [id, log] of logs) if (isPair(id)) lines.from(id, log);
 		drawLine();
 		if (!view.showsTyping) typists.clear();
 		for (const id of logs.keys()) if (!channels.some((c) => c.id === id)) forget(id);
@@ -600,7 +606,13 @@ export function createCrewSession(deps: CrewDeps) {
 				void deps.onKeys?.();
 				break;
 			case 'voice':
-				if (event.a === 'people') set({ voices: { ...view.voices, [event.channel]: event.people } });
+				if (event.a === 'people') {
+					const { [event.channel]: known, ...others } = view.since;
+					set({
+						voices: { ...view.voices, [event.channel]: event.people },
+						since: event.age_ms === undefined ? others : { ...others, [event.channel]: beganAt(known, event.age_ms, Date.now()) }
+					});
+				}
 				deps.onVoice?.(event);
 				break;
 			case 'sync':
@@ -651,7 +663,7 @@ export function createCrewSession(deps: CrewDeps) {
 		if (!channel || !message || message.deleted || message.id <= channel.last_message_id) return;
 		typists.done(id, message.author_id);
 		const mine = message.author_id === userId;
-		const counts = !mine && message.author_kind !== 'system' && !view.blocked.some((p) => p.user_id === message.author_id);
+		const counts = !mine && (message.author_kind !== 'system' || isMissedCall(message)) && !view.blocked.some((p) => p.user_id === message.author_id);
 		setChannel(id, (c) => ({
 			...c,
 			last_message_id: message.id,
