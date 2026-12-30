@@ -45,7 +45,7 @@ Things to know before changing something:
 
 **Finance plan** encrypts on the device with AES-GCM. A random data key locks the plan, and the password and a recovery code each lock that key (`envelope.ts`). The server only checks the shape. If two people save at once, the page merges both (`merge.ts`). The interface sits in a shadow DOM with a stylesheet of its own.
 
-**Crew** has servers with channels and roles. Every change in a channel gets a number, a device that misses one asks for exactly what it lacks. Files are always delivered as downloads. Calls go from device to device over WebRTC, but only through a relay (TURN), and the server removes addresses from the signals, so nobody learns the IP address of the others. Agents only read what people wrote who agreed to that, and what an agent may do is decided in code, never in its prompt. Every answer reserves its highest possible price before it starts.
+**Crew** has servers with channels and roles. Every change in a channel gets a number, a device that misses one asks for exactly what it lacks. Files are always delivered as downloads. Calls go from device to device over WebRTC, but only through a relay (TURN), and the server removes addresses from the signals, so nobody learns the IP address of the others. Direct messages can be end-to-end encrypted, which is still being built ([crew-encryption.md](crew-encryption.md)). Agents only read what people wrote who agreed to that, and what an agent may do is decided in code, never in its prompt. Every answer reserves its highest possible price before it starts.
 
 **Shopping list** puts every change into a queue first and shows it right away. The order of the aisles is learned from the order in which things are ticked off.
 

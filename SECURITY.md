@@ -23,5 +23,5 @@ Only the newest version on `main` gets fixes.
 ## What Fulmio promises, and what not
 
 - The finance plan is end-to-end encrypted. If the operator or somebody with the database can read one, that is a hole.
-- Messages in Crew are **not** end-to-end encrypted. They lie readable in the database, the app says so. The exception is still being built and not enabled for everybody: whatever two people send each other who have both set up keys: texts, reactions, pictures, files and voice messages. If the server can read, forge or move one of those without the app noticing, that is a hole.
+- Messages in Crew are **not** end-to-end encrypted. They lie readable in the database, the app says so. The exception is still being built and not enabled for everybody: whatever two people send each other who have both set up keys: texts, reactions, pictures, files and voice messages. If the server can read, forge or move one of those without the app noticing, that is a hole. [docs/crew-encryption.md](docs/crew-encryption.md) describes how it works and where it ends. Nobody from outside has checked it yet, reviews are very welcome.
 - People in a call must not learn each other's IP address. If they can, that is a hole.
