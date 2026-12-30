@@ -633,6 +633,43 @@ describe('Crew-Sitzung', () => {
 		expect(s.cache.drop).toHaveBeenCalledWith('c2');
 	});
 
+	describe('was der andere gelesen hat', () => {
+		const ben = (peer_read_id?: number) => channel('ben', { kind: 'direct', server_id: '', peer_id: 'ben', peer_read_id });
+		const readTo = () => s.session.getView().channels.find((c) => c.id === 'ben')?.peer_read_id;
+		const state = async (receipts: boolean | undefined, peer?: number) => {
+			const answer = { ...(await s.api.state()), channels: [ben(peer)], ...(receipts !== undefined && { receipts }) };
+			s.api.state.mockResolvedValueOnce(answer);
+			await s.session.retryStart();
+		};
+
+		it('kommt mit dem Stand und danach live, zurück geht es nie', async () => {
+			await state(true, 2);
+			expect(readTo()).toBe(2);
+			s.emit({ t: 'seen', channel: 'ben', read_id: 3 });
+			expect(readTo()).toBe(3);
+			s.emit({ t: 'seen', channel: 'ben', read_id: 1 });
+			// This answer was on its way for longer than the event
+			await state(true, 2);
+			expect(readTo()).toBe(3);
+		});
+
+		it('verschwindet, wenn man es ausschaltet, und kommt dann auch nicht mehr live', async () => {
+			await state(true, 3);
+			await state(false);
+			expect(s.session.getView().showsReads).toBe(false);
+			expect(readTo()).toBeUndefined();
+			s.emit({ t: 'seen', channel: 'ben', read_id: 4 });
+			expect(readTo()).toBeUndefined();
+		});
+
+		it('ist an, solange ein älterer Server nichts dazu sagt, und ändert am eigenen Ungelesenen nichts', async () => {
+			await state(undefined);
+			expect(s.session.getView().showsReads).toBe(true);
+			s.emit({ t: 'seen', channel: 'ben', read_id: 9 });
+			expect(s.session.getView().channels[0]).toMatchObject({ last_read_id: 3, unread: 0, peer_read_id: 9 });
+		});
+	});
+
 	describe('was zuletzt gesagt wurde', () => {
 		const ben = channel('ben', { kind: 'direct', server_id: '', peer_id: 'ben', last_message_at: '2026-12-27T11:00:00Z' });
 		const said = () => s.session.getView().lines.ben?.body;

@@ -58,6 +58,8 @@ interface BlockProps {
 	previous: CrewMessage | undefined;
 	/** Between two people */
 	pair: boolean;
+	/** … and the last message of this block the other one has read */
+	readTo: number;
 	unreadAfter: number | null;
 	names: ReadonlyMap<string, string>;
 	readOnly: boolean;
@@ -71,7 +73,7 @@ interface BlockProps {
 }
 
 /** Up to 50 messages. Far away from the screen only its height is left. */
-function Block({ block, previous, pair, unreadAfter, names, readOnly, pinned, marked, root, onDrawn }: BlockProps) {
+function Block({ block, previous, pair, readTo, unreadAfter, names, readOnly, pinned, marked, root, onDrawn }: BlockProps) {
 	const { me } = useCrew();
 	const node = useRef<HTMLDivElement>(null);
 	const [away, setAway] = useState<number | null>(null);
@@ -115,7 +117,7 @@ function Block({ block, previous, pair, unreadAfter, names, readOnly, pinned, ma
 							</p>
 						);
 					case 'message':
-						return <MessageRow key={row.key} message={row.message} pair={pair} head={row.head} names={names} readOnly={readOnly} marked={row.message.id === marked} />;
+						return <MessageRow key={row.key} message={row.message} read={row.message.id <= readTo} pair={pair} head={row.head} names={names} readOnly={readOnly} marked={row.message.id === marked} />;
 				}
 			})}
 		</div>
@@ -428,6 +430,8 @@ export function MessageList({ view, readOnly, marked, note }: { view: CrewView; 
 							block={block}
 							previous={log.blocks[i - 1]?.messages.at(-1)}
 							pair={pair}
+							// Cut off at its end: those far above are not drawn again with everything that is read
+							readTo={Math.min(channel?.peer_read_id ?? 0, block.messages.at(-1)!.id)}
 							unreadAfter={unreadAfter}
 							names={names}
 							readOnly={readOnly}

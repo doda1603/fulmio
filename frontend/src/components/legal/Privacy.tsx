@@ -80,7 +80,8 @@ export function Privacy() {
 					</Trans>
 				</li>
 				<li>{t`Für Kosten und Grenzen der KI-Agenten sieht er, welche Konten, Server und offenen Kanäle sie nutzen, private Kanäle ohne Namen. Die Aufgabe eines selbst angelegten Agenten kann er lesen.`}</li>
-				<li>{t`Während du schreibst oder eine Sprachnachricht aufnimmst, sehen die anderen „tippt…“ oder „nimmt auf…“. Gespeichert wird das nicht, und du kannst es in Crew unter „Nachrichten“ abschalten.`}</li>
+				<li>{t`Während du schreibst oder eine Sprachnachricht aufnimmst, sehen die anderen „tippt…“ oder „nimmt auf…“. Gespeichert wird das nicht, und du kannst es in Crew unter „Du“ abschalten.`}</li>
+				<li>{t`In Unterhaltungen zu zweit seht ihr an zwei Häkchen, bis wohin die andere Person gelesen hat. Dafür speichert der Server je Unterhaltung die letzte Nachricht, die ihr sehen dürft. Abschalten kannst du es in Crew unter „Du“, dann siehst du es auch bei anderen nicht mehr. Was du in dieser Zeit liest, gilt erst als gelesen, wenn du später wieder etwas Neues liest.`}</li>
 				<li>{t`Bilder, Dateien und Sprachnachrichten bleiben, bis jemand sie löscht oder die eingestellte Frist des Kanals abläuft.`}</li>
 				<li>{t`Ein Filter prüft Texte automatisch auf anstößige Wörter. Das passiert auf dem eigenen Server, bei verschlüsselten Texten auf deinem Gerät. Sprachnachrichten werden nicht ausgewertet und nicht mitgeschrieben.`}</li>
 				<li>{t`Das Mikrofon ist nur an, solange du aufnimmst oder in einem Gespräch bist.`}</li>

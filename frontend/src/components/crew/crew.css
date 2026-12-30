@@ -1697,6 +1697,21 @@ button.cw-entry:active {
 	font-variant-numeric: tabular-nums;
 	color: var(--cw-faint);
 }
+.cw-ticks {
+	width: 1rem;
+	height: 1rem;
+	flex: none;
+	/* So small the strokes of the icon alone are too thin */
+	stroke: currentcolor;
+	stroke-width: 10;
+}
+/* Yellow in the own bubble, see --cw-hot there. Two of them say it without the color too. */
+.cw-stamp [data-read] {
+	color: var(--cw-hot);
+}
+.cw-bubble[data-bare] [data-read] {
+	color: var(--cw-ok);
+}
 .flow-root > .cw-stamp {
 	margin-top: 0.1875rem;
 }

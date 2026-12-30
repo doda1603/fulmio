@@ -262,6 +262,8 @@ function Unseen({ message }: { message: CrewMessage }) {
 
 interface RowProps {
 	message: CrewMessage;
+	/** The other person has read it. Only counts for the own ones between two people. */
+	read: boolean;
 	/** Between two people: a bubble at the side of who has written it, without picture and name */
 	pair: boolean;
 	head: boolean;
@@ -283,14 +285,26 @@ function Author({ message, still, children, className }: { message: CrewMessage;
 	);
 }
 
-/** What stands behind a text between two people: when, and whatever there is to know about it. */
-function Stamp({ at, edited = false, message }: { at: string; edited?: boolean; message?: CrewMessage }) {
+/** One tick: it is there. Two: the other person has read it. */
+function Ticks({ state }: { state: 'waits' | 'sent' | 'read' }) {
+	// Most are sent before anybody notices, the place for it is there from the start
+	if (state === 'waits') return <Icon name="clock" className="cw-ticks cw-late" label={t`Wird gesendet`} />;
+	return <Icon name={state === 'read' ? 'checks' : 'check'} className="cw-ticks" label={state === 'read' ? t`Gelesen` : t`Gesendet`} />;
+}
+
+/** What stands behind a text between two people: when, whatever there is to know about it, and what became of it. */
+function Stamp({ at, edited = false, message, ticks }: { at: string; edited?: boolean; message?: CrewMessage; ticks?: 'waits' | 'sent' | 'read' }) {
 	return (
 		<span className="cw-stamp">
 			{edited && <span>{t`bearbeitet`}</span>}
 			{message?.spoken && <Icon name="microphone" className="h-3 w-3" label={t`Gesprochen`} />}
 			{message && <Older message={message} />}
 			<time dateTime={at}>{clockOf(at)}</time>
+			{ticks && (
+				<span className="flex" data-read={ticks === 'read' || undefined}>
+					<Ticks state={ticks} />
+				</span>
+			)}
 		</span>
 	);
 }
@@ -307,7 +321,7 @@ function Bubble({ pictures, bare, tools, children }: { pictures: boolean; bare: 
 	);
 }
 
-export function MessageRow({ message, pair, head, names, readOnly, marked }: RowProps) {
+export function MessageRow({ message, read, pair, head, names, readOnly, marked }: RowProps) {
 	const { session, me, blocked, filter, open, complain } = useCrew();
 	const [near, setNear] = useState(false);
 	const [revealed, setRevealed] = useState(false);
@@ -353,7 +367,7 @@ export function MessageRow({ message, pair, head, names, readOnly, marked }: Row
 	/** Something stands below the text, the time comes after it */
 	const more = attached || !!doubt || !!message.extra || !!message.sources?.length || !!message.notes?.length;
 	const bare = pair && !quote && !more && !veiled && isEmojiOnly(message.body);
-	const stamp = pair && <Stamp at={message.created_at} edited={!!message.edited_at} message={message} />;
+	const stamp = pair && <Stamp at={message.created_at} edited={!!message.edited_at} message={message} ticks={own ? (read ? 'read' : 'sent') : undefined} />;
 	const inText = !!stamp && !!message.body && !veiled && !more && !bare;
 	const content = (
 		<>
@@ -486,7 +500,7 @@ export function PendingRow({ item, pair, head }: { item: Outgoing; pair: boolean
 	const spoken = item.files.some(isRecording);
 	const attached = item.images.length + item.files.length > 0;
 	const bare = pair && !item.reply && !attached && isEmojiOnly(item.body);
-	const stamp = pair && <Stamp at={item.created_at} />;
+	const stamp = pair && <Stamp at={item.created_at} ticks={item.state === 'failed' ? undefined : 'waits'} />;
 	const inText = !!stamp && !!item.body && !attached && !bare;
 	const content = (
 		<>

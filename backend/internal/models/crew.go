@@ -163,7 +163,10 @@ type CrewChannelView struct {
 	// Only for direct channels: the other person, empty if the account is gone,
 	// and whether this account has put it away until the next message
 	PeerID string `json:"peer_id,omitempty" db:"peer_id"`
-	Closed bool   `json:"closed,omitempty" db:"closed"`
+	// PeerReadID is the last message the other person has read, as far as both
+	// let each other see it. 0 if not.
+	PeerReadID int64 `json:"peer_read_id,omitempty" db:"peer_read_id"`
+	Closed     bool  `json:"closed,omitempty" db:"closed"`
 	// Stranger: the two share no server. ShowPictures: this account wants to see
 	// the pictures here whatever its filter says.
 	Stranger     bool `json:"stranger,omitempty" db:"stranger"`

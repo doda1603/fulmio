@@ -2489,6 +2489,10 @@ msgstr "Geht gerade mit {width} × {height} und {frames} Bildern hinaus."
 msgid "Geht mit der App auf dem Home-Bildschirm."
 msgstr "Geht mit der App auf dem Home-Bildschirm."
 
+#: src/components/crew/MessageRow.tsx
+msgid "Gelesen"
+msgstr "Gelesen"
+
 #: src/components/crew/Files.tsx
 msgid "gelöscht"
 msgstr "gelöscht"
@@ -2542,6 +2546,10 @@ msgstr "Gerade redet hier niemand"
 #: src/components/crew/Keys.tsx
 msgid "Gerät hinzufügen"
 msgstr "Gerät hinzufügen"
+
+#: src/components/crew/MessageRow.tsx
+msgid "Gesendet"
+msgstr "Gesendet"
 
 #: src/components/crew/AdminWords.tsx
 msgid "Gespeichert"
@@ -3973,8 +3981,8 @@ msgid "Offene Meldungen"
 msgstr "Offene Meldungen"
 
 #: src/components/crew/Keys.tsx
-msgid "Öffne dort Crew, „Nachrichten“ und „Verschlüsselung“."
-msgstr "Öffne dort Crew, „Nachrichten“ und „Verschlüsselung“."
+msgid "Öffne dort Crew, unten „Du“ oder am Computer deinen Namen, dann „Verschlüsselung“."
+msgstr "Öffne dort Crew, unten „Du“ oder am Computer deinen Namen, dann „Verschlüsselung“."
 
 #: src/components/crew/Keys.tsx
 #: src/components/crew/ServerSheets.tsx
@@ -4869,8 +4877,8 @@ msgid "Von dir"
 msgstr "Von dir"
 
 #: src/components/crew/Keys.tsx
-msgid "Von einem Gerät, das schon dabei ist: dort Crew öffnen, „Nachrichten“, „Verschlüsselung“, „Gerät hinzufügen“. Es zeigt einen Code mit drei Viererblöcken."
-msgstr "Von einem Gerät, das schon dabei ist: dort Crew öffnen, „Nachrichten“, „Verschlüsselung“, „Gerät hinzufügen“. Es zeigt einen Code mit drei Viererblöcken."
+msgid "Von einem Gerät, das schon dabei ist: dort Crew öffnen, unten „Du“ oder am Computer deinen Namen, dann „Verschlüsselung“ und „Gerät hinzufügen“. Es zeigt einen Code mit drei Viererblöcken."
+msgstr "Von einem Gerät, das schon dabei ist: dort Crew öffnen, unten „Du“ oder am Computer deinen Namen, dann „Verschlüsselung“ und „Gerät hinzufügen“. Es zeigt einen Code mit drei Viererblöcken."
 
 #: src/components/crew/Filter.tsx
 msgid "Von Fremden verdecken"
@@ -5196,6 +5204,10 @@ msgid "Wird geprüft…"
 msgstr "Wird geprüft…"
 
 #: src/components/crew/MessageRow.tsx
+msgid "Wird gesendet"
+msgstr "Wird gesendet"
+
+#: src/components/crew/MessageRow.tsx
 msgid "Wird hochgeladen"
 msgstr "Wird hochgeladen"
 
@@ -5243,6 +5255,10 @@ msgstr "wurde entfernt"
 msgid "Zeigen, dass ich tippe"
 msgstr "Zeigen, dass ich tippe"
 
+#: src/components/crew/You.tsx
+msgid "Zeigen, was ich gelesen habe"
+msgstr "Zeigen, was ich gelesen habe"
+
 #: src/components/crew/Keys.tsx
 msgid "Zeigt einen Code, mit dem dein anderes Gerät dazukommt."
 msgstr "Zeigt einen Code, mit dem dein anderes Gerät dazukommt."
@@ -5262,6 +5278,10 @@ msgstr "Zu zweit"
 #: src/components/crew/NoteSheets.tsx
 msgid "Zu zweit gibt es keine Agenten mehr, die das lesen. Diese Notizen sind nicht verschlüsselt, du kannst sie löschen."
 msgstr "Zu zweit gibt es keine Agenten mehr, die das lesen. Diese Notizen sind nicht verschlüsselt, du kannst sie löschen."
+
+#: src/components/crew/You.tsx
+msgid "Zu zweit, mit zwei Häkchen. Gilt in beide Richtungen"
+msgstr "Zu zweit, mit zwei Häkchen. Gilt in beide Richtungen"
 
 #. placeholder {0}: momentLabel(job.last_run)
 #: src/components/crew/AgentSheets.tsx

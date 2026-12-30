@@ -155,6 +155,9 @@ func (r *CrewRepository) EnsureSchema() error {
 	if err := r.ensureTypingSchema(); err != nil {
 		return err
 	}
+	if err := r.ensureReceiptsSchema(); err != nil {
+		return err
+	}
 	if err := r.ensureIdentitySchema(); err != nil {
 		return err
 	}
@@ -350,7 +353,7 @@ func (r *CrewRepository) ChannelsFor(userID string) ([]models.CrewChannelView, e
 			c.kind = 'direct' AND NOT EXISTS (SELECT 1 FROM crew_server_members a JOIN crew_server_members b ON b.server_id = a.server_id
 				WHERE a.user_id = me.user_id AND b.user_id = pm.user_id) AS stranger,
 			`+crewOwnKeyState+` AS own_key, TRUE AS member, c.kind <> 'direct' AND (c.owner_id = me.user_id OR COALESCE(sm.role, '') IN ('owner', 'mod')) AS manages,
-			me.last_read_id, me.notify,
+			me.last_read_id, `+crewPeerRead+` AS peer_read_id, me.notify,
 			(SELECT COUNT(*) FROM crew_messages m WHERE `+crewIsNews+`) AS unread, `+crewNewMentions+` AS mentions
 		FROM crew_members me JOIN crew_channels c ON c.id = me.channel_id
 		LEFT JOIN crew_servers s ON s.id = c.server_id

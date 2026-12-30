@@ -195,6 +195,7 @@ The server has rules of its own, against old apps and mistakes: readable texts a
 - **A script in the page could take the keys with it**, see the root key above. A strict Content-Security-Policy stands against that.
 - **The words of the filter** for offensive texts come from the server. A device looks for them itself and tells nobody what it has found, but whoever controls the server also controls what is hidden.
 - **The list of conversations** shows the last message of each. The server says which one that is, so it can put an older one there that this device has not seen since the page was loaded. Readable text in an encrypted conversation does not show up in it, nor anything the conversation itself warns about.
+- **Ticks come from the server.** One says that it has the message, two that the other person has read it. It can claim both.
 - **Hits of the search** that the server finds itself are shown as it sends them. Only the message they lead to is checked.
 
 ## Where to look
@@ -218,7 +219,7 @@ Beginning with what matters most, paths under `frontend/src/lib/crew/` if nothin
 
 ## Trying it
 
-The [README](../README.md#try-it-on-your-computer) shows how to start a copy. Set `CREW_ENCRYPTION=*` in `backend/cmd/.env`, create two accounts in two browser profiles, and set up keys for both under Crew → Messages → Encryption. The language can be switched on the page for signing in.
+The [README](../README.md#try-it-on-your-computer) shows how to start a copy. Set `CREW_ENCRYPTION=*` in `backend/cmd/.env`, create two accounts in two browser profiles, and set up keys for both under Crew → You → Encryption (on a computer behind the own name). The language can be switched on the page for signing in.
 
 ```bash
 cd frontend && npx vitest run src/lib/crew

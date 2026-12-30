@@ -233,6 +233,11 @@ func (h *CrewHandler) State(c *gin.Context) {
 		crewFail(c, err)
 		return
 	}
+	reads, err := h.repo.ShowsReads(user.ID)
+	if err != nil {
+		crewFail(c, err)
+		return
+	}
 	agreed, err := h.repo.AgreedToAgents([]string{user.ID})
 	if err != nil {
 		crewFail(c, err)
@@ -267,6 +272,7 @@ func (h *CrewHandler) State(c *gin.Context) {
 		"blocked":         blocked,
 		"filter":          filter,
 		"typing":          typing,
+		"receipts":        reads,
 		"encryption":      encryption,
 		"ai_agreed":       agreed[user.ID],
 		"reports":         reports,
@@ -691,11 +697,24 @@ func (h *CrewHandler) MarkRead(c *gin.Context) {
 	}
 	// The other devices of the account drop their badge too
 	h.hub.ToUsers([]string{user.ID}, crewEvent{Type: "read", Channel: c.Param("id"), ReadID: input.ID})
+	// … and between two people the other one sees it, if both want that
+	peer, read, err := h.repo.ShowRead(c.Param("id"), user.ID, input.ID)
+	if err != nil {
+		log.Printf("crew show read: %v", err)
+	} else if peer != "" {
+		h.hub.ToUsers([]string{peer}, crewEvent{Type: "seen", Channel: c.Param("id"), ReadID: read})
+	}
 	c.JSON(http.StatusOK, gin.H{"ok": true})
 }
 
 // SetTyping: PUT /api/crew/typing
-func (h *CrewHandler) SetTyping(c *gin.Context) {
+func (h *CrewHandler) SetTyping(c *gin.Context) { h.turn(c, h.repo.SetTyping) }
+
+// SetReads: PUT /api/crew/receipts
+func (h *CrewHandler) SetReads(c *gin.Context) { h.turn(c, h.repo.SetReads) }
+
+// turn switches something on or off for an account.
+func (h *CrewHandler) turn(c *gin.Context, set func(userID string, on bool) error) {
 	user, ok := crewUser(c)
 	if !ok {
 		return
@@ -710,7 +729,7 @@ func (h *CrewHandler) SetTyping(c *gin.Context) {
 		fail(c, http.StatusBadRequest, "Die Anfrage ist unvollständig")
 		return
 	}
-	h.safetyDone(c, user, h.repo.SetTyping(user.ID, *input.On))
+	h.safetyDone(c, user, set(user.ID, *input.On))
 }
 
 // access answers 404 for channels the account may not read.

@@ -78,6 +78,8 @@ export interface CrewView {
 	filter: CrewFilter;
 	/** Others see when this account is writing, and it sees that of them */
 	showsTyping: boolean;
+	/** The same for what was read, between two people */
+	showsReads: boolean;
 	/** The server lets this account set up keys, see keyring.ts */
 	encryption: boolean;
 	/** Agents may read what this account writes */
@@ -172,6 +174,7 @@ export function createCrewSession(deps: CrewDeps) {
 		blocked: [],
 		filter: DEFAULT_FILTER,
 		showsTyping: true,
+		showsReads: true,
 		encryption: false,
 		aiAgreed: false,
 		reports: 0,
@@ -268,6 +271,7 @@ export function createCrewSession(deps: CrewDeps) {
 		blocked: state.blocked ?? [],
 		filter: state.filter ?? DEFAULT_FILTER,
 		showsTyping: state.typing ?? true,
+		showsReads: state.receipts ?? true,
 		encryption: state.encryption ?? false,
 		aiAgreed: state.ai_agreed ?? false,
 		reports: state.reports ?? 0,
@@ -287,7 +291,7 @@ export function createCrewSession(deps: CrewDeps) {
 		clearTimeout(saveTimer);
 		// After signing out nothing may be written any more
 		if (stopped || deps.token() === null) return;
-		if (view.me) void cache.saveState(userId, { me: view.me, servers: [...view.servers], invitations: [...view.invitations], requests: [...view.requests], sent_requests: [...view.sentRequests], blocked: [...view.blocked], filter: view.filter, typing: view.showsTyping, encryption: view.encryption, ai_agreed: view.aiAgreed, channels: [...view.channels], images: view.images, agents: [...view.agents], models: view.models, server_ai: view.serverAi });
+		if (view.me) void cache.saveState(userId, { me: view.me, servers: [...view.servers], invitations: [...view.invitations], requests: [...view.requests], sent_requests: [...view.sentRequests], blocked: [...view.blocked], filter: view.filter, typing: view.showsTyping, receipts: view.showsReads, encryption: view.encryption, ai_agreed: view.aiAgreed, channels: [...view.channels], images: view.images, agents: [...view.agents], models: view.models, server_ai: view.serverAi });
 		void cache.saveLines(userId, lines.kept());
 		for (const id of unsaved) {
 			const log = logs.get(id);
@@ -487,9 +491,11 @@ export function createCrewSession(deps: CrewDeps) {
 
 	function takeState(state: CrewState) {
 		const before = new Map(view.channels.map((c) => [c.id, c]));
-		const channels = state.channels.map((c) => {
+		const channels = state.channels.map((given) => {
+			const known = before.get(given.id);
+			// The answer may be older than what came in live meanwhile, and nobody unreads anything
+			const c = state.receipts !== false && (known?.peer_read_id ?? 0) > (given.peer_read_id ?? 0) ? { ...given, peer_read_id: known!.peer_read_id } : given;
 			// What was read here a moment ago may not have reached the server yet
-			const known = before.get(c.id);
 			return known && known.last_read_id > c.last_read_id && known.last_read_id >= c.last_message_id ? { ...c, last_read_id: known.last_read_id, unread: 0, mentions: 0 } : c;
 		});
 		set({ status: 'ready', problem: null, me: state.me, servers: state.servers, invitations: state.invitations, ...safetyOf(state), images: state.images, agents: state.agents, models: state.models, dailyUsd: state.daily_usd ?? 0, agentsPerUser: state.agents_per_user ?? 0, serverAi: state.server_ai ?? {}, voices: state.voice ?? {}, channels });
@@ -613,6 +619,10 @@ export function createCrewSession(deps: CrewDeps) {
 				else syncSoon();
 				break;
 			}
+			case 'seen':
+				if (view.showsReads) setChannel(event.channel, (c) => ({ ...c, peer_read_id: Math.max(c.peer_read_id ?? 0, event.read_id) }));
+				saveSoon();
+				break;
 			case 'typing':
 				if (!event.on) typists.done(event.channel, event.user);
 				else if (view.showsTyping) typists.writes(event.channel, { id: event.user, name: event.name, ...(event.voice && { voice: true }) });

@@ -24,7 +24,7 @@ const NAMES = [
 	'timer', 'clock', 'calendar-blank', 'calendar-dots', 'chart-line', 'chart-bar',
 	'trend-up', 'trend-down', 'hourglass',
 	// Notices
-	'warning', 'warning-circle', 'warning-octagon', 'siren', 'info', 'lightbulb', 'check',
+	'warning', 'warning-circle', 'warning-octagon', 'siren', 'info', 'lightbulb', 'check', 'checks',
 	'check-circle', 'bell', 'bell-ringing', 'wifi-slash',
 	// Controls
 	'star', 'gear-six', 'share-network', 'export', 'arrows-clockwise', 'arrow-counter-clockwise',

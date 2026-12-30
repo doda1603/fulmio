@@ -108,6 +108,8 @@ export const crewApi = {
 	setFilter: (filter: CrewFilter) => json('/filter', 'PUT', filter),
 	/** Whether others see that this account is writing, and it sees that of them */
 	setTyping: (on: boolean) => json('/typing', 'PUT', { on }),
+	/** Whether the other person of a conversation sees what this account has read, and it sees that of them */
+	setReads: (on: boolean) => json('/receipts', 'PUT', { on }),
 	/** The pictures of one channel, whatever the filter says */
 	showPictures: (channel: string, show: boolean) => json(`/channels/${channel}/pictures`, 'PUT', { show }),
 	setChannelMedia: (channel: string, media: Media) => json(`/channels/${channel}/media`, 'PUT', media),

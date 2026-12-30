@@ -519,6 +519,7 @@ func main() {
 		crewProtected.PUT("/servers/:id/filter", crewHandler.SetServerFilter)
 		crewProtected.PUT("/filter", crewHandler.SetFilter)
 		crewProtected.PUT("/typing", crewHandler.SetTyping)
+		crewProtected.PUT("/receipts", crewHandler.SetReads)
 		// Whoever asks for the password shares the limit with the account pages
 		crewKeys := api.UserRateLimit(30, 10*time.Minute, "Das war gerade sehr oft. Bitte später noch einmal.")
 		crewProtected.GET("/keys", crewHandler.Keys)

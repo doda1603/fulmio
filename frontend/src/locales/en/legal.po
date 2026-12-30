@@ -370,6 +370,10 @@ msgstr "Legal notice | Fulmio"
 msgid "In der App geht das an jeder Nachricht, Person und Anfrage über „Melden“. Ohne Konto schreib an {mail}: worum es geht, wo es steht und warum es rechtswidrig ist. Wie danach entschieden wird, steht in den <0>Nutzungsbedingungen</0>."
 msgstr "In the app, use “Report” on any message, person or request. Without an account, write to {mail}: what it is about, where it is and why it is illegal. How it is decided after that is explained in the <0>terms of use</0>."
 
+#: src/components/legal/Privacy.tsx
+msgid "In Unterhaltungen zu zweit seht ihr an zwei Häkchen, bis wohin die andere Person gelesen hat. Dafür speichert der Server je Unterhaltung die letzte Nachricht, die ihr sehen dürft. Abschalten kannst du es in Crew unter „Du“, dann siehst du es auch bei anderen nicht mehr. Was du in dieser Zeit liest, gilt erst als gelesen, wenn du später wieder etwas Neues liest."
+msgstr "In conversations between two people, two ticks show how far the other person has read. For this the server stores the last read message you may see for each conversation. You can turn it off in Crew under “You”, then you no longer see it for others either. What you read in the meantime only counts as read once you read something new later."
+
 #: src/components/legal/Terms.tsx
 msgid "Inhalte, an denen du keine Rechte hast, und alles andere, was gegen Gesetze verstößt"
 msgstr "Content you have no rights to, and anything else that breaks the law"
@@ -528,8 +532,8 @@ msgid "Vorhersage, Ensembles, Klima und Meer, CC BY 4.0"
 msgstr "Forecast, ensembles, climate and sea, CC BY 4.0"
 
 #: src/components/legal/Privacy.tsx
-msgid "Während du schreibst oder eine Sprachnachricht aufnimmst, sehen die anderen „tippt…“ oder „nimmt auf…“. Gespeichert wird das nicht, und du kannst es in Crew unter „Nachrichten“ abschalten."
-msgstr "While you are writing or recording a voice message, the others see “is typing…” or “is recording…”. It is not stored, and you can switch it off in Crew under “Messages”."
+msgid "Während du schreibst oder eine Sprachnachricht aufnimmst, sehen die anderen „tippt…“ oder „nimmt auf…“. Gespeichert wird das nicht, und du kannst es in Crew unter „Du“ abschalten."
+msgstr "While you are writing or recording a voice message, the others see “is typing…” or “is recording…”. It is not stored, and you can switch it off in Crew under “You”."
 
 #: src/components/legal/Licenses.tsx
 msgid "Warnungen außerhalb Deutschlands"

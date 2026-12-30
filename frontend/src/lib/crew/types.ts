@@ -116,6 +116,8 @@ export interface CrewChannel {
 	mentions: number;
 	/** Only direct channels: the other person, whose name the channel then has. Missing if the account is gone. */
 	peer_id?: string;
+	/** Only direct channels: the last message the other person has read. Missing if there is none, or if one of the two does not show it. */
+	peer_read_id?: number;
 	/** Only direct channels: put away until the next message */
 	closed?: boolean;
 	/** Only direct channels: the two share no server */
@@ -578,6 +580,8 @@ export interface CrewState {
 	filter?: CrewFilter;
 	/** Others see when this account is writing, and it sees that of them. Missing in copies from before. */
 	typing?: boolean;
+	/** Between two people each sees how far the other one has read. Missing in copies from before. */
+	receipts?: boolean;
 	/** This account may set up keys for encrypted conversations */
 	encryption?: boolean;
 	/** Agents may read what this account writes, see lib/aiConsent.ts */
@@ -623,6 +627,8 @@ export type CrewEvent =
 	| { t: 'sync'; channel?: string; server?: string }
 	| { t: 'gone'; channel: string }
 	| { t: 'read'; channel: string; read_id: number }
+	/** The other person of a conversation has read up to there */
+	| { t: 'seen'; channel: string; read_id: number }
 	/** The keys of an account are others now, its own ones or those of somebody it writes to */
 	| { t: 'keys'; user: string }
 	/** Somebody is writing or records a voice message, or has stopped without sending anything */

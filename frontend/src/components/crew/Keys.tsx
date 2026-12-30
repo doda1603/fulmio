@@ -257,7 +257,7 @@ function Unlock({ replaced, onAnew }: { replaced: boolean; onAnew: () => void })
 					<Problem text={problem} />
 				</div>
 				<ul className="cw-points mt-4">
-					<li>{t`Von einem Gerät, das schon dabei ist: dort Crew öffnen, „Nachrichten“, „Verschlüsselung“, „Gerät hinzufügen“. Es zeigt einen Code mit drei Viererblöcken.`}</li>
+					<li>{t`Von einem Gerät, das schon dabei ist: dort Crew öffnen, unten „Du“ oder am Computer deinen Namen, dann „Verschlüsselung“ und „Gerät hinzufügen“. Es zeigt einen Code mit drei Viererblöcken.`}</li>
 					<li>{t`Oder dein Wiederherstellungscode, er beginnt mit CREW.`}</li>
 				</ul>
 				<button type="button" className="cw-link mt-4 text-sm" onClick={onAnew}>
@@ -318,7 +318,7 @@ function AddDevice({ onBack }: { onBack: () => void }) {
 						<p className="cw-label mt-2 text-center">{t`Gilt noch ${left}`}</p>
 						<ol className="cw-points mt-4">
 							<li>{t`Melde dich auf dem neuen Gerät bei Fulmio an.`}</li>
-							<li>{t`Öffne dort Crew, „Nachrichten“ und „Verschlüsselung“.`}</li>
+							<li>{t`Öffne dort Crew, unten „Du“ oder am Computer deinen Namen, dann „Verschlüsselung“.`}</li>
 							<li>{t`Gib diesen Code ein. Zeig ihn sonst niemandem.`}</li>
 						</ol>
 					</>
