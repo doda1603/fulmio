@@ -368,6 +368,9 @@ func main() {
 		})
 	})
 
+	// Which versions of the apps in the stores still fit this server
+	r.GET("/api/app/versions", api.AppVersions(os.Getenv))
+
 	// Authentication routes (public)
 	authGroup := r.Group("/api/auth")
 	passwordCheck := api.PasswordCheckLimit()

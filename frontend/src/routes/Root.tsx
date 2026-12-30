@@ -5,7 +5,9 @@ import { Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { chromeOverride, resolveChromeTheme } from '$lib/chromeTheme';
 import { language } from '$lib/i18n/language';
 import { inviteActive } from '$lib/inviteSession';
+import { inApp } from '$lib/native/shell';
 import { useStore } from '$lib/react/useStore';
+import { AppUpdateNotice } from '../components/AppUpdateNotice';
 import { CallDock } from '../components/crew/CallDock';
 import { OfflineBanner } from '../components/OfflineBanner';
 import { ScrollToTop } from '../components/ScrollToTop';
@@ -30,7 +32,7 @@ export function Root() {
 				{/* The finance plan reports "Keine Verbindung" itself in the save status, its appearance stays as in the original. Crew says it above the chat. */}
 				{!pathname.startsWith('/finanzplan') && !pathname.startsWith('/crew') && <OfflineBanner />}
 				<Outlet />
-				<UpdateNotice />
+				{inApp ? <AppUpdateNotice /> : <UpdateNotice />}
 				<ScrollToTop />
 				{/* The shopping list has its own messages, above its add bar */}
 				{!pathname.startsWith('/shopping-list') && <ToastHost />}

@@ -16,7 +16,8 @@ If you build a version of your own, choose your own identifiers.
 ./install.sh          # on the iPhone connected to the Mac by cable
 ./install.sh --push   # the same with messages, only with a paid developer account
 ./install-android.sh  # on an Android device or in the running emulator
-node scripts/build.mjs --api http://localhost:8089/api  # for another server, only to test
+node scripts/build.mjs --api http://localhost:8089/api     # for another server, only to test
+FULMIO_API=http://localhost:8089/api ./install-android.sh  # the same, installed at once
 ```
 
 The iPhone needs Xcode with an Apple ID signed in, and developer mode on the device. With a free Apple ID the app runs for seven days. For Android, Android Studio is enough.
@@ -24,6 +25,34 @@ The iPhone needs Xcode with an Apple ID signed in, and developer mode on the dev
 Both scripts build the web app anew. Settings such as `VITE_API_URL` and `VITE_LEGAL_…` come from `frontend/.env`. The version stands only in `frontend/package.json`, the build number is worked out from it (10.29.0 → 102900).
 
 The server has to know the apps (`backend/internal/api/origins.go`).
+
+## The address of the server
+
+An installed app keeps the addresses it was built with, on some phones for years. So the apps only name addresses that belong to us (`frontend/src/lib/addresses.ts`): `api.fulmio.de` for the API and `www.fulmio.de` for links to others. If the server moves one day, only the DNS record changes. The build asks this address and stops if Fulmio does not answer there or does not let the apps in.
+
+To set it up at Render:
+
+1. In the backend service under Settings > Custom Domains, add `api.fulmio.de`.
+2. At the provider of the domain, add a CNAME record for `api` with the `onrender.com` address of the backend as its target. It replaces what a wildcard record says about that name. An A or AAAA record for `api` has to go.
+3. Press "Verify" at Render. The certificate follows by itself, it can take a few minutes.
+4. `curl https://api.fulmio.de/api/health` has to say `"status":"ok"`. From then on the scripts above build again without `FULMIO_API`.
+
+Leave the `onrender.com` address of the backend switched on: the page on the web and the widgets use it. To move the page as well, set `VITE_API_URL=https://api.fulmio.de/api` for the frontend at Render and deploy it.
+
+## A new version, and old ones
+
+Stores update most phones by themselves, but not all. The server therefore names two versions for each store, in its environment (`backend/cmd/.env.example`), and the apps ask for them at the start and then at most once an hour (`frontend/src/lib/native/appVersion.ts`):
+
+| | What people with an older version see |
+|---|---|
+| `APP_IOS_NEWEST`, `APP_ANDROID_NEWEST` | A bar at the top that leads to the store. "Later" hides it until the next version |
+| `APP_IOS_OLDEST`, `APP_ANDROID_OLDEST` | Only the way to the store and to the page in the browser. In a call, or with something unsaved open, it waits until that is over |
+
+`APP_IOS_STORE` and `APP_ANDROID_STORE` are the pages of the app in the stores, the apps open no other address.
+
+1. Raise the version in `frontend/package.json`, build, and send the app to the stores.
+2. Only once a store really has it, enter it there as `NEWEST`. Apple often takes longer than Google, that is why each has its own.
+3. Raise `OLDEST` only if the server is about to change in a way that old apps cannot cope with, and only after `NEWEST` has been out for a while. The server ignores an `OLDEST` that is higher than `NEWEST`.
 
 ## Structure
 

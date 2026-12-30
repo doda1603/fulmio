@@ -1,12 +1,11 @@
 /**
  * Configuration for different environments
  */
-import { inApp, WEB_ORIGIN } from './native/shell';
-
-const PRODUCTION_API = 'https://superapp-backend-2zm5.onrender.com/api';
+import { API_ORIGIN, APP_API_ORIGIN } from './addresses';
+import { inApp } from './native/shell';
 
 /** Where the page itself is served. The API has to allow each of them as well (CORS_ORIGINS in the backend). */
-const PRODUCTION_HOSTS = [new URL(WEB_ORIGIN).hostname, 'www.fulmio.de', 'fulmio.de'];
+const PRODUCTION_HOSTS = ['superapp-io32.onrender.com', 'www.fulmio.de', 'fulmio.de'];
 
 export interface AppConfig {
   apiBaseUrl: string;
@@ -23,7 +22,7 @@ export function getConfig(): AppConfig {
 
   // The apps live under "localhost" but always mean the real server. It can be swapped at build time for testing.
   if (inApp) {
-    return { apiBaseUrl: import.meta.env.VITE_APP_API || import.meta.env.VITE_API_URL || PRODUCTION_API, environment: 'production', cartoApiKey: CARTO_API_KEY };
+    return { apiBaseUrl: import.meta.env.VITE_APP_API || import.meta.env.VITE_API_URL || `${APP_API_ORIGIN}/api`, environment: 'production', cartoApiKey: CARTO_API_KEY };
   }
 
   if (typeof window === 'undefined') {
@@ -46,7 +45,7 @@ export function getConfig(): AppConfig {
   // Production on Render.com
   if (PRODUCTION_HOSTS.includes(hostname)) {
     return {
-      apiBaseUrl: PRODUCTION_API,
+      apiBaseUrl: `${API_ORIGIN}/api`,
       environment: 'production',
       cartoApiKey: CARTO_API_KEY,
     };

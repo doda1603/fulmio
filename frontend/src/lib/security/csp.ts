@@ -8,9 +8,7 @@
  *
  * `frame-ancestors` does not work this way, only as a header of the server.
  */
-
-/** The API of fulmio itself. A build for another server names that one instead. */
-export const API_ORIGIN = 'https://superapp-backend-2zm5.onrender.com';
+import { API_ORIGIN } from '../addresses.ts';
 
 /** One on this computer, for a build that is opened here */
 export const LOCAL_API = 'http://localhost:8089';
@@ -33,7 +31,7 @@ export const OUTSIDE = [
 
 const withSockets = (origin: string) => [origin, origin.replace(/^http/, 'ws')];
 
-/** `api`: another server the page is built for (VITE_API_URL, or `scripts/build.mjs --api` in mobile/) */
+/** `api`: another server the page is built for (the one of the apps, VITE_API_URL, or `scripts/build.mjs --api` in mobile/) */
 export function contentSecurityPolicy(api?: string): string {
 	const servers = [...new Set([api ? new URL(api).origin : API_ORIGIN, LOCAL_API])];
 	return Object.entries({

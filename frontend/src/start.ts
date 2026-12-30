@@ -45,6 +45,8 @@ export function startApp(show: (url: string) => void): Pick<AppUpdates, 'pageCha
 	void import('$lib/pwa/leftovers').then(({ clearLeftovers }) => clearLeftovers(window.localStorage, window.caches));
 
 	// The apps bring their files along and get new ones from the store
+	// (written out like this, the build for the web leaves the file behind the import() away)
+	if (import.meta.env.MODE === 'app') void import('$lib/native/appVersion').then(({ watchAppVersion }) => watchAppVersion());
 	if (import.meta.env.DEV || inApp) return { pageChanged() {} };
 	if ('serviceWorker' in navigator) {
 		// After `load`, so that filling its cache does not slow down the first page

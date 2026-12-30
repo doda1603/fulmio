@@ -7,6 +7,7 @@ import { PrecacheController, PrecacheRoute } from 'workbox-precaching';
 import { registerRoute, NavigationRoute, setCatchHandler } from 'workbox-routing';
 import { CacheFirst, NetworkFirst, NetworkOnly, StaleWhileRevalidate } from 'workbox-strategies';
 import { ExpirationPlugin } from 'workbox-expiration';
+import { API_ORIGIN } from './lib/addresses';
 import { expiredPrecacheKeys, fillPrecache } from './lib/pwa/precache';
 import { ACCOUNT_CACHES } from './lib/pwa/accountData';
 import { neverCached } from './lib/pwa/apiRoutes';
@@ -222,10 +223,11 @@ registerRoute(
   })
 );
 
-// Production backend GET requests
+// GET requests to the API on a host of its own, the one lib/config.ts uses
+const apiHost = new URL(import.meta.env.VITE_API_URL || API_ORIGIN, self.location.origin).origin;
 registerRoute(
   ({ url, request }) => 
-    url.origin === 'https://superapp-backend-2zm5.onrender.com' && 
+    url.origin === apiHost &&
     url.pathname.startsWith('/api/') &&
     request.method === 'GET',
   new NetworkFirst({

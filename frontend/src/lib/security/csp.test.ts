@@ -2,13 +2,15 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { API_ORIGIN, contentSecurityPolicy, LOCAL_API, OUTSIDE } from './csp';
+import { API_ORIGIN, APP_API_ORIGIN } from '../addresses';
+import { contentSecurityPolicy, LOCAL_API, OUTSIDE } from './csp';
 
 const SRC = join(import.meta.dirname, '..', '..');
 
 /** Addresses that are only a link, a name or a text, the page never loads anything from them */
 const ONLY_NAMED = [
-	'https://superapp-io32.onrender.com', // Fulmio itself, for links from the apps
+	'https://www.fulmio.de', // Fulmio itself, for links from the apps
+	'https://apps.apple.com', 'https://play.google.com', // where the apps get their updates
 	'https://localhost', // the page in the app for Android
 	'https://app', // only there to read a path with new URL()
 	// Who the data comes from, on /lizenzen
@@ -30,7 +32,7 @@ const directive = (policy: string, name: string) => policy.split('; ').find((par
 
 describe('contentSecurityPolicy', () => {
 	it('kennt jeden fremden Dienst, den der Quelltext nennt', () => {
-		const known = new Set([API_ORIGIN, ...OUTSIDE, ...ONLY_NAMED]);
+		const known = new Set([API_ORIGIN, APP_API_ORIGIN, ...OUTSIDE, ...ONLY_NAMED]);
 		const missing: string[] = [];
 		for (const path of sources(SRC)) {
 			// The script for Scriptable runs in another app
@@ -56,6 +58,10 @@ describe('contentSecurityPolicy', () => {
 	it('erlaubt die API samt Live-Verbindung, bei einem eigenen Server nur dessen', () => {
 		const connect = (api?: string) => directive(contentSecurityPolicy(api), 'connect-src');
 		expect(connect()).toEqual(expect.arrayContaining([API_ORIGIN, API_ORIGIN.replace('https', 'wss')]));
+		// The apps name their own address, and only that one
+		const app = connect(APP_API_ORIGIN);
+		expect(app).toEqual(expect.arrayContaining([APP_API_ORIGIN, APP_API_ORIGIN.replace('https', 'wss')]));
+		expect(app).not.toContain(API_ORIGIN);
 		const own = connect('https://api.example.org:8443/api');
 		expect(own).toEqual(expect.arrayContaining(['https://api.example.org:8443', 'wss://api.example.org:8443']));
 		expect(own.join(' ')).not.toContain(API_ORIGIN);

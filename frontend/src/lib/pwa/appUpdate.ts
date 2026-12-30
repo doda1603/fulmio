@@ -44,6 +44,9 @@ const ready = writable(false);
 export const updateReady: Readable<boolean> = ready;
 
 let holds = 0;
+const holding = writable(false);
+/** Whether anybody holds the page right now, see holdUpdate */
+export const held: Readable<boolean> = holding;
 let waiting: (() => void) | null = null;
 
 /**
@@ -52,11 +55,13 @@ let waiting: (() => void) | null = null;
  */
 export function holdUpdate(): () => void {
   holds++;
+  holding.set(true);
   let released = false;
   return () => {
     if (released) return;
     released = true;
-    if (--holds > 0 || !waiting) return;
+    holding.set(--holds > 0);
+    if (holds > 0 || !waiting) return;
     const run = waiting;
     waiting = null;
     run();

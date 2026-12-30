@@ -23,6 +23,8 @@ const NEVER_EXACT = new Set([
 	// (name, modules, admin menu). Offline, authService falls back to the user it stored itself.
 	'/api/auth/me',
 	'/api/shopping-list',
+	// Decides whether an app may go on (lib/native/appVersion.ts). A slip there must be over as soon as it is corrected.
+	'/api/app/versions',
 	// Radar nowcast, thunderstorm cells and warnings: stale data is worse than none, offline the page
 	// falls back to the model
 	'/api/weather/nowcast',

@@ -156,8 +156,10 @@ describe('startAppUpdates', () => {
     release();
     await takeOver('2');
     expect(reload).not.toHaveBeenCalled();
+    expect(get(lib.held)).toBe(true);
 
     releaseOther();
+    expect(get(lib.held)).toBe(false);
     show('visible');
     expect(reload).toHaveBeenCalledTimes(1);
   });

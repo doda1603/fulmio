@@ -2,6 +2,7 @@
 //
 //   node scripts/build.mjs                                  against the real server
 //   node scripts/build.mjs --api http://localhost:8089/api  against another one, only for testing
+//   FULMIO_API=http://localhost:8089/api ./install.sh       the same through the scripts that install the app
 //
 // After that, install.sh (iPhone), install-android.sh, Xcode or Gradle build the app itself.
 import { spawnSync } from 'node:child_process';
@@ -12,8 +13,8 @@ import { fileURLToPath } from 'node:url';
 const mobile = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const frontend = path.join(mobile, '..', 'frontend');
 const at = process.argv.indexOf('--api');
-const api = at > 0 ? process.argv[at + 1] : '';
-if (at > 0 && !/^https?:\/\//.test(api ?? '')) throw new Error('--api braucht eine Adresse mit http:// oder https://');
+const api = at > 0 ? process.argv[at + 1] : (process.env.FULMIO_API ?? '');
+if ((at > 0 || api) && !/^https?:\/\//.test(api ?? '')) throw new Error('--api und FULMIO_API brauchen eine Adresse mit http:// oder https://');
 
 function run(folder, command, args, env = {}) {
 	const { status } = spawnSync(command, args, { cwd: folder, stdio: 'inherit', env: { ...process.env, ...env } });
@@ -30,6 +31,38 @@ for (const name of ['@capacitor/core', '@capacitor/app']) {
 }
 
 run(frontend, 'npx', ['vite', 'build', '--mode', 'app', '--outDir', path.join(mobile, 'dist'), '--emptyOutDir'], { VITE_APP_API: api });
+
+// An installed app keeps this address for good. So it has to answer before anybody gets the app, and let it in.
+if (!api) {
+	const server = /connect-src [^;]*?(https?:\/\/[^\s;]+)/.exec(readFileSync(path.join(mobile, 'dist', 'index.html'), 'utf8'))?.[1];
+	const problem = server ? await problemOf(server) : 'In dist/index.html steht keine Adresse';
+	if (problem) {
+		console.error(`
+Abgebrochen: ${problem}.
+
+Die Apps behalten diese Adresse für immer, deshalb muss sie vorher stehen. Wie das geht, steht in mobile/README.md
+unter "The address of the server". Nur zum Ausprobieren geht es auch mit einer anderen:
+
+  FULMIO_API=https://… ./install.sh
+`);
+		process.exit(1);
+	}
+}
+
+/** What keeps the apps from using this server, null if nothing does. A server that sleeps takes about a minute. */
+async function problemOf(server) {
+	for (const origin of ['capacitor://localhost', 'https://localhost']) {
+		try {
+			const response = await fetch(`${server}/api/health`, { headers: { Origin: origin }, signal: AbortSignal.timeout(90_000) });
+			const { status } = await response.json().catch(() => ({}));
+			if (!response.ok || status !== 'ok') return `Unter ${server} antwortet nicht Fulmio (${response.status})`;
+			if (response.headers.get('access-control-allow-origin') !== origin) return `${server} lässt die Apps nicht herein (${origin})`;
+		} catch (error) {
+			return `${server} ist nicht erreichbar (${error.cause?.code ?? error.message})`;
+		}
+	}
+	return null;
+}
 
 copyFileSync(path.join(mobile, 'zu-alt.html'), path.join(mobile, 'dist', 'zu-alt.html'));
 

@@ -5,13 +5,13 @@
  */
 import { App } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
+import { WEB_ORIGIN } from '../addresses';
 import { config } from '../config';
 import { goBack } from './back';
 import { fulmio } from './bridge';
 import { withOfflineCopies } from './offlineCopies';
 import { pushNames } from './push';
 import { createShare } from './sharing';
-import { WEB_ORIGIN } from './shell';
 import { followGround } from './statusBar';
 
 /** `navigator` only has getters for most of this */

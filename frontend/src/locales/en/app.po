@@ -525,6 +525,11 @@ msgstr "on"
 msgid "aktive Blitzentladung"
 msgstr "active lightning"
 
+#: src/components/AppUpdateNotice.tsx
+msgctxt "get the new version of the app"
+msgid "Aktualisieren"
+msgstr "Update"
+
 #: src/lib/moduleCatalog.ts
 msgid "Aktuelle Live-Kurse von Kryptowährungen wie Bitcoin, Ethereum und vielen weiteren auf einen Blick."
 msgstr "Live prices of cryptocurrencies such as Bitcoin, Ethereum and many more at a glance."
@@ -1223,6 +1228,10 @@ msgstr "Your session was ended. Please sign in again."
 msgid "Deine verschlüsselten Nachrichten sind noch nicht mit deinem Passwort gesichert. Öffne zuerst Crew und gib es dort einmal ein, sonst sind sie nach dem Abmelden weg. Trotzdem abmelden?"
 msgstr "Your encrypted messages are not secured with your password yet. Open Crew first and enter it there once, otherwise they are gone after signing out. Sign out anyway?"
 
+#: src/components/AppUpdateNotice.tsx
+msgid "Deine Version {installed} passt nicht mehr zum Server. Hol dir die neue, deine Daten auf diesem Gerät bleiben dabei erhalten."
+msgstr "Your version {installed} no longer works with the server. Get the new one, your data on this device stays."
+
 #: src/components/auth/AuthPage.tsx
 msgid "Deine Werkzeuge für den Alltag unter einem Login."
 msgstr "Your everyday tools behind one sign-in."
@@ -1536,6 +1545,14 @@ msgstr "You are not on any server yet. Create one for your people or have someon
 #: src/lib/i18n/serverText.ts
 msgid "Du bist schon Mitglied dieser Liste."
 msgstr "You are already a member of this list."
+
+#: src/components/AppUpdateNotice.tsx
+msgid "Du findest sie im App Store."
+msgstr "You can find it in the App Store."
+
+#: src/components/AppUpdateNotice.tsx
+msgid "Du findest sie im Play Store."
+msgstr "You can find it in the Play Store."
 
 #: src/components/ModuleGuard.tsx
 msgid "Du hast keine Berechtigung für dieses Modul."
@@ -2037,6 +2054,10 @@ msgstr "Fulmio – weather, finance plan, shopping list & more in one app"
 #: src/routes/Root.tsx
 msgid "Fulmio – Wetter, Finanzplan, Einkaufslisten, Kryptokurse, Währungsrechner, Crew, Verbrauchstracker und mehr. Alles in einer privaten App. Kein Tracking, keine Werbung, kostenlos."
 msgstr "Fulmio – weather, finance plan, shopping lists, crypto prices, currency converter, Crew, utility tracker and more. Everything in one private app. No tracking, no ads, free of charge."
+
+#: src/components/AppUpdateNotice.tsx
+msgid "Fulmio braucht ein Update"
+msgstr "Fulmio needs an update"
 
 #: src/components/settings/SettingsPage.tsx
 msgid "Fulmio lädt danach einmal neu."
@@ -3310,6 +3331,7 @@ msgstr "Reload"
 msgid "Neue Küche"
 msgstr "New kitchen"
 
+#: src/components/AppUpdateNotice.tsx
 #: src/components/UpdateNotice.tsx
 msgid "Neue Version ist da"
 msgstr "A new version is here"
@@ -3968,6 +3990,10 @@ msgstr "Immediately and for good, this cannot be undone."
 msgid "Sofort, sobald eine neue Warnung für deinen Standardort gilt"
 msgstr "Immediately, as soon as a new warning applies to your default place"
 
+#: src/components/AppUpdateNotice.tsx
+msgid "Solange im Browser weitermachen"
+msgstr "Go on in the browser for now"
+
 #: src/lib/financePlan/model.ts
 msgid "Sommerurlaub"
 msgstr "Summer holiday"
@@ -4001,7 +4027,7 @@ msgstr "Other"
 msgid "Sortierung fehlgeschlagen"
 msgstr "Sorting failed"
 
-#: src/components/UpdateNotice.tsx
+#: src/components/UpdateBar.tsx
 msgid "Später"
 msgstr "Later"
 
@@ -4798,9 +4824,17 @@ msgstr "Last changed {geaendert} by {0}"
 msgid "Zuletzt lagen die Modelle hier: {0}. Die App gleicht das aus."
 msgstr "Here the models were recently off: {0}. The app corrects for that."
 
+#: src/components/AppUpdateNotice.tsx
+msgid "Zum App Store"
+msgstr "Go to the App Store"
+
 #: src/lib/push/way.ts
 msgid "Zum Home-Bildschirm"
 msgstr "Add to Home Screen"
+
+#: src/components/AppUpdateNotice.tsx
+msgid "Zum Play Store"
+msgstr "Go to the Play Store"
 
 #: src/lib/weather/astronomy.ts
 msgid "Zunehmende Sichel"

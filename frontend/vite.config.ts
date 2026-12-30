@@ -9,6 +9,7 @@ import { VitePWA, type ManifestOptions } from 'vite-plugin-pwa';
 import type { Plugin } from 'vite';
 import { loadEnv } from 'vite';
 import { defineConfig } from 'vitest/config';
+import { APP_API_ORIGIN } from './src/lib/addresses.ts';
 import { contentSecurityPolicy } from './src/lib/security/csp.ts';
 
 // Page and service worker carry the same stamp, see lib/pwa/appUpdate.ts. The page has it in
@@ -79,7 +80,8 @@ function preloadApp(): Plugin {
 /** Which server the page is built for, from the environment or frontend/.env. Without one it is ours, see lib/config.ts. */
 function apiOf(mode: string): string | undefined {
 	const env = loadEnv(mode, folder('.'), 'VITE_');
-	return (mode === 'app' && env.VITE_APP_API) || env.VITE_API_URL || undefined;
+	if (mode === 'app') return env.VITE_APP_API || env.VITE_API_URL || APP_API_ORIGIN;
+	return env.VITE_API_URL || undefined;
 }
 
 /** What a device stores when somebody installs the app */
