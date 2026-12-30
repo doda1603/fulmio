@@ -217,6 +217,11 @@ func (h *CrewHandler) State(c *gin.Context) {
 		crewFail(c, err)
 		return
 	}
+	typing, err := h.repo.ShowsTyping(user.ID)
+	if err != nil {
+		crewFail(c, err)
+		return
+	}
 	agreed, err := h.repo.AgreedToAgents([]string{user.ID})
 	if err != nil {
 		crewFail(c, err)
@@ -245,6 +250,7 @@ func (h *CrewHandler) State(c *gin.Context) {
 		"sent_requests":   sentRequests,
 		"blocked":         blocked,
 		"filter":          filter,
+		"typing":          typing,
 		"ai_agreed":       agreed[user.ID],
 		"reports":         reports,
 		"report_news":     reportNews,
@@ -647,6 +653,25 @@ func (h *CrewHandler) MarkRead(c *gin.Context) {
 	// The other devices of the account drop their badge too
 	h.hub.ToUsers([]string{user.ID}, crewEvent{Type: "read", Channel: c.Param("id"), ReadID: input.ID})
 	c.JSON(http.StatusOK, gin.H{"ok": true})
+}
+
+// SetTyping: PUT /api/crew/typing
+func (h *CrewHandler) SetTyping(c *gin.Context) {
+	user, ok := crewUser(c)
+	if !ok {
+		return
+	}
+	var input struct {
+		On *bool `json:"on"`
+	}
+	if !crewBind(c, &input) {
+		return
+	}
+	if input.On == nil {
+		fail(c, http.StatusBadRequest, "Die Anfrage ist unvollständig")
+		return
+	}
+	h.safetyDone(c, user, h.repo.SetTyping(user.ID, *input.On))
 }
 
 // access answers 404 for channels the account may not read.

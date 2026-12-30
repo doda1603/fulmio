@@ -496,6 +496,8 @@ export interface CrewState {
 	/** People this account does not want to hear from */
 	blocked: CrewPerson[];
 	filter?: CrewFilter;
+	/** Others see when this account is writing, and it sees that of them. Missing in copies from before. */
+	typing?: boolean;
 	/** Agents may read what this account writes, see lib/aiConsent.ts */
 	ai_agreed?: boolean;
 	/** What this account has reported and what was done because of it, and how much of that it has not seen */
@@ -539,6 +541,8 @@ export type CrewEvent =
 	| { t: 'sync'; channel?: string; server?: string }
 	| { t: 'gone'; channel: string }
 	| { t: 'read'; channel: string; read_id: number }
+	/** Somebody is writing, or has stopped without sending anything */
+	| { t: 'typing'; channel: string; user: string; name: string; on: boolean }
 	| ({ t: 'agent'; channel: string; run: string; agent: string; label?: string; avatar?: string; at?: number; text?: string; problem?: string; problems?: Problems } & {
 			state: 'waiting' | 'writing' | 'done' | 'failed' | 'stopped';
 	  })

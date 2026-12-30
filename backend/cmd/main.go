@@ -510,6 +510,7 @@ func main() {
 		crewProtected.PUT("/servers/:id/media", crewHandler.SetServerMedia)
 		crewProtected.PUT("/servers/:id/filter", crewHandler.SetServerFilter)
 		crewProtected.PUT("/filter", crewHandler.SetFilter)
+		crewProtected.PUT("/typing", crewHandler.SetTyping)
 		crewProtected.PUT("/channels/:id/pictures", crewHandler.ShowPictures)
 		crewProtected.GET("/servers/:id/ai", crewHandler.ServerAI)
 		crewProtected.PUT("/servers/:id/ai", crewHandler.SaveServerLimits)

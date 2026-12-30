@@ -511,6 +511,10 @@ msgstr "Versuche, die App zu stören, Grenzen zu umgehen oder fremde Konten zu �
 msgid "Vorhersage, Ensembles, Klima und Meer, CC BY 4.0"
 msgstr "Vorhersage, Ensembles, Klima und Meer, CC BY 4.0"
 
+#: src/components/legal/Privacy.tsx
+msgid "Während du schreibst, sehen die anderen „tippt…“. Gespeichert wird das nicht, und du kannst es in Crew unter „Nachrichten“ abschalten."
+msgstr "Während du schreibst, sehen die anderen „tippt…“. Gespeichert wird das nicht, und du kannst es in Crew unter „Nachrichten“ abschalten."
+
 #: src/components/legal/Licenses.tsx
 msgid "Warnungen außerhalb Deutschlands"
 msgstr "Warnungen außerhalb Deutschlands"

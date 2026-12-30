@@ -130,6 +130,7 @@ export function Composer({ channelId, channelName, members, agents, channelAgent
 		if (!editing) {
 			if (next) drafts.set(draftKey, next);
 			else drafts.delete(draftKey);
+			session.wrote(next);
 		}
 		setMention(mentionAt(next, cursor));
 		setChosen(0);

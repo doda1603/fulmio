@@ -5,6 +5,7 @@ import { mentionsName } from './format';
 import { addNewer, addOlder, applyChanges, applyLive, findMessage, lastMessage, logFrom, lostPictures, missedIn, placeOf, type ChannelLog, type Mark } from './log';
 import type { Live, LiveOptions, LiveStatus } from './live';
 import { applyRun, type AgentEvent } from './runs';
+import { createTyper, createTypists, type Typist } from './typing';
 import type { AgentRun, ChannelAgent, CrewAgent, CrewChannel, CrewEvent, CrewMe, CrewInvitation, CrewMember, CrewMessage, CrewPerson, CrewReply, CrewRequest, CrewServer, CrewState, NoteCounts, SentRequest, VoiceEvent, VoicePerson } from './types';
 
 export interface OutgoingImage {
@@ -63,6 +64,8 @@ export interface CrewView {
 	sentRequests: readonly SentRequest[];
 	blocked: readonly CrewPerson[];
 	filter: CrewFilter;
+	/** Others see when this account is writing, and it sees that of them */
+	showsTyping: boolean;
 	/** Agents may read what this account writes */
 	aiAgreed: boolean;
 	/** Reports in the own list, those with news, and for the superadmin those to decide */
@@ -88,6 +91,8 @@ export interface CrewView {
 	pending: readonly Outgoing[];
 	/** Who talks where, per channel */
 	voices: Readonly<Record<string, readonly VoicePerson[]>>;
+	/** Who is writing, per channel: in the open one, and between two people everywhere */
+	typing: Readonly<Record<string, readonly Typist[]>>;
 	/** Message to scroll to. `nonce` makes the same one count again, `line` wants the line "Neu" above it on top. */
 	jump: { id: number; nonce: number; line?: boolean } | null;
 	/** Channels that count as read although somebody has not gone back to where they had stopped */
@@ -141,6 +146,7 @@ export function createCrewSession(deps: CrewDeps) {
 		sentRequests: [],
 		blocked: [],
 		filter: DEFAULT_FILTER,
+		showsTyping: true,
 		aiAgreed: false,
 		reports: 0,
 		reportNews: 0,
@@ -158,6 +164,7 @@ export function createCrewSession(deps: CrewDeps) {
 		runs: [],
 		pending: [],
 		voices: {},
+		typing: {},
 		jump: null,
 		marks: {}
 	};
@@ -187,6 +194,8 @@ export function createCrewSession(deps: CrewDeps) {
 	let saveTimer: ReturnType<typeof setTimeout> | undefined;
 	let retryTimer: ReturnType<typeof setTimeout> | undefined;
 	const unsaved = new Set<string>();
+	const typer = createTyper((frame) => live?.say(frame) ?? false);
+	const typists = createTypists((typing) => set({ typing }));
 
 	function set(change: Partial<CrewView>) {
 		if (stopped) return;
@@ -212,6 +221,7 @@ export function createCrewSession(deps: CrewDeps) {
 		sentRequests: state.sent_requests ?? [],
 		blocked: state.blocked ?? [],
 		filter: state.filter ?? DEFAULT_FILTER,
+		showsTyping: state.typing ?? true,
 		aiAgreed: state.ai_agreed ?? false,
 		reports: state.reports ?? 0,
 		reportNews: state.report_news ?? 0,
@@ -230,7 +240,7 @@ export function createCrewSession(deps: CrewDeps) {
 		clearTimeout(saveTimer);
 		// After signing out nothing may be written any more
 		if (stopped || deps.token() === null) return;
-		if (view.me) void cache.saveState(userId, { me: view.me, servers: [...view.servers], invitations: [...view.invitations], requests: [...view.requests], sent_requests: [...view.sentRequests], blocked: [...view.blocked], filter: view.filter, ai_agreed: view.aiAgreed, channels: [...view.channels], images: view.images, agents: [...view.agents], models: view.models, server_ai: view.serverAi });
+		if (view.me) void cache.saveState(userId, { me: view.me, servers: [...view.servers], invitations: [...view.invitations], requests: [...view.requests], sent_requests: [...view.sentRequests], blocked: [...view.blocked], filter: view.filter, typing: view.showsTyping, ai_agreed: view.aiAgreed, channels: [...view.channels], images: view.images, agents: [...view.agents], models: view.models, server_ai: view.serverAi });
 		for (const id of unsaved) {
 			const log = logs.get(id);
 			if (log) void cache.saveLog(userId, id, log);
@@ -336,6 +346,7 @@ export function createCrewSession(deps: CrewDeps) {
 		});
 		set({ status: 'ready', problem: null, me: state.me, servers: state.servers, invitations: state.invitations, ...safetyOf(state), images: state.images, agents: state.agents, models: state.models, dailyUsd: state.daily_usd ?? 0, agentsPerUser: state.agents_per_user ?? 0, serverAi: state.server_ai ?? {}, voices: state.voice ?? {}, channels });
 		drawLine();
+		if (!view.showsTyping) typists.clear();
 		for (const id of logs.keys()) if (!channels.some((c) => c.id === id)) forget(id);
 		saveSoon();
 	}
@@ -402,9 +413,15 @@ export function createCrewSession(deps: CrewDeps) {
 
 	// ---- Live
 
+	/** Only devices that have a channel on screen hear who is writing there. */
+	const look = () => void live?.say({ t: 'look', channel: view.openId ?? '' });
+
 	function onEvent(event: CrewEvent) {
 		switch (event.t) {
 			case 'ready':
+				// Who has stopped meanwhile nobody has said, and the server does not know this connection yet
+				typists.clear();
+				if (view.openId) look();
 				// Whatever came in without a connection is new here as well
 				lineOpen = true;
 				void refresh();
@@ -434,6 +451,10 @@ export function createCrewSession(deps: CrewDeps) {
 				else syncSoon();
 				break;
 			}
+			case 'typing':
+				if (!event.on) typists.done(event.channel, event.user);
+				else if (view.showsTyping) typists.writes(event.channel, { id: event.user, name: event.name });
+				break;
 			case 'agent':
 				onAgent(event);
 				deps.onRun?.(event);
@@ -455,6 +476,7 @@ export function createCrewSession(deps: CrewDeps) {
 		// Somebody writes for the first time
 		if (!channel && message) syncSoon();
 		if (!channel || !message || message.deleted || message.id <= channel.last_message_id) return;
+		typists.done(id, message.author_id);
 		const mine = message.author_id === userId;
 		const counts = !mine && message.author_kind !== 'system' && !view.blocked.some((p) => p.user_id === message.author_id);
 		setChannel(id, (c) => ({
@@ -572,12 +594,15 @@ export function createCrewSession(deps: CrewDeps) {
 
 	function close() {
 		opening++;
+		typer.stop();
 		set({ openId: null, log: null, logProblem: null, members: [], channelAgents: [], notes: NO_NOTES, runs: [], pending: [], jump: null, unreadAfter: null });
+		look();
 	}
 
 	/** Loads the channel and shows it, what is known of it at once. */
 	async function enter(id: string): Promise<void> {
 		const mine = ++opening;
+		typer.stop();
 		const known = logs.get(id);
 		// Back from a jump into the past the channel starts at its end again
 		const log = known && !known.moreAfter ? known : null;
@@ -595,6 +620,7 @@ export function createCrewSession(deps: CrewDeps) {
 			pending: outbox.filter((o) => o.channel_id === id),
 			jump: null
 		});
+		look();
 		lineOpen = true;
 		drawLine();
 		void loadRoster(id);
@@ -647,6 +673,7 @@ export function createCrewSession(deps: CrewDeps) {
 
 		stop() {
 			save();
+			typists.clear();
 			stopped = true;
 			clearTimeout(syncTimer);
 			clearTimeout(retryTimer);
@@ -769,6 +796,7 @@ export function createCrewSession(deps: CrewDeps) {
 			if (!id) return;
 			const item: Outgoing = { client_id: newId(), channel_id: id, body: body.trim(), reply, images, files, created_at: new Date().toISOString(), state: 'sending' };
 			setOutbox([...outbox, item]);
+			typer.sent();
 			// Whoever writes has seen what is there
 			markRead();
 			setMark(id);
@@ -776,6 +804,11 @@ export function createCrewSession(deps: CrewDeps) {
 			// Old problems of agents are over with the next question
 			setRuns(id, (runs.get(id) ?? []).filter((r) => r.state !== 'failed'));
 			void sendNext(laneOf(item));
+		},
+
+		/** With every change of the message somebody is writing in the open channel */
+		wrote(text: string) {
+			if (view.openId && view.showsTyping) typer.wrote(view.openId, text);
 		},
 
 		retry(clientId: string) {

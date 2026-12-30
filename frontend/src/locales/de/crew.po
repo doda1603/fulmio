@@ -67,6 +67,11 @@ msgstr "{0, plural, one {# Erwähnung} other {# Erwähnungen}}"
 msgid "{0, plural, one {# neue Nachricht} other {# neue Nachrichten}}"
 msgstr "{0, plural, one {# neue Nachricht} other {# neue Nachrichten}}"
 
+#. placeholder {0}: people.length
+#: src/lib/crew/typing.ts
+msgid "{0, plural, one {# Person tippt…} other {# Leute tippen…}}"
+msgstr "{0, plural, one {# Person tippt…} other {# Leute tippen…}}"
+
 #. placeholder {0}: data.moving
 #: src/components/crew/AdminStorage.tsx
 msgid "{0, plural, one {Crew hat einen eigenen Speicher. # Datei zieht noch dorthin um, das läuft von selbst.} other {Crew hat einen eigenen Speicher. # Dateien ziehen noch dorthin um, das läuft von selbst.}}"
@@ -376,6 +381,14 @@ msgstr "{days, plural, one {noch # Tag} other {noch # Tage}}"
 #: src/components/crew/ServerSheets.tsx
 msgid "{error}. Lass dir einen neuen geben."
 msgstr "{error}. Lass dir einen neuen geben."
+
+#: src/lib/crew/typing.ts
+msgid "{first} tippt…"
+msgstr "{first} tippt…"
+
+#: src/lib/crew/typing.ts
+msgid "{first} und {second} tippen…"
+msgstr "{first} und {second} tippen…"
 
 #: src/components/crew/People.tsx
 msgid "{fresh, plural, one {# Vorschlag} other {# Vorschläge}}"
@@ -2230,6 +2243,10 @@ msgstr "gilt gerade"
 msgid "Gilt in allen Kanälen, vom Betreiber der App."
 msgstr "Gilt in allen Kanälen, vom Betreiber der App."
 
+#: src/components/crew/Sidebar.tsx
+msgid "Gilt in beide Richtungen"
+msgstr "Gilt in beide Richtungen"
+
 #: src/components/crew/Storage.tsx
 msgid "Größte"
 msgstr "Größte"
@@ -3968,6 +3985,10 @@ msgstr "Texte prüft der Server der App selbst, sie gehen dafür an niemanden so
 msgid "Tipp einen Agenten an und sprich. Nur das wird von einer KI mitgeschrieben und steht danach als Text im Kanal."
 msgstr "Tipp einen Agenten an und sprich. Nur das wird von einer KI mitgeschrieben und steht danach als Text im Kanal."
 
+#: src/components/crew/Sidebar.tsx
+msgid "tippt gerade"
+msgstr "tippt gerade"
+
 #: src/components/crew/Media.tsx
 msgid "Ton und Bild"
 msgstr "Ton und Bild"
@@ -4527,6 +4548,10 @@ msgstr "Worum geht es?"
 #: src/components/crew/ChannelSheets.tsx
 msgid "Worum geht es? (freiwillig)"
 msgstr "Worum geht es? (freiwillig)"
+
+#: src/components/crew/Sidebar.tsx
+msgid "Zeigen, dass ich tippe"
+msgstr "Zeigen, dass ich tippe"
 
 #: src/components/crew/Manage.tsx
 msgid "Zeitraum"

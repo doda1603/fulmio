@@ -17,6 +17,7 @@ import { writeInto } from './Composer';
 import { AgentFace, Face, KiBadge, Name, nameOf } from './Face';
 import { menuAt } from './Menu';
 import { MessageBody } from './MessageBody';
+import { Dots } from './parts';
 import { Picture } from './Picture';
 import { useLongPress } from './useLongPress';
 
@@ -365,11 +366,7 @@ export function RunRow({ run }: { run: AgentRun }) {
 				{run.state === 'waiting' && (
 					<p className="cw-thinking" role="status">
 						{t`denkt nach`}
-						<span aria-hidden="true">
-							<i />
-							<i />
-							<i />
-						</span>
+						<Dots />
 					</p>
 				)}
 				{run.state === 'writing' && <MessageBody body={run.text} me={me.name} writing />}

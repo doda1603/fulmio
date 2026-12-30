@@ -69,6 +69,15 @@ export function Switch({ on, label, onChange, disabled }: { on: boolean; label: 
 	return <button type="button" role="switch" className="cw-switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={() => onChange(!on)} />;
 }
 
+/** Somebody is busy, a person or an agent. What with stands next to it. */
+export const Dots = () => (
+	<span className="cw-dots" aria-hidden="true">
+		<i />
+		<i />
+		<i />
+	</span>
+);
+
 export function Problem({ text }: { text: string | null }) {
 	return text ? (
 		<p className="cw-problem" role="alert">

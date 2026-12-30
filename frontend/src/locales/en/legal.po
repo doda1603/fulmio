@@ -511,6 +511,10 @@ msgstr "Attempts to disrupt the app, get around limits or open other people’s 
 msgid "Vorhersage, Ensembles, Klima und Meer, CC BY 4.0"
 msgstr "Forecast, ensembles, climate and sea, CC BY 4.0"
 
+#: src/components/legal/Privacy.tsx
+msgid "Während du schreibst, sehen die anderen „tippt…“. Gespeichert wird das nicht, und du kannst es in Crew unter „Nachrichten“ abschalten."
+msgstr "While you are writing, the others see “is typing…”. It is not stored, and you can switch it off in Crew under “Messages”."
+
 #: src/components/legal/Licenses.tsx
 msgid "Warnungen außerhalb Deutschlands"
 msgstr "Warnings outside Germany"

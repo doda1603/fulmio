@@ -605,6 +605,11 @@ button.cw-server-name:active {
 	font-weight: 500;
 	color: var(--cw-dim);
 }
+/* Holds a switch and does nothing by itself */
+.cw-item.cw-item-still {
+	background: none;
+	color: var(--cw-dim);
+}
 .cw-item:is(:active, [data-pressed]) {
 	background: var(--cw-press);
 	color: var(--cw-ink);
@@ -1078,21 +1083,22 @@ button.cw-server-name:active {
 	font-size: 0.9375rem;
 	color: var(--cw-dim);
 }
-.cw-thinking span {
+.cw-dots {
 	display: inline-flex;
+	flex: none;
 	gap: 0.1875rem;
 }
-.cw-thinking i {
+.cw-dots i {
 	width: 0.3125rem;
 	height: 0.3125rem;
 	border-radius: 999px;
 	background: var(--cw-hot);
 	animation: cw-think 1.1s ease-in-out infinite;
 }
-.cw-thinking i:nth-child(2) {
+.cw-dots i:nth-child(2) {
 	animation-delay: 0.15s;
 }
-.cw-thinking i:nth-child(3) {
+.cw-dots i:nth-child(3) {
 	animation-delay: 0.3s;
 }
 @keyframes cw-think {
@@ -1261,10 +1267,29 @@ button.cw-server-name:active {
 	height: 100%;
 	object-fit: cover;
 }
+/* Lies in the gap below the last message, so nothing moves when somebody begins to write. As wide as
+   the list: further up it would otherwise cut a line of text in two. */
+.cw-typing {
+	position: absolute;
+	inset: auto 0 0;
+	z-index: 1;
+	display: flex;
+	height: 1.25rem;
+	align-items: center;
+	gap: 0.5rem;
+	background: var(--cw-bg);
+	padding: 0 1rem 0 1.25rem;
+	font-size: 0.8125rem;
+	line-height: 1.25rem;
+	color: var(--cw-dim);
+	pointer-events: none;
+	animation: cw-appear 0.16s ease-out;
+}
 .cw-to-end {
 	position: absolute;
 	right: 1rem;
-	bottom: 0.75rem;
+	/* Above the line that says who is writing */
+	bottom: 1.5rem;
 	z-index: 2;
 	display: flex;
 	min-height: 2.5rem;
@@ -2036,7 +2061,7 @@ html.dark :is(.cw-act[data-danger], .cw-act[data-danger] > svg) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.cw-thinking i {
+	.cw-dots i {
 		animation: none;
 		opacity: 0.7;
 	}
@@ -2054,7 +2079,7 @@ html.dark :is(.cw-act[data-danger], .cw-act[data-danger] > svg) {
 	.cw-row[data-pending] .cw-text {
 		animation-duration: 1ms;
 	}
-	:is(.cw-people, .cw-scrim, .cw-beyond, .cw-chip, .cw-skeleton-row, .cw-suggest, .cw-above, .cw-tip) {
+	:is(.cw-people, .cw-scrim, .cw-beyond, .cw-chip, .cw-skeleton-row, .cw-suggest, .cw-above, .cw-tip, .cw-typing) {
 		animation: none;
 	}
 	:is(.cw-icon, .cw-btn, .cw-chip, .cw-react, .cw-server) {

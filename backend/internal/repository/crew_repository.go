@@ -152,6 +152,9 @@ func (r *CrewRepository) EnsureSchema() error {
 	if err := r.ensureFilterSchema(); err != nil {
 		return err
 	}
+	if err := r.ensureTypingSchema(); err != nil {
+		return err
+	}
 	if err := ensureAIConsentSchema(r.db); err != nil {
 		return err
 	}

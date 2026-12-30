@@ -24,9 +24,11 @@ type CrewHub struct {
 // CrewClient is one open connection.
 type CrewClient struct {
 	UserID string
-	out    chan []byte
-	done   chan struct{}
-	end    sync.Once
+	// looking is the channel on its screen, guarded by the lock of the hub
+	looking string
+	out     chan []byte
+	done    chan struct{}
+	end     sync.Once
 }
 
 func NewCrewHub() *CrewHub {
@@ -78,6 +80,18 @@ func (c *CrewClient) push(data []byte) {
 	}
 }
 
+// offer is for what is worth nothing a moment later. A device that does not keep
+// up misses it instead of being cut off, and messages always find room.
+func (c *CrewClient) offer(data []byte) {
+	if len(c.out) >= cap(c.out)/2 {
+		return
+	}
+	select {
+	case c.out <- data:
+	default:
+	}
+}
+
 func crewEvent(event any) []byte {
 	data, err := json.Marshal(event)
 	if err != nil {
@@ -100,6 +114,32 @@ func (h *CrewHub) ToUsers(userIDs []string, event any) {
 	for _, id := range userIDs {
 		for client := range h.users[id] {
 			client.push(data)
+		}
+	}
+}
+
+// Look remembers which channel a device has on screen, empty for none. It gives
+// no rights, whoever sends something has to know who may get it.
+func (h *CrewHub) Look(client *CrewClient, channelID string) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	client.looking = channelID
+}
+
+// Offer reaches the devices of the accounts that have a channel on screen, and
+// without a channel all of theirs. Nobody has to get it, see offer.
+func (h *CrewHub) Offer(userIDs []string, channelID string, event any) {
+	if len(userIDs) == 0 {
+		return
+	}
+	data := crewEvent(event)
+	h.mu.RLock()
+	defer h.mu.RUnlock()
+	for _, id := range userIDs {
+		for client := range h.users[id] {
+			if channelID == "" || client.looking == channelID {
+				client.offer(data)
+			}
 		}
 	}
 }

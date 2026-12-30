@@ -67,6 +67,11 @@ msgstr "{0, plural, one {# mention} other {# mentions}}"
 msgid "{0, plural, one {# neue Nachricht} other {# neue Nachrichten}}"
 msgstr "{0, plural, one {# new message} other {# new messages}}"
 
+#. placeholder {0}: people.length
+#: src/lib/crew/typing.ts
+msgid "{0, plural, one {# Person tippt…} other {# Leute tippen…}}"
+msgstr "{0, plural, one {# person is typing…} other {# people are typing…}}"
+
 #. placeholder {0}: data.moving
 #: src/components/crew/AdminStorage.tsx
 msgid "{0, plural, one {Crew hat einen eigenen Speicher. # Datei zieht noch dorthin um, das läuft von selbst.} other {Crew hat einen eigenen Speicher. # Dateien ziehen noch dorthin um, das läuft von selbst.}}"
@@ -376,6 +381,14 @@ msgstr "{days, plural, one {# day left} other {# days left}}"
 #: src/components/crew/ServerSheets.tsx
 msgid "{error}. Lass dir einen neuen geben."
 msgstr "{error}. Ask for a new one."
+
+#: src/lib/crew/typing.ts
+msgid "{first} tippt…"
+msgstr "{first} is typing…"
+
+#: src/lib/crew/typing.ts
+msgid "{first} und {second} tippen…"
+msgstr "{first} and {second} are typing…"
 
 #: src/components/crew/People.tsx
 msgid "{fresh, plural, one {# Vorschlag} other {# Vorschläge}}"
@@ -2230,6 +2243,10 @@ msgstr "applies now"
 msgid "Gilt in allen Kanälen, vom Betreiber der App."
 msgstr "Applies in all channels, from the operator of the app."
 
+#: src/components/crew/Sidebar.tsx
+msgid "Gilt in beide Richtungen"
+msgstr "Works both ways"
+
 #: src/components/crew/Storage.tsx
 msgid "Größte"
 msgstr "Largest"
@@ -3968,6 +3985,10 @@ msgstr "The app’s own server checks texts, they go to nobody else for that. It
 msgid "Tipp einen Agenten an und sprich. Nur das wird von einer KI mitgeschrieben und steht danach als Text im Kanal."
 msgstr "Tap an agent and speak. Only that is written down by an AI, and it is then in the channel as text."
 
+#: src/components/crew/Sidebar.tsx
+msgid "tippt gerade"
+msgstr "is typing"
+
 #: src/components/crew/Media.tsx
 msgid "Ton und Bild"
 msgstr "Sound and picture"
@@ -4527,6 +4548,10 @@ msgstr "What is it about?"
 #: src/components/crew/ChannelSheets.tsx
 msgid "Worum geht es? (freiwillig)"
 msgstr "What is it about? (optional)"
+
+#: src/components/crew/Sidebar.tsx
+msgid "Zeigen, dass ich tippe"
+msgstr "Show when I type"
 
 #: src/components/crew/Manage.tsx
 msgid "Zeitraum"

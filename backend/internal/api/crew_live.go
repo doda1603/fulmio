@@ -42,7 +42,12 @@ type crewFrame struct {
 	Camera bool            `json:"camera"`
 	Screen bool            `json:"screen"`
 	Data   json.RawMessage `json:"data"`
+	// For typing: whether somebody still is
+	On bool `json:"on"`
 }
+
+// An ID of a channel, anything longer is none
+const crewChannelIDLength = 36
 
 // A device that sends more than this in ten seconds is not setting up a call.
 const crewFramesMax = 400
@@ -111,6 +116,8 @@ func (h *CrewHandler) Live(c *gin.Context) {
 		defer cancel()
 		h.write(ctx, conn, client, frame.Token)
 	})
+	typist := services.NewCrewTypist(h.hub, h.repo, user.ID, user.Username)
+	defer typist.Stop()
 	frames, since := 0, time.Now()
 	for {
 		frame, err := readCrewFrame(ctx, conn)
@@ -123,8 +130,16 @@ func (h *CrewHandler) Live(c *gin.Context) {
 			log.Printf("crew live: too many frames from %s", user.ID)
 			return
 		}
-		if frame.Type == "voice" {
+		if len(frame.Channel) > crewChannelIDLength {
+			continue
+		}
+		switch frame.Type {
+		case "voice":
 			h.voiceFrame(client, user, frame)
+		case "look":
+			h.hub.Look(client, frame.Channel)
+		case "typing":
+			typist.Say(frame.Channel, frame.On, time.Now())
 		}
 	}
 }

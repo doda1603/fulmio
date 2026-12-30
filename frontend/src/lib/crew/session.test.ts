@@ -36,16 +36,17 @@ function setup() {
 		outbox: async () => stored, saveOutbox: async (_user: string, data: unknown) => void (stored = data as Outgoing[]), drop: vi.fn(async () => {}), dropImages: vi.fn(async () => {})
 	};
 	let options!: LiveOptions;
+	const said: Record<string, unknown>[] = [];
 	const make = () =>
 		createCrewSession({
 			api: api as unknown as CrewApi, cache: cache as unknown as DeviceCache, userId: 'ich', token: () => 'token', onDenied: () => {},
 			connect: (given) => {
 				options = given;
-				return { say: () => true, stop: () => {} };
+				return { say: (frame) => said.push(frame as Record<string, unknown>) > 0, stop: () => {} };
 			}
 		});
 	const session = make();
-	return { session, make, api, cache, blocked, emit: (event: CrewEvent) => options.onEvent(event), setChannels: (list: CrewChannel[]) => (channels = list) };
+	return { session, make, api, cache, blocked, said, emit: (event: CrewEvent) => options.onEvent(event), setChannels: (list: CrewChannel[]) => (channels = list) };
 }
 
 const bodies = (session: ReturnType<typeof createCrewSession>) => session.getView().log?.blocks.flatMap((b) => b.messages.map((m) => m.body));
@@ -432,6 +433,65 @@ describe('Crew-Sitzung', () => {
 		expect(s.session.getView().channels[0]).toMatchObject({ unread: 0, mentions: 0, last_message_id: 4 });
 		s.emit({ t: 'message', channel: 'c1', rev: 5, message: message(5, { channel_id: 'c1', author_id: 'anna', body: '@ich hallo', rev: 5 }) });
 		expect(s.session.getView().channels[0]).toMatchObject({ unread: 1, mentions: 1 });
+	});
+
+	describe('wer gerade tippt', () => {
+		const writes = (channel: string, user: string, on = true): CrewEvent => ({ t: 'typing', channel, user, name: user, on });
+		const names = () => Object.fromEntries(Object.entries(s.session.getView().typing).map(([id, people]) => [id, people.map((p) => p.name)]));
+
+		it('sagt dem Server, welcher Kanal offen ist, auch nach einer neuen Verbindung', async () => {
+			await s.session.open('c1');
+			await s.session.open('c2');
+			s.emit({ t: 'ready' });
+			s.session.close();
+			expect(s.said).toEqual(['c1', 'c2', 'c2', ''].map((channel) => ({ t: 'look', channel })));
+		});
+
+		it('meldet das eigene Tippen und nimmt es beim Verlassen zurück, nicht beim Senden', async () => {
+			s.session.wrote('kein Kanal offen');
+			await s.session.open('c1');
+			s.session.wrote('Ha');
+			await s.session.open('c2');
+			vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 5000);
+			s.session.wrote('Hallo');
+			s.session.send('Hallo', undefined, []);
+			s.session.wrote('');
+			vi.restoreAllMocks();
+			expect(s.said.filter((f) => f.t === 'typing')).toEqual([
+				{ t: 'typing', channel: 'c1', on: true },
+				{ t: 'typing', channel: 'c1', on: false },
+				{ t: 'typing', channel: 'c2', on: true }
+			]);
+		});
+
+		it('nimmt jemanden heraus, sobald die Nachricht da ist, nicht bei einer Reaktion auf eine alte', () => {
+			s.emit(writes('c1', 'anna'));
+			s.emit(writes('c1', 'ben'));
+			s.emit({ t: 'message', channel: 'c1', rev: 4, message: message(2, { channel_id: 'c1', author_id: 'anna', rev: 4 }) });
+			expect(names()).toEqual({ c1: ['anna', 'ben'] });
+			s.emit({ t: 'message', channel: 'c1', rev: 5, message: message(4, { channel_id: 'c1', author_id: 'anna', rev: 5 }) });
+			expect(names()).toEqual({ c1: ['ben'] });
+			s.emit(writes('c1', 'ben', false));
+			expect(names()).toEqual({});
+		});
+
+		it('vergisst alle, wenn die Verbindung neu beginnt', () => {
+			s.emit(writes('c1', 'ben'));
+			s.emit({ t: 'ready' });
+			expect(names()).toEqual({});
+		});
+
+		it('schweigt und zeigt nichts, wenn es ausgeschaltet ist', async () => {
+			s.emit(writes('c1', 'ben'));
+			const state = await s.api.state();
+			s.api.state.mockResolvedValue({ ...state, typing: false } as typeof state);
+			await s.session.retryStart();
+			await s.session.open('c1');
+			s.session.wrote('Hallo');
+			s.emit(writes('c1', 'ben'));
+			expect(names()).toEqual({});
+			expect(s.said.some((f) => f.t === 'typing')).toBe(false);
+		});
 	});
 
 	it('lädt die Mitglieder neu, wenn auf dem Server jemand kommt oder geht', async () => {

@@ -5,6 +5,7 @@ import { continues, lastMessage, missedIn, placeOf, rowsOf, type LogBlock } from
 import type { CrewView } from '$lib/crew/session';
 import { dayLabel } from '$lib/crew/time';
 import type { AgentLine, CrewMessage, SystemLine } from '$lib/crew/types';
+import { typingLine } from '$lib/crew/typing';
 import { useReducedMotion } from '$lib/react/reducedMotion';
 import { useLatest } from '$lib/react/useLatest';
 import { fade, fly, usePresence } from '$lib/react/transitions';
@@ -14,7 +15,7 @@ import { Icon } from '../ui/Icon';
 import { useCrew } from './context';
 import { nameOf } from './Face';
 import { MessageRow, PendingRow, RunRow } from './MessageRow';
-import { channelTitle, PAIR_NOTE } from './parts';
+import { channelTitle, Dots, PAIR_NOTE } from './parts';
 
 /** This much above and below the screen stays drawn. */
 const DRAWN_MARGIN = 1600;
@@ -394,6 +395,7 @@ export function MessageList({ view, readOnly, marked }: { view: CrewView; readOn
 	const [offered, backButton] = usePresence(!atEnd && (far || fresh > 0), still ? fade(80) : fly({ y: 12, duration: 180 }));
 	const missed = channel ? missedIn(log, channel, view.marks[channel.id]) : 0;
 	const empty = log.blocks.length === 0 && pending.length === 0;
+	const writing = view.typing[view.openId ?? ''] ?? [];
 	return (
 		<div className="relative flex min-h-0 flex-1 flex-col">
 			{/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the arrow keys start here */}
@@ -434,6 +436,12 @@ export function MessageList({ view, readOnly, marked }: { view: CrewView; readOn
 					{!log.moreAfter && runs.map((run) => <RunRow key={run.run} run={run} />)}
 				</div>
 			</div>
+			{writing.length > 0 && (
+				<p className="cw-typing">
+					<Dots />
+					<span className="truncate">{typingLine(writing)}</span>
+				</p>
+			)}
 			{missed > 0 && <MissedBar count={missed} onGo={toUnread} onSkip={() => session.skipUnread()} />}
 			{offered && (
 				<button type="button" className="cw-to-end" data-new={fresh > 0 || undefined} ref={backButton} onClick={() => void toEnd()}>

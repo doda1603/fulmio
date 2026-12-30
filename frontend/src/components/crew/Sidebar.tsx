@@ -1,5 +1,5 @@
 import { plural, t } from '@lingui/core/macro';
-import { useEffect, useId, useRef, type MouseEvent, type ReactNode, type RefCallback } from 'react';
+import { useActionState, useEffect, useId, useOptimistic, useRef, type MouseEvent, type ReactNode, type RefCallback } from 'react';
 import { directsOf, writersOf } from '$lib/crew/directs';
 import { filterLine } from '$lib/crew/filter';
 import { badgeOf, HOME, isQuiet, leads, listed, serverInitials, serverNote, talkersIn } from '$lib/crew/servers';
@@ -17,7 +17,7 @@ import { Beyond } from './Beyond';
 import { useCall, useCrew } from './context';
 import { Face, hueStyle } from './Face';
 import { menuAt } from './Menu';
-import { ChannelIcon, channelTitle } from './parts';
+import { attempt, ChannelIcon, channelTitle, Dots, press, Problem, Switch } from './parts';
 import { RequestCard, Sent } from './Requests';
 import { Invitations } from './ServerSheets';
 import { useLongPress } from './useLongPress';
@@ -86,6 +86,8 @@ function Channel({ channel, current, view }: { channel: CrewChannel; current: bo
 	const { pressed, handlers } = useActions((at) => open({ kind: 'channel-menu', channel }, at));
 	const quiet = channel.notify === 'none';
 	const unread = channel.unread > 0;
+	// In a channel only those hear of it who have it open, and there it stands below the messages
+	const writing = channel.kind === 'direct' && channel.id in view.typing;
 	return (
 		<li>
 			<button
@@ -101,6 +103,11 @@ function Channel({ channel, current, view }: { channel: CrewChannel; current: bo
 			>
 				<ChannelIcon channel={channel} />
 				<span className="min-w-0 flex-1 truncate">{channel.kind === 'direct' ? channelTitle(channel) : channel.name}</span>
+				{writing && (
+					<span className="flex" role="img" aria-label={t`tippt gerade`}>
+						<Dots />
+					</span>
+				)}
 				{quiet && <Icon name="bell-slash" className="h-3.5 w-3.5" label={t`Stumm`} />}
 				{channel.mentions > 0 ? (
 					<span className="cw-count" data-hot="" aria-label={plural(channel.mentions, { one: '# Erwähnung', other: '# Erwähnungen' })}>{`@ ${channel.mentions}`}</span>
@@ -325,6 +332,29 @@ function ServerList({ server, view, current }: { server: CrewServer; view: CrewV
 	);
 }
 
+/** One switch for both directions: whoever does not show it does not see it either. */
+function TypingSwitch({ on }: { on: boolean }) {
+	const { session } = useCrew();
+	const [shown, show] = useOptimistic(on);
+	const [problem, save] = useActionState((_: string | null, next: boolean) => {
+		show(next);
+		return attempt(() => session.run((api) => api.setTyping(next)));
+	}, null);
+	return (
+		<>
+			<div className="cw-item cw-item-still mt-2">
+				<Icon name="keyboard" className="h-4 w-4" />
+				<span className="min-w-0 flex-1 text-left">
+					<span className="block">{t`Zeigen, dass ich tippe`}</span>
+					<span className="cw-label block font-normal">{t`Gilt in beide Richtungen`}</span>
+				</span>
+				<Switch on={shown} label={t`Zeigen, dass ich tippe`} onChange={(next) => press(() => save(next))} />
+			</div>
+			<Problem text={problem} />
+		</>
+	);
+}
+
 function HomeList({ view, current }: { view: CrewView; current: string | null }) {
 	const { open } = useCrew();
 	const directs = directsOf(view.channels, view.voices, current);
@@ -380,6 +410,7 @@ function HomeList({ view, current }: { view: CrewView; current: string | null })
 						</span>
 					</button>
 				)}
+				{view.status === 'ready' && <TypingSwitch on={view.showsTyping} />}
 			</Scroller>
 		</>
 	);

@@ -80,6 +80,7 @@ export function Privacy() {
 					</Trans>
 				</li>
 				<li>{t`Für Kosten und Grenzen der KI-Agenten sieht er, welche Konten, Server und offenen Kanäle sie nutzen, private Kanäle ohne Namen. Die Aufgabe eines selbst angelegten Agenten kann er lesen.`}</li>
+				<li>{t`Während du schreibst, sehen die anderen „tippt…“. Gespeichert wird das nicht, und du kannst es in Crew unter „Nachrichten“ abschalten.`}</li>
 				<li>{t`Bilder und Dateien bleiben, bis jemand sie löscht oder die eingestellte Frist des Kanals abläuft.`}</li>
 				<li>{t`Ein Filter prüft Texte automatisch auf anstößige Wörter. Das passiert auf dem eigenen Server.`}</li>
 				<li>{t`Meldungen enthalten eine Kopie des gemeldeten Texts und verschwinden 90 Tage nach der Entscheidung.`}</li>

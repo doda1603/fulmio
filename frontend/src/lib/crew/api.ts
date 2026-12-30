@@ -92,6 +92,8 @@ export const crewApi = {
 	setServerMedia: (server: string, media: Media) => json(`/servers/${server}/media`, 'PUT', media),
 	setServerFilter: (server: string, strict: boolean) => json(`/servers/${server}/filter`, 'PUT', { strict }),
 	setFilter: (filter: CrewFilter) => json('/filter', 'PUT', filter),
+	/** Whether others see that this account is writing, and it sees that of them */
+	setTyping: (on: boolean) => json('/typing', 'PUT', { on }),
 	/** The pictures of one channel, whatever the filter says */
 	showPictures: (channel: string, show: boolean) => json(`/channels/${channel}/pictures`, 'PUT', { show }),
 	setChannelMedia: (channel: string, media: Media) => json(`/channels/${channel}/media`, 'PUT', media),

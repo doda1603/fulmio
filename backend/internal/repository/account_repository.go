@@ -95,6 +95,7 @@ var accountColumns = []accountColumn{
 	{"crew_reports", "target_id", eraseRow},
 	{"ai_consents", "user_id", eraseRow},
 	{"crew_filters", "user_id", eraseRow},
+	{"crew_typing_off", "user_id", eraseRow},
 	{"crew_blocks", "user_id", eraseRow},
 	{"crew_blocks", "blocked_id", eraseRow},
 	{"crew_channels", "owner_id", blankID},
