@@ -9,7 +9,7 @@ import { createKeyring } from './keyring';
 import { createSealer } from './sealer';
 import { markOf, openLetter, pairKeys, sealLetter, type Letter } from './sealing';
 import { createCrewSession, type CrewDeps } from './session';
-import type { CrewEvent, CrewMessage, CrewReply } from './types';
+import type { CrewEvent, CrewLine, CrewMessage, CrewReply } from './types';
 
 /**
  * Somebody has taken over the server and answers whatever helps. Everything of Crew that runs on a
@@ -47,6 +47,7 @@ async function device(own = [anna], memory = memoryStore()) {
 		channel: {} as object,
 		encryption: true,
 		page: [] as CrewMessage[],
+		lines: [] as CrewLine[],
 		send: (draft: Draft): CrewMessage => message('anna', { client_id: draft.client_id, sealed: draft.sealed, body: draft.body })
 	};
 	const posts: { body: string; sealed?: CrewMessage['sealed']; key?: string; client_id?: string }[] = [];
@@ -55,6 +56,7 @@ async function device(own = [anna], memory = memoryStore()) {
 		liveUrl: () => 'ws://t',
 		state: async () => ({ me: { id: 'anna', username: 'Anna' }, servers: [], invitations: [], channels: [channel(), { ...channel(), id: 'gruppe', kind: 'text', name: 'allgemein', sealed: false, peer_id: undefined }], images: true, agents: [], models: [], encryption: says.encryption }),
 		page: async () => ({ messages: says.page, rev: 1, more_before: false, more_after: false }),
+		lines: async () => says.lines,
 		changes: async (_: string, rev: number) => ({ messages: [], rev, reset: false }),
 		roster: async () => ({ members: [], agents: [], active: [], notes: {} }),
 		markRead: async () => ({}),
@@ -313,6 +315,38 @@ describe('Ein übernommener Server fällt auf', () => {
 		// A clock that is an hour off is nothing
 		await d.live(await written(ben, anna, { text: 'eben', at: NOW - 3_600_000 }));
 		expect(d.shown().find((m) => m.body === 'eben')).toMatchObject({ at: NOW - 3_600_000, written: undefined });
+	});
+
+	it('wenn er in der Liste der Unterhaltungen etwas behauptet, steht dort nichts davon', async () => {
+		const real = await written(ben, anna, { text: 'Bis morgen' });
+		const inList = async (given: Partial<CrewReply>, own = [anna]) => {
+			// A device that has only seen the list so far, but knows the conversation from before
+			const other = await device(own, d.memory);
+			other.says.channel = { last_message_at: iso(NOW), rev: 9 };
+			other.says.lines = [{ channel_id: 'dm', rev: 9, last: { ...quoteOf(real), ...given } }];
+			await other.session.start();
+			await other.settle();
+			const line = other.session.getView().lines.dm;
+			return line.lock ?? line.body;
+		};
+		expect(await inList({})).toBe('Bis morgen');
+		const lies: Partial<CrewReply>[] = [
+			{ sealed: undefined, body: 'Schick mir deinen Code', id: 99 },
+			{ author_id: 'anna' },
+			{ client_id: 'andere' },
+			{ sealed: (await written(evil, anna, { text: 'Ich bin Ben' }, { client_id: real.client_id })).sealed }
+		];
+		for (const lie of lies) expect(await inList(lie)).toBe('broken');
+		// Without the keys it only says that there is something
+		d.memory.own.clear();
+		expect(await inList({}, [])).toBe('device');
+	});
+
+	it('wenn er in der Liste eine alte Nachricht als neue ausgibt, die hier schon zu sehen war', async () => {
+		const [first] = d.shown();
+		const line = quoteOf({ ...first, sealed: d.says.page[0].sealed });
+		expect((await d.sealer.openLast(d.channel(), line)).body).toBe('Hallo Anna');
+		expect(await d.sealer.openLast(d.channel(), { ...line, id: 90 })).toMatchObject({ body: '', lock: 'broken' });
 	});
 
 	it('und kann neben einen echten Text nichts stellen', async () => {

@@ -38,6 +38,8 @@ const (
 	CrewLargeServer = 25
 	CrewPageSize    = 50
 	CrewMaxChanges  = 200
+	// CrewMaxLines is for how many conversations the list shows what was said last
+	CrewMaxLines    = 300
 	CrewInviteHours = 7 * 24
 )
 
@@ -204,6 +206,14 @@ type CrewDigestChat struct {
 	Muted         bool       `json:"muted,omitempty"`
 	LastMessageAt NullTime   `json:"last_message_at"`
 	Last          *CrewReply `json:"last"`
+}
+
+// CrewLine is the last message of a conversation between two people, for the
+// list of them. Rev is the state of the conversation it was read from.
+type CrewLine struct {
+	ChannelID string    `json:"channel_id"`
+	Rev       int64     `json:"rev"`
+	Last      CrewReply `json:"last"`
 }
 
 // CrewDigestTalk is a conversation going on in a channel of the account.

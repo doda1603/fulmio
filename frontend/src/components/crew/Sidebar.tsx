@@ -1,5 +1,5 @@
 import { plural, t } from '@lingui/core/macro';
-import { useActionState, useEffect, useId, useOptimistic, useRef, type MouseEvent, type ReactNode, type RefCallback } from 'react';
+import { useActionState, useId, useOptimistic, useRef, type ReactNode, type RefCallback } from 'react';
 import { directsOf, writersOf } from '$lib/crew/directs';
 import { filterLine } from '$lib/crew/filter';
 import { badgeOf, HOME, isQuiet, leads, listed, serverInitials, serverNote, talkersIn } from '$lib/crew/servers';
@@ -10,18 +10,18 @@ import { Entries } from '$lib/react/Entries';
 import { useReducedMotion } from '$lib/react/reducedMotion';
 import { useMediaQuery } from '$lib/react/useMediaQuery';
 import { drawIn, fade } from '$lib/react/transitions';
-import { revealDelta } from '$lib/ui/keyboardInset';
 import { Icon } from '../ui/Icon';
 import { PageLink } from '../ui/PageLink';
 import { Beyond } from './Beyond';
+import { Chats } from './Chats';
 import { useCall, useCrew } from './context';
 import { Face, hueStyle } from './Face';
-import { menuAt } from './Menu';
+import type { menuAt } from './Menu';
 import { KeysEntry } from './Keys';
-import { attempt, ChannelIcon, channelTitle, Dots, press, Problem, Switch } from './parts';
+import { attempt, ChannelIcon, channelTitle, press, Problem, Switch } from './parts';
 import { RequestCard, Sent } from './Requests';
 import { Invitations } from './ServerSheets';
-import { useLongPress } from './useLongPress';
+import { useActions, useInSight } from './useEntry';
 import { CallBar } from './Voice';
 
 /** Who talks in a voice channel, below its name */
@@ -31,7 +31,7 @@ function Talking({ channel, view }: { channel: CrewChannel; view: CrewView }) {
 	const people = view.voices[channel.id] ?? [];
 	if (people.length === 0) return null;
 	return (
-		<ul className="mb-1 ml-8 space-y-0.5" aria-label={channel.kind === 'direct' ? t`Im Gespräch` : t`Im Gespräch in ${channel.name}`}>
+		<ul className="mb-1 ml-8 space-y-0.5" aria-label={t`Im Gespräch in ${channel.name}`}>
 			{people.map((person) => (
 				<li key={person.id} className="cw-talker" data-speaking={speaking.has(person.id) || undefined}>
 					<Face id={person.user_id} name={person.username} size={20} />
@@ -45,50 +45,12 @@ function Talking({ channel, view }: { channel: CrewChannel; view: CrewView }) {
 	);
 }
 
-/** Room above and below an entry that is brought in sight */
-const IN_SIGHT_PX = 36;
-
-/** With a mouse a menu, with a finger a sheet after holding it. For elements that do something else when clicked. */
-function useActions(onOpen: (at?: ReturnType<typeof menuAt>) => void) {
-	const { pressed, handlers } = useLongPress(() => onOpen());
-	return {
-		pressed,
-		handlers: {
-			...handlers,
-			onContextMenu(event: MouseEvent) {
-				handlers.onContextMenu(event);
-				const at = menuAt(event);
-				if (!at) return;
-				event.preventDefault();
-				onOpen(at);
-			}
-		}
-	};
-}
-
-/**
- * For `ref`: brings the entry in sight when it becomes the current one from elsewhere, by a key or a
- * search. Only its own list moves, `scrollIntoView` would also push the panes of a phone aside.
- */
-function useInSight(current: boolean) {
-	const node = useRef<HTMLButtonElement>(null);
-	useEffect(() => {
-		const list = current ? node.current!.closest('.cw-scroll, .cw-rail') : null;
-		if (!list) return;
-		const [item, frame] = [node.current!.getBoundingClientRect(), list.getBoundingClientRect()];
-		list.scrollTop += revealDelta(item.top - IN_SIGHT_PX, item.bottom + IN_SIGHT_PX, frame.top, frame.bottom);
-	}, [current]);
-	return node;
-}
-
 function Channel({ channel, current, view }: { channel: CrewChannel; current: boolean; view: CrewView }) {
 	const { show, open } = useCrew();
 	const node = useInSight(current);
 	const { pressed, handlers } = useActions((at) => open({ kind: 'channel-menu', channel }, at));
 	const quiet = channel.notify === 'none';
 	const unread = channel.unread > 0;
-	// In a channel only those hear of it who have it open, and there it stands below the messages
-	const writing = channel.kind === 'direct' && channel.id in view.typing;
 	return (
 		<li>
 			<button
@@ -103,20 +65,15 @@ function Channel({ channel, current, view }: { channel: CrewChannel; current: bo
 				onClick={() => show(channel.id)}
 			>
 				<ChannelIcon channel={channel} />
-				<span className="min-w-0 flex-1 truncate">{channel.kind === 'direct' ? channelTitle(channel) : channel.name}</span>
-				{writing && (
-					<span className="flex" role="img" aria-label={view.typing[channel.id].some((p) => p.voice) ? t`nimmt gerade auf` : t`tippt gerade`}>
-						<Dots />
-					</span>
-				)}
+				<span className="min-w-0 flex-1 truncate">{channel.name}</span>
 				{quiet && <Icon name="bell-slash" className="h-3.5 w-3.5" label={t`Stumm`} />}
 				{channel.mentions > 0 ? (
 					<span className="cw-count" data-hot="" aria-label={plural(channel.mentions, { one: '# Erwähnung', other: '# Erwähnungen' })}>{`@ ${channel.mentions}`}</span>
 				) : (
-					unread && <span className="cw-count" data-hot={(channel.kind === 'direct' && !quiet) || undefined} aria-label={t`${channel.unread} ungelesen`}>{channel.unread > 99 ? '99+' : channel.unread}</span>
+					unread && <span className="cw-count" aria-label={t`${channel.unread} ungelesen`}>{channel.unread > 99 ? '99+' : channel.unread}</span>
 				)}
 			</button>
-			{channel.kind !== 'text' && <Talking channel={channel} view={view} />}
+			{channel.kind === 'voice' && <Talking channel={channel} view={view} />}
 		</li>
 	);
 }
@@ -215,7 +172,7 @@ function Servers({ view, place, onPlace }: { view: CrewView; place: string; onPl
 	return (
 		<div className="cw-beyond-frame min-h-0 flex-1">
 			<ul className="cw-rail" aria-label={t`Server`} ref={list}>
-				<Stop label={t`Direktnachrichten`} note={asked > 0 ? plural(asked, { one: '# Anfrage', other: '# Anfragen' }) : ''} current={place === HOME} unread={home.unread} hot={home.hot + asked} onClick={() => onPlace(HOME)}>
+				<Stop label={t`Chats`} note={asked > 0 ? plural(asked, { one: '# Anfrage', other: '# Anfragen' }) : ''} current={place === HOME} unread={home.unread} hot={home.hot + asked} onClick={() => onPlace(HOME)}>
 					<span className="cw-server" data-plain="">
 						<Icon name="chats-circle" className="h-6 w-6" />
 					</span>
@@ -362,7 +319,7 @@ function HomeList({ view, current }: { view: CrewView; current: string | null })
 	return (
 		<>
 			<div className="cw-list-head">
-				<h1 className="cw-server-name min-w-0 flex-1 truncate">{t`Nachrichten`}</h1>
+				<h1 className="cw-server-name min-w-0 flex-1 truncate">{t`Chats`}</h1>
 				<SearchButton />
 				<button type="button" className="cw-icon" aria-label={t`Direktnachricht schreiben`} data-tip={t`Direktnachricht schreiben`} onClick={() => open({ kind: 'new-direct' })}>
 					<Icon name="plus" />
@@ -373,7 +330,7 @@ function HomeList({ view, current }: { view: CrewView; current: string | null })
 				{view.requests.map((request) => (
 					<RequestCard key={request.id} request={request} />
 				))}
-				<Group title={t`Direktnachrichten`} channels={directs} current={current} view={view} />
+				<Chats chats={directs} current={current} view={view} />
 				<Sent requests={view.sentRequests} />
 				{view.status === 'ready' && directs.length + view.sentRequests.length === 0 && <p className="cw-note px-2.5 pt-3">{t`Noch keine Unterhaltung zu zweit. Mit dem Plus schreibst du jemandem.`}</p>}
 				{view.status === 'ready' && view.servers.length === 0 && (

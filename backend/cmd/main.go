@@ -508,6 +508,7 @@ func main() {
 		crewProtected.GET("/state", crewHandler.State)
 		crewProtected.GET("/digest", crewHandler.Digest)
 		crewProtected.GET("/waiting", crewHandler.Waiting)
+		crewProtected.GET("/lines", crewHandler.Lines)
 		crewProtected.GET("/search", api.UserRateLimit(60, time.Minute, "Zu viele Suchen. Bitte kurz warten."), crewHandler.Search)
 		crewProtected.POST("/servers", crewInvite, crewHandler.CreateServer)
 		crewProtected.PUT("/servers/:id", crewHandler.RenameServer)

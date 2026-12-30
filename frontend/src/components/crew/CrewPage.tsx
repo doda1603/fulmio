@@ -31,10 +31,11 @@ import { ConnectionSheet } from './Connection';
 import { DirectDetails, NewDirect } from './DirectSheets';
 import { CrewContext, useCall, useCrew, type CrewActions, type ConsentSheet, type Sheet, type StoredSheet } from './context';
 import './crew.css';
+import { Face } from './Face';
 import { FileSheet, GoesOn } from './Files';
 import { KeysSheet, SafetyNumber } from './Keys';
 import { ChannelMedia, MediaSheet, ServerMedia } from './Media';
-import { CrewMenu, useLast, type MenuPoint } from './Menu';
+import { CrewMenu, menuAt, useLast, type MenuPoint } from './Menu';
 import { LogSkeleton, MessageList } from './MessageList';
 import { Memory, Skills } from './NoteSheets';
 import { LargeImage, Search } from './OtherSheets';
@@ -345,10 +346,12 @@ export function CrewPage({ channelId, inviteCode, toInvitations, toReports, mana
 	const elsewhere = [HOME, ...view.servers.map((s) => s.id)].reduce((sum, id) => sum + badgeOf(view.channels.filter((c) => c.id !== openId), id).hot, view.invitations.length + view.requests.length);
 	const current = target?.channel === openId ? target : null;
 	const peopleShown = roomy ? people === 'offen' : peeking;
+	/** Between two people nobody needs a list of who is there. What it leads to stands behind the name. */
+	const pair = channel?.kind === 'direct' && !inSettings;
 	return (
 		<CrewContext value={actions}>
 			<div className="cw-root" ref={keyboardInset} inert={(!!sheet && !at) || !!over || (!!inviteCode && !inviteDone) || (!!returned && !returnDone)}>
-				<div className="cw-panes" ref={panes} onScroll={onPan} data-people={(peopleShown && !!openId && !inSettings) || undefined}>
+				<div className="cw-panes" ref={panes} onScroll={onPan} data-people={(peopleShown && !!openId && !inSettings && !pair) || undefined} data-pair={pair || undefined}>
 					<Sidebar
 						view={view}
 						place={place}
@@ -389,8 +392,8 @@ export function CrewPage({ channelId, inviteCode, toInvitations, toReports, mana
 						<div className="cw-shade" aria-hidden="true" ref={shade} />
 						{swiped && facing !== 'chat' && <button type="button" className="cw-return" aria-label={t`Zurück zum Chat`} onClick={() => pane('chat')} />}
 					</main>
-					{peeking && !inSettings && <button type="button" className="cw-scrim" aria-label={t`Mitglieder schließen`} onClick={() => setPeeking(false)} />}
-					<People view={view} channel={channel} />
+					{peeking && !inSettings && !pair && <button type="button" className="cw-scrim" aria-label={t`Mitglieder schließen`} onClick={() => setPeeking(false)} />}
+					{!pair && <People view={view} channel={channel} />}
 				</div>
 			</div>
 			{/* Escape reaches both, only the upper one may close */}
@@ -429,10 +432,11 @@ export function CrewPage({ channelId, inviteCode, toInvitations, toReports, mana
 }
 
 /** Only on phones, where the list of channels is a pane of its own */
-function BackToChannels({ news, onClick }: { news: number; onClick: () => void }) {
+function BackToChannels({ news, pair = false, onClick }: { news: number; pair?: boolean; onClick: () => void }) {
+	const label = pair ? (news > 0 ? t`Chats, ${news} für dich` : t`Chats`) : news > 0 ? t`Kanäle, ${news} für dich` : t`Kanäle`;
 	return (
-		<button type="button" className="cw-icon cw-only-touch" aria-label={news > 0 ? t`Kanäle, ${news} für dich` : t`Kanäle`} onClick={onClick}>
-			<Icon name="list" />
+		<button type="button" className="cw-icon cw-only-touch" aria-label={label} onClick={onClick}>
+			<Icon name={pair ? 'caret-left' : 'list'} />
 			{news > 0 && (
 				<span className="cw-count" data-hot="" aria-hidden="true">
 					{news > 99 ? '99+' : news}
@@ -478,7 +482,7 @@ function Chat({ view, channel, reply, editing, marked, elsewhere, onDone, onChan
 	const writes = !!channel && !left && !shutOut;
 	const inCall = talking === openId || (!!openId && (view.voices[openId]?.length ?? 0) > 0);
 
-	const back = <BackToChannels news={elsewhere} onClick={onChannels} />;
+	const back = <BackToChannels news={elsewhere} pair={direct} onClick={onChannels} />;
 	/** Agents here, and whether they get to read what this account writes */
 	const reading = view.channelAgents.map((own) => view.agents.find((a) => a.id === own.agent_id)?.name).filter(Boolean);
 
@@ -531,35 +535,52 @@ function Chat({ view, channel, reply, editing, marked, elsewhere, onDone, onChan
 		<div className="flex min-h-0 flex-1 flex-col">
 			<header className="cw-head cw-chat-head">
 				{back}
-				<button type="button" className="cw-title" onClick={() => open({ kind: 'details', channel })}>
-					<span className="flex items-center gap-1.5 font-bold">
-						<ChannelIcon channel={channel} />
-						<span className="truncate">{direct ? channelTitle(channel) : channel.name}</span>
-					</span>
-					{reading.length > 0 ? (
-						<span className="cw-label flex items-center gap-1 font-normal">
-							<Icon name="robot" className="h-3.5 w-3.5" />
-							<span className="truncate">{[readers, channel.topic].filter(Boolean).join(' · ')}</span>
+				{direct ? (
+					<button type="button" className="cw-title flex items-center gap-2.5" onClick={() => open({ kind: 'details', channel })}>
+						{channel.peer_id && <Face id={channel.peer_id} name={channel.name} size={38} />}
+						<span className="min-w-0">
+							<span className="flex items-center gap-1.5 font-bold">
+								<span className="truncate">{channelTitle(channel)}</span>
+								{channel.notify === 'none' && <Icon name="bell-slash" className="h-3.5 w-3.5 shrink-0" label={t`Stumm`} />}
+							</span>
+							<SecrecyLine state={secrecy} />
 						</span>
-					) : direct ? (
-						<SecrecyLine state={secrecy} />
-					) : (
-						 <span className="cw-label block truncate font-normal">{[channel.server_name, channel.topic].filter(Boolean).join(' · ')}</span>
-					)}
-				</button>
+					</button>
+				) : (
+					<button type="button" className="cw-title" onClick={() => open({ kind: 'details', channel })}>
+						<span className="flex items-center gap-1.5 font-bold">
+							<ChannelIcon channel={channel} />
+							<span className="truncate">{channel.name}</span>
+						</span>
+						{reading.length > 0 ? (
+							<span className="cw-label flex items-center gap-1 font-normal">
+								<Icon name="robot" className="h-3.5 w-3.5" />
+								<span className="truncate">{[readers, channel.topic].filter(Boolean).join(' · ')}</span>
+							</span>
+						) : (
+							<span className="cw-label block truncate font-normal">{[channel.server_name, channel.topic].filter(Boolean).join(' · ')}</span>
+						)}
+					</button>
+				)}
 				{writes && direct && !inCall && (
 					<button type="button" className="cw-icon" aria-label={t`${channelTitle(channel)} anrufen`} data-tip={t`Anrufen`} onClick={() => void call.join(channel.id)}>
 						<Icon name="phone" />
 					</button>
 				)}
-				{writes && (
+				{writes && !direct && (
 					<button type="button" className="cw-icon" aria-label={t`Benachrichtigungen`} data-tip={t`Benachrichtigungen`} onClick={() => open({ kind: 'notify', channel })}>
 						<Icon name={channel.notify === 'none' ? 'bell-slash' : 'bell'} />
 					</button>
 				)}
-				<button type="button" className="cw-icon" aria-label={t`Mitglieder`} data-tip={peopleShown ? t`Mitglieder ausblenden` : t`Mitglieder zeigen`} aria-pressed={peopleShown} onClick={onPeople}>
-					<Icon name="users-three" />
-				</button>
+				{direct ? (
+					<button type="button" className="cw-icon" aria-label={t`Mehr`} data-tip={t`Mehr`} onClick={(event) => open({ kind: 'channel-menu', channel }, menuAt(event))}>
+						<Icon name="dots-three" />
+					</button>
+				) : (
+					<button type="button" className="cw-icon" aria-label={t`Mitglieder`} data-tip={peopleShown ? t`Mitglieder ausblenden` : t`Mitglieder zeigen`} aria-pressed={peopleShown} onClick={onPeople}>
+						<Icon name="users-three" />
+					</button>
+				)}
 			</header>
 			<Connection view={view} />
 			{talking && talking !== openId && <CallBar view={view} touchOnly />}
@@ -572,7 +593,7 @@ function Chat({ view, channel, reply, editing, marked, elsewhere, onDone, onChan
 					<Problem text={view.logProblem} />
 				</div>
 			) : (
-				<LogSkeleton />
+				<LogSkeleton pair={direct} />
 			)}
 			{!big && writes && !isShut(secrecy) && (noAi ? <AiOffer onGone={noAi} /> : offersKeys ? <KeysOffer onGone={offersKeys} /> : <PushOffer wrote={wrote} />)}
 			{big ? null : writes && isShut(secrecy) ? (
@@ -783,6 +804,7 @@ function Sheets({ view, sheet, at, onClose, onShut }: { view: CrewView; sheet: S
 					return (
 						<DirectDetails
 							channel={fresh(sheet.channel)}
+							memories={sheet.channel.id === view.openId ? view.notes.memories : 0}
 							onShut={() => {
 								onClose();
 								onShut();

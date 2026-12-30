@@ -194,6 +194,7 @@ The server has rules of its own, against old apps and mistakes: readable texts a
 - **Copies on the device are readable**: the last messages, pictures and what is not sent yet. They go when somebody signs out, not when a session expires.
 - **A script in the page could take the keys with it**, see the root key above. A strict Content-Security-Policy stands against that.
 - **The words of the filter** for offensive texts come from the server. A device looks for them itself and tells nobody what it has found, but whoever controls the server also controls what is hidden.
+- **The list of conversations** shows the last message of each. The server says which one that is, so it can put an older one there that this device has not seen since the page was loaded. Readable text in an encrypted conversation does not show up in it, nor anything the conversation itself warns about.
 - **Hits of the search** that the server finds itself are shown as it sends them. Only the message they lead to is checked.
 
 ## Where to look
@@ -208,7 +209,7 @@ Beginning with what matters most, paths under `frontend/src/lib/crew/` if nothin
 | `sealer.ts` | Opens and closes, and decides whether something may go out at all |
 | `keyring.ts`, `identityStore.ts` | Which keys count, and the memory of the device |
 | `session.ts` | Every text that is sent goes through `sealed()`, every message of a conversation that comes in through `opened()` |
-| `sealedSearch.ts`, `gather.ts`, `digestLetters.ts` | The other ways in: the search, the lists of files, the card on the dashboard |
+| `sealedSearch.ts`, `gather.ts`, `digestLetters.ts`, `lines.ts` | The other ways in: the search, the lists of files, the card on the dashboard, the list of conversations |
 | `takenOver.test.ts` | A server that lies, played against all of the above together |
 | `backend/internal/models/crew_sealed.go`, `crew_identity.go` | Form of what comes in, and `Proves` for reports |
 | `backend/internal/repository/crew_sealed_repository.go`, `crew_identity_repository.go` | What gets in, and what stays in the database |

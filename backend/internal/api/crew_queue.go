@@ -22,6 +22,7 @@ var crewCrowds = map[string]bool{
 	"GET /api/crew/state":                 true,
 	"GET /api/crew/digest":                true,
 	"GET /api/crew/waiting":               true,
+	"GET /api/crew/lines":                 true,
 	"GET /api/crew/channels/:id/messages": true,
 	"GET /api/crew/channels/:id/changes":  true,
 	"GET /api/crew/channels/:id/members":  true,

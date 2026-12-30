@@ -6,7 +6,7 @@ import { createCrewSession, type CrewDeps, type Outgoing } from './session';
 import type { Recording, Take } from './recording';
 import type { Letter } from './sealing';
 import { message } from './testData';
-import type { CrewChannel, CrewEvent, CrewFile, CrewMessage, CrewRoster } from './types';
+import type { CrewChannel, CrewEvent, CrewFile, CrewLine, CrewMessage, CrewRoster } from './types';
 
 const channel = (id: string, part: Partial<CrewChannel> = {}): CrewChannel => ({
 	id, server_id: 's1', server_name: 'Familie', kind: 'text', name: id, topic: '', is_public: false, history_hidden: false, owner_id: 'anna', owner_name: 'Anna', manages: false, member_count: 2,
@@ -34,7 +34,8 @@ function setup(sealer?: unknown) {
 		uploadSealed: vi.fn(async (_id: string, _blob: Blob): Promise<CrewFile> => ({ id: `zu-${++up}`, name: 'Verschlüsselt', mime: '', size: 1, sealed: true })),
 		edit: vi.fn(async (id: number, body: string, sealed?: CrewMessage['sealed']) => message(id, { channel_id: 'c1', author_id: 'ich', body, sealed, rev: 9 })),
 		react: vi.fn(async (): Promise<CrewMessage> => Promise.reject(new CrewError(404, 'Weg'))),
-		markRead: vi.fn(async () => ({}))
+		markRead: vi.fn(async () => ({})),
+		lines: vi.fn(async (): Promise<CrewLine[]> => [])
 	};
 	let stored: Outgoing[] | null = null;
 	/** What of voice messages lies on the device */
@@ -47,6 +48,7 @@ function setup(sealer?: unknown) {
 		outbox: async () => stored, saveOutbox: async (_user: string, data: unknown) => void (stored = JSON.parse(JSON.stringify(data))), drop: vi.fn(async () => {}), dropImages: vi.fn(async () => {}),
 		saveImage: vi.fn(async (_channel: string, _id: string, _blob: Blob) => {}),
 		recording: async (id: string) => sounds.get(id) ?? null, saveRecording: async (id: string, blob: Blob) => void sounds.set(id, blob), dropRecording: async (id: string) => void sounds.delete(id),
+		lines: async () => null, saveLines: vi.fn(async () => {}),
 		takes: async () => takes, saveTakes: async (_user: string, list: readonly Take[]) => void (takes = JSON.parse(JSON.stringify(list))),
 		unheard: async () => unheard, saveUnheard: async (_user: string, list: readonly number[]) => void (unheard = [...list])
 	};
@@ -629,6 +631,47 @@ describe('Crew-Sitzung', () => {
 		s.setChannels([channel('offen', { is_public: true })]);
 		await s.session.retryStart();
 		expect(s.cache.drop).toHaveBeenCalledWith('c2');
+	});
+
+	describe('was zuletzt gesagt wurde', () => {
+		const ben = channel('ben', { kind: 'direct', server_id: '', peer_id: 'ben', last_message_at: '2026-12-27T11:00:00Z' });
+		const said = () => s.session.getView().lines.ben?.body;
+		beforeEach(async () => {
+			s.api.lines.mockResolvedValue([{ channel_id: 'ben', rev: 3, last: { id: 3, client_id: 'client-3', author_id: 'ben', author_name: 'Ben', body: 'Vom Server', has_images: false } }]);
+			s.setChannels([channel('c1'), ben]);
+			await s.session.retryStart();
+			await flush();
+		});
+
+		it('kommt vom Server und danach von dem, was eintrifft, ohne noch einmal zu fragen', async () => {
+			expect(said()).toBe('Vom Server');
+			s.emit({ t: 'message', channel: 'ben', rev: 4, message: message(4, { channel_id: 'ben', author_id: 'ben', body: 'Live' }) });
+			expect(said()).toBe('Live');
+			await s.session.retryStart();
+			await flush();
+			expect(s.api.lines).toHaveBeenCalledTimes(1);
+			// Nothing about channels
+			s.emit({ t: 'message', channel: 'c1', rev: 4, message: message(4) });
+			expect(Object.keys(s.session.getView().lines)).toEqual(['ben']);
+		});
+
+		it('fragt nach, wenn sie gelöscht wurde, und nimmt sonst den offenen Verlauf', async () => {
+			s.emit({ t: 'message', channel: 'ben', rev: 4, message: message(3, { channel_id: 'ben', deleted: true }) });
+			await flush();
+			expect(s.api.lines).toHaveBeenCalledTimes(2);
+			s.setChannels([channel('c1'), { ...ben, rev: 4 }]);
+			s.api.page.mockResolvedValueOnce({ messages: [1, 2].map((n) => message(n, { channel_id: 'ben' })), rev: 4, more_before: false, more_after: false });
+			await s.session.open('ben');
+			expect(said()).toBe('Nachricht 2');
+			s.emit({ t: 'message', channel: 'ben', rev: 5, message: message(2, { channel_id: 'ben', deleted: true }) });
+			expect(said()).toBe('Nachricht 1');
+			expect(s.api.lines).toHaveBeenCalledTimes(2);
+		});
+
+		it('verschwindet mit der Unterhaltung', () => {
+			s.emit({ t: 'gone', channel: 'ben' });
+			expect(s.session.getView().lines).toEqual({});
+		});
 	});
 
 	it('zählt nichts von Leuten, die man blockiert hat', async () => {

@@ -331,6 +331,22 @@ func (h *CrewHandler) Digest(c *gin.Context) {
 	c.JSON(http.StatusOK, digest)
 }
 
+// Lines is what was said last between two people, for the list of conversations.
+// Not in the state: that one is asked for much more often than this changes.
+// GET /api/crew/lines
+func (h *CrewHandler) Lines(c *gin.Context) {
+	user, ok := crewUser(c)
+	if !ok {
+		return
+	}
+	lines, err := h.repo.Lines(user.ID)
+	if err != nil {
+		crewFail(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"lines": lines})
+}
+
 // Waiting is asked whenever somebody returns to the app, on any page of it: for
 // the number at its icon, and to close push messages that were read elsewhere.
 // GET /api/crew/waiting

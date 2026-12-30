@@ -13,7 +13,7 @@ import { glide } from '$lib/ui/glide';
 import { toast } from '$lib/ui/toast';
 import { Icon } from '../ui/Icon';
 import { useCrew } from './context';
-import { nameOf } from './Face';
+import { Face, nameOf } from './Face';
 import { MessageRow, PendingRow, RunRow } from './MessageRow';
 import { channelTitle, Dots } from './parts';
 
@@ -56,6 +56,8 @@ function systemText(body: string): string {
 interface BlockProps {
 	block: LogBlock;
 	previous: CrewMessage | undefined;
+	/** Between two people */
+	pair: boolean;
 	unreadAfter: number | null;
 	names: ReadonlyMap<string, string>;
 	readOnly: boolean;
@@ -69,7 +71,7 @@ interface BlockProps {
 }
 
 /** Up to 50 messages. Far away from the screen only its height is left. */
-function Block({ block, previous, unreadAfter, names, readOnly, pinned, marked, root, onDrawn }: BlockProps) {
+function Block({ block, previous, pair, unreadAfter, names, readOnly, pinned, marked, root, onDrawn }: BlockProps) {
 	const { me } = useCrew();
 	const node = useRef<HTMLDivElement>(null);
 	const [away, setAway] = useState<number | null>(null);
@@ -113,7 +115,7 @@ function Block({ block, previous, unreadAfter, names, readOnly, pinned, marked, 
 							</p>
 						);
 					case 'message':
-						return <MessageRow key={row.key} message={row.message} head={row.head} names={names} readOnly={readOnly} marked={row.message.id === marked} />;
+						return <MessageRow key={row.key} message={row.message} pair={pair} head={row.head} names={names} readOnly={readOnly} marked={row.message.id === marked} />;
 				}
 			})}
 		</div>
@@ -399,13 +401,15 @@ export function MessageList({ view, readOnly, marked, note }: { view: CrewView; 
 	const missed = channel ? missedIn(log, channel, view.marks[channel.id]) : 0;
 	const empty = log.blocks.length === 0 && pending.length === 0;
 	const writing = view.typing[view.openId ?? ''] ?? [];
+	const pair = channel?.kind === 'direct';
 	return (
-		<div className="relative flex min-h-0 flex-1 flex-col">
+		<div className={`relative flex min-h-0 flex-1 flex-col ${pair ? 'cw-pair' : ''}`}>
 			{/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the arrow keys start here */}
 			<div ref={scroller} className="cw-scroll cw-log" role="log" aria-label={t`Nachrichten`} aria-live="off" tabIndex={0} onScroll={onScroll}>
 				<div className="cw-log-inner" ref={inner}>
 					{!log.moreBefore && (
 						<div className="cw-begin">
+							{pair && channel.peer_id && <Face id={channel.peer_id} name={channel.name} size={80} />}
 							<p className="text-xl font-extrabold" style={{ fontStretch: '115%' }}>{channel ? channelTitle(channel) : ''}</p>
 							<p className="cw-note mt-1">
 								{channel?.history_hidden
@@ -423,6 +427,7 @@ export function MessageList({ view, readOnly, marked, note }: { view: CrewView; 
 							key={block.key}
 							block={block}
 							previous={log.blocks[i - 1]?.messages.at(-1)}
+							pair={pair}
 							unreadAfter={unreadAfter}
 							names={names}
 							readOnly={readOnly}
@@ -434,7 +439,7 @@ export function MessageList({ view, readOnly, marked, note }: { view: CrewView; 
 					))}
 					{!log.moreAfter &&
 						pending.map((item, i) => (
-							<PendingRow key={item.client_id} item={item} head={i === 0 ? !!item.reply || last?.author_id !== me.id || !continues(last, asMessage(item, me)) : !!item.reply} />
+							<PendingRow key={item.client_id} item={item} pair={pair} head={i === 0 ? !!item.reply || last?.author_id !== me.id || !continues(last, asMessage(item, me)) : !!item.reply} />
 						))}
 					{!log.moreAfter && runs.map((run) => <RunRow key={run.run} run={run} />)}
 				</div>
@@ -468,7 +473,17 @@ function asMessage(item: CrewView['pending'][number], me: { id: string; name: st
 const LINES = [[62], [38, 71], [46], [83, 54], [29], [67], [44, 58], [35]];
 
 /** Until the messages are there, in their shape. Only appears when it takes longer than a moment (crew.css). */
-export function LogSkeleton() {
+export function LogSkeleton({ pair }: { pair: boolean }) {
+	if (pair) {
+		return (
+			<div className="cw-skeleton cw-pair" role="status">
+				<span className="sr-only">{t`Nachrichten werden geladen…`}</span>
+				{LINES.map(([width], i) => (
+					<b key={i} data-own={i % 3 === 1 || undefined} style={{ width: `${width}%` }} aria-hidden="true" />
+				))}
+			</div>
+		);
+	}
 	return (
 		<div className="cw-skeleton" role="status">
 			<span className="sr-only">{t`Nachrichten werden geladen…`}</span>

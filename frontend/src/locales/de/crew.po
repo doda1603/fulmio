@@ -284,6 +284,7 @@ msgid "{0} Token"
 msgstr "{0} Token"
 
 #. placeholder {0}: channel.unread
+#: src/components/crew/Chats.tsx
 #: src/components/crew/Sidebar.tsx
 #: src/components/crew/Voice.tsx
 msgid "{0} ungelesen"
@@ -1059,6 +1060,10 @@ msgstr "Bearbeiten"
 msgid "Bearbeiten abbrechen"
 msgstr "Bearbeiten abbrechen"
 
+#: src/components/crew/MessageRow.tsx
+msgid "bearbeitet"
+msgstr "bearbeitet"
+
 #: src/components/crew/Recordings.tsx
 msgid "Beenden"
 msgstr "Beenden"
@@ -1110,6 +1115,7 @@ msgstr "Beleidigung oder Belästigung"
 #: src/components/crew/ActionMenus.tsx
 #: src/components/crew/ChannelSheets.tsx
 #: src/components/crew/CrewPage.tsx
+#: src/components/crew/DirectSheets.tsx
 #: src/components/crew/ServerSheets.tsx
 msgid "Benachrichtigungen"
 msgstr "Benachrichtigungen"
@@ -1279,6 +1285,10 @@ msgstr "Bitte wählen"
 msgid "Blockieren"
 msgstr "Blockieren"
 
+#: src/components/crew/Chats.tsx
+msgid "Blockiert"
+msgstr "Blockiert"
+
 #: src/components/crew/Requests.tsx
 #: src/components/crew/Sidebar.tsx
 msgid "Blockierte Personen"
@@ -1312,6 +1322,16 @@ msgstr "Chat ausblenden"
 #: src/components/crew/Voice.tsx
 msgid "Chat einblenden"
 msgstr "Chat einblenden"
+
+#: src/components/crew/Chats.tsx
+#: src/components/crew/CrewPage.tsx
+#: src/components/crew/Sidebar.tsx
+msgid "Chats"
+msgstr "Chats"
+
+#: src/components/crew/CrewPage.tsx
+msgid "Chats, {news} für dich"
+msgstr "Chats, {news} für dich"
 
 #: src/components/crew/Connection.tsx
 msgid "Cloudflare ist aus diesem Netz nicht zu erreichen. Hier geht deshalb kein Gespräch."
@@ -1914,10 +1934,6 @@ msgstr "Direktnachricht an {0}"
 msgid "Direktnachricht schreiben"
 msgstr "Direktnachricht schreiben"
 
-#: src/components/crew/Sidebar.tsx
-msgid "Direktnachrichten"
-msgstr "Direktnachrichten"
-
 #: src/lib/crew/reports.ts
 msgid "Drohung oder Hass"
 msgstr "Drohung oder Hass"
@@ -2403,6 +2419,7 @@ msgstr "Für Texte und Programme. Reicht die Leitung nicht, kommen weniger Bilde
 msgid "Für Unterhaltungen zu zweit"
 msgstr "Für Unterhaltungen zu zweit"
 
+#: src/components/crew/DirectSheets.tsx
 #: src/components/crew/NoteSheets.tsx
 #: src/components/crew/People.tsx
 msgid "Gedächtnis"
@@ -2765,7 +2782,7 @@ msgstr "Ihr könnt euch nicht mehr schreiben und nicht anrufen, und Einladungen 
 msgid "Im Aufbau: Verschlüsselt wird, sobald ihr beide Schlüssel habt. Von außen geprüft hat das noch niemand."
 msgstr "Im Aufbau: Verschlüsselt wird, sobald ihr beide Schlüssel habt. Von außen geprüft hat das noch niemand."
 
-#: src/components/crew/Sidebar.tsx
+#: src/components/crew/Chats.tsx
 msgid "Im Gespräch"
 msgstr "Im Gespräch"
 
@@ -3017,6 +3034,10 @@ msgstr "KI auf diesem Server"
 msgid "KI-Agent"
 msgstr "KI-Agent"
 
+#: src/components/crew/Chats.tsx
+msgid "Klingelt"
+msgstr "Klingelt"
+
 #: src/components/crew/Composer.tsx
 msgid "kommt kurz dazu, liest die letzten 12 Nachrichten"
 msgstr "kommt kurz dazu, liest die letzten 12 Nachrichten"
@@ -3184,6 +3205,7 @@ msgstr "Löschen: {0}"
 msgid "mäßig"
 msgstr "mäßig"
 
+#: src/components/crew/CrewPage.tsx
 #: src/components/crew/MessageRow.tsx
 msgid "Mehr"
 msgstr "Mehr"
@@ -3505,7 +3527,6 @@ msgid "Nachricht von {name}"
 msgstr "Nachricht von {name}"
 
 #: src/components/crew/MessageList.tsx
-#: src/components/crew/Sidebar.tsx
 msgid "Nachrichten"
 msgstr "Nachrichten"
 
@@ -3693,9 +3714,9 @@ msgstr "Niemand von deinen Servern heißt so. Mit dem genauen Benutzernamen geht
 msgid "Nimmst du es zurück, lassen Agenten ab der nächsten Antwort alles von dir aus. Was schon hinausgegangen ist, lässt sich nicht zurückholen."
 msgstr "Nimmst du es zurück, lassen Agenten ab der nächsten Antwort alles von dir aus. Was schon hinausgegangen ist, lässt sich nicht zurückholen."
 
-#: src/components/crew/Sidebar.tsx
-msgid "nimmt gerade auf"
-msgstr "nimmt gerade auf"
+#: src/components/crew/Chats.tsx
+msgid "nimmt auf…"
+msgstr "nimmt auf…"
 
 #. placeholder {0}: placeLabel(left)
 #: src/components/crew/Recordings.tsx
@@ -3750,6 +3771,10 @@ msgstr "Noch kein Kanal. Leg den ersten an."
 #: src/components/crew/ServerAi.tsx
 msgid "Noch keine"
 msgstr "Noch keine"
+
+#: src/components/crew/Chats.tsx
+msgid "Noch keine Nachricht"
+msgstr "Noch keine Nachricht"
 
 #: src/components/crew/Sidebar.tsx
 msgid "Noch keine Unterhaltung zu zweit. Mit dem Plus schreibst du jemandem."
@@ -4012,6 +4037,10 @@ msgstr "reicht nicht für eine Antwort am Tag"
 #: src/components/crew/Storage.tsx
 msgid "Reihenfolge"
 msgstr "Reihenfolge"
+
+#: src/components/crew/Chats.tsx
+msgid "Ruft an"
+msgstr "Ruft an"
 
 #: src/components/crew/ChannelSheets.tsx
 msgid "Ruhezeit und andere Geräte"
@@ -4415,6 +4444,8 @@ msgstr "Stopp"
 msgid "Strg+K"
 msgstr "Strg+K"
 
+#: src/components/crew/Chats.tsx
+#: src/components/crew/CrewPage.tsx
 #: src/components/crew/Pictures.tsx
 #: src/components/crew/Sidebar.tsx
 #: src/components/crew/Voice.tsx
@@ -4484,9 +4515,9 @@ msgstr "Texte prüft der Server der App selbst, verschlüsselte dein Gerät. Sie
 msgid "Tipp einen Agenten an und sprich. Nur das wird von einer KI mitgeschrieben und steht danach als Text im Kanal."
 msgstr "Tipp einen Agenten an und sprich. Nur das wird von einer KI mitgeschrieben und steht danach als Text im Kanal."
 
-#: src/components/crew/Sidebar.tsx
-msgid "tippt gerade"
-msgstr "tippt gerade"
+#: src/components/crew/Chats.tsx
+msgid "tippt…"
+msgstr "tippt…"
 
 #: src/components/crew/Media.tsx
 msgid "Ton und Bild"

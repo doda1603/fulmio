@@ -1,11 +1,12 @@
 import { t } from '@lingui/core/macro';
 import { problemOf } from '$lib/crew/api';
+import { replyOf } from '$lib/crew/log';
 import { recordingIn } from '$lib/crew/player';
 import { leads, memberCount } from '$lib/crew/servers';
 import type { CrewView } from '$lib/crew/session';
 import { momentLabel } from '$lib/crew/time';
 import { REACTIONS, type CrewChannel, type CrewMessage, type CrewServer } from '$lib/crew/types';
-import { replyTo, useCrew } from './context';
+import { useCrew } from './context';
 import { nameOf } from './Face';
 import { Act, ActLine, Actions } from './Menu';
 import { channelTitle } from './parts';
@@ -49,7 +50,7 @@ export function MessageActions({ message, canModerate, operator, direct, onClose
 				))}
 			</div>
 			{!message.lock && (
-				<Act icon="arrow-bend-up-left" onClick={then(() => reply(replyTo(message)))}>
+				<Act icon="arrow-bend-up-left" onClick={then(() => reply(replyOf(message)))}>
 					{t`Antworten`}
 				</Act>
 			)}

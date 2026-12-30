@@ -233,6 +233,64 @@ func (r *CrewRepository) LastLines(userID string, chats []models.CrewDigestChat)
 	return nil
 }
 
+// Lines finds the last message somebody may read in each of their conversations
+// between two people, the latest first. All at once: one question per
+// conversation would take seconds with a database that is far away.
+func (r *CrewRepository) Lines(userID string) ([]models.CrewLine, error) {
+	lines := []models.CrewLine{}
+	found := []struct {
+		ChannelID string `db:"channel_id"`
+		Rev       int64  `db:"rev"`
+		ID        int64  `db:"id"`
+		Size      int    `db:"size"`
+	}{}
+	err := r.db.Select(&found, `SELECT t.channel_id, t.rev, m.id, COALESCE(LENGTH(m.sealed), 0) AS size FROM (
+			SELECT c.id AS channel_id, c.rev, (SELECT l.id FROM crew_messages l
+				WHERE l.channel_id = c.id AND l.id >= me.visible_from AND l.deleted_at IS NULL AND l.author_kind <> 'system'
+				ORDER BY l.id DESC LIMIT 1) AS last_id
+			FROM crew_members me JOIN crew_channels c ON c.id = me.channel_id
+			WHERE me.user_id = ? AND c.kind = 'direct' AND me.closed_at_id < c.last_message_id
+			ORDER BY c.last_message_at DESC LIMIT ?
+		) t JOIN crew_messages m ON m.id = t.last_id ORDER BY m.id DESC`, userID, models.CrewMaxLines)
+	if err != nil {
+		return nil, fmt.Errorf("crew lines: %w", err)
+	}
+	ids, room := []int64{}, models.CrewSealedRoom
+	for _, line := range found {
+		// Whoever makes theirs very large only loses the preview of it
+		if room -= line.Size; room < 0 {
+			break
+		}
+		ids = append(ids, line.ID)
+	}
+	if len(ids) == 0 {
+		return lines, nil
+	}
+	var said []models.CrewReply
+	if err := r.selectIn(&said, crewReplyQuery+`m.id IN (?)`, ids); err != nil {
+		return nil, fmt.Errorf("crew lines: %w", err)
+	}
+	byID := map[int64]models.CrewReply{}
+	for _, last := range said {
+		byID[last.ID] = last
+	}
+	for _, line := range found[:len(ids)] {
+		// Deleted in this very moment, the live connection tells about it
+		last, ok := byID[line.ID]
+		if !ok {
+			continue
+		}
+		if last.Sealed != nil {
+			last.Body = models.CrewSealedBody
+		} else {
+			last.Veiled = models.CrewOffends(last.Body)
+			last.Body = models.CrewPreview(last.Body, 160)
+		}
+		lines = append(lines, models.CrewLine{ChannelID: line.ChannelID, Rev: line.Rev, Last: last})
+	}
+	return lines, nil
+}
+
 func (r *CrewRepository) selectIn(into any, query string, values any) error {
 	expanded, args, err := sqlx.In(query, values)
 	if err != nil {

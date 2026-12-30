@@ -16,7 +16,7 @@ import type { WordList } from './offence';
 import type { Recording } from './recording';
 import type { Envelope } from './sealing';
 import { readAll, upload } from './transfer';
-import type { AgentMode, ChannelKind, CrewChanges, CrewChannel, CrewFile, CrewHit, CrewImage, CrewJob, CrewMemory, CrewMessage, CrewPage, CrewPerson, CrewRoster, CrewSkill, CrewState, DirectAnswer, InviteInfo, Kept, NotifyLevel, OwnAgent, OwnAgents, Persona, ServerRole, ServerRoster, SealedLine, SkillText, StoredFiles } from './types';
+import type { AgentMode, ChannelKind, CrewChanges, CrewChannel, CrewFile, CrewHit, CrewImage, CrewJob, CrewLine, CrewMemory, CrewMessage, CrewPage, CrewPerson, CrewRoster, CrewSkill, CrewState, DirectAnswer, InviteInfo, Kept, NotifyLevel, OwnAgent, OwnAgents, Persona, ServerRole, ServerRoster, SealedLine, SkillText, StoredFiles } from './types';
 
 /** An answer of the server that is not the wanted one. `message` is a sentence for the page. */
 export class CrewError extends Error {
@@ -78,6 +78,8 @@ export const crewApi = {
 	liveUrl: () => `${new URL(config.apiBaseUrl, location.href).href.replace(/^http/, 'ws')}/crew/live`,
 	state: () => json<CrewState>('/state'),
 	digest: () => json<CrewDigest>('/digest'),
+	/** What was said last between two people, the latest first */
+	lines: async () => (await json<{ lines: CrewLine[] }>('/lines')).lines,
 	page: (channel: string, at: { before?: number; after?: number; around?: number } = {}) => {
 		const query = new URLSearchParams(Object.entries(at).map(([key, id]) => [key, String(id)]));
 		return json<CrewPage>(`/channels/${channel}/messages?${query}`);

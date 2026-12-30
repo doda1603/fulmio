@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { isEmojiOnly, mentionsName, parseBody, type Span } from '$lib/crew/format';
 
 function Spans({ spans, me }: { spans: Span[]; me: string }) {
@@ -49,11 +50,13 @@ const Lines = ({ lines, me }: { lines: Span[][]; me: string }) =>
 		</span>
 	));
 
-/** `writing`: an agent is still at it, more text follows. */
-export function MessageBody({ body, me, writing = false }: { body: string; me: string; writing?: boolean }) {
+/** `writing`: an agent is still at it, more text follows. `stamp` stands behind the last word, if there is room for it on its line. */
+export function MessageBody({ body, me, writing = false, stamp }: { body: string; me: string; writing?: boolean; stamp?: ReactNode }) {
+	const blocks = parseBody(body, writing);
+	const last = blocks.length - 1;
 	return (
 		<div className="cw-text" data-emoji={isEmojiOnly(body) || undefined} data-writing={writing || undefined}>
-			{parseBody(body, writing).map((block, i) => {
+			{blocks.map((block, i) => {
 				switch (block.t) {
 					case 'code':
 						return <pre key={i}>{block.text}</pre>;
@@ -88,10 +91,12 @@ export function MessageBody({ body, me, writing = false }: { body: string; me: s
 						return (
 							<div key={i}>
 								<Lines lines={block.lines} me={me} />
+								{i === last && stamp}
 							</div>
 						);
 				}
 			})}
+			{stamp && blocks[last]?.t !== 'text' && <div className="flow-root">{stamp}</div>}
 		</div>
 	);
 }

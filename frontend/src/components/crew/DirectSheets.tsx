@@ -131,7 +131,8 @@ export function NewDirect({ name: given = '', onClose }: { name?: string; onClos
 	);
 }
 
-export function DirectDetails({ channel, onShut }: { channel: CrewChannel; onShut: () => void }) {
+/** `memories`: notes from the time when agents could still be asked here */
+export function DirectDetails({ channel, memories, onShut }: { channel: CrewChannel; memories: number; onShut: () => void }) {
 	const { session, call, blocked, open } = useCrew();
 	const secrecy = useSecrecy(channel);
 	const [problem, shut, busy] = useActionState(
@@ -155,6 +156,16 @@ export function DirectDetails({ channel, onShut }: { channel: CrewChannel; onShu
 					<FilesButton channel={channel} />
 					<PicturesButton channel={channel} />
 					{channel.peer_id && <NumberButton channel={channel} />}
+					<button type="button" className="cw-act" onClick={() => open({ kind: 'notify', channel })}>
+						<Icon name={channel.notify === 'none' ? 'bell-slash' : 'bell'} />
+						{t`Benachrichtigungen`}
+					</button>
+					{memories > 0 && (
+						<button type="button" className="cw-act" onClick={() => open({ kind: 'memory', channel })}>
+							<Icon name="brain" />
+							{t`Gedächtnis`}
+						</button>
+					)}
 					<button type="button" className="cw-act" disabled={busy} onClick={() => press(shut)}>
 						<Icon name="x" />
 						<span className="py-2 text-left">

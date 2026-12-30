@@ -330,6 +330,13 @@ export interface Persona {
 	avatar: string;
 }
 
+/** What was said last between two people, and the state of the conversation it was read from */
+export interface CrewLine {
+	channel_id: string;
+	rev: number;
+	last: CrewReply;
+}
+
 /** An agent at work */
 export interface AgentRun {
 	run: string;

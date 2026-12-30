@@ -1,5 +1,6 @@
 import { cacheKey } from '../native/shell';
 import { ACCOUNT_PAGE_CACHES, holdsSession } from '../pwa/accountData';
+import type { KeptLines } from './lines';
 import { tailOf, type ChannelLog } from './log';
 import type { WordList } from './offence';
 import type { Take } from './recording';
@@ -14,6 +15,7 @@ import type { CrewFile, CrewState } from './types';
 const PATH = '/__crew/';
 const PREFIX = cacheKey(PATH);
 const STATE = `${PREFIX}state`;
+const LINES = `${PREFIX}lines`;
 const OUTBOX = `${PREFIX}outbox`;
 const TAKES = `${PREFIX}takes`;
 const UNHEARD = `${PREFIX}unheard`;
@@ -92,6 +94,9 @@ export const deviceCache = {
 		const data = tailOf(log);
 		if (data) await write(channelKey(channel), { v: VERSION, user, data });
 	},
+	/** The last message of every conversation between two people */
+	lines: (user: string) => readOwn<KeptLines>(LINES, user),
+	saveLines: (user: string, data: KeptLines) => write(LINES, { v: VERSION, user, data }),
 	outbox: <T>(user: string) => readOwn<T>(OUTBOX, user),
 	saveOutbox: (user: string, data: unknown) => write(OUTBOX, { v: VERSION, user, data }),
 	/** Voice messages somebody has recorded and not sent. The sound lies next to them until it is sent or thrown away: a file can be chosen again, this would be gone. */

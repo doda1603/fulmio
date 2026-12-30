@@ -3,6 +3,7 @@ import { CrewError } from './api';
 import type { OwnIdentity, PublicIdentity } from './identity';
 import type { Bond, IdentityStore } from './identityStore';
 import type { Keyring, PeerKeys } from './keyring';
+import { openLine } from './digestLetters';
 import { nameOf } from './hue';
 import { attach, kindsOf, mimeHint, readEnclosures } from './enclosures';
 import { isRecording } from './recording';
@@ -30,7 +31,7 @@ export type Secrecy = 'off' | 'none' | 'waiting' | 'locked' | 'changed' | 'withh
 
 export interface SealerDeps {
 	keyring: Pick<Keyring, 'getView' | 'settled' | 'current' | 'peer' | 'lookAgain'>;
-	store: Pick<IdentityStore, 'own' | 'bond' | 'bind'>;
+	store: Pick<IdentityStore, 'own' | 'pin' | 'bond' | 'bind'>;
 	/** Finds what the filter knows in a text, see words.ts */
 	filter: () => Promise<(text: string) => string>;
 	userId: string;
@@ -298,6 +299,22 @@ export function createSealer({ keyring, store, filter, userId, userName }: Seale
 			if (peer) renews(room.id, messages, isFormer);
 			const must = room.kind === 'direct' && (!!bond || !!room.sealed || !!peer?.identity);
 			return messages.filter((m) => m.lock || m.unsure || m.reply?.lock || (m.sealed ? !m.former && isFormer(m) : must && !m.readable && !m.deleted && m.author_kind !== 'system'));
+		},
+
+		/**
+		 * What was said last, for the list of conversations. It can only say less than the conversation itself:
+		 * whatever does not fit together stands there as encrypted.
+		 */
+		async openLast(room: Room, line: CrewReply): Promise<CrewReply> {
+			const broken: CrewReply = { ...line, body: '', lock: 'broken' };
+			const twin = line.sealed && seen.get(`${room.id}|${line.client_id}`);
+			if (twin && twin.id !== line.id) return broken;
+			const find = () => openLine(store, room, line, { id: userId, name: userName }, filter).catch(() => broken);
+			const found = await find();
+			if (found.lock !== 'device' || !keyring.current()) return found;
+			// A conversation this device has never opened. From then on it knows the keys.
+			await keyring.peer(room.id, room.name, room.peer_id).catch(() => {});
+			return find();
 		},
 
 		/** A line of the search, with the names of its files. Null if it cannot be read here. */

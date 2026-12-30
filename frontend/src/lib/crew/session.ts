@@ -3,6 +3,7 @@ import { DEFAULT_FILTER, type CrewFilter } from './filter';
 import { CrewError, problemOf, isTemporary, type CrewApi, type Draft } from './api';
 import type { DeviceCache } from './deviceCache';
 import { mentionsName } from './format';
+import { createLines, type Lines } from './lines';
 import { addNewer, addOlder, applyChanges, applyLive, findMessage, lastMessage, logFrom, lostPictures, missedIn, placeOf, type ChannelLog, type Mark } from './log';
 import type { Live, LiveOptions, LiveStatus } from './live';
 import { recordingIn, trackOf, type Track } from './player';
@@ -86,6 +87,8 @@ export interface CrewView {
 	reportNews: number;
 	openReports: number;
 	channels: readonly CrewChannel[];
+	/** What was said last between two people, by channel. Missing as long as nobody knows. */
+	lines: Lines;
 	/** The channel on screen */
 	openId: string | null;
 	log: ChannelLog | null;
@@ -126,7 +129,7 @@ export interface CrewDeps {
 	onVoice?: (event: VoiceEvent | { t: 'ready' }) => void;
 	onRun?: (event: AgentEvent) => void;
 	/** Opens and closes what goes between two people, see sealer.ts */
-	sealer?: Pick<Sealer, 'concerns' | 'open' | 'outdated' | 'closes' | 'seal' | 'mark'>;
+	sealer?: Pick<Sealer, 'concerns' | 'open' | 'openLast' | 'outdated' | 'closes' | 'seal' | 'mark'>;
 	/** Keys have changed, on another device or with somebody else. Also after a time without a connection. */
 	onKeys?: () => void | Promise<void>;
 	/** Attachments that are gone, without `files` all of the channel */
@@ -175,6 +178,7 @@ export function createCrewSession(deps: CrewDeps) {
 		reportNews: 0,
 		openReports: 0,
 		channels: [],
+		lines: {},
 		openId: null,
 		log: null,
 		logProblem: null,
@@ -229,6 +233,14 @@ export function createCrewSession(deps: CrewDeps) {
 	const unheard = new Set<number>();
 	const typer = createTyper((frame) => live?.say(frame) ?? false);
 	const typists = createTypists((typing) => set({ typing }));
+	const lines = createLines({
+		ask: () => api.lines(),
+		open: async (id, line) => deps.sealer?.openLast(roomOf(id), line) ?? line,
+		show: (next) => {
+			set({ lines: next });
+			saveSoon();
+		}
+	});
 
 	function set(change: Partial<CrewView>) {
 		if (stopped) return;
@@ -237,6 +249,7 @@ export function createCrewSession(deps: CrewDeps) {
 	}
 
 	const channelOf = (id: string | null) => view.channels.find((c) => c.id === id);
+	const isPair = (id: string) => channelOf(id)?.kind === 'direct';
 
 	function setChannel(id: string, change: (channel: CrewChannel) => CrewChannel) {
 		set({ channels: view.channels.map((c) => (c.id === id ? change(c) : c)) });
@@ -275,6 +288,7 @@ export function createCrewSession(deps: CrewDeps) {
 		// After signing out nothing may be written any more
 		if (stopped || deps.token() === null) return;
 		if (view.me) void cache.saveState(userId, { me: view.me, servers: [...view.servers], invitations: [...view.invitations], requests: [...view.requests], sent_requests: [...view.sentRequests], blocked: [...view.blocked], filter: view.filter, typing: view.showsTyping, encryption: view.encryption, ai_agreed: view.aiAgreed, channels: [...view.channels], images: view.images, agents: [...view.agents], models: view.models, server_ai: view.serverAi });
+		void cache.saveLines(userId, lines.kept());
 		for (const id of unsaved) {
 			const log = logs.get(id);
 			if (log) void cache.saveLog(userId, id, log);
@@ -393,6 +407,7 @@ export function createCrewSession(deps: CrewDeps) {
 			if (old !== view.openId) logs.delete(old);
 		}
 		saveSoon(id);
+		if (isPair(id)) lines.from(id, log);
 		const mark = view.marks[id];
 		if (mark && placeOf(log, mark.after) === 'here') setMark(id);
 		if (id === view.openId) set({ log, logProblem: null });
@@ -491,6 +506,8 @@ export function createCrewSession(deps: CrewDeps) {
 		} catch (error) {
 			if (view.status !== 'ready') set({ status: 'failed', problem: problemOf(error) });
 		}
+		// Those with their end on this device catch up by themselves
+		if (lines.misses(view.channels.filter((c) => logs.get(c.id)?.moreAfter ?? true))) void lines.load(view.channels);
 		if (--asking > 0) return;
 		const id = seen;
 		seen = null;
@@ -538,6 +555,7 @@ export function createCrewSession(deps: CrewDeps) {
 		rosters.delete(id);
 		runs.delete(id);
 		setMark(id);
+		lines.forget(id);
 		unsaved.delete(id);
 		void cache.drop(id);
 		deps.onLost?.(id);
@@ -616,6 +634,7 @@ export function createCrewSession(deps: CrewDeps) {
 			if (next !== log) changeLog(id, log, next);
 			if (gap) void catchUp(id);
 		}
+		if (isPair(id) && (log?.moreAfter ?? true) && !lines.heard(id, rev, message)) void lines.load(view.channels);
 		const channel = channelOf(id);
 		// Somebody writes for the first time
 		if (!channel && message) syncSoon();
@@ -880,8 +899,9 @@ export function createCrewSession(deps: CrewDeps) {
 				onStatus: (status) => set({ live: status }),
 				onDenied: deps.onDenied
 			});
-			const [state, waiting, passed] = await Promise.all([cache.state(userId), loadOutbox(), cache.unheard(userId), loadTakes()]);
+			const [state, waiting, passed, kept] = await Promise.all([cache.state(userId), loadOutbox(), cache.unheard(userId), cache.lines(userId), loadTakes()]);
 			for (const id of passed ?? []) unheard.add(id);
+			if (kept) lines.restore(kept);
 			if (waiting.length > 0 && !stopped) {
 				outbox = [...waiting.filter((o) => !outbox.some((known) => known.client_id === o.client_id)), ...outbox];
 				set({ pending: outbox.filter((o) => o.channel_id === view.openId) });
@@ -1103,7 +1123,10 @@ export function createCrewSession(deps: CrewDeps) {
 		},
 
 		/** The keys are here now, or others than before */
-		reopen: () => logs.forEach((_, id) => reopen(id)),
+		reopen() {
+			logs.forEach((_, id) => reopen(id));
+			if (Object.values(view.lines).some((line) => line.lock)) void lines.load(view.channels);
+		},
 
 		edit: (message: CrewMessage, body: string) =>
 			changeMessage(() => {
