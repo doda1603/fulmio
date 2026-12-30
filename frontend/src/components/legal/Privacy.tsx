@@ -57,7 +57,7 @@ export function Privacy() {
 			<p>{t`Dein Passwort und dein Recovery-Code verlassen dein Gerät nicht, außer einem alten Code, der mit SUPER beginnt. Der Server bekommt nur Werte, die dein Gerät daraus ausrechnet, und hebt davon einen Hash auf. Gespeichert werden außerdem dein Benutzername, deine Einstellungen, deine Module und wann du zuletzt aktiv warst. Das ist nötig, damit du die App nutzen kannst (Art. 6 Abs. 1 Buchst. b DSGVO). Es bleibt, bis du das Konto löschst.`}</p>
 
 			<h2>{t`Was auf deinem Gerät liegt`}</h2>
-			<p>{t`Die App selbst setzt keine Cookies. Sie legt im Speicher des Browsers ab, was sie braucht: deine Anmeldung (28 Tage gültig), Einstellungen und Kopien deiner Daten, damit sie auch ohne Netz funktioniert. Das ist für die App unbedingt nötig (§ 25 Abs. 2 Nr. 2 TDDDG). Beim Abmelden räumt sie deine Daten weg. Liegen bleiben Einstellungen und Änderungen, die noch nicht beim Server angekommen sind.`}</p>
+			<p>{t`Die App selbst setzt keine Cookies. Sie legt im Speicher des Browsers ab, was sie braucht: deine Anmeldung (28 Tage gültig), Einstellungen und Kopien deiner Daten, damit sie auch ohne Netz funktioniert. Das ist für die App unbedingt nötig (§ 25 Abs. 2 Nr. 2 TDDDG). Beim Abmelden räumt sie deine Daten weg. Liegen bleiben Einstellungen, Änderungen, die noch nicht beim Server angekommen sind, und ein Vermerk ohne Namen, dass hier schon jemand angemeldet war.`}</p>
 
 			<h2>{t`Die einzelnen Module`}</h2>
 			<p>{t`Hier entsteht nur etwas, wenn du ein Modul benutzt. Rechtsgrundlage ist die Nutzung der App (Art. 6 Abs. 1 Buchst. b DSGVO), beim Standort deine Einwilligung im Browser (Buchst. a).`}</p>

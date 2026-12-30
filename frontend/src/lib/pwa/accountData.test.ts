@@ -7,7 +7,8 @@ import {
 	claimDeviceFor,
 	clearAccountData,
 	forgetAccount,
-	releaseDevice
+	releaseDevice,
+	signedInBefore
 } from './accountData';
 
 function fakeStorage(entries: Record<string, string> = {}): Storage {
@@ -131,6 +132,38 @@ describe('forgetAccount', () => {
 		const storage = fakeStorage(DEVICE_ENTRIES);
 		forgetAccount('', storage);
 		expect(storage.length).toBe(Object.keys(DEVICE_ENTRIES).length);
+	});
+});
+
+describe('signedInBefore', () => {
+	const none = fakeCaches([]).storage;
+
+	it('is no on a new device, and without storage', () => {
+		expect(signedInBefore(fakeStorage({ theme: 'dark' }))).toBe(false);
+		expect(signedInBefore(undefined)).toBe(false);
+	});
+
+	it('stays after signing out, without saying who it was', async () => {
+		const storage = fakeStorage();
+		await claimDeviceFor('anna-1', storage, none);
+		await releaseDevice(storage, none);
+		expect(signedInBefore(storage)).toBe(true);
+		expect(Array.from({ length: storage.length }, (_, i) => storage.getItem(storage.key(i)!)).join()).not.toContain('anna-1');
+	});
+
+	it('also counts for whoever signed in before this was noted', async () => {
+		expect(signedInBefore(fakeStorage({ account_data_owner: 'anna-1' }))).toBe(true);
+		const storage = fakeStorage({ account_data_owner: 'anna-1' });
+		await releaseDevice(storage, none);
+		expect(signedInBefore(storage)).toBe(true);
+	});
+
+	it('goes with the account once that is deleted', async () => {
+		const storage = fakeStorage();
+		await claimDeviceFor('anna-1', storage, none);
+		await releaseDevice(storage, none);
+		forgetAccount('anna-1', storage);
+		expect(signedInBefore(storage)).toBe(false);
 	});
 });
 

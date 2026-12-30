@@ -4,6 +4,24 @@ import type { IconName } from '$lib/icons/glyphs';
 import { Icon } from '../ui/Icon';
 import { lead, spinner, title } from './ui';
 
+/** Icon and name at the top left. `heading`: the page has no other title */
+export function Brand({ heading = false }: { heading?: boolean }) {
+	const Name = heading ? 'h1' : 'span';
+	return (
+		<>
+			<img src="/icon-192.png" alt="" width="36" height="36" className="h-9 w-9 rounded-[10px] ring-1 ring-white/25" />
+			<Name className="au-display m-0 text-[19px] leading-none" {...(heading && { 'data-au-title': true, tabIndex: -1 })}>
+				Fulmio
+			</Name>
+		</>
+	);
+}
+
+/** What holds for all of Fulmio, on the sky */
+export function Vow({ className }: { className: string }) {
+	return <p className={className}>{t`Keine Werbung, kein Tracking, keine E-Mail nötig, kostenlos`}</p>;
+}
+
 export function Spinner() {
 	return <span className={spinner} />;
 }

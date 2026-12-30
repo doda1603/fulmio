@@ -132,6 +132,42 @@
 	cursor: progress;
 }
 
+/* On the sky of the start page, the same in both themes */
+.au-root .au-volt,
+.au-root .au-volt:hover {
+	background: #ffd43b;
+	color: #0c1033;
+}
+
+.au-root .au-glass,
+.au-root .au-glass:hover {
+	background: rgb(255 255 255 / 0.14);
+	border: 1px solid rgb(255 255 255 / 0.26);
+	color: #ffffff;
+}
+
+@media (hover: hover) {
+	.au-root .au-volt:hover {
+		background: #ffdf6b;
+	}
+
+	.au-root .au-glass:hover {
+		background: rgb(255 255 255 / 0.22);
+	}
+}
+
+.au-root .au-tour {
+	border-top: 1px solid var(--au-line);
+}
+
+.au-root .au-tour-icons {
+	color: var(--au-ink);
+}
+
+.dark .au-root .au-tour-icons {
+	color: var(--au-volt);
+}
+
 .au-root .au-secondary {
 	background: var(--au-fill);
 	border: 1px solid var(--au-line);

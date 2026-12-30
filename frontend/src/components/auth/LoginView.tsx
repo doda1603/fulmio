@@ -11,6 +11,8 @@ export interface SignIn {
 }
 
 interface Props {
+	/** Somebody has signed in on this device before */
+	back: boolean;
 	value: SignIn;
 	onChange: (change: Partial<SignIn>) => void;
 	busy: boolean;
@@ -23,10 +25,10 @@ interface Props {
 	onRegister?: () => void;
 }
 
-export function LoginView({ value, onChange, busy, problem, children, onSubmit, onForgot, onRegister }: Props) {
+export function LoginView({ back, value, onChange, busy, problem, children, onSubmit, onForgot, onRegister }: Props) {
 	return (
 		<>
-			<Heading text={t`Anmelden`}>{t`Schön, dass du wieder da bist.`}</Heading>
+			<Heading text={t`Anmelden`}>{back ? t`Schön, dass du wieder da bist.` : t`Mit deinem Benutzernamen, ohne E-Mail.`}</Heading>
 
 			<form
 				data-au-form

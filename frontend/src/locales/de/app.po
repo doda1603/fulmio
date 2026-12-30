@@ -702,6 +702,7 @@ msgstr "Anhaltender Regen {phrase}. Auf rutschige Straßen und volle Gullys acht
 msgid "Anhaltender Schneefall. Fahr vorsichtig und plane mehr Zeit ein."
 msgstr "Anhaltender Schneefall. Fahr vorsichtig und plane mehr Zeit ein."
 
+#: src/components/auth/AuthPage.tsx
 #: src/components/auth/LoginView.tsx
 #: src/components/auth/RecoverView.tsx
 #: src/components/auth/RegisterView.tsx
@@ -841,6 +842,10 @@ msgstr "Automatisch"
 msgid "Automatische Modellwahl je nach Region/Parameter. Stärke: weltweit (je nach Region). Zeithorizont: dynamisch (kurz–lang)."
 msgstr "Automatische Modellwahl je nach Region/Parameter. Stärke: weltweit (je nach Region). Zeithorizont: dynamisch (kurz–lang)."
 
+#: src/components/auth/scenes.tsx
+msgid "Bananen"
+msgstr "Bananen"
+
 #: src/lib/financePlan/model.ts
 msgid "Basis"
 msgstr "Basis"
@@ -932,6 +937,10 @@ msgstr "Bild"
 msgid "Bilder, zu denen jemand einen Agenten fragt"
 msgstr "Bilder, zu denen jemand einen Agenten fragt"
 
+#: src/components/auth/scenes.tsx
+msgid "Bin dabei, ich bringe Kuchen mit"
+msgstr "Bin dabei, ich bringe Kuchen mit"
+
 #: src/lib/weather/astronomy.ts
 #: src/lib/weather/pushPreferences.ts
 msgid "Birke"
@@ -1021,6 +1030,10 @@ msgstr "Bundesstaat"
 #: src/lib/authService.ts
 msgid "Challenge konnte nicht geladen werden"
 msgstr "Challenge konnte nicht geladen werden"
+
+#: src/components/auth/Showcase.tsx
+msgid "Chats wie im Messenger, Server für alle zusammen, dazu Anrufe mit Bild. Ein Benutzername genügt."
+msgstr "Chats wie im Messenger, Server für alle zusammen, dazu Anrufe mit Bild. Ein Benutzername genügt."
 
 #: src/lib/moduleCatalog.ts
 msgid "Chats, Videoanrufe und Dateien für deine Leute, dazu KI-Agenten."
@@ -1156,6 +1169,10 @@ msgstr "Das Passwort konnte nicht geändert werden, dein Code gilt weiter."
 #: src/lib/i18n/serverText.ts
 msgid "Das Passwort stimmt nicht."
 msgstr "Das Passwort stimmt nicht."
+
+#: src/components/auth/scenes.tsx
+msgid "Das war einmal!"
+msgstr "Das war einmal!"
 
 #: src/lib/i18n/serverText.ts
 msgid "Das war gerade sehr oft. Bitte später noch einmal."
@@ -1460,6 +1477,10 @@ msgstr "Die Sprache ließ sich nicht speichern. Bitte versuch es noch einmal."
 msgid "Die Test-Meldung ist angekommen."
 msgstr "Die Test-Meldung ist angekommen."
 
+#: src/components/auth/Showcase.tsx
+msgid "Die Vorhersage sagt dir, wie sicher sie ist"
+msgstr "Die Vorhersage sagt dir, wie sicher sie ist"
+
 #: src/lib/i18n/serverText.ts
 msgid "Die Vorlage braucht einen Namen."
 msgstr "Die Vorlage braucht einen Namen."
@@ -1547,6 +1568,10 @@ msgstr "Doch behalten"
 #: src/lib/push/way.ts
 msgid "Dort auf Teilen tippen"
 msgstr "Dort auf Teilen tippen"
+
+#: src/components/auth/Showcase.tsx
+msgid "Drei Modelle und 122 Läufe statt einer Zahl. Und die Berge sind echt, hier die von Banff."
+msgstr "Drei Modelle und 122 Läufe statt einer Zahl. Und die Berge sind echt, hier die von Banff."
 
 #: src/lib/financePlan/model.ts
 msgid "Drei Monatsausgaben als Reserve."
@@ -2065,6 +2090,10 @@ msgstr "Freigabe beenden"
 msgid "Freizeit und Ausgehen"
 msgstr "Freizeit und Ausgehen"
 
+#: src/components/auth/Showcase.tsx
+msgid "Freunde und Gruppen in einer App"
+msgstr "Freunde und Gruppen in einer App"
+
 #: src/lib/weather/utils.ts
 msgid "Frischer Wind"
 msgstr "Frischer Wind"
@@ -2117,6 +2146,10 @@ msgstr "Fulmio-Konto löschen"
 #: src/routes/Root.tsx
 msgid "Fulmio, Wetter, Finanzplan, Einkaufsliste, Kryptokurse, Währungsrechner, Crew, Verbrauchstracker, PWA, Progressive Web App, privat, kein Tracking"
 msgstr "Fulmio, Wetter, Finanzplan, Einkaufsliste, Kryptokurse, Währungsrechner, Crew, Verbrauchstracker, PWA, Progressive Web App, privat, kein Tracking"
+
+#: src/components/auth/Showcase.tsx
+msgid "Funktioniert auch im Laden ohne Empfang"
+msgstr "Funktioniert auch im Laden ohne Empfang"
 
 #: src/components/weather/PushPreferencesForm.tsx
 msgid "Für die Meldung bitte mindestens eine wählen."
@@ -2619,6 +2652,10 @@ msgstr "Jetzt einrichten"
 msgid "Jetzt installieren"
 msgstr "Jetzt installieren"
 
+#: src/components/auth/scenes.tsx
+msgid "Kaffee"
+msgstr "Kaffee"
+
 #: src/lib/weather/hazards.ts
 msgid "Kalte und sehr feuchte Luft kann für überfrierende Nässe und Reifglätte sorgen, vor allem in den Morgenstunden."
 msgstr "Kalte und sehr feuchte Luft kann für überfrierende Nässe und Reifglätte sorgen, vor allem in den Morgenstunden."
@@ -2635,6 +2672,10 @@ msgstr "Kanton"
 #: src/components/dashboard/FinancePlanPreview.tsx
 msgid "Kapital Ende {0}"
 msgstr "Kapital Ende {0}"
+
+#: src/components/auth/scenes.tsx
+msgid "Kapital im {until}"
+msgstr "Kapital im {until}"
 
 #: src/components/dashboard/FinancePlanPreview.tsx
 msgid "Kapital plus Vermögenswerte wie eine Immobilie, minus Schulden"
@@ -2655,6 +2696,10 @@ msgstr "Kaum Belastung für Allergiker"
 #: src/components/push/NotificationsPage.tsx
 msgid "kein Abo"
 msgstr "kein Abo"
+
+#: src/components/auth/scenes.tsx
+msgid "Kein Empfang. Abgehaktes geht später raus."
+msgstr "Kein Empfang. Abgehaktes geht später raus."
 
 #. placeholder {0}: km / 2
 #: src/lib/weather/radarNowcast.ts
@@ -2726,6 +2771,10 @@ msgstr "Keine Verbindung. Bitte später noch einmal."
 msgid "Keine Werbung"
 msgstr "Keine Werbung"
 
+#: src/components/auth/parts.tsx
+msgid "Keine Werbung, kein Tracking, keine E-Mail nötig, kostenlos"
+msgstr "Keine Werbung, kein Tracking, keine E-Mail nötig, kostenlos"
+
 #: src/lib/weatherService.ts
 msgid "Keine Wetterdaten erhalten"
 msgstr "Keine Wetterdaten erhalten"
@@ -2779,6 +2828,7 @@ msgstr "Konto & Sicherheit"
 msgid "Konto endgültig löschen"
 msgstr "Konto endgültig löschen"
 
+#: src/components/auth/AuthPage.tsx
 #: src/components/auth/LoginView.tsx
 #: src/components/auth/ModulesView.tsx
 #: src/components/auth/RegisterView.tsx
@@ -2950,6 +3000,10 @@ msgstr "Leichter Wind"
 #: src/lib/weather/warningText.ts
 msgid "Leiterseilschwingungen"
 msgstr "Leiterseilschwingungen"
+
+#: src/components/auth/Showcase.tsx
+msgid "Lernt die Reihenfolge deiner Gänge und weiß, wann der Kaffee wieder fällig ist."
+msgstr "Lernt die Reihenfolge deiner Gänge und weiß, wann der Kaffee wieder fällig ist."
 
 #: src/lib/dashboardInsights.ts
 msgid "Letzte Ablesung vor {sinceReading} Tagen"
@@ -3136,6 +3190,10 @@ msgstr "mit {0}"
 msgid "mit Böen bis {gust} km/h"
 msgstr "mit Böen bis {gust} km/h"
 
+#: src/components/auth/LoginView.tsx
+msgid "Mit deinem Benutzernamen, ohne E-Mail."
+msgstr "Mit deinem Benutzernamen, ohne E-Mail."
+
 #: src/components/auth/RecoverView.tsx
 msgid "Mit deinem Recovery-Code. Er bringt auch deinen Finanzplan und deine verschlüsselten Nachrichten zurück."
 msgstr "Mit deinem Recovery-Code. Er bringt auch deinen Finanzplan und deine verschlüsselten Nachrichten zurück."
@@ -3143,6 +3201,10 @@ msgstr "Mit deinem Recovery-Code. Er bringt auch deinen Finanzplan und deine ver
 #: src/lib/weather/utils.ts
 msgid "mit leichten Böen"
 msgstr "mit leichten Böen"
+
+#: src/components/auth/Showcase.tsx
+msgid "Mit Rente, Krediten und Steuern. So verschlüsselt, dass auch der Betreiber ihn nicht lesen kann."
+msgstr "Mit Rente, Krediten und Steuern. So verschlüsselt, dass auch der Betreiber ihn nicht lesen kann."
 
 #: src/lib/weather/utils.ts
 msgid "mit schweren Böen bis {gust} km/h"
@@ -3176,6 +3238,10 @@ msgstr "Mittel"
 #: src/lib/weather/simpleForecast.ts
 msgid "Mitternacht"
 msgstr "Mitternacht"
+
+#: src/components/auth/Showcase.tsx
+msgid "Modul zeigen"
+msgstr "Modul zeigen"
 
 #: src/components/navbar/menus.tsx
 msgid "Modulauswahl"
@@ -3367,6 +3433,7 @@ msgstr "Neu bei Fulmio?"
 msgid "Neu laden"
 msgstr "Neu laden"
 
+#: src/components/auth/scenes.tsx
 #: src/lib/financePlan/model.ts
 msgid "Neue Küche"
 msgstr "Neue Küche"
@@ -3776,6 +3843,10 @@ msgstr "Registrierung, Schritt {current} von 3"
 msgid "Regnerisch"
 msgstr "Regnerisch"
 
+#: src/components/auth/Showcase.tsx
+msgid "Reicht das Geld? Bis ans Lebensende gerechnet"
+msgstr "Reicht das Geld? Bis ans Lebensende gerechnet"
+
 #: src/lib/weather/models.ts
 msgid "Reines 1-km-Nordic-Modell (stündlich). Nur Nordeuropa, ca. 2,5 Tage. Ohne ECMWF-Blend."
 msgstr "Reines 1-km-Nordic-Modell (stündlich). Nur Nordeuropa, ca. 2,5 Tage. Ohne ECMWF-Blend."
@@ -3798,6 +3869,11 @@ msgstr "Roggen"
 msgid "Rotation (Mesozyklon)"
 msgstr "Rotation (Mesozyklon)"
 
+#. placeholder {0}: 2058
+#: src/components/auth/scenes.tsx
+msgid "Ruhestand ab {0}"
+msgstr "Ruhestand ab {0}"
+
 #: src/components/push/NotificationsPage.tsx
 msgid "Ruhezeit"
 msgstr "Ruhezeit"
@@ -3809,6 +3885,10 @@ msgstr "Ruhezeit und andere Geräte"
 #: src/components/navbar/useAppInstall.ts
 msgid "Safari (iOS): Teilen-Knopf → „Zum Home-Bildschirm“"
 msgstr "Safari (iOS): Teilen-Knopf → „Zum Home-Bildschirm“"
+
+#: src/components/auth/scenes.tsx
+msgid "Samstag auf den Grat? Minus sechs, aber kaum Wind"
+msgstr "Samstag auf den Grat? Minus sechs, aber kaum Wind"
 
 #. placeholder {0}: user.username
 #: src/components/modules/ModulesPage.tsx
@@ -4021,6 +4101,10 @@ msgstr "Sicherheitscheck läuft…"
 #: src/components/settings/SettingsPage.tsx
 msgid "Sie gehören zu deinem Konto und gelten auf allen deinen Geräten."
 msgstr "Sie gehören zu deinem Konto und gelten auf allen deinen Geräten."
+
+#: src/components/auth/scenes.tsx
+msgid "So einig sind sich die Modelle"
+msgstr "So einig sind sich die Modelle"
 
 #: src/components/account/DeleteAccountPage.tsx
 msgid "So geht es"
@@ -4398,6 +4482,10 @@ msgstr "Tiefstwerte {by} °C zu kühl"
 msgid "Tiefstwerte {by} °C zu warm"
 msgstr "Tiefstwerte {by} °C zu warm"
 
+#: src/components/auth/scenes.tsx
+msgid "Tomaten"
+msgstr "Tomaten"
+
 #: src/lib/weatherService.ts
 msgid "Tropen"
 msgstr "Tropen"
@@ -4429,6 +4517,10 @@ msgstr "überwiegend wolkig, die Sonne zeigt sich aber immer wieder"
 #: src/components/weather/PushPreferencesForm.tsx
 msgid "Uhrzeit"
 msgstr "Uhrzeit"
+
+#: src/components/auth/scenes.tsx
+msgid "Um sieben bei dir. Bitte nicht wieder verschlafen"
+msgstr "Um sieben bei dir. Bitte nicht wieder verschlafen"
 
 #: src/lib/weather/astronomy.ts
 msgid "Unangenehm feucht-kühl"
@@ -4667,6 +4759,11 @@ msgstr "Was damit passiert"
 msgid "Was du im Gespräch zu einem Agenten sagst, als Aufnahme, erst nachdem du ihn angetippt hast"
 msgstr "Was du im Gespräch zu einem Agenten sagst, als Aufnahme, erst nachdem du ihn angetippt hast"
 
+#: src/components/auth/Showcase.tsx
+#: src/components/auth/ShowcaseLink.tsx
+msgid "Was Fulmio kann"
+msgstr "Was Fulmio kann"
+
 #: src/lib/aiConsent.ts
 msgid "Was sich Agenten auf deinen Wunsch gemerkt haben, und deine Aufträge an sie"
 msgstr "Was sich Agenten auf deinen Wunsch gemerkt haben, und deine Aufträge an sie"
@@ -4699,6 +4796,10 @@ msgstr "Weiter"
 msgid "Welche Geräte sich melden, worüber, und wann Ruhe ist."
 msgstr "Welche Geräte sich melden, worüber, und wann Ruhe ist."
 
+#: src/components/auth/scenes.tsx
+msgid "Weltreise"
+msgstr "Weltreise"
+
 #: src/components/push/NotificationsPage.tsx
 msgid "Wenn jemand einkaufen geht, für alle geteilten Listen"
 msgstr "Wenn jemand einkaufen geht, für alle geteilten Listen"
@@ -4721,10 +4822,6 @@ msgstr "Wetter konnte nicht geladen werden."
 #: src/components/settings/SettingsPage.tsx
 msgid "Wetter, Dashboard und Modulauswahl bleiben immer dunkel."
 msgstr "Wetter, Dashboard und Modulauswahl bleiben immer dunkel."
-
-#: src/components/auth/AuthPage.tsx
-msgid "Wetter, Einkaufsliste, Finanzplan und mehr unter einem Login. Du nimmst nur, was du brauchst."
-msgstr "Wetter, Einkaufsliste, Finanzplan und mehr unter einem Login. Du nimmst nur, was du brauchst."
 
 #: src/routes/Root.tsx
 msgid "Wetter, Finanzplan, Einkaufslisten, Krypto, Forex, Crew & mehr. 100 % privat, ohne Tracking, kostenlos."
@@ -4749,6 +4846,10 @@ msgstr "Wie dein Gerät"
 #: src/components/push/PushHere.tsx
 msgid "Wieder einschalten"
 msgstr "Wieder einschalten"
+
+#: src/components/auth/scenes.tsx
+msgid "wieder fällig"
+msgstr "wieder fällig"
 
 #: src/components/auth/AuthPage.tsx
 msgid "Wiederherstellung fehlgeschlagen"
@@ -4801,8 +4902,8 @@ msgid "Wohin entwickelt sich dein Geld? Rechne es Monat für Monat durch."
 msgstr "Wohin entwickelt sich dein Geld? Rechne es Monat für Monat durch."
 
 #: src/lib/moduleCatalog.ts
-msgid "Wohin entwickelt sich euer Geld? Einnahmen, Ausgaben, Rücklagen, Zieletappen und Rente in Szenarien Monat für Monat durchgerechnet. Ende-zu-Ende verschlüsselt mit einem eigenen Passwort, auf Wunsch gemeinsam mit Partner."
-msgstr "Wohin entwickelt sich euer Geld? Einnahmen, Ausgaben, Rücklagen, Zieletappen und Rente in Szenarien Monat für Monat durchgerechnet. Ende-zu-Ende verschlüsselt mit einem eigenen Passwort, auf Wunsch gemeinsam mit Partner."
+msgid "Wohin entwickelt sich euer Geld? Einnahmen, Ausgaben, Rücklagen, Zieletappen und Rente in Szenarien Monat für Monat durchgerechnet. Ende-zu-Ende verschlüsselt, dein Fulmio-Passwort öffnet ihn. Auf Wunsch gemeinsam mit Partner."
+msgstr "Wohin entwickelt sich euer Geld? Einnahmen, Ausgaben, Rücklagen, Zieletappen und Rente in Szenarien Monat für Monat durchgerechnet. Ende-zu-Ende verschlüsselt, dein Fulmio-Passwort öffnet ihn. Auf Wunsch gemeinsam mit Partner."
 
 #: src/components/push/NotificationsPage.tsx
 msgid "Worüber"

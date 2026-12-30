@@ -10,6 +10,9 @@ import { switchLanguage } from '$lib/i18n/switchLanguage';
 import { clearInviteToken, endInviteMode, hideInviteToken, inviteActive } from '$lib/inviteSession';
 import { SELECTABLE_MODULES } from '$lib/moduleCatalog';
 import { runsAsApp } from '$lib/native/shell';
+import { signedInBefore } from '$lib/pwa/accountData';
+import { useMediaQuery } from '$lib/react/useMediaQuery';
+import { scenesFor } from '$lib/showcase';
 import { AuthAbout } from './AuthAbout';
 import { AuthSky } from './AuthSky';
 import { DoneView } from './DoneView';
@@ -20,9 +23,13 @@ import { Callout, Spinner } from './parts';
 import { EMPTY_RECOVERY, RecoverView } from './RecoverView';
 import { RecoveredView } from './RecoveredView';
 import { EMPTY_SIGN_UP, RegisterView } from './RegisterView';
+import { Showcase } from './Showcase';
+import { ShowcaseLink } from './ShowcaseLink';
+import { primaryButton } from './ui';
 import './auth.css';
 
-type View = 'login' | 'register' | 'modules' | 'done' | 'recover' | 'recovered';
+/** `welcome` is what Fulmio can do, before any form. Only phones need it, on wide screens both fit side by side. */
+type View = 'welcome' | 'login' | 'register' | 'modules' | 'done' | 'recover' | 'recovered';
 
 /** Invite link (?invite=<token>): only invited modules may appear in the DOM */
 type Invite = { state: 'none' | 'loading' | 'invalid' } | { state: 'valid'; modules: string[] };
@@ -40,15 +47,16 @@ interface Props {
 export function AuthPage({ notice, inviteToken, onLoginSuccess, onShowInstallGuide }: Props) {
 	const root = useRef<HTMLDivElement>(null);
 	const [device] = useState(readDevice);
+	const wide = useMediaQuery('(min-width: 48rem)');
 	const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
 
 	const [invite, setInvite] = useState<Invite>({ state: inviteToken ? 'loading' : 'none' });
 	/** From before the language was switched */
-	const [draft] = useState(readDraft);
+	const [draft] = useState(() => readDraft(inviteToken || notice || device.signedInBefore ? 'login' : 'welcome'));
 	useEffect(forgetDraft, []);
 	// Touch devices get no automatic focus: the keyboard would cover the screen at once.
-	const [screen, setScreen] = useState<{ view: View; moveFocus: boolean }>({ view: draft.view, moveFocus: !inviteToken && device.finePointer });
-	const { view } = screen;
+	const [screen, setScreen] = useState<{ view: View; moveFocus: boolean }>({ view: draft.view, moveFocus: !inviteToken && device.finePointer && (wide || draft.view !== 'welcome') });
+	const view = wide && screen.view === 'welcome' ? 'login' : screen.view;
 
 	// What was typed stays while somebody looks at another view
 	const [signIn, setSignIn] = useState({ username: draft.username, password: '' });
@@ -64,6 +72,7 @@ export function AuthPage({ notice, inviteToken, onLoginSuccess, onShowInstallGui
 	const inviteMode = invite.state !== 'none';
 	const modules = inviteMode ? SELECTABLE_MODULES.filter((mod) => invite.state === 'valid' && invite.modules.includes(mod.key)) : SELECTABLE_MODULES;
 	const invitedNames = listOf(modules.map((mod) => mod.name));
+	const scenes = scenesFor(inviteMode ? modules.map((mod) => mod.key) : null);
 
 	function go(next: View, moveFocus = true) {
 		setScreen({ view: next, moveFocus });
@@ -199,7 +208,7 @@ export function AuthPage({ notice, inviteToken, onLoginSuccess, onShowInstallGui
 
 	/** Everything else is typed again, a password is never stored */
 	function changeLanguage(from: DraftView, next: Language) {
-		keepDraft({ view: from, username: { login: signIn, register: signUp, recover: recovery }[from].username });
+		keepDraft({ view: from, username: { welcome: signIn, login: signIn, register: signUp, recover: recovery }[from].username });
 		switchLanguage(next);
 	}
 	// Later on there is more to lose: the password that was chosen, or the code
@@ -210,17 +219,36 @@ export function AuthPage({ notice, inviteToken, onLoginSuccess, onShowInstallGui
 		onLoginSuccess();
 	}
 
+	if (view === 'welcome') {
+		return (
+			<div ref={root} className="au-root">
+				<Showcase scenes={scenes} tour alone corner={languageOf('sky')}>
+					<button type="button" className={`${primaryButton} au-volt !px-3`} onClick={() => go('register')}>
+						{t`Konto erstellen`}
+					</button>
+					<button type="button" className={`${primaryButton} au-glass !px-3`} onClick={() => go('login')}>
+						{t`Anmelden`}
+					</button>
+				</Showcase>
+			</div>
+		);
+	}
+
 	return (
 		<div ref={root} className="au-root min-h-dvh md:grid md:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] md:gap-3 md:p-3 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
 			<div className="md:sticky md:top-3 md:flex md:h-[calc(100dvh-1.5rem)] md:flex-col">
-				<AuthSky pitch={pitchFor(invite, invitedNames)}>
-					<div className="md:hidden">{languageOf('sky')}</div>
-				</AuthSky>
+				{wide && scenes.length > 0 ? (
+					<Showcase key={scenes.join()} scenes={scenes} />
+				) : (
+					<AuthSky pitch={pitchFor(invite, invitedNames)}>
+						<div className="md:hidden">{languageOf('sky')}</div>
+					</AuthSky>
+				)}
 			</div>
 
 			<main className="au-sheet relative -mt-7 rounded-t-[1.75rem] md:mt-0 md:flex md:min-h-[calc(100dvh-1.5rem)] md:flex-col md:rounded-none">
 				<div className="absolute top-3 right-3 z-10 hidden md:block">{languageOf('page')}</div>
-				<div className="mx-auto flex w-full max-w-[26rem] flex-1 flex-col justify-center px-5 pt-8 pb-10 sm:px-6 md:py-14">
+				<div className="mx-auto flex w-full max-w-[26rem] flex-1 flex-col justify-center px-5 pt-8 pb-6 sm:px-6 md:pt-14 md:pb-8">
 					{invite.state === 'loading' ? (
 						<div key="invite" className="au-enter">
 							<div className="flex items-center justify-center gap-2.5 py-16 text-sm font-medium text-(--au-ink-3)" role="status">
@@ -232,6 +260,7 @@ export function AuthPage({ notice, inviteToken, onLoginSuccess, onShowInstallGui
 						<div key={view} className="au-enter">
 							{view === 'login' && (
 								<LoginView
+									back={device.signedInBefore}
 									value={signIn}
 									onChange={(change) => setSignIn((last) => ({ ...last, ...change }))}
 									busy={busy}
@@ -297,9 +326,10 @@ export function AuthPage({ notice, inviteToken, onLoginSuccess, onShowInstallGui
 					)}
 				</div>
 
+				{view === 'login' && !inviteMode && !wide && <ShowcaseLink scenes={scenes} onOpen={() => go('welcome')} />}
 				{(view === 'login' || view === 'register' || view === 'recover') && (
-					<div className="mx-auto w-full max-w-[26rem] border-t border-(--au-line) px-5 pt-8 pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:px-6 md:hidden">
-						<AuthAbout tone="page" />
+					<div className="mx-auto w-full max-w-[26rem] border-t border-(--au-line) px-5 pt-8 pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:px-6 md:border-0 md:pt-0 md:pb-6">
+						<AuthAbout />
 					</div>
 				)}
 			</main>
@@ -311,12 +341,13 @@ function readDevice() {
 	return {
 		/** null: already installed, nothing to explain */
 		platform: runsAsApp() ? null : installPlatform(navigator.userAgent, navigator.maxTouchPoints),
+		signedInBefore: signedInBefore(),
 		finePointer: window.matchMedia('(pointer: fine)').matches
 	};
 }
 
+/** Where there is no scene to show: while an invite is checked, or if it grants none of those modules */
 function pitchFor(invite: Invite, invitedNames: string): string {
-	if (invite.state === 'none') return t`Wetter, Einkaufsliste, Finanzplan und mehr unter einem Login. Du nimmst nur, was du brauchst.`;
 	if (invite.state === 'valid' && invitedNames) return t`Du bist eingeladen. Für dich freigeschaltet: ${invitedNames}.`;
 	return t`Deine Werkzeuge für den Alltag unter einem Login.`;
 }

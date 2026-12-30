@@ -4,11 +4,12 @@ import { clockTime } from '$lib/i18n/format';
 import { locale } from '$lib/i18n/language';
 import { getMoonPhase } from '$lib/weather/astronomy';
 import { SkyStage } from '../weather/SkyStage';
-import { AuthAbout } from './AuthAbout';
+import { Brand, Vow } from './parts';
 
 /**
- * Same sky as the dashboard hero without weather: it follows the clock.
- * `pitch` is one or two sentences about the app, only on wide screens. `children` stand at the top right.
+ * Same sky as the dashboard hero without weather: it follows the clock. Above the form on a phone, on wide
+ * screens only where there is nothing to show (Showcase.tsx), with one or two sentences as `pitch`.
+ * `children` stand at the top right.
  */
 export function AuthSky({ pitch, children }: { pitch: string; children?: ReactNode }) {
 	const [now, setNow] = useState(() => new Date());
@@ -26,8 +27,7 @@ export function AuthSky({ pitch, children }: { pitch: string; children?: ReactNo
 
 			<div className="relative flex flex-1 flex-col px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-12 md:p-10 lg:p-12">
 				<div className="flex items-center gap-2.5">
-					<img src="/icon-192.png" alt="" width="36" height="36" className="h-9 w-9 rounded-[10px] ring-1 ring-white/25" />
-					<span className="au-display text-[19px] leading-none">Fulmio</span>
+					<Brand />
 					{children && <div className="ml-auto">{children}</div>}
 				</div>
 
@@ -40,9 +40,7 @@ export function AuthSky({ pitch, children }: { pitch: string; children?: ReactNo
 
 					<div className="hidden md:block">
 						<p className="m-0 mt-5 max-w-[30rem] text-[17px] leading-relaxed text-white/90">{pitch}</p>
-						<div className="mt-8 max-w-[30rem] border-t border-white/15 pt-8">
-							<AuthAbout tone="sky" />
-						</div>
+						<Vow className="m-0 mt-8 max-w-[30rem] border-t border-white/15 pt-8 text-[15px] text-white/85" />
 					</div>
 				</div>
 			</div>

@@ -45,6 +45,8 @@ const ACCOUNT_KEYS = [
 
 /** Which account the data on this device belongs to. */
 const OWNER_KEY = 'account_data_owner';
+/** That somebody has signed in here before, not who: the start page then begins with the form instead of what Fulmio can do. */
+const VISITED_KEY = 'signed_in_before';
 
 function localStore(): Storage | undefined {
 	try {
@@ -59,6 +61,16 @@ function localStore(): Storage | undefined {
 export function holdsSession(storage: Storage | undefined = localStore()): boolean {
 	try {
 		return storage?.getItem('auth_token') != null;
+	} catch {
+		return false;
+	}
+}
+
+/** Whether anybody has ever signed in on this device. Outlives signing out, not the deletion of the account. */
+export function signedInBefore(storage: Storage | undefined = localStore()): boolean {
+	try {
+		// Before 10.52 only the owner was noted, it is still there if the session just expired
+		return storage?.getItem(VISITED_KEY) != null || storage?.getItem(OWNER_KEY) != null;
 	} catch {
 		return false;
 	}
@@ -117,6 +129,7 @@ export async function claimDeviceFor(
 	}
 	try {
 		storage?.setItem(OWNER_KEY, userId);
+		storage?.setItem(VISITED_KEY, '1');
 	} catch {
 		// a full storage only means the next login clears once more
 	}
@@ -130,6 +143,7 @@ export async function releaseDevice(
 	await clearAccountData(storage, cacheStorage);
 	try {
 		storage?.removeItem(OWNER_KEY);
+		storage?.setItem(VISITED_KEY, '1');
 	} catch {
 		// ignore
 	}
@@ -147,6 +161,7 @@ export function forgetAccount(userId: string, storage: Storage | undefined = loc
 		for (const key of keys) {
 			if (key.includes(userId) || storage.getItem(key)?.includes(userId)) storage.removeItem(key);
 		}
+		storage.removeItem(VISITED_KEY);
 	} catch {
 		// nothing to clear without storage
 	}
