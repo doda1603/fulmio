@@ -1,3 +1,5 @@
+import { newAccountKey } from '$lib/account/secrets';
+import type { Konto } from '$lib/financePlan/speicher';
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
 import { act, StrictMode, useState } from 'react';
@@ -84,11 +86,15 @@ afterEach(async () => {
 	vi.unstubAllGlobals();
 });
 
-/** Mount, set a password, confirm the code: after that the onboarding is shown */
+/** Somebody who has signed in and has a recovery code */
+const konto = { schluessel: async () => ({ key: await kontoKey, fruehere: [], mitCode: true }) } as unknown as Konto;
+const kontoKey = newAccountKey();
+
+/** Mount: whoever has signed in sees the onboarding right away, nobody is asked for anything */
 async function oeffne() {
 	const host = document.body.appendChild(document.createElement('div'));
 	root = host.attachShadow({ mode: 'open' });
-	plan = createFinanzplan({ root, apiBaseUrl: API, getToken: () => 'token', userId: 'konto', navigate: navigiert, onSessionExpired() {} });
+	plan = createFinanzplan({ root, apiBaseUrl: API, getToken: () => 'token', userId: 'konto', konto, navigate: navigiert, onSessionExpired() {} });
 	const start: { fertig?: () => void } = {};
 	function Seite() {
 		const [geladen, setGeladen] = useState(false);
@@ -98,12 +104,6 @@ async function oeffne() {
 	wurzel = createRoot(document.createElement('div'));
 	await act(async () => wurzel.render(<StrictMode><I18nProvider i18n={i18n}><Seite /></I18nProvider></StrictMode>));
 	const gestartet = plan.speicher.start();
-	await bis(() => alle('#modal input[type=password]').length === 2);
-	for (const el of alle<HTMLInputElement>('#modal input[type=password]')) await tippe(el, 'geheim123');
-	await absenden('#modal form');
-	await bis(() => root.querySelector('#modal input[type=checkbox]'));
-	await tu(() => finde('#modal input[type=checkbox]').click());
-	await absenden('#modal form');
 	await act(async () => {
 		await gestartet;
 		start.fertig!();
@@ -209,7 +209,8 @@ describe('Finanzplan', () => {
 		await tu(() => finde('.sa-home').click());
 		await bis(() => navigiert.mock.calls.length > 0);
 		expect(navigiert).toHaveBeenCalledWith('/');
-		expect(log.filter((x) => x.startsWith('PUT')).length).toBeGreaterThanOrEqual(2);
+		// A save that was already running goes on, leaving does not wait for it
+		await bis(() => log.filter((x) => x.startsWith('PUT')).length >= 2);
 		await act(async () => wurzel.unmount());
 		const vorher = plan.sitzung.daten();
 		await taste('z', { metaKey: true });

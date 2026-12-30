@@ -1,6 +1,6 @@
 # Fulmio
 
-**One private app instead of ten that sell your data:** weather, a finance plan, shopping lists, group chat and more, behind one login. No ads, no tracking, no e-mail address needed, free of charge.
+**One private app instead of ten that sell your data.** Chat, weather, shopping list and finance plan behind one login. No ads, no tracking, no e-mail address and no phone number needed, free of charge.
 
 ### → [fulmio.de](https://fulmio.de)
 
@@ -8,18 +8,83 @@
 
 It runs in the browser and as an installed web app. Apps for iOS and Android are coming soon, see [what comes next](#what-comes-next). The interface starts in English, German is one tap away on the first page. All people, messages and amounts in the pictures are invented.
 
+## The four it is all about
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="#crew"><img src="docs/screenshots/crew.webp" alt="A channel in Crew"></a><h3><a href="#crew">Crew</a></h3>Discord and WhatsApp in one app: chats with friends, servers for groups, calls, and AI agents if you want them. Nobody earns money with your conversations.</td>
+<td width="50%" valign="top"><a href="#weather"><img src="docs/screenshots/weather-days.webp" alt="The next 14 days"></a><h3><a href="#weather">Weather</a></h3>Three models and 122 runs instead of one number, corrected with what was really measured. It tells you how far you can trust it.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="#shopping-list"><img src="docs/screenshots/shopping-list.webp" alt="A shared shopping list"></a><h3><a href="#shopping-list">Shopping list</a></h3>Works in a store without reception, learns the order of your aisles and knows when the coffee runs out.</td>
+<td width="50%" valign="top"><a href="#finance-plan"><img src="docs/screenshots/finance-overview.webp" alt="A finance plan until 2084"></a><h3><a href="#finance-plan">Finance plan</a></h3>Your money until the end of your life, month by month. End-to-end encrypted, so not even I can read it.</td>
+</tr>
+</table>
+
+There is also a utility tracker, crypto prices and a currency converter. They work, but they are [not where I want them to be](#what-i-am-not-happy-with-yet).
+
 ## Why I built it
 
 I was tired of endless subscriptions and countless apps that collect and sell my data. So I built what I need every day myself, and I am happy to share it.
 
-| Module | Where it stands |
-|---|---|
-| [Weather](#weather) | What I am proudest of, together with the finance plan |
-| [Finance plan](#finance-plan) | What I am proudest of, together with the weather |
-| [Shopping list](#shopping-list) | Looks simple, and has a lot in it. Proud of this one, too |
-| [Crew](#crew-not-finished-yet) | Proud of it already, but it is not finished |
-| [Utility tracker, crypto prices](#what-i-am-not-happy-with-yet) | Work, but I am not happy with them yet |
-| Currency converter | A small helper |
+## Why not just use the big ones?
+
+Large companies have more people and more money. What they do not have is a reason to leave your data alone.
+
+| | With the big ones | Here |
+|---|---|---|
+| **Crew** | One app for friends and another one for groups. WhatsApp belongs to Meta, a company that lives from advertising, and wants your phone number | Both in one app, with nothing but a user name. No ads, no profile of you |
+| **Weather** | Often one number and an icon. What an app does with your location can be another story: The Weather Channel app was [sued over it](https://9to5mac.com/2020/08/20/ibm-settles-la-lawsuit-over-the-weather-channel-app-selling-user-location-data/) in Los Angeles. Its owner called the claims baseless, settled, and changed what it tells its users | Shows how much the models agree, and afterwards how good the forecast was. Your location only goes to the services the page is made of: forecast, radar, map and the names of places |
+| **Shopping list** | What you buy says a lot about you, and that is worth money | Nobody looks at your list to sell you something. It only learns for you: your aisles, your rhythm |
+| **Finance plan** | The company decides how long it exists. Intuit [closed Mint](https://techcrunch.com/2023/11/02/personal-finance-monarch-intuit-mint), which had 3.6 million active users in 2021, and pointed them to another product of its own | Never asks for access to your bank. Only you and whoever you let in can open it. The code is open, you can run it yourself |
+
+There are things they do better, too. Your friends are already there, their apps are in every store, and WhatsApp encrypts all personal chats end to end, which [Crew does not do yet](#what-is-missing).
+
+## Crew
+
+**Discord and WhatsApp in one app.** That is the goal: one place for the people you know and for the groups you belong to, simple and fast, without all the things nobody needs. I am proud of it already, but it is not finished.
+
+[![A channel in Crew: people plan a hike, an AI agent answers a question and remembers a rule](docs/screenshots/crew.webp)](docs/screenshots/crew.webp)
+
+<table>
+<tr>
+<td width="33%"><img src="docs/screenshots/crew-chats-phone.webp" alt="The list of chats on a phone"></td>
+<td width="33%"><img src="docs/screenshots/crew-chat-phone.webp" alt="A conversation between two people, with speech bubbles and ticks"></td>
+<td width="33%"><img src="docs/screenshots/crew-phone.webp" alt="A channel on a phone"></td>
+</tr>
+<tr>
+<td>Your chats</td>
+<td>Between two people, like in a messenger</td>
+<td>A channel on a server, like in Discord</td>
+</tr>
+</table>
+
+- **Chats like in WhatsApp.** Speech bubbles, ticks you can switch off, voice messages, pictures, files up to 25 MB and calls. A user name is enough: no phone number, and nobody asks for your address book.
+- **Servers like in Discord.** Text and voice channels, open or private, three simple roles, mentions, replies, reactions and a search across everything.
+- **Calls with up to eight people,** with camera and screen sharing. They only run through a relay, so nobody learns the IP address of the others.
+- **AI agents, if you want them.** Call one in for a single question, or give a channel one for good. They search the web, take on tasks at fixed times, speak in calls and remember what the channel tells them to. Everybody can see that memory.
+- **Your server, your rules.** Owners can connect their own OpenRouter account, choose the models and set limits. There is blocking, reporting, and a filter that runs on our own server.
+
+### Private conversations are not a business model
+
+It cannot be right that large corporations make money with the data around our private conversations.
+
+The words in a WhatsApp chat are end-to-end encrypted, and that is good. But when you talk, how often and with whom is a picture of your life as well. Outside Europe, WhatsApp's [privacy policy](https://www.whatsapp.com/legal/privacy-policy) names offers and ads in Meta's other products as one of the reasons for sharing information with them. Since 2025 there are [ads in WhatsApp itself](https://techcrunch.com/2025/06/16/whatsapp-is-adding-ads-to-the-status-screen), in Status and Channels.
+
+On Discord, calls are end-to-end encrypted, but text messages are not, and there are [no plans to change that](https://discord.com/blog/every-voice-and-video-call-on-discord-is-now-end-to-end-encrypted). Discord says that it does not sell personal information. Part of its money comes from [sponsored content](https://discord.com/privacy).
+
+In Crew nobody earns anything with what you write or whom you write to:
+
+- No ads, no profile of you, and no data for advertisers.
+- The operator cannot look into chats and channels in the app, only at a message somebody has reported.
+- Nothing you write goes to an AI unless you have agreed to it, even if somebody else calls the agent.
+- You do not have to believe me. The code is open, and you can [run it on your own server](#run-it-for-others).
+
+### What is missing
+
+- **End-to-end encryption for everybody.** Channels are not encrypted that way, their messages lie readable in the database, and the app says so. For chats between two people it is built: texts, pictures, files and voice messages, opened by your password on every device, without any keys to look after. It is not switched on for everybody yet, and nobody from outside has checked it. [How it works](docs/crew-encryption.md), reviews are very welcome.
+- **Group chats without a server.** So far a group is a server with at least one channel.
+- **Ringing** in the apps for iOS and Android, and time on real phones and networks: so far, calls have mostly been tested in browsers and simulators. Expect rough edges.
 
 ## Weather
 
@@ -54,13 +119,31 @@ Scroll down and the lake dissolves into a scene that fits the weather. There are
 
 If you want to know it exactly, you can: all runs of the European ensemble, 15 days ahead, with the climate average of 1991 to 2020. On top of that there are widgets for the iPhone and the Mac, a morning report, and pictures to share that are drawn on your own device.
 
+## Shopping list
+
+A list sounds simple, until you stand in a store without reception while somebody at home adds the milk.
+
+<table>
+<tr>
+<td width="70%"><a href="docs/screenshots/shopping-list.webp"><img src="docs/screenshots/shopping-list.webp" alt="A shared shopping list, sorted by aisles, while Maya is in the store"></a></td>
+<td width="30%"><img src="docs/screenshots/shopping-list-phone.webp" alt="The same list on a phone"></td>
+</tr>
+</table>
+
+- **Works without reception.** Everything you tick off is there at once and is sent later, with the time you really ticked it off.
+- **Learns your store.** From the order in which you tick things off, it works out the order of the aisles. In a simulation with random stores, 92 % of the pairs of aisles were in the right order after ten trips, and 99 % after twenty.
+- **Knows what is due.** Whoever buys coffee every two weeks is reminded in time.
+- **Understands what you type:** "2-3 lemons", "6 pack of water", "500g mince". Each item finds its aisle by itself, in English and German.
+- **Made for two.** You see who is in the store right now, what was added in the meantime and what was not available. Templates put a whole recipe on the list.
+
 ## Finance plan
 
 Where will your money be in one, ten or forty years? The plan works it out month by month until the end of your life, including pension, loans, taxes and inflation. And nobody can read it except you and whoever you share it with.
 
 [![The finance plan of an invented couple until 2084, with goals, milestones and retirement](docs/screenshots/finance-overview.webp)](docs/screenshots/finance-overview.webp)
 
-- **End-to-end encrypted.** The plan is locked on your device, with a password of its own and a recovery code. The server only stores something it cannot read. If two people change the plan at the same time, both changes are merged.
+- **End-to-end encrypted.** The plan is locked on your device, and your Fulmio password opens it on every other one. The server only stores something it cannot read.
+- **Made for two.** If two people change the plan at the same time, both changes are merged. Whoever joins needs a code from somebody who is already in, so not even an admin gets in alone.
 - **Up to eight scenarios side by side.** Buy or rent, with or without a child, part-time or not. The page explains *why* the lines drift apart, item by item. Templates for a child, a home, a new job or a car fill in the details.
 - **Answers instead of tables.** Does the money last? When could you retire at the earliest? How much more would you have to put aside? Which assumption matters most?
 - **Honest about uncertainty.** The investment account runs through 500 possible courses. "It is enough" comes with "in 65 of 100 outcomes".
@@ -81,47 +164,6 @@ Where will your money be in one, ten or forty years? The plan works it out month
 [![Retirement: Yes, that is enough](docs/screenshots/finance-retirement.webp)](docs/screenshots/finance-retirement.webp)
 
 The answer "Yes, that is enough" is checked by tests against the full calculation, month by month, in 288 different situations. That is the kind of detail I enjoy. It is a calculator, not financial advice.
-
-## Shopping list
-
-A list sounds simple, until you stand in a store without reception while somebody at home adds the milk.
-
-<table>
-<tr>
-<td width="70%"><a href="docs/screenshots/shopping-list.webp"><img src="docs/screenshots/shopping-list.webp" alt="A shared shopping list, sorted by aisles, while Maya is in the store"></a></td>
-<td width="30%"><img src="docs/screenshots/shopping-list-phone.webp" alt="The same list on a phone"></td>
-</tr>
-</table>
-
-- **Works without reception.** Everything you tick off is there at once and is sent later, with the time you really ticked it off.
-- **Learns your store.** From the order in which you tick things off, it works out the order of the aisles. In a simulation with random stores, 92 % of the pairs of aisles were in the right order after ten trips, and 99 % after twenty.
-- **Knows what is due.** Whoever buys coffee every two weeks is reminded in time.
-- **Understands what you type:** "2-3 lemons", "6 pack of water", "500g mince". Each item finds its aisle by itself, in English and German.
-- **Made for two.** You see who is in the store right now, what was added in the meantime and what was not available. Templates put a whole recipe on the list.
-
-## Crew (not finished yet)
-
-<table>
-<tr>
-<td width="77%"><a href="docs/screenshots/crew.webp"><img src="docs/screenshots/crew.webp" alt="A channel in Crew: people plan a hike, an AI agent answers a question and remembers a rule"></a></td>
-<td width="23%"><img src="docs/screenshots/crew-phone.webp" alt="The same channel on a phone"></td>
-</tr>
-</table>
-
-**Why I built it.** I wanted something like Discord or Fluxer, but simple and fast, without all the things nobody needs. And with a place for AI agents: people talk as they always do, and in each channel you can add an agent for good, or call one in for a single question.
-
-**What it can do**
-
-- Servers with text and voice channels, open or private, and three simple roles
-- Direct messages, replies, reactions, search, voice messages, files up to 25 MB
-- Calls with up to eight people, with camera and screen sharing. They only run through a relay, so nobody learns the IP address of the others
-- Agents that answer when called, listen in, search the web, take on tasks at fixed times, speak in calls and remember what the channel tells them to. Everybody can see that memory
-- Owners of a server can connect their own OpenRouter account, choose the models and set limits
-- Blocking, reporting, and a filter that runs on our own server
-
-**What I care about.** Nothing you write goes to an AI unless you have agreed to it, even if somebody else calls the agent. The operator cannot look into channels in the app, only at a message somebody has reported. But Crew is not end-to-end encrypted, and the app says so. For direct messages I [want to change that](#what-comes-next).
-
-**What is missing.** Ringing in the apps for iOS and Android, and time on real phones and networks: so far, calls have mostly been tested in browsers and simulators. Expect rough edges.
 
 ## What I am not happy with yet
 
@@ -144,7 +186,7 @@ Both work, but neither is where I want it to be. They will change.
 |---|---|
 | Soon | **Apps for iOS and Android.** They already run, the code is in [`mobile/`](mobile/README.md). They still need time on real phones, and then their way into the stores |
 | Early 2027 | **Apps for Linux, macOS and Windows.** That is when I start working on them |
-| Planned | **End-to-end encryption for direct messages in Crew.** So that nobody but the two of you can read them, not even with access to the database. Whether that is possible for group channels as well, I do not know yet |
+| Planned | **End-to-end encryption for all chats between two people in Crew.** It is built, so that nobody but the two of you can read them, not even with access to the database. Before everybody gets it, somebody else should have looked at it. Whether that is possible for channels as well, I do not know yet |
 
 These are plans, not promises.
 
@@ -229,6 +271,8 @@ cd frontend && VITE_API_URL=https://api.example.org/api npm run build
 ```
 
 - Build the server with `cd backend && go build -o fulmio ./cmd`. It reads its settings from the environment, or from `.env` next to where it starts.
+- Set `PASSWORD_SECRET` before the first account exists, and keep a copy of it. It seals everything in the database that passwords could be guessed from. If it is lost, everybody needs their recovery code.
+- `CREW_ENCRYPTION=*` switches on encrypted chats between two people. Nobody from outside has checked them yet, so read [how they work](docs/crew-encryption.md) first.
 - `CORS_ORIGINS` has to name the address of the page. Set `GIN_MODE=release`.
 - **Client addresses:** The server believes the header `CF-Connecting-IP`. Behind Cloudflare that is right. Without Cloudflare in front, have your proxy remove that header, otherwise everybody can get around the limits for signing in.
 - Only one instance at a time: live connections and limits live in its memory.

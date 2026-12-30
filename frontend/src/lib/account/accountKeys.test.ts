@@ -83,10 +83,24 @@ describe('Wenn jemand das Passwort ohne Schlüssel neu setzt', () => {
 		const fresh = w.device('anna');
 		const code = fresh.keys.newCode();
 		await fresh.keys.beginAnew(fresh.who, NEXT, code);
-		expect(fresh.key()).not.toBe(phone.key());
+		const old = phone.key()!;
+		expect(fresh.key()).not.toBe(old);
+		expect(fresh.moved).toEqual([]);
 		expect(await phone.signIn(NEXT)).toBe(true);
+		// It still has the one before: whatever that opens, the finance plan too, comes along
+		expect([phone.moved, phone.memory.accounts.get('anna')!.earlier?.map((k) => k.id)]).toEqual([[[old, fresh.key()]], [old]]);
 		expect(phone.key()).toBe(fresh.key());
 		await w.device('anna').keys.recover('anna', code, PASSWORD);
+	});
+});
+
+describe('Neu anfangen, obwohl der Schlüssel noch da ist', () => {
+	it('nimmt mit, was der alte geöffnet hat, auch auf einem Gerät, das ihn nur vom Server kennt', async () => {
+		const { device: phone } = await w.register('anna', PASSWORD);
+		const before = phone.key()!, fresh = w.device('anna');
+		await fresh.keys.beginAnew(fresh.who, PASSWORD, fresh.keys.newCode());
+		expect(fresh.moved).toEqual([[before, fresh.key()]]);
+		expect(fresh.memory.accounts.get('anna')!.earlier?.map((k) => k.id)).toEqual([before]);
 	});
 });
 

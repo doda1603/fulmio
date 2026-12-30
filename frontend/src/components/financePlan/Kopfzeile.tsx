@@ -50,7 +50,7 @@ export function Kopfzeile({ status, darstellung, onDarstellung }: { status: Spei
 function statusText(s: SpeicherStatus, plan: boolean): { state: string; txt: string; kurz: string; title: string } {
 	const gleich = (state: string, txt: string, title = '') => ({ state, txt, kurz: txt, title });
 	if (s.modus === 'laedt') return gleich('busy', t`Wird geladen`);
-	if (s.modus === 'gesperrt') return gleich('action', t({ message: 'Gesperrt', context: 'finance plan' }), t`Zum Öffnen wird das Finanzplan-Passwort gebraucht`);
+	if (s.modus === 'gesperrt') return gleich('action', t({ message: 'Gesperrt', context: 'finance plan' }), t`Er ist hier noch nicht offen`);
 	if (s.fehler) return { state: 'warn', txt: t`Speichern fehlgeschlagen`, kurz: t`Fehler`, title: s.fehler };
 	const title = s.andere.length ? t`Verschlüsselt in Fulmio gespeichert, geteilt mit ${s.andere.join(', ')}` : t`Verschlüsselt in Fulmio gespeichert`;
 	if (s.speichert || s.offen) return gleich('busy', t`Speichert …`, title);

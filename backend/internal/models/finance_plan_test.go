@@ -40,6 +40,9 @@ func TestValidateFinanceEnvelopeV2(t *testing.T) {
 	good := map[string]string{
 		"password only":         env(slot("password", 600000)),
 		"password and recovery": env(slot("password", 600000), slot("recovery", 600000)),
+		// Every member has the data key wrapped with their account key
+		"no keys":            env(),
+		"a code from before": env(slot("recovery", 600000)),
 	}
 	for name, data := range good {
 		if err := ValidateFinanceEnvelope(data); err != nil {
@@ -47,8 +50,6 @@ func TestValidateFinanceEnvelopeV2(t *testing.T) {
 		}
 	}
 	bad := map[string]string{
-		"no keys":           env(),
-		"only recovery":     env(slot("recovery", 600000)),
 		"unknown key type":  env(slot("password", 600000), slot("admin", 600000)),
 		"weak key":          env(slot("password", 1000)),
 		"too many keys":     env(slot("password", 600000), slot("password", 600000), slot("password", 600000), slot("recovery", 600000), slot("recovery", 600000)),
@@ -60,6 +61,40 @@ func TestValidateFinanceEnvelopeV2(t *testing.T) {
 	for name, data := range bad {
 		if err := ValidateFinanceEnvelope(data); err != ErrFinancePlanBadData {
 			t.Errorf("%s: got %v, want ErrFinancePlanBadData", name, err)
+		}
+	}
+}
+
+// What only opens with a FinanceKey must not be stored without one.
+func TestFinanceEnvelopeOpens(t *testing.T) {
+	for data, want := range map[string]bool{
+		`{"v":1,"kdf":"PBKDF2-SHA256","iter":600000,"salt":"s","iv":"i","ct":"c"}`:   true,
+		`{"v":2,"keys":[{"type":"recovery"},{"type":"password"}],"iv":"i","ct":"c"}`: true,
+		`{"v":2,"keys":[{"type":"recovery"}],"iv":"i","ct":"c"}`:                     false,
+		`{"v":2,"keys":[],"iv":"i","ct":"c"}`:                                        false,
+		`nothing`:                                                                    false,
+	} {
+		if got := FinanceEnvelopeOpens(data); got != want {
+			t.Errorf("%s: %v", data, got)
+		}
+	}
+}
+
+func TestFinanceKeyValid(t *testing.T) {
+	id := strings.Repeat("0a", 16)
+	key, pass := FinanceKey{KeyID: id, DataID: id, IV: bytesOf(12), WK: bytesOf(48)}, FinancePass{Iter: 600_000, Salt: bytesOf(16), IV: bytesOf(12), WK: bytesOf(48)}
+	if !key.Valid() || !pass.Valid() || (*FinanceKey)(nil).Valid() || (*FinancePass)(nil).Valid() {
+		t.Error("refuses what the app sends, or takes nothing at all")
+	}
+	for name, spoil := range map[string]func(k *FinanceKey, p *FinancePass){
+		"IDs":        func(k *FinanceKey, p *FinancePass) { k.KeyID, p.Salt = "x", "" },
+		"wrapped":    func(k *FinanceKey, p *FinancePass) { k.WK, p.WK = bytesOf(32), bytesOf(32) },
+		"few rounds": func(k *FinanceKey, p *FinancePass) { k.DataID, p.Iter = "", 1000 },
+		"for ages":   func(k *FinanceKey, p *FinancePass) { k.IV, p.Iter = "", 1<<30 },
+	} {
+		k, p := key, pass
+		if spoil(&k, &p); k.Valid() || p.Valid() {
+			t.Error(name)
 		}
 	}
 }

@@ -21,7 +21,7 @@ export function Terms() {
 				<li>{t`Du bist mindestens ${MIN_AGE} Jahre alt.`}</li>
 				<li>{t`Das Konto ist für dich, gib dein Passwort nicht weiter.`}</li>
 				<li>{t`Heb deinen Wiederherstellungscode gut auf. Ohne ihn und ohne Passwort kommst du nicht mehr hinein, denn die App kennt keine E-Mail-Adresse von dir.`}</li>
-				<li>{t`Auch dein Finanzplan hat ein eigenes Passwort und einen eigenen Code. Gehen beide verloren, kann ihn niemand mehr öffnen.`}</li>
+				<li>{t`Dein Passwort und dein Code öffnen auch deinen Finanzplan und deine verschlüsselten Nachrichten. Gehen beide verloren und ist kein Gerät mehr angemeldet, das sie öffnen kann, kommt niemand mehr daran, auch wir nicht.`}</li>
 			</ul>
 
 			<h2>{t`Was in Crew nicht geht`}</h2>

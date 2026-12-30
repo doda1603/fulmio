@@ -34,6 +34,8 @@ export interface StoredAccount {
 	raw: Uint8Array<ArrayBuffer>;
 	/** The recovery code opens it too */
 	coded: boolean;
+	/** Those that counted before, the newest first: something may still be wrapped with them */
+	earlier?: { id: string; raw: Uint8Array<ArrayBuffer> }[];
 }
 
 function run<T>(mode: IDBTransactionMode, use: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> {

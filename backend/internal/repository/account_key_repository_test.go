@@ -62,6 +62,7 @@ func TestPasswordVault(t *testing.T) {
 func (f *crewFixture) oldAccount(users *UserRepository, name, password string) (reload func() *models.User) {
 	f.T.Helper()
 	f.forgetKeys()
+	f.must(NewPushRepository(f.repo.db).EnsureSchema()) // a new password also ends push
 	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.MinCost+6)
 	f.must(err)
 	_, err = f.repo.db.Exec(`UPDATE users SET password = ? WHERE id = ?`, string(hash), f.users[name])

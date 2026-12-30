@@ -3,15 +3,16 @@ package models
 import (
 	"encoding/json"
 	"errors"
+	"slices"
 	"time"
 
 	"fulmio/backend/internal/i18n"
 )
 
 // A finance plan (module Finanzplan) is one encrypted document that one or
-// more accounts share. The browser encrypts it with a key derived from a
-// passphrase only the members know; the server stores and returns the
-// envelope without being able to read it.
+// more accounts share. The browser encrypts it with a random data key, and
+// every member has that key wrapped with their account key (account_key.go).
+// The server stores and returns all of it without being able to read it.
 
 // FinancePlanMaxData caps the stored envelope. Request bodies are limited to
 // 1 MB, the envelope travels inside a small JSON object.
@@ -59,7 +60,45 @@ type FinancePlanMember struct {
 	UserID   string    `json:"user_id" db:"user_id"`
 	Username string    `json:"username" db:"username"`
 	JoinedAt time.Time `json:"joined_at" db:"joined_at"`
+	// HasKey: their Fulmio password opens the plan. Without it they need a code from another member once.
+	HasKey bool `json:"has_key" db:"has_key"`
 }
+
+// FinanceKey is the data key of a plan, wrapped with the account key of one member.
+type FinanceKey struct {
+	// KeyID is the account key, DataID the data key in there
+	KeyID  string `json:"key_id" db:"key_id"`
+	DataID string `json:"data_id" db:"data_id"`
+	IV     string `json:"iv" db:"iv"`
+	WK     string `json:"wk" db:"wk"`
+}
+
+func (k *FinanceKey) Valid() bool {
+	return k != nil && isHex(k.KeyID, 32) && isHex(k.DataID, 32) && b64Length(k.IV) == 12 && b64Length(k.WK) == 32+16
+}
+
+// FinanceKeyRequest brings a wrapped data key. Proof shows that the device has
+// the account key: a stolen session must not lock anybody out of their plan.
+type FinanceKeyRequest struct {
+	FinanceKey
+	Proof string `json:"proof"`
+}
+
+// FinancePass lets one more member in: the data key, wrapped with a code that
+// a member shows them. The server never sees the code.
+type FinancePass struct {
+	Iter int    `json:"iter"`
+	Salt string `json:"salt"`
+	IV   string `json:"iv"`
+	WK   string `json:"wk"`
+}
+
+func (p *FinancePass) Valid() bool {
+	return p != nil && p.Iter >= PasswordRounds && p.Iter <= 10*PasswordRounds && b64Length(p.Salt) == 16 && b64Length(p.IV) == 12 && b64Length(p.WK) == 32+16
+}
+
+// FinancePassDays is how long such a code is good for.
+const FinancePassDays = 7
 
 // FinancePlanView is what a member gets: the envelope plus who shares it.
 type FinancePlanView struct {
@@ -70,6 +109,9 @@ type FinancePlanView struct {
 	DataUpdatedAt *time.Time          `json:"data_updated_at"`
 	DataUpdatedBy *string             `json:"data_updated_by"`
 	Members       []FinancePlanMember `json:"members"`
+	// Key is the data key for this member, nil if they do not have it yet. Pass only comes then, if there is a code for them.
+	Key  *FinanceKey  `json:"key"`
+	Pass *FinancePass `json:"pass,omitempty"`
 }
 
 // FinancePlanDigest is the dashboard card: whether there is a plan, when it
@@ -119,6 +161,8 @@ type SaveFinancePlanRequest struct {
 	// Checkpoint keeps the replaced state as a version in any case: the app
 	// sets it when restoring, importing or resetting.
 	Checkpoint bool `json:"checkpoint"`
+	// Key comes along if this member does not have the data key on the server yet.
+	Key *FinanceKeyRequest `json:"key"`
 }
 
 // KeepFinanceVersion decides whether the state a save replaces is kept as a
@@ -156,9 +200,11 @@ type AddFinancePlanMemberRequest struct {
 //
 //   - v1 (until December 2026): the plan is encrypted with the key from the
 //     Finanzplan password: {v, kdf, iter, salt, iv, ct, z?}.
-//   - v2: the plan is encrypted with a random data key, which the envelope
-//     carries wrapped by the key from the password and, if set up, from the
-//     recovery code: {v, kdf, keys: [{type, iter, salt, iv, wk}], iv, ct, z?}.
+//   - v2: the plan is encrypted with a random data key. Every member has it
+//     wrapped with their account key (FinanceKey). Until December 30, 2026 the
+//     envelope carried it wrapped by a Finanzplan password and a recovery
+//     code: {v, kdf, keys: [{type, iter, salt, iv, wk}], iv, ct, z?}. The
+//     password goes once every member has a FinanceKey, the code stays valid.
 type financeEnvelope struct {
 	V    int              `json:"v"`
 	KDF  string           `json:"kdf"`
@@ -200,23 +246,28 @@ func ValidateFinanceEnvelope(data string) error {
 			return ErrFinancePlanBadData
 		}
 	case 2:
-		if len(env.Keys) == 0 || len(env.Keys) > FinanceEnvelopeMaxKeys {
+		if env.Keys == nil || len(env.Keys) > FinanceEnvelopeMaxKeys {
 			return ErrFinancePlanBadData
 		}
-		password := false
 		for _, k := range env.Keys {
 			if (k.Type != "password" && k.Type != "recovery") || k.Iter < financeMinIter || k.Salt == "" || k.IV == "" || k.WK == "" {
 				return ErrFinancePlanBadData
 			}
-			password = password || k.Type == "password"
-		}
-		if !password {
-			return ErrFinancePlanBadData
 		}
 	default:
 		return ErrFinancePlanBadData
 	}
 	return nil
+}
+
+// FinanceEnvelopeOpens says whether a Finanzplan password from before opens the
+// envelope. If not, whoever saves it needs a FinanceKey, otherwise nobody could.
+func FinanceEnvelopeOpens(data string) bool {
+	var env financeEnvelope
+	if json.Unmarshal([]byte(data), &env) != nil {
+		return false
+	}
+	return env.V == 1 || slices.ContainsFunc(env.Keys, func(k financeKeySlot) bool { return k.Type == "password" })
 }
 
 // FinanceReminder is the monthly push to close the month in the Finanzplan

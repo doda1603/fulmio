@@ -4,17 +4,16 @@
  *
  * - v1 (until December 2026): the plan is encrypted with the key from the finance plan password
  *   (PBKDF2-SHA256): {v: 1, kdf, iter, salt, iv, ct, z?}.
- * - v2: the plan is encrypted with a random data key. Key slots in the envelope carry it,
- *   wrapped with the key from the password and, if created, from the
- *   recovery code: {v: 2, kdf, keys: [{type, iter, salt, iv, wk}], iv, ct, z?}.
- *   A password change or a new code only rewraps the data key; earlier states remain
- *   readable with it.
+ * - v2: the plan is encrypted with a random data key, {v: 2, kdf, keys, iv, ct, z?}. Every member has it
+ *   wrapped with their account key, outside of the envelope (account/planKey.ts).
+ *   Until December 30, 2026 it lay in `keys`, wrapped with a finance plan password and a
+ *   recovery code: [{type, iter, salt, iv, wk}]. What is left of that still opens the plan once more.
  * The key from the password is the data key in v1 and the key of the key slot in v2, derived with
  * the same salt. A device that knows it therefore also opens the converted plan.
  */
 
 import { t } from '@lingui/core/macro';
-import { b64, deriveKey, newCode, readCode, unB64, unwrapSlot, wrapSlot as wrap, type Slot } from '../crypto/keySlots';
+import { b64, deriveKey, readCode, unB64, unwrapSlot, wrapSlot as wrap, type Slot } from '../crypto/keySlots';
 
 export { b64, deriveKey, importDataKey, KDF_ITER, newDataKey, newSalt, unB64, unwrapSlot } from '../crypto/keySlots';
 
@@ -116,7 +115,7 @@ export async function tryKey(env: AnyEnvelope, key: CryptoKey): Promise<unknown>
 
 /**
  * Opens the key slots of a v2 envelope with password or recovery code. The result is the
- * data key and the key of the matching slot (to be remembered on the device).
+ * data key and the matching slot.
  */
 export async function openSlot(env: EnvelopeV2, secret: string, type: KeySlot['type']): Promise<{ raw: Uint8Array<ArrayBuffer>; kek: CryptoKey; slot: KeySlot }> {
 	const geheim = type === 'recovery' ? normalizeFinanceCode(secret) : secret;
@@ -133,51 +132,7 @@ export async function openSlot(env: EnvelopeV2, secret: string, type: KeySlot['t
 	throw new Error(type === 'recovery' ? t`Der Wiederherstellungscode passt nicht.` : t`Das Passwort passt nicht.`);
 }
 
-/** A key slot newly created here and not saved yet: key from password or code, with salt and rounds */
-export interface PendingSlot {
-	kek: CryptoKey;
-	salt: string;
-	iter: number;
-	/** Salts of the slots of the same type that it replaces (those known when it was created). Missing: all of this type. */
-	ersetzt?: string[];
-}
-
-/** The server accepts at most this many key slots (FinanceEnvelopeMaxKeys in models/finance_plan.go) */
-export const MAX_KEYS = 4;
-
-/**
- * Take over key slots from the server without losing the ones newly created here: for each type in `pending`
- * one's own slot applies, rewrapped around the data key `raw` (after a conflict it may be a
- * different one than at creation). From the server only what one's own replaces (`ersetzt`) is dropped; what
- * was added on the other device in the meantime stays, such as a code that another device created at the same time:
- * otherwise the code written down there would silently stop working. Password slots come first.
- */
-export async function applyPendingSlots(remote: KeySlot[], raw: Uint8Array<ArrayBuffer>, pending: Map<KeySlot['type'], PendingSlot>): Promise<KeySlot[]> {
-	const out = remote.filter((k) => {
-		const p = pending.get(k.type);
-		if (!p) return true;
-		if (k.salt === p.salt) return false; // one's own, it gets rewrapped
-		return Array.isArray(p.ersetzt) ? !p.ersetzt.includes(k.salt) : false;
-	});
-	for (const [type, p] of pending) out.push(await wrapSlot(raw, p.kek, type, p.salt, p.iter));
-	// More than the server accepts: those of the same type added on the other device are dropped, one's own never
-	const eigene = new Set([...pending.values()].map((p) => p.salt));
-	while (out.length > MAX_KEYS) {
-		const i = out.findIndex((k) => pending.has(k.type) && !eigene.has(k.salt));
-		if (i < 0) break;
-		out.splice(i, 1);
-	}
-	return [...out.filter((k) => k.type === 'password'), ...out.filter((k) => k.type !== 'password')];
-}
-
-/* ───────── Recovery code ───────── */
-
-/**
- * A new recovery code: PLAN-XXXX-XXXX-XXXX-XXXX, 16 characters of 5 bits each, so 80 bits of
- * randomness. The server never sees it and cannot throttle attempts; only the length
- * and the 600,000 derivation rounds protect against that.
- */
-export const newFinanceCode = (): string => `PLAN-${newCode(16)}`;
+/* ───────── Recovery code from before December 30, 2026: PLAN-XXXX-XXXX-XXXX-XXXX ───────── */
 
 /** Reads an entered code, with or without the prefix. null if it does not fit */
 export function normalizeFinanceCode(raw: string): string | null {

@@ -9,6 +9,7 @@ import { get } from '$lib/store';
 import { Finanzplan, gemerkteDarstellung, istDunkel } from './financePlan/Finanzplan';
 import css from './financePlan/finanzplan.css?raw';
 import './financePlan/fonts.css';
+import { kontoVon } from './financePlan/konto';
 import { createFinanzplan, type Finanzplan as Plan } from './financePlan/plan';
 
 // Background like --bg in the stylesheet, per color scheme
@@ -97,11 +98,13 @@ export function FinancePlan() {
 			// Only now: with the Shadow DOM the placeholder disappears
 			const root = element.shadowRoot ?? element.attachShadow({ mode: 'open' });
 			root.addEventListener('click', onClick);
+			const user = get(currentUser) ?? authService.getUser();
 			plan = createFinanzplan({
 				root,
 				apiBaseUrl: config.apiBaseUrl,
 				getToken: () => authService.getToken(),
-				userId: get(currentUser)?.id ?? authService.getUser()?.id ?? '',
+				userId: user?.id ?? '',
+				konto: kontoVon({ id: user?.id ?? '', username: user?.username ?? '' }),
 				navigate: (path) => goTo(path),
 				onSessionExpired: () => void authService.getCurrentUser(),
 				push: financePlanPush,

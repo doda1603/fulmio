@@ -290,7 +290,7 @@ function RecoveryCode() {
 				<h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">{t`Recovery-Code`}</h3>
 			</div>
 			<p className="text-xs text-gray-500 dark:text-gray-400 mb-3 leading-relaxed">
-				{t`Falls du dein Passwort vergisst, bringt er dein Konto und deine verschlüsselten Nachrichten zurück. Ein neuer ersetzt den alten.`}
+				{t`Falls du dein Passwort vergisst, bringt er dein Konto zurück, samt Finanzplan und verschlüsselten Nachrichten. Ein neuer ersetzt den alten.`}
 			</p>
 
 			{code ? (

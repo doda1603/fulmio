@@ -61,7 +61,7 @@ The recovery code, shown as `FULMIO-XXXX-XXXX-XXXX-XXXX`, has 16 characters of C
 
 ### The account key
 
-32 random bytes. It opens everything else, so far the keys of Crew.
+32 random bytes. It opens everything else: the keys of Crew and the [finance plan](#the-finance-plan).
 
 ```text
 id    = first 16 bytes of HKDF-SHA256(account key, salt: 32 zero bytes, info: "fulmio account key id 1"), as hex
@@ -90,6 +90,22 @@ secret = { iv: 12 random bytes, ct: AES-256-GCM(account key, iv, JSON list of { 
 On a device the private keys lie in IndexedDB as `CryptoKey`s that cannot be exported, and next to them once more encrypted with the account key.
 
 For a few days in December 2026 Crew had a recovery code of its own, beginning with `CREW`. The root key from then becomes the account key. Where nobody has signed in again since, `key_id` is empty and the old form still opens.
+
+### The finance plan
+
+It is not part of Crew, but it hangs on the same account key, so it belongs into a review of it. A random data key (32 bytes, AES-256-GCM) encrypts the plan on the device. Every member of a plan has that key on the server, wrapped with their account key:
+
+```text
+data_id = first 16 bytes of HKDF-SHA256(data key, salt: 32 zero bytes, info: "fulmio finance data id 1"), as hex
+slot    = { key_id, data_id, iv: 12 random bytes,
+            wk: AES-256-GCM(account key, iv, data key, additional data: "fulmio finance key 1|<key_id>|<data_id>") }
+```
+
+- **Changing a slot** takes `shown` of the account key, like everything that changes keys.
+- **Somebody new in a plan** gets in once with a code that a member shows them: 12 characters of Crockford's Base32, 60 random bits. PBKDF2-SHA256 with 600,000 rounds makes a key of it, and that wraps the data key. The server keeps this for seven days, but never sees the code. So an admin can add an account to a plan, but not open it.
+- **The data key never changes.** Whoever was in a plan once may still know it. The server does not give them the plan any more, that is all that keeps them out.
+- **On a device** the data key lies readable in IndexedDB, next to the readable copy of the plan.
+- **Until December 30, 2026** a plan had a password and a recovery code of its own, beginning with `PLAN`. Their slots stay inside the envelope: the one for the password until all members have a slot of their own, the one for the code for good.
 
 ### The key for a conversation
 
@@ -228,6 +244,7 @@ Beginning with what matters most, paths under `frontend/src/lib/crew/` if nothin
 |---|---|
 | `sealing.ts` | Messages, proof, marks. Only calculates |
 | `../account/secrets.ts`, `../account/accountKeys.ts` | What becomes of password and recovery code, the account key, and how it gets onto a device |
+| `../account/planKey.ts`, `../financePlan/speicher.ts` | The data key of the finance plan for each member, and how a device opens the plan |
 | `identity.ts` | Key pairs of an account, safety number |
 | `enclosures.ts` | Attachments and what is checked about them |
 | `sealer.ts` | Opens and closes, and decides whether something may go out at all |

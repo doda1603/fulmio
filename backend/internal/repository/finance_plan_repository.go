@@ -2,6 +2,7 @@ package repository
 
 import (
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"strings"
@@ -63,6 +64,27 @@ const financePlanVersionsDDL = `
 		KEY idx_finance_versions_replaced (plan_id, replaced_at)
 	) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`
 
+// The data key of a plan, once per member and wrapped with their account key.
+const financePlanKeysDDL = `
+	CREATE TABLE IF NOT EXISTS finance_plan_keys (
+		plan_id CHAR(36) NOT NULL,
+		user_id CHAR(36) NOT NULL,
+		key_id VARCHAR(32) NOT NULL,
+		data_id VARCHAR(32) NOT NULL,
+		iv VARCHAR(32) NOT NULL,
+		wk VARCHAR(100) NOT NULL,
+		updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+		PRIMARY KEY (plan_id, user_id)
+	) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`
+
+// The same key once more, wrapped with a code for whoever comes in next.
+const financePlanPassesDDL = `
+	CREATE TABLE IF NOT EXISTS finance_plan_passes (
+		plan_id CHAR(36) PRIMARY KEY,
+		pass TEXT NOT NULL,
+		valid_until TIMESTAMP NOT NULL
+	) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`
+
 // Monthly push to close the month (Monatsabschluss), one row per user. It
 // belongs to the user, not the plan: every member picks their own day.
 const financePlanRemindersDDL = `
@@ -81,6 +103,8 @@ func (r *FinancePlanRepository) EnsureSchema() error {
 		{"finance_plan_members", financePlanMembersDDL},
 		{"finance_plan_versions", financePlanVersionsDDL},
 		{"finance_plan_reminders", financePlanRemindersDDL},
+		{"finance_plan_keys", financePlanKeysDDL},
+		{"finance_plan_passes", financePlanPassesDDL},
 	}
 	for _, t := range tables {
 		if _, err := r.db.Exec(t.ddl); err != nil {
@@ -133,9 +157,10 @@ func (r *FinancePlanRepository) members(planIDs []string) (map[string][]models.F
 		return out, nil
 	}
 	query, args, err := sqlx.In(`
-		SELECT m.plan_id, m.user_id, u.username, m.joined_at
+		SELECT m.plan_id, m.user_id, u.username, m.joined_at, k.user_id IS NOT NULL AS has_key
 		FROM finance_plan_members m
 		JOIN users u ON u.id = m.user_id COLLATE utf8mb4_unicode_ci
+		LEFT JOIN finance_plan_keys k ON k.plan_id = m.plan_id COLLATE utf8mb4_unicode_ci AND k.user_id = m.user_id COLLATE utf8mb4_unicode_ci
 		WHERE m.plan_id IN (?)
 		ORDER BY m.joined_at ASC, u.username ASC`, planIDs)
 	if err != nil {
@@ -165,7 +190,7 @@ func planIDFor(q sqlx.Queryer, userID string) (string, error) {
 }
 
 // ForUser returns the user's plan with its envelope, or nil if they have none yet.
-func (r *FinancePlanRepository) ForUser(userID string) (*models.FinancePlanView, error) {
+func (r *FinancePlanRepository) ForUser(userID string, now time.Time) (*models.FinancePlanView, error) {
 	var p models.FinancePlan
 	err := r.db.Get(&p, `SELECT `+financePlanColumns+`
 		FROM finance_plans p JOIN finance_plan_members m ON m.plan_id = p.id
@@ -188,7 +213,121 @@ func (r *FinancePlanRepository) ForUser(userID string) (*models.FinancePlanView,
 	if view.Members == nil {
 		view.Members = []models.FinancePlanMember{}
 	}
-	return view, nil
+	if view.Key, err = keyFor(r.db, p.ID, userID); err != nil {
+		return nil, err
+	}
+	if view.Key == nil {
+		view.Pass, err = r.passFor(p.ID, now)
+	}
+	return view, err
+}
+
+// ---- The data key
+
+func keyFor(q sqlx.Queryer, planID, userID string) (*models.FinanceKey, error) {
+	var key models.FinanceKey
+	err := sqlx.Get(q, &key, `SELECT key_id, data_id, iv, wk FROM finance_plan_keys WHERE plan_id = ? AND user_id = ?`, planID, userID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("finance key: %w", err)
+	}
+	return &key, nil
+}
+
+// Key is what a new account key has to wrap again, without the plan itself.
+func (r *FinancePlanRepository) Key(userID string) (planID string, key *models.FinanceKey, err error) {
+	if planID, err = planIDFor(r.db, userID); err != nil || planID == "" {
+		return "", nil, err
+	}
+	key, err = keyFor(r.db, planID, userID)
+	return planID, key, err
+}
+
+// putKey only takes a key from a device that has the account key it is wrapped with.
+func putKey(tx *sqlx.Tx, planID, userID string, req *models.FinanceKeyRequest) error {
+	shows, err := showsKey(tx, userID, req.KeyID, req.Proof)
+	if err != nil {
+		return fmt.Errorf("finance key: %w", err)
+	}
+	if !shows {
+		return ErrKeysMoved
+	}
+	if _, err := tx.Exec(`REPLACE INTO finance_plan_keys (plan_id, user_id, key_id, data_id, iv, wk) VALUES (?, ?, ?, ?, ?, ?)`, planID, userID, req.KeyID, req.DataID, req.IV, req.WK); err != nil {
+		return fmt.Errorf("finance key: %w", err)
+	}
+	return nil
+}
+
+// PutKey stores the data key of the user's plan. The code that brought it here
+// goes, as soon as nobody waits for one any more.
+func (r *FinancePlanRepository) PutKey(userID, want string, req *models.FinanceKeyRequest) error {
+	return r.inPlan(userID, want, func(tx *sqlx.Tx) error {
+		if err := putKey(tx, want, userID, req); err != nil {
+			return err
+		}
+		_, err := tx.Exec(`DELETE FROM finance_plan_passes WHERE plan_id = ? AND NOT EXISTS (
+			SELECT 1 FROM finance_plan_members m LEFT JOIN finance_plan_keys k ON k.plan_id = m.plan_id COLLATE utf8mb4_unicode_ci AND k.user_id = m.user_id COLLATE utf8mb4_unicode_ci
+			WHERE m.plan_id = ? AND k.user_id IS NULL)`, want, want)
+		return err
+	})
+}
+
+// PutPass lets one more member in with a code. Only somebody who has the data
+// key can offer it, and their device has to show that it is really theirs.
+func (r *FinancePlanRepository) PutPass(userID, want, keyID, proof string, pass *models.FinancePass, now time.Time) error {
+	return r.inPlan(userID, want, func(tx *sqlx.Tx) error {
+		key, err := keyFor(tx, want, userID)
+		if err != nil {
+			return err
+		}
+		shows, err := showsKey(tx, userID, keyID, proof)
+		if err != nil {
+			return err
+		}
+		if !shows || key == nil || key.KeyID != keyID {
+			return ErrKeysMoved
+		}
+		_, err = tx.Exec(`REPLACE INTO finance_plan_passes (plan_id, pass, valid_until) VALUES (?, ?, ?)`, want, crewJSON(pass), now.UTC().AddDate(0, 0, models.FinancePassDays))
+		return err
+	})
+}
+
+func (r *FinancePlanRepository) passFor(planID string, now time.Time) (*models.FinancePass, error) {
+	var text string
+	err := r.db.Get(&text, `SELECT pass FROM finance_plan_passes WHERE plan_id = ? AND valid_until > ?`, planID, now.UTC())
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, nil
+	}
+	pass := &models.FinancePass{}
+	if err == nil {
+		err = json.Unmarshal([]byte(text), pass)
+	}
+	if err != nil {
+		return nil, fmt.Errorf("finance pass: %w", err)
+	}
+	return pass, nil
+}
+
+// inPlan runs a change only as long as the user still belongs to this plan.
+func (r *FinancePlanRepository) inPlan(userID, want string, run func(tx *sqlx.Tx) error) error {
+	tx, err := r.db.Beginx()
+	if err != nil {
+		return fmt.Errorf("finance plan: %w", err)
+	}
+	defer tx.Rollback()
+	planID, err := planIDFor(tx, userID)
+	if err != nil {
+		return err
+	}
+	if planID == "" || planID != want {
+		return models.ErrFinancePlanMoved
+	}
+	if err := run(tx); err != nil {
+		return err
+	}
+	return tx.Commit()
 }
 
 // Digest is the dashboard's view of the user's plan without the envelope, or
@@ -254,9 +393,10 @@ func (r *FinancePlanRepository) VersionForUser(userID string) (string, int, erro
 // comes back together with the current version. A user without a plan gets
 // their own on the first save. The replaced envelope is
 // kept as a version where models.KeepFinanceVersion says so, always with
-// checkpoint. It returns the plan id and the new version, or the current
+// checkpoint. key is the data key of this member, if the server does not have
+// it yet: both or neither, a plan nobody can open must not get in. It returns the plan id and the new version, or the current
 // version together with the conflict.
-func (r *FinancePlanRepository) Save(userID, want, data string, baseVersion int, checkpoint bool, now time.Time) (string, int, error) {
+func (r *FinancePlanRepository) Save(userID, want, data string, baseVersion int, checkpoint bool, key *models.FinanceKeyRequest, now time.Time) (string, int, error) {
 	if err := models.ValidateFinanceEnvelope(data); err != nil {
 		return "", 0, err
 	}
@@ -305,6 +445,16 @@ func (r *FinancePlanRepository) Save(userID, want, data string, baseVersion int,
 	if current.Data != nil && *current.Data != "" {
 		if err := keepVersion(tx, planID, userID, current.Version, *current.Data, current.UpdatedBy, current.UpdatedAt, checkpoint, now); err != nil {
 			return "", 0, err
+		}
+	}
+
+	if key != nil {
+		if err := putKey(tx, planID, userID, key); err != nil {
+			return "", 0, err
+		}
+	} else if !models.FinanceEnvelopeOpens(data) {
+		if has, err := keyFor(tx, planID, userID); err != nil || has == nil {
+			return "", 0, errors.Join(err, models.ErrFinancePlanBadData)
 		}
 	}
 
@@ -522,6 +672,9 @@ func (r *FinancePlanRepository) AddMember(planID, userID string) (*models.Financ
 // RemoveMember takes someone out of a plan. The plan and its data stay, even
 // without members, until an admin deletes it.
 func (r *FinancePlanRepository) RemoveMember(planID, userID string) error {
+	if _, err := r.db.Exec(`DELETE FROM finance_plan_keys WHERE plan_id = ? AND user_id = ?`, planID, userID); err != nil {
+		return fmt.Errorf("failed to remove the key of a plan member: %w", err)
+	}
 	res, err := r.db.Exec(`DELETE FROM finance_plan_members WHERE plan_id = ? AND user_id = ?`, planID, userID)
 	if err != nil {
 		return fmt.Errorf("failed to remove plan member: %w", err)
@@ -541,6 +694,8 @@ func (r *FinancePlanRepository) Delete(id string) error {
 	defer tx.Rollback()
 	for _, q := range []string{
 		`DELETE FROM finance_plan_versions WHERE plan_id = ?`,
+		`DELETE FROM finance_plan_keys WHERE plan_id = ?`,
+		`DELETE FROM finance_plan_passes WHERE plan_id = ?`,
 		`DELETE FROM finance_plan_members WHERE plan_id = ?`,
 	} {
 		if _, err := tx.Exec(q, id); err != nil {
@@ -563,6 +718,9 @@ func (r *FinancePlanRepository) DeleteUserData(userID string) error {
 	planID, err := planIDFor(r.db, userID)
 	if err != nil || planID == "" {
 		return err
+	}
+	if _, err := r.db.Exec(`DELETE FROM finance_plan_keys WHERE user_id = ?`, userID); err != nil {
+		return fmt.Errorf("failed to remove the key of a plan member: %w", err)
 	}
 	if _, err := r.db.Exec(`DELETE FROM finance_plan_members WHERE user_id = ?`, userID); err != nil {
 		return fmt.Errorf("failed to remove plan member: %w", err)

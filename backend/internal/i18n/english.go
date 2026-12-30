@@ -206,6 +206,7 @@ var english = map[string]string{
 	"Die Agenten auf diesem Server machen gerade Pause.":                                                              "The agents on this server are taking a break right now.",
 	"Die Agenten haben das Tageslimit für selbstständige Nachrichten in diesem Kanal erreicht.":                       "The agents have reached the daily limit for messages of their own in this channel.",
 	"Die Anfrage gibt es nicht mehr":                                                                                  "The request no longer exists",
+	"Dein Fulmio-Passwort hat sich geändert. Lade die Seite neu.":                                                     "Your Fulmio password has changed. Reload the page.",
 	"Die Anfrage ist unvollständig":                                                                                   "The request is incomplete",
 	"Die Anfrage ist zu lang (höchstens %d Zeichen)":                                                                  "The request is too long (at most %d characters)",
 	"Die Antwort ist zu lang (höchstens 500 Zeichen)":                                                                 "The answer is too long (at most 500 characters)",

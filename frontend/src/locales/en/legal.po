@@ -84,10 +84,6 @@ msgid "Angaben nach § 5 DDG"
 msgstr "Information according to § 5 DDG (German Digital Services Act)"
 
 #: src/components/legal/Terms.tsx
-msgid "Auch dein Finanzplan hat ein eigenes Passwort und einen eigenen Code. Gehen beide verloren, kann ihn niemand mehr öffnen."
-msgstr "Your finance plan has a password and a code of its own, too. If both are lost, nobody can open it any more."
-
-#: src/components/legal/Terms.tsx
 msgid "Aufrufe zu Gewalt oder Selbstverletzung"
 msgstr "Calls for violence or self-harm"
 
@@ -172,8 +168,8 @@ msgid "Datenschutzerklärung | Fulmio"
 msgstr "Privacy policy | Fulmio"
 
 #: src/components/legal/Privacy.tsx
-msgid "Dein Finanzplan ist Ende-zu-Ende verschlüsselt, der Betreiber kann ihn nicht lesen. Nachrichten in Crew sind das nicht, außer in Unterhaltungen zu zweit, in denen beide es eingerichtet haben."
-msgstr "Your finance plan is end-to-end encrypted, the operator cannot read it. Messages in Crew are not, except in conversations between two people who have both set it up."
+msgid "Dein Finanzplan ist Ende-zu-Ende verschlüsselt, der Betreiber kann ihn nicht lesen. Nachrichten in Crew sind das nicht, außer in Unterhaltungen zu zweit, sobald beide ihre Schlüssel haben."
+msgstr "Your finance plan is end-to-end encrypted, the operator cannot read it. Messages in Crew are not, except in conversations between two people once both have their keys."
 
 #: src/components/legal/Privacy.tsx
 #: src/components/legal/Terms.tsx
@@ -184,13 +180,17 @@ msgstr "Your account"
 msgid "Dein Konto löschst du jederzeit selbst, <0>hier</0>."
 msgstr "You can delete your account yourself at any time, <0>here</0>."
 
+#: src/components/legal/Terms.tsx
+msgid "Dein Passwort und dein Code öffnen auch deinen Finanzplan und deine verschlüsselten Nachrichten. Gehen beide verloren und ist kein Gerät mehr angemeldet, das sie öffnen kann, kommt niemand mehr daran, auch wir nicht."
+msgstr "Your password and your code also open your finance plan and your encrypted messages. If both are lost and no device that can open them is signed in any more, nobody gets at them again, not even we do."
+
 #: src/components/legal/Privacy.tsx
 msgid "Dein Passwort und dein Recovery-Code verlassen dein Gerät nicht, außer einem alten Code, der mit SUPER beginnt. Der Server bekommt nur Werte, die dein Gerät daraus ausrechnet, und hebt davon einen Hash auf. Gespeichert werden außerdem dein Benutzername, deine Einstellungen, deine Module und wann du zuletzt aktiv warst. Das ist nötig, damit du die App nutzen kannst (Art. 6 Abs. 1 Buchst. b DSGVO). Es bleibt, bis du das Konto löschst."
 msgstr "Your password and your recovery code do not leave your device, except for an old code that begins with SUPER. The server only gets values your device calculates from them, and keeps a hash of those. It also stores your user name, your settings, your modules and when you were last active. That is necessary for you to use the app (Art. 6(1)(b) GDPR). It stays until you delete the account."
 
 #: src/components/legal/Privacy.tsx
-msgid "Dein Plan wird auf deinem Gerät verschlüsselt. Der Server kennt nur, wer ihn teilt und wann er gespeichert wurde. Frühere Stände bleiben 30 Tage, ebenfalls verschlüsselt. Auf Geräten, auf denen du angemeldet bist, liegt eine lesbare Kopie."
-msgstr "Your plan is encrypted on your device. The server only knows who shares it and when it was saved. Earlier versions are kept for 30 days, encrypted as well. There is a readable copy on devices where you are signed in."
+msgid "Dein Plan wird auf deinem Gerät verschlüsselt. Den Schlüssel dafür speichert der Server für jeden, der den Plan teilt, so verpackt, dass ihn nur das eigene Passwort oder der eigene Recovery-Code öffnet. Er kennt sonst nur, wer den Plan teilt und wann er gespeichert wurde. Frühere Stände bleiben 30 Tage, ebenfalls verschlüsselt. Auf Geräten, auf denen du angemeldet bist, liegt eine lesbare Kopie."
+msgstr "Your plan is encrypted on your device. The server stores the key for it for everybody who shares the plan, wrapped so that only their own password or their own recovery code opens it. Otherwise it only knows who shares the plan and when it was saved. Earlier versions stay for 30 days, encrypted as well. On devices you are signed in on there is a readable copy."
 
 #: src/components/legal/Terms.tsx
 msgid "Deine Inhalte"

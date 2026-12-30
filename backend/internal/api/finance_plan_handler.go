@@ -57,7 +57,7 @@ func (h *FinancePlanHandler) Get(c *gin.Context) {
 	if !ok {
 		return
 	}
-	plan, err := h.repo.ForUser(user.ID)
+	plan, err := h.repo.ForUser(user.ID, h.now())
 	if err != nil {
 		h.failed(c, err)
 		return
@@ -91,8 +91,14 @@ func (h *FinancePlanHandler) Save(c *gin.Context) {
 		fail(c, http.StatusBadRequest, "Ungültige Anfrage")
 		return
 	}
-	id, version, err := h.repo.Save(user.ID, strings.TrimSpace(req.PlanID), req.Data, req.BaseVersion, req.Checkpoint, h.now())
+	if req.Key != nil && !req.Key.Valid() {
+		incomplete(c)
+		return
+	}
+	id, version, err := h.repo.Save(user.ID, strings.TrimSpace(req.PlanID), req.Data, req.BaseVersion, req.Checkpoint, req.Key, h.now())
 	switch {
+	case errors.Is(err, repository.ErrKeysMoved):
+		fail(c, http.StatusForbidden, "Dein Fulmio-Passwort hat sich geändert. Lade die Seite neu.")
 	case err == nil:
 		c.JSON(http.StatusOK, gin.H{"id": id, "version": version})
 	case errors.Is(err, models.ErrFinancePlanMoved):
@@ -106,6 +112,70 @@ func (h *FinancePlanHandler) Save(c *gin.Context) {
 	default:
 		h.failed(c, err)
 	}
+}
+
+// GET /api/finance-plan/key → {plan_id, key}: the wrapped data key alone, for a new account key.
+func (h *FinancePlanHandler) Key(c *gin.Context) {
+	user, ok := h.requireUser(c)
+	if !ok {
+		return
+	}
+	id, key, err := h.repo.Key(user.ID)
+	if err != nil {
+		h.failed(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"plan_id": id, "key": key})
+}
+
+// keyDone answers for a change of the keys.
+func (h *FinancePlanHandler) keyDone(c *gin.Context, err error) {
+	switch {
+	case err == nil:
+		c.JSON(http.StatusOK, gin.H{"ok": true})
+	case errors.Is(err, models.ErrFinancePlanMoved):
+		fail(c, http.StatusConflict, "Du gehörst inzwischen zu einem anderen Finanzplan")
+	case errors.Is(err, repository.ErrKeysMoved):
+		fail(c, http.StatusForbidden, "Dein Fulmio-Passwort hat sich geändert. Lade die Seite neu.")
+	default:
+		h.failed(c, err)
+	}
+}
+
+// PUT /api/finance-plan/key {plan_id, key}: from now on the Fulmio password of this member opens the plan.
+func (h *FinancePlanHandler) PutKey(c *gin.Context) {
+	user, ok := h.requireUser(c)
+	if !ok {
+		return
+	}
+	var req struct {
+		PlanID string                    `json:"plan_id" binding:"required"`
+		Key    *models.FinanceKeyRequest `json:"key" binding:"required"`
+	}
+	if err := c.ShouldBindJSON(&req); err != nil || !req.Key.Valid() {
+		incomplete(c)
+		return
+	}
+	h.keyDone(c, h.repo.PutKey(user.ID, req.PlanID, req.Key))
+}
+
+// PUT /api/finance-plan/pass {plan_id, key_id, proof, pass}: a code for the member who comes in next.
+func (h *FinancePlanHandler) PutPass(c *gin.Context) {
+	user, ok := h.requireUser(c)
+	if !ok {
+		return
+	}
+	var req struct {
+		PlanID string              `json:"plan_id" binding:"required"`
+		KeyID  string              `json:"key_id" binding:"required"`
+		Proof  string              `json:"proof" binding:"required"`
+		Pass   *models.FinancePass `json:"pass" binding:"required"`
+	}
+	if err := c.ShouldBindJSON(&req); err != nil || !req.Pass.Valid() {
+		incomplete(c)
+		return
+	}
+	h.keyDone(c, h.repo.PutPass(user.ID, req.PlanID, req.KeyID, req.Proof, req.Pass, h.now()))
 }
 
 // GET /api/finance-plan/versions → {versions: [{version, saved_at, saved_by, saved_by_name, replaced_at, bytes}]}

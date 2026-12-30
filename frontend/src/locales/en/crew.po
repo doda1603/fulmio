@@ -2402,6 +2402,10 @@ msgstr "For all channels on {0}, future ones too. You can change single ones at 
 msgid "Für alle Kanäle, auf diesem Gerät"
 msgstr "For all channels, on this device"
 
+#: src/components/crew/Keys.tsx
+msgid "Für deinen Finanzplan gilt dasselbe: Hier geht er erst wieder auf, wenn du dich an so einem Gerät anmeldest."
+msgstr "The same goes for your finance plan: it only opens here again once you sign in on such a device."
+
 #: src/components/crew/KeyConsent.tsx
 msgid "Für diesen Kanal erlauben"
 msgstr "Allow for this channel"

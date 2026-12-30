@@ -26,7 +26,7 @@ export function RecoverView({ value, onChange, busy, problem, onSubmit, onBack }
 	return (
 		<>
 			<BackButton label={t`Anmelden`} disabled={busy} onClick={onBack} />
-			<Heading text={t`Passwort zurücksetzen`}>{t`Mit deinem Recovery-Code. Er bringt auch deine verschlüsselten Nachrichten zurück.`}</Heading>
+			<Heading text={t`Passwort zurücksetzen`}>{t`Mit deinem Recovery-Code. Er bringt auch deinen Finanzplan und deine verschlüsselten Nachrichten zurück.`}</Heading>
 
 			<form
 				data-au-form

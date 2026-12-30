@@ -2,12 +2,15 @@ import { t } from '@lingui/core/macro';
 import { useActionState, useState, type ReactNode } from 'react';
 import { OldCode, WrongCode } from '$lib/account/accountKeys';
 import { accountKeys } from '$lib/account/here';
+import { currentUser } from '$lib/authService';
 import { CrewError, problemOf } from '$lib/crew/api';
 import { safetyNumber } from '$lib/crew/identity';
 import type { KeyringView, PeerKeys } from '$lib/crew/keyring';
 import type { CrewChannel } from '$lib/crew/types';
+import { mayUse } from '$lib/moduleAccess';
 import { submitTo } from '$lib/react/submitTo';
 import { useLoaded } from '$lib/react/useLoaded';
+import { useStore } from '$lib/react/useStore';
 import { SheetBody, SheetFooter, SheetHeader } from '../ui/BottomSheet';
 import { Icon } from '../ui/Icon';
 import { useCrew, useKeyring } from './context';
@@ -248,6 +251,7 @@ function NewCode({ anew, known, onBack, onDone }: { anew: boolean; known: string
 	const [noted, setNoted] = useState(false);
 	const [copied, setCopied] = useState(false);
 	const [password, setPassword] = useState(known);
+	const user = useStore(currentUser);
 	/** Somebody has to know first what it costs */
 	const [sure, setSure] = useState(!anew);
 	const [problem, confirm, busy] = useKeyAction(async () => {
@@ -265,6 +269,7 @@ function NewCode({ anew, known, onBack, onDone }: { anew: boolean; known: string
 						<li>{t`Neue Nachrichten schreibst und liest du danach wie gewohnt.`}</li>
 						<li>{t`Frühere Nachrichten bleiben auf Geräten lesbar, die sie schon öffnen können. Meldest du dich dort an, kommen sie auch hierher zurück.`}</li>
 						<li>{t`Wem du schreibst, der sieht, dass du neu angefangen hast.`}</li>
+						{mayUse(user, 'finance_plan') && <li>{t`Für deinen Finanzplan gilt dasselbe: Hier geht er erst wieder auf, wenn du dich an so einem Gerät anmeldest.`}</li>}
 						<li>{t`Kannte jemand dein Passwort? Dann ändere es zuerst.`}</li>
 					</ul>
 				</SheetBody>

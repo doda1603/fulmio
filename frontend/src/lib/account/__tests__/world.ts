@@ -94,6 +94,8 @@ export function world() {
 				}
 		});
 		const here = { signedIn: true };
+		/** What another key has to be told to, such as the finance plan: from which one to which */
+		const moved: [string, string][] = [];
 		const keys = createAccountKeys({
 			api: heard,
 			store: {
@@ -105,6 +107,7 @@ export function world() {
 				saveAccount: memory.store.saveAccount
 			},
 			openCrew: async (code) => openWithCrewCode(mine().identity, code),
+			moved: async (before, now) => void moved.push([before.id, now.id]),
 			signedIn: () => here.signedIn,
 			iter: ITER
 		});
@@ -115,6 +118,7 @@ export function world() {
 			who: { id: user, username: user },
 			memory,
 			here,
+			moved,
 			/** What the sign-in form does */
 			async signIn(password: string): Promise<boolean> {
 				const shown = await keys.show(user, password);

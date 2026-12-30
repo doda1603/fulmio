@@ -191,6 +191,13 @@ msgstr "{0, plural, one {(# Monat)} other {(# Monate)}}"
 msgid "{0, plural, one {{1} (# Monat)} other {{2} (# Monate)}}"
 msgstr "{0, plural, one {{1} (# Monat)} other {{2} (# Monate)}}"
 
+#. placeholder {0}: wartet.length
+#. placeholder {1}: alsWort(wartet)
+#. placeholder {2}: alsWort(wartet)
+#: src/lib/financePlan/speicher.ts
+msgid "{0, plural, one {{1} kann den Plan noch nicht öffnen.} other {{2} können den Plan noch nicht öffnen.}}"
+msgstr "{0, plural, one {{1} kann den Plan noch nicht öffnen.} other {{2} können den Plan noch nicht öffnen.}}"
+
 #. placeholder {0}: h.wert
 #. placeholder {1}: zahl(h.wert)
 #. placeholder {2}: zahl(h.wert)
@@ -2097,6 +2104,14 @@ msgstr "auch nicht mit {0} im Monat"
 msgid "auch nicht mit {0} Punkten mehr"
 msgstr "auch nicht mit {0} Punkten mehr"
 
+#: src/components/financePlan/dialoge/Speicher.tsx
+msgid "Auf allen Geräten öffnen"
+msgstr "Auf allen Geräten öffnen"
+
+#: src/components/financePlan/dialoge/Speicher.tsx
+msgid "Auf anderen Geräten geht er erst auf, wenn du hier einmal dein Fulmio-Passwort eingibst."
+msgstr "Auf anderen Geräten geht er erst auf, wenn du hier einmal dein Fulmio-Passwort eingibst."
+
 #: src/components/financePlan/views/Ueberblick.tsx
 msgid "Auf dem Konto stehen dann <0>{konto}</0>, umgerechnet mit {inflation} Inflation im Jahr."
 msgstr "Auf dem Konto stehen dann <0>{konto}</0>, umgerechnet mit {inflation} Inflation im Jahr."
@@ -2109,14 +2124,6 @@ msgstr "Auf dem Konto steht dann"
 #: src/components/financePlan/views/Meilensteine.tsx
 msgid "Auf dem Weg zu"
 msgstr "Auf dem Weg zu"
-
-#: src/components/financePlan/dialoge/Speicher.tsx
-msgid "Auf diesem Gerät sperren"
-msgstr "Auf diesem Gerät sperren"
-
-#: src/lib/financePlan/speicher.ts
-msgid "Auf diesem Gerät sperren?"
-msgstr "Auf diesem Gerät sperren?"
 
 #: src/components/financePlan/views/Rueckblick.tsx
 msgid "auf Kurs"
@@ -2732,10 +2739,6 @@ msgstr "Bitte gib einen Namen ein."
 msgid "Bitte gib einen Zielbetrag ein, zum Beispiel 15.000."
 msgstr "Bitte gib einen Zielbetrag ein, zum Beispiel 15.000."
 
-#: src/components/financePlan/dialoge/Speicher.tsx
-msgid "Bitte mindestens 8 Zeichen."
-msgstr "Bitte mindestens 8 Zeichen."
-
 #: src/components/financePlan/panels/Abschluss.tsx
 msgid "Bitte tragt den Stand des Sparkontos Ende {name} ein."
 msgstr "Bitte tragt den Stand des Sparkontos Ende {name} ein."
@@ -2815,11 +2818,6 @@ msgstr "Buchungen nach Topf filtern"
 msgid "Budget {0}: {1}"
 msgstr "Budget {0}: {1}"
 
-#. placeholder {0}: nichtGespeichert()
-#: src/lib/financePlan/speicher.ts
-msgid "Code angelegt, aber noch nicht gespeichert: {0}"
-msgstr "Code angelegt, aber noch nicht gespeichert: {0}"
-
 #: src/components/financePlan/dialoge/Speicher.tsx
 msgid "Code kopieren"
 msgstr "Code kopieren"
@@ -2827,6 +2825,14 @@ msgstr "Code kopieren"
 #: src/components/financePlan/dialoge/Speicher.tsx
 msgid "Code kopiert."
 msgstr "Code kopiert."
+
+#: src/lib/financePlan/speicher.ts
+msgid "Code zeigen"
+msgstr "Code zeigen"
+
+#: src/components/financePlan/dialoge/Speicher.tsx
+msgid "Code zum Hereinlassen"
+msgstr "Code zum Hereinlassen"
 
 #. placeholder {0}: eur(-e.puffer)
 #: src/lib/financePlan/ziel.ts
@@ -2996,10 +3002,6 @@ msgstr "Das Ersparte bringt {0} mehr ein, als ihr spart."
 msgid "Das Ersparte müsst ihr dafür nicht angreifen."
 msgstr "Das Ersparte müsst ihr dafür nicht angreifen."
 
-#: src/lib/financePlan/speicher.ts
-msgid "Das Finanzplan-Passwort wurde geändert."
-msgstr "Das Finanzplan-Passwort wurde geändert."
-
 #: src/components/financePlan/views/Konten.tsx
 msgid "Das Gehalt reicht diesen Monat nicht für den eigenen Anteil."
 msgstr "Das Gehalt reicht diesen Monat nicht für den eigenen Anteil."
@@ -3043,6 +3045,11 @@ msgstr "Das Geld soll reichen bis {0}."
 #: src/lib/financePlan/sondertilgung.ts
 msgid "Das gilt, solange es mehr als {schwelle} im Jahr bringt. Die Sondertilgung ist dafür sicher."
 msgstr "Das gilt, solange es mehr als {schwelle} im Jahr bringt. Die Sondertilgung ist dafür sicher."
+
+#. placeholder {0}: meldung(e)
+#: src/lib/financePlan/speicher.ts
+msgid "Das hat nicht geklappt: {0}"
+msgstr "Das hat nicht geklappt: {0}"
 
 #: src/lib/financePlan/wirkung.ts
 msgid "Das Kapital bleibt jetzt immer im Plus."
@@ -3253,6 +3260,10 @@ msgstr "dazu weitere Beiträge"
 msgid "Dazu: {dazu}"
 msgstr "Dazu: {dazu}"
 
+#: src/components/financePlan/dialoge/Speicher.tsx
+msgid "Dein Code"
+msgstr "Dein Code"
+
 #: src/lib/financePlan/speicher.ts
 msgid "Dein Finanzplan wurde nicht gefunden. Lade die Seite neu."
 msgstr "Dein Finanzplan wurde nicht gefunden. Lade die Seite neu."
@@ -3261,17 +3272,21 @@ msgstr "Dein Finanzplan wurde nicht gefunden. Lade die Seite neu."
 msgid "Dein Netto-Gehalt"
 msgstr "Dein Netto-Gehalt"
 
-#: src/lib/financePlan/speicher.ts
-msgid "Dein Plan wird auf diesem Gerät verschlüsselt, bevor er in Fulmio gespeichert wird. Lesen kann ihn nur, wer dieses Passwort kennt, auch kein Admin. Wer den Plan mit dir teilt, braucht dasselbe Passwort."
-msgstr "Dein Plan wird auf diesem Gerät verschlüsselt, bevor er in Fulmio gespeichert wird. Lesen kann ihn nur, wer dieses Passwort kennt, auch kein Admin. Wer den Plan mit dir teilt, braucht dasselbe Passwort."
+#: src/components/financePlan/dialoge/Speicher.tsx
+msgid "Dein neuer Recovery-Code"
+msgstr "Dein neuer Recovery-Code"
+
+#: src/components/financePlan/dialoge/Speicher.tsx
+msgid "Dein Passwort für Fulmio"
+msgstr "Dein Passwort für Fulmio"
 
 #: src/lib/financePlan/speicher.ts
-msgid "Deine anderen Geräte fragen beim nächsten Öffnen nach dem neuen Passwort."
-msgstr "Deine anderen Geräte fragen beim nächsten Öffnen nach dem neuen Passwort."
+msgid "Dein Passwort wurde neu gesetzt und kennt deinen Schlüssel noch nicht. Gib einmal deinen Recovery-Code ein."
+msgstr "Dein Passwort wurde neu gesetzt und kennt deinen Schlüssel noch nicht. Gib einmal deinen Recovery-Code ein."
 
 #: src/lib/financePlan/speicher.ts
-msgid "Deine anderen Geräte und {namen} fragen beim nächsten Öffnen nach dem neuen Passwort."
-msgstr "Deine anderen Geräte und {namen} fragen beim nächsten Öffnen nach dem neuen Passwort."
+msgid "Dein Recovery-Code"
+msgstr "Dein Recovery-Code"
 
 #: src/components/financePlan/views/FpView.tsx
 msgid "Deine Änderungen sind auf diesem Gerät zwischengespeichert."
@@ -3284,6 +3299,10 @@ msgstr "Deine Anmeldung ist abgelaufen. Melde dich in Fulmio neu an."
 #: src/lib/financePlan/speicher.ts
 msgid "Deine ungespeicherten Änderungen von diesem Gerät ließen sich nicht mit dem Stand in Fulmio zusammenführen. Als Datei kannst du sie aufheben und über „Daten importieren“ vergleichen oder übernehmen. Die Datei ist nicht verschlüsselt."
 msgstr "Deine ungespeicherten Änderungen von diesem Gerät ließen sich nicht mit dem Stand in Fulmio zusammenführen. Als Datei kannst du sie aufheben und über „Daten importieren“ vergleichen oder übernehmen. Die Datei ist nicht verschlüsselt."
+
+#: src/lib/financePlan/speicher.ts
+msgid "Deinen Finanzplan öffnet jetzt dein Fulmio-Passwort. Ein eigenes brauchst du dafür nicht mehr."
+msgstr "Deinen Finanzplan öffnet jetzt dein Fulmio-Passwort. Ein eigenes brauchst du dafür nicht mehr."
 
 #: src/components/financePlan/diagramme/Ertraege.tsx
 #: src/components/financePlan/views/Meilensteine.tsx
@@ -3405,13 +3424,25 @@ msgstr "Der Betrag ist seit {0} da."
 msgid "Der Betrag ist voraussichtlich im {0} da."
 msgstr "Der Betrag ist voraussichtlich im {0} da."
 
-#: src/components/financePlan/dialoge/Speicher.tsx
-msgid "Der bisherige Code öffnet den Plan danach nicht mehr direkt. Der Schlüssel des Plans selbst bleibt aber gleich: Wer den alten Code kennt und sich in Fulmio als einer von euch anmelden kann, kommt über einen früheren Stand (30 Tage) weiter an den Plan."
-msgstr "Der bisherige Code öffnet den Plan danach nicht mehr direkt. Der Schlüssel des Plans selbst bleibt aber gleich: Wer den alten Code kennt und sich in Fulmio als einer von euch anmelden kann, kommt über einen früheren Stand (30 Tage) weiter an den Plan."
+#: src/lib/financePlan/speicher.ts
+msgid "Der bisherige bleibt 30 Tage lang verschlüsselt liegen, falls doch noch ein Gerät auftaucht, das ihn öffnet."
+msgstr "Der bisherige bleibt 30 Tage lang verschlüsselt liegen, falls doch noch ein Gerät auftaucht, das ihn öffnet."
+
+#: src/components/financePlan/konto.ts
+msgid "Der Code passt nicht. Vergleich ihn noch einmal Zeichen für Zeichen."
+msgstr "Der Code passt nicht. Vergleich ihn noch einmal Zeichen für Zeichen."
 
 #: src/lib/financePlan/speicher.ts
-msgid "Der Finanzplan braucht das Passwort neu. Lade die Seite neu."
-msgstr "Der Finanzplan braucht das Passwort neu. Lade die Seite neu."
+msgid "Der Code passt nicht. Vergleich ihn noch einmal."
+msgstr "Der Code passt nicht. Vergleich ihn noch einmal."
+
+#: src/components/financePlan/dialoge/Speicher.tsx
+msgid "Der Code von dort"
+msgstr "Der Code von dort"
+
+#: src/lib/financePlan/speicher.ts
+msgid "Der Finanzplan braucht einmal dein Fulmio-Passwort. Lade die Seite neu."
+msgstr "Der Finanzplan braucht einmal dein Fulmio-Passwort. Lade die Seite neu."
 
 #: src/components/financePlan/views/Planung.tsx
 msgid "Der Freibetrag gilt pro Jahr für euch zusammen."
@@ -3488,14 +3519,19 @@ msgstr "Der Plan beginnt im {0}. Abschließen lässt sich ein Monat, sobald er v
 msgid "Der Plan beginnt im {0}. Einen Rückblick gibt es, sobald das erste Jahr läuft."
 msgstr "Der Plan beginnt im {0}. Einen Rückblick gibt es, sobald das erste Jahr läuft."
 
+#: src/lib/financePlan/speicher.ts
+msgid "Der Plan geht hier nicht auf"
+msgstr "Der Plan geht hier nicht auf"
+
 #. placeholder {0}: meldung(e)
 #: src/lib/financePlan/speicher.ts
 msgid "Der Plan in Fulmio konnte nicht geleert werden: {0}"
 msgstr "Der Plan in Fulmio konnte nicht geleert werden: {0}"
 
+#. placeholder {0}: alsWort(drin)
 #: src/lib/financePlan/speicher.ts
-msgid "Der Plan ist offen. Leg jetzt ein neues Finanzplan-Passwort fest. Wer den Plan mit dir teilt, braucht danach dieses Passwort."
-msgstr "Der Plan ist offen. Leg jetzt ein neues Finanzplan-Passwort fest. Wer den Plan mit dir teilt, braucht danach dieses Passwort."
+msgid "Der Plan ist verschlüsselt, deshalb kann dich nur jemand hereinlassen, der ihn schon öffnet: {0}."
+msgstr "Der Plan ist verschlüsselt, deshalb kann dich nur jemand hereinlassen, der ihn schon öffnet: {0}."
 
 #. placeholder {0}: meldung(e)
 #: src/lib/financePlan/speicher.ts
@@ -3565,10 +3601,6 @@ msgstr "Der Topf verschwindet aus der Planung, auch mit allen bisherigen Sparrat
 msgid "Der Verkauf muss nach dem Monat zum Wert liegen."
 msgstr "Der Verkauf muss nach dem Monat zum Wert liegen."
 
-#: src/lib/financePlan/speicher.ts
-msgid "Der Wiederherstellungscode bleibt gültig."
-msgstr "Der Wiederherstellungscode bleibt gültig."
-
 #: src/lib/financePlan/envelope.ts
 msgid "Der Wiederherstellungscode passt nicht."
 msgstr "Der Wiederherstellungscode passt nicht."
@@ -3600,10 +3632,6 @@ msgstr "die Ausgaben"
 #: src/components/financePlan/views/Rente.tsx
 msgid "Die Ausgaben laufen wie in der Planung weiter, jede mit ihrer eigenen Steigerung."
 msgstr "Die Ausgaben laufen wie in der Planung weiter, jede mit ihrer eigenen Steigerung."
-
-#: src/components/financePlan/dialoge/Speicher.tsx
-msgid "Die beiden Eingaben sind nicht gleich."
-msgstr "Die beiden Eingaben sind nicht gleich."
 
 #: src/lib/financePlan/empfindlichkeit.ts
 msgid "die Einnahmen"
@@ -3747,21 +3775,17 @@ msgstr "diesen Monat"
 msgid "Dieser Browser ist zu alt, um den Plan zu öffnen."
 msgstr "Dieser Browser ist zu alt, um den Plan zu öffnen."
 
+#: src/components/financePlan/konto.ts
+msgid "Dieser Code ist von früher und rettet nur dein Konto. Gesucht ist einer, der mit FULMIO beginnt."
+msgstr "Dieser Code ist von früher und rettet nur dein Konto. Gesucht ist einer, der mit FULMIO beginnt."
+
 #: src/lib/financePlan/speicher.ts
-msgid "Dieser Stand ist anders verschlüsselt als der jetzige. Gib das Passwort ein, das damals galt."
-msgstr "Dieser Stand ist anders verschlüsselt als der jetzige. Gib das Passwort ein, das damals galt."
+msgid "Dieser Stand ist anders verschlüsselt als der jetzige. Gib das Finanzplan-Passwort ein, das damals galt."
+msgstr "Dieser Stand ist anders verschlüsselt als der jetzige. Gib das Finanzplan-Passwort ein, das damals galt."
 
 #: src/lib/financePlan/speicher.ts
 msgid "Dieser Stand ist leer."
 msgstr "Dieser Stand ist leer."
-
-#: src/lib/financePlan/speicher.ts
-msgid "Dieser Stand stammt von vor einer Passwortänderung. Gib das Passwort ein, das damals galt."
-msgstr "Dieser Stand stammt von vor einer Passwortänderung. Gib das Passwort ein, das damals galt."
-
-#: src/lib/financePlan/speicher.ts
-msgid "Dieses Gerät vergisst den Schlüssel und den zwischengespeicherten Stand. Beim nächsten Öffnen fragt der Finanzplan wieder nach dem Passwort. In Fulmio bleibt alles erhalten."
-msgstr "Dieses Gerät vergisst den Schlüssel und den zwischengespeicherten Stand. Beim nächsten Öffnen fragt der Finanzplan wieder nach dem Passwort. In Fulmio bleibt alles erhalten."
 
 #: src/lib/financePlan/uebernahme.ts
 msgid "dort {liste}"
@@ -3771,6 +3795,10 @@ msgstr "dort {liste}"
 #: src/lib/financePlan/uebernahme.ts
 msgid "dort gibt es schon „{0}“"
 msgstr "dort gibt es schon „{0}“"
+
+#: src/lib/financePlan/speicher.ts
+msgid "Dort im Finanzplan oben auf „Gespeichert“ tippen, dann auf „Jemanden hereinlassen“. Den Code von dort gibst du hier ein."
+msgstr "Dort im Finanzplan oben auf „Gespeichert“ tippen, dann auf „Jemanden hereinlassen“. Den Code von dort gibst du hier ein."
 
 #: src/lib/financePlan/gilt.ts
 msgid "dort mit anderen Werten"
@@ -3912,13 +3940,13 @@ msgstr "Ein kürzerer Zeitraum zeigt mehr davon."
 msgid "Ein laufender oder geplanter Kredit, etwa für eine Wohnung oder ein Auto. Die Rate zählt als Ausgabe, die Restschuld zeigt der Überblick."
 msgstr "Ein laufender oder geplanter Kredit, etwa für eine Wohnung oder ein Auto. Die Rate zählt als Ausgabe, die Restschuld zeigt der Überblick."
 
+#: src/lib/financePlan/speicher.ts
+msgid "Ein letztes Mal das Finanzplan-Passwort"
+msgstr "Ein letztes Mal das Finanzplan-Passwort"
+
 #: src/components/financePlan/views/DepotListe.tsx
 msgid "Ein Teil der Sparrate geht jeden Monat in ETFs oder Gold, der Rest bleibt auf dem Sparkonto. Das Depot bekommt eine eigene Rendite."
 msgstr "Ein Teil der Sparrate geht jeden Monat in ETFs oder Gold, der Rest bleibt auf dem Sparkonto. Das Depot bekommt eine eigene Rendite."
-
-#: src/components/financePlan/dialoge/Speicher.tsx
-msgid "Ein Wiederherstellungscode ist angelegt."
-msgstr "Ein Wiederherstellungscode ist angelegt."
 
 #: src/lib/financePlan/merge.ts
 msgid "ein Zeitraum fürs Depot"
@@ -3969,6 +3997,10 @@ msgstr "Eine Zieletappe ist ein Betrag, den du bis zu einem bestimmten Monat err
 msgid "Einen Moment …"
 msgstr "Einen Moment …"
 
+#: src/lib/financePlan/speicher.ts
+msgid "Eingeben"
+msgstr "Eingeben"
+
 #: src/lib/financePlan/uebernahme.ts
 msgid "eingeschaltet"
 msgstr "eingeschaltet"
@@ -3995,6 +4027,10 @@ msgstr "Eingezahlt"
 #: src/lib/financePlan/veraenderungen.ts
 msgid "Einkommen {0}"
 msgstr "Einkommen {0}"
+
+#: src/lib/financePlan/speicher.ts
+msgid "Einmal dein Fulmio-Passwort"
+msgstr "Einmal dein Fulmio-Passwort"
 
 #: src/lib/financePlan/einstieg.ts
 msgid "einmal im Jahr, im Juli"
@@ -4298,9 +4334,25 @@ msgstr "Entfernen"
 msgid "Entnahmen Zieletappen"
 msgstr "Entnahmen Zieletappen"
 
+#: src/components/financePlan/dialoge/Speicher.tsx
+msgid "Er gilt sieben Tage und nur für Leute, die ein Admin zu diesem Plan hinzugefügt hat."
+msgstr "Er gilt sieben Tage und nur für Leute, die ein Admin zu diesem Plan hinzugefügt hat."
+
+#: src/components/financePlan/Kopfzeile.tsx
+msgid "Er ist hier noch nicht offen"
+msgstr "Er ist hier noch nicht offen"
+
+#: src/components/financePlan/dialoge/Speicher.tsx
+msgid "Er ist hier noch nicht offen. Lade die Seite neu."
+msgstr "Er ist hier noch nicht offen. Lade die Seite neu."
+
 #: src/lib/financePlan/speicher.ts
-msgid "Entsperren"
-msgstr "Entsperren"
+msgid "Er ist mit einem Schlüssel gesichert, den es nicht mehr gibt."
+msgstr "Er ist mit einem Schlüssel gesichert, den es nicht mehr gibt."
+
+#: src/lib/financePlan/speicher.ts
+msgid "Er ist verschlüsselt, und dieses Konto hat den Schlüssel dafür nicht mehr. Kannst du ihn auf einem anderen Gerät noch öffnen, melde dich dort an und lade diese Seite dann neu."
+msgstr "Er ist verschlüsselt, und dieses Konto hat den Schlüssel dafür nicht mehr. Kannst du ihn auf einem anderen Gerät noch öffnen, melde dich dort an und lade diese Seite dann neu."
 
 #: src/components/financePlan/views/Monate.tsx
 msgid "Ereignisse und Notiz"
@@ -4427,13 +4479,17 @@ msgstr "Es gehen höchstens {MAX_SZENARIEN} Szenarien."
 msgid "Es gibt nichts zum Rückgängigmachen."
 msgstr "Es gibt nichts zum Rückgängigmachen."
 
-#: src/lib/financePlan/speicher.ts
-msgid "Es gibt noch ungespeicherte Änderungen. Sperren geht erst, wenn Fulmio wieder erreichbar ist."
-msgstr "Es gibt noch ungespeicherte Änderungen. Sperren geht erst, wenn Fulmio wieder erreichbar ist."
-
 #: src/components/financePlan/panels/Vorlage.tsx
 msgid "Es gibt schon {MAX_SZENARIEN} Szenarien, mehr gehen nicht."
 msgstr "Es gibt schon {MAX_SZENARIEN} Szenarien, mehr gehen nicht."
+
+#: src/lib/financePlan/speicher.ts
+msgid "Es öffnet jetzt auch deinen Finanzplan, ein eigenes Passwort dafür brauchst du nicht mehr. Dieses Gerät fragt danach nicht wieder."
+msgstr "Es öffnet jetzt auch deinen Finanzplan, ein eigenes Passwort dafür brauchst du nicht mehr. Dieses Gerät fragt danach nicht wieder."
+
+#: src/lib/financePlan/speicher.ts
+msgid "Es wurde beim Einrichten des Plans festgelegt. Danach öffnet ihn dein Fulmio-Passwort, auf jedem Gerät."
+msgstr "Es wurde beim Einrichten des Plans festgelegt. Danach öffnet ihn dein Fulmio-Passwort, auf jedem Gerät."
 
 #: src/lib/financePlan/einstieg.ts
 msgid "Essen gehen, Hobbys, Kleidung"
@@ -4468,10 +4524,6 @@ msgstr "Euer Kapital ist das Sparkonto. Solange es im Plus ist, wächst es mit d
 #: src/components/financePlan/views/Rente.tsx
 msgid "Euer Kapital ist das Sparkonto. Solange es im Plus ist, wächst es mit der Rendite."
 msgstr "Euer Kapital ist das Sparkonto. Solange es im Plus ist, wächst es mit der Rendite."
-
-#: src/lib/financePlan/speicher.ts
-msgid "Euer Plan ist verschlüsselt. Gib das Finanzplan-Passwort ein, das beim Einrichten festgelegt wurde. Dieses Gerät fragt danach nicht mehr."
-msgstr "Euer Plan ist verschlüsselt. Gib das Finanzplan-Passwort ein, das beim Einrichten festgelegt wurde. Dieses Gerät fragt danach nicht mehr."
 
 #: src/components/financePlan/views/Rente.tsx
 msgid "Eure Angaben"
@@ -4556,10 +4608,6 @@ msgstr "Fertig"
 msgid "feste Laufzeit"
 msgstr "feste Laufzeit"
 
-#: src/lib/financePlan/speicher.ts
-msgid "Festlegen"
-msgstr "Festlegen"
-
 #: src/components/financePlan/panels/VorlageFelder.tsx
 msgid "Finanziert"
 msgstr "Finanziert"
@@ -4577,10 +4625,6 @@ msgstr "Finanzplan {0} Monatswerte.csv"
 msgid "Finanzplan | Fulmio"
 msgstr "Finanzplan | Fulmio"
 
-#: src/lib/financePlan/speicher.ts
-msgid "Finanzplan entsperren"
-msgstr "Finanzplan entsperren"
-
 #: src/components/financePlan/dialoge/Speicher.tsx
 msgid "Finanzplan gesperrt"
 msgstr "Finanzplan gesperrt"
@@ -4593,19 +4637,6 @@ msgstr "finanzplan-nicht-gespeichert-{0}.js"
 #: src/components/financePlan/dialoge/Speicher.tsx
 msgid "Finanzplan-Passwort"
 msgstr "Finanzplan-Passwort"
-
-#: src/components/financePlan/dialoge/Speicher.tsx
-#: src/lib/financePlan/speicher.ts
-msgid "Finanzplan-Passwort ändern"
-msgstr "Finanzplan-Passwort ändern"
-
-#: src/lib/financePlan/speicher.ts
-msgid "Finanzplan-Passwort festlegen"
-msgstr "Finanzplan-Passwort festlegen"
-
-#: src/lib/financePlan/speicher.ts
-msgid "Finanzplan-Passwort geändert."
-msgstr "Finanzplan-Passwort geändert."
 
 #: src/components/financePlan/Kopfzeile.tsx
 msgid "Finanzplan, zum Überblick"
@@ -4652,10 +4683,6 @@ msgstr "Früher als geplant geht es nicht: Das ist genau der früheste mögliche
 #: src/components/financePlan/dialoge/Speicher.tsx
 msgid "Frühere Stände hebt Fulmio 30 Tage lang auf."
 msgstr "Frühere Stände hebt Fulmio 30 Tage lang auf."
-
-#: src/lib/financePlan/speicher.ts
-msgid "Frühere Stände lassen sich weiter zurückholen, auch die aus der Zeit vor dem neuen Passwort."
-msgstr "Frühere Stände lassen sich weiter zurückholen, auch die aus der Zeit vor dem neuen Passwort."
 
 #: src/lib/financePlan/speicher.ts
 msgid "Früheren Stand mit Code öffnen"
@@ -4711,10 +4738,6 @@ msgstr "frühester Monat, ab dem das Geld bis zum Lebensende reicht"
 #: src/components/financePlan/dialoge/Speicher.tsx
 msgid "Fulmio hebt frühere Stände 30 Tage lang auf: den Stand vor jeder Sitzung und vor jeder Änderung von jemand anderem. Was du jetzt ersetzt, kommt selbst in die Liste, und „Rückgängig“ holt es auch zurück."
 msgstr "Fulmio hebt frühere Stände 30 Tage lang auf: den Stand vor jeder Sitzung und vor jeder Änderung von jemand anderem. Was du jetzt ersetzt, kommt selbst in die Liste, und „Rückgängig“ holt es auch zurück."
-
-#: src/lib/financePlan/speicher.ts
-msgid "Fulmio ist gerade nicht erreichbar. Der Finanzplan versucht es weiter, solange er offen ist."
-msgstr "Fulmio ist gerade nicht erreichbar. Der Finanzplan versucht es weiter, solange er offen ist."
 
 #: src/lib/financePlan/speicher.ts
 msgid "Fulmio ist gerade nicht erreichbar. Prüfe die Internetverbindung und versuche es noch einmal."
@@ -4951,6 +4974,10 @@ msgstr "Geplante Anschaffungen, Urlaube, Bonuszahlungen oder Steuererstattungen 
 msgid "Geprüft:"
 msgstr "Geprüft:"
 
+#: src/lib/financePlan/speicher.ts
+msgid "Gerade gibt es keinen Code für dich. Lass dir einen neuen zeigen."
+msgstr "Gerade gibt es keinen Code für dich. Lass dir einen neuen zeigen."
+
 #: src/lib/financePlan/zeitraum.ts
 msgid "Gesamt, {n} Monate"
 msgstr "Gesamt, {n} Monate"
@@ -5049,12 +5076,12 @@ msgid "Getilgt im {0}, {1}."
 msgstr "Getilgt im {0}, {1}."
 
 #: src/lib/financePlan/speicher.ts
-msgid "Gib den Wiederherstellungscode ein, den ihr beim Einrichten notiert habt (PLAN-…). Danach legst du ein neues Finanzplan-Passwort fest."
-msgstr "Gib den Wiederherstellungscode ein, den ihr beim Einrichten notiert habt (PLAN-…). Danach legst du ein neues Finanzplan-Passwort fest."
+msgid "Gib den Wiederherstellungscode des Finanzplans ein, den ihr beim Einrichten notiert habt. Er beginnt mit PLAN."
+msgstr "Gib den Wiederherstellungscode des Finanzplans ein, den ihr beim Einrichten notiert habt. Er beginnt mit PLAN."
 
 #: src/lib/financePlan/speicher.ts
-msgid "Gib den Wiederherstellungscode ein, der damals galt."
-msgstr "Gib den Wiederherstellungscode ein, der damals galt."
+msgid "Gib den Wiederherstellungscode ein, der damals galt. Er beginnt mit PLAN."
+msgstr "Gib den Wiederherstellungscode ein, der damals galt. Er beginnt mit PLAN."
 
 #: src/lib/financePlan/gilt.ts
 msgid "gibt es dort nicht"
@@ -5079,10 +5106,6 @@ msgstr "Gilt nur in „{0}“."
 #: src/lib/financePlan/vergleich.ts
 msgid "gleich"
 msgstr "gleich"
-
-#: src/lib/financePlan/speicher.ts
-msgid "Gleich danach bekommst du einen Wiederherstellungscode für den Fall, dass das Passwort verloren geht."
-msgstr "Gleich danach bekommst du einen Wiederherstellungscode für den Fall, dass das Passwort verloren geht."
 
 #: src/components/financePlan/views/Vergleich.tsx
 msgid "gleichauf"
@@ -5144,6 +5167,10 @@ msgstr "heißt {w}"
 #: src/components/financePlan/Finanzplan.tsx
 msgid "Helle Darstellung."
 msgstr "Helle Darstellung."
+
+#: src/lib/financePlan/speicher.ts
+msgid "Hereinlassen"
+msgstr "Hereinlassen"
 
 #: src/components/financePlan/diagramme/achsen.tsx
 #: src/components/financePlan/diagramme/KapitalBild.ts
@@ -5222,9 +5249,25 @@ msgstr "Hund"
 msgid "Ich allein"
 msgstr "Ich allein"
 
+#: src/lib/financePlan/speicher.ts
+msgid "Ich habe beides nicht"
+msgstr "Ich habe beides nicht"
+
 #: src/components/financePlan/dialoge/Speicher.tsx
 msgid "Ich habe den Code notiert"
 msgstr "Ich habe den Code notiert"
+
+#: src/lib/financePlan/speicher.ts
+msgid "Ich habe den Code, der mit PLAN beginnt"
+msgstr "Ich habe den Code, der mit PLAN beginnt"
+
+#: src/lib/financePlan/speicher.ts
+msgid "Ich habe nichts davon"
+msgstr "Ich habe nichts davon"
+
+#: src/lib/financePlan/speicher.ts
+msgid "Ich kenne das frühere Finanzplan-Passwort"
+msgstr "Ich kenne das frühere Finanzplan-Passwort"
 
 #: src/components/financePlan/views/Rente.tsx
 msgid "Ihr habt <0>{stand}</0>, also <1>{puffer}</1> Puffer."
@@ -6022,8 +6065,8 @@ msgid "Je Schritt steht der Schnitt pro Jahr und das Kapital am Ende."
 msgstr "Je Schritt steht der Schnitt pro Jahr und das Kapital am Ende."
 
 #: src/components/financePlan/dialoge/Speicher.tsx
-msgid "Jede Änderung wird auf diesem Gerät verschlüsselt und dann in Fulmio gespeichert. Lesen kann den Plan nur, wer das Finanzplan-Passwort kennt, auch kein Admin."
-msgstr "Jede Änderung wird auf diesem Gerät verschlüsselt und dann in Fulmio gespeichert. Lesen kann den Plan nur, wer das Finanzplan-Passwort kennt, auch kein Admin."
+msgid "Jede Änderung wird auf diesem Gerät verschlüsselt und dann in Fulmio gespeichert. Dein Fulmio-Passwort öffnet den Plan auf jedem Gerät. Sonst kann ihn niemand lesen, auch kein Admin."
+msgstr "Jede Änderung wird auf diesem Gerät verschlüsselt und dann in Fulmio gespeichert. Dein Fulmio-Passwort öffnet den Plan auf jedem Gerät. Sonst kann ihn niemand lesen, auch kein Admin."
 
 #: src/components/financePlan/views/Empfindlichkeit.tsx
 msgid "Jede Annahme für sich verschoben, alles andere wie geplant."
@@ -6066,14 +6109,14 @@ msgctxt "in a sentence"
 msgid "Jemand"
 msgstr "Jemand"
 
+#: src/components/financePlan/dialoge/Speicher.tsx
+msgid "Jemanden hereinlassen"
+msgstr "Jemanden hereinlassen"
+
 #. placeholder {0}: rhythmusLabel(b.rhythmus)
 #: src/lib/financePlan/aenderungen.ts
 msgid "jetzt {0}"
 msgstr "jetzt {0}"
-
-#: src/lib/financePlan/speicher.ts
-msgid "Jetzt anlegen"
-msgstr "Jetzt anlegen"
 
 #. placeholder {0}: eur(g.jetzt)
 #. placeholder {1}: MONATE[nowIdx() % 12]
@@ -6587,6 +6630,10 @@ msgstr "Kritisch:"
 msgid "Kurze Lebenserwartung"
 msgstr "Kurze Lebenserwartung"
 
+#: src/lib/financePlan/speicher.ts
+msgid "Lass dich hereinlassen"
+msgstr "Lass dich hereinlassen"
+
 #: src/components/financePlan/panels/VorlageFelder.tsx
 msgid "Laufende Kosten im Monat"
 msgstr "Laufende Kosten im Monat"
@@ -6862,6 +6909,10 @@ msgstr "Mit Beispieldaten ansehen"
 msgid "Mit dem damaligen Wiederherstellungscode öffnen"
 msgstr "Mit dem damaligen Wiederherstellungscode öffnen"
 
+#: src/lib/financePlan/speicher.ts
+msgid "Mit dem früheren Code öffnen"
+msgstr "Mit dem früheren Code öffnen"
+
 #: src/components/financePlan/views/Welcome.tsx
 msgid "Mit dem Geburtsmonat rechnet der Plan bis zum Lebensende und mit dem Ruhestand. Ohne ihn rechnet er 30 Jahre."
 msgstr "Mit dem Geburtsmonat rechnet der Plan bis zum Lebensende und mit dem Ruhestand. Ohne ihn rechnet er 30 Jahre."
@@ -6889,13 +6940,18 @@ msgstr "Mit den Pfeiltasten durch die Monate gehen."
 msgid "Mit der Sondertilgung ist der Kredit im {0} getilgt statt im {bis} und kostet {1} weniger Zinsen."
 msgstr "Mit der Sondertilgung ist der Kredit im {0} getilgt statt im {bis} und kostet {1} weniger Zinsen."
 
-#: src/components/financePlan/dialoge/Speicher.tsx
-msgid "Mit diesem Code öffnet ihr den Plan, wenn das Finanzplan-Passwort vergessen ist. Er gilt für alle, die den Plan teilen. Schreib ihn auf oder leg ihn in einen Passwort-Manager, Fulmio zeigt ihn nur jetzt."
-msgstr "Mit diesem Code öffnet ihr den Plan, wenn das Finanzplan-Passwort vergessen ist. Er gilt für alle, die den Plan teilen. Schreib ihn auf oder leg ihn in einen Passwort-Manager, Fulmio zeigt ihn nur jetzt."
-
 #: src/components/financePlan/views/Rente.tsx
 msgid "Mit diesen Angaben beginnt die Rente erst nach dem geschätzten Lebensende. Prüft Rentenalter und Lebenserwartung."
 msgstr "Mit diesen Angaben beginnt die Rente erst nach dem geschätzten Lebensende. Prüft Rentenalter und Lebenserwartung."
+
+#. placeholder {0}: alsWort(drin)
+#: src/lib/financePlan/speicher.ts
+msgid "Mit einem Code von {0} öffnen"
+msgstr "Mit einem Code von {0} öffnen"
+
+#: src/lib/financePlan/speicher.ts
+msgid "Mit einem leeren Plan beginnen?"
+msgstr "Mit einem leeren Plan beginnen?"
 
 #: src/components/financePlan/views/Vergleich.tsx
 msgid "Mit Kredit oder Immobilie sagt das Gesamtvermögen mehr als das Kapital allein."
@@ -6919,10 +6975,6 @@ msgstr "Mit schwankendem Depot ({0} % im Jahr): {band}."
 #: src/components/financePlan/views/bandText.tsx
 msgid "Mit schwankendem Depot ({schwankung} % im Jahr) reicht das Geld in <0>{reicht} von 100</0> Verläufen bis {ende}."
 msgstr "Mit schwankendem Depot ({schwankung} % im Jahr) reicht das Geld in <0>{reicht} von 100</0> Verläufen bis {ende}."
-
-#: src/lib/financePlan/speicher.ts
-msgid "Mit Wiederherstellungscode öffnen"
-msgstr "Mit Wiederherstellungscode öffnen"
 
 #: src/lib/financePlan/namen.ts
 msgid "Mobilität"
@@ -7086,6 +7138,10 @@ msgid "neu"
 msgstr "neu"
 
 #: src/lib/financePlan/speicher.ts
+msgid "Neu beginnen"
+msgstr "Neu beginnen"
+
+#: src/lib/financePlan/speicher.ts
 msgid "Neu seit dem letzten Öffnen"
 msgstr "Neu seit dem letzten Öffnen"
 
@@ -7102,8 +7158,8 @@ msgid "Neu von deinem anderen Gerät"
 msgstr "Neu von deinem anderen Gerät"
 
 #: src/lib/financePlan/speicher.ts
-msgid "Neu: Mit einem Wiederherstellungscode öffnet ihr den Plan auch ohne Passwort. Ohne ihn ist er verloren, wenn das Passwort vergessen ist."
-msgstr "Neu: Mit einem Wiederherstellungscode öffnet ihr den Plan auch ohne Passwort. Ohne ihn ist er verloren, wenn das Passwort vergessen ist."
+msgid "Neu: Dein Fulmio-Passwort öffnet auch den Finanzplan, auf jedem Gerät. Dafür brauchen wir es hier einmal."
+msgstr "Neu: Dein Fulmio-Passwort öffnet auch den Finanzplan, auf jedem Gerät. Dafür brauchen wir es hier einmal."
 
 #: src/components/financePlan/panels/Posten.tsx
 msgid "Neue Ausgabe"
@@ -7149,9 +7205,9 @@ msgstr "Neue Zieletappe"
 msgid "Neue Zieletappe „{0}“: {1} bis {2}"
 msgstr "Neue Zieletappe „{0}“: {1} bis {2}"
 
-#: src/components/financePlan/dialoge/Speicher.tsx
-msgid "Neuen Wiederherstellungscode"
-msgstr "Neuen Wiederherstellungscode"
+#: src/lib/financePlan/speicher.ts
+msgid "Neuen Plan beginnen"
+msgstr "Neuen Plan beginnen"
 
 #: src/lib/financePlan/vorlagen.ts
 msgid "Neuer Job"
@@ -7173,6 +7229,14 @@ msgstr "Neuer Kredit"
 #: src/lib/financePlan/aenderungen.ts
 msgid "Neuer Kredit „{0}“: {1} zu {2}, Rate {3} ab {4}"
 msgstr "Neuer Kredit „{0}“: {1} zu {2}, Rate {3} ab {4}"
+
+#: src/components/financePlan/dialoge/Speicher.tsx
+msgid "Neuer Recovery-Code"
+msgstr "Neuer Recovery-Code"
+
+#: src/lib/financePlan/speicher.ts
+msgid "Neuer Recovery-Code gespeichert. Er gilt für dein ganzes Fulmio-Konto."
+msgstr "Neuer Recovery-Code gespeichert. Er gilt für dein ganzes Fulmio-Konto."
 
 #: src/lib/financePlan/speicher.ts
 msgid "Neuer Stand von {who} geladen."
@@ -7199,10 +7263,6 @@ msgstr "Neuer Vermögenswert"
 msgid "Neuer Vermögenswert „{0}“: {1} im {2}, {3} pro Jahr"
 msgstr "Neuer Vermögenswert „{0}“: {1} im {2}, {3} pro Jahr"
 
-#: src/lib/financePlan/speicher.ts
-msgid "Neuer Wiederherstellungscode gespeichert. Der bisherige öffnet den Plan nicht mehr direkt."
-msgstr "Neuer Wiederherstellungscode gespeichert. Der bisherige öffnet den Plan nicht mehr direkt."
-
 #: src/components/financePlan/panels/DepotPlan.tsx
 msgid "Neuer Zeitraum"
 msgstr "Neuer Zeitraum"
@@ -7211,11 +7271,6 @@ msgstr "Neuer Zeitraum"
 msgid "Neuerer Stand von deinem anderen Gerät geladen."
 msgstr "Neuerer Stand von deinem anderen Gerät geladen."
 
-#: src/components/financePlan/dialoge/Speicher.tsx
-#: src/lib/financePlan/speicher.ts
-msgid "Neues Finanzplan-Passwort"
-msgstr "Neues Finanzplan-Passwort"
-
 #: src/components/financePlan/panels/VorlageFelder.tsx
 msgid "Neues Gehalt"
 msgstr "Neues Gehalt"
@@ -7223,11 +7278,6 @@ msgstr "Neues Gehalt"
 #: src/components/financePlan/panels/VorlageFelder.tsx
 msgid "Neues Netto im Monat"
 msgstr "Neues Netto im Monat"
-
-#. placeholder {0}: nichtGespeichert()
-#: src/lib/financePlan/speicher.ts
-msgid "Neues Passwort gesetzt, aber noch nicht gespeichert: {0}"
-msgstr "Neues Passwort gesetzt, aber noch nicht gespeichert: {0}"
 
 #: src/components/financePlan/aktionen.tsx
 #: src/components/financePlan/panels/Vorlage.tsx
@@ -7300,10 +7350,6 @@ msgstr "Nirgends"
 msgid "Noch ein Ziel"
 msgstr "Noch ein Ziel"
 
-#: src/components/financePlan/dialoge/Speicher.tsx
-msgid "Noch einmal"
-msgstr "Noch einmal"
-
 #: src/lib/financePlan/speicher.ts
 msgid "Noch kein früherer Stand da. Er entsteht mit der nächsten Änderung."
 msgstr "Noch kein früherer Stand da. Er entsteht mit der nächsten Änderung."
@@ -7315,10 +7361,6 @@ msgstr "Noch kein Ist-Stand"
 #: src/components/financePlan/views/Ruecklagen.tsx
 msgid "Noch kein Rücklagenkonto"
 msgstr "Noch kein Rücklagenkonto"
-
-#: src/components/financePlan/dialoge/Speicher.tsx
-msgid "Noch kein Wiederherstellungscode: Ist das Passwort vergessen, lässt sich der Plan nicht mehr öffnen."
-msgstr "Noch kein Wiederherstellungscode: Ist das Passwort vergessen, lässt sich der Plan nicht mehr öffnen."
 
 #: src/components/financePlan/views/DepotListe.tsx
 msgid "Noch kein Zeitraum: Es geht nichts ins Depot. Leg fest, ab wann wie viel Prozent der Sparrate hineingehen."
@@ -7486,6 +7528,10 @@ msgstr "Nur in diesem Szenario"
 #: src/components/financePlan/views/ContextRow.tsx
 msgid "Nur Monate mit Ereignissen"
 msgstr "Nur Monate mit Ereignissen"
+
+#: src/lib/financePlan/speicher.ts
+msgid "Oder melde dich zuerst auf einem Gerät an, auf dem du den Finanzplan noch öffnen kannst, und lade diese Seite dann neu."
+msgstr "Oder melde dich zuerst auf einem Gerät an, auf dem du den Finanzplan noch öffnen kannst, und lade diese Seite dann neu."
 
 #: src/components/financePlan/panels/Kredit.tsx
 msgid "offen"
@@ -7661,10 +7707,6 @@ msgstr "Optional. Steht in „Monat für Monat“ und im Kapitaldiagramm beim Mo
 #: src/components/financePlan/views/Pruefen.tsx
 msgid "Passt so"
 msgstr "Passt so"
-
-#: src/lib/financePlan/speicher.ts
-msgid "Passwort vergessen? Mit dem Wiederherstellungscode öffnen"
-msgstr "Passwort vergessen? Mit dem Wiederherstellungscode öffnen"
 
 #: src/components/financePlan/views/Monate.tsx
 #: src/lib/financePlan/csv.ts
@@ -8003,6 +8045,10 @@ msgstr "Rechnerisch könntet ihr schon ab {monat} in Rente gehen ({wer})."
 #: src/components/financePlan/views/Planung.tsx
 msgid "Rechnet Abgeltungsteuer und Soli ein, sobald der Freibetrag des Jahres verbraucht ist."
 msgstr "Rechnet Abgeltungsteuer und Soli ein, sobald der Freibetrag des Jahres verbraucht ist."
+
+#: src/components/financePlan/dialoge/Speicher.tsx
+msgid "Recovery-Code"
+msgstr "Recovery-Code"
 
 #: src/components/financePlan/views/Planung.tsx
 msgid "Regelmäßige Ausgaben"
@@ -8729,6 +8775,14 @@ msgstr "Sparquote {0} %"
 msgid "Sparrate"
 msgstr "Sparrate"
 
+#: src/components/financePlan/dialoge/Speicher.tsx
+msgid "Später"
+msgstr "Später"
+
+#: src/lib/financePlan/speicher.ts
+msgid "Speichere den Plan zuerst einmal."
+msgstr "Speichere den Plan zuerst einmal."
+
 #: src/components/financePlan/dialoge/Dialog.tsx
 #: src/components/financePlan/dialoge/Szenarien.tsx
 #: src/components/financePlan/panels/Abschluss.tsx
@@ -8763,10 +8817,6 @@ msgstr "Speicherort und Daten"
 #: src/components/financePlan/Kopfzeile.tsx
 msgid "Speichert …"
 msgstr "Speichert …"
-
-#: src/lib/financePlan/speicher.ts
-msgid "Sperren"
-msgstr "Sperren"
 
 #: src/lib/financePlan/einstieg.ts
 msgid "Sprit, Tickets, Werkstatt"
@@ -9472,6 +9522,18 @@ msgstr "Variante {0}"
 msgid "verfehlt, es fehlten {0}"
 msgstr "verfehlt, es fehlten {0}"
 
+#: src/components/financePlan/dialoge/Speicher.tsx
+msgid "Vergisst du dein Fulmio-Passwort, bringt er dein Konto und deinen Finanzplan zurück. Schreib ihn auf oder leg ihn in einen Passwort-Manager, Fulmio zeigt ihn nur jetzt. Der alte Recovery-Code gilt dann nicht mehr."
+msgstr "Vergisst du dein Fulmio-Passwort, bringt er dein Konto und deinen Finanzplan zurück. Schreib ihn auf oder leg ihn in einen Passwort-Manager, Fulmio zeigt ihn nur jetzt. Der alte Recovery-Code gilt dann nicht mehr."
+
+#: src/lib/financePlan/speicher.ts
+msgid "Vergisst du dein Fulmio-Passwort, ist der Finanzplan verloren. Ein neuer Recovery-Code rettet beides."
+msgstr "Vergisst du dein Fulmio-Passwort, ist der Finanzplan verloren. Ein neuer Recovery-Code rettet beides."
+
+#: src/components/financePlan/dialoge/Speicher.tsx
+msgid "Vergisst du dein Fulmio-Passwort, ist der Plan verloren. Ein neuer Recovery-Code rettet beides."
+msgstr "Vergisst du dein Fulmio-Passwort, ist der Plan verloren. Ein neuer Recovery-Code rettet beides."
+
 #: src/components/financePlan/views/Ausgaben.tsx
 msgid "Vergleichen mit"
 msgstr "Vergleichen mit"
@@ -10050,18 +10112,6 @@ msgstr "Wie viel ihr im Jahr spart und wie viel das Ersparte im selben Jahr einb
 msgid "wieder eingeschaltet"
 msgstr "wieder eingeschaltet"
 
-#: src/components/financePlan/dialoge/Speicher.tsx
-msgid "Wiederherstellungscode"
-msgstr "Wiederherstellungscode"
-
-#: src/components/financePlan/dialoge/Speicher.tsx
-msgid "Wiederherstellungscode anlegen"
-msgstr "Wiederherstellungscode anlegen"
-
-#: src/lib/financePlan/speicher.ts
-msgid "Wiederherstellungscode gespeichert."
-msgstr "Wiederherstellungscode gespeichert."
-
 #: src/components/financePlan/views/Welcome.tsx
 msgid "Wir haben ein Depot oder wollen eins"
 msgstr "Wir haben ein Depot oder wollen eins"
@@ -10241,6 +10291,15 @@ msgstr "z. B. Wohnung, Auto"
 #: src/components/financePlan/views/zeile.tsx
 msgid "Zählt mit. Klicken zum Ausschalten"
 msgstr "Zählt mit. Klicken zum Ausschalten"
+
+#: src/components/financePlan/dialoge/Speicher.tsx
+msgid "Zeig {name} diesen Code oder lies ihn vor. {name} öffnet in Fulmio den Finanzplan und gibt ihn dort ein, einmal genügt."
+msgstr "Zeig {name} diesen Code oder lies ihn vor. {name} öffnet in Fulmio den Finanzplan und gibt ihn dort ein, einmal genügt."
+
+#. placeholder {0}: namen.join(', ')
+#: src/components/financePlan/dialoge/Speicher.tsx
+msgid "Zeig diesen Code allen, die noch fehlen: {0}. Sie öffnen in Fulmio den Finanzplan und geben ihn dort ein, einmal genügt."
+msgstr "Zeig diesen Code allen, die noch fehlen: {0}. Sie öffnen in Fulmio den Finanzplan und geben ihn dort ein, einmal genügt."
 
 #: src/components/financePlan/diagramme/Lebenslinie.tsx
 #: src/components/financePlan/views/DepotListe.tsx
@@ -10603,14 +10662,6 @@ msgstr "Zum Beispiel eine Anzahlung: Der Betrag wird im Zielmonat vom Kapital ab
 #: src/components/financePlan/views/ContextRow.tsx
 msgid "Zum nächsten Monat"
 msgstr "Zum nächsten Monat"
-
-#: src/components/financePlan/Kopfzeile.tsx
-msgid "Zum Öffnen wird das Finanzplan-Passwort gebraucht"
-msgstr "Zum Öffnen wird das Finanzplan-Passwort gebraucht"
-
-#: src/components/financePlan/dialoge/Speicher.tsx
-msgid "Zum Öffnen wird das Finanzplan-Passwort gebraucht. Lade die Seite neu."
-msgstr "Zum Öffnen wird das Finanzplan-Passwort gebraucht. Lade die Seite neu."
 
 #: src/components/financePlan/views/Rueckblick.tsx
 msgid "Zum Plan"

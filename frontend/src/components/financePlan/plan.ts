@@ -2,7 +2,7 @@ import { createAnfrage } from '$lib/financePlan/anfrage';
 import { download } from '$lib/financePlan/download';
 import { schluesselSpeicher } from '$lib/financePlan/schluesselSpeicher';
 import { createSitzung } from '$lib/financePlan/sitzung';
-import { createSpeicher, type Speicher } from '$lib/financePlan/speicher';
+import { createSpeicher, type Konto, type Speicher } from '$lib/financePlan/speicher';
 import { createAktionen, type Erinnerungspush } from './aktionen';
 import { speicherFragen } from './dialoge/Speicher';
 import { createFenster } from './fenster';
@@ -14,6 +14,8 @@ export interface FinanzplanDeps {
 	apiBaseUrl: string;
 	getToken(): string | null;
 	userId: string;
+	/** The Fulmio password opens the plan, see konto.ts */
+	konto: Konto;
 	navigate(path: string): void;
 	/** Checks the session; if it has expired, AuthGuard shows the sign-in and this page disappears */
 	onSessionExpired(): void;
@@ -36,6 +38,7 @@ export function createFinanzplan(deps: FinanzplanDeps) {
 	});
 	const speicher = createSpeicher(
 		{
+			konto: deps.konto,
 			anfrage,
 			userId: deps.userId,
 			getToken: deps.getToken,

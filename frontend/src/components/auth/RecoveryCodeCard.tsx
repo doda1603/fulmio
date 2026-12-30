@@ -65,7 +65,7 @@ export function RecoveryCodeCard({ code, confirmed, onConfirm, note }: Props) {
 			</p>
 
 			<p className="m-0 mt-4 text-[13px] leading-relaxed text-(--au-ink-2)">
-				{t`Falls du dein Passwort vergisst, bringt er dein Konto und deine verschlüsselten Nachrichten zurück. Eine E-Mail dafür gibt es nicht, und wir kennen den Code auch nicht.`}{' '}{note}
+				{t`Falls du dein Passwort vergisst, bringt er dein Konto zurück, samt Finanzplan und verschlüsselten Nachrichten. Eine E-Mail dafür gibt es nicht, und wir kennen den Code auch nicht.`}{' '}{note}
 			</p>
 
 			<label className="au-check-row mt-4 flex cursor-pointer items-center gap-3 rounded-2xl px-3.5 py-3 text-sm font-semibold text-(--au-ink)">

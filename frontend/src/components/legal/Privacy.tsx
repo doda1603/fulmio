@@ -33,7 +33,7 @@ export function Privacy() {
 			<ul>
 				<li>{t`Die App zeigt keine Werbung und verkauft keine Daten. Dienste, die dich über andere Seiten hinweg verfolgen, gibt es nicht.`}</li>
 				<li>{t`Ein Konto braucht nur einen Benutzernamen und ein Passwort, keine E-Mail-Adresse und keinen echten Namen.`}</li>
-				<li>{t`Dein Finanzplan ist Ende-zu-Ende verschlüsselt, der Betreiber kann ihn nicht lesen. Nachrichten in Crew sind das nicht, außer in Unterhaltungen zu zweit, in denen beide es eingerichtet haben.`}</li>
+				<li>{t`Dein Finanzplan ist Ende-zu-Ende verschlüsselt, der Betreiber kann ihn nicht lesen. Nachrichten in Crew sind das nicht, außer in Unterhaltungen zu zweit, sobald beide ihre Schlüssel haben.`}</li>
 				<li>{t`An eine KI geht von dir nur etwas, wenn du vorher zustimmst.`}</li>
 				<li>
 					<Trans>
@@ -67,7 +67,7 @@ export function Privacy() {
 			<h3>{t`Einkaufsliste`}</h3>
 			<p>{t`Gespeichert werden Listen, Artikel, Vorlagen und wer wann was abgehakt hat, daraus entstehen Statistik und Vorschläge. Wer eine geteilte Liste mitbenutzt, sieht das auch. Den QR-Code zu einem Einladungslink zeichnet dein Gerät selbst.`}</p>
 			<h3>{t`Finanzplan`}</h3>
-			<p>{t`Dein Plan wird auf deinem Gerät verschlüsselt. Der Server kennt nur, wer ihn teilt und wann er gespeichert wurde. Frühere Stände bleiben 30 Tage, ebenfalls verschlüsselt. Auf Geräten, auf denen du angemeldet bist, liegt eine lesbare Kopie.`}</p>
+			<p>{t`Dein Plan wird auf deinem Gerät verschlüsselt. Den Schlüssel dafür speichert der Server für jeden, der den Plan teilt, so verpackt, dass ihn nur das eigene Passwort oder der eigene Recovery-Code öffnet. Er kennt sonst nur, wer den Plan teilt und wann er gespeichert wurde. Frühere Stände bleiben 30 Tage, ebenfalls verschlüsselt. Auf Geräten, auf denen du angemeldet bist, liegt eine lesbare Kopie.`}</p>
 			<h3>{t`Verbrauchstracker, Kryptokurse und Währungsrechner`}</h3>
 			<p>{t`Gespeichert werden deine Zähler, Stände und Preise, deine ausgewählten Coins und Währungen. Die Kurse holt der Server, der Anbieter erfährt nichts über dich.`}</p>
 			<h3>{t`Crew`}</h3>

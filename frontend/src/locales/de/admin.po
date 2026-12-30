@@ -69,8 +69,8 @@ msgstr "{0} gelöscht"
 #. placeholder {0}: toRemove?.member.username ?? ''
 #. placeholder {1}: toRemove?.plan.name ?? ''
 #: src/components/admin/AdminFinancePlans.tsx
-msgid "{0} sieht „{1}“ dann nicht mehr. Der Plan selbst bleibt unverändert. Wer das Finanzplan-Passwort kennt, könnte eine früher heruntergeladene Kopie aber weiter lesen."
-msgstr "{0} sieht „{1}“ dann nicht mehr. Der Plan selbst bleibt unverändert. Wer das Finanzplan-Passwort kennt, könnte eine früher heruntergeladene Kopie aber weiter lesen."
+msgid "{0} sieht „{1}“ dann nicht mehr. Der Plan selbst bleibt unverändert. Was die Person früher heruntergeladen hat, kann sie weiter lesen."
+msgstr "{0} sieht „{1}“ dann nicht mehr. Der Plan selbst bleibt unverändert. Was die Person früher heruntergeladen hat, kann sie weiter lesen."
 
 #. placeholder {0}: toDelete?.username ?? ''
 #: src/components/admin/AdminUsers.tsx
@@ -963,8 +963,8 @@ msgid "Weniger Nutzungen"
 msgstr "Weniger Nutzungen"
 
 #: src/components/admin/AdminFinancePlans.tsx
-msgid "Wer welchen Finanzplan teilt. Die Pläne sind verschlüsselt, du siehst nur Namen, Mitglieder und Größe. Wer neu dazukommt, braucht das Finanzplan-Passwort der anderen."
-msgstr "Wer welchen Finanzplan teilt. Die Pläne sind verschlüsselt, du siehst nur Namen, Mitglieder und Größe. Wer neu dazukommt, braucht das Finanzplan-Passwort der anderen."
+msgid "Wer welchen Finanzplan teilt. Die Pläne sind verschlüsselt, du siehst nur Namen, Mitglieder und Größe. Wer neu dazukommt, braucht einmal einen Code von jemandem, der den Plan schon öffnet."
+msgstr "Wer welchen Finanzplan teilt. Die Pläne sind verschlüsselt, du siehst nur Namen, Mitglieder und Größe. Wer neu dazukommt, braucht einmal einen Code von jemandem, der den Plan schon öffnet."
 
 #: src/lib/adminInsights.ts
 msgid "Wetter"

@@ -2,7 +2,6 @@
 // Node instead of jsdom: real blob streams, CompressionStream and WebCrypto as in the browser
 import { describe, expect, it } from 'vitest';
 import {
-	applyPendingSlots,
 	b64,
 	decrypt,
 	deriveKey,
@@ -11,9 +10,7 @@ import {
 	encryptV2,
 	importDataKey,
 	KDF_ITER,
-	MAX_KEYS,
 	newDataKey,
-	newFinanceCode,
 	newSalt,
 	normalizeFinanceCode,
 	openSlot,
@@ -25,12 +22,15 @@ import {
 	type Envelope,
 	type EnvelopeV2,
 	type KeySlot,
-	type PendingSlot,
 } from './envelope';
+import { newCode } from '../crypto/keySlots';
 import { mergePlan } from './merge';
 import { newData } from './model';
 
 const ITER = 1000; // fast in the test; the app uses KDF_ITER
+
+/** As the app made them until December 30, 2026 */
+const newFinanceCode = () => `PLAN-${newCode(16)}`;
 
 describe('envelope', () => {
 	it('encrypts packed and reads it back with the same passphrase', async () => {
@@ -128,10 +128,8 @@ describe('envelope v2: Datenschlüssel mit Zugängen', () => {
 		expect((await openSlot(env, 'geheim', 'password')).slot.salt).toBe(salt);
 	});
 
-	it('Wiederherstellungscodes: Form, Zufall und tolerantes Lesen', () => {
+	it('liest Wiederherstellungscodes von früher, wie auch immer sie jemand abtippt', () => {
 		const code = newFinanceCode();
-		expect(code).toMatch(/^PLAN-[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{4}){3}$/);
-		expect(new Set(Array.from({ length: 50 }, newFinanceCode)).size).toBe(50);
 		expect(normalizeFinanceCode(code)).toBe(code.slice(5).replace(/-/g, ''));
 		expect(normalizeFinanceCode('plan-0O1I-L000-abcd-efgh')).toBe('0011100' + '0ABCDEFGH');
 		expect(normalizeFinanceCode('PLAN-1234')).toBeNull();
@@ -147,84 +145,6 @@ describe('unwrapSlot', () => {
 			if (fits) expect(await unwrapSlot(slot, kek)).toHaveLength(32);
 			else await expect(unwrapSlot(slot, kek)).rejects.toMatchObject({ name: 'OperationError' });
 		}
-	});
-});
-
-describe('applyPendingSlots: hier geänderte Zugänge überstehen einen Konflikt', () => {
-	const plan = { app: 'Finanzplan' };
-	async function zugang(geheim: string) {
-		const salt = newSalt();
-		return { salt, iter: ITER, kek: await deriveKey(geheim, salt, ITER) } satisfies PendingSlot;
-	}
-
-	it('behält das eigene neue Passwort und den Code vom Server', async () => {
-		const { raw, key } = await newDataKey();
-		const altPw = await zugang('alt'),
-			code = newFinanceCode(),
-			codeZ = await zugang(normalizeFinanceCode(code)!);
-		const vomServer: KeySlot[] = [await wrapSlot(raw, altPw.kek, 'password', altPw.salt, ITER), await wrapSlot(raw, codeZ.kek, 'recovery', codeZ.salt, ITER)];
-		const neuPw = await zugang('neu');
-		const keys = await applyPendingSlots(vomServer, raw, new Map([['password', neuPw]]));
-		expect(keys.map((k) => k.type)).toEqual(['password', 'recovery']);
-		expect(keys[0].salt).toBe(neuPw.salt);
-		expect(keys[1]).toEqual(vomServer[1]);
-		const env = JSON.parse(await encryptV2(plan, key, keys)) as EnvelopeV2;
-		expect(await decrypt(env, await importDataKey((await openSlot(env, 'neu', 'password')).raw))).toEqual(plan);
-		expect(await decrypt(env, await importDataKey((await openSlot(env, code, 'recovery')).raw))).toEqual(plan);
-		await expect(openSlot(env, 'alt', 'password')).rejects.toThrow('Das Passwort passt nicht.');
-	});
-
-	it('behält einen Code, den ein anderes Gerät gleichzeitig angelegt hat', async () => {
-		const { raw, key } = await newDataKey();
-		const pw = await zugang('pw'),
-			alterCode = await zugang('ALT'),
-			codeDort = newFinanceCode(),
-			codeDortZ = await zugang(normalizeFinanceCode(codeDort)!),
-			codeHier = newFinanceCode(),
-			codeHierZ = { ...(await zugang(normalizeFinanceCode(codeHier)!)), ersetzt: [alterCode.salt] };
-		// The other device has already replaced the old code with a new one and saved, here it was replaced at the same time
-		const vomServer: KeySlot[] = [await wrapSlot(raw, pw.kek, 'password', pw.salt, ITER), await wrapSlot(raw, codeDortZ.kek, 'recovery', codeDortZ.salt, ITER)];
-		const keys = await applyPendingSlots(vomServer, raw, new Map([['recovery', codeHierZ]]));
-		expect(keys.map((k) => k.salt)).toEqual([pw.salt, codeDortZ.salt, codeHierZ.salt]);
-		const env = JSON.parse(await encryptV2(plan, key, keys)) as EnvelopeV2;
-		expect(await decrypt(env, await importDataKey((await openSlot(env, codeDort, 'recovery')).raw))).toEqual(plan);
-		expect(await decrypt(env, await importDataKey((await openSlot(env, codeHier, 'recovery')).raw))).toEqual(plan);
-		// The replaced old code is dropped
-		const mitAltem = await applyPendingSlots([...vomServer, await wrapSlot(raw, alterCode.kek, 'recovery', alterCode.salt, ITER)], raw, new Map([['recovery', codeHierZ]]));
-		expect(mitAltem.map((k) => k.salt)).not.toContain(alterCode.salt);
-	});
-
-	it('bleibt bei höchstens vier Zugängen, die eigenen bleiben', async () => {
-		const { raw } = await newDataKey();
-		const pw = await zugang('pw');
-		const fremde = await Promise.all(['a', 'b', 'c'].map((x) => zugang(x)));
-		const hier = { ...(await zugang('hier')), ersetzt: [] };
-		const vomServer: KeySlot[] = [await wrapSlot(raw, pw.kek, 'password', pw.salt, ITER), ...(await Promise.all(fremde.map((z) => wrapSlot(raw, z.kek, 'recovery', z.salt, ITER))))];
-		const keys = await applyPendingSlots(vomServer, raw, new Map([['recovery', hier]]));
-		expect(keys).toHaveLength(MAX_KEYS);
-		expect(keys[0].salt).toBe(pw.salt);
-		expect(keys.map((k) => k.salt)).toContain(hier.salt);
-	});
-
-	it('packt einen neuen Code um einen anderen Datenschlüssel neu ein', async () => {
-		// Created here with data key A, the server sends data key B (both devices switched over at the same time)
-		const a = await newDataKey(),
-			b = await newDataKey();
-		const pw = await zugang('geheim');
-		const code = newFinanceCode(),
-			codeZ = await zugang(normalizeFinanceCode(code)!);
-		const vomServer = [await wrapSlot(b.raw, pw.kek, 'password', pw.salt, ITER)];
-		const keys = await applyPendingSlots(vomServer, b.raw, new Map([['recovery', codeZ]]));
-		const env = JSON.parse(await encryptV2(plan, b.key, keys)) as EnvelopeV2;
-		expect(await decrypt(env, await importDataKey((await openSlot(env, code, 'recovery')).raw))).toEqual(plan);
-		expect(a.raw).not.toEqual(b.raw);
-	});
-
-	it('übernimmt ohne offene Zugänge einfach die vom Server', async () => {
-		const { raw } = await newDataKey();
-		const pw = await zugang('x');
-		const vomServer = [await wrapSlot(raw, pw.kek, 'password', pw.salt, ITER)];
-		expect(await applyPendingSlots(vomServer, raw, new Map())).toEqual(vomServer);
 	});
 });
 

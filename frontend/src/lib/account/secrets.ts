@@ -50,7 +50,7 @@ const slotOf = (way: Way, id: string) => bytes(`fulmio account key 1|${way}|${id
 /* eslint-enable no-restricted-syntax */
 
 const bytes = (text: string) => new TextEncoder().encode(text);
-const hex = (data: Uint8Array) => Array.from(data, (b) => b.toString(16).padStart(2, '0')).join('');
+export const hex = (data: Uint8Array) => Array.from(data, (b) => b.toString(16).padStart(2, '0')).join('');
 
 const spread = (info: string) => ({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(32), info: bytes(info) });
 
@@ -141,7 +141,8 @@ export async function fromCode(typed: string, iter = KDF_ITER): Promise<Derived>
 
 // ---- Account key
 
-async function fromKey(raw: Uint8Array<ArrayBuffer>, info: string, length: number): Promise<Uint8Array> {
+/** Something of its own that is calculated from a key, and from which nobody can calculate the key */
+export async function fromKey(raw: Uint8Array<ArrayBuffer>, info: string, length: number): Promise<Uint8Array> {
 	const base = await crypto.subtle.importKey('raw', raw, 'HKDF', false, ['deriveBits']);
 	return new Uint8Array(await crypto.subtle.deriveBits(spread(info), base, length * 8));
 }
@@ -152,20 +153,32 @@ export const newAccountKey = () => accountKeyFrom(crypto.getRandomValues(new Uin
 /** Shows the server that this device has the key: whoever has only stolen a session cannot replace what it protects. */
 export const keyProof = async ({ raw }: AccountKey): Promise<string> => b64(await fromKey(raw, KEY_PROOF, 32));
 
-export async function wrapKey({ id, raw }: AccountKey, kek: CryptoKey, way: Way): Promise<KeySlot> {
+async function wrap(raw: Uint8Array<ArrayBuffer>, kek: CryptoKey, additionalData: Uint8Array<ArrayBuffer>): Promise<KeySlot> {
 	const iv = crypto.getRandomValues(new Uint8Array(12));
-	return { iv: b64(iv), wk: b64(new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: slotOf(way, id) }, kek, raw))) };
+	return { iv: b64(iv), wk: b64(new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData }, kek, raw))) };
 }
 
-/** null if this key does not open it, or if there is something else inside than what it says */
-export async function unwrapKey(slot: KeySlot, id: string, kek: CryptoKey, way: Way): Promise<AccountKey | null> {
+/** null if the key does not fit, or if there is anything but 32 bytes inside */
+async function unwrap({ iv, wk }: KeySlot, kek: CryptoKey, additionalData: Uint8Array<ArrayBuffer>): Promise<Uint8Array<ArrayBuffer> | null> {
 	try {
-		const raw = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unB64(slot.iv), additionalData: slotOf(way, id) }, kek, unB64(slot.wk)));
-		const key = raw.length === 32 ? await accountKeyFrom(raw) : null;
-		return key?.id === id ? key : null;
+		const raw = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unB64(iv), additionalData }, kek, unB64(wk)));
+		return raw.length === 32 ? raw : null;
 	} catch {
 		return null;
 	}
 }
 
+export const wrapKey = ({ id, raw }: AccountKey, kek: CryptoKey, way: Way): Promise<KeySlot> => wrap(raw, kek, slotOf(way, id));
+
+/** null if this key does not open it, or if there is something else inside than what it says */
+export async function unwrapKey(slot: KeySlot, id: string, kek: CryptoKey, way: Way): Promise<AccountKey | null> {
+	const raw = await unwrap(slot, kek, slotOf(way, id));
+	const key = raw && (await accountKeyFrom(raw));
+	return key?.id === id ? key : null;
+}
+
 export const sealingKey = ({ raw }: AccountKey) => importDataKey(raw);
+
+/** Another key, wrapped with the account key. `bound` says what it is for, so that nobody can swap two of them. */
+export const sealed = async (key: AccountKey, bound: string, raw: Uint8Array<ArrayBuffer>): Promise<KeySlot> => wrap(raw, await sealingKey(key), bytes(bound));
+export const unsealed = async (key: AccountKey, bound: string, slot: KeySlot): Promise<Uint8Array<ArrayBuffer> | null> => unwrap(slot, await sealingKey(key), bytes(bound));

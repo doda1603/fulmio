@@ -74,18 +74,23 @@ export interface Shown extends Derived {
 	next?: SignIn;
 }
 
+/** How many earlier keys a device keeps */
+const EARLIER = 5;
+
 interface Deps {
 	api: AccountApi;
 	store: AccountStore;
 	/** Opens the root key Crew had before, with the code of that time. Fails with `WrongCode`. */
 	openCrew: (code: string) => Promise<Uint8Array<ArrayBuffer>>;
+	/** Another key counts now. Whatever the one before was used for is wrapped again, see planKey.ts. */
+	moved?: (before: AccountKey, now: AccountKey) => Promise<unknown>;
 	/** Signing out deletes the key. Whatever still runs then must not put it away again. */
 	signedIn?: () => boolean;
 	/** Rounds of the derivation, less of them in the tests */
 	iter?: number;
 }
 
-export function createAccountKeys({ api, store, openCrew, signedIn = () => true, iter }: Deps) {
+export function createAccountKeys({ api, store, openCrew, moved, signedIn = () => true, iter }: Deps) {
 	/** The password never goes along, not even for accounts from before. */
 	async function show(username: string, password: string): Promise<Shown> {
 		const { salt = '', old } = await api.salt(username);
@@ -101,8 +106,15 @@ export function createAccountKeys({ api, store, openCrew, signedIn = () => true,
 		return { shown: { proof: next?.proof ?? proof, kek }, keys };
 	}
 
-	async function keep(user: string, { id, raw }: AccountKey, coded: boolean) {
-		if (signedIn()) await store.saveAccount(user, { id, raw, coded });
+	/** `before`: what the server had until now, if this device did not have it anyway */
+	async function keep(user: string, { id, raw }: AccountKey, coded: boolean, before?: AccountKey | null) {
+		const here = await store.account(user);
+		const earlier = [here, before, ...(here?.earlier ?? [])].flatMap((key, i, all) => (key && key.id !== id && all.findIndex((other) => other?.id === key.id) === i ? [{ id: key.id, raw: key.raw }] : []));
+		if (!signedIn()) return;
+		await store.saveAccount(user, { id, raw, coded, ...(earlier.length > 0 && { earlier: earlier.slice(0, EARLIER) }) });
+		// If that fails now, the next one who opens it does it: the old key is still here
+		const last = before ?? here;
+		if (last && last.id !== id) await moved?.({ id: last.id, raw: last.raw }, { id, raw }).catch((error) => console.error('Account key:', error));
 	}
 
 	const inDevice = async (user: string): Promise<AccountKey | null> => {
@@ -186,9 +198,9 @@ export function createAccountKeys({ api, store, openCrew, signedIn = () => true,
 		/** A new key, if nobody can open the old one any more or if somebody else can. */
 		async beginAnew(who: Who, password: string, code: string): Promise<void> {
 			const { shown, keys } = await check(who, password);
-			const [key, derived] = [await newAccountKey(), await fromCode(code, iter)];
+			const [key, derived, before] = [await newAccountKey(), await fromCode(code, iter), await find(who.id, shown, keys)];
 			await api.put({ proof: shown.proof, was: keys.key?.id ?? '', key: await wrapped(key, shown.kek, derived), code: derived.proof });
-			await keep(who.id, key, true);
+			await keep(who.id, key, true, before);
 		},
 
 		/** Gives back the token of the session that goes on. */

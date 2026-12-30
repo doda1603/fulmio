@@ -83,7 +83,7 @@ func TestFinancePlanAccessControl(t *testing.T) {
 	day1 := time.Date(2026, 12, 1, 9, 0, 0, 0, time.UTC)
 	// Without a plan id, like the app before its first save (and older app versions)
 	save := func(u *models.User, ct string, base int, at time.Time, checkpoint bool) (string, int, error) {
-		return repo.Save(u.ID, "", financeEnvelope(ct), base, checkpoint, at)
+		return repo.Save(u.ID, "", financeEnvelope(ct), base, checkpoint, nil, at)
 	}
 	versionsOf := func(u *models.User) []int {
 		t.Helper()
@@ -110,10 +110,10 @@ func TestFinancePlanAccessControl(t *testing.T) {
 	}
 
 	// Nothing before the first save.
-	if p, err := repo.ForUser(anna.ID); err != nil || p != nil {
+	if p, err := repo.ForUser(anna.ID, day1); err != nil || p != nil {
 		t.Fatalf("plan before first save = %v, %v", p, err)
 	}
-	if _, _, err := repo.Save(anna.ID, "", `{"szenarien":[]}`, 0, false, day1); !errors.Is(err, models.ErrFinancePlanBadData) {
+	if _, _, err := repo.Save(anna.ID, "", `{"szenarien":[]}`, 0, false, nil, day1); !errors.Is(err, models.ErrFinancePlanBadData) {
 		t.Fatalf("a readable plan must be refused, got %v", err)
 	}
 
@@ -122,7 +122,7 @@ func TestFinancePlanAccessControl(t *testing.T) {
 	if err != nil || v != 1 || firstID == "" {
 		t.Fatalf("first save = %d, %v", v, err)
 	}
-	plan, err := repo.ForUser(anna.ID)
+	plan, err := repo.ForUser(anna.ID, day1)
 	if err != nil || plan == nil || plan.ID != firstID || plan.Data == nil || !strings.Contains(*plan.Data, `"one"`) || len(plan.Members) != 1 {
 		t.Fatalf("plan after first save = %+v, %v", plan, err)
 	}
@@ -131,13 +131,13 @@ func TestFinancePlanAccessControl(t *testing.T) {
 	if _, err := repo.AddMember(plan.ID, ben.ID); err != nil {
 		t.Fatalf("add member: %v", err)
 	}
-	benPlan, err := repo.ForUser(ben.ID)
+	benPlan, err := repo.ForUser(ben.ID, day1)
 	if err != nil || benPlan == nil || benPlan.ID != plan.ID || len(benPlan.Members) != 2 {
 		t.Fatalf("Ben's plan = %+v, %v", benPlan, err)
 	}
 
 	// Ben saves on top of version 1 (naming the plan, like the app), Anna's save from version 1 is now stale.
-	if _, v, err := repo.Save(ben.ID, plan.ID, financeEnvelope("two"), 1, false, day1.Add(time.Hour)); err != nil || v != 2 {
+	if _, v, err := repo.Save(ben.ID, plan.ID, financeEnvelope("two"), 1, false, nil, day1.Add(time.Hour)); err != nil || v != 2 {
 		t.Fatalf("Ben's save = %d, %v", v, err)
 	}
 	if _, v, err := save(anna, "stale", 1, day1.Add(2*time.Hour), false); !errors.Is(err, models.ErrFinancePlanConflict) || v != 2 {
@@ -148,7 +148,7 @@ func TestFinancePlanAccessControl(t *testing.T) {
 	}
 
 	// Cara sees nothing of it.
-	if p, err := repo.ForUser(cara.ID); err != nil || p != nil {
+	if p, err := repo.ForUser(cara.ID, day1); err != nil || p != nil {
 		t.Errorf("Cara sees a plan: %+v, %v", p, err)
 	}
 	if _, err := repo.VersionData(cara.ID, 1); !errors.Is(err, sql.ErrNoRows) {
@@ -230,10 +230,10 @@ func TestFinancePlanAccessControl(t *testing.T) {
 		t.Errorf("adding someone with an own plan = %v, want ErrFinancePlanTaken", err)
 	}
 	// A save naming another plan than the user's own is refused and names the right one.
-	if id, _, err := repo.Save(cara.ID, plan.ID, financeEnvelope("wrong plan"), 1, false, later); !errors.Is(err, models.ErrFinancePlanMoved) || id != caraID {
+	if id, _, err := repo.Save(cara.ID, plan.ID, financeEnvelope("wrong plan"), 1, false, nil, later); !errors.Is(err, models.ErrFinancePlanMoved) || id != caraID {
 		t.Errorf("save for a plan Cara is not in = %q, %v; want ErrFinancePlanMoved naming %q", id, err, caraID)
 	}
-	if p, _ := repo.ForUser(anna.ID); p == nil || p.Data == nil || strings.Contains(*p.Data, "wrong plan") {
+	if p, _ := repo.ForUser(anna.ID, day1); p == nil || p.Data == nil || strings.Contains(*p.Data, "wrong plan") {
 		t.Error("a refused save for another plan must not change it")
 	}
 
@@ -265,7 +265,7 @@ func TestFinancePlanAccessControl(t *testing.T) {
 	if err := repo.RemoveMember(plan.ID, ben.ID); err != nil {
 		t.Fatalf("remove member: %v", err)
 	}
-	if p, _ := repo.ForUser(ben.ID); p != nil {
+	if p, _ := repo.ForUser(ben.ID, day1); p != nil {
 		t.Error("Ben still sees the plan after removal")
 	}
 	if list := versionsOf(ben); len(list) != 0 {
@@ -274,10 +274,10 @@ func TestFinancePlanAccessControl(t *testing.T) {
 	if _, _, err := save(ben, "orphan", 5, later, false); !errors.Is(err, sql.ErrNoRows) {
 		t.Errorf("save after removal = %v, want sql.ErrNoRows", err)
 	}
-	if id, _, err := repo.Save(ben.ID, plan.ID, financeEnvelope("orphan"), 5, false, later); !errors.Is(err, models.ErrFinancePlanMoved) || id != "" {
+	if id, _, err := repo.Save(ben.ID, plan.ID, financeEnvelope("orphan"), 5, false, nil, later); !errors.Is(err, models.ErrFinancePlanMoved) || id != "" {
 		t.Errorf("save naming the old plan after removal = %q, %v; want ErrFinancePlanMoved without a plan", id, err)
 	}
-	if p, _ := repo.ForUser(ben.ID); p != nil {
+	if p, _ := repo.ForUser(ben.ID, day1); p != nil {
 		t.Error("a refused save must not create a plan for Ben")
 	}
 
@@ -317,4 +317,83 @@ func TestFinanceReminderModelCoversSchema(t *testing.T) {
 			t.Errorf("field with `db:%q` has no column", column)
 		}
 	}
+}
+
+func TestCrewFinanceKeys(t *testing.T) {
+	f := crewTest(t, "anna", "ben", "cara")
+	f.forgetKeys()
+	repo, users := NewFinancePlanRepository(f.repo.db), &UserRepository{db: f.repo.db}
+	f.must(repo.EnsureSchema())
+	f.must(repo.EnsureSchema())
+	anna, ben, cara := f.users["anna"], f.users["ben"], f.users["cara"]
+	now := time.Date(2026, 12, 30, 9, 0, 0, 0, time.UTC)
+	t.Cleanup(func() {
+		for _, id := range f.users {
+			repo.DeleteUserData(id)
+		}
+	})
+	for _, id := range f.users {
+		f.must(users.PutKey(id, "", testKey(id), ""))
+	}
+	keyOf := func(id, mark string) *models.FinanceKeyRequest {
+		return &models.FinanceKeyRequest{FinanceKey: models.FinanceKey{KeyID: testKey(id).ID, DataID: "data", IV: "iv", WK: mark}, Proof: testKey(id).Proof}
+	}
+	const locked = `{"v":2,"kdf":"PBKDF2-SHA256","keys":[],"iv":"aXY=","ct":"Y3Q="}`
+	view := func(id string) *models.FinancePlanView {
+		t.Helper()
+		plan, err := repo.ForUser(id, now)
+		f.must(err)
+		return plan
+	}
+
+	// A plan nobody could open must not get in, nor half of it
+	_, _, err := repo.Save(anna, "", locked, 0, false, nil, now)
+	f.wants(err, models.ErrFinancePlanBadData)
+	stolen := keyOf(anna, "x")
+	stolen.Proof = "geraten"
+	_, _, err = repo.Save(anna, "", locked, 0, false, stolen, now)
+	f.wants(err, ErrKeysMoved)
+	f.equal("nothing there", view(anna) == nil, true)
+	plan, _, err := repo.Save(anna, "", locked, 0, false, keyOf(anna, "von anna"), now)
+	f.must(err)
+	_, version, err := repo.Save(anna, plan, locked, 1, false, nil, now)
+	f.must(err)
+	f.equal("once is enough", []any{version, view(anna).Key.WK}, []any{2, "von anna"})
+
+	// Ben comes in with a code
+	_, err = repo.AddMember(plan, ben)
+	f.must(err)
+	f.equal("not yet", []any{view(ben).Key == nil, view(ben).Pass == nil, view(anna).Members[0].HasKey, view(anna).Members[1].HasKey}, []any{true, true, true, false})
+	_, _, err = repo.Save(ben, plan, locked, 2, false, nil, now)
+	f.wants(err, models.ErrFinancePlanBadData)
+	pass := &models.FinancePass{Iter: 600_000, Salt: "s", IV: "i", WK: "w"}
+	f.wants(repo.PutPass(ben, plan, testKey(ben).ID, testKey(ben).Proof, pass, now), ErrKeysMoved)
+	f.wants(repo.PutPass(anna, plan, testKey(anna).ID, "geraten", pass, now), ErrKeysMoved)
+	f.wants(repo.PutPass(cara, plan, testKey(cara).ID, testKey(cara).Proof, pass, now), models.ErrFinancePlanMoved)
+	f.must(repo.PutPass(anna, plan, testKey(anna).ID, testKey(anna).Proof, pass, now.AddDate(0, 0, -8)))
+	f.equal("too late", view(ben).Pass == nil, true)
+	f.must(repo.PutPass(anna, plan, testKey(anna).ID, testKey(anna).Proof, pass, now))
+	f.equal("for Ben, not for who is in already", []any{*view(ben).Pass, view(anna).Pass == nil}, []any{*pass, true})
+	f.wants(repo.PutKey(ben, plan, &models.FinanceKeyRequest{FinanceKey: keyOf(ben, "x").FinanceKey, Proof: "geraten"}), ErrKeysMoved)
+	f.wants(repo.PutKey(cara, plan, keyOf(cara, "x")), models.ErrFinancePlanMoved)
+	f.must(repo.PutKey(ben, plan, keyOf(ben, "von ben")))
+	var passes int
+	f.must(f.repo.db.Get(&passes, `SELECT COUNT(*) FROM finance_plan_passes WHERE plan_id = ?`, plan))
+	f.equal("the code is used up", []any{passes, view(ben).Key.WK, view(anna).Key.WK}, []any{0, "von ben", "von anna"})
+
+	// Whoever leaves takes their key along, and comes back without one
+	f.must(repo.RemoveMember(plan, ben))
+	_, err = repo.AddMember(plan, ben)
+	f.must(err)
+	f.equal("without a key again", view(ben).Key == nil, true)
+	id, key, err := repo.Key(anna)
+	f.must(err)
+	f.equal("alone", []any{id, key.WK}, []any{plan, "von anna"})
+	id, key, err = repo.Key(cara)
+	f.must(err)
+	f.equal("no plan", []any{id, key == nil}, []any{"", true})
+	f.must(repo.Delete(plan))
+	var left int
+	f.must(f.repo.db.Get(&left, `SELECT COUNT(*) FROM finance_plan_keys WHERE plan_id = ?`, plan))
+	f.equal("nothing stays", left, 0)
 }

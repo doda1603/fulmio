@@ -889,7 +889,8 @@ a.btn { text-decoration: none; }
 .sa-code { margin: 14px 0 6px; padding: 12px 14px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface-2); font: 600 19px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .06em; text-align: center; user-select: all; overflow-wrap: anywhere; }
 .sa-link { padding: 0; border: 0; background: none; color: var(--text-2); font: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .sa-link:hover { color: var(--text); }
-.modal .m-body p.sa-alt, .modal .m-body .sa-code + p.small-print { margin-top: 10px; }
+.modal .m-body .sa-alt, .modal .m-body .sa-code + .small-print { margin-top: 10px; }
+.modal .m-body .sa-alt p { margin: 6px 0 0; }
 /* Fulmio: deviation of an actual balance from the plan (month by month) */
 .sa-ist-diff { display: block; margin-top: 3px; font-size: 11.5px; font-weight: 600; color: var(--text-3); text-align: right; white-space: nowrap; }
 .sa-ist-diff.pos { color: var(--ok); }

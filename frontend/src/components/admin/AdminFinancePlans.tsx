@@ -77,7 +77,7 @@ export function AdminFinancePlans() {
 			<div className="space-y-4 sm:space-y-5">
 				<PageHeader
 					title={t`Finanzpläne`}
-					subtitle={t`Wer welchen Finanzplan teilt. Die Pläne sind verschlüsselt, du siehst nur Namen, Mitglieder und Größe. Wer neu dazukommt, braucht das Finanzplan-Passwort der anderen.`}
+					subtitle={t`Wer welchen Finanzplan teilt. Die Pläne sind verschlüsselt, du siehst nur Namen, Mitglieder und Größe. Wer neu dazukommt, braucht einmal einen Code von jemandem, der den Plan schon öffnet.`}
 				>
 					<NewButton onClick={() => setSheet({ open: true, plan: null })} />
 				</PageHeader>
@@ -119,7 +119,7 @@ export function AdminFinancePlans() {
 			<ConfirmSheet
 				open={toRemove !== null}
 				title={t`Mitglied entfernen?`}
-				message={t`${toRemove?.member.username ?? ''} sieht „${toRemove?.plan.name ?? ''}“ dann nicht mehr. Der Plan selbst bleibt unverändert. Wer das Finanzplan-Passwort kennt, könnte eine früher heruntergeladene Kopie aber weiter lesen.`}
+				message={t`${toRemove?.member.username ?? ''} sieht „${toRemove?.plan.name ?? ''}“ dann nicht mehr. Der Plan selbst bleibt unverändert. Was die Person früher heruntergeladen hat, kann sie weiter lesen.`}
 				confirmLabel={t`Entfernen`}
 				onConfirm={confirmRemove}
 				onClose={() => setToRemove(null)}

@@ -1,21 +1,32 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createAnfrage } from './anfrage';
-import { decrypt, deriveKey, encrypt, newSalt, openSlot, type EnvelopeV2 } from './envelope';
+import { newAccountKey, type AccountKey } from '../account/secrets';
+import type { Pass, PlanKeyShown } from '../account/planKey';
+import { newCode } from '../crypto/keySlots';
+import { deriveKey, encrypt, encryptV2, newDataKey, newSalt, normalizeFinanceCode, wrapSlot, type EnvelopeV2 } from './envelope';
 import { beispielDaten, normalize, type FinanzDaten } from './model';
 import type { SchluesselSpeicher } from './schluesselSpeicher';
 import { createSitzung, type Sitzung } from './sitzung';
-import { createSpeicher, type PasswortFrage, type Speicher, type SpeicherFragen } from './speicher';
+import { createSpeicher, type GeheimnisArt, type GeheimnisFrage, type Konto, type Speicher, type SpeicherFragen } from './speicher';
 
 /*
- * Several devices and accounts against a server in memory. The server only sees envelopes, like the real one. The
- * keys are really derived (600,000 rounds), so every password entry takes about a tenth of a second.
+ * Several devices and accounts against a server in memory. The server only sees envelopes and wrapped
+ * keys, like the real one. Keys from passwords are really derived (600,000 rounds), each takes about a tenth of a second.
  */
 
-const PW = 'ein-gutes-passwort', NEU = 'ein-neues-passwort';
+/** Of the finance plan, from before December 30, 2026 */
+const PW = 'ein-gutes-passwort';
+/** Of Fulmio */
+const FULMIO = 'drei nasse Hunde';
 
 class Server {
 	plan: { id: string; version: number; data: string | null; von: string | null } | null = null;
 	mitglieder = [{ user_id: 'anna', username: 'Anna' }, { user_id: 'ben', username: 'Ben' }];
+	/** The data key per member, and the code for the next one */
+	schluessel = new Map<string, PlanKeyShown>();
+	pass: Pass | null = null;
+	/** Everything that has arrived */
+	gesehen = '';
 	fruehere: { version: number; data: string; saved_by: string | null; checkpoint: boolean }[] = [];
 	log: string[] = [];
 	/** 'weg': no connection, 'antwort': arrives, but the response gets lost */
@@ -33,11 +44,25 @@ class Server {
 	};
 	private antwort(user: string, method: string, path: string, body?: string): { status: number; body: unknown } {
 		const p = this.plan;
+		this.gesehen += body ?? '';
+		if (path === '/finance-plan/key') {
+			this.schluessel.set(user, JSON.parse(body!).key);
+			if (this.mitglieder.every((m) => this.schluessel.has(m.user_id))) this.pass = null;
+			return { status: 200, body: { ok: true } };
+		}
+		if (path === '/finance-plan/pass') {
+			this.pass = JSON.parse(body!).pass;
+			return { status: 200, body: { ok: true } };
+		}
 		if (method === 'PUT') {
-			const sent = JSON.parse(body!) as { data: string; base_version: number; plan_id: string | null; checkpoint: boolean };
+			const sent = JSON.parse(body!) as { data: string; base_version: number; plan_id: string | null; checkpoint: boolean; key?: PlanKeyShown };
 			if (this.verschoben.has(user) && sent.plan_id) return { status: 409, body: { plan_changed: true, id: this.verschoben.get(user) } };
 			if (p && sent.plan_id && sent.plan_id !== p.id) return { status: 409, body: { plan_changed: true, id: p.id } };
 			if (p && sent.base_version !== p.version) return { status: 409, body: {} };
+			// What nobody could open must not get in (finance_plan_repository.go)
+			const env = JSON.parse(sent.data) as EnvelopeV2;
+			if (!sent.key && !this.schluessel.has(user) && !env.keys.some((k) => k.type === 'password')) return { status: 400, body: { error: 'unverschlüsselt' } };
+			if (sent.key) this.schluessel.set(user, sent.key);
 			if (p?.data) this.fruehere.push({ version: p.version, data: p.data, saved_by: p.von, checkpoint: sent.checkpoint });
 			this.plan = { id: p?.id ?? 'plan', version: (p?.version ?? 0) + 1, data: sent.data, von: user };
 			return { status: 200, body: { id: this.plan.id, version: this.plan.version } };
@@ -46,12 +71,23 @@ class Server {
 		if (path === '/finance-plan/versions') return { status: 200, body: { versions: this.fruehere.map((v) => ({ version: v.version, saved_at: '2026-12-01T10:00:00Z', saved_by: v.saved_by, replaced_at: '2026-12-02T10:00:00Z' })).reverse() } };
 		const frueher = /versions\/(\d+)/.exec(path);
 		if (frueher) return { status: 200, body: { data: this.fruehere.find((v) => v.version === +frueher[1])!.data } };
-		return { status: 200, body: { plan: p && { id: p.id, version: p.version, data: p.data, members: this.mitglieder, data_updated_by: p.von } } };
+		return { status: 200, body: { plan: p && { id: p.id, version: p.version, data: p.data, members: this.mitglieder.map((m) => ({ ...m, has_key: this.schluessel.has(m.user_id) })), data_updated_by: p.von, key: this.schluessel.get(user) ?? null, ...(!this.schluessel.has(user) && { pass: this.pass }) } } };
+	}
+}
+
+/** The accounts, as account/accountKeys.ts sees to them */
+class Konten {
+	alle = new Map<string, { passwort: string; key: AccountKey; code: string | null; /** The password opens the key */ passt: boolean }>();
+	async von(user: string) {
+		if (!this.alle.has(user)) this.alle.set(user, { passwort: FULMIO, key: await newAccountKey(), code: 'FULMIO-1', passt: true });
+		return this.alle.get(user)!;
 	}
 }
 
 /** What stays on a device when the page is closed */
 class Geraet {
+	/** null: signed in since before, the Fulmio password was not at hand yet */
+	konto: { key: AccountKey; fruehere: AccountKey[] } | null = null;
 	lokal = new Map<string, string>();
 	keys = new Map<string, unknown>();
 	storage = {
@@ -67,38 +103,73 @@ class Geraet {
 	};
 }
 
+function kontoAuf(geraet: Geraet, user: string): Konto {
+	const nimm = (key: AccountKey) => void (geraet.konto?.key.id === key.id || (geraet.konto = { key, fruehere: geraet.konto ? [geraet.konto.key, ...geraet.konto.fruehere] : [] }));
+	const pruefe = async (passwort: string) => {
+		const k = await konten.von(user);
+		if (passwort !== k.passwort) throw new Error('Das Passwort stimmt nicht.');
+		return k;
+	};
+	return {
+		schluessel: async () => geraet.konto && { ...geraet.konto, mitCode: !!(await konten.von(user)).code },
+		async oeffnen(passwort) {
+			const k = await pruefe(passwort);
+			k.passt ||= geraet.konto?.key.id === k.key.id;
+			if (k.passt) nimm(k.key);
+			return k.passt;
+		},
+		async oeffnenMitCode(passwort, code) {
+			const k = await pruefe(passwort);
+			if (code !== k.code) throw new Error('Der Code passt nicht.');
+			k.passt = true;
+			nimm(k.key);
+		},
+		async neuAnfangen(passwort, code) {
+			Object.assign(await pruefe(passwort), { key: await newAccountKey(), code, passt: true });
+			nimm((await konten.von(user)).key);
+		},
+		neuerCode: () => 'FULMIO-2',
+		codeSetzen: async (passwort, code) => void ((await pruefe(passwort)).code = code),
+	};
+}
+
 interface Seite {
 	sitzung: Sitzung;
 	speicher: Speicher;
 	/** questions asked and messages, in order */
 	gefragt: string[];
 	meldungen: string[];
+	/** Codes that were shown: of the account, and to let somebody in */
 	code: string | null;
+	einlass: string | null;
 	neuGeladen: number;
 	dateien: string[];
 }
 
-let server: Server, offeneSeiten: Seite[];
+let server: Server, konten: Konten, offeneSeiten: Seite[];
 
-/** Opens the finance plan on a device. `passwoerter` answers the questions in order, `code:…` takes the way via the code */
-async function oeffne(geraet: Geraet, { user = 'anna', passwoerter = [] as string[], ja = true, version = null as string | null } = {}): Promise<Seite> {
+type Antwort = [art: GeheimnisArt | 'nichts', eingabe?: string];
+
+/** Opens the finance plan on a device. `antworten` to the questions in order: which way, and what somebody types. `angemeldet: false`: since before December 30, 2026 */
+async function oeffne(geraet: Geraet, { user = 'anna', antworten = [] as Antwort[], ja = true, version = null as string | null, angemeldet = true } = {}): Promise<Seite> {
 	vi.stubGlobal('localStorage', geraet.storage);
-	const antworten = [...passwoerter];
-	const seite = { gefragt: [], meldungen: [], code: null, neuGeladen: 0, dateien: [] } as unknown as Seite;
+	if (angemeldet && (await konten.von(user)).passt) await kontoAuf(geraet, user).oeffnen((await konten.von(user)).passwort);
+	const seite = { gefragt: [], meldungen: [], code: null, einlass: null, neuGeladen: 0, dateien: [] } as unknown as Seite;
 	const fragen: SpeicherFragen = {
-		async passwort<T>(frage: PasswortFrage<T>) {
-			seite.gefragt.push(frage.titel);
-			const eingabe = antworten.shift();
-			if (eingabe === undefined) return null;
-			const mitCode = eingabe.startsWith('code:');
-			return { wert: await (mitCode ? frage.code! : frage).pruefen(eingabe.replace('code:', '')), mitCode };
+		async geheimnis<T>(frage: GeheimnisFrage<T>) {
+			seite.gefragt.push(frage.wege.map((w) => w.art).join('/'));
+			const [art, eingabe] = antworten.shift() ?? ['nichts'];
+			const weg = frage.wege.find((w) => w.art === art);
+			if (art !== 'nichts' && !weg) throw new Error(`${art} geht hier nicht, nur ${seite.gefragt.at(-1)}`);
+			return weg ? weg.pruefen(eingabe!) : null;
 		},
 		async code(frage) {
-			seite.gefragt.push('Code');
+			seite.gefragt.push(frage.passwort ? 'Code mit Passwort' : 'Code');
 			seite.code = frage.code;
-			await frage.anlegen();
+			await frage.anlegen(frage.passwort ? FULMIO : '');
 			return true;
 		},
+		einlass: (frage) => void ([seite.einlass] = [frage.code]),
 		bestaetigen: async (frage) => (seite.gefragt.push(frage.titel), ja),
 		version: async (liste) => version ?? liste[0].wert,
 		gesperrt: (grund) => void seite.gefragt.push(`Gesperrt: ${grund.titel}`),
@@ -109,7 +180,7 @@ async function oeffne(geraet: Geraet, { user = 'anna', passwoerter = [] as strin
 	const da: { speicher?: Speicher } = {};
 	seite.sitzung = createSitzung({ userId: user, speichern: (d) => da.speicher!.planen(d), merken: () => da.speicher!.merken(), melde: (t) => void seite.meldungen.push(t), zeigeWirkung() {} });
 	seite.speicher = da.speicher = createSpeicher(
-		{ anfrage: createAnfrage({ apiBaseUrl: 'http://api', getToken: () => user, onSessionExpired() {} }), userId: user, getToken: () => user, onSessionExpired() {}, neuLaden: () => void seite.neuGeladen++, download: (name) => void seite.dateien.push(name), schluessel: geraet.schluessel },
+		{ konto: kontoAuf(geraet, user), anfrage: createAnfrage({ apiBaseUrl: 'http://api', getToken: () => user, onSessionExpired() {} }), userId: user, getToken: () => user, onSessionExpired() {}, neuLaden: () => void seite.neuGeladen++, download: (name) => void seite.dateien.push(name), schluessel: geraet.schluessel },
 		seite.sitzung,
 		fragen
 	);
@@ -132,14 +203,39 @@ const ids = (s: Seite) => s.sitzung.daten()!.szenarien[0].posten.map((p) => p.id
 
 /** A set-up plan with sample data */
 async function eingerichtet() {
-	const a = new Geraet(), s = await oeffne(a, { passwoerter: [PW] });
+	const a = new Geraet(), s = await oeffne(a);
 	s.sitzung.anlegen(normalize(beispielDaten()));
 	await speichere(s);
 	return { a, s };
 }
+/** Ben is in, with a code from Anna */
+async function mitBen() {
+	const { a, s } = await eingerichtet(), b = new Geraet();
+	vi.stubGlobal('localStorage', a.storage);
+	await s.speicher.hereinlassen();
+	return { a, s, b, ben: await oeffne(b, { user: 'ben', antworten: [['einlass', s.einlass!]] }) };
+}
+/** A plan as the app saved it until December 30, 2026, and what a device from then has of it */
+async function vonFrueher() {
+	const { raw, key } = await newDataKey(), code = `PLAN-${newCode(16)}`, [salt, codeSalt] = [newSalt(), newSalt()];
+	const kek = await deriveKey(PW, salt, 600000);
+	const keys = [await wrapSlot(raw, kek, 'password', salt, 600000), await wrapSlot(raw, await deriveKey(normalizeFinanceCode(code)!, codeSalt, 600000), 'recovery', codeSalt, 600000)];
+	const daten = normalize(beispielDaten());
+	server.plan = { id: 'plan', version: 3, data: await encryptV2(daten, key, keys), von: 'anna' };
+	const geraet = (user: string) => {
+		const g = new Geraet();
+		g.keys.set(`sa-key:${user}:${salt}`, kek);
+		g.lokal.set(`finanzplan:daten:superapp:${user}`, JSON.stringify({ unsynced: false, data: daten }));
+		g.lokal.set(`finanzplan:superapp-meta:${user}`, JSON.stringify({ planId: 'plan', version: 3, salt, iter: 600000, keys }));
+		return g;
+	};
+	return { code, daten, geraet };
+}
+const zugaenge = () => (JSON.parse(server.plan!.data!) as EnvelopeV2).keys.map((k) => k.type);
 
 beforeEach(() => {
 	server = new Server();
+	konten = new Konten();
 	offeneSeiten = [];
 	vi.stubGlobal('fetch', server.fetch);
 });
@@ -149,45 +245,45 @@ afterEach(() => {
 });
 
 describe('Einrichten und Öffnen', () => {
-	it('legt Passwort und Code fest und speichert gleich einen leeren, verschlüsselten Stand', async () => {
-		const s = await oeffne(new Geraet(), { passwoerter: [PW] });
-		expect(s.gefragt).toEqual(['Finanzplan-Passwort festlegen', 'Code']);
-		expect(s.speicher.status.state).toMatchObject({ modus: 'offen', offen: false, fehler: null, hatCode: true, bereit: true });
-		const env = JSON.parse(server.plan!.data!) as EnvelopeV2;
-		expect(env).toMatchObject({ v: 2, keys: [{ type: 'password' }, { type: 'recovery' }] });
-		await expect(openSlot(env, s.code!, 'recovery')).resolves.toBeTruthy();
+	it('fragt nichts und speichert gleich einen leeren, verschlüsselten Stand', async () => {
+		const s = await oeffne(new Geraet());
+		expect(s.gefragt).toEqual([]);
+		expect(s.speicher.status.state).toMatchObject({ modus: 'offen', offen: false, fehler: null, mitCode: true, gesichert: true, bereit: true });
+		expect(JSON.parse(server.plan!.data!)).toMatchObject({ v: 2, keys: [] });
+		expect(server.schluessel.has('anna')).toBe(true);
 	});
 
-	it('schickt nie etwas im Klartext', async () => {
-		await eingerichtet();
-		expect(server.plan!.data).not.toMatch(/Gehalt|Miete|szenarien/);
+	it('verlangt vorher einen Recovery-Code, wenn der alte nur das Konto rettet', async () => {
+		(await konten.von('anna')).code = null;
+		const s = await oeffne(new Geraet());
+		expect(s.gefragt).toEqual(['Code mit Passwort']);
+		expect([(await konten.von('anna')).code, s.speicher.status.state.mitCode]).toEqual([s.code, true]);
 	});
 
-	it('öffnet auf demselben Gerät ohne Frage, auf einem anderen mit dem Passwort', async () => {
+	it('schickt nie etwas im Klartext, auch keinen Schlüssel und keinen Code', async () => {
+		const { s } = await mitBen();
+		await speichere(s);
+		expect(server.gesehen).not.toMatch(/Gehalt|Miete|szenarien/);
+		for (const geheim of [s.einlass!, s.einlass!.replace(/-/g, ''), FULMIO]) expect(server.gesehen).not.toContain(geheim);
+	});
+
+	it('öffnet auf jedem Gerät desselben Kontos ohne Frage', async () => {
 		const { a, s } = await eingerichtet();
 		schliesse(s);
-		const wieder = await oeffne(a);
-		expect(wieder.gefragt).toEqual([]);
-		expect(posten(wieder.sitzung.daten())).toEqual(posten(s.sitzung.daten()));
-		const ben = await oeffne(new Geraet(), { user: 'ben', passwoerter: [PW] });
-		expect(ben.gefragt).toEqual(['Finanzplan entsperren']);
-		expect(posten(ben.sitzung.daten())).toEqual(posten(s.sitzung.daten()));
-		await expect(oeffne(new Geraet(), { passwoerter: ['falsch'] })).rejects.toThrow();
+		for (const geraet of [a, new Geraet(), new Geraet()]) {
+			const wieder = await oeffne(geraet);
+			expect(wieder.gefragt).toEqual([]);
+			expect(posten(wieder.sitzung.daten())).toEqual(posten(s.sitzung.daten()));
+		}
 	});
 
-	it('stellt einen Plan im alten Format beim Speichern um, und Geräte mit gemerktem Schlüssel öffnen ihn weiter', async () => {
-		const salt = newSalt(), key = await deriveKey(PW, salt, 600000);
-		server.plan = { id: 'plan', version: 3, data: await encrypt(normalize(beispielDaten()), key, salt, 600000), von: 'anna' };
-		const a = new Geraet(), b = new Geraet();
-		const s = await oeffne(a, { passwoerter: [PW] }), t = await oeffne(b, { user: 'ben', passwoerter: [PW] });
+	it('fragt ein Gerät, das schon vorher angemeldet war, einmal nach dem Fulmio-Passwort', async () => {
+		const { s } = await eingerichtet(), g = new Geraet();
+		await expect(oeffne(g, { angemeldet: false, antworten: [['fulmio', 'falsch']] })).rejects.toThrow('Das Passwort stimmt nicht.');
+		const t = await oeffne(g, { angemeldet: false, antworten: [['fulmio', FULMIO]] });
+		expect([t.gefragt, posten(t.sitzung.daten())]).toEqual([['fulmio'], posten(s.sitzung.daten())]);
 		schliesse(t);
-		vi.stubGlobal('localStorage', a.storage);
-		benenne(s, ids(s)[0], 'Gehalt neu');
-		await speichere(s);
-		expect(JSON.parse(server.plan.data!)).toMatchObject({ v: 2, keys: [{ type: 'password', salt }] });
-		const wieder = await oeffne(b, { user: 'ben' });
-		expect(wieder.gefragt).toEqual([]);
-		expect(posten(wieder.sitzung.daten())).toContain('Gehalt neu');
+		expect((await oeffne(g, { angemeldet: false })).gefragt).toEqual([]);
 	});
 
 	it('merkt sich das gezeigte Szenario je Gerät, ohne zu speichern', async () => {
@@ -204,7 +300,7 @@ describe('Einrichten und Öffnen', () => {
 
 describe('Gleichzeitige Änderungen', () => {
 	it('führt sie zusammen und sagt, was der andere geändert hat', async () => {
-		const { a, s } = await eingerichtet(), b = new Geraet(), ben = await oeffne(b, { user: 'ben', passwoerter: [PW] });
+		const { a, s, ben } = await mitBen();
 		const [erster, zweiter] = ids(s);
 		benenne(ben, zweiter, 'Von Ben');
 		await speichere(ben);
@@ -220,7 +316,7 @@ describe('Gleichzeitige Änderungen', () => {
 	});
 
 	it('holt beim Nachsehen, was drüben gespeichert wurde, und fragt sonst nur die Version', async () => {
-		const { a, s } = await eingerichtet(), ben = await oeffne(new Geraet(), { user: 'ben', passwoerter: [PW] });
+		const { a, s, ben } = await mitBen();
 		benenne(ben, ids(ben)[0], 'Von Ben');
 		await speichere(ben);
 		vi.stubGlobal('localStorage', a.storage);
@@ -242,7 +338,7 @@ describe('Gleichzeitige Änderungen', () => {
 		await s.speicher.erneutSpeichern();
 		await vi.waitFor(() => expect(s.speicher.status.state).toMatchObject({ speichert: false, offen: false, fehler: null }));
 		expect(posten(s.sitzung.daten())).not.toContain('Versehen');
-		expect(posten((await oeffne(new Geraet(), { passwoerter: [PW] })).sitzung.daten())).not.toContain('Versehen');
+		expect(posten((await oeffne(new Geraet())).sitzung.daten())).not.toContain('Versehen');
 	});
 
 	it('nimmt eine zurückgenommene Änderung nicht wieder auf, wenn nur die Antwort verloren ging', async () => {
@@ -257,7 +353,7 @@ describe('Gleichzeitige Änderungen', () => {
 		const wieder = await oeffne(a);
 		expect(posten(wieder.sitzung.daten())).not.toContain('Versehen');
 		await speichere(wieder);
-		expect(posten((await oeffne(new Geraet(), { passwoerter: [PW] })).sitzung.daten())).not.toContain('Versehen');
+		expect(posten((await oeffne(new Geraet())).sitzung.daten())).not.toContain('Versehen');
 	});
 });
 
@@ -273,17 +369,19 @@ describe('Ohne Netz', () => {
 		server.stoerung = null;
 		offline.speicher.online();
 		await vi.waitFor(() => expect(offline.speicher.status.state).toMatchObject({ offen: false, speichert: false, fehler: null }));
-		expect(posten((await oeffne(new Geraet(), { passwoerter: [PW] })).sitzung.daten())).toContain('Im Zug');
+		expect(posten((await oeffne(new Geraet())).sitzung.daten())).toContain('Im Zug');
 	});
 
 	it('führt Ungespeichertes beim nächsten Öffnen mit dem neueren Stand zusammen', async () => {
-		const { a, s } = await eingerichtet(), [erster, zweiter] = ids(s);
+		const { a, s, ben: vorher, b } = await mitBen(), [erster, zweiter] = ids(s);
+		schliesse(vorher);
+		vi.stubGlobal('localStorage', a.storage);
 		server.stoerung = 'weg';
 		benenne(s, erster, 'Offline');
 		await s.speicher.flush();
 		schliesse(s);
 		server.stoerung = null;
-		const ben = await oeffne(new Geraet(), { user: 'ben', passwoerter: [PW] });
+		const ben = await oeffne(b, { user: 'ben' });
 		benenne(ben, zweiter, 'Von Ben');
 		await speichere(ben);
 		const wieder = await oeffne(a);
@@ -297,57 +395,151 @@ describe('Ohne Netz', () => {
 	});
 });
 
-describe('Passwort und Code', () => {
-	it('ändert das Passwort: andere Geräte fragen neu, der alte Schlüssel verschwindet erst nach dem Speichern', async () => {
-		const { a, s } = await eingerichtet(), alt = [...a.keys.keys()].filter((k) => k.startsWith('sa-key:'));
-		schliesse(s);
-		const t = await oeffne(a, { passwoerter: [NEU] });
-		server.stoerung = 'weg';
-		await t.speicher.passwortAendern();
-		expect(t.meldungen.at(-1)).toMatch(/^Neues Passwort gesetzt, aber noch nicht gespeichert/);
-		expect(a.keys.has(alt[0])).toBe(true);
-		schliesse(t);
-		// After reloading it still applies and goes out at the first contact
-		server.stoerung = null;
-		const wieder = await oeffne(a);
-		expect(wieder.gefragt).toEqual([]);
-		await vi.waitFor(() => expect(a.keys.has(alt[0])).toBe(false));
-		await expect(oeffne(new Geraet(), { passwoerter: [PW] })).rejects.toThrow();
-		expect((await oeffne(new Geraet(), { passwoerter: [NEU] })).sitzung.daten()).toBeTruthy();
-	});
-
-	it('öffnet mit dem Code, verlangt ein neues Passwort und speichert es gleich', async () => {
-		const { s } = await eingerichtet();
-		const t = await oeffne(new Geraet(), { passwoerter: ['code:' + s.code, NEU] });
-		expect(t.gefragt).toEqual(['Finanzplan entsperren', 'Neues Finanzplan-Passwort']);
-		expect((await oeffne(new Geraet(), { passwoerter: [NEU] })).sitzung.daten()).toBeTruthy();
-	});
-
-	it('leert den Plan nicht, wenn nur ein neuer Zugang gespeichert werden sollte', async () => {
-		const a = new Geraet(), leer = await oeffne(a, { passwoerter: [PW] });
-		const ben = await oeffne(new Geraet(), { user: 'ben', passwoerter: [PW] });
-		ben.sitzung.anlegen(normalize(beispielDaten()));
-		await speichere(ben);
+describe('Plan aus der Zeit mit eigenem Passwort', () => {
+	it('öffnet auf einem bekannten Gerät ohne Frage und danach mit dem Fulmio-Passwort überall', async () => {
+		const { geraet, daten } = await vonFrueher();
+		server.mitglieder.pop();
+		const a = geraet('anna'), s = await oeffne(a);
+		expect([s.gefragt, s.meldungen]).toEqual([[], ['Deinen Finanzplan öffnet jetzt dein Fulmio-Passwort. Ein eigenes brauchst du dafür nicht mehr.']]);
+		const neu = await oeffne(new Geraet());
+		expect([neu.gefragt, posten(neu.sitzung.daten())]).toEqual([[], posten(daten)]);
+		// The password from before goes with the next save, the code stays
 		vi.stubGlobal('localStorage', a.storage);
-		await leer.speicher.codeErstellen();
-		expect(posten(leer.sitzung.daten())).toEqual(posten(ben.sitzung.daten()));
-		const env = JSON.parse(server.plan!.data!) as EnvelopeV2;
-		const offen = await openSlot(env, leer.code!, 'recovery');
-		expect(posten((await decrypt(env, await crypto.subtle.importKey('raw', offen.raw, 'AES-GCM', false, ['decrypt']))) as FinanzDaten)).toEqual(posten(ben.sitzung.daten()));
+		benenne(s, ids(s)[0], 'Neu');
+		await speichere(s);
+		expect(zugaenge()).toEqual(['recovery']);
 	});
 
-	it('vergisst beim Sperren Schlüssel und Zwischenstand, aber erst, wenn alles gespeichert ist', async () => {
-		const { a, s } = await eingerichtet();
+	it('fragt auf einem neuen Gerät ein letztes Mal nach dem alten Passwort, oder nach dem alten Code', async () => {
+		const { code, daten } = await vonFrueher(), g = new Geraet();
+		await expect(oeffne(new Geraet(), { antworten: [['frueher', 'falsch']] })).rejects.toThrow('Das Passwort passt nicht.');
+		const s = await oeffne(g, { antworten: [['frueher', PW]] });
+		expect([s.gefragt, posten(s.sitzung.daten())]).toEqual([['frueher/code'], posten(daten)]);
+		expect((await oeffne(new Geraet())).gefragt).toEqual([]);
+		const ben = await oeffne(new Geraet(), { user: 'ben', antworten: [['code', code.toLowerCase()]] });
+		expect(ben.gefragt).toEqual(['frueher/einlass/code']);
+		expect((await oeffne(new Geraet(), { user: 'ben' })).gefragt).toEqual([]);
+	});
+
+	it('sperrt niemanden aus, der noch nicht umgestellt ist', async () => {
+		const { geraet } = await vonFrueher(), a = geraet('anna'), s = await oeffne(a);
+		benenne(s, ids(s)[0], 'Von Anna');
+		await speichere(s);
+		expect(zugaenge()).toEqual(['password', 'recovery']);
+		expect(s.speicher.status.state.warten).toEqual([]);
+		const b = geraet('ben'), ben = await oeffne(b, { user: 'ben' });
+		expect([ben.gefragt, posten(ben.sitzung.daten())![0]]).toEqual([[], 'Von Anna']);
+		benenne(ben, ids(ben)[0], 'Von Ben');
+		await speichere(ben);
+		// Now nobody needs it any more
+		vi.stubGlobal('localStorage', a.storage);
+		await s.speicher.nachsehen();
+		expect(posten(s.sitzung.daten())![0]).toBe('Von Ben');
+		expect(zugaenge()).toEqual(['recovery']);
+	});
+
+	it('geht auch ohne Fulmio-Passwort weiter, bittet aber einmal darum', async () => {
+		const { geraet } = await vonFrueher(), a = geraet('anna'), s = await oeffne(a, { angemeldet: false, antworten: [['fulmio', FULMIO]] });
+		expect(s.gefragt).toEqual([]);
+		expect(s.meldungen.at(-1)).toMatch(/Dafür brauchen wir es hier einmal/);
+		benenne(s, ids(s)[0], 'Neu');
+		await speichere(s);
+		expect([server.schluessel.size, zugaenge(), s.speicher.status.state.gesichert]).toEqual([0, ['password', 'recovery'], false]);
+		await s.speicher.kontoSichern();
+		expect([server.schluessel.has('anna'), s.speicher.status.state.gesichert]).toEqual([true, true]);
+		expect((await oeffne(new Geraet())).gefragt).toEqual([]);
+	});
+
+	it('startet auf einem bekannten Gerät auch ohne Netz', async () => {
+		const { geraet, daten } = await vonFrueher(), a = geraet('anna');
 		server.stoerung = 'weg';
-		benenne(s, ids(s)[0], 'Offen');
-		await s.speicher.geraetSperren();
-		expect(s.meldungen.at(-1)).toMatch(/^Es gibt noch ungespeicherte Änderungen/);
-		expect(a.keys.size).toBeGreaterThan(0);
+		const s = await oeffne(a);
+		expect([s.gefragt, posten(s.sitzung.daten())]).toEqual([[], posten(daten)]);
+		benenne(s, ids(s)[0], 'Im Zug');
 		server.stoerung = null;
-		await s.speicher.geraetSperren();
-		expect(s.neuGeladen).toBe(1);
-		expect(a.keys.size).toBe(0);
-		expect([...a.lokal.keys()].filter((k) => /daten|meta/.test(k))).toEqual([]);
+		s.speicher.online();
+		await vi.waitFor(() => expect(s.speicher.status.state).toMatchObject({ offen: false, speichert: false, fehler: null }));
+		expect(posten((await oeffne(new Geraet())).sitzung.daten())).toContain('Im Zug');
+	});
+
+	it('stellt auch das älteste Format um, und beide Geräte öffnen es weiter', async () => {
+		const salt = newSalt(), key = await deriveKey(PW, salt, 600000);
+		server.plan = { id: 'plan', version: 3, data: await encrypt(normalize(beispielDaten()), key, salt, 600000), von: 'anna' };
+		const b = new Geraet();
+		b.keys.set(`sa-key:ben:${salt}`, key);
+		const s = await oeffne(new Geraet(), { antworten: [['frueher', PW]] });
+		expect([s.gefragt, zugaenge(), server.schluessel.has('anna')]).toEqual([['frueher'], ['password'], true]);
+		const ben = await oeffne(b, { user: 'ben' });
+		expect([ben.gefragt, posten(ben.sitzung.daten())]).toEqual([[], posten(s.sitzung.daten())]);
+		expect((await oeffne(new Geraet(), { user: 'ben' })).gefragt).toEqual([]);
+	});
+});
+
+describe('Teilen', () => {
+	it('lässt mit einem Code herein, danach reicht das eigene Fulmio-Passwort', async () => {
+		const { s, ben } = await mitBen();
+		expect(ben.gefragt).toEqual(['einlass']);
+		expect(posten(ben.sitzung.daten())).toEqual(posten(s.sitzung.daten()));
+		expect(server.pass).toBeNull();
+		expect((await oeffne(new Geraet(), { user: 'ben' })).gefragt).toEqual([]);
+	});
+
+	it('sagt, wer noch fehlt, und warum ein Code nicht passt', async () => {
+		const { a, s } = await eingerichtet();
+		schliesse(s);
+		const wieder = await oeffne(a);
+		expect(wieder.speicher.status.state.warten).toEqual(['Ben']);
+		expect(wieder.meldungen.at(-1)).toBe('Ben kann den Plan noch nicht öffnen.');
+		await expect(oeffne(new Geraet(), { user: 'ben', antworten: [['einlass', '0000-0000-0000']] })).rejects.toThrow('Gerade gibt es keinen Code für dich');
+		vi.stubGlobal('localStorage', a.storage);
+		await wieder.speicher.hereinlassen();
+		await expect(oeffne(new Geraet(), { user: 'ben', antworten: [['einlass', '0000-0000-0000']] })).rejects.toThrow('Der Code passt nicht');
+		await expect(oeffne(new Geraet(), { user: 'ben', antworten: [['einlass', 'zu kurz']] })).rejects.toThrow('Der Code passt nicht');
+	});
+
+	it('überschreibt nichts, wenn jemand nicht hineinkommt', async () => {
+		await eingerichtet();
+		const vorher = server.plan!.data, ben = await oeffne(new Geraet(), { user: 'ben' });
+		expect(ben.gefragt).toEqual(['einlass', 'Gesperrt: Der Plan geht hier nicht auf']);
+		ben.sitzung.anlegen(normalize(beispielDaten()));
+		await ben.speicher.flush();
+		expect(server.plan!.data).toBe(vorher);
+	});
+});
+
+describe('Wenn das Passwort neu gesetzt wurde', () => {
+	/** An admin has set it, no device with the key took part */
+	const neuesPasswort = async () => void ((await konten.von('anna')).passt = false);
+
+	it('hilft der Recovery-Code', async () => {
+		const { s } = await eingerichtet();
+		await neuesPasswort();
+		const t = await oeffne(new Geraet(), { antworten: [['fulmio', FULMIO], ['code', 'FULMIO-1']] });
+		expect([t.gefragt, posten(t.sitzung.daten())]).toEqual([['fulmio', 'code'], posten(s.sitzung.daten())]);
+	});
+
+	it('holt ein Gerät, das den Plan noch kennt, ihn unter den neuen Schlüssel', async () => {
+		const { a, s } = await eingerichtet();
+		server.mitglieder.pop();
+		schliesse(s);
+		await neuesPasswort();
+		// Password and code are gone: begins anew, and cannot open the plan
+		const neu = new Geraet(), t = await oeffne(neu, { antworten: [['fulmio', FULMIO], ['nichts']] });
+		expect(t.gefragt).toEqual(['fulmio', 'code', 'Code', 'Gesperrt: Der Plan geht hier nicht auf']);
+		schliesse(t);
+		const wieder = await oeffne(a);
+		expect([wieder.gefragt, posten(wieder.sitzung.daten())]).toEqual([[], posten(s.sitzung.daten())]);
+		expect((await oeffne(neu)).gefragt).toEqual([]);
+	});
+
+	it('öffnet auch, was noch mit dem Schlüssel davor eingepackt ist', async () => {
+		const { a, s } = await eingerichtet();
+		schliesse(s);
+		a.keys.clear();
+		await kontoAuf(a, 'anna').neuAnfangen(FULMIO, 'FULMIO-3');
+		const wieder = await oeffne(a);
+		expect([wieder.gefragt, posten(wieder.sitzung.daten())]).toEqual([[], posten(s.sitzung.daten())]);
+		expect(server.schluessel.get('anna')!.key_id).toBe((await konten.von('anna')).key.id);
 	});
 });
 
@@ -385,8 +577,8 @@ describe('Frühere Stände, Zurücksetzen, anderer Plan', () => {
 		server.verschoben.clear();
 		server.plan = null;
 		server.plan = { id: 'anderer', version: 1, data: null, von: null };
-		const neu = await oeffne(a, { passwoerter: [NEU] });
-		expect(neu.gefragt).toEqual(['Finanzplan-Passwort festlegen', 'Code', 'Änderungen am bisherigen Plan']);
+		const neu = await oeffne(a);
+		expect(neu.gefragt).toEqual(['Änderungen am bisherigen Plan']);
 		expect(neu.dateien).toHaveLength(1);
 		expect(neu.sitzung.daten()).toBeNull();
 	});

@@ -1900,12 +1900,12 @@ msgid "Extremes Gewitter"
 msgstr "Extreme thunderstorms"
 
 #: src/components/navbar/ChangePasswordModal.tsx
-msgid "Falls du dein Passwort vergisst, bringt er dein Konto und deine verschlüsselten Nachrichten zurück. Ein neuer ersetzt den alten."
-msgstr "If you forget your password, it brings back your account and your encrypted messages. A new one replaces the old one."
+msgid "Falls du dein Passwort vergisst, bringt er dein Konto zurück, samt Finanzplan und verschlüsselten Nachrichten. Ein neuer ersetzt den alten."
+msgstr "If you forget your password, it brings back your account, along with your finance plan and encrypted messages. A new one replaces the old one."
 
 #: src/components/auth/RecoveryCodeCard.tsx
-msgid "Falls du dein Passwort vergisst, bringt er dein Konto und deine verschlüsselten Nachrichten zurück. Eine E-Mail dafür gibt es nicht, und wir kennen den Code auch nicht."
-msgstr "If you forget your password, it brings back your account and your encrypted messages. There is no email for that, and we do not know the code either."
+msgid "Falls du dein Passwort vergisst, bringt er dein Konto zurück, samt Finanzplan und verschlüsselten Nachrichten. Eine E-Mail dafür gibt es nicht, und wir kennen den Code auch nicht."
+msgstr "If you forget your password, it brings back your account, along with your finance plan and encrypted messages. There is no email for that, and we do not know the code either."
 
 #: src/lib/weather/utils.ts
 msgid "fast windstill"
@@ -3076,8 +3076,8 @@ msgid "mit Böen bis {gust} km/h"
 msgstr "with gusts up to {gust} km/h"
 
 #: src/components/auth/RecoverView.tsx
-msgid "Mit deinem Recovery-Code. Er bringt auch deine verschlüsselten Nachrichten zurück."
-msgstr "With your recovery code. It also brings back your encrypted messages."
+msgid "Mit deinem Recovery-Code. Er bringt auch deinen Finanzplan und deine verschlüsselten Nachrichten zurück."
+msgstr "With your recovery code. It also brings back your finance plan and your encrypted messages."
 
 #: src/lib/weather/utils.ts
 msgid "mit leichten Böen"

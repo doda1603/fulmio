@@ -1,29 +1,31 @@
 /**
  * Saving and sync of the finance plan, without an interface.
  *
- * - The plan is on Fulmio's server, but only encrypted (envelope.ts). The device derives the key from the
- *   finance plan password. The password itself is stored nowhere and never sent.
- * - Every device remembers the derived key (non-exportable) in IndexedDB. If someone changes the
- *   password, the salt changes, and the other devices ask again.
+ * - The plan is on Fulmio's server, but only encrypted (envelope.ts), with a random data key. Every member has
+ *   that key wrapped with their account key (account/planKey.ts), so the Fulmio password opens the plan and
+ *   nobody has to do anything for it. Somebody new gets in with a code that a member shows them.
+ * - Until December 30, 2026 the plan had a password and a recovery code of its own. Whoever still knows them gets in
+ *   with them once more. The password goes as soon as all members have the data key, the code stays valid.
+ * - A device remembers the data key next to the plain local copy, so that the plan also opens without a network.
  * - A plan can belong to several accounts (set up by an admin). Every save names the version it builds
  *   on. If someone was faster, the server answers with 409, and both changes are
  *   merged (merge.ts).
  * - Questions go through `SpeicherFragen` (components/financePlan/dialoge), changes through `PlanZugang` (sitzung.ts).
  */
-import { t } from '@lingui/core/macro';
+import { plural, t } from '@lingui/core/macro';
+import { newPass, openPass, openPlanKey, planKeyFor, type Pass, type PlanKey } from '../account/planKey';
+import { keyProof, type AccountKey } from '../account/secrets';
 import { locale } from '../i18n/language';
 import { DEVICE_CACHE_PREFIX, DEVICE_CODE_HINT_PREFIX, DEVICE_META_PREFIX } from '../financePlanDevice';
 import { aenderungen, type Aenderung } from './aenderungen';
 import { ApiFehler, type Anfrage } from './anfrage';
 import { serialize } from './datenFile';
 import * as envelope from './envelope';
-import type { AnyEnvelope, Envelope, EnvelopeV2, KeySlot, PendingSlot } from './envelope';
+import type { AnyEnvelope, EnvelopeV2, KeySlot } from './envelope';
 import { gleicherInhalt, konfliktSatz, mergePlan, mitSzenario, type MergeErgebnis } from './merge';
 import { heuteDatum, normalize, type FinanzDaten } from './model';
 import type { SchluesselSpeicher } from './schluesselSpeicher';
 import { Stand } from './stand';
-
-const ITER = envelope.KDF_ITER;
 
 /** A paragraph in a dialog */
 export interface Absatz {
@@ -31,31 +33,37 @@ export interface Absatz {
 	klein?: boolean;
 }
 
-export interface GeheimnisFrage<T> {
+/** What is asked for: the Fulmio password, that of the finance plan from before, a recovery code, or the code of another member */
+export type GeheimnisArt = 'fulmio' | 'frueher' | 'code' | 'einlass';
+export interface GeheimnisWeg<T> {
+	art: GeheimnisArt;
 	titel: string;
 	text: Absatz[];
 	ok: string;
+	/** Leads here from the others */
+	link?: string;
 	/** works with the input and throws a message if it doesn't fit; the dialog then stays open */
 	pruefen(eingabe: string): Promise<T>;
 }
-export interface PasswortFrage<T> extends GeheimnisFrage<T> {
-	/** set a new password (enter twice), otherwise the existing one */
-	neu?: boolean;
+export interface GeheimnisFrage<T> {
+	/** The first one is asked, the others are behind a link */
+	wege: GeheimnisWeg<T>[];
 	/** can be canceled; otherwise there is no going on without it */
 	abbrechen?: boolean;
-	/** second way behind a link: the recovery code instead of the password */
-	code?: GeheimnisFrage<T> & { link: string };
-}
-export interface PasswortAntwort<T> {
-	wert: T;
-	mitCode: boolean;
+	/** Text of a link for whoever has none of it. The answer is null then. */
+	aufgeben?: string;
 }
 
 export interface SpeicherFragen {
-	/** null: canceled */
-	passwort<T>(frage: PasswortFrage<T>): Promise<PasswortAntwort<T> | null>;
-	/** Shows a new code. `anlegen` runs once it is written down; if it throws, the dialog stays open */
-	code(frage: { code: string; ersetzt: boolean; pflicht: boolean; anlegen(): Promise<void> }): Promise<boolean>;
+	/** null: canceled or given up */
+	geheimnis<T>(frage: GeheimnisFrage<T>): Promise<T | null>;
+	/**
+	 * Shows a new recovery code. `anlegen` runs once it is written down; if it throws, the dialog stays open.
+	 * `passwort`: it still has to be asked for.
+	 */
+	code(frage: { code: string; pflicht: boolean; passwort: boolean; anlegen(passwort: string): Promise<void> }): Promise<boolean>;
+	/** Shows a code that lets in one more member */
+	einlass(frage: { code: string; namen: string[] }): void;
 	bestaetigen(frage: { titel: string; text: string; ok: string; abbrechen?: string; gefahr?: boolean }): Promise<boolean>;
 	/** Choose an earlier version; null: canceled */
 	version(liste: { wert: string; label: string }[]): Promise<string | null>;
@@ -75,7 +83,21 @@ export interface PlanZugang {
 	standEinsetzen(d: FinanzDaten, toast: string): void;
 }
 
+/** The account of this person on this device (account/here.ts) */
+export interface Konto {
+	/** null: the device has not seen the Fulmio password since December 30, 2026 */
+	schluessel(): Promise<{ key: AccountKey; fruehere: readonly AccountKey[]; mitCode: boolean } | null>;
+	/** false: the password is right, but the key only opens with the recovery code */
+	oeffnen(passwort: string): Promise<boolean>;
+	oeffnenMitCode(passwort: string, code: string): Promise<void>;
+	/** Another account key, for whoever has lost password and code */
+	neuAnfangen(passwort: string, code: string): Promise<void>;
+	neuerCode(): string;
+	codeSetzen(passwort: string, code: string): Promise<void>;
+}
+
 export interface SpeicherDeps {
+	konto: Konto;
 	anfrage: Anfrage;
 	userId: string;
 	getToken(): string | null;
@@ -89,6 +111,8 @@ export interface SpeicherDeps {
 interface Mitglied {
 	user_id: string;
 	username: string;
+	/** The server has the data key for them */
+	has_key: boolean;
 }
 interface PlanAntwort {
 	id: string;
@@ -96,6 +120,10 @@ interface PlanAntwort {
 	data: string | null;
 	members: Mitglied[];
 	data_updated_by: string | null;
+	/** The data key for this account */
+	key: PlanKey | null;
+	/** Without it: what the code of another member opens */
+	pass?: Pass | null;
 }
 interface VersionEintrag {
 	version: number;
@@ -127,10 +155,16 @@ interface Zwischenstand {
 interface Meta {
 	planId: string | null;
 	version: number;
-	salt: string;
-	iter: number;
-	/** Key slots (public, the data key in them is wrapped), so that the device can also save without a network */
+	/** Of a finance plan password from before, on devices that have not opened the plan since */
+	salt?: string;
+	iter?: number;
+	/** Key slots from before (public, the data key in them is wrapped), so that the device can also save without a network */
 	keys?: KeySlot[];
+}
+/** What a device remembers in IndexedDB. The plan lies next to it in plain text anyway. */
+interface Gemerkt {
+	planId: string;
+	raw: Uint8Array<ArrayBuffer>;
 }
 
 export interface SpeicherStatus {
@@ -142,14 +176,21 @@ export interface SpeicherStatus {
 	fehler: string | null;
 	/** Names of the other members */
 	andere: string[];
-	hatCode: boolean;
+	/** The recovery code of the account opens the plan too */
+	mitCode: boolean;
+	/** The Fulmio password opens it on every device. Otherwise it has to be asked for once. */
+	gesichert: boolean;
+	/** Names of members who need a code to get in */
+	warten: string[];
 	/** there is a key, saving is possible */
 	bereit: boolean;
 }
 
 const meldung = (e: unknown): string => (e instanceof Error && e.message ? e.message : String(e));
-const warte = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 const istSchluessel = (k: unknown): k is CryptoKey => !!k && (k as CryptoKey).type === 'secret';
+
+/** Said to the person already, nothing else can go on */
+class Verschlossen extends Error {}
 
 export type Speicher = ReturnType<typeof createSpeicher>;
 
@@ -158,8 +199,9 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 	const CACHE_KEY = DEVICE_CACHE_PREFIX + userId;
 	const META_KEY = DEVICE_META_PREFIX + userId;
 	const CODE_HINWEIS_KEY = DEVICE_CODE_HINT_PREFIX + userId;
+	/** Keys from finance plan passwords, by salt. Only read, nothing new is put there any more. */
 	const KEY_PRAEFIX = 'sa-key:' + userId + ':';
-	const OFFEN_ID = 'sa-offen:' + userId;
+	const DEK_ID = 'sa-dek:' + userId;
 
 	let modus: SpeicherStatus['modus'] = 'laedt';
 	let gespeichertUm: Date | null = null;
@@ -180,28 +222,17 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 	 */
 	let base: unknown;
 	let mitglieder: Mitglied[] = [];
-	/**
-	 * Key from the finance plan password, remembered in IndexedDB. For a plan in format v1 it encrypts the
-	 * plan, in v2 it only wraps the data key.
-	 */
-	let key: CryptoKey | null = null;
-	let salt = '';
-	let iter = ITER;
-	/** 1, 2 (envelope.ts) or null as long as nothing is saved */
-	let format: 1 | 2 | null = null;
 	let dek: CryptoKey | null = null;
-	/** The bytes of the data key, only in memory, for wrapping it again */
+	/** The bytes of the data key, for wrapping it */
 	let dekRaw: Uint8Array<ArrayBuffer> | null = null;
+	/** The data key for this account, as the server has it */
+	let platz: PlanKey | null = null;
+	/** Slots in the envelope from before: for the finance plan password as long as somebody needs it, and for its recovery code */
 	let zugaenge: KeySlot[] = [];
-	/** new password after opening with the code, not saved yet */
-	let zugaengeNeu = false;
-	/**
-	 * Key slots newly created here (password, code) until a successful save, with their key: if the slots come from
-	 * the server after a conflict, these stay and are wrapped again.
-	 */
-	const neueZugaenge = new Map<KeySlot['type'], PendingSlot>();
-	/** Salts of replaced passwords: their remembered keys are only removed once the new one is saved */
-	let altSalz: string[] = [];
+	/** A plan in format v1: the key from the finance plan password encrypts the plan itself, there is no data key yet */
+	let v1: { kek: CryptoKey; salt: string; iter: number } | null = null;
+	let mitCode = false;
+	let gesichert = false;
 	/**
 	 * Identifiers (iv) of the envelopes sent out since the last confirmed save. If the connection breaks
 	 * after saving, one of them is on the server without this device knowing.
@@ -209,21 +240,25 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 	let unterwegs: string[] = [];
 	let fragtNach = false;
 
-	const hatCode = (): boolean => format === 2 && zugaenge.some((k) => k.type === 'recovery');
+	const mitPasswort = (keys: KeySlot[]): boolean => keys.some((k) => k.type === 'password');
 	const andere = (): string[] => mitglieder.filter((x) => x.user_id !== userId).map((x) => x.username);
-	const kannSpeichern = (): boolean => modus === 'offen' && !!key;
-	const status = new Stand<SpeicherStatus>(() => ({ modus: 'laedt', gespeichertUm: null, speichert: false, offen: false, fehler: null, andere: [], hatCode: false, bereit: false }));
+	/** Members nothing opens the plan for yet. With the password from before they get in by themselves. */
+	const warten = (): string[] => (v1 || mitPasswort(zugaenge) ? [] : mitglieder.filter((x) => x.user_id !== userId && !x.has_key).map((x) => x.username));
+	const kannSpeichern = (): boolean => modus === 'offen' && !!(dek || v1);
+	const status = new Stand<SpeicherStatus>(() => ({ modus: 'laedt', gespeichertUm: null, speichert: false, offen: false, fehler: null, andere: [], mitCode: false, gesichert: false, warten: [], bereit: false }));
 	/** After every change here: what the header and the save dialog show */
 	function zeigen(): void {
-		const namen = andere();
+		const gleich = (neu: string[], alt: string[]) => (neu.join('\n') === alt.join('\n') ? alt : neu);
 		status.update({
 			modus,
 			gespeichertUm,
 			speichert,
 			offen,
 			fehler,
-			andere: namen.join('\n') === status.state.andere.join('\n') ? status.state.andere : namen,
-			hatCode: hatCode(),
+			andere: gleich(andere(), status.state.andere),
+			mitCode,
+			gesichert,
+			warten: gleich(warten(), status.state.warten),
 			bereit: kannSpeichern(),
 		});
 	}
@@ -256,368 +291,316 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 		if (unsynced) Object.assign(v, { planId, baseVersion: version }, base !== undefined && { base }, unterwegs.length && { unterwegs });
 		schreibe(CACHE_KEY, v);
 	}
-	const metaSchreiben = (): void => schreibe(META_KEY, { planId, version, salt, iter, keys: format === 2 ? zugaenge : [] } satisfies Meta);
+	const metaSchreiben = (): void => schreibe(META_KEY, { planId, version, ...(v1 && { salt: v1.salt, iter: v1.iter }), keys: zugaenge } satisfies Meta);
 
 	/* ───────── Server ───────── */
 
 	const api = (path: string, opts?: { method?: string; body?: string }) => deps.anfrage<Antwort>(path, opts);
-	const planHolen = async (): Promise<PlanAntwort | null> => (await api('/finance-plan')).body.plan ?? null;
-
-	/* ───────── Keys and key slots ───────── */
-
-	/** Plan in format v1 (or none yet): the key from the password encrypts it itself */
-	function nimmV1(k: CryptoKey, env: { salt: string; iter?: number; ct?: string }): void {
-		if (!neueZugaenge.has('password')) {
-			// A new password that is not saved yet stays
-			key = k;
-			salt = env.salt;
-			iter = env.iter || ITER;
-		}
-		format = env.salt && env.ct ? 1 : null;
-		dek = null;
-		dekRaw = null;
-		zugaenge = [];
+	async function planHolen(): Promise<PlanAntwort | null> {
+		const p = (await api('/finance-plan')).body.plan ?? null;
+		if (p) platz = p.key;
+		return p;
 	}
-	/** Plan in format v2: take over data key and key slots, `kek` is the key of the password slot */
-	async function nimmV2(keys: KeySlot[], raw: Uint8Array<ArrayBuffer>, kek: CryptoKey | null, slot: KeySlot | null): Promise<void> {
+
+	/* ───────── Data key ───────── */
+
+	/** The data key of a plan that is open now */
+	async function nimm(raw: Uint8Array<ArrayBuffer>, keys: KeySlot[]): Promise<void> {
 		dekRaw = raw;
 		dek = await envelope.importDataKey(raw);
-		format = 2;
-		zugaenge = await mitEigenen(keys);
-		if (kek && slot && !neueZugaenge.has('password')) {
-			key = kek;
-			salt = slot.salt;
-			iter = slot.iter;
-		}
+		zugaenge = keys;
+		v1 = null;
 	}
-	/** Key slots from the server, plus the ones newly created here that are not saved yet */
-	const mitEigenen = async (keys: KeySlot[]): Promise<KeySlot[]> => (neueZugaenge.size && dekRaw ? envelope.applyPendingSlots(keys, dekRaw, neueZugaenge) : keys);
-
-	/**
-	 * Makes sure there is a data key. A plan in v1 (or a new one) gets one here and is switched to v2 with it on
-	 * saving: wrapped with the key from the password, with its salt. Every device that knows it
-	 * then still opens the plan without new input.
-	 */
-	async function datenschluessel(): Promise<{ dek: CryptoKey; raw: Uint8Array<ArrayBuffer> }> {
-		if (!dek || !dekRaw) {
-			if (!key) throw new Error(t`Der Finanzplan braucht das Passwort neu. Lade die Seite neu.`);
-			if (format === 2) {
-				// Switched over, but the data key is missing here (started without a network): key slots from the server
-				const p = await planHolen(), env = p?.data ? (JSON.parse(p.data) as AnyEnvelope) : null;
-				const slot = env?.v === 2 ? env.keys.find((k) => k.type === 'password' && k.salt === salt) : undefined;
-				if (env?.v !== 2 || !slot) throw new Error(t`Der Finanzplan braucht das Passwort neu. Lade die Seite neu.`);
-				await nimmV2(env.keys, await envelope.unwrapSlot(slot, key), key, slot);
-			} else {
-				const neu = await envelope.newDataKey();
-				dekRaw = neu.raw;
-				dek = neu.key;
-				format = 2;
-				zugaenge = await mitEigenen([await envelope.wrapSlot(neu.raw, key, 'password', salt, iter)]);
-			}
-		}
-		return { dek: dek!, raw: dekRaw! };
-	}
-
-	/*
-	 * Key slots created here and replaced passwords survive a reload: if saving fails and the
-	 * page is closed, a written-down code or a new password would otherwise be silently lost, and the old password
-	 * would still apply. Only for a plan that has already been saved.
-	 */
-	async function zugaengeMerken(): Promise<void> {
+	async function merkeDek(): Promise<void> {
+		if (!dekRaw || !planId) return;
 		try {
-			if (!neueZugaenge.size && !altSalz.length) await deps.schluessel.del(OFFEN_ID);
-			else await deps.schluessel.set(OFFEN_ID, { planId, offen: [...neueZugaenge.entries()], altSalz: [...altSalz] });
+			await deps.schluessel.set(DEK_ID, { planId, raw: dekRaw } satisfies Gemerkt);
 		} catch {
 			// private window: only applies until closing
 		}
 	}
-	async function zugaengeLaden(fuer: string | null): Promise<void> {
+	async function gemerkterDek(): Promise<Uint8Array<ArrayBuffer> | null> {
 		try {
-			if (!fuer) {
-				await deps.schluessel.del(OFFEN_ID);
-				return;
-			}
-			const v = (await deps.schluessel.get(OFFEN_ID)) as { planId: string; offen: [KeySlot['type'], PendingSlot][]; altSalz?: string[] } | undefined;
-			if (!v || v.planId !== fuer || !Array.isArray(v.offen)) return;
-			for (const [typ, z] of v.offen) if (!neueZugaenge.has(typ) && istSchluessel(z?.kek)) neueZugaenge.set(typ, z);
-			altSalz = [...new Set([...altSalz, ...(v.altSalz ?? [])])];
-			const pw = neueZugaenge.get('password');
-			if (pw) {
-				key = pw.kek;
-				salt = pw.salt;
-				iter = pw.iter;
-			}
+			const g = (await deps.schluessel.get(DEK_ID)) as Gemerkt | undefined;
+			return g?.planId === planId && g.raw.length === 32 ? g.raw : null;
 		} catch {
-			// nothing remembered
+			return null;
 		}
 	}
-	async function schluesselMerken(k: CryptoKey, s: string): Promise<void> {
+	/** Keys from passwords typed in this session: two devices can switch a plan over at the same moment */
+	const getippt = new Map<string, CryptoKey>();
+	/** Remembered on this device from the time of the finance plan password */
+	async function gemerkterSchluessel(salt: string): Promise<CryptoKey | null> {
+		const hier = getippt.get(salt);
+		if (hier) return hier;
 		try {
-			await deps.schluessel.set(KEY_PRAEFIX + s, k);
-		} catch {
-			// private window: the key only applies until closing
-		}
-	}
-	/** The key for a salt: that of this session or a remembered one */
-	async function schluesselZu(s: string): Promise<CryptoKey | null> {
-		if (key && s === salt) return key;
-		return gemerkterSchluessel(s);
-	}
-	async function gemerkterSchluessel(s: string): Promise<CryptoKey | null> {
-		try {
-			const k = await deps.schluessel.get(KEY_PRAEFIX + s);
+			const k = await deps.schluessel.get(KEY_PRAEFIX + salt);
 			return istSchluessel(k) ? k : null;
 		} catch {
 			return null;
 		}
 	}
-
-	/* ───────── Opening ───────── */
-
-	const entsperrText = (why: string): Absatz[] => [
-		{ text: (why ? why + ' ' : '') + t`Euer Plan ist verschlüsselt. Gib das Finanzplan-Passwort ein, das beim Einrichten festgelegt wurde. Dieses Gerät fragt danach nicht mehr.` },
-	];
-
-	/**
-	 * Decrypts an envelope: with the data key of this session or a remembered key, otherwise the dialog
-	 * asks for the password (in v2 with a code slot also for the code).
-	 */
-	async function entsperren(text: string, why = ''): Promise<unknown> {
-		const env = JSON.parse(text) as AnyEnvelope;
-		return env.v === 2 ? entsperrenV2(env, why) : entsperrenV1(env, why);
-	}
-	async function entsperrenV1(env: Envelope, why: string): Promise<unknown> {
-		const gemerkt = await schluesselZu(env.salt);
-		if (gemerkt) {
-			try {
-				const d = await envelope.decrypt(env, gemerkt);
-				nimmV1(gemerkt, env);
-				return d;
-			} catch {
-				// no longer fits, ask again
-			}
-		}
-		const antwort = await fragen.passwort({
-			titel: t`Finanzplan entsperren`,
-			text: entsperrText(why),
-			ok: t`Entsperren`,
-			async pruefen(pass) {
-				const k = await envelope.deriveKey(pass, env.salt, env.iter), d = await envelope.tryKey(env, k);
-				await schluesselMerken(k, env.salt);
-				nimmV1(k, env);
-				return d;
-			},
-		});
-		return antwort?.wert ?? null;
-	}
-	/** Opens v2 with the unwrapped data key and takes it over (throws if it doesn't fit) */
-	async function oeffneV2(env: EnvelopeV2, raw: Uint8Array<ArrayBuffer>, kek: CryptoKey | null, slot: KeySlot | null): Promise<unknown> {
-		const d = await envelope.decrypt(env, await envelope.importDataKey(raw));
-		await nimmV2(env.keys, raw, kek, slot);
-		return d;
-	}
-	async function entsperrenV2(env: EnvelopeV2, why: string): Promise<unknown> {
-		// Same data key as in this session (only saved again, maybe with a new password)
-		if (dek) {
-			const d = await envelope.decrypt(env, dek).catch(() => undefined);
-			if (d !== undefined) {
-				zugaenge = await mitEigenen(env.keys);
-				format = 2;
-				return d;
-			}
-		}
-		for (const slot of env.keys.filter((k) => k.type === 'password')) {
-			const kek = await schluesselZu(slot.salt);
-			if (!kek) continue;
-			try {
-				return await oeffneV2(env, await envelope.unwrapSlot(slot, kek), kek, slot);
-			} catch {
-				// no longer fits
-			}
-		}
-		const antwort = await fragen.passwort<unknown>({
-			titel: t`Finanzplan entsperren`,
-			text: entsperrText(why),
-			ok: t`Entsperren`,
-			async pruefen(pass) {
-				const o = await envelope.openSlot(env, pass, 'password');
-				await schluesselMerken(o.kek, o.slot.salt);
-				return oeffneV2(env, o.raw, o.kek, o.slot);
-			},
-			...(env.keys.some((k) => k.type === 'recovery') && {
-				code: {
-					link: t`Passwort vergessen? Mit dem Wiederherstellungscode öffnen`,
-					titel: t`Mit Wiederherstellungscode öffnen`,
-					text: [{ text: t`Gib den Wiederherstellungscode ein, den ihr beim Einrichten notiert habt (PLAN-…). Danach legst du ein neues Finanzplan-Passwort fest.` }],
-					ok: t`Öffnen`,
-					async pruefen(code: string) {
-						return oeffneV2(env, (await envelope.openSlot(env, code, 'recovery')).raw, null, null);
-					},
-				},
-			}),
-		});
-		if (!antwort?.mitCode) return antwort?.wert ?? null;
-		// Opened with the code: the password slot is replaced, the code stays valid
-		await neuesPasswort({
-			titel: t`Neues Finanzplan-Passwort`,
-			text: [{ text: t`Der Plan ist offen. Leg jetzt ein neues Finanzplan-Passwort fest. Wer den Plan mit dir teilt, braucht danach dieses Passwort.` }],
-			abbrechen: false,
-		});
-		zugaengeNeu = true;
-		return antwort.wert;
+	async function kontoSchluessel() {
+		const k = await deps.konto.schluessel().catch(() => null);
+		mitCode = !!k?.mitCode;
+		return k;
 	}
 
-	/**
-	 * New password for the data key: replaces the password slot, code and data key stay. Whoever calls this
-	 * has to save. Result false if canceled.
-	 */
-	async function neuesPasswort(frage: { titel: string; text: Absatz[]; abbrechen: boolean }): Promise<boolean> {
-		const antwort = await fragen.passwort({
-			...frage,
-			ok: t`Festlegen`,
-			neu: true,
-			async pruefen(pass) {
-				const s = envelope.newSalt();
-				return { salt: s, key: await envelope.deriveKey(pass, s, ITER) };
-			},
-		});
-		if (!antwort) return false;
-		const neu = antwort.wert, { raw } = await datenschluessel();
-		const slot = await envelope.wrapSlot(raw, neu.key, 'password', neu.salt, ITER);
-		const alt = salt, ersetzt = zugaenge.filter((k) => k.type === 'password').map((k) => k.salt);
-		zugaenge = [slot, ...zugaenge.filter((k) => k.type !== 'password')];
-		neueZugaenge.set('password', { kek: neu.key, salt: neu.salt, iter: ITER, ersetzt });
-		key = neu.key;
-		salt = neu.salt;
-		iter = ITER;
-		await schluesselMerken(neu.key, neu.salt);
-		if (alt && alt !== neu.salt) altSalz.push(alt); // deleted once the new one is saved
-		metaSchreiben();
-		await zugaengeMerken();
+	/** The data key wrapped for this account, if the server does not have it like that yet. null: it has, or this device cannot. */
+	async function neuerPlatz() {
+		const k = dekRaw && (await kontoSchluessel());
+		gesichert = !!k;
+		if (!k || !dekRaw) return null;
+		const neu = await planKeyFor(dekRaw, k.key);
+		return platz?.key_id === neu.key_id && platz.data_id === neu.data_id ? null : neu;
+	}
+	/** From then on the Fulmio password opens the plan, on every device of this account. true: it did not before. */
+	async function sichernFuerKonto(): Promise<boolean> {
+		const neu = await neuerPlatz();
+		if (!neu || !planId) return false;
+		await api('/finance-plan/key', { method: 'PUT', body: JSON.stringify({ plan_id: planId, key: neu }) });
+		platz = neu;
 		return true;
 	}
 
-	async function einrichten(): Promise<void> {
-		await fragen.passwort({
-			titel: t`Finanzplan-Passwort festlegen`,
-			text: [
-				{ text: t`Dein Plan wird auf diesem Gerät verschlüsselt, bevor er in Fulmio gespeichert wird. Lesen kann ihn nur, wer dieses Passwort kennt, auch kein Admin. Wer den Plan mit dir teilt, braucht dasselbe Passwort.` },
-				{ text: t`Gleich danach bekommst du einen Wiederherstellungscode für den Fall, dass das Passwort verloren geht.`, klein: true },
-			],
-			ok: t`Festlegen`,
-			neu: true,
-			async pruefen(pass) {
-				const s = envelope.newSalt(), k = await envelope.deriveKey(pass, s, ITER);
-				await schluesselMerken(k, s);
-				nimmV1(k, { salt: s, iter: ITER });
-			},
-		});
-		await codeAnlegen(true);
+	/** The key a plan is encrypted with from now on. A new plan or one in format v1 gets it here. */
+	async function datenschluessel(): Promise<CryptoKey> {
+		if (dek) return dek;
+		const neu = await envelope.newDataKey(), alt = v1;
+		// Whoever shares the plan and has not opened it since needs the password from before once more
+		await nimm(neu.raw, alt ? [await envelope.wrapSlot(neu.raw, alt.kek, 'password', alt.salt, alt.iter)] : []);
+		return dek!;
 	}
 
+	/* ───────── Opening ───────── */
+
+	const alsWort = (namen: string[]): string => namen.join(', ');
+
 	/**
-	 * Create or replace the recovery code: the slot only comes into being once the code is written down. `pflicht`:
-	 * without cancel (during setup). Whoever calls this has to save.
+	 * Asks for the Fulmio password: on a device that was signed in before December 30, 2026, and where the
+	 * account key does not open with it. null: canceled.
 	 */
-	function codeAnlegen(pflicht: boolean): Promise<boolean> {
-		const code = envelope.newFinanceCode();
-		return fragen.code({
-			code,
-			ersetzt: hatCode(),
-			pflicht,
-			async anlegen() {
-				const { raw } = await datenschluessel(), s = envelope.newSalt();
-				const kek = await envelope.deriveKey(envelope.normalizeFinanceCode(code)!, s, ITER);
-				const slot = await envelope.wrapSlot(raw, kek, 'recovery', s, ITER);
-				const ersetzt = zugaenge.filter((k) => k.type === 'recovery').map((k) => k.salt);
-				zugaenge = [...zugaenge.filter((k) => k.type !== 'recovery'), slot];
-				neueZugaenge.set('recovery', { kek, salt: s, iter: ITER, ersetzt });
-				metaSchreiben();
-				await zugaengeMerken();
-			},
+	async function fulmioPasswort(abbrechen: boolean): Promise<string | null> {
+		let zu = false;
+		const passwort = await fragen.geheimnis({
+			abbrechen,
+			wege: [
+				{
+					art: 'fulmio',
+					titel: t`Einmal dein Fulmio-Passwort`,
+					text: [{ text: t`Es öffnet jetzt auch deinen Finanzplan, ein eigenes Passwort dafür brauchst du nicht mehr. Dieses Gerät fragt danach nicht wieder.` }],
+					ok: t`Öffnen`,
+					async pruefen(eingabe) {
+						zu = !(await deps.konto.oeffnen(eingabe));
+						return eingabe;
+					},
+				},
+			],
 		});
+		if (passwort === null || !zu) return passwort;
+		const offenMitCode = await fragen.geheimnis({
+			wege: [
+				{
+					art: 'code',
+					titel: t`Dein Recovery-Code`,
+					text: [
+						{ text: t`Dein Passwort wurde neu gesetzt und kennt deinen Schlüssel noch nicht. Gib einmal deinen Recovery-Code ein.` },
+						{ text: t`Oder melde dich zuerst auf einem Gerät an, auf dem du den Finanzplan noch öffnen kannst, und lade diese Seite dann neu.`, klein: true },
+					],
+					ok: t`Öffnen`,
+					async pruefen(code) {
+						await deps.konto.oeffnenMitCode(passwort, code);
+						return true;
+					},
+				},
+			],
+			aufgeben: t`Ich habe beides nicht`,
+		});
+		if (!offenMitCode) {
+			const code = deps.konto.neuerCode();
+			await fragen.code({ code, pflicht: true, passwort: false, anlegen: () => deps.konto.neuAnfangen(passwort, code) });
+		}
+		return passwort;
+	}
+	/** The code from before only resets the password. `passwort`: at hand, then nobody has to type it again. */
+	async function codeAnlegen(pflicht: boolean, passwort: string | null): Promise<boolean> {
+		const code = deps.konto.neuerCode();
+		const da = await fragen.code({ code, pflicht, passwort: passwort === null, anlegen: (eingabe) => deps.konto.codeSetzen(passwort ?? eingabe, code) });
+		await kontoSchluessel();
+		zeigen();
+		return da;
+	}
+
+	/** Opens an envelope without asking anybody: with what this session, this device or this account has. undefined: that is not enough. */
+	async function ohneFrage(env: AnyEnvelope): Promise<{ d: unknown } | undefined> {
+		if (env.v !== 2) {
+			const kek = v1?.salt === env.salt ? v1.kek : await gemerkterSchluessel(env.salt);
+			const d = kek && (await envelope.decrypt(env, kek).then((d) => ({ d }), () => null));
+			if (!d) return undefined;
+			[dek, dekRaw, zugaenge, v1] = [null, null, [], { kek: kek!, salt: env.salt, iter: env.iter }];
+			return d;
+		}
+		const k = await kontoSchluessel();
+		const wege: (() => Promise<Uint8Array<ArrayBuffer> | null>)[] = [
+			async () => dekRaw,
+			gemerkterDek,
+			async () => (platz && k ? openPlanKey(platz, [k.key, ...k.fruehere]) : null),
+			...env.keys
+				.filter((slot) => slot.type === 'password')
+				.map((slot) => async () => {
+					const kek = await gemerkterSchluessel(slot.salt);
+					return kek && envelope.unwrapSlot(slot, kek);
+				}),
+		];
+		for (const weg of wege) {
+			const raw = await weg().catch(() => null);
+			const d = raw && (await oeffneMit(env, raw).catch(() => null));
+			if (d) return d;
+		}
+		return undefined;
+	}
+	async function oeffneMit(env: EnvelopeV2, raw: Uint8Array<ArrayBuffer>): Promise<{ d: unknown }> {
+		const d = await envelope.decrypt(env, await envelope.importDataKey(raw));
+		await nimm(raw, env.keys);
+		return { d };
+	}
+
+	/** Decrypts what the server has, and only asks if there is no other way */
+	async function entsperren(p: PlanAntwort): Promise<unknown> {
+		const env = JSON.parse(p.data!) as AnyEnvelope;
+		let auf = await ohneFrage(env);
+		if (!auf && !(await kontoSchluessel())) {
+			const passwort = await fulmioPasswort(false);
+			auf = await ohneFrage(env);
+			if (passwort !== null && !(await kontoSchluessel())?.mitCode) nachher = () => codeAnlegen(false, passwort);
+		}
+		const wege = auf ? [] : wegeHinein(p, env);
+		if (wege.length) auf = (await fragen.geheimnis({ wege, aufgeben: t`Ich habe nichts davon` })) ?? undefined;
+		return auf ? auf.d : verloren(p);
+	}
+	/** What comes once the plan is open */
+	let nachher: (() => Promise<unknown>) | null = null;
+
+	/** How somebody gets in whose account does not have the data key yet, the most likely first */
+	function wegeHinein(p: PlanAntwort, env: AnyEnvelope): GeheimnisWeg<{ d: unknown }>[] {
+		const drin = p.members.filter((x) => x.user_id !== userId && x.has_key).map((x) => x.username);
+		const keys = env.v === 2 ? env.keys : [];
+		const wege: GeheimnisWeg<{ d: unknown }>[] = [];
+		const frueher: GeheimnisWeg<{ d: unknown }> = {
+			art: 'frueher',
+			titel: t`Ein letztes Mal das Finanzplan-Passwort`,
+			text: [{ text: t`Es wurde beim Einrichten des Plans festgelegt. Danach öffnet ihn dein Fulmio-Passwort, auf jedem Gerät.` }],
+			ok: t`Öffnen`,
+			link: t`Ich kenne das frühere Finanzplan-Passwort`,
+			async pruefen(eingabe) {
+				if (env.v === 2) {
+					const { raw, kek, slot } = await envelope.openSlot(env, eingabe, 'password');
+					getippt.set(slot.salt, kek);
+					return oeffneMit(env, raw);
+				}
+				const kek = await envelope.deriveKey(eingabe, env.salt, env.iter), d = await envelope.tryKey(env, kek);
+				getippt.set(env.salt, kek);
+				[dek, dekRaw, zugaenge, v1] = [null, null, [], { kek, salt: env.salt, iter: env.iter }];
+				return { d };
+			},
+		};
+		if (env.v !== 2 || mitPasswort(keys)) wege.push(frueher);
+		if (drin.length && env.v === 2) {
+			wege.push({
+				art: 'einlass',
+				titel: t`Lass dich hereinlassen`,
+				text: [
+					{ text: t`Der Plan ist verschlüsselt, deshalb kann dich nur jemand hereinlassen, der ihn schon öffnet: ${alsWort(drin)}.` },
+					{ text: t`Dort im Finanzplan oben auf „Gespeichert“ tippen, dann auf „Jemanden hereinlassen“. Den Code von dort gibst du hier ein.`, klein: true },
+				],
+				ok: t`Öffnen`,
+				link: t`Mit einem Code von ${alsWort(drin)} öffnen`,
+				async pruefen(eingabe) {
+					const { pass } = (await planHolen()) ?? {};
+					if (!pass) throw new Error(t`Gerade gibt es keinen Code für dich. Lass dir einen neuen zeigen.`);
+					const raw = await openPass(pass, eingabe);
+					if (!raw) throw new Error(t`Der Code passt nicht. Vergleich ihn noch einmal.`);
+					return oeffneMit(env, raw);
+				},
+			});
+		}
+		if (env.v === 2 && keys.some((k) => k.type === 'recovery')) {
+			wege.push({
+				art: 'code',
+				titel: t`Mit dem früheren Code öffnen`,
+				text: [{ text: t`Gib den Wiederherstellungscode des Finanzplans ein, den ihr beim Einrichten notiert habt. Er beginnt mit PLAN.` }],
+				ok: t`Öffnen`,
+				link: t`Ich habe den Code, der mit PLAN beginnt`,
+				pruefen: async (eingabe) => oeffneMit(env, (await envelope.openSlot(env, eingabe, 'recovery')).raw),
+			});
+		}
+		return wege;
+	}
+	/** Nothing opens the plan here. It stays as it is until somebody decides otherwise. */
+	function verloren(p: PlanAntwort): never {
+		sperren({
+			titel: t`Der Plan geht hier nicht auf`,
+			text: t`Er ist verschlüsselt, und dieses Konto hat den Schlüssel dafür nicht mehr. Kannst du ihn auf einem anderen Gerät noch öffnen, melde dich dort an und lade diese Seite dann neu.`,
+			erneut: true,
+			// With others in there it is not theirs alone to empty
+			...(p.members.length === 1 && { extra: { label: t`Neuen Plan beginnen`, fn: () => void neuBeginnen(p) } }),
+		});
+		throw new Verschlossen();
+	}
+	async function neuBeginnen(p: PlanAntwort): Promise<void> {
+		const ok = await fragen.bestaetigen({
+			titel: t`Mit einem leeren Plan beginnen?`,
+			text: t`Der bisherige bleibt 30 Tage lang verschlüsselt liegen, falls doch noch ein Gerät auftaucht, das ihn öffnet.`,
+			ok: t`Neu beginnen`,
+			gefahr: true,
+		});
+		if (!ok) return deps.neuLaden();
+		[planId, version, mitglieder] = [p.id, p.version, p.members];
+		try {
+			await sichern(null, 0, true);
+		} catch (e) {
+			fragen.melde(meldung(e));
+		}
+		deps.neuLaden();
+	}
+
+	/** A plan that is not there yet needs an account key and a code that opens it, nothing else */
+	async function einrichten(): Promise<void> {
+		const passwort = (await kontoSchluessel()) ? null : await fulmioPasswort(false);
+		if (!(await kontoSchluessel())?.mitCode) await codeAnlegen(true, passwort);
 	}
 
 	/* ───────── What the save dialog triggers ───────── */
 
-	/**
-	 * Saves the plan with the new key slots and waits until that has really gone through: if a save is running,
-	 * `flush` returns immediately, and the message "gespeichert" would come too early.
-	 */
-	async function zugaengeSpeichern(): Promise<void> {
-		if (!plan.daten()) {
-			try {
-				await sichern(null);
-			} catch (e) {
-				fehler = meldung(e);
-			}
-			zeigen();
-			return;
-		}
-		fehler = null;
-		offen = true;
-		// at most about 30 seconds
-		for (let i = 0; i < 200; i++) {
-			if (speichert) await warte(150);
-			else if (!offen || fehler || !kannSpeichern()) break;
-			else await flush();
+	/** The device gets the account key, and with it the plan on all others */
+	async function kontoSichern(): Promise<void> {
+		const passwort = await fulmioPasswort(true);
+		if (passwort === null) return;
+		try {
+			await sichernFuerKonto();
+		} catch (e) {
+			fragen.melde(t`Das hat nicht geklappt: ${meldung(e)}`);
 		}
 		zeigen();
+		if (!mitCode) await codeAnlegen(false, passwort);
 	}
-	const nichtGespeichert = (): string => fehler ?? t`Fulmio ist gerade nicht erreichbar. Der Finanzplan versucht es weiter, solange er offen ist.`;
-
 	async function codeErstellen(): Promise<void> {
-		const ersetzt = hatCode();
-		if (!(await codeAnlegen(false))) return;
-		await zugaengeSpeichern();
-		fragen.melde(
-			neueZugaenge.has('recovery')
-				? t`Code angelegt, aber noch nicht gespeichert: ${nichtGespeichert()}`
-				: ersetzt
-					? t`Neuer Wiederherstellungscode gespeichert. Der bisherige öffnet den Plan nicht mehr direkt.`
-					: t`Wiederherstellungscode gespeichert.`
-		);
+		if (await codeAnlegen(false, null)) fragen.melde(t`Neuer Recovery-Code gespeichert. Er gilt für dein ganzes Fulmio-Konto.`);
 	}
-	async function passwortAendern(): Promise<void> {
-		const namen = andere().join(', ');
-		const satz = namen ? t`Deine anderen Geräte und ${namen} fragen beim nächsten Öffnen nach dem neuen Passwort.` : t`Deine anderen Geräte fragen beim nächsten Öffnen nach dem neuen Passwort.`;
-		const ok = await neuesPasswort({
-			titel: t`Finanzplan-Passwort ändern`,
-			text: [
-				{ text: hatCode() ? `${satz} ${t`Der Wiederherstellungscode bleibt gültig.`}` : satz },
-				{ text: t`Frühere Stände lassen sich weiter zurückholen, auch die aus der Zeit vor dem neuen Passwort.`, klein: true },
-			],
-			abbrechen: true,
-		});
-		if (!ok) return;
-		await zugaengeSpeichern();
-		fragen.melde(neueZugaenge.has('password') ? t`Neues Passwort gesetzt, aber noch nicht gespeichert: ${nichtGespeichert()}` : t`Finanzplan-Passwort geändert.`);
-	}
-	/** This device forgets keys and local copy */
-	async function geraetSperren(): Promise<void> {
-		const ok = await fragen.bestaetigen({
-			titel: t`Auf diesem Gerät sperren?`,
-			text: t`Dieses Gerät vergisst den Schlüssel und den zwischengespeicherten Stand. Beim nächsten Öffnen fragt der Finanzplan wieder nach dem Passwort. In Fulmio bleibt alles erhalten.`,
-			ok: t`Sperren`,
-		});
-		if (!ok) return;
-		// First finish saving (also wait for a running save), otherwise changes would be lost
-		const fertig = () => !offen && !speichert && !neueZugaenge.size;
-		if (!fertig()) await zugaengeSpeichern();
-		if (!fertig()) {
-			fragen.melde(t`Es gibt noch ungespeicherte Änderungen. Sperren geht erst, wenn Fulmio wieder erreichbar ist.`);
-			return;
-		}
-		// All remembered keys of this account, including those of earlier passwords
+	/** Shows a code with which another member gets in */
+	async function hereinlassen(): Promise<void> {
+		if (!(await kontoSchluessel()) && (await fulmioPasswort(true)) === null) return;
 		try {
-			for (const k of await deps.schluessel.keys()) if (typeof k === 'string' && k.startsWith(KEY_PRAEFIX)) await deps.schluessel.del(k);
-			await deps.schluessel.del(OFFEN_ID);
-		} catch {
-			for (const s of [salt, ...altSalz]) await deps.schluessel.del(KEY_PRAEFIX + s).catch(() => {});
+			await sichernFuerKonto();
+			const k = await kontoSchluessel();
+			if (!k || !dekRaw || !planId) throw new Error(t`Speichere den Plan zuerst einmal.`);
+			const { code, pass } = await newPass(dekRaw);
+			await api('/finance-plan/pass', { method: 'PUT', body: JSON.stringify({ plan_id: planId, key_id: k.key.id, proof: await keyProof(k.key), pass }) });
+			fragen.einlass({ code, namen: warten() });
+		} catch (e) {
+			fragen.melde(t`Das hat nicht geklappt: ${meldung(e)}`);
 		}
-		vergiss(CACHE_KEY);
-		vergiss(META_KEY);
-		deps.neuLaden();
+		zeigen();
 	}
 	/** Empties the plan. The replaced version stays among the earlier ones */
 	async function zuruecksetzen(): Promise<void> {
@@ -690,63 +673,43 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 		plan.standEinsetzen(d, toast);
 	}
 	/**
-	 * Opens an earlier version without changing this session's keys. v2 mostly with the data key (it
-	 * stays the same across password changes and new codes), otherwise with a remembered key, otherwise the dialog asks
-	 * for the password or code of that time. null: canceled.
+	 * Opens an earlier version without changing this session's keys. Mostly the data key is the same, otherwise the
+	 * dialog asks for the finance plan password or the code of that time. null: canceled.
 	 */
 	async function oeffneFrueheren(env: AnyEnvelope): Promise<{ d: unknown } | null> {
-		if (env.v !== 2) {
-			const k = await schluesselZu(env.salt);
-			if (k) {
-				try {
-					return { d: await envelope.tryKey(env, k) };
-				} catch {
-					// different password
-				}
-			}
-			const antwort = await fragen.passwort({
-				titel: t`Früheres Finanzplan-Passwort`,
-				text: [{ text: t`Dieser Stand stammt von vor einer Passwortänderung. Gib das Passwort ein, das damals galt.` }],
-				ok: t`Öffnen`,
-				abbrechen: true,
-				pruefen: async (pass) => ({ d: await envelope.tryKey(env, await envelope.deriveKey(pass, env.salt, env.iter)) }),
-			});
-			return antwort?.wert ?? null;
-		}
 		const mit = async (raw: Uint8Array<ArrayBuffer>) => ({ d: await envelope.decrypt(env, await envelope.importDataKey(raw)) });
-		if (dek) {
-			try {
-				return { d: await envelope.decrypt(env, dek) };
-			} catch {
-				// different data key
-			}
+		const keys = env.v === 2 ? env.keys : [];
+		if (env.v === 2 && dek) {
+			const d = await envelope.decrypt(env, dek).then((d) => ({ d }), () => null);
+			if (d) return d;
 		}
-		for (const slot of env.keys.filter((k) => k.type === 'password')) {
-			const kek = await schluesselZu(slot.salt);
-			if (!kek) continue;
-			try {
-				return await mit(await envelope.unwrapSlot(slot, kek));
-			} catch {
-				// doesn't fit
-			}
+		for (const salt of env.v === 2 ? keys.filter((k) => k.type === 'password').map((k) => k.salt) : [env.salt]) {
+			const kek = await gemerkterSchluessel(salt);
+			const d = kek && (await (env.v === 2 ? envelope.unwrapSlot(keys.find((k) => k.salt === salt)!, kek).then(mit) : envelope.decrypt(env, kek).then((d) => ({ d }))).catch(() => null));
+			if (d) return d;
 		}
-		const antwort = await fragen.passwort({
-			titel: t`Früheres Finanzplan-Passwort`,
-			text: [{ text: t`Dieser Stand ist anders verschlüsselt als der jetzige. Gib das Passwort ein, das damals galt.` }],
-			ok: t`Öffnen`,
-			abbrechen: true,
-			pruefen: async (pass) => mit((await envelope.openSlot(env, pass, 'password')).raw),
-			...(env.keys.some((k) => k.type === 'recovery') && {
-				code: {
-					link: t`Mit dem damaligen Wiederherstellungscode öffnen`,
-					titel: t`Früheren Stand mit Code öffnen`,
-					text: [{ text: t`Gib den Wiederherstellungscode ein, der damals galt.` }],
-					ok: t`Öffnen`,
-					pruefen: async (code: string) => mit((await envelope.openSlot(env, code, 'recovery')).raw),
-				},
-			}),
-		});
-		return antwort?.wert ?? null;
+		const wege: GeheimnisWeg<{ d: unknown }>[] = [];
+		if (env.v !== 2 || mitPasswort(keys)) {
+			wege.push({
+				art: 'frueher',
+				titel: t`Früheres Finanzplan-Passwort`,
+				text: [{ text: t`Dieser Stand ist anders verschlüsselt als der jetzige. Gib das Finanzplan-Passwort ein, das damals galt.` }],
+				ok: t`Öffnen`,
+				pruefen: async (eingabe) => (env.v === 2 ? mit((await envelope.openSlot(env, eingabe, 'password')).raw) : { d: await envelope.tryKey(env, await envelope.deriveKey(eingabe, env.salt, env.iter)) }),
+			});
+		}
+		if (env.v === 2 && keys.some((k) => k.type === 'recovery')) {
+			wege.push({
+				art: 'code',
+				titel: t`Früheren Stand mit Code öffnen`,
+				text: [{ text: t`Gib den Wiederherstellungscode ein, der damals galt. Er beginnt mit PLAN.` }],
+				ok: t`Öffnen`,
+				link: t`Mit dem damaligen Wiederherstellungscode öffnen`,
+				pruefen: async (eingabe) => mit((await envelope.openSlot(env, eingabe, 'recovery')).raw),
+			});
+		}
+		if (!wege.length) throw new Error(t`Er ist mit einem Schlüssel gesichert, den es nicht mehr gibt.`);
+		return fragen.geheimnis({ wege, abbrechen: true });
 	}
 
 	/* ───────── Loading ───────── */
@@ -762,7 +725,7 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 	}
 	/**
 	 * Reopen without saving or asking when leaving: after a switch to another
-	 * plan. The start then asks for its password or has one set.
+	 * plan. The start then opens that one.
 	 */
 	function neuOeffnen(): void {
 		modus = 'gesperrt';
@@ -796,16 +759,20 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 			if (code === 401) return; // The sign-in is coming anyway
 			if (code === 403) sperren({ titel: t`Nicht freigeschaltet`, text: meldung(e), erneut: false });
 			else if (!(await ohneNetz(cache, meta))) sperren({ titel: t`Keine Verbindung`, text: t`Fulmio ist gerade nicht erreichbar. Prüfe die Internetverbindung und versuche es noch einmal.`, erneut: true });
-			else codeHinweis();
+			else hinweise();
 			return;
 		}
 		planId = p?.id ?? null;
-		await zugaengeLaden(p?.data ? planId : null); // without a saved version it is set up anew
 		version = p?.version ?? 0;
 		mitglieder = p?.members ?? [];
 		let data: unknown = null;
-		if (p?.data) data = await entsperren(p.data);
-		else await einrichten();
+		try {
+			if (p?.data) data = await entsperren(p);
+			else await einrichten();
+		} catch (e) {
+			if (e instanceof Verschlossen) return;
+			throw e;
+		}
 		base = data;
 
 		// Unsaved changes of this device on the same plan: merge them with what is on the
@@ -856,10 +823,9 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 		} else if (daten) zwischenspeichern(daten, false);
 		else {
 			vergiss(CACHE_KEY);
-			// Write down a new password right away (an empty, encrypted state): whoever shares the plan and opens it
-			// now is asked for this password instead of setting their own
-			if (!p?.data || zugaengeNeu || neueZugaenge.size) {
-				zugaengeNeu = false;
+			// Save an empty, encrypted state right away: whoever shares the plan and opens it now has to be let in
+			// instead of beginning with a data key of their own
+			if (!p?.data) {
 				try {
 					await sichern(null);
 				} catch (e) {
@@ -868,15 +834,29 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 				zeigen();
 			}
 		}
-		// Opened with the code and set a new password, or key slots from before the reload not saved yet
-		if ((zugaengeNeu || neueZugaenge.size) && plan.daten()) {
-			zugaengeNeu = false;
-			offen = true;
-			await flush();
-		}
+		await umstellen(!!p?.data);
+		await merkeDek();
+		zeigen();
+		const danach = nachher;
+		nachher = null;
+		if (danach) await danach();
 		if (hinweis) fragen.aenderungen(hinweis.satz, hinweis.liste, hinweis.nachsatz);
-		else codeHinweis();
+		else hinweise();
 		if (uebrig) await verwaist(uebrig.d, uebrig.titel, uebrig.text);
+	}
+	/** The Fulmio password opens the plan from now on, if this device can see to it */
+	async function umstellen(gabEs: boolean): Promise<void> {
+		const war = platz;
+		try {
+			// A plan in format v1 only gets its data key with the next save
+			if (v1 && plan.daten() && (await kontoSchluessel())) {
+				offen = true;
+				await flush();
+			} else await sichernFuerKonto();
+		} catch {
+			// Without a connection: the next save takes it along
+		}
+		if (gabEs && !war && platz) fragen.melde(t`Deinen Finanzplan öffnet jetzt dein Fulmio-Passwort. Ein eigenes brauchst du dafür nicht mehr.`);
 	}
 	/** Unsaved changes are back. `fremd`: something was new on the server too, by `who` (null: another device), `mitListe`: the sentence leads over to what */
 	function nachgeholtSatz(fremd: boolean, who: string | null, mitListe: boolean): string {
@@ -892,11 +872,20 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 	}
 	/** No connection: keep working with the state on this device, if there is one */
 	async function ohneNetz(cache: Zwischenstand | null, meta: Meta | null): Promise<boolean> {
-		const k = meta?.salt ? await gemerkterSchluessel(meta.salt) : null;
-		if (!cache?.data || !k || !meta) return false;
+		if (!cache?.data || !meta) return false;
 		planId = meta.planId;
 		version = meta.version;
-		await zugaengeLaden(planId);
+		const raw = await gemerkterDek();
+		if (raw) await nimm(raw, meta.keys ?? []);
+		else {
+			// Not opened since the plan had a password of its own
+			const kek = meta.salt ? await gemerkterSchluessel(meta.salt) : null;
+			const slot = meta.keys?.find((x) => x.type === 'password' && x.salt === meta.salt);
+			const dabei = kek && slot ? await envelope.unwrapSlot(slot, kek).catch(() => null) : null;
+			if (dabei) await nimm(dabei, meta.keys!);
+			else if (kek && !meta.keys?.length) v1 = { kek, salt: meta.salt!, iter: meta.iter ?? envelope.KDF_ITER };
+			else return false;
+		}
 		// Unsaved changes build on the state that is remembered with them
 		if (!cache.unsynced) base = cache.data;
 		else {
@@ -904,21 +893,7 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 			if (Number.isInteger(cache.baseVersion)) version = cache.baseVersion!;
 			if (Array.isArray(cache.unterwegs)) unterwegs = cache.unterwegs;
 		}
-		nimmV1(k, meta);
-		format = 1;
-		// Plan in format v2: data key from the remembered key slots, otherwise saving fetches it
-		if (meta.keys?.length) {
-			format = 2;
-			zugaenge = meta.keys;
-			const slot = meta.keys.find((x) => x.type === 'password' && x.salt === meta.salt);
-			if (slot) {
-				try {
-					await nimmV2(meta.keys, await envelope.unwrapSlot(slot, k), k, slot);
-				} catch {
-					// datenschluessel() fetches it
-				}
-			}
-		}
+		gesichert = !!(await kontoSchluessel());
 		modus = 'offen';
 		offen = cache.unsynced;
 		fehler = t`Keine Verbindung zu Fulmio.`;
@@ -926,19 +901,26 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 		zeigen();
 		return true;
 	}
-	/** Once per device and plan: note that a recovery code is missing */
-	function codeHinweis(): void {
-		if (!plan.daten() || hatCode() || modus !== 'offen') return;
+	/** What somebody should do so that nobody loses the plan. One thing at a time, and each of them once per device and plan. */
+	function hinweise(): void {
+		if (!plan.daten() || modus !== 'offen') return;
+		const wartet = warten();
+		const hinweis = !gesichert
+			? { was: 'passwort', text: t`Neu: Dein Fulmio-Passwort öffnet auch den Finanzplan, auf jedem Gerät. Dafür brauchen wir es hier einmal.`, label: t`Eingeben`, fn: kontoSichern }
+			: wartet.length
+				? { was: ['einlass', ...wartet].join('|'), text: plural(wartet.length, { one: `${alsWort(wartet)} kann den Plan noch nicht öffnen.`, other: `${alsWort(wartet)} können den Plan noch nicht öffnen.` }), label: t`Hereinlassen`, fn: hereinlassen }
+				: !mitCode
+					? { was: 'code', text: t`Vergisst du dein Fulmio-Passwort, ist der Finanzplan verloren. Ein neuer Recovery-Code rettet beides.`, label: t`Code zeigen`, fn: codeErstellen }
+					: null;
+		if (!hinweis) return;
+		const kennung = [planId, hinweis.was].join('|');
 		try {
-			if (localStorage.getItem(CODE_HINWEIS_KEY) === planId) return;
-			localStorage.setItem(CODE_HINWEIS_KEY, planId || '');
+			if (localStorage.getItem(CODE_HINWEIS_KEY) === kennung) return;
+			localStorage.setItem(CODE_HINWEIS_KEY, kennung);
 		} catch {
 			return;
 		}
-		fragen.melde(t`Neu: Mit einem Wiederherstellungscode öffnet ihr den Plan auch ohne Passwort. Ohne ihn ist er verloren, wenn das Passwort vergessen ist.`, {
-			label: t`Jetzt anlegen`,
-			fn: () => void codeErstellen(),
-		});
+		fragen.melde(hinweis.text, { label: hinweis.label, fn: () => void hinweis.fn() });
 	}
 
 	/* ───────── Saving ───────── */
@@ -1000,49 +982,47 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 	 * changed the same field does the input from this device win.
 	 */
 	async function sichern(data: FinanzDaten | null, versuch = 0, aufheben = false): Promise<void> {
-		const mitgeschickt = new Map(neueZugaenge);
-		const { dek: schluessel } = await datenschluessel();
-		const env = await envelope.encryptV2(data, schluessel, zugaenge);
+		const schluessel = await datenschluessel(), neu = await neuerPlatz();
+		// Nobody needs the password from before any more. The code stays: it may be the only thing somebody has written down.
+		const alleDrin = (neu || platz) && mitglieder.every((x) => x.user_id === userId || x.has_key);
+		const keys = alleDrin ? zugaenge.filter((k) => k.type !== 'password') : zugaenge;
+		if (!neu && !platz && !mitPasswort(keys)) throw new Error(t`Der Finanzplan braucht einmal dein Fulmio-Passwort. Lade die Seite neu.`);
+		const env = await envelope.encryptV2(data, schluessel, keys);
 		unterwegs = [...unterwegs, envelope.umschlagId(env)].slice(-20);
 		// With the identifier, in case the page is closed before the response arrives
 		const vorAntwort = plan.daten();
 		if (vorAntwort) zwischenspeichern(vorAntwort, true);
 		// plan_id: the server only saves into this plan. checkpoint: it keeps the replaced version in any case
-		const { status: code, body } = await api('/finance-plan', { method: 'PUT', body: JSON.stringify({ data: env, base_version: version, plan_id: planId, checkpoint: aufheben }) });
+		const { status: code, body } = await api('/finance-plan', { method: 'PUT', body: JSON.stringify({ data: env, base_version: version, plan_id: planId, checkpoint: aufheben, ...(neu && { key: neu }) }) });
 		if (code === 409 && body.plan_changed) andererPlan(body);
 		if (code !== 409) {
 			version = body.version;
 			if (body.id) planId = body.id;
 			base = data;
 			unterwegs = [];
-			for (const [typ, z] of mitgeschickt) if (neueZugaenge.get(typ) === z) neueZugaenge.delete(typ);
-			if (!neueZugaenge.has('password')) {
-				for (const s of altSalz) deps.schluessel.del(KEY_PRAEFIX + s).catch(() => {});
-				altSalz = [];
-			}
+			if (neu) platz = neu;
+			zugaenge = keys;
 			metaSchreiben();
-			if (mitgeschickt.size) await zugaengeMerken();
+			await merkeDek();
 			return;
 		}
 		if (versuch >= 2) throw new Error(t`Der Plan wird gerade gleichzeitig woanders geändert. Lade die Seite neu.`);
 		const p = await planHolen();
 		if (!p) throw new Error(t`Dein Finanzplan wurde nicht gefunden. Lade die Seite neu.`);
-		const remote = p.data ? await entsperren(p.data, t`Das Finanzplan-Passwort wurde geändert.`) : null;
+		const remote = p.data ? await entsperren(p) : null;
 		// The state on the other side is from here, only the response got lost: then everything further builds on it.
 		// Measured against the older state, a change taken back since then would silently come back
 		const gemeinsam = envelope.eigeneSpeicherung(p.data, unterwegs) ? remote : base;
-		const zugaengeOffen = zugaengeNeu || neueZugaenge.size > 0;
-		zugaengeNeu = false; // the following PUT carries the key slots anyway
 		if (data === null) {
 			uebernimmVersion(p, remote);
 			// Emptying ("Alles zurücksetzen") is intentional and is not merged
 			if (aufheben || !remote) return sichern(null, versuch + 1, aufheben);
-			// Otherwise only key slots were meant to be saved (setup, new code or new password while no plan is
-			// open here). Someone on the other side has saved data in the meantime: take it over, never empty
+			// Otherwise an empty plan was only meant to be set up. Someone on the other side has saved data in the
+			// meantime: take it over, never empty
 			const d = normalize(remote);
 			plan.ersetzen(d);
 			zwischenspeichern(d, false);
-			return zugaengeOffen ? sichern(d, versuch + 1) : undefined;
+			return;
 		}
 		const hier = plan.daten();
 		if (!hier) return uebernimmVersion(p, remote); // emptied here in the meantime, that saves itself
@@ -1062,7 +1042,7 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 			const satz = who ? t`${who} hat gleichzeitig geändert` : t`Du hast auf einem anderen Gerät gleichzeitig geändert`;
 			fragen.aenderungen(satz, aenderungen(gemeinsam, remote), ` ${t`Beides ist jetzt zusammengeführt.`}${konfliktSatz(m.konflikte)}`);
 		}
-		if (gleicherInhalt(zusammen, remote) && !neueZugaenge.size) return; // nothing more to save, not even new key slots
+		if (gleicherInhalt(zusammen, remote)) return; // nothing more to save
 		return sichern(zusammen, versuch + 1, aufheben);
 	}
 	function uebernimmVersion(p: PlanAntwort, remote: unknown): void {
@@ -1074,7 +1054,7 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 	}
 	/**
 	 * An admin has moved the account into another plan or removed it. Merge nothing: the state
-	 * belongs to the old plan and its password. It stays in the local copy, and the start (new plan) or the dialog
+	 * belongs to the old plan and its key. It stays in the local copy, and the start (new plan) or the dialog
 	 * here offers it as a file.
 	 */
 	function andererPlan(body: Antwort): never {
@@ -1112,13 +1092,13 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 			sperren({ titel: t`Kein Zugriff mehr`, text: t`Du gehörst nicht mehr zu diesem Finanzplan. Frag den Admin, wenn das nicht stimmt.`, erneut: true });
 			return;
 		}
-		// Moved into another plan: reopen, which asks for its password. If something is still open here, the
+		// Moved into another plan: reopen, which opens or sets up that one. If something is still open here, the
 		// server rejects the save and it continues there (plan_changed)
 		if (p.id !== planId) {
 			if (!offen && !speichert) neuOeffnen();
 			return;
 		}
-		const remote = p.data ? await entsperren(p.data, t`Das Finanzplan-Passwort wurde geändert.`) : null;
+		const remote = p.data ? await entsperren(p) : null;
 		if (offen || speichert || version !== v0) return; // changed here in the meantime: saving will merge
 		if (p.version === version) {
 			mitglieder = p.members;
@@ -1132,10 +1112,8 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 		plan.uebernehmen(m.data, vorher, remote);
 		const d = plan.daten();
 		// In case something was missing here that the other side doesn't have: save it right away
-		if (d && (zugaengeNeu || neueZugaenge.size || !gleicherInhalt(d, remote))) {
-			zugaengeNeu = false;
-			planen();
-		} else if (d) zwischenspeichern(d, false);
+		if (d && !gleicherInhalt(d, remote)) planen();
+		else if (d) zwischenspeichern(d, false);
 		else vergiss(CACHE_KEY);
 		if (gleicherInhalt(vorher, remote)) return; // only saved, nothing changed
 		const who = wer(p.data_updated_by), liste = aenderungen(vorher, remote);
@@ -1173,9 +1151,9 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 	 */
 	function abgemeldet(): void {
 		clearTimeout(timer);
-		key = null;
 		dek = null;
 		dekRaw = null;
+		v1 = null;
 		modus = 'gesperrt';
 		plan.ersetzen(null);
 		zeigen();
@@ -1197,9 +1175,9 @@ export function createSpeicher(deps: SpeicherDeps, plan: PlanZugang, fragen: Spe
 		einsetzen,
 		zurueckholen,
 		zuruecksetzen,
-		passwortAendern,
+		kontoSichern,
 		codeErstellen,
-		geraetSperren,
+		hereinlassen,
 		destroy(): void {
 			if (offen && kannSpeichern()) void flush();
 			clearTimeout(timer);

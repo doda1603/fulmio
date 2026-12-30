@@ -1900,12 +1900,12 @@ msgid "Extremes Gewitter"
 msgstr "Extremes Gewitter"
 
 #: src/components/navbar/ChangePasswordModal.tsx
-msgid "Falls du dein Passwort vergisst, bringt er dein Konto und deine verschlüsselten Nachrichten zurück. Ein neuer ersetzt den alten."
-msgstr "Falls du dein Passwort vergisst, bringt er dein Konto und deine verschlüsselten Nachrichten zurück. Ein neuer ersetzt den alten."
+msgid "Falls du dein Passwort vergisst, bringt er dein Konto zurück, samt Finanzplan und verschlüsselten Nachrichten. Ein neuer ersetzt den alten."
+msgstr "Falls du dein Passwort vergisst, bringt er dein Konto zurück, samt Finanzplan und verschlüsselten Nachrichten. Ein neuer ersetzt den alten."
 
 #: src/components/auth/RecoveryCodeCard.tsx
-msgid "Falls du dein Passwort vergisst, bringt er dein Konto und deine verschlüsselten Nachrichten zurück. Eine E-Mail dafür gibt es nicht, und wir kennen den Code auch nicht."
-msgstr "Falls du dein Passwort vergisst, bringt er dein Konto und deine verschlüsselten Nachrichten zurück. Eine E-Mail dafür gibt es nicht, und wir kennen den Code auch nicht."
+msgid "Falls du dein Passwort vergisst, bringt er dein Konto zurück, samt Finanzplan und verschlüsselten Nachrichten. Eine E-Mail dafür gibt es nicht, und wir kennen den Code auch nicht."
+msgstr "Falls du dein Passwort vergisst, bringt er dein Konto zurück, samt Finanzplan und verschlüsselten Nachrichten. Eine E-Mail dafür gibt es nicht, und wir kennen den Code auch nicht."
 
 #: src/lib/weather/utils.ts
 msgid "fast windstill"
@@ -3076,8 +3076,8 @@ msgid "mit Böen bis {gust} km/h"
 msgstr "mit Böen bis {gust} km/h"
 
 #: src/components/auth/RecoverView.tsx
-msgid "Mit deinem Recovery-Code. Er bringt auch deine verschlüsselten Nachrichten zurück."
-msgstr "Mit deinem Recovery-Code. Er bringt auch deine verschlüsselten Nachrichten zurück."
+msgid "Mit deinem Recovery-Code. Er bringt auch deinen Finanzplan und deine verschlüsselten Nachrichten zurück."
+msgstr "Mit deinem Recovery-Code. Er bringt auch deinen Finanzplan und deine verschlüsselten Nachrichten zurück."
 
 #: src/lib/weather/utils.ts
 msgid "mit leichten Böen"

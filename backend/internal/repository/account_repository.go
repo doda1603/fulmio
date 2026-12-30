@@ -70,6 +70,7 @@ var accountColumns = []accountColumn{
 
 	{"finance_plan_members", "user_id", eraseRow},
 	{"finance_plan_reminders", "user_id", eraseRow},
+	{"finance_plan_keys", "user_id", eraseRow},
 	{"finance_plan_versions", "saved_by", nullID},
 	{"finance_plans", "data_updated_by", nullID},
 	{"finance_plans", "created_by", blankID},
