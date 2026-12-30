@@ -9,6 +9,7 @@ const loadConsensusHours = vi.fn();
 const saveConsensusHours = vi.fn();
 const getCurrentUser = vi.fn();
 const getUser = vi.fn();
+const nameOf = vi.fn();
 
 vi.mock('./favoritesService', () => ({
 	FavoritesService: {
@@ -19,6 +20,15 @@ vi.mock('./favoritesService', () => ({
 
 vi.mock('./authService', () => ({
 	authService: { getCurrentUser: () => getCurrentUser(), getUser: () => getUser() }
+}));
+
+vi.mock('./geolocationService', () => ({
+	GeolocationService: { isAvailable: () => true, getCurrentPosition: async () => ({ latitude: 47.27, longitude: 11.4 }) }
+}));
+
+vi.mock('./weather/herePlace', async (original) => ({
+	...(await original<typeof import('./weather/herePlace')>()),
+	nameOf: (...args: unknown[]) => nameOf(...args)
 }));
 
 vi.mock('./weatherService', () => ({
@@ -102,6 +112,33 @@ describe('loadDashboardWeather', () => {
 		getFavorites.mockResolvedValue([favorite('f1', 'Freiburg'), favorite('f2', 'Berlin')]);
 		const result = await loadDashboardWeather();
 		expect(result?.locationName).toBe('Freiburg');
+		expect(fetchWeatherForLocation).toHaveBeenCalledTimes(1);
+	});
+
+	it('nennt den eigenen Standort beim Namen und merkt ihn sich', async () => {
+		fetchWeatherForLocation.mockResolvedValue(weather(9, 6));
+		getCurrentUser.mockResolvedValue({ use_gps_default: true });
+		nameOf.mockResolvedValue({ name: 'Innsbruck' });
+		expect((await loadDashboardWeather())?.locationName).toBe('Innsbruck');
+		expect(fetchWeatherForLocation.mock.calls[0][0]).toMatchObject({ latitude: 47.27, longitude: 11.4 });
+		expect((await loadDashboardWeather())?.locationName).toBe('Innsbruck');
+		expect(fetchWeatherForLocation).toHaveBeenCalledTimes(1);
+		expect(getDefaultFavorite).not.toHaveBeenCalled();
+	});
+
+	it('wartet nicht auf einen Namen, der spät kommt, und zeigt ihn dann', async () => {
+		fetchWeatherForLocation.mockResolvedValue(weather(9, 6));
+		getCurrentUser.mockResolvedValue({ use_gps_default: true });
+		let answer!: (place: { name: string } | null) => void;
+		nameOf.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+		const renamed = vi.fn();
+		expect((await loadDashboardWeather(renamed))?.locationName).toBe('Mein Standort');
+		// Not remembered without a name
+		expect(sessionStorage.length).toBe(0);
+		answer({ name: 'Innsbruck' });
+		await vi.waitFor(() => expect(renamed).toHaveBeenCalledTimes(1));
+		expect(renamed.mock.calls[0][0]).toMatchObject({ locationName: 'Innsbruck' });
+		expect((await loadDashboardWeather())?.locationName).toBe('Innsbruck');
 		expect(fetchWeatherForLocation).toHaveBeenCalledTimes(1);
 	});
 

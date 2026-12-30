@@ -6,11 +6,15 @@ interface Request {
 }
 
 /** Every request waits until the test answers it. */
+const renames: ((weather: unknown) => void)[] = vi.hoisted(() => []);
 const requests = vi.hoisted(() => ({ data: [] as Request[], weather: [] as Request[], consensus: [] as Request[], warnings: [] as Request[] }));
 
 vi.mock('./dashboardService', () => ({ getDashboardData: () => new Promise((resolve, reject) => requests.data.push({ resolve, reject })) }));
 vi.mock('./dashboardWeather', () => ({
-	loadDashboardWeather: () => new Promise((resolve, reject) => requests.weather.push({ resolve, reject })),
+	loadDashboardWeather: (rename: (weather: unknown) => void) => {
+		renames.push(rename);
+		return new Promise((resolve, reject) => requests.weather.push({ resolve, reject }));
+	},
 	loadDashboardConsensus: () => new Promise((resolve, reject) => requests.consensus.push({ resolve, reject })),
 	loadDashboardWarnings: () => new Promise((resolve, reject) => requests.warnings.push({ resolve, reject }))
 }));
@@ -42,6 +46,7 @@ beforeEach(() => {
 	vi.useFakeTimers({ now: Date.parse('2026-12-23T15:00:00Z') });
 	vi.spyOn(console, 'error').mockImplementation(() => {});
 	Object.assign(requests, { data: [], weather: [], consensus: [], warnings: [] });
+	renames.length = 0;
 });
 
 afterEach(() => {
@@ -51,6 +56,17 @@ afterEach(() => {
 });
 
 describe('createDashboardLoader', () => {
+	it('nimmt einen späten Namen nur für das Wetter, das noch zu sehen ist', async () => {
+		const loader = open();
+		await answer(requests.weather[0], place('Mein Standort'));
+		renames[0](place('Innsbruck'));
+		expect(loader.getState().weather).toMatchObject({ locationName: 'Innsbruck' });
+		loader.load();
+		await answer(requests.weather[1], place('Freiburg'));
+		renames[0](place('Bergen'));
+		expect(loader.getState().weather).toMatchObject({ locationName: 'Freiburg' });
+	});
+
 	it('zeigt das Wetter sofort, Warnungen und Konsens kommen nach', async () => {
 		const loader = open();
 		expect(loader.getState().weatherLoading).toBe(true);

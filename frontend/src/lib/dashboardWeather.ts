@@ -79,8 +79,8 @@ function readCache(): DashboardWeather | null {
 	return null;
 }
 
-function writeCache(weather: DashboardWeather): void {
-	if (typeof sessionStorage === 'undefined') return;
+function remember(weather: DashboardWeather): DashboardWeather {
+	if (typeof sessionStorage === 'undefined') return weather;
 	try {
 		const entry: CachedWeather = {
 			data: prepareWeatherDataForCache(weather.data) as WeatherData,
@@ -92,6 +92,7 @@ function writeCache(weather: DashboardWeather): void {
 	} catch {
 		// Storage full: works without a cache too
 	}
+	return weather;
 }
 
 async function loadMerged(location: Location, model: string | undefined): Promise<WeatherData> {
@@ -118,7 +119,10 @@ async function loadFavorite(model: string | undefined): Promise<DashboardWeather
 	};
 }
 
-async function loadFresh(): Promise<DashboardWeather | null> {
+/** Shows weather that is there already once more, now with the name of its place */
+type Rename = (weather: DashboardWeather) => void;
+
+async function loadFresh(rename: Rename): Promise<DashboardWeather | null> {
 	const user = await authService.getCurrentUser();
 	const model = modelOf(user);
 	if (user?.use_gps_default && GeolocationService.isAvailable()) {
@@ -129,21 +133,21 @@ async function loadFresh(): Promise<DashboardWeather | null> {
 			const naming = nameOf(place);
 			const data = await loadMerged(place, model);
 			const named = await Promise.race([naming, new Promise<null>((resolve) => setTimeout(resolve, NAME_PATIENCE_MS, null))]);
-			return { data, locationName: (named ?? place).name };
+			if (named) return remember({ data, locationName: named.name });
+			// Without its name it is not remembered, otherwise it would stay without one until the entry is too old
+			void naming.then((late) => late && rename(remember({ data, locationName: late.name })));
+			return { data, locationName: place.name };
 		} catch (e) {
 			console.warn('[Dashboard] GPS failed, falling back to default favorite:', e);
 		}
 	}
-	return loadFavorite(model);
+	const favorite = await loadFavorite(model);
+	return favorite && remember(favorite);
 }
 
-/** Weather of the default place, null without a default place. */
-export async function loadDashboardWeather(): Promise<DashboardWeather | null> {
-	const cached = readCache();
-	if (cached) return cached;
-	const fresh = await loadFresh();
-	if (fresh) writeCache(fresh);
-	return fresh;
+/** Weather of the default place, null without a default place. `rename` hears of a name that comes later. */
+export async function loadDashboardWeather(rename: Rename = () => {}): Promise<DashboardWeather | null> {
+	return readCache() ?? (await loadFresh(rename));
 }
 
 /**

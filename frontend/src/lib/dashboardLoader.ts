@@ -64,13 +64,13 @@ export function createDashboardLoader() {
 	async function loadWeather(load: number) {
 		set({ weatherLoading: !state.weather, weatherFailed: false });
 		try {
-			const weather = await loadDashboardWeather();
+			// What belongs to this weather, as long as it is still the one on screen
+			const isShown = () => load === weatherFrom;
+			const weather = await loadDashboardWeather((named) => isShown() && set({ weather: named }));
 			if (load < weatherFrom) return;
 			weatherFrom = load;
 			set({ weather, weatherLoading: false });
 			if (!weather) return set({ warnings: [], consensusHours: null });
-			// What belongs to this weather, as long as it is still the one on screen
-			const isShown = () => load === weatherFrom;
 			void loadDashboardConsensus(weather).then((consensusHours) => {
 				if (consensusHours && isShown()) set({ consensusHours });
 			});
