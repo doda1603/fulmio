@@ -3,7 +3,7 @@ import { DATASET_FULL, FIXED_NOW } from './__tests__/fixtures';
 import { sum, yearOf, ymToIdx } from './format';
 import { normalize, type FinanzDaten } from './model';
 import { ruecklagenRechnen } from './ruecklagen';
-import { abschnittText, rueckblick, rueckblickJahre, rueckblickSatz, rueckblickStandardJahr, zumVorjahr } from './rueckblick';
+import { abschnittText, rueckblick, rueckblickHinweisJahr, rueckblickJahre, rueckblickSatz, rueckblickStandardJahr, zumVorjahr } from './rueckblick';
 import { evalEtappen, simulate } from './simulate';
 import { sollIst } from './sollIst';
 
@@ -32,6 +32,20 @@ describe('Jahresrückblick', () => {
 		expect(rueckblickStandardJahr(sim, ymToIdx('2028-12'))).toBe(2028);
 		// In the first plan year there is no previous one yet
 		expect(rueckblickStandardJahr(sim, ymToIdx('2027-04'))).toBe(2027);
+	});
+
+	it('weist ab Mitte Dezember und im Januar darauf hin, aber nie auf ein Jahr, das gerade erst beginnt', () => {
+		const am = (ym: string, tag: number) => rueckblickHinweisJahr(sim, ymToIdx(ym), tag);
+		expect(am('2027-12', 14)).toBeNull();
+		expect(am('2027-12', 15)).toBe(2027);
+		expect(am('2028-01', 1)).toBe(2027);
+		expect(am('2028-01', 31)).toBe(2027);
+		expect(am('2028-02', 1)).toBeNull();
+		// The plan began in this January
+		expect(am('2027-01', 1)).toBeNull();
+		expect(am('2027-01', 31)).toBeNull();
+		// It has not begun yet
+		expect(am('2026-12', 20)).toBeNull();
 	});
 
 	it('Plan und Wirklichkeit: Startkapital, letzter Ist-Stand und die Abweichung über die Ist-Stände des Jahres', () => {

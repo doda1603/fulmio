@@ -7,7 +7,13 @@ import type { NavProps } from './DesktopNav';
 import { NavIcon } from './NavIcon';
 
 const TABS = 4;
-const TAB = 'chrome-tab flex flex-col items-center justify-center flex-1 gap-1';
+/**
+ * Each tab gets the room its name needs, and what is left over is shared. With equal widths a name of two words
+ * broke into two lines although there was room, and its icon sat higher than the others.
+ */
+const TAB = 'chrome-tab flex flex-col items-center justify-center flex-auto gap-1';
+/** The width keeps short names easy to hit. It stands here, so that a tab never gets narrower than its name. */
+const CAPTION = 'chrome-caption min-w-10 text-center';
 
 /** data-bottom-nav lets a page with its own bar above the keyboard hide this one meanwhile. */
 export function MobileBottomNav({ items, isActive, onLogout }: Pick<NavProps, 'items' | 'isActive' | 'onLogout'>) {
@@ -46,14 +52,14 @@ export function MobileBottomNav({ items, isActive, onLogout }: Pick<NavProps, 'i
 									<NavIcon name={item.icon} className="w-6 h-6" />
 								</span>
 							</span>
-							<span className="chrome-caption">{item.label}</span>
+							<span className={CAPTION}>{item.label}</span>
 						</PageLink>
 					))}
 
 					{overflow.length > 0 && (
 						<button type="button" onClick={() => setShowMore(!showMore)} data-active={showMore} className={TAB}>
 							<NavIcon name={showMore ? 'close' : 'more'} className="w-6 h-6" />
-							<span className="chrome-caption">{t`Mehr`}</span>
+							<span className={CAPTION}>{t`Mehr`}</span>
 						</button>
 					)}
 				</div>

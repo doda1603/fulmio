@@ -2,3 +2,5 @@ node_modules/
 build/
 # The built web app, see scripts/build.mjs
 dist/
+# Pictures for the App Store with the tools that make them. Too large for here, see store-texts.md
+store-images/

@@ -107,6 +107,17 @@ export function rueckblickStandardJahr(sim: Sim, heute: number): number | null {
 	return Math.min(Math.max(y, j.von), j.bis);
 }
 
+/**
+ * The year the overview points to by itself: from mid-December the current one, in January the one that
+ * has just ended. A plan that only began this January has nothing to look back on yet.
+ */
+export function rueckblickHinweisJahr(sim: Sim, heute: number, tag: number): number | null {
+	const monat = heute % 12;
+	if (monat !== 0 && !(monat === 11 && tag >= 15)) return null;
+	const y = rueckblickStandardJahr(sim, heute);
+	return monat === 0 && y === yearOf(heute) ? null : y;
+}
+
 function geldIm(rows: SimRow[]): RbGeld {
 	const einnahmen = sum(rows, (r) => r.zu - r.kreditEin);
 	const ausgaben = sum(rows, (r) => r.ab - r.entnahme - r.umgeschuldet);

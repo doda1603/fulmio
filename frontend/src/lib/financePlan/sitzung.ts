@@ -39,7 +39,7 @@ import {
 import { probeLeer, probeRechnen, probeSzenario, probeTeile, type ProbeErgebnis, type ProbeWerte } from './probe';
 import { planPruefen, type Pruefung } from './pruefen';
 import { ruhestandQuellen, type Quellen } from './quellen';
-import { rueckblickStandardJahr } from './rueckblick';
+import { rueckblickHinweisJahr } from './rueckblick';
 import { ruecklagenRechnen, topfName, type Ruecklagen } from './ruecklagen';
 import {
 	bandbreite,
@@ -555,11 +555,8 @@ export function createSitzung(deps: SitzungDeps) {
 		const m = abschlussMonat(daten(), S(), nowIdx(), new Date().getDate());
 		return !m || m.erledigt || m.vorgezogen || gemerktAls(absWegKey) === m.mk ? null : m;
 	}
-	/** From mid-December and in January */
 	function rueckblickHinweis(): number | null {
-		const d = new Date(), m = d.getMonth();
-		if (!(m === 11 && d.getDate() >= 15) && m !== 0) return null;
-		const y = rueckblickStandardJahr(App.sim!, nowIdx());
+		const y = rueckblickHinweisJahr(App.sim!, nowIdx(), new Date().getDate());
 		return y === null || gemerktAls(rbWegKey) === String(y) ? null : y;
 	}
 
