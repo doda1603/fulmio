@@ -756,6 +756,10 @@ msgstr "Install app"
 msgid "App installieren:"
 msgstr "Install the app:"
 
+#: src/lib/desktopInstall.ts
+msgid "App verfügbar"
+msgstr "App available"
+
 #: src/components/LoadingScreen.tsx
 msgid "App wird geladen…"
 msgstr "Loading the app…"
@@ -917,6 +921,14 @@ msgstr "Report at {0}"
 #: src/components/weather/WeatherPush.tsx
 msgid "Bericht, Warnungen, Regen und Pollen"
 msgstr "Daily report, warnings, rain and pollen"
+
+#: src/lib/desktopInstall.ts
+msgid "Bestätige mit „Installieren“"
+msgstr "Confirm with “Install”"
+
+#: src/lib/desktopInstall.ts
+msgid "Bestätige mit „Installieren“. Fragt Edge danach, was Fulmio darf, klicke auf „Zulassen“"
+msgstr "Confirm with “Install”. If Edge then asks what Fulmio may do, click “Allow”"
 
 #: src/components/dashboard/ForexPreview.tsx
 msgid "Beträge umrechnen"
@@ -1361,6 +1373,10 @@ msgstr "The invitation link is invalid or has expired."
 msgid "Der Einladungslink ist ungültig oder abgelaufen. Bitte frag nach einem neuen."
 msgstr "The invitation link is invalid or has expired. Please ask for a new one."
 
+#: src/lib/desktopInstall.ts
+msgid "Der Eintrag fehlt? Dann ist dein macOS älter als Version 14. Mit Chrome geht es trotzdem."
+msgstr "Is that entry missing? Then your macOS is older than version 14. It still works with Chrome."
+
 #: src/lib/i18n/serverText.ts
 msgid "Der Name darf höchstens {limit} Zeichen haben."
 msgstr "The name can have at most {limit} characters."
@@ -1603,6 +1619,10 @@ msgstr "Keep it after all"
 msgid "Dort auf Teilen tippen"
 msgstr "Tap Share there"
 
+#: src/lib/desktopInstall.ts
+msgid "Dort zeigen wir dir, wie es weitergeht"
+msgstr "We show you there how it goes on"
+
 #: src/components/auth/Showcase.tsx
 msgid "Drei Modelle und 122 Läufe statt einer Zahl. Und die Berge sind echt, hier die von Banff."
 msgstr "Three models and 122 runs instead of one number. And the mountains are real, these are the ones around Banff."
@@ -1635,6 +1655,14 @@ msgstr "You are not on any server yet. Create one for your people or have someon
 #: src/lib/i18n/serverText.ts
 msgid "Du bist schon Mitglied dieser Liste."
 msgstr "You are already a member of this list."
+
+#: src/lib/desktopInstall.ts
+msgid "Du findest es ab jetzt bei deinen Programmen."
+msgstr "From now on you find it among your applications."
+
+#: src/lib/desktopInstall.ts
+msgid "Du findest es ab jetzt im Startmenü."
+msgstr "From now on you find it in the Start menu."
 
 #: src/components/AppUpdateNotice.tsx
 msgid "Du findest sie im App Store."
@@ -2174,6 +2202,10 @@ msgstr "Fulmio reloads once afterwards."
 msgid "Fulmio läuft weiter wie bisher. Prüf deine Internetverbindung und den freien Speicher, dann versuch es noch einmal."
 msgstr "Fulmio goes on as before. Check your connection and the free space on your phone, then try again."
 
+#: src/lib/desktopInstall.ts
+msgid "Fulmio öffnet sich in einem eigenen Fenster."
+msgstr "Fulmio opens in a window of its own."
+
 #: src/components/SelfUpdate.tsx
 msgid "Fulmio schließt sich jetzt kurz. Öffne es danach einfach wieder, deine Daten sind alle noch da."
 msgstr "Fulmio closes for a moment now. Just open it again afterwards, all of your data is still there."
@@ -2389,6 +2421,10 @@ msgstr "Thunderstorm cell above you"
 #: src/components/weather/PushPreferencesForm.tsx
 msgid "Gewitterzellen"
 msgstr "Thunderstorm cells"
+
+#: src/lib/desktopInstall.ts
+msgid "Gib dort oben in die Adressleiste ein: {address}"
+msgstr "Type this into the address bar at the top there: {address}"
 
 #: src/components/push/NotificationsPage.tsx
 msgid "Gilt für alle deine Geräte."
@@ -2619,10 +2655,6 @@ msgstr "I built this app because I was tired of endless subscriptions and countl
 msgid "Im Browser auf Teilen tippen"
 msgstr "Tap Share in the browser"
 
-#: src/components/auth/InstallGuide.tsx
-msgid "Im Dialog bestätigen. Die App öffnet sich dann im eigenen Fenster."
-msgstr "Confirm in the dialog. The app then opens in a window of its own."
-
 #. placeholder {0}: nameOf(name)
 #: src/lib/crew/digest.ts
 msgid "Im Gespräch mit {0}"
@@ -2640,10 +2672,6 @@ msgstr "a month"
 #: src/lib/legal/operator.ts
 msgid "Impressum"
 msgstr "Legal notice"
-
-#: src/components/auth/InstallGuide.tsx
-msgid "In Chrome oder Edge rechts in der Adressleiste"
-msgstr "In Chrome or Edge, on the right of the address bar"
 
 #: src/components/dashboard/CrewPreview.tsx
 msgid "In deinen Kanälen hat noch niemand etwas geschrieben."
@@ -2665,9 +2693,9 @@ msgstr "at night"
 msgid "In Safari links in der Adressleiste das Seitenmenü öffnen"
 msgstr "In Safari, open the page menu on the left of the address bar"
 
-#: src/components/auth/InstallGuide.tsx
 #: src/components/navbar/DesktopNav.tsx
 #: src/components/SelfUpdate.tsx
+#: src/lib/desktopInstall.ts
 msgid "Installieren"
 msgstr "Install"
 
@@ -2774,6 +2802,14 @@ msgstr "No reception. What you tick off is sent later."
 msgid "Kein Niederschlag im Umkreis von {0} km in den nächsten 2 Stunden"
 msgstr "No precipitation within {0} km in the next 2 hours"
 
+#: src/lib/desktopInstall.ts
+msgid "Kein Symbol da? Öffne oben rechts das Menü mit den drei Punkten, dann „Streamen, speichern und teilen“. Dort steht ein Eintrag mit „installieren“."
+msgstr "No symbol there? Open the menu with the three dots at the top right, then “Cast, save, and share”. There is an entry with “Install”."
+
+#: src/lib/desktopInstall.ts
+msgid "Kein Symbol da? Öffne oben rechts das Menü mit den drei Punkten, dann „Weitere Tools“ und „Apps“. Dort steht ein Eintrag mit „installieren“."
+msgstr "No symbol there? Open the menu with the three dots at the top right, then “More tools” and “Apps”. There is an entry with “Install”."
+
 #: src/components/auth/AuthAbout.tsx
 msgid "Kein Tracking"
 msgstr "No tracking"
@@ -2867,6 +2903,14 @@ msgstr "AI-based ECMWF (experimental). Strength: global. Range: medium to long (
 #: src/lib/weather/descriptions.ts
 msgid "Klar"
 msgstr "Clear"
+
+#: src/lib/desktopInstall.ts
+msgid "Klicke ganz oben am Bildschirm auf „Ablage“"
+msgstr "Click “File” at the very top of the screen"
+
+#: src/lib/desktopInstall.ts
+msgid "Klicke rechts in der Adressleiste auf dieses Symbol"
+msgstr "Click this symbol on the right in the address bar"
 
 #: src/components/push/NotificationsPage.tsx
 msgid "Kommst du heute Abend?"
@@ -3265,6 +3309,10 @@ msgstr "With your username, no email."
 #: src/components/auth/RecoverView.tsx
 msgid "Mit deinem Recovery-Code. Er bringt auch deinen Finanzplan und deine verschlüsselten Nachrichten zurück."
 msgstr "With your recovery code. It also brings back your finance plan and your encrypted messages."
+
+#: src/components/auth/InstallGuide.tsx
+msgid "Mit eigenem Fenster und eigenem Symbol"
+msgstr "With a window and an icon of its own"
 
 #: src/lib/weather/utils.ts
 msgid "mit leichten Böen"
@@ -3680,6 +3728,26 @@ msgstr "Open the Chrome menu at the top right"
 #: src/components/dashboard/CrewPreview.tsx
 msgid "Offen"
 msgstr "Open"
+
+#: src/lib/desktopInstall.ts
+msgid "Öffne Chrome oder Chromium"
+msgstr "Open Chrome or Chromium"
+
+#: src/lib/desktopInstall.ts
+msgid "Öffne Chrome, dein Safari ist dafür zu alt"
+msgstr "Open Chrome, your Safari is too old for this"
+
+#: src/lib/desktopInstall.ts
+msgid "Öffne Edge, das ist bei Windows schon dabei"
+msgstr "Open Edge, it comes with Windows"
+
+#: src/lib/desktopInstall.ts
+msgid "Öffne Fulmio im Dock und melde dich dort einmal an"
+msgstr "Open Fulmio in the Dock and sign in there once"
+
+#: src/lib/desktopInstall.ts
+msgid "Öffne Safari"
+msgstr "Open Safari"
 
 #: src/components/consent/AiNotice.tsx
 msgid "Ohne deine Zustimmung"
@@ -4810,6 +4878,10 @@ msgstr "First and last name"
 #: src/lib/moduleCatalog.ts
 msgid "Vorhersage, Radar, Warnungen und Push für jeden Ort"
 msgstr "Forecast, radar, warnings and push for any place"
+
+#: src/lib/desktopInstall.ts
+msgid "Wähle „Zum Dock hinzufügen“ und bestätige mit „Hinzufügen“"
+msgstr "Choose “Add to Dock” and confirm with “Add”"
 
 #: src/lib/authForm.ts
 msgid "Wähle einen Benutzernamen."

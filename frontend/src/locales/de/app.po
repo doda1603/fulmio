@@ -756,6 +756,10 @@ msgstr "App installieren"
 msgid "App installieren:"
 msgstr "App installieren:"
 
+#: src/lib/desktopInstall.ts
+msgid "App verfügbar"
+msgstr "App verfügbar"
+
 #: src/components/LoadingScreen.tsx
 msgid "App wird geladen…"
 msgstr "App wird geladen…"
@@ -917,6 +921,14 @@ msgstr "Bericht um {0} Uhr"
 #: src/components/weather/WeatherPush.tsx
 msgid "Bericht, Warnungen, Regen und Pollen"
 msgstr "Bericht, Warnungen, Regen und Pollen"
+
+#: src/lib/desktopInstall.ts
+msgid "Bestätige mit „Installieren“"
+msgstr "Bestätige mit „Installieren“"
+
+#: src/lib/desktopInstall.ts
+msgid "Bestätige mit „Installieren“. Fragt Edge danach, was Fulmio darf, klicke auf „Zulassen“"
+msgstr "Bestätige mit „Installieren“. Fragt Edge danach, was Fulmio darf, klicke auf „Zulassen“"
 
 #: src/components/dashboard/ForexPreview.tsx
 msgid "Beträge umrechnen"
@@ -1361,6 +1373,10 @@ msgstr "Der Einladungslink ist ungültig oder abgelaufen."
 msgid "Der Einladungslink ist ungültig oder abgelaufen. Bitte frag nach einem neuen."
 msgstr "Der Einladungslink ist ungültig oder abgelaufen. Bitte frag nach einem neuen."
 
+#: src/lib/desktopInstall.ts
+msgid "Der Eintrag fehlt? Dann ist dein macOS älter als Version 14. Mit Chrome geht es trotzdem."
+msgstr "Der Eintrag fehlt? Dann ist dein macOS älter als Version 14. Mit Chrome geht es trotzdem."
+
 #: src/lib/i18n/serverText.ts
 msgid "Der Name darf höchstens {limit} Zeichen haben."
 msgstr "Der Name darf höchstens {limit} Zeichen haben."
@@ -1603,6 +1619,10 @@ msgstr "Doch behalten"
 msgid "Dort auf Teilen tippen"
 msgstr "Dort auf Teilen tippen"
 
+#: src/lib/desktopInstall.ts
+msgid "Dort zeigen wir dir, wie es weitergeht"
+msgstr "Dort zeigen wir dir, wie es weitergeht"
+
 #: src/components/auth/Showcase.tsx
 msgid "Drei Modelle und 122 Läufe statt einer Zahl. Und die Berge sind echt, hier die von Banff."
 msgstr "Drei Modelle und 122 Läufe statt einer Zahl. Und die Berge sind echt, hier die von Banff."
@@ -1635,6 +1655,14 @@ msgstr "Du bist noch auf keinem Server. Leg einen für deine Leute an oder lass 
 #: src/lib/i18n/serverText.ts
 msgid "Du bist schon Mitglied dieser Liste."
 msgstr "Du bist schon Mitglied dieser Liste."
+
+#: src/lib/desktopInstall.ts
+msgid "Du findest es ab jetzt bei deinen Programmen."
+msgstr "Du findest es ab jetzt bei deinen Programmen."
+
+#: src/lib/desktopInstall.ts
+msgid "Du findest es ab jetzt im Startmenü."
+msgstr "Du findest es ab jetzt im Startmenü."
 
 #: src/components/AppUpdateNotice.tsx
 msgid "Du findest sie im App Store."
@@ -2174,6 +2202,10 @@ msgstr "Fulmio lädt danach einmal neu."
 msgid "Fulmio läuft weiter wie bisher. Prüf deine Internetverbindung und den freien Speicher, dann versuch es noch einmal."
 msgstr "Fulmio läuft weiter wie bisher. Prüf deine Internetverbindung und den freien Speicher, dann versuch es noch einmal."
 
+#: src/lib/desktopInstall.ts
+msgid "Fulmio öffnet sich in einem eigenen Fenster."
+msgstr "Fulmio öffnet sich in einem eigenen Fenster."
+
 #: src/components/SelfUpdate.tsx
 msgid "Fulmio schließt sich jetzt kurz. Öffne es danach einfach wieder, deine Daten sind alle noch da."
 msgstr "Fulmio schließt sich jetzt kurz. Öffne es danach einfach wieder, deine Daten sind alle noch da."
@@ -2389,6 +2421,10 @@ msgstr "Gewitterzelle über dir"
 #: src/components/weather/PushPreferencesForm.tsx
 msgid "Gewitterzellen"
 msgstr "Gewitterzellen"
+
+#: src/lib/desktopInstall.ts
+msgid "Gib dort oben in die Adressleiste ein: {address}"
+msgstr "Gib dort oben in die Adressleiste ein: {address}"
 
 #: src/components/push/NotificationsPage.tsx
 msgid "Gilt für alle deine Geräte."
@@ -2619,10 +2655,6 @@ msgstr "Ich habe diese App gebaut, weil ich keine Lust mehr hatte auf zig Abos u
 msgid "Im Browser auf Teilen tippen"
 msgstr "Im Browser auf Teilen tippen"
 
-#: src/components/auth/InstallGuide.tsx
-msgid "Im Dialog bestätigen. Die App öffnet sich dann im eigenen Fenster."
-msgstr "Im Dialog bestätigen. Die App öffnet sich dann im eigenen Fenster."
-
 #. placeholder {0}: nameOf(name)
 #: src/lib/crew/digest.ts
 msgid "Im Gespräch mit {0}"
@@ -2640,10 +2672,6 @@ msgstr "im Monat"
 #: src/lib/legal/operator.ts
 msgid "Impressum"
 msgstr "Impressum"
-
-#: src/components/auth/InstallGuide.tsx
-msgid "In Chrome oder Edge rechts in der Adressleiste"
-msgstr "In Chrome oder Edge rechts in der Adressleiste"
 
 #: src/components/dashboard/CrewPreview.tsx
 msgid "In deinen Kanälen hat noch niemand etwas geschrieben."
@@ -2665,9 +2693,9 @@ msgstr "in der Nacht"
 msgid "In Safari links in der Adressleiste das Seitenmenü öffnen"
 msgstr "In Safari links in der Adressleiste das Seitenmenü öffnen"
 
-#: src/components/auth/InstallGuide.tsx
 #: src/components/navbar/DesktopNav.tsx
 #: src/components/SelfUpdate.tsx
+#: src/lib/desktopInstall.ts
 msgid "Installieren"
 msgstr "Installieren"
 
@@ -2774,6 +2802,14 @@ msgstr "Kein Empfang. Abgehaktes geht später raus."
 msgid "Kein Niederschlag im Umkreis von {0} km in den nächsten 2 Stunden"
 msgstr "Kein Niederschlag im Umkreis von {0} km in den nächsten 2 Stunden"
 
+#: src/lib/desktopInstall.ts
+msgid "Kein Symbol da? Öffne oben rechts das Menü mit den drei Punkten, dann „Streamen, speichern und teilen“. Dort steht ein Eintrag mit „installieren“."
+msgstr "Kein Symbol da? Öffne oben rechts das Menü mit den drei Punkten, dann „Streamen, speichern und teilen“. Dort steht ein Eintrag mit „installieren“."
+
+#: src/lib/desktopInstall.ts
+msgid "Kein Symbol da? Öffne oben rechts das Menü mit den drei Punkten, dann „Weitere Tools“ und „Apps“. Dort steht ein Eintrag mit „installieren“."
+msgstr "Kein Symbol da? Öffne oben rechts das Menü mit den drei Punkten, dann „Weitere Tools“ und „Apps“. Dort steht ein Eintrag mit „installieren“."
+
 #: src/components/auth/AuthAbout.tsx
 msgid "Kein Tracking"
 msgstr "Kein Tracking"
@@ -2867,6 +2903,14 @@ msgstr "KI-gestütztes ECMWF (experimentell). Stärke: global. Zeithorizont: mit
 #: src/lib/weather/descriptions.ts
 msgid "Klar"
 msgstr "Klar"
+
+#: src/lib/desktopInstall.ts
+msgid "Klicke ganz oben am Bildschirm auf „Ablage“"
+msgstr "Klicke ganz oben am Bildschirm auf „Ablage“"
+
+#: src/lib/desktopInstall.ts
+msgid "Klicke rechts in der Adressleiste auf dieses Symbol"
+msgstr "Klicke rechts in der Adressleiste auf dieses Symbol"
 
 #: src/components/push/NotificationsPage.tsx
 msgid "Kommst du heute Abend?"
@@ -3265,6 +3309,10 @@ msgstr "Mit deinem Benutzernamen, ohne E-Mail."
 #: src/components/auth/RecoverView.tsx
 msgid "Mit deinem Recovery-Code. Er bringt auch deinen Finanzplan und deine verschlüsselten Nachrichten zurück."
 msgstr "Mit deinem Recovery-Code. Er bringt auch deinen Finanzplan und deine verschlüsselten Nachrichten zurück."
+
+#: src/components/auth/InstallGuide.tsx
+msgid "Mit eigenem Fenster und eigenem Symbol"
+msgstr "Mit eigenem Fenster und eigenem Symbol"
 
 #: src/lib/weather/utils.ts
 msgid "mit leichten Böen"
@@ -3680,6 +3728,26 @@ msgstr "Oben rechts das Chrome-Menü öffnen"
 #: src/components/dashboard/CrewPreview.tsx
 msgid "Offen"
 msgstr "Offen"
+
+#: src/lib/desktopInstall.ts
+msgid "Öffne Chrome oder Chromium"
+msgstr "Öffne Chrome oder Chromium"
+
+#: src/lib/desktopInstall.ts
+msgid "Öffne Chrome, dein Safari ist dafür zu alt"
+msgstr "Öffne Chrome, dein Safari ist dafür zu alt"
+
+#: src/lib/desktopInstall.ts
+msgid "Öffne Edge, das ist bei Windows schon dabei"
+msgstr "Öffne Edge, das ist bei Windows schon dabei"
+
+#: src/lib/desktopInstall.ts
+msgid "Öffne Fulmio im Dock und melde dich dort einmal an"
+msgstr "Öffne Fulmio im Dock und melde dich dort einmal an"
+
+#: src/lib/desktopInstall.ts
+msgid "Öffne Safari"
+msgstr "Öffne Safari"
 
 #: src/components/consent/AiNotice.tsx
 msgid "Ohne deine Zustimmung"
@@ -4810,6 +4878,10 @@ msgstr "Vor- und Nachname"
 #: src/lib/moduleCatalog.ts
 msgid "Vorhersage, Radar, Warnungen und Push für jeden Ort"
 msgstr "Vorhersage, Radar, Warnungen und Push für jeden Ort"
+
+#: src/lib/desktopInstall.ts
+msgid "Wähle „Zum Dock hinzufügen“ und bestätige mit „Hinzufügen“"
+msgstr "Wähle „Zum Dock hinzufügen“ und bestätige mit „Hinzufügen“"
 
 #: src/lib/authForm.ts
 msgid "Wähle einen Benutzernamen."

@@ -7,9 +7,24 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: en\n"
 
+#: src/components/getApp/ComputerPage.tsx
+msgctxt "menu in Safari"
+msgid "Ablage"
+msgstr "File"
+
 #: src/components/getApp/AndroidPage.tsx
 msgid "Android warnt bei jeder App, die nicht aus dem Play Store kommt. Das heißt nicht, dass etwas nicht stimmt. Wichtig ist nur, dass du Fulmio von dieser Seite lädst: <0>{SHOWN_ADDRESS}</0>"
 msgstr "Android warns about every app that does not come from the Play Store. That does not mean that anything is wrong. What matters is that you download Fulmio from this page: <0>{SHOWN_ADDRESS}</0>"
+
+#: src/components/getApp/ComputerPage.tsx
+msgctxt "menu in Safari"
+msgid "Bearbeiten"
+msgstr "Edit"
+
+#: src/components/getApp/ComputerPage.tsx
+msgctxt "menu in Safari"
+msgid "Darstellung"
+msgstr "View"
 
 #: src/components/getApp/AndroidPage.tsx
 msgid "Datei hier laden"
@@ -19,6 +34,10 @@ msgstr "Download the file here"
 msgid "Dein Handy kennt uns noch nicht. Tippe auf „Einstellungen“, schalte den Schalter ein und geh zurück."
 msgstr "Your phone does not know us yet. Tap “Settings”, turn on the switch and go back."
 
+#: src/components/getApp/ComputerPage.tsx
+msgid "Dein Konto bleibt dabei bestehen."
+msgstr "Your account stays."
+
 #: src/components/getApp/AndroidPage.tsx
 msgid "Die App ist gerade nicht zu erreichen. Versuch es in ein paar Minuten noch einmal."
 msgstr "The app cannot be reached right now. Try again in a few minutes."
@@ -26,6 +45,10 @@ msgstr "The app cannot be reached right now. Try again in a few minutes."
 #: src/components/getApp/AndroidPage.tsx
 msgid "Diese App ist für Handys mit Android. Auf iPhone und iPad benutzt du Fulmio im Browser."
 msgstr "This app is for Android phones. On iPhone and iPad, use Fulmio in the browser."
+
+#: src/components/getApp/ComputerPage.tsx
+msgid "Diese Seite ist für Computer. Öffne dort im Browser <0>{address}</0>"
+msgstr "This page is for computers. Open <0>{address}</0> in the browser there"
 
 #: src/components/getApp/AndroidPage.tsx
 msgid "Dieser Quelle vertrauen"
@@ -48,15 +71,42 @@ msgstr "Allow it once"
 msgid "Fulmio für Android"
 msgstr "Fulmio for Android"
 
+#: src/components/getApp/ComputerPage.tsx
+#: src/routes/computer.tsx
+msgid "Fulmio für den Computer"
+msgstr "Fulmio for your computer"
+
 #: src/components/getApp/AndroidPage.tsx
 msgid "Fulmio herunterladen"
 msgstr "Download Fulmio"
 
+#: src/components/getApp/ComputerPage.tsx
+msgid "Fulmio installieren"
+msgstr "Install Fulmio"
+
+#: src/components/getApp/ComputerPage.tsx
+msgid "Fulmio ist installiert."
+msgstr "Fulmio is installed."
+
+#: src/components/getApp/ComputerPage.tsx
+msgid "Fulmio öffnet sich mit einem Klick in einem eigenen Fenster, ohne Tabs und Adressleiste. Es kann dasselbe wie im Browser, und dein Konto und deine Daten bleiben dieselben."
+msgstr "Fulmio opens with one click in a window of its own, without tabs and address bar. It can do the same as in the browser, and your account and your data stay the same."
+
+#: src/components/getApp/ComputerPage.tsx
+msgid "Für Android gibt es <0>eine eigene App</0>. Auf iPhone und iPad benutzt du Fulmio im Browser."
+msgstr "For Android there is <0>an app of its own</0>. On iPhone and iPad you use Fulmio in the browser."
+
 #: src/components/getApp/AndroidPage.tsx
+#: src/components/getApp/ComputerPage.tsx
 msgid "Geht es auch ohne Installieren?"
 msgstr "Can I use it without installing anything?"
 
 #: src/components/getApp/AndroidPage.tsx
+msgid "Gibt es Fulmio auch für den Computer?"
+msgstr "Is there Fulmio for the computer as well?"
+
+#: src/components/getApp/AndroidPage.tsx
+#: src/components/getApp/ComputerPage.tsx
 msgid "Gut zu wissen"
 msgstr "Good to know"
 
@@ -81,8 +131,28 @@ msgid "Installieren"
 msgstr "Install"
 
 #: src/components/getApp/AndroidPage.tsx
+msgid "Ja, für Windows, Mac und Linux. <0>So bekommst du es dort</0>."
+msgstr "Yes, for Windows, Mac and Linux. <0>This is how you get it there</0>."
+
+#: src/components/getApp/ComputerPage.tsx
+msgid "Ja, sobald du sie in Fulmio unter „Benachrichtigungen“ einschaltest. Hast du es mit Chrome oder Edge installiert, muss der Browser dafür laufen."
+msgstr "Yes, as soon as you switch them on in Fulmio under “Notifications”. If you installed it with Chrome or Edge, the browser has to be running for that."
+
+#: src/components/getApp/AndroidPage.tsx
 msgid "Ja. <0>Öffne Fulmio einfach im Browser</0>, dort findest du dieselben Module. In der App laufen Gespräche auch bei ausgeschaltetem Bildschirm weiter."
 msgstr "Yes. <0>Just open Fulmio in the browser</0>, you will find the same modules there. In the app, calls also go on while the screen is off."
+
+#: src/components/getApp/ComputerPage.tsx
+msgid "Ja. <0>Öffne Fulmio einfach im Browser</0>, dort ist alles genauso da."
+msgstr "Yes. <0>Just open Fulmio in the browser</0>, everything is there in the same way."
+
+#: src/components/getApp/ComputerPage.tsx
+msgid "Klicke im Startmenü mit der rechten Maustaste auf Fulmio und wähle „Deinstallieren“."
+msgstr "Right-click Fulmio in the Start menu and choose “Uninstall”."
+
+#: src/components/getApp/ComputerPage.tsx
+msgid "Kommen Meldungen an?"
+msgstr "Do notifications arrive?"
 
 #: src/components/getApp/AndroidPage.tsx
 msgid "Melde dich in der neuen App mit demselben Namen an, dann ist alles wieder da. Meldungen schaltest du dort einmal neu ein. Das alte Symbol kannst du danach entfernen."
@@ -91,6 +161,26 @@ msgstr "Sign in to the new app with the same name, and everything is back. Switc
 #: src/components/getApp/AndroidPage.tsx
 msgid "Mit dem Handy weitermachen"
 msgstr "Continue on your phone"
+
+#: src/components/getApp/ComputerPage.tsx
+msgid "Mit diesem Browser geht es nicht, aber so"
+msgstr "Not with this browser, but like this"
+
+#: src/components/getApp/ComputerPage.tsx
+msgid "Mit eigenem Fenster und eigenem Symbol, wie ein Programm. Für Windows, Mac und Linux."
+msgstr "With a window and an icon of its own, like a program. For Windows, Mac and Linux."
+
+#: src/components/getApp/ComputerPage.tsx
+msgid "Oder von Hand"
+msgstr "Or by hand"
+
+#: src/components/getApp/ComputerPage.tsx
+msgid "Öffne Fulmio und oben in seinem Fenster das Menü mit den drei Punkten. Dort steht ein Eintrag mit „deinstallieren“."
+msgstr "Open Fulmio and, at the top of its window, the menu with the three dots. There is an entry with “Uninstall”."
+
+#: src/components/getApp/ComputerPage.tsx
+msgid "Öffne im Finder oben im Menü „Gehe zu“ deinen Benutzerordner und darin „Programme“. Zieh Fulmio von dort in den Papierkorb."
+msgstr "In the Finder, open your home folder from the “Go” menu at the top, and “Applications” inside it. Drag Fulmio from there to the Bin."
 
 #: src/components/getApp/AndroidPage.tsx
 msgid "Öffnen"
@@ -101,6 +191,7 @@ msgid "QR-Code für diese Seite"
 msgstr "QR code for this page"
 
 #: src/components/getApp/AndroidPage.tsx
+#: src/components/getApp/ComputerPage.tsx
 msgid "So geht es, in einer Minute"
 msgstr "How it works, in one minute"
 
@@ -116,11 +207,19 @@ msgstr "Tap “Open” as soon as the file is there. You also find it in your no
 msgid "Tippe auf den gelben Knopf. Fragt der Browser nach, wähle „Trotzdem herunterladen“."
 msgstr "Tap the yellow button. If the browser asks, choose “Download anyway”."
 
+#: src/components/getApp/ComputerPage.tsx
+msgid "Und auf dem Handy?"
+msgstr "And on the phone?"
+
 #. placeholder {0}: app.version
 #. placeholder {1}: megabytes(app.size)
 #: src/components/getApp/AndroidPage.tsx
 msgid "Version {0} · {1} MB · ab Android 10"
 msgstr "Version {0} · {1} MB · Android 10 or later"
+
+#: src/components/getApp/ComputerPage.tsx
+msgid "Von selbst, während du Fulmio benutzt. Du musst nie etwas herunterladen."
+msgstr "By itself, while you use Fulmio. You never have to download anything."
 
 #: src/components/getApp/AndroidPage.tsx
 msgid "Von selbst. Beim ersten Mal fragt Fulmio, ob es sich aktualisieren darf, das erlaubst du einmal. Danach passiert es, während du Fulmio gerade nicht benutzt. Bis Android 11 bestätigst du jede neue Version mit einem Tipp."
@@ -130,6 +229,18 @@ msgstr "They come by themselves. The first time, Fulmio asks whether it may upda
 msgid "Warum warnt mein Handy?"
 msgstr "Why does my phone warn me?"
 
+#: src/components/getApp/ComputerPage.tsx
+msgid "Was habe ich davon?"
+msgstr "What do I get from it?"
+
+#: src/components/getApp/ComputerPage.tsx
+msgid "Wie bekomme ich die neueste Version?"
+msgstr "How do I get the latest version?"
+
 #: src/components/getApp/AndroidPage.tsx
 msgid "Wie bekomme ich neue Versionen?"
 msgstr "How do I get new versions?"
+
+#: src/components/getApp/ComputerPage.tsx
+msgid "Wie entferne ich es wieder?"
+msgstr "How do I remove it again?"

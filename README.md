@@ -6,7 +6,7 @@
 
 [![The weather page: a lake in front of the real mountains around Banff at sunrise, minus five degrees](docs/screenshots/weather.webp)](https://fulmio.de)
 
-It runs in the browser and as an installed web app. Apps for iOS and Android are coming soon, the one for Android [straight from us](https://www.fulmio.de/android), without a store. See [what comes next](#what-comes-next). The interface starts in English, German is one tap away on the first page. All people, messages and amounts in the pictures are invented.
+It runs in the browser and as an installed web app. Apps for iOS and Android are coming soon, the one for Android [straight from us](https://www.fulmio.de/android), without a store. On Windows, macOS and Linux, [the browser installs it](https://www.fulmio.de/computer). See [what comes next](#what-comes-next). The interface starts in English, German is one tap away on the first page. All people, messages and amounts in the pictures are invented.
 
 ## The four it is all about
 
@@ -185,7 +185,7 @@ Both work, but neither is where I want it to be. They will change.
 | When | What |
 |---|---|
 | Soon | **Apps for iOS and Android.** They already run, the code is in [`mobile/`](mobile/README.md). They still need time on real phones, and then their way into the stores |
-| Early 2027 | **Apps for Linux, macOS and Windows.** That is when I start working on them |
+| 2027 | **Apps of their own for Linux, macOS and Windows.** Until then it [installs from the browser](https://www.fulmio.de/computer), with a window and an icon of its own |
 | Planned | **End-to-end encryption for all chats between two people in Crew.** It is built, so that nobody but the two of you can read them, not even with access to the database. Before everybody gets it, somebody else should have looked at it. Whether that is possible for channels as well, I do not know yet |
 
 These are plans, not promises.

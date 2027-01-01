@@ -2,23 +2,25 @@ import { t } from '@lingui/core/macro';
 import { useState } from 'react';
 import type { InstallPlatform, InstallPromptEvent } from '$lib/authForm';
 import { androidApp } from '$lib/appDownload';
+import { desktopWay } from '$lib/desktopInstall';
+import { linkOrigin } from '$lib/native/shell';
 import { browserOf, installSteps, type Step } from '$lib/push/way';
 import { useLoaded } from '$lib/react/useLoaded';
 import { Icon } from '../ui/Icon';
 import { PageLink } from '../ui/PageLink';
 import { secondaryButton } from './ui';
 
-const STEPS: Record<Exclude<InstallPlatform, 'ios'>, Step[]> = {
-	android: [
-		{ text: t`Oben rechts das Chrome-Menü öffnen`, cap: { icon: 'dots-three-vertical', label: t`Menü` } },
-		{ text: t`Eintrag wählen`, cap: { icon: 'download-simple', label: t`App installieren` } },
-		{ text: t`Mit „Installieren“ bestätigen` }
-	],
-	desktop: [
-		{ text: t`In Chrome oder Edge rechts in der Adressleiste`, cap: { icon: 'download-simple', label: t`Installieren` } },
-		{ text: t`Im Dialog bestätigen. Die App öffnet sich dann im eigenen Fenster.` }
-	]
-};
+const ON_ANDROID: Step[] = [
+	{ text: t`Oben rechts das Chrome-Menü öffnen`, cap: { icon: 'dots-three-vertical', label: t`Menü` } },
+	{ text: t`Eintrag wählen`, cap: { icon: 'download-simple', label: t`App installieren` } },
+	{ text: t`Mit „Installieren“ bestätigen` }
+];
+
+function stepsOn(platform: InstallPlatform): Step[] {
+	if (platform === 'android') return ON_ANDROID;
+	if (platform === 'ios') return installSteps(browserOf(navigator.userAgent));
+	return desktopWay(navigator.userAgent, `${new URL(linkOrigin()).host}/computer`).steps;
+}
 
 interface Props {
 	platform: InstallPlatform;
@@ -46,13 +48,13 @@ export function InstallGuide({ platform, prompt, onPromptUsed }: Props) {
 		<section className="au-panel rounded-3xl p-5" aria-labelledby="install-title">
 			<div className="flex items-center gap-3">
 				<span className="au-module-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl">
-					<Icon name="device-mobile" duotone className="h-5 w-5" />
+					<Icon name={platform === 'desktop' ? 'laptop' : 'device-mobile'} duotone className="h-5 w-5" />
 				</span>
 				<div className="min-w-0">
 					<h2 id="install-title" className="m-0 text-[15px] font-semibold text-(--au-ink)">
 						{t`Als App installieren`}
 					</h2>
-					<p className="m-0 text-[13px] text-(--au-ink-3)">{t`Startet vom Home-Bildschirm, ohne Adressleiste`}</p>
+					<p className="m-0 text-[13px] text-(--au-ink-3)">{platform === 'desktop' ? t`Mit eigenem Fenster und eigenem Symbol` : t`Startet vom Home-Bildschirm, ohne Adressleiste`}</p>
 				</div>
 			</div>
 
@@ -67,7 +69,7 @@ export function InstallGuide({ platform, prompt, onPromptUsed }: Props) {
 				</button>
 			) : (
 				<ol className="m-0 mt-4 flex list-none flex-col gap-3 p-0">
-					{(platform === 'ios' ? installSteps(browserOf(navigator.userAgent)) : STEPS[platform]).map((step, i) => (
+					{stepsOn(platform).map((step, i) => (
 						<li key={step.text} className="flex items-start gap-3 text-sm text-(--au-ink-2)">
 							<span className="au-step-num flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold tabular-nums">{i + 1}</span>
 							<span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1.5 pt-0.5">

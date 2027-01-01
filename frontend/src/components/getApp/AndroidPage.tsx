@@ -1,6 +1,5 @@
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
-import type { ReactNode } from 'react';
 import { WEB_ORIGIN } from '$lib/addresses';
 import { androidApp, type AndroidApp } from '$lib/appDownload';
 import { installPlatform } from '$lib/authForm';
@@ -9,7 +8,8 @@ import { qrPath } from '$lib/qrPath';
 import { useLoaded } from '$lib/react/useLoaded';
 import { Icon } from '../ui/Icon';
 import { PageLink } from '../ui/PageLink';
-import s from './AndroidPage.module.css';
+import { GetPage, Question } from './parts';
+import s from './getApp.module.css';
 
 const SHOWN_ADDRESS = `${new URL(WEB_ORIGIN).host}/android`;
 
@@ -21,41 +21,38 @@ export function AndroidPage() {
 	const platform = installPlatform(navigator.userAgent, navigator.maxTouchPoints);
 
 	return (
-		<main className={s.page}>
-			<div className={s.column}>
-				<header className={s.head}>
-					<img src="/icon-192.png" alt="" width="88" height="88" className={s.logo} />
-					<h1>{t`Fulmio für Android`}</h1>
-					<p>{t`Direkt von uns, ohne Play Store. Danach hält es sich von selbst aktuell.`}</p>
-				</header>
+		<GetPage title={t`Fulmio für Android`} lead={t`Direkt von uns, ohne Play Store. Danach hält es sich von selbst aktuell.`}>
+			{app ? (
+				<Get app={app} platform={platform} />
+			) : (
+				<p role="status" className={s.note}>
+					{pending ? t`Einen Moment …` : error ? t`Die App ist gerade nicht zu erreichen. Versuch es in ein paar Minuten noch einmal.` : t`Hier gibt es die App für Android noch nicht. Im Browser kannst du Fulmio trotzdem benutzen.`}
+				</p>
+			)}
 
-				{app ? (
-					<Get app={app} platform={platform} />
-				) : (
-					<p role="status" className={s.note}>
-						{pending ? t`Einen Moment …` : error ? t`Die App ist gerade nicht zu erreichen. Versuch es in ein paar Minuten noch einmal.` : t`Hier gibt es die App für Android noch nicht. Im Browser kannst du Fulmio trotzdem benutzen.`}
-					</p>
-				)}
+			{app && platform !== 'ios' && <Steps />}
 
-				{app && platform !== 'ios' && <Steps />}
-
-				<section aria-labelledby="questions">
-					<h2 id="questions">{t`Gut zu wissen`}</h2>
-					<Question title={t`Warum warnt mein Handy?`}>
-						<Trans>
-							Android warnt bei jeder App, die nicht aus dem Play Store kommt. Das heißt nicht, dass etwas nicht stimmt. Wichtig ist nur, dass du Fulmio von dieser Seite lädst: <strong>{SHOWN_ADDRESS}</strong>
-						</Trans>
-					</Question>
-					<Question title={t`Wie bekomme ich neue Versionen?`}>{t`Von selbst. Beim ersten Mal fragt Fulmio, ob es sich aktualisieren darf, das erlaubst du einmal. Danach passiert es, während du Fulmio gerade nicht benutzt. Bis Android 11 bestätigst du jede neue Version mit einem Tipp.`}</Question>
-					<Question title={t`Ich habe Fulmio schon aus dem Browser installiert`}>{t`Melde dich in der neuen App mit demselben Namen an, dann ist alles wieder da. Meldungen schaltest du dort einmal neu ein. Das alte Symbol kannst du danach entfernen.`}</Question>
-					<Question title={t`Geht es auch ohne Installieren?`}>
-						<Trans>
-							Ja. <PageLink href="/">Öffne Fulmio einfach im Browser</PageLink>, dort findest du dieselben Module. In der App laufen Gespräche auch bei ausgeschaltetem Bildschirm weiter.
-						</Trans>
-					</Question>
-				</section>
-			</div>
-		</main>
+			<section aria-labelledby="questions">
+				<h2 id="questions">{t`Gut zu wissen`}</h2>
+				<Question title={t`Warum warnt mein Handy?`}>
+					<Trans>
+						Android warnt bei jeder App, die nicht aus dem Play Store kommt. Das heißt nicht, dass etwas nicht stimmt. Wichtig ist nur, dass du Fulmio von dieser Seite lädst: <strong>{SHOWN_ADDRESS}</strong>
+					</Trans>
+				</Question>
+				<Question title={t`Wie bekomme ich neue Versionen?`}>{t`Von selbst. Beim ersten Mal fragt Fulmio, ob es sich aktualisieren darf, das erlaubst du einmal. Danach passiert es, während du Fulmio gerade nicht benutzt. Bis Android 11 bestätigst du jede neue Version mit einem Tipp.`}</Question>
+				<Question title={t`Ich habe Fulmio schon aus dem Browser installiert`}>{t`Melde dich in der neuen App mit demselben Namen an, dann ist alles wieder da. Meldungen schaltest du dort einmal neu ein. Das alte Symbol kannst du danach entfernen.`}</Question>
+				<Question title={t`Geht es auch ohne Installieren?`}>
+					<Trans>
+						Ja. <PageLink href="/">Öffne Fulmio einfach im Browser</PageLink>, dort findest du dieselben Module. In der App laufen Gespräche auch bei ausgeschaltetem Bildschirm weiter.
+					</Trans>
+				</Question>
+				<Question title={t`Gibt es Fulmio auch für den Computer?`}>
+					<Trans>
+						Ja, für Windows, Mac und Linux. <PageLink href="/computer">So bekommst du es dort</PageLink>.
+					</Trans>
+				</Question>
+			</section>
+		</GetPage>
 	);
 }
 
@@ -122,17 +119,5 @@ function Steps() {
 				</li>
 			</ol>
 		</section>
-	);
-}
-
-function Question({ title, children }: { title: string; children: ReactNode }) {
-	return (
-		<details className={s.question}>
-			<summary>
-				{title}
-				<Icon name="caret-down" className="h-4 w-4" />
-			</summary>
-			<p>{children}</p>
-		</details>
 	);
 }

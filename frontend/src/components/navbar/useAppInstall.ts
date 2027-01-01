@@ -1,6 +1,7 @@
 import { t } from '@lingui/core/macro';
 import { useEffect, useRef, useState } from 'react';
-import type { InstallPromptEvent } from '$lib/authForm';
+import { useNavigate } from 'react-router';
+import { installPlatform, type InstallPromptEvent } from '$lib/authForm';
 import { runsAsApp } from '$lib/native/shell';
 
 const INSTALLED_KEY = 'pwa-installed';
@@ -19,6 +20,7 @@ export function useAppInstall(): { canInstall: boolean; install: () => Promise<v
 	const [installed, setInstalled] = useState(runsInstalled);
 	const [offered, setOffered] = useState(false);
 	const prompt = useRef<InstallPromptEvent | null>(null);
+	const navigate = useNavigate();
 
 	useEffect(() => {
 		if (installed) return;
@@ -54,7 +56,8 @@ export function useAppInstall(): { canInstall: boolean; install: () => Promise<v
 	async function install() {
 		const event = prompt.current;
 		if (!event) {
-			alert(HOW_TO);
+			if (installPlatform(navigator.userAgent, navigator.maxTouchPoints) === 'desktop') void navigate('/computer');
+			else alert(HOW_TO);
 			return;
 		}
 		await event.prompt();

@@ -7,8 +7,10 @@ import { authService } from '$lib/authService';
 import { startAppUpdates, type AppUpdates } from '$lib/pwa/appUpdate';
 import { ownPath, type WorkerMessage } from '$lib/pwa/pushWorker';
 import { inApp } from '$lib/native/shell';
+import { watchInstall } from '$lib/installPrompt';
 
 installApiTimeout(config.apiBaseUrl);
+watchInstall();
 
 /**
  * Starts what works in the background. `show` changes to another page without loading the app anew.

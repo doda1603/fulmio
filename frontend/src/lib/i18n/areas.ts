@@ -11,7 +11,7 @@ export const AREAS = {
 	courses: ['components/courses/*', 'routes/courses.tsx'],
 	financePlan: ['components/FinancePlan.tsx', 'components/financePlan/**/*.{ts,tsx}', 'lib/financePlan/!(dashboard|format|model|simulate).ts', 'routes/finanzplan.tsx'],
 	forex: ['components/forex/*', 'lib/{currencies,forexService}.ts', 'routes/forex.tsx'],
-	getApp: ['components/getApp/*', 'routes/android.tsx'],
+	getApp: ['components/getApp/*', 'routes/{android,computer}.tsx'],
 	legal: ['components/legal/!(LegalLinks).tsx', 'routes/{imprint,licenses,privacy,terms}.tsx'],
 	weather: [
 		'components/weather/!(PushPreferencesForm|WeatherPush).tsx',
