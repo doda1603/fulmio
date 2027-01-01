@@ -552,6 +552,7 @@ msgid "aktive Blitzentladung"
 msgstr "active lightning"
 
 #: src/components/AppUpdateNotice.tsx
+#: src/components/SelfUpdate.tsx
 msgctxt "get the new version of the app"
 msgid "Aktualisieren"
 msgstr "Update"
@@ -1111,6 +1112,10 @@ msgstr "The best weather module in the world. Detailed hourly and daily forecast
 msgid "Das bleibt"
 msgstr "What stays"
 
+#: src/components/SelfUpdate.tsx
+msgid "Das dauert meist nur ein paar Sekunden."
+msgstr "This usually takes only a few seconds."
+
 #: src/components/consent/AiNotice.tsx
 msgid "Das geht hinaus"
 msgstr "What is sent"
@@ -1126,6 +1131,10 @@ msgstr "The device is blocking notifications from Fulmio. How to allow them is e
 #: src/lib/crew/api.ts
 msgid "Das hat gerade nicht geklappt. Bitte noch einmal."
 msgstr "That did not work just now. Please try again."
+
+#: src/components/SelfUpdate.tsx
+msgid "Das hat nicht geklappt"
+msgstr "That didn’t work"
 
 #: src/components/push/NotificationsPage.tsx
 #: src/components/push/PushHere.tsx
@@ -1218,6 +1227,18 @@ msgstr "Persistent rain"
 msgid "Dauerregen heute"
 msgstr "Persistent rain today"
 
+#: src/components/SelfUpdate.tsx
+msgid "Dein Handy fragt jetzt noch einmal nach. Tippe auf „Aktualisieren“ und öffne Fulmio danach wieder."
+msgstr "Your phone now asks once more. Tap “Update”, then open Fulmio again."
+
+#: src/components/SelfUpdate.tsx
+msgid "Dein Handy möchte wissen, ob Fulmio sich selbst aktualisieren darf. Danach bestätigst du neue Versionen nur noch mit einem Tipp."
+msgstr "Your phone wants to know whether Fulmio may update itself. After that, new versions only take one tap."
+
+#: src/components/SelfUpdate.tsx
+msgid "Dein Handy möchte wissen, ob Fulmio sich selbst aktualisieren darf. Danach musst du dich nie wieder darum kümmern."
+msgstr "Your phone wants to know whether Fulmio may update itself. After that, you never have to think about it again."
+
 #: src/components/account/DeleteAccountPage.tsx
 msgid "Dein Konto ist gelöscht"
 msgstr "Your account has been deleted"
@@ -1274,6 +1295,11 @@ msgstr "Your session was ended. Please sign in again."
 #: src/components/AuthNavbar.tsx
 msgid "Deine verschlüsselten Nachrichten sind noch nicht mit deinem Passwort gesichert. Öffne zuerst Crew und gib es dort einmal ein, sonst sind sie nach dem Abmelden weg. Trotzdem abmelden?"
 msgstr "Your encrypted messages are not secured with your password yet. Open Crew first and enter it there once, otherwise they are gone after signing out. Sign out anyway?"
+
+#. placeholder {0}: update.installed
+#: src/components/SelfUpdate.tsx
+msgid "Deine Version {0} passt nicht mehr zum Server. Hol dir die neue, deine Daten auf diesem Gerät bleiben dabei erhalten."
+msgstr "Your version {0} no longer fits the server. Get the new one, your data on this device stays where it is."
 
 #: src/components/AppUpdateNotice.tsx
 msgid "Deine Version {installed} passt nicht mehr zum Server. Hol dir die neue, deine Daten auf diesem Gerät bleiben dabei erhalten."
@@ -1456,6 +1482,10 @@ msgstr "No snow for the next 2 hours"
 msgid "Die nächsten 2 Stunden trocken"
 msgstr "Dry for the next 2 hours"
 
+#: src/components/SelfUpdate.tsx
+msgid "Die neue Version ist da"
+msgstr "The new version is here"
+
 #: src/lib/authForm.ts
 msgid "Die Passwörter stimmen nicht überein."
 msgstr "The passwords do not match."
@@ -1548,6 +1578,10 @@ msgstr "This browser cannot receive notifications."
 #: src/lib/i18n/serverText.ts
 msgid "Dieser Push-Dienst ist unbekannt."
 msgstr "This push service is unknown."
+
+#: src/components/SelfUpdate.tsx
+msgid "Dieser Quelle vertrauen"
+msgstr "Allow from this source"
 
 #: src/components/push/NotificationsPage.tsx
 msgid "Dieses Gerät"
@@ -1740,6 +1774,10 @@ msgstr "Once a day at the time of the report, only in Germany"
 #: src/components/push/PushHere.tsx
 msgid "Einmal einschalten, dann kommen sie wieder."
 msgstr "Turn them on once and they will come back."
+
+#: src/components/SelfUpdate.tsx
+msgid "Einmal erlauben, dann geht es von selbst"
+msgstr "Allow it once, then it runs by itself"
 
 #: src/components/dashboard/FinancePlanPreview.tsx
 msgid "Einmal hier entsperren, dann stehen die Zahlen auch auf dem Dashboard."
@@ -2120,12 +2158,25 @@ msgid "Fulmio – Wetter, Finanzplan, Einkaufslisten, Kryptokurse, Währungsrech
 msgstr "Fulmio – weather, finance plan, shopping lists, crypto prices, currency converter, Crew, utility tracker and more. Everything in one private app. No tracking, no ads, free of charge."
 
 #: src/components/AppUpdateNotice.tsx
+#: src/components/SelfUpdate.tsx
 msgid "Fulmio braucht ein Update"
 msgstr "Fulmio needs an update"
+
+#: src/components/auth/InstallGuide.tsx
+msgid "Fulmio für Android"
+msgstr "Fulmio for Android"
 
 #: src/components/settings/SettingsPage.tsx
 msgid "Fulmio lädt danach einmal neu."
 msgstr "Fulmio reloads once afterwards."
+
+#: src/components/SelfUpdate.tsx
+msgid "Fulmio läuft weiter wie bisher. Prüf deine Internetverbindung und den freien Speicher, dann versuch es noch einmal."
+msgstr "Fulmio goes on as before. Check your connection and the free space on your phone, then try again."
+
+#: src/components/SelfUpdate.tsx
+msgid "Fulmio schließt sich jetzt kurz. Öffne es danach einfach wieder, deine Daten sind alle noch da."
+msgstr "Fulmio closes for a moment now. Just open it again afterwards, all of your data is still there."
 
 #: src/lib/push/way.ts
 msgid "Fulmio unter Android"
@@ -2192,6 +2243,10 @@ msgstr "Go indoors and avoid open spaces."
 #: src/lib/weather/hazards.ts
 msgid "Geh rechtzeitig in ein Gebäude."
 msgstr "Go indoors in good time."
+
+#: src/components/SelfUpdate.tsx
+msgid "Geh zurück zu Fulmio. Der Rest läuft von selbst."
+msgstr "Go back to Fulmio. The rest happens by itself."
 
 #: src/lib/financePlan/model.ts
 msgid "Gehalt (netto)"
@@ -2359,6 +2414,10 @@ msgstr "Black ice"
 msgid "Glatteisgefahr aktuell"
 msgstr "Risk of black ice now"
 
+#: src/components/SelfUpdate.tsx
+msgid "Gleich fertig"
+msgstr "Almost done"
+
 #: src/components/push/PushHere.tsx
 msgid "Gleich fragt dich das Gerät, ob Fulmio sie zeigen darf."
 msgstr "The device will ask you in a moment whether Fulmio may show them."
@@ -2366,6 +2425,10 @@ msgstr "The device will ask you in a moment whether Fulmio may show them."
 #: src/lib/weather/models.ts
 msgid "Globales ECMWF-Modell. Stärke: weltweit, besonders Europa. Zeithorizont: mittel–lang (bis ~15 Tage)."
 msgstr "Global ECMWF model. Strength: worldwide, Europe in particular. Range: medium to long (up to ~15 days)."
+
+#: src/components/SelfUpdate.tsx
+msgid "Google kennt sie noch nicht und fragt gleich, ob es sie prüfen soll. Tippe dann auf „App scannen“, das dauert nur einen Moment."
+msgstr "Google does not know it yet and is about to ask whether to check it. Tap “Scan app” then, it only takes a moment."
 
 #: src/lib/authService.ts
 msgid "GPS-Einstellung konnte nicht gespeichert werden"
@@ -2604,6 +2667,7 @@ msgstr "In Safari, open the page menu on the left of the address bar"
 
 #: src/components/auth/InstallGuide.tsx
 #: src/components/navbar/DesktopNav.tsx
+#: src/components/SelfUpdate.tsx
 msgid "Installieren"
 msgstr "Install"
 
@@ -2643,6 +2707,10 @@ msgstr "now"
 #: src/lib/weather/hourlyMiniTimeline.ts
 msgid "Jetzt"
 msgstr "Now"
+
+#: src/components/SelfUpdate.tsx
+msgid "Jetzt aktualisieren"
+msgstr "Update now"
 
 #: src/components/dashboard/FinancePlanPreview.tsx
 msgid "Jetzt einrichten"
@@ -3439,6 +3507,7 @@ msgid "Neue Küche"
 msgstr "New kitchen"
 
 #: src/components/AppUpdateNotice.tsx
+#: src/components/SelfUpdate.tsx
 #: src/components/UpdateNotice.tsx
 msgid "Neue Version ist da"
 msgstr "A new version is here"
@@ -3490,6 +3559,10 @@ msgstr "Not saved"
 msgid "Nicht gespeichert: {0}"
 msgstr "Not saved: {0}"
 
+#: src/components/SelfUpdate.tsx
+msgid "Nicht jetzt"
+msgstr "Not now"
+
 #: src/components/account/AiConsentPage.tsx
 msgid "Nicht zugestimmt, es geht nichts von dir hinaus"
 msgstr "Not agreed, nothing of yours is sent"
@@ -3519,6 +3592,10 @@ msgctxt "in a sentence"
 msgid "Nieselregen"
 msgstr "drizzle"
 
+#: src/components/SelfUpdate.tsx
+msgid "Noch einmal bestätigen"
+msgstr "Confirm once more"
+
 #: src/lib/crew/digest.ts
 msgid "Noch keine Nachricht für dich"
 msgstr "No message for you yet"
@@ -3539,6 +3616,7 @@ msgstr "not asked yet"
 msgid "Noch nie gespeichert"
 msgstr "Never saved"
 
+#: src/components/SelfUpdate.tsx
 #: src/components/ui/PageCrash.tsx
 msgid "Nochmal versuchen"
 msgstr "Try once more"
@@ -3890,6 +3968,10 @@ msgstr "Safari (iOS): Share button → “Add to Home Screen”"
 msgid "Samstag auf den Grat? Minus sechs, aber kaum Wind"
 msgstr "The ridge on Saturday? Minus six, but hardly any wind"
 
+#: src/components/SelfUpdate.tsx
+msgid "Schalte den einen Schalter ein."
+msgstr "Turn on the one switch."
+
 #. placeholder {0}: user.username
 #: src/components/modules/ModulesPage.tsx
 msgid "Schalte ein, was in deinem Fulmio laufen soll, {0}. Navigation und Dashboard folgen sofort, gespeichert wird von selbst."
@@ -4119,6 +4201,7 @@ msgid "Sofort, sobald eine neue Warnung für deinen Standardort gilt"
 msgstr "Immediately, as soon as a new warning applies to your default place"
 
 #: src/components/AppUpdateNotice.tsx
+#: src/components/SelfUpdate.tsx
 msgid "Solange im Browser weitermachen"
 msgstr "Go on in the browser for now"
 
@@ -4325,6 +4408,10 @@ msgstr "Starting capital, the plan begins in {0}"
 msgid "Statt eines Captchas rechnet dein Gerät kurz eine Aufgabe."
 msgstr "Instead of a captcha, your device solves a short puzzle."
 
+#: src/components/SelfUpdate.tsx
+msgid "Stattdessen von der Webseite laden"
+msgstr "Download it from the website instead"
+
 #: src/lib/financePlan/model.ts
 msgid "Steuererstattung"
 msgstr "Tax refund"
@@ -4457,6 +4544,10 @@ msgstr "Share"
 msgid "teils bewölkt"
 msgstr "partly cloudy"
 
+#: src/components/auth/InstallGuide.tsx
+msgid "Telefonierst du oft in Crew? In der eigenen App laufen Gespräche auch bei ausgeschaltetem Bildschirm weiter."
+msgstr "Do you make a lot of calls in Crew? In the app of its own, calls go on while the screen is off."
+
 #: src/lib/legal/operator.ts
 msgid "Telefonnummer"
 msgstr "Phone number"
@@ -4481,6 +4572,10 @@ msgstr "lows {by} °C too cool"
 #: src/lib/weather/stationData.ts
 msgid "Tiefstwerte {by} °C zu warm"
 msgstr "lows {by} °C too warm"
+
+#: src/components/SelfUpdate.tsx
+msgid "Tippe unten auf „Weiter“. Die Einstellungen gehen auf."
+msgstr "Tap “Next” below. The settings open."
 
 #: src/components/auth/scenes.tsx
 msgid "Tomaten"
@@ -4546,6 +4641,10 @@ msgstr "unread"
 #: src/components/dashboard/CrewPreview.tsx
 msgid "ungelesen in {busy} Chats"
 msgstr "unread in {busy} chats"
+
+#: src/components/SelfUpdate.tsx
+msgid "Update wird geladen"
+msgstr "Loading the update"
 
 #: src/lib/weather/warningText.ts
 msgid "UV-Index"
@@ -4789,6 +4888,7 @@ msgid "Weihnachtsgeld"
 msgstr "Christmas bonus"
 
 #: src/components/auth/RegisterView.tsx
+#: src/components/SelfUpdate.tsx
 msgid "Weiter"
 msgstr "Next"
 

@@ -50,6 +50,8 @@ export function Privacy() {
 				</Trans>
 			</p>
 
+			<p>{t`In den Apps für Handys fragt dein Gerät außerdem ab und zu, ob es eine neue Fassung gibt. Welche du hast, sagt es dabei nicht. Die App für Android von unserer eigenen Seite lädt neue Fassungen auch von diesem Server.`}</p>
+
 			<h2>{t`Besucherstatistik`}</h2>
 			<p>{t`Der Betreiber sieht, wie viele Besucher die App am Tag hat und aus welchen Ländern, soweit Cloudflare das Land mitteilt. Damit niemand doppelt zählt, macht der Server aus deiner IP-Adresse eine Prüfsumme. Darin steckt ein Zufallswert, der nur an diesem Tag gilt und dann gelöscht wird. Danach lässt sie sich keiner Adresse mehr zuordnen, und niemand kann sehen, ob du an zwei Tagen da warst. Die IP-Adresse selbst wird dafür nicht gespeichert und geht an niemanden. Bei angemeldeten Konten zählt der Server außerdem, welches Modul an welchem Tag wie oft benutzt wurde. Beides verschwindet nach 90 Tagen. Rechtsgrundlage ist das berechtigte Interesse, die App zu verbessern (Art. 6 Abs. 1 Buchst. f DSGVO). Du kannst dem widersprechen, eine E-Mail genügt.`}</p>
 

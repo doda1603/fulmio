@@ -1,0 +1,135 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2027-01-01 13:42+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#: src/components/getApp/AndroidPage.tsx
+msgid "Android warnt bei jeder App, die nicht aus dem Play Store kommt. Das heißt nicht, dass etwas nicht stimmt. Wichtig ist nur, dass du Fulmio von dieser Seite lädst: <0>{SHOWN_ADDRESS}</0>"
+msgstr "Android warns about every app that does not come from the Play Store. That does not mean that anything is wrong. What matters is that you download Fulmio from this page: <0>{SHOWN_ADDRESS}</0>"
+
+#: src/components/getApp/AndroidPage.tsx
+msgid "Datei hier laden"
+msgstr "Download the file here"
+
+#: src/components/getApp/AndroidPage.tsx
+msgid "Dein Handy kennt uns noch nicht. Tippe auf „Einstellungen“, schalte den Schalter ein und geh zurück."
+msgstr "Your phone does not know us yet. Tap “Settings”, turn on the switch and go back."
+
+#: src/components/getApp/AndroidPage.tsx
+msgid "Die App ist gerade nicht zu erreichen. Versuch es in ein paar Minuten noch einmal."
+msgstr "The app cannot be reached right now. Try again in a few minutes."
+
+#: src/components/getApp/AndroidPage.tsx
+msgid "Diese App ist für Handys mit Android. Auf iPhone und iPad benutzt du Fulmio im Browser."
+msgstr "This app is for Android phones. On iPhone and iPad, use Fulmio in the browser."
+
+#: src/components/getApp/AndroidPage.tsx
+msgid "Dieser Quelle vertrauen"
+msgstr "Allow from this source"
+
+#: src/components/getApp/AndroidPage.tsx
+msgid "Direkt von uns, ohne Play Store. Danach hält es sich von selbst aktuell."
+msgstr "Straight from us, without the Play Store. After that it keeps itself up to date."
+
+#: src/components/getApp/AndroidPage.tsx
+msgid "Einen Moment …"
+msgstr "One moment …"
+
+#: src/components/getApp/AndroidPage.tsx
+msgid "Einmal erlauben"
+msgstr "Allow it once"
+
+#: src/components/getApp/AndroidPage.tsx
+#: src/routes/android.tsx
+msgid "Fulmio für Android"
+msgstr "Fulmio for Android"
+
+#: src/components/getApp/AndroidPage.tsx
+msgid "Fulmio herunterladen"
+msgstr "Download Fulmio"
+
+#: src/components/getApp/AndroidPage.tsx
+msgid "Geht es auch ohne Installieren?"
+msgstr "Can I use it without installing anything?"
+
+#: src/components/getApp/AndroidPage.tsx
+msgid "Gut zu wissen"
+msgstr "Good to know"
+
+#: src/components/getApp/AndroidPage.tsx
+msgid "Halte die Kamera deines Android-Handys auf den Code, oder öffne dort <0>{SHOWN_ADDRESS}</0>"
+msgstr "Point the camera of your Android phone at the code, or open <0>{SHOWN_ADDRESS}</0> there"
+
+#: src/components/getApp/AndroidPage.tsx
+msgid "Herunterladen"
+msgstr "Download"
+
+#: src/components/getApp/AndroidPage.tsx
+msgid "Hier gibt es die App für Android noch nicht. Im Browser kannst du Fulmio trotzdem benutzen."
+msgstr "The app for Android is not available here yet. You can use Fulmio in the browser all the same."
+
+#: src/components/getApp/AndroidPage.tsx
+msgid "Ich habe Fulmio schon aus dem Browser installiert"
+msgstr "I have already installed Fulmio from the browser"
+
+#: src/components/getApp/AndroidPage.tsx
+msgid "Installieren"
+msgstr "Install"
+
+#: src/components/getApp/AndroidPage.tsx
+msgid "Ja. <0>Öffne Fulmio einfach im Browser</0>, dort findest du dieselben Module. In der App laufen Gespräche auch bei ausgeschaltetem Bildschirm weiter."
+msgstr "Yes. <0>Just open Fulmio in the browser</0>, you will find the same modules there. In the app, calls also go on while the screen is off."
+
+#: src/components/getApp/AndroidPage.tsx
+msgid "Melde dich in der neuen App mit demselben Namen an, dann ist alles wieder da. Meldungen schaltest du dort einmal neu ein. Das alte Symbol kannst du danach entfernen."
+msgstr "Sign in to the new app with the same name, and everything is back. Switch notifications on once more there. After that you can remove the old icon."
+
+#: src/components/getApp/AndroidPage.tsx
+msgid "Mit dem Handy weitermachen"
+msgstr "Continue on your phone"
+
+#: src/components/getApp/AndroidPage.tsx
+msgid "Öffnen"
+msgstr "Open"
+
+#: src/components/getApp/AndroidPage.tsx
+msgid "QR-Code für diese Seite"
+msgstr "QR code for this page"
+
+#: src/components/getApp/AndroidPage.tsx
+msgid "So geht es, in einer Minute"
+msgstr "How it works, in one minute"
+
+#: src/components/getApp/AndroidPage.tsx
+msgid "Tippe auf „Installieren“. Fragt Google, ob es die App prüfen soll, tippe auf „App scannen“. Danach auf „Öffnen“, fertig."
+msgstr "Tap “Install”. If Google asks whether to check the app, tap “Scan app”. Then tap “Open”, and you are done."
+
+#: src/components/getApp/AndroidPage.tsx
+msgid "Tippe auf „Öffnen“, sobald die Datei da ist. Sie liegt auch in den Benachrichtigungen und unter „Downloads“."
+msgstr "Tap “Open” as soon as the file is there. You also find it in your notifications and under “Downloads”."
+
+#: src/components/getApp/AndroidPage.tsx
+msgid "Tippe auf den gelben Knopf. Fragt der Browser nach, wähle „Trotzdem herunterladen“."
+msgstr "Tap the yellow button. If the browser asks, choose “Download anyway”."
+
+#. placeholder {0}: app.version
+#. placeholder {1}: megabytes(app.size)
+#: src/components/getApp/AndroidPage.tsx
+msgid "Version {0} · {1} MB · ab Android 10"
+msgstr "Version {0} · {1} MB · Android 10 or later"
+
+#: src/components/getApp/AndroidPage.tsx
+msgid "Von selbst. Beim ersten Mal fragt Fulmio, ob es sich aktualisieren darf, das erlaubst du einmal. Danach passiert es, während du Fulmio gerade nicht benutzt. Bis Android 11 bestätigst du jede neue Version mit einem Tipp."
+msgstr "They come by themselves. The first time, Fulmio asks whether it may update itself, you allow that once. After that it happens while you are not using Fulmio. Up to Android 11, you confirm each new version with one tap."
+
+#: src/components/getApp/AndroidPage.tsx
+msgid "Warum warnt mein Handy?"
+msgstr "Why does my phone warn me?"
+
+#: src/components/getApp/AndroidPage.tsx
+msgid "Wie bekomme ich neue Versionen?"
+msgstr "How do I get new versions?"

@@ -362,6 +362,10 @@ msgstr "Impressum"
 msgid "Impressum | Fulmio"
 msgstr "Impressum | Fulmio"
 
+#: src/components/legal/Privacy.tsx
+msgid "In den Apps für Handys fragt dein Gerät außerdem ab und zu, ob es eine neue Fassung gibt. Welche du hast, sagt es dabei nicht. Die App für Android von unserer eigenen Seite lädt neue Fassungen auch von diesem Server."
+msgstr "In den Apps für Handys fragt dein Gerät außerdem ab und zu, ob es eine neue Fassung gibt. Welche du hast, sagt es dabei nicht. Die App für Android von unserer eigenen Seite lädt neue Fassungen auch von diesem Server."
+
 #: src/components/legal/Licenses.tsx
 msgid "In den Apps für iOS und Android stecken außerdem <0>diese Pakete</0>, darunter Capacitor (MIT) und AndroidX (Apache 2.0). Nicht quelloffen sind darin nur die Google-Play-Dienste in der Android-App, ohne die dort keine Meldungen ankommen."
 msgstr "In den Apps für iOS und Android stecken außerdem <0>diese Pakete</0>, darunter Capacitor (MIT) und AndroidX (Apache 2.0). Nicht quelloffen sind darin nur die Google-Play-Dienste in der Android-App, ohne die dort keine Meldungen ankommen."

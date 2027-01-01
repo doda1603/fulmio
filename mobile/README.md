@@ -18,6 +18,7 @@ If you build a version of your own, choose your own identifiers.
 ./install-android.sh  # on an Android device or in the running emulator
 ./release-ios.sh      # the signed version for the App Store, see below
 ./release-android.sh  # the signed version for Google Play, see below
+./release-android-direct.sh  # the one people get from our own page, see below
 node scripts/build.mjs --api http://localhost:8089/api     # for another server, only to test
 FULMIO_API=http://localhost:8089/api ./install-android.sh  # the same, installed at once
 ```
@@ -62,6 +63,7 @@ Stores update most phones by themselves, but not all. The server therefore names
 - `PushService.java`, `PushDevice.java`, `PushNotices.java`, `PushSeal.java`: messages on Android, see below.
 - `ios/App/Push/`, `ios/App/Notify/` and `ios/App/App/PushCenter.swift`: messages on iOS, see below.
 - `ios/App/App/FulmioPlugin.swift` and `android/app/src/main/java/app/fulmio/FulmioPlugin.java`: what the page cannot do by itself. Their counterpart is `frontend/src/lib/native/`.
+- `android/app/src/direct/` and `android/app/src/play/`: the two versions for Android. Only `direct` may update itself, `Updater.java` in `play` does nothing. Everything else is in `main`.
 - `CallService.java`: tells Android that a call is running, otherwise the microphone goes silent in the background. On iOS, `UIBackgroundModes` with `audio` is enough.
 - `PrivacyInfo.xcprivacy`: what the app collects. Has to match the privacy policy and the store entries, see `store-forms.md`.
 - `store-forms.md`: the answers for the forms of Apple and Google.
@@ -100,11 +102,46 @@ For every version:
 
 1. Raise `version` in `frontend/package.json`. Google takes every number only once.
 2. Run `./release-android.sh`. It renews the list of licenses, checks the key, the address of the server and `google-services.json`, builds, and says where the `.aab` file lies.
-3. Upload it in Play Console. The first time, leave the app signing key to Google, as it suggests.
+3. Upload it in Play Console.
 
-An APK for people without Google Play comes from there as well: Play Console, Latest releases and bundles, Downloads, "Signed, universal APK". It carries Google's signature, so they can change over to the store later without losing anything. One we sign ourselves would not.
+The first time, do **not** leave the app signing key to Google: under Play app signing choose "Change key" and hand over a copy of `~/.fulmio/app-key.p12`, the key of the app from our own page. Only then can people who have that one change over to the store without losing anything. Google allows this until the first version for everybody is out.
 
-Without a key, `./gradlew bundleRelease` in `android/` still works for everybody, the result is only unsigned.
+Without a key, `./gradlew bundlePlayRelease` in `android/` still works for everybody, the result is only unsigned.
+
+## Android without a store
+
+People open `https://www.fulmio.de/android`, download the app and install it, the page explains each step. From then on it updates itself:
+
+1. `release-android-direct.sh --publish` puts the app and a note about it (version, size, hash) into a release on GitHub.
+2. The server looks there every ten minutes (`APP_ANDROID_RELEASES`, `backend/internal/services/app_release.go`), takes over the new version once it is complete, and hands it out itself. Phones never talk to GitHub.
+3. The app asks the server at the start and then at most once an hour, and offers the new version (`frontend/src/lib/native/selfUpdate.ts`).
+4. Once `release-android-direct.sh --scanned` has released it, phones load it in the background and put it in place as soon as nobody uses the app: gone from the screen for five seconds, no call, nothing playing, nothing unsaved.
+
+Why the fourth step: a file that Google has never seen makes Play Protect ask whether it may scan it, in front of whatever is on the screen (tried out in January 2027 with Android 17). Out of nowhere that would frighten people. So until then the app only offers the version and explains that question beforehand. Google says that it goes away once an app has been scanned. That a scan on one device is enough for all others is likely, but not documented.
+
+| | What people notice |
+|---|---|
+| First update | Fulmio explains the one switch "Allow from this source" and leads there |
+| A version before `--scanned` | A bar, one tap, and the question of Play Protect |
+| After that, Android 12 and later | Nothing |
+| After that, Android 10 and 11 | A bar, and one tap to confirm. Android does not allow more there |
+
+To set it up, once:
+
+1. Make the key with `./release-android-direct.sh --new-key`. It lies in `~/.fulmio/app-key.p12`, its password in the keychain under "Fulmio app key". **Keep a copy of both somewhere else.** Phones only take updates signed with this key. If it is lost, nobody who has the app ever gets another one, and nobody can replace it.
+2. From 2027 on, Android wants to know who an app comes from, also outside of the store. In the [Android Developer Console](https://developer.android.com/developer-verification/guides/android-developer-console), confirm who you are and register the package `app.fulmio` with the fingerprint that the script shows.
+3. Give the server `APP_ANDROID_RELEASES=https://github.com/doda1603/fulmio/releases`.
+
+For every version:
+
+1. Raise `version` in `frontend/package.json`, commit and push.
+2. `./release-android-direct.sh --publish`. Without `--publish` it only builds and checks.
+3. Install it on an Android device, and when Play Protect asks, tap "Scan app". The emulator of Android Studio is enough, it needs an image with the Play Store.
+4. `./release-android-direct.sh --scanned`
+
+Every release that counts as "latest" on GitHub has to contain `fulmio.apk` and `fulmio-android.json`, otherwise the server stays with the one before. `APP_DIRECT_OLDEST` demands an update, like `APP_ANDROID_OLDEST` for the store.
+
+A version that turns out to be broken cannot be taken back, Android never goes back to an older one. Publish a new one with a higher number.
 
 ## Messages on Android
 
@@ -154,7 +191,7 @@ Things to know: Apple keeps only one message per app for an iPhone that is off, 
 
 ## Testing
 
-`ios/test.sh` checks on the Mac how the iOS app reads messages, `./gradlew testDebugUnitTest` in `android/` does the same for Android.
+`ios/test.sh` checks on the Mac how the iOS app reads messages, `./gradlew testPlayDebugUnitTest testDirectDebugUnitTest` in `android/` does the same for Android.
 
 Simulator and emulator are enough for the interface, keyboard, sharing, location and being offline. Not for calls: the simulator keeps them running even without `UIBackgroundModes`, and both only send an artificial tone. The simulator would hand out the microphone of the Mac without asking, that is why the replacement in `TestViewController.swift` stays. Start the emulator with `-no-audio`.
 

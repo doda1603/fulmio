@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_channel">Updates</string>
+    <string name="update_title">Fulmio ist aktualisiert</string>
+    <string name="update_text">Tippen, um es wieder zu öffnen</string>
+</resources>

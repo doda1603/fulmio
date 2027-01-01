@@ -1,8 +1,11 @@
 import { t } from '@lingui/core/macro';
 import { useState } from 'react';
 import type { InstallPlatform, InstallPromptEvent } from '$lib/authForm';
+import { androidApp } from '$lib/appDownload';
 import { browserOf, installSteps, type Step } from '$lib/push/way';
+import { useLoaded } from '$lib/react/useLoaded';
 import { Icon } from '../ui/Icon';
+import { PageLink } from '../ui/PageLink';
 import { secondaryButton } from './ui';
 
 const STEPS: Record<Exclude<InstallPlatform, 'ios'>, Step[]> = {
@@ -26,6 +29,8 @@ interface Props {
 
 export function InstallGuide({ platform, prompt, onPromptUsed }: Props) {
 	const [installed, setInstalled] = useState(false);
+	// Only some servers have an app of their own to hand out
+	const own = useLoaded(platform, async () => (platform === 'android' ? androidApp() : null)).data;
 
 	async function install(event: InstallPromptEvent) {
 		await event.prompt();
@@ -77,6 +82,14 @@ export function InstallGuide({ platform, prompt, onPromptUsed }: Props) {
 						</li>
 					))}
 				</ol>
+			)}
+			{own && (
+				<p className="m-0 mt-4 border-t border-(--au-line) pt-4 text-sm text-(--au-ink-2)">
+					{t`Telefonierst du oft in Crew? In der eigenen App laufen Gespräche auch bei ausgeschaltetem Bildschirm weiter.`}{' '}
+					<PageLink href="/android" className="font-semibold text-(--au-ink) underline underline-offset-4">
+						{t`Fulmio für Android`}
+					</PageLink>
+				</p>
 			)}
 		</section>
 	);

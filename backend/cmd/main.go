@@ -247,6 +247,15 @@ func main() {
 	crewHandler.StartCallWatch(ctx)
 	startAfter(ctx, 170*time.Second, crewHandler.StartReportWatch)
 	startAfter(ctx, 190*time.Second, analyticsRepo.StartCleanup)
+
+	// Soon after the start: until then nobody can install the app or update it
+	appReleases, err := services.NewAppReleases(os.Getenv("APP_ANDROID_RELEASES"))
+	if err != nil {
+		log.Printf("[WARN] No app for Android on this server: %v", err)
+	}
+	if appReleases != nil {
+		startAfter(ctx, 5*time.Second, appReleases.Start)
+	}
 	accountHandler := api.NewAccountHandler(userRepo, repository.NewAccountRepository(database), financePlanRepo, crewHandler)
 	adminHandler := api.NewAdminHandler(userRepo, accountHandler)
 	context.AfterFunc(ctx, crewHub.Close)
@@ -301,7 +310,7 @@ func main() {
 	// Enable gzip compression for API responses and static assets.
 	// Already-compressed formats are excluded (gzipping them wastes CPU).
 	r.Use(gzip.Gzip(gzip.DefaultCompression, gzip.WithExcludedExtensions([]string{
-		".png", ".gif", ".jpeg", ".jpg", ".webp", ".avif", ".woff", ".woff2", ".zip", ".gz", ".mp4",
+		".png", ".gif", ".jpeg", ".jpg", ".webp", ".avif", ".woff", ".woff2", ".zip", ".gz", ".mp4", ".apk",
 	}), gzip.WithExcludedPaths([]string{"/api/crew/files/", "/api/crew/admin/files/"}), gzip.WithExcludedPathsRegexs([]string{api.CrewUploads})))
 
 	// Cache headers for static frontend assets. Vite emits hashed filenames
@@ -370,7 +379,11 @@ func main() {
 	})
 
 	// Which versions of the apps in the stores still fit this server
-	r.GET("/api/app/versions", api.AppVersions(os.Getenv))
+	r.GET("/api/app/versions", api.AppVersions(os.Getenv, appReleases))
+	// The app for Android from our own page, see mobile/README.md
+	androidApp := []gin.HandlerFunc{api.IPRateLimitPerMinute(20), api.AndroidApp(appReleases)}
+	r.GET("/api/app/android/"+services.AppReleaseFile, androidApp...)
+	r.HEAD("/api/app/android/"+services.AppReleaseFile, androidApp...)
 
 	// Authentication routes (public)
 	authGroup := r.Group("/api/auth")

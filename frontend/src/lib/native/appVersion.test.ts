@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { neverCached } from '../pwa/apiRoutes';
-import { ASK_AGAIN_MS, ASK_EVERY_MS, createVersionCheck, updateFor, type AppUpdate } from './appVersion';
+import { ASK_AGAIN_MS, ASK_EVERY_MS, REMIND_MS, createVersionCheck, updateFor, type AppUpdate } from './appVersion';
 
 const STORE = 'https://apps.apple.com/app/id123456789';
 const answer = (ios: object) => ({ ios, android: { newest: '99.0.0', oldest: '99.0.0' } });
@@ -100,4 +100,42 @@ describe('createVersionCheck', () => {
 
 it('nimmt die Antwort nie aus einer Kopie', () => {
 	expect(neverCached('/api/app/versions')).toBe(true);
+});
+
+describe('ohne Store', () => {
+	const direct = (change: object = {}) => ({ android: { newest: '99.0.0', store: STORE }, direct: { newest: '10.54.0', size: 5_000_000, sha256: 'ab', ...change } });
+
+	it('kennt nur, was der Server selbst ausliefert, und nie einen Store', () => {
+		expect(updateFor('10.53.0', direct({ store: 'https://evil.example/', oldest: '10.53.1' }), 'direct')).toEqual({
+			must: true,
+			installed: '10.53.0',
+			newest: '10.54.0',
+			platform: 'direct',
+			store: null,
+			file: { size: 5_000_000, sha256: 'ab' },
+			scanned: false
+		});
+		expect(updateFor('10.53.0', direct({ quiet: true }), 'direct')).toMatchObject({ scanned: true });
+		expect(updateFor('10.53.0', direct({ sha256: undefined }), 'direct')).toBeNull();
+		expect(updateFor('10.53.0', { android: { newest: '99.0.0' } }, 'direct')).toBeNull();
+	});
+
+	it('erinnert nach ein paar Tagen wieder, die Stores tun das selbst', async () => {
+		for (const [platform, again] of [['direct', true], ['android', false]] as const) {
+			let time = 1_000_000;
+			const shown: (AppUpdate | null)[] = [];
+			const check = createVersionCheck({
+				platform,
+				installed: async () => '10.53.0',
+				ask: async () => ({ android: { newest: '10.54.0' }, direct: direct().direct }),
+				storage: { getItem: () => '10.54.0@1000000', setItem() {} },
+				show: (update) => void shown.push(update),
+				now: () => time
+			});
+			await check();
+			time += REMIND_MS;
+			await check();
+			expect([platform, ...shown.map(Boolean)]).toEqual([platform, false, again]);
+		}
+	});
 });

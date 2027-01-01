@@ -362,6 +362,10 @@ msgstr "Legal notice"
 msgid "Impressum | Fulmio"
 msgstr "Legal notice | Fulmio"
 
+#: src/components/legal/Privacy.tsx
+msgid "In den Apps für Handys fragt dein Gerät außerdem ab und zu, ob es eine neue Fassung gibt. Welche du hast, sagt es dabei nicht. Die App für Android von unserer eigenen Seite lädt neue Fassungen auch von diesem Server."
+msgstr "In the apps for phones, your device also asks now and then whether there is a new version. It does not say which one you have. The app for Android from our own page also loads new versions from this server."
+
 #: src/components/legal/Licenses.tsx
 msgid "In den Apps für iOS und Android stecken außerdem <0>diese Pakete</0>, darunter Capacitor (MIT) und AndroidX (Apache 2.0). Nicht quelloffen sind darin nur die Google-Play-Dienste in der Android-App, ohne die dort keine Meldungen ankommen."
 msgstr "The apps for iOS and Android also contain <0>these packages</0>, among them Capacitor (MIT) and AndroidX (Apache 2.0). The only ones that are not open source are the Google Play services in the app for Android, without them no notifications arrive there."

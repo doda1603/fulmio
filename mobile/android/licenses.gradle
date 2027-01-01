@@ -2,8 +2,8 @@ import groovy.json.JsonSlurper
 import java.util.zip.ZipFile
 
 // ./gradlew :app:licenses writes down which packages of others are in the apps, and their terms, for the page
-// /lizenzen. The list comes from what the release really contains, so it cannot be forgotten. release-android.sh
-// runs it before every version.
+// /lizenzen. The list comes from what the release really contains, so it cannot be forgotten. Both release scripts
+// run it before every version. The one from our own page contains the same packages.
 
 def target = file('../../../frontend/public/licenses/apps.txt')
 def packages = file('../../node_modules/@capacitor')
@@ -13,7 +13,7 @@ def PROTOBUF = 'BSD License (Protocol Buffers)'
 tasks.register('licenses') {
     notCompatibleWithConfigurationCache('reads the POM files of all packages')
     doLast {
-        def parts = configurations.releaseRuntimeClasspath.incoming.resolutionResult.allComponents
+        def parts = configurations.playReleaseRuntimeClasspath.incoming.resolutionResult.allComponents
             .collect { it.id }.findAll { it instanceof ModuleComponentIdentifier }
 
         // A POM may leave its license to its parent
@@ -47,7 +47,7 @@ tasks.register('licenses') {
         // Packages of Google bring along what they contain themselves
         def inside = new TreeMap<String, String>()
         def notices = new TreeSet<String>()
-        configurations.releaseRuntimeClasspath.incoming.artifactView { it.lenient = true; it.attributes.attribute(Attribute.of('artifactType', String), 'aar') }.files.each { file ->
+        configurations.playReleaseRuntimeClasspath.incoming.artifactView { it.lenient = true; it.attributes.attribute(Attribute.of('artifactType', String), 'aar') }.files.each { file ->
             def zip = new ZipFile(file)
             try {
                 def (index, texts) = [zip.getEntry('third_party_licenses.json'), zip.getEntry('third_party_licenses.txt')]

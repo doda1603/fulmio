@@ -45,6 +45,8 @@ const PAGES: Record<string, LoadPage> = {
 	'/datenschutz': inArea('legal', () => import('./routes/privacy')),
 	'/lizenzen': inArea('legal', () => import('./routes/licenses')),
 	'/nutzungsbedingungen': inArea('legal', () => import('./routes/terms')),
+	// People pass this one on, must not change either
+	'/android': inArea('getApp', () => import('./routes/android')),
 	// Named in the entries of the app stores, must not change
 	'/konto-loeschen': () => import('./routes/delete-account'),
 	'/admin': admin('overview'),

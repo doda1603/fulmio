@@ -36,7 +36,7 @@ func TestAppVersions(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			gin.SetMode(gin.TestMode)
 			r := gin.New()
-			r.GET("/", AppVersions(func(key string) string { return tc.env[key] }))
+			r.GET("/", AppVersions(func(key string) string { return tc.env[key] }, nil))
 			w := httptest.NewRecorder()
 			r.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/", nil))
 			if w.Code != http.StatusOK || w.Body.String() != tc.want {
@@ -54,5 +54,16 @@ func TestVersionBefore(t *testing.T) {
 		if got := versionBefore(tc.a, tc.b); got != tc.want {
 			t.Errorf("%s before %s: got %v", tc.a, tc.b, got)
 		}
+	}
+}
+
+func TestWithoutAnAppOfItsOwn(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	r := gin.New()
+	r.GET("/app", AndroidApp(nil))
+	w := httptest.NewRecorder()
+	r.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/app", nil))
+	if w.Code != http.StatusNotFound {
+		t.Errorf("got %d", w.Code)
 	}
 }

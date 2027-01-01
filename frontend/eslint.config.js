@@ -33,7 +33,7 @@ const reactFiles = ['src/**/*.tsx', 'src/components/**/*.ts', 'src/lib/react/**/
 /** What is translated. A module joins in when all of its texts are, from then on a forgotten one is an error. */
 const translated = [
 	'src/components/*.tsx',
-	'src/components/{account,auth,consent,consumption,crew,dashboard,modules,navbar,push,settings,shopping,ui}/**/*.{ts,tsx}',
+	'src/components/{account,auth,consent,consumption,crew,dashboard,getApp,modules,navbar,push,settings,shopping,ui}/**/*.{ts,tsx}',
 	'src/{components,lib}/legal/*.{ts,tsx}',
 	'src/routes/*.tsx',
 	'src/lib/{accountDeletion,aiConsent,authForm,authService,dashboardInsights,dashboardService,moduleCatalog,moduleSaver,moduleSelection,navItems,pushService}.ts',

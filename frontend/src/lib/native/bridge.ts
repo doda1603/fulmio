@@ -13,6 +13,12 @@ interface PushState {
 	permission: NotificationPermission;
 }
 
+export interface UpdateState {
+	possible: boolean;
+	allowed?: boolean;
+	quiet?: boolean;
+}
+
 /** What the apps can do for the page. In Swift: mobile/ios/App/App/FulmioPlugin.swift, in Java: FulmioPlugin.java. */
 export interface FulmioPlugin {
 	/** Begins a file to hand on. The answer names it for the pieces that follow. */
@@ -38,6 +44,21 @@ export interface FulmioPlugin {
 	closeNotice(options: { tag: string; at: number }): Promise<void>;
 	/** Only iOS: Android puts a dot of its own on the icon */
 	setBadge(options: { count: number }): Promise<void>;
+
+	// Updates without a store, only on Android. What the page makes of them is in selfUpdate.ts.
+	/** `possible` is false in the version from Google Play. `quiet`: once allowed, Android asks nothing any more. */
+	updateState(): Promise<UpdateState>;
+	/** Leads to the settings and answers when somebody comes back */
+	allowUpdates(): Promise<UpdateState>;
+	/** Fetches the new version and checks it, resolves once it is here */
+	loadUpdate(options: { url: string; size: number; sha256: string }): Promise<void>;
+	/** The app ends with it. With `later` not before nobody uses it any more. */
+	installUpdate(options: { later: boolean }): Promise<void>;
+	/** Takes back what `later` has begun */
+	putOffUpdate(): Promise<void>;
+	addListener(event: 'updateLoading', then: (progress: { percent: number }) => void): Promise<PluginListenerHandle>;
+	addListener(event: 'updateFailed', then: (why: { cancelled: boolean; later: boolean }) => void): Promise<PluginListenerHandle>;
+
 	/** Somebody has tapped on a message. Kept until the page listens. */
 	addListener(event: 'pushOpened', then: (tapped: { url: string }) => void): Promise<PluginListenerHandle>;
 	/** The test message with this mark is there */

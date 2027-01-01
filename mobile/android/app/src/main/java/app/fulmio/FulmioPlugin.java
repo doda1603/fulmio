@@ -8,6 +8,7 @@ import android.content.BroadcastReceiver;
 import android.content.ClipData;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.ApplicationInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.util.Base64;
@@ -32,6 +33,8 @@ import java.util.ArrayList;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import org.json.JSONException;
 
 /** What the page cannot do by itself on Android. The other side is frontend/src/lib/native/bridge.ts. */
@@ -46,7 +49,16 @@ public class FulmioPlugin extends Plugin {
     /** The menu does not say whether somebody has chosen something, only this does */
     private static volatile boolean chosen;
 
+    private static volatile boolean onScreen;
+
+    static boolean onScreen() {
+        return onScreen;
+    }
+
     private final Map<String, File> files = new ConcurrentHashMap<>();
+
+    /** One after the other, and never on the thread of the page */
+    private final ExecutorService updates = Executors.newSingleThreadExecutor();
 
     public static class ShareReceiver extends BroadcastReceiver {
 
@@ -64,7 +76,18 @@ public class FulmioPlugin extends Plugin {
     }
 
     @Override
+    protected void handleOnStart() {
+        onScreen = true;
+    }
+
+    @Override
+    protected void handleOnStop() {
+        onScreen = false;
+    }
+
+    @Override
     protected void handleOnDestroy() {
+        updates.shutdownNow();
         if (page == this) page = null;
     }
 
@@ -258,6 +281,64 @@ public class FulmioPlugin extends Plugin {
     @PluginMethod
     public void shownNotices(PluginCall call) {
         call.resolve(new JSObject().put("notices", PushNotices.list(getContext())));
+    }
+
+    @PluginMethod
+    public void updateState(PluginCall call) {
+        call.resolve(Updater.state(getContext()));
+    }
+
+    /** Leads to the one switch in the settings and comes back with what has been chosen. */
+    @PluginMethod
+    public void allowUpdates(PluginCall call) {
+        startActivityForResult(call, Updater.settings(getContext()), "updatesAllowed");
+    }
+
+    @ActivityCallback
+    private void updatesAllowed(PluginCall call, ActivityResult result) {
+        if (call != null) call.resolve(Updater.state(getContext()));
+    }
+
+    @PluginMethod
+    public void loadUpdate(PluginCall call) {
+        boolean testing = (getContext().getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+        Offer offer;
+        try {
+            // Not getLong: it only knows numbers that do not fit into an int
+            offer = Offer.of(call.getString("url"), call.getInt("size", 0), call.getString("sha256"), testing);
+        } catch (IllegalArgumentException problem) {
+            call.reject("Diese Angaben zum Update ergeben keinen Sinn", problem);
+            return;
+        }
+        updates.execute(() -> {
+            try {
+                Updater.load(getContext(), offer, (percent) -> notifyListeners("updateLoading", new JSObject().put("percent", percent)));
+                call.resolve();
+            } catch (IOException | RuntimeException problem) {
+                call.reject("Das Update ließ sich nicht laden", problem);
+            }
+        });
+    }
+
+    /** With `later` it waits until nobody uses the app. Otherwise the app ends with this. */
+    @PluginMethod
+    public void installUpdate(PluginCall call) {
+        updates.execute(() -> {
+            try {
+                Updater.install(getContext(), Boolean.TRUE.equals(call.getBoolean("later", false)));
+                call.resolve();
+            } catch (IOException | RuntimeException problem) {
+                call.reject("Das Update ließ sich nicht installieren", problem);
+            }
+        });
+    }
+
+    @PluginMethod
+    public void putOffUpdate(PluginCall call) {
+        updates.execute(() -> {
+            Updater.putOff(getContext());
+            call.resolve();
+        });
     }
 
     @PluginMethod

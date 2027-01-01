@@ -6,9 +6,12 @@
  * Whatever goes wrong here, the app goes on as if there were nothing new.
  */
 import { config } from '../config';
-import { writable, type Readable } from '../store';
+import { held } from '../pwa/appUpdate';
+import { get, writable, type Readable } from '../store';
+import { startSelfUpdate } from './selfUpdate';
 
-export type Platform = 'ios' | 'android';
+/** Where the app comes from. `direct` is the one for Android from our own page, it updates itself. */
+export type Platform = 'ios' | 'android' | 'direct';
 
 export interface AppUpdate {
 	/** This version no longer works with the server */
@@ -18,15 +21,21 @@ export interface AppUpdate {
 	platform: Platform;
 	/** Page of the app in the store, null if the server names none */
 	store: string | null;
+	/** What the file has to look like, only without a store */
+	file?: { size: number; sha256: string };
+	/** Google knows this file already. Otherwise Play Protect asks, and somebody has to be there for that. */
+	scanned?: boolean;
 }
 
 /** An update may come from nowhere else, even if somebody has taken over the server. */
-const STORES: Record<Platform, string> = { ios: 'https://apps.apple.com/', android: 'https://play.google.com/store/apps/' };
+const STORES: Record<Platform, string | null> = { ios: 'https://apps.apple.com/', android: 'https://play.google.com/store/apps/', direct: null };
 
 /** How long an answer counts, and the pause after a failed one or while the app is locked */
 export const ASK_EVERY_MS = 60 * 60_000;
 export const ASK_AGAIN_MS = 60_000;
 const LATER_KEY = 'app_update_later';
+/** Without a store nobody else reminds people, so "Später" does not last until the next version */
+export const REMIND_MS = 3 * 24 * 60 * 60_000;
 
 function numbersOf(version: unknown): number[] | null {
 	return typeof version === 'string' && /^\d+\.\d+\.\d+$/.test(version) ? version.split('.').map(Number) : null;
@@ -39,16 +48,20 @@ function compare(a: number[], b: number[]): number {
 
 /** What the answer of the server means for the installed version, null if there is nothing to do. */
 export function updateFor(installed: string, answer: unknown, platform: Platform): AppUpdate | null {
-	const { oldest, newest, store } = (answer as Partial<Record<Platform, Record<string, unknown>>> | null)?.[platform] ?? {};
+	const { oldest, newest, store, size, sha256, quiet } = (answer as Partial<Record<Platform, Record<string, unknown>>> | null)?.[platform] ?? {};
 	const [here, there, needed] = [installed, newest, oldest].map(numbersOf);
 	if (!here || !there || compare(here, there) >= 0) return null;
+	const file = typeof size === 'number' && typeof sha256 === 'string' ? { size, sha256 } : null;
+	if (platform === 'direct' && !file) return null;
+	const ours = STORES[platform];
 	return {
 		// Never ask for a version the store does not have
 		must: needed !== null && compare(here, needed) < 0 && compare(needed, there) <= 0,
 		installed,
 		newest: newest as string,
 		platform,
-		store: typeof store === 'string' && store.startsWith(STORES[platform]) ? store : null
+		store: ours !== null && typeof store === 'string' && store.startsWith(ours) ? store : null,
+		...(platform === 'direct' && { file: file!, scanned: quiet === true })
 	};
 }
 
@@ -64,6 +77,10 @@ export interface VersionDeps {
 export function createVersionCheck({ platform, installed, ask, storage, show, now = Date.now }: VersionDeps) {
 	let next = 0;
 	let asking = false;
+	function putOff({ newest }: AppUpdate): boolean {
+		const [version, since] = storage.getItem(LATER_KEY)?.split('@') ?? [];
+		return version === newest && (platform !== 'direct' || now() - Number(since) < REMIND_MS);
+	}
 	return async function check(): Promise<void> {
 		if (asking || now() < next) return;
 		asking = true;
@@ -71,7 +88,7 @@ export function createVersionCheck({ platform, installed, ask, storage, show, no
 		try {
 			const update = updateFor(await installed(), await ask(), platform);
 			if (!update?.must) pause = ASK_EVERY_MS;
-			show(update && !update.must && storage.getItem(LATER_KEY) === update.newest ? null : update);
+			show(update && !update.must && putOff(update) ? null : update);
 		} catch {
 			// No connection, or a server that does not know the question
 		}
@@ -83,9 +100,9 @@ export function createVersionCheck({ platform, installed, ask, storage, show, no
 const current = /* @__PURE__ */ writable<AppUpdate | null>(null);
 export const appUpdate: Readable<AppUpdate | null> = current;
 
-/** Not now. The version after this one is offered again. */
+/** Not now. The version after this one is offered again, without a store this one too after some days. */
 export function updateLater({ newest }: AppUpdate): void {
-	localStorage.setItem(LATER_KEY, newest);
+	localStorage.setItem(LATER_KEY, `${newest}@${Date.now()}`);
 	current.set(null);
 }
 
@@ -97,8 +114,11 @@ export async function leaveApp(): Promise<void> {
 
 export async function watchAppVersion(): Promise<void> {
 	const [{ App }, { Capacitor }] = await Promise.all([import('@capacitor/app'), import('@capacitor/core')]);
+	const ios = Capacitor.getPlatform() === 'ios';
+	// The version is part of the address, so that nothing on the way hands out an old file
+	const own = ios ? null : await startSelfUpdate((version) => `${config.apiBaseUrl}/app/android/fulmio.apk?v=${version}`, () => get(held));
 	const check = createVersionCheck({
-		platform: Capacitor.getPlatform() === 'ios' ? 'ios' : 'android',
+		platform: ios ? 'ios' : own ? 'direct' : 'android',
 		installed: async () => (await App.getInfo()).version,
 		async ask() {
 			const response = await fetch(`${config.apiBaseUrl}/app/versions`);
@@ -106,7 +126,7 @@ export async function watchAppVersion(): Promise<void> {
 			return response.json();
 		},
 		storage: localStorage,
-		show: current.set
+		show: own ? (update) => void own.offer(update) : current.set
 	});
 	void check();
 	document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && void check());

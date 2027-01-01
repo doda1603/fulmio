@@ -19,7 +19,7 @@ TEXT
 fi
 
 node scripts/build.mjs
-(cd android && ./gradlew assembleDebug -q)
-"$adb" install -r android/app/build/outputs/apk/debug/app-debug.apk
+(cd android && ./gradlew assemblePlayDebug -q)
+"$adb" install -r android/app/build/outputs/apk/play/debug/app-play-debug.apk
 "$adb" shell am start -n app.fulmio.test/app.fulmio.MainActivity >/dev/null
 echo "Installiert als „Fulmio Test“."

@@ -59,7 +59,7 @@ export const legalReady = missingIn(operator).length === 0;
 export const CONTACT = 'doda1603@fulmio.de';
 
 /** Goes up with every change of the texts */
-export const LEGAL_DATE = new Date(2026, 11, 30).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' });
+export const LEGAL_DATE = new Date(2027, 0, 1).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' });
 
 /** Youngest age for an account, the one from which somebody may agree to things online by themselves (Art. 8 DSGVO) */
 export const MIN_AGE = 16;

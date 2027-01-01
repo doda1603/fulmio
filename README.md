@@ -6,7 +6,7 @@
 
 [![The weather page: a lake in front of the real mountains around Banff at sunrise, minus five degrees](docs/screenshots/weather.webp)](https://fulmio.de)
 
-It runs in the browser and as an installed web app. Apps for iOS and Android are coming soon, see [what comes next](#what-comes-next). The interface starts in English, German is one tap away on the first page. All people, messages and amounts in the pictures are invented.
+It runs in the browser and as an installed web app. Apps for iOS and Android are coming soon, the one for Android [straight from us](https://www.fulmio.de/android), without a store. See [what comes next](#what-comes-next). The interface starts in English, German is one tap away on the first page. All people, messages and amounts in the pictures are invented.
 
 ## The four it is all about
 

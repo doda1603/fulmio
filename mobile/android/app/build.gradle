@@ -15,9 +15,9 @@ def firebaseMessagingVersion = rootProject.ext.firebaseMessagingVersion
 def firebaseInstallationsVersion = rootProject.ext.firebaseInstallationsVersion
 def junitVersion = rootProject.ext.junitVersion
 
-// The key for Google Play, set by release-android.sh. Without it the release is built all the same, only unsigned.
-def uploadKey = System.getenv('FULMIO_KEYSTORE')
-def uploadPassword = System.getenv('FULMIO_KEYSTORE_PASSWORD')
+// The key, set by release-android.sh and release-android-direct.sh. Without it the release is built all the same, only unsigned.
+def keyFile = System.getenv('FULMIO_KEYSTORE')
+def keyWord = System.getenv('FULMIO_KEYSTORE_PASSWORD')
 
 android {
     namespace = "app.fulmio"
@@ -35,14 +35,22 @@ android {
         }
     }
     signingConfigs {
-        if (uploadKey && uploadPassword) {
-            upload {
-                storeFile = file(uploadKey)
-                storePassword = uploadPassword
-                keyAlias = 'upload'
-                keyPassword = uploadPassword
+        if (keyFile && keyWord) {
+            own {
+                storeFile = file(keyFile)
+                storePassword = keyWord
+                keyAlias = System.getenv('FULMIO_KEY_ALIAS') ?: 'upload'
+                keyPassword = keyWord
+                // Allows to change over to another key one day
+                enableV3Signing = true
             }
         }
+    }
+    // Where people get it from. Only the one from our own page updates itself, see src/direct.
+    flavorDimensions = ['from']
+    productFlavors {
+        play { dimension = 'from' }
+        direct { dimension = 'from' }
     }
     buildTypes {
         // The test app sits next to the real one and has its own data
@@ -51,7 +59,7 @@ android {
             manifestPlaceholders = [appName: "Fulmio Test"]
         }
         release {
-            signingConfig = signingConfigs.findByName('upload')
+            signingConfig = signingConfigs.findByName('own')
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
