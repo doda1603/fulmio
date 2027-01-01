@@ -16,6 +16,7 @@ If you build a version of your own, choose your own identifiers.
 ./install.sh          # on the iPhone connected to the Mac by cable
 ./install.sh --push   # the same with messages, only with a paid developer account
 ./install-android.sh  # on an Android device or in the running emulator
+./release-ios.sh      # the signed version for the App Store, see below
 ./release-android.sh  # the signed version for Google Play, see below
 node scripts/build.mjs --api http://localhost:8089/api     # for another server, only to test
 FULMIO_API=http://localhost:8089/api ./install-android.sh  # the same, installed at once
@@ -67,6 +68,23 @@ Stores update most phones by themselves, but not all. The server therefore names
 - `android/licenses.gradle`: writes `frontend/public/licenses/apps.txt`, the native packages with their licenses, linked on `/lizenzen`. By hand: `./gradlew :app:licenses` in `android/`. It stops at a license it does not know.
 - `ios/App/App/Probe/`: measures calls, only in the test app ("Test" on the right edge).
 - Icons are drawn by `frontend/scripts/build-app-icon.mjs`.
+
+## App Store
+
+Needs the paid developer account, signed in under Xcode > Settings > Apple Accounts. Xcode signs and uploads with it, so there is no key to keep.
+
+Once, before the first upload: register `app.fulmio` with "Push Notifications" at [developer.apple.com](https://developer.apple.com/account/resources/identifiers/list) under Identifiers, then create the app with this identifier in [App Store Connect](https://appstoreconnect.apple.com).
+
+For every version:
+
+1. Raise `version` in `frontend/package.json`. Apple takes every number only once, for TestFlight as well.
+2. Run `./release-ios.sh`. It builds, signs for the store and then looks into the finished file: identifier, version, messages, the extension that opens them, and nothing left of the test app. Nothing is uploaded yet.
+3. Run `./release-ios.sh --upload`. It does the same once more and sends the result to App Store Connect. After some minutes it appears there under TestFlight.
+4. Try it on a real iPhone through TestFlight, then choose the build for the version in App Store Connect and hand it in.
+
+As long as details of the operator (`VITE_LEGAL_…`) or the key for the map are missing in `frontend/.env`, the script marks the build for internal testers only. Apple then does not let it into the store, whatever somebody clicks.
+
+The first run registers the extension `app.fulmio.notify` and a certificate for the store in the developer account, macOS may ask for the password of the Mac to sign.
 
 ## Google Play
 
@@ -121,6 +139,8 @@ They come straight from Apple's push service, without Firebase in the app. The s
 ```bash
 base64 -i AuthKey.p8 | tr -d '\n' | pbcopy
 ```
+
+   The value begins with `LS0tLS1CRUdJTi`. Enter it in one place only: what stands in the `.env` file of the server wins over its environment. If the server cannot use the key, its log says so at the start ("push: no messages to the app for iOS").
 
 4. Install the app with `./install.sh --push`, switch messages on under "Benachrichtigungen" and send a test message. It has to read "Meldungen kommen an". If it says "Neue Meldung", the extension did not run.
 
