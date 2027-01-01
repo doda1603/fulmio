@@ -117,7 +117,7 @@ People open `https://www.fulmio.de/android`, download the app and install it, th
 3. The app asks the server at the start and then at most once an hour, and offers the new version (`frontend/src/lib/native/selfUpdate.ts`).
 4. Once `release-android-direct.sh --scanned` has released it, phones load it in the background and put it in place as soon as nobody uses the app: gone from the screen for five seconds, no call, nothing playing, nothing unsaved.
 
-Why the fourth step: a file that Google has never seen makes Play Protect ask whether it may scan it, in front of whatever is on the screen (tried out in January 2027 with Android 17). Out of nowhere that would frighten people. So until then the app only offers the version and explains that question beforehand. Google says that it goes away once an app has been scanned. That a scan on one device is enough for all others is likely, but not documented.
+Why the fourth step: a file that Google has never seen makes Play Protect ask whether it may scan it, in front of whatever is on the screen (tried out in January 2027 with Android 17). Out of nowhere that would frighten people. So until then the app only offers the version and explains that question beforehand. Google says that it goes away once an app has been scanned. One scan was enough for a second device too (version 10.53.0, two emulators, January 2027), but that is not documented.
 
 | | What people notice |
 |---|---|
@@ -137,6 +137,8 @@ For every version:
 1. Raise `version` in `frontend/package.json`, commit and push.
 2. `./release-android-direct.sh --publish`. Without `--publish` it only builds and checks.
 3. Install it on an Android device, and when Play Protect asks, tap "Scan app". The emulator of Android Studio is enough, it needs an image with the Play Store.
+   - If nobody asks, nothing has been scanned: Android gives the check 17 seconds and then installs without it. An emulator with one core is too slow for that, start it with `emulator -avd <name> -cores 4 -memory 4096 -gpu host` and let it settle for half a minute.
+   - Afterwards install it once more. Now Play Protect must stay silent.
 4. `./release-android-direct.sh --scanned`
 
 Every release that counts as "latest" on GitHub has to contain `fulmio.apk` and `fulmio-android.json`, otherwise the server stays with the one before. `APP_DIRECT_OLDEST` demands an update, like `APP_ANDROID_OLDEST` for the store.
